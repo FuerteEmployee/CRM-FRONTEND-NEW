@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useNotificationContext, type NotificationItem } from "@/context/NotificationContext";
 import { usePermissionContext } from "@/context/PermissionContext";
+import { useStartupPopups } from "@/lib/startupPopups";
 
 const ICONS: Record<string, typeof Bell> = {
   chat: MessageSquare,
@@ -45,8 +46,11 @@ export const LiveNotifications = ({ durationMs = 7000 }: { durationMs?: number }
   const { live = [], dismissLive, markAsRead } = useNotificationContext();
   const { canView } = usePermissionContext();
   const navigate = useNavigate();
+  // Last of the opening popups (lib/startupPopups): after the work-timer popup
+  // and the demo tour. Until then the cards wait (nothing is lost).
+  const { notificationsMayShow } = useStartupPopups();
 
-  if (live.length === 0 || !canView?.("Dashboard Notifications")) return null;
+  if (live.length === 0 || !canView?.("Dashboard Notifications") || !notificationsMayShow) return null;
 
   const open = (n: NotificationItem) => {
     markAsRead(n.id);

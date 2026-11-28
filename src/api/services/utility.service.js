@@ -62,6 +62,11 @@ export const utilityService = {
   getStaffReport: (staffId, period, fromDate, toDate) =>
     apiClient.get(`/reports/staff-report/${staffId}?period=${period || 'this_month'}&fromDate=${fromDate || ''}&toDate=${toDate || ''}`),
 
+  // Work Overview box → the list behind the number.
+  // kind: pending | overdue | dueToday | done | projects | customers | staff | work
+  getWorkDetail: (kind, period, fromDate, toDate) =>
+    apiClient.get(`/reports/work-detail?kind=${kind}&period=${period || 'this_month'}&fromDate=${fromDate || ''}&toDate=${toDate || ''}`),
+
   // Logout check: tasks due today / overdue that block logging out.
   // attempt=true when the person pressed Logout (admins are told if blocked).
   logoutCheck: (attempt) => apiClient.get(`/work/logout-check${attempt ? '?attempt=1' : ''}`),

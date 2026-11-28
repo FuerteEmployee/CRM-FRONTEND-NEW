@@ -244,14 +244,29 @@ function ReportHeader({ title, description, children }: { title: string; descrip
   );
 }
 
-function Kpi({ label, value, hint, tone = "text-foreground" }: { label: string; value: React.ReactNode; hint?: string; tone?: string }) {
+/** A number box. With `onClick` it becomes a button that opens the list behind the number. */
+function Kpi({ label, value, hint, tone = "text-foreground", onClick }: { label: string; value: React.ReactNode; hint?: string; tone?: string; onClick?: () => void }) {
+  const body = (
+    <CardContent className="p-4">
+      <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground flex items-center justify-between gap-1">
+        <span>{label}</span>
+        {onClick && <span className="text-[9px] font-bold normal-case tracking-normal text-primary opacity-0 group-hover:opacity-100 transition-opacity">View →</span>}
+      </p>
+      <p className={`text-xl font-black mt-1 ${tone}`}>{value}</p>
+      {hint && <p className="text-[11px] text-muted-foreground mt-0.5">{hint}</p>}
+    </CardContent>
+  );
+  if (!onClick) return <Card className="rounded-2xl border-border/50 shadow-sm">{body}</Card>;
   return (
-    <Card className="rounded-2xl border-border/50 shadow-sm">
-      <CardContent className="p-4">
-        <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">{label}</p>
-        <p className={`text-xl font-black mt-1 ${tone}`}>{value}</p>
-        {hint && <p className="text-[11px] text-muted-foreground mt-0.5">{hint}</p>}
-      </CardContent>
+    <Card
+      role="button"
+      tabIndex={0}
+      aria-label={`${label}: show the list`}
+      onClick={onClick}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(); } }}
+      className="group rounded-2xl border-border/50 shadow-sm cursor-pointer transition-all hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+    >
+      {body}
     </Card>
   );
 }

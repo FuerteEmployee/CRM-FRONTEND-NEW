@@ -101,6 +101,12 @@ const TASK_IMPORT_COLUMNS: ImportColumn[] = [
   { key: "Due Date", sample: "2026-12-05", aliases: ["duedate", "Deadline", "End Date", "Due"] },
 ];
 
+// New tasks start today (local date — toISOString() would give yesterday before 05:30 IST).
+const todayYmd = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
 const Tasks = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const view = searchParams.get("view") === "kanban" ? "kanban" : "list";
@@ -111,7 +117,7 @@ const Tasks = () => {
     hourly_rate: "",
     related_to: "",
     rel_id: "",
-    startdate: "",
+    startdate: todayYmd(),
     duedate: "",
     priority: "2",
     repeat_every: "none",
@@ -616,7 +622,7 @@ const Tasks = () => {
       hourly_rate: "",
       related_to: "",
       rel_id: "",
-      startdate: "",
+      startdate: todayYmd(),
       duedate: "",
       priority: "2",
       repeat_every: "none",

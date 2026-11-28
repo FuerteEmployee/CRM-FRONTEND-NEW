@@ -123,7 +123,7 @@ const FEATURES_CONFIG = [
       "View All Templates",
     ],
   },
-  { name: "Reports", caps: ["View(Global)", "View Timesheets Report"] },
+  { name: "Reports", caps: ["View(Global)", "View Timesheets Report", "View All Staff Work"] },
   { name: "Staff Roles", caps: ["View(Global)", "Create", "Edit", "Delete"] },
   { name: "Settings", caps: ["View(Global)", "Edit"] },
   { name: "Staff", caps: ["View(Global)", "Create", "Edit", "Delete"] },

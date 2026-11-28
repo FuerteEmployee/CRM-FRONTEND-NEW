@@ -13,6 +13,7 @@ import { clock, useTick, useWorkTimer } from "@/context/WorkTimerContext";
 import { usePermissions } from "@/hooks/usePermissions";
 import { reportAllowed } from "@/lib/reportAccess";
 import { onLogoutWorkRunning, type LogoutWorkRunning } from "@/lib/logoutGuard";
+import { workPromptDone, workPromptShowing } from "@/lib/startupPopups";
 
 const timeOf = (v?: string | null) => (v ? new Date(v).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true }) : "-");
 const useBase = () => (useLocation().pathname.startsWith("/staff") ? "/staff" : "/admin");
@@ -139,20 +140,28 @@ export function WorkTimerWidget({ compact = false }: { compact?: boolean }) {
 export function WorkStartPrompt() {
   const w = useWorkTimer();
   const [show, setShow] = useState(false);
+  // First of the opening popups (lib/startupPopups): the demo tour and the
+  // notifications wait until this one is answered or has nothing to ask.
   useEffect(() => {
-    if (!w.enabled || !w.status || w.status.session) return;
-    let key = "";
-    try { key = "crm_work_prompt:" + (localStorage.getItem("crm_token") || "").slice(-24); } catch { return; }
+    let token = "";
+    try { token = localStorage.getItem("crm_token") || ""; } catch { /* ignore */ }
+    if (!token) return; // not logged in yet
+    if (!w.enabled) { workPromptDone(); return; } // no work timer for this account
+    if (!w.status) { if (!w.loading) workPromptDone(); return; } // could not load it
+    if (w.status.session) { workPromptDone(); return; } // already working
+    const key = "crm_work_prompt:" + token.slice(-24);
     try {
-      if (sessionStorage.getItem(key)) return;
+      if (sessionStorage.getItem(key)) { workPromptDone(); return; } // asked once this login
       sessionStorage.setItem(key, "1");
     } catch { /* storage blocked: ask anyway */ }
     setShow(true);
-  }, [w.enabled, w.status]);
+    workPromptShowing();
+  }, [w.enabled, w.status, w.loading]);
+  const close = () => { setShow(false); workPromptDone(); };
   if (!show) return null;
   const worked = w.status?.today.workedSeconds || 0;
   return (
-    <Dialog open onOpenChange={(o) => !o && setShow(false)}>
+    <Dialog open onOpenChange={(o) => !o && close()}>
       <DialogContent className="sm:max-w-[420px]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2"><Timer className="h-5 w-5 text-emerald-600" />Start your work day?</DialogTitle>
@@ -162,8 +171,8 @@ export function WorkStartPrompt() {
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={() => setShow(false)}>Later</Button>
-          <Button className="gap-1.5" disabled={w.busy} onClick={() => w.start().then(() => { setShow(false); toast.success("Work started"); }).catch((e) => toast.error(errText(e)))}>
+          <Button variant="outline" onClick={close}>Later</Button>
+          <Button className="gap-1.5" disabled={w.busy} onClick={() => w.start().then(() => { close(); toast.success("Work started"); }).catch((e) => toast.error(errText(e)))}>
             <Play className="h-4 w-4" />Start Work
           </Button>
         </DialogFooter>

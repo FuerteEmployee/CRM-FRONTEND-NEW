@@ -33,6 +33,9 @@ vi.mock("@/api/services/meeting.service", () => ({ meetingService: { getMeetings
 vi.mock("@/api/services/quotation.service", () => ({ quotationService: { getPendingApprovals: vi.fn(async () => []) } }));
 vi.mock("@/api/services/purchaseOrder.service", () => ({ purchaseOrderService: { pendingApprovals: vi.fn(async () => []) } }));
 vi.mock("@/lib/soundUtils", () => ({ playNotificationSound: vi.fn() }));
+// The opening-popup order (timer → tour → notifications) has its own test
+// (startupPopups.test.tsx); here it is already the notifications' turn.
+vi.mock("@/lib/startupPopups", () => ({ useStartupPopups: () => ({ tourMayStart: true, notificationsMayShow: true }) }));
 vi.mock("@/context/PermissionContext", () => ({
   usePermissionContext: () => ({ user: h.me, isStaff: false, can: () => false, canView: () => h.perm.allowed }),
 }));

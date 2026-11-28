@@ -22,6 +22,7 @@ import {
   useCompanyName, fmtDate, toList, PERIODS, periodLabel, needsDate, hm, clockTime, clockSpan, OwnRecordsNote,
 } from "./ReportPages";
 import { StaffWorkReportDialog } from "@/components/reports/StaffWorkReportDialog";
+import { WorkDetailDialog, type WorkDetailKind } from "@/components/reports/WorkDetailDialog";
 
 // ── Small shared pieces ─────────────────────────────────────────────────────
 
@@ -540,7 +541,7 @@ export const ReportStaffWork = () => {
 
         <LoadError error={q.error} what="the Staff Work report" />
         {waiting && <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">{period === "date" ? "Choose the date." : "Choose a From or To date for the custom period."}</div>}
-        {data.access && !data.access.allStaff && <OwnRecordsNote what="Staff Work (to see all staff, your role needs Reports > View Timesheets Report)" />}
+        {data.access && !data.access.allStaff && <OwnRecordsNote what="Staff Work (to see all staff, your role needs Reports > View All Staff Work)" />}
 
         {isForbidden(q.error) ? null : (
           <>
@@ -878,6 +879,8 @@ export function WorkOverview({ period, from = "", to = "", registerExport }: { p
   const [custSearch, setCustSearch] = useState("");
   const [staffSearch, setStaffSearch] = useState("");
   const [staffShow, setStaffShow] = useState<"all" | "pending" | "overdue">("all");
+  // Clicking a box opens the list behind its number (components/reports/WorkDetailDialog).
+  const [detail, setDetail] = useState<WorkDetailKind | null>(null);
   // Staff member whose own report (tasks project-wise) is open in the dialog.
   const [reportFor, setReportFor] = useState<{ id: string; name: string } | null>(null);
   // Kept separate so the staff member's data stays on screen while the popup animates closed.
@@ -942,17 +945,17 @@ export function WorkOverview({ period, from = "", to = "", registerExport }: { p
 
       <LoadError error={q.error} what="the work overview" />
       {waiting && <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">{period === "date" ? "Choose the date." : "Choose a From or To date for the custom period."}</div>}
-      {data.access && !data.access.allStaff && <OwnRecordsNote what="Staff (only your own work)" />}
+      {data.access && !data.access.allStaff && <OwnRecordsNote what="Staff (only your own work; to see all staff, your role needs Reports > View All Staff Work)" />}
 
       <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8 gap-3">
-        <Kpi label="Customers" value={q.isLoading ? "…" : s.customers || 0} hint={`${s.customersWithPending || 0} with pending work`} />
-        <Kpi label="Projects" value={q.isLoading ? "…" : `${s.activeProjects || 0} / ${s.projects || 0}`} hint="active / total" />
-        <Kpi label="Staff" value={q.isLoading ? "…" : s.staff || 0} hint={`${s.staffWithOverdue || 0} with overdue tasks`} />
-        <Kpi label="Pending Tasks" value={q.isLoading ? "…" : s.tasksOpen || 0} />
-        <Kpi label="Overdue" value={q.isLoading ? "…" : s.tasksOverdue || 0} tone={s.tasksOverdue ? "text-red-600" : "text-foreground"} />
-        <Kpi label="Due Today" value={q.isLoading ? "…" : s.tasksDueToday || 0} tone={s.tasksDueToday ? "text-amber-600" : "text-foreground"} />
-        <Kpi label="Done in Period" value={q.isLoading ? "…" : s.completedInPeriod || 0} tone="text-emerald-600" />
-        <Kpi label="Work Time" value={q.isLoading ? "…" : hm(s.workHours || 0)} hint={`${s.workingNow || 0} working now · task time ${hm(s.hours || 0)}`} tone="text-emerald-600" />
+        <Kpi label="Customers" value={q.isLoading ? "…" : s.customers || 0} hint={`${s.customersWithPending || 0} with pending work`} onClick={() => setDetail("customers")} />
+        <Kpi label="Projects" value={q.isLoading ? "…" : `${s.activeProjects || 0} / ${s.projects || 0}`} hint="active / total" onClick={() => setDetail("projects")} />
+        <Kpi label="Staff" value={q.isLoading ? "…" : s.staff || 0} hint={`${s.staffWithOverdue || 0} with overdue tasks`} onClick={() => setDetail("staff")} />
+        <Kpi label="Pending Tasks" value={q.isLoading ? "…" : s.tasksOpen || 0} onClick={() => setDetail("pending")} />
+        <Kpi label="Overdue" value={q.isLoading ? "…" : s.tasksOverdue || 0} tone={s.tasksOverdue ? "text-red-600" : "text-foreground"} onClick={() => setDetail("overdue")} />
+        <Kpi label="Due Today" value={q.isLoading ? "…" : s.tasksDueToday || 0} tone={s.tasksDueToday ? "text-amber-600" : "text-foreground"} onClick={() => setDetail("dueToday")} />
+        <Kpi label="Done in Period" value={q.isLoading ? "…" : s.completedInPeriod || 0} tone="text-emerald-600" onClick={() => setDetail("done")} />
+        <Kpi label="Work Time" value={q.isLoading ? "…" : hm(s.workHours || 0)} hint={`${s.workingNow || 0} working now · task time ${hm(s.hours || 0)}`} tone="text-emerald-600" onClick={() => setDetail("work")} />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -1039,6 +1042,7 @@ export function WorkOverview({ period, from = "", to = "", registerExport }: { p
         </div>
       )}
 
+      <WorkDetailDialog kind={detail} period={period} from={from} to={to} onClose={() => setDetail(null)} />
       <StaffWorkReportDialog
         key={reportFor?.id || "none"} // a different staff member starts with fresh filters
         open={reportOpen}

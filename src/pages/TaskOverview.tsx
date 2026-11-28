@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/select";
 import { Search, Filter, ArrowLeft } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { projectService } from "@/api/services/project.service";
+import { taskService } from "@/api/services/task.service";
 import { staffService } from "@/api/services/staff.service";
 import { formatDate } from "@/lib/dateFormat";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -69,7 +69,9 @@ const TaskOverview = () => {
   const { data: rawTasks = [], isLoading: tasksLoading } = useQuery<any[]>({
     queryKey: ["tasks-overview"],
     queryFn: async () => {
-      const res: any = await projectService.getTasks();
+      // Use taskService.getAll() — this endpoint runs enrichTasks() which adds
+      // created_by_name (who created the task) and all other computed fields.
+      const res: any = await taskService.getAll();
       return Array.isArray(res) ? res : res?.data ?? [];
     },
   });
@@ -251,6 +253,8 @@ const TaskOverview = () => {
                 <TableHeader>
                   <TableRow>
                     <TableHead className="min-w-[220px]">Name</TableHead>
+                    <TableHead>Created By</TableHead>
+                    <TableHead>Created At</TableHead>
                     <TableHead>Start Date</TableHead>
                     <TableHead>Due Date</TableHead>
                     <TableHead>Status</TableHead>
@@ -264,13 +268,13 @@ const TaskOverview = () => {
                   {tasksLoading ? (
                     Array.from({ length: 5 }).map((_, i) => (
                       <TableRow key={i}>
-                        <TableCell colSpan={8}>
+                        <TableCell colSpan={10}>
                           <Skeleton className="h-10 w-full" />
                         </TableCell>
                       </TableRow>
                     ))
                   ) : paginatedTasks.length === 0 ? (
-                    <TableEmpty colSpan={8}>No tasks found matching current filters</TableEmpty>
+                    <TableEmpty colSpan={10}>No tasks found matching current filters</TableEmpty>
                   ) : (
                     paginatedTasks.map((task) => {
                       const status = taskStatusConfig.find(s => s.id === task.status) || taskStatusConfig[0];
@@ -288,6 +292,12 @@ const TaskOverview = () => {
                             >
                               {task.name}
                             </span>
+                          </TableCell>
+                          <TableCell className="text-sm text-slate-600 font-medium">
+                            {task.created_by_name || "-"}
+                          </TableCell>
+                          <TableCell className="text-sm text-slate-600">
+                            {task.dateadded ? formatDate(task.dateadded) : task.createdAt ? formatDate(task.createdAt) : "-"}
                           </TableCell>
                           <TableCell>
                             {task.startdate ? formatDate(task.startdate) : "-"}
@@ -356,8 +366,14 @@ const TaskOverview = () => {
           <TaskViewModal
             isOpen={!!selectedTask}
             onClose={() => setSelectedTask(null)}
-            task={selectedTask}
+            task={{
+              ...selectedTask,
+              displayStatus: selectedTask.status || 1,
+              displayPriority: selectedTask.priority || 2,
+              isTodo: false,
+            }}
             staffOptions={staffOptions}
+            allStaffOptions={staffOptions}
           />
         )}
       </div>
