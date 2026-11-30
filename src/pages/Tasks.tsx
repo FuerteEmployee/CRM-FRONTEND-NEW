@@ -158,6 +158,7 @@ const Tasks = () => {
   const [isNewTaskModalOpen, setIsNewTaskModalOpen] = useState(false);
   useOpenCreateModal(() => setIsNewTaskModalOpen(true));
   const [editingTask, setEditingTask] = useState<any>(null);
+  const [copyingFrom, setCopyingFrom] = useState<any>(null);
   const [selectedViewTask, setSelectedViewTask] = useState<any>(null);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
   const [selectedTasks, setSelectedTasks] = useState<string[]>([]);
@@ -178,14 +179,19 @@ const Tasks = () => {
   // A notification link (/tasks?taskId=…, "New task assigned" / "Task status
   // changed") opens that task straight away; the param is then dropped so
   // closing the task does not reopen it.
+  // &action=edit|copy (task view "⋯" menu from a project / lead / overview page)
+  // opens the Edit Task / copy form instead of the view.
   const linkedTaskId = searchParams.get("taskId");
   useEffect(() => {
     if (!linkedTaskId) return;
+    const action = searchParams.get("action");
     let cancelled = false;
     taskService
       .getById(linkedTaskId)
       .then((t: any) => {
         if (cancelled || !t?._id) return;
+        if (action === "edit" && (isAdmin || can("Tasks", "Edit"))) return handleEdit(t);
+        if (action === "copy" && (isAdmin || can("Tasks", "Create"))) return handleCopy(t);
         setSelectedViewTask(t);
         setIsViewModalOpen(true);
       })
@@ -197,6 +203,7 @@ const Tasks = () => {
         setSearchParams((prev) => {
           const next = new URLSearchParams(prev);
           next.delete("taskId");
+          next.delete("action");
           return next;
         }, { replace: true });
       });
@@ -615,6 +622,7 @@ const Tasks = () => {
   const handleCloseModal = () => {
     setIsNewTaskModalOpen(false);
     setEditingTask(null);
+    setCopyingFrom(null);
     setFormData({
       public: false,
       billable: false,
@@ -639,7 +647,18 @@ const Tasks = () => {
     setShowAttachment(false);
   };
 
+  // Task view "⋯" → Copy: the New Task form, pre-filled from this task. Nothing
+  // is saved until "Save"; the copy starts as Not Started.
+  const handleCopy = (task: any) => {
+    handleEdit(task);
+    setEditingTask(null);
+    setCopyingFrom(task);
+    // Start date is required on a new task — an old task may not have one.
+    setFormData((prev) => ({ ...prev, status: 1, inquiry_outcome: "", startdate: prev.startdate || todayYmd() }));
+  };
+
   const handleEdit = (task: any) => {
+    setCopyingFrom(null);
     setEditingTask(task);
     setFormData({
       public: task.public || false,
@@ -787,6 +806,8 @@ const Tasks = () => {
           task={(selectedViewTask && paginatedTasks.find((t: any) => t._id === selectedViewTask._id)) || selectedViewTask}
           staffOptions={staffOptions}
           allStaffOptions={allStaffOptions}
+          onEdit={(isAdmin || can("Tasks", "Edit")) ? handleEdit : undefined}
+          onCopy={(isAdmin || can("Tasks", "Create")) ? handleCopy : undefined}
         />
         <InquiryOutcomeDialog
           isOpen={!!outcomeTask}
@@ -846,7 +867,7 @@ const Tasks = () => {
                 <DialogContent className="max-w-4xl max-h-[90vh] p-0 overflow-hidden flex flex-col bg-white">
                   <DialogHeader className="p-6 bg-white border-b border-slate-100 flex-shrink-0">
                     <DialogTitle className="text-xl font-bold text-slate-800">
-                      {editingTask ? "Edit task" : "Add new task"}
+                      {editingTask ? "Edit task" : copyingFrom ? "Copy task" : "Add new task"}
                     </DialogTitle>
                   </DialogHeader>
                   <div className="flex-1 overflow-y-auto p-6 space-y-8">

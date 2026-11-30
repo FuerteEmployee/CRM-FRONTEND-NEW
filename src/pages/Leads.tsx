@@ -131,6 +131,16 @@ const Leads = () => {
     return () => clearTimeout(t);
   }, [campaignFilter]);
   const [whatsappOnly, setWhatsappOnly] = useState(false);
+  const [duplicateOnly, setDuplicateOnly] = useState(false);
+  const [importResult, setImportResult] = useState<any>(null);
+  // Import popup choices: Status / Source used when the sheet's cell is empty or
+  // names one that doesn't exist, and who all imported leads are assigned to.
+  const [importStatus, setImportStatus] = useState("");
+  const [importSource, setImportSource] = useState("");
+  const [importAssignee, setImportAssignee] = useState("none");
+  const [importWarnings, setImportWarnings] = useState<{ row: number; name: string; message: string }[]>([]);
+  // Custom field values in the New / Edit lead form, by field slug.
+  const [leadCustom, setLeadCustom] = useState<Record<string, string>>({});
   const [convertedFilter, setConvertedFilter] = useState<"all" | "yes" | "no">("all");
   const [reminderFilter, setReminderFilter] = useState<"all" | "today" | "overdue" | "upcoming" | "none">("all");
   const [followUpsOpen, setFollowUpsOpen] = useState(false);
@@ -142,6 +152,7 @@ const Leads = () => {
     (assignedFilter !== "all" ? 1 : 0) +
     (debouncedCampaign ? 1 : 0) +
     (whatsappOnly ? 1 : 0) +
+    (duplicateOnly ? 1 : 0) +
     (convertedFilter !== "all" ? 1 : 0) +
     (reminderFilter !== "all" ? 1 : 0);
   const clearAdvancedFilters = () => {
@@ -149,12 +160,13 @@ const Leads = () => {
     setAssignedFilter("all");
     setCampaignFilter("");
     setWhatsappOnly(false);
+    setDuplicateOnly(false);
     setConvertedFilter("all");
     setReminderFilter("all");
   };
   useEffect(() => {
     setCurrentPage(1);
-  }, [debouncedSearch, statusFilter, metaFormFilter, dateFilter, customDateFrom, customDateTo, sourceFilter, assignedFilter, debouncedCampaign, whatsappOnly, convertedFilter, reminderFilter]);
+  }, [debouncedSearch, statusFilter, metaFormFilter, dateFilter, customDateFrom, customDateTo, sourceFilter, assignedFilter, debouncedCampaign, whatsappOnly, duplicateOnly, convertedFilter, reminderFilter]);
   const [selectedLeads, setSelectedLeads] = useState<string[]>([]);
   const [viewItem, setViewItem] = useState(null);
   const [editItem, setEditItem] = useState(null);
@@ -259,7 +271,7 @@ const Leads = () => {
   const uniqueCampaigns = (rows: any[]): string[] =>
     Array.from(new Set(rows.map((l: any) => String(l.campaign || "").trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b));
   const { data: leadsResult, isLoading } = useQuery<LeadsPage>({
-    queryKey: ["leads", itemsPerPage, currentPage, debouncedSearch, statusFilter, metaFormFilter, dateFilter, customDateFrom, customDateTo, sourceFilter, assignedFilter, debouncedCampaign, whatsappOnly, convertedFilter, reminderFilter],
+    queryKey: ["leads", itemsPerPage, currentPage, debouncedSearch, statusFilter, metaFormFilter, dateFilter, customDateFrom, customDateTo, sourceFilter, assignedFilter, debouncedCampaign, whatsappOnly, duplicateOnly, convertedFilter, reminderFilter],
     queryFn: async () => {
       if (itemsPerPage === "all") {
         const response = await leadService.getAll({ insights: "1" });
@@ -287,6 +299,7 @@ const Leads = () => {
         assigned: assignedFilter !== "all" ? assignedFilter : undefined,
         campaign: debouncedCampaign || undefined,
         whatsapp: whatsappOnly ? "1" : undefined,
+        duplicate: duplicateOnly ? "1" : undefined,
         converted: convertedFilter !== "all" ? convertedFilter : undefined,
         reminder: reminderFilter !== "all" ? reminderFilter : undefined,
       });
@@ -309,6 +322,11 @@ const Leads = () => {
     queryKey: ["lead-statuses"],
     queryFn: leadService.getStatuses,
   });
+
+  const orderedStatuses = useMemo(
+    () => [...statuses].sort((a: any, b: any) => (a.statusorder ?? 0) - (b.statusorder ?? 0)),
+    [statuses]
+  );
 
   const { data: sources = [] } = useQuery<any[]>({
     queryKey: ["lead-sources"],
@@ -428,6 +446,22 @@ const Leads = () => {
     [customFieldsRaw]
   );
 
+  // Lead form: manual custom fields (incl. ones a sheet import created); the
+  // per-question Meta fields ("meta_*") only when this lead has a value there.
+  const formCustomFields = customFieldDefs.filter(
+    (cf: any) => !String(cf.slug || "").startsWith("meta_") || String(leadCustom[cf.slug] ?? "").trim()
+  );
+
+  // Import popup: the standard lead columns plus every lead custom field, so a
+  // sheet column can be mapped into a custom field (sample header = field name).
+  const importColumns = useMemo<ImportColumn[]>(() => {
+    const taken = new Set(LEAD_IMPORT_COLUMNS.flatMap((c) => [c.key, ...(c.aliases || [])]).map((k) => k.toLowerCase()));
+    const custom = customFieldDefs
+      .filter((cf: any) => cf.name && !taken.has(String(cf.name).toLowerCase()))
+      .map((cf: any) => ({ key: String(cf.name), label: `${cf.name} (custom field)`, sample: "", core: false, aliases: [cf.slug].filter(Boolean) }));
+    return [...LEAD_IMPORT_COLUMNS, ...custom];
+  }, [customFieldDefs]);
+
   // Meta-sourced columns (auto-created per question, slug "meta_<key>") are
   // kept separate from manually-defined ones — "All Leads" only shows the
   // manual/shared columns, since mixing every ad's own questions into one
@@ -462,6 +496,9 @@ const Leads = () => {
   const openModal = (mode: "create" | "edit" | "view", lead: any = null, initialTab?: string) => {
     setModalMode(mode);
     setSelectedLead(lead);
+    const cfNow: Record<string, string> = {};
+    Object.entries(lead?.custom_fields || {}).forEach(([k, v]) => { cfNow[k] = v == null ? "" : String(v); });
+    setLeadCustom(cfNow);
     setIsAddingStatus(false);
     setIsAddingSource(false);
     if (lead) {
@@ -641,6 +678,13 @@ const Leads = () => {
       setCurrentPage(1);
       await queryClient.invalidateQueries({ queryKey: ["leads"] });
       await queryClient.refetchQueries({ queryKey: ["leads"] });
+      // New custom fields made by the import show up as columns / form fields.
+      if (data?.createdFields?.length) queryClient.invalidateQueries({ queryKey: ["custom-fields", "leads"] });
+      // Row-by-row outcome (duplicates imported + flagged, rows that failed and why).
+      if (Array.isArray(data?.duplicateRows) || Array.isArray(data?.errorRows)) {
+        setImportResult(data);
+        return;
+      }
       toast({
         title: data.count === 0 ? "No New Leads" : "Import Successful",
         description: data.message || `Imported leads`,
@@ -652,9 +696,14 @@ const Leads = () => {
     }
   });
 
-  const processLeadRows = (rows: any[]) => {
-    const defaultStatusId = statuses.length > 0 ? statuses[0]._id : undefined;
-    const defaultSourceId = sources.length > 0 ? sources[0]._id : undefined;
+  const processLeadRows = (rows: any[], meta?: { createFields: string[] }) => {
+    const createFields = meta?.createFields || [];
+    const fallbackStatus = statuses.find((s: any) => s._id === importStatus) || orderedStatuses[0];
+    const fallbackSource = (sources as any[]).find((s: any) => s._id === importSource) || (sources as any[])[0];
+    const defaultStatusId = fallbackStatus?._id;
+    const defaultSourceId = fallbackSource?._id;
+    const assignee = importAssignee !== "none" ? importAssignee : undefined;
+    const warnings: { row: number; name: string; message: string }[] = [];
 
     // First non-empty value among the given keys (the import popup puts each
     // mapped column under its LEAD_IMPORT_COLUMNS key; lower-case keys are
@@ -672,7 +721,27 @@ const Leads = () => {
     const leadsData = rows.map((row: any) => {
       const value = pick(row, "Lead Value", "lead_value", "leadValue", "Value").replace(/[^0-9.]/g, "");
       const title = pick(row, "Position", "position", "title", "Title");
+      const statusText = pick(row, "Status", "status");
+      const sourceText = pick(row, "Source", "source");
+      const statusId = byName(statuses, statusText);
+      const sourceId = byName(sources, sourceText);
+      const who = pick(row, "Name", "name");
+      if (statusText && !statusId) warnings.push({ row: row.__row, name: who, message: `Status "${statusText}" is not in the CRM — set to "${fallbackStatus?.name || "-"}"` });
+      if (sourceText && !sourceId) warnings.push({ row: row.__row, name: who, message: `Source "${sourceText}" is not in the CRM — set to "${fallbackSource?.name || "-"}"` });
+      // Custom fields: existing ones by slug, columns to create as "new:<column>".
+      const custom_fields: Record<string, string> = {};
+      customFieldDefs.forEach((cf: any) => {
+        const v = pick(row, String(cf.name));
+        if (v && cf.slug) custom_fields[cf.slug] = v;
+      });
+      createFields.forEach((h) => {
+        const v = pick(row, h);
+        if (v) custom_fields[`new:${h}`] = v;
+      });
       return {
+        custom_fields,
+        ...(assignee ? { assigned: assignee } : {}),
+        __row: row.__row, // sheet row number — the import result lists duplicates / failures by it
         name: pick(row, "Name", "name"),
         email: pick(row, "Email", "email"),
         company: pick(row, "Company", "company"),
@@ -688,18 +757,20 @@ const Leads = () => {
         zip: pick(row, "Zip", "zip"),
         tags: pick(row, "Tags", "tags"),
         description: pick(row, "Description", "description"),
-        // A Status / Source column is used when it names an existing one; else the default.
-        status: byName(statuses, pick(row, "Status", "status")) || defaultStatusId,
-        source: byName(sources, pick(row, "Source", "source")) || defaultSourceId,
+        // A Status / Source column is used when it names an existing one; else the popup's fallback.
+        status: statusId || defaultStatusId,
+        source: sourceId || defaultSourceId,
       };
     });
 
-    const validLeads = leadsData.filter(l => l.name);
-    if (validLeads.length === 0) {
+    if (!leadsData.some((l) => l.name)) {
       toast({ title: "Error", description: "No valid leads found. Map a column to 'Name' in the import popup.", variant: "destructive" });
       return;
     }
-    importLeadsMutation.mutate(validLeads as any);
+    // Every row goes to the server, which reports rows without a name (and any
+    // other problem) by sheet row number instead of dropping them silently.
+    setImportWarnings(warnings);
+    importLeadsMutation.mutate({ leads: leadsData, createFields } as any);
   };
 
   const createStatusMutation = useMutation({
@@ -748,6 +819,11 @@ const Leads = () => {
     if (payload.position) payload.title = payload.position;
 
     // Ensure tags is always a string
+    // Custom fields (incl. ones a sheet import created) are saved with the lead.
+    payload.custom_fields = modalMode === "create"
+      ? Object.fromEntries(Object.entries(leadCustom).filter(([, v]) => String(v ?? "").trim()))
+      : leadCustom;
+
     if (Array.isArray(payload.tags)) payload.tags = payload.tags.join(",");
     else if (typeof payload.tags !== "string") payload.tags = "";
 
@@ -928,6 +1004,7 @@ const Leads = () => {
         const matchCampaign =
           !debouncedCampaign || (l.campaign || "").toLowerCase().includes(debouncedCampaign.toLowerCase());
         const matchWhatsApp = !whatsappOnly || isWhatsAppLead(l);
+        const matchDuplicate = !duplicateOnly || !!l.is_duplicate;
         const matchConverted =
           convertedFilter === "all" || (convertedFilter === "yes" ? !!l.converted : !l.converted);
         const matchReminder =
@@ -938,7 +1015,7 @@ const Leads = () => {
             : (l.reminder_buckets || (l.reminder_bucket ? [l.reminder_bucket] : [])).includes(reminderFilter));
 
         return matchSearch && matchStatus && matchMetaForm && matchDate &&
-          matchSource && matchAssigned && matchCampaign && matchWhatsApp && matchConverted && matchReminder;
+          matchSource && matchAssigned && matchCampaign && matchWhatsApp && matchDuplicate && matchConverted && matchReminder;
       })
       // Newest leads first by default.
       .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
@@ -947,7 +1024,7 @@ const Leads = () => {
   const filtered = useMemo(() => {
     if (itemsPerPage !== "all") return leads;
     return filterLeadsClientSide(leads, debouncedSearch.toLowerCase());
-  }, [leads, debouncedSearch, statusFilter, metaFormFilter, dateFilter, customDateFrom, customDateTo, statuses, itemsPerPage, sourceFilter, assignedFilter, debouncedCampaign, whatsappOnly, convertedFilter, reminderFilter]);
+  }, [leads, debouncedSearch, statusFilter, metaFormFilter, dateFilter, customDateFrom, customDateTo, statuses, itemsPerPage, sourceFilter, assignedFilter, debouncedCampaign, whatsappOnly, duplicateOnly, convertedFilter, reminderFilter]);
 
   const paginated = filtered;
   const totalPages = itemsPerPage === "all" ? 1 : (leadsResult?.pages ?? 1);
@@ -990,6 +1067,14 @@ const Leads = () => {
             <div className="flex flex-col">
               <span className="flex items-center gap-1.5 font-black text-slate-900 group-hover:text-primary transition-colors cursor-pointer text-xs">
                 {l.name}
+                {l.is_duplicate && (
+                  <span
+                    title={l.duplicate_reason || "Imported as a duplicate"}
+                    className="shrink-0 rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-amber-700"
+                  >
+                    Duplicate
+                  </span>
+                )}
                 {showLeadNoteIndicator && leadIdsWithNotesSet.has(l._id) && (
                   <button
                     type="button"
@@ -1337,12 +1422,52 @@ const Leads = () => {
               <ImportDialog
                 title="Import Leads"
                 triggerLabel="Import Leads"
-                columns={LEAD_IMPORT_COLUMNS}
+                columns={importColumns}
                 onData={processLeadRows}
+                allowCreateFields
+                sampleChooser={false}
                 loading={importLeadsMutation.isPending}
                 templateFilename="leads_sample_import.xlsx"
                 sheetName="Leads"
                 mappingNote="Your sheet's columns (Name, Phone / Mobile, Email, Company, City, Status, Source...) are detected automatically — you can review and change the mapping before importing."
+                extraTitle="Import settings (used for every row of this file)"
+                extraFields={
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-black uppercase tracking-wider text-slate-500">Status (fallback)</Label>
+                      <Select value={importStatus || orderedStatuses[0]?._id || ""} onValueChange={setImportStatus}>
+                        <SelectTrigger className="h-9 text-xs" aria-label="Status (fallback)"><SelectValue placeholder="Select status" /></SelectTrigger>
+                        <SelectContent>
+                          {orderedStatuses.map((s: any) => <SelectItem key={s._id} value={s._id}>{s.name}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-black uppercase tracking-wider text-slate-500">Source (fallback)</Label>
+                      <Select value={importSource || (sources as any[])[0]?._id || ""} onValueChange={setImportSource}>
+                        <SelectTrigger className="h-9 text-xs" aria-label="Source (fallback)"><SelectValue placeholder="Select source" /></SelectTrigger>
+                        <SelectContent>
+                          {(sources as any[]).map((s: any) => <SelectItem key={s._id} value={s._id}>{s.name}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-black uppercase tracking-wider text-slate-500">Responsible (Assignee)</Label>
+                      <Select value={importAssignee} onValueChange={setImportAssignee}>
+                        <SelectTrigger className="h-9 text-xs" aria-label="Responsible (Assignee)"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">Not assigned</SelectItem>
+                          {(activeStaff as any[]).map((s: any) => (
+                            <SelectItem key={s._id} value={s._id}>{`${s.firstname || ""} ${s.lastname || ""}`.trim() || s.email}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <p className="sm:col-span-3 text-[11px] text-muted-foreground">
+                      Status / Source: used when a row's cell is empty or names one that isn't in the CRM (the result lists those rows). Assignee: every imported lead is assigned to this person.
+                    </p>
+                  </div>
+                }
               />
               <Dialog open={isNewLeadOpen} onOpenChange={(open) => open ? setIsNewLeadOpen(true) : closeLeadModal()}>
                   <Button onClick={() => openModal("create")} className="rounded-xl font-black gap-2 shadow-lg shadow-primary/20 px-6 h-11 uppercase text-xs tracking-widest transition-all hover:scale-105">
@@ -1558,19 +1683,33 @@ const Leads = () => {
                         <Textarea readOnly={modalMode === "view"} value={leadForm.description} onChange={(e) => setLeadForm(prev => ({ ...prev, description: e.target.value }))} className="rounded-xl bg-slate-50/50 border-slate-300 px-4 text-slate-950 font-bold transition-all focus:bg-white min-h-[100px]" />
                       </div>
 
-                      {selectedLead && customFieldDefs.length > 0 && (
+                      {formCustomFields.length > 0 && (
                         <div className="space-y-2">
                           <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">
                             Custom Fields
                           </Label>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            {customFieldDefs.map((cf: any) => (
-                              <div key={cf._id} className="p-3 bg-slate-50 rounded-xl border border-slate-200">
-                                <p className="text-[9px] font-black uppercase tracking-widest text-slate-400">{cf.name}</p>
-                                <p className="text-xs font-bold text-slate-800 mt-0.5">
-                                  {selectedLead.custom_fields?.[cf.slug] ?? "-"}
-                                </p>
-                              </div>
+                            {formCustomFields.map((cf: any) => (
+                                // Editable in New / Edit lead — incl. fields a sheet import created.
+                                <div key={cf._id} className="space-y-1">
+                                  <Label htmlFor={`cf-${cf.slug}`} className="text-[9px] font-black uppercase tracking-widest text-slate-500 ml-1">{cf.name}</Label>
+                                  {cf.type === "textarea" ? (
+                                    <Textarea
+                                      id={`cf-${cf.slug}`}
+                                      value={leadCustom[cf.slug] ?? ""}
+                                      onChange={(e) => setLeadCustom((p) => ({ ...p, [cf.slug]: e.target.value }))}
+                                      className="rounded-xl bg-slate-50/50 border-slate-300 text-sm"
+                                    />
+                                  ) : (
+                                    <Input
+                                      id={`cf-${cf.slug}`}
+                                      type={cf.type === "number" ? "number" : cf.type === "date_picker" ? "date" : "text"}
+                                      value={leadCustom[cf.slug] ?? ""}
+                                      onChange={(e) => setLeadCustom((p) => ({ ...p, [cf.slug]: e.target.value }))}
+                                      className="h-11 rounded-xl bg-slate-50/50 border-slate-300 px-4 text-slate-950 font-bold"
+                                    />
+                                  )}
+                                </div>
                             ))}
                           </div>
                         </div>
@@ -2211,6 +2350,12 @@ const Leads = () => {
                       </span>
                     </label>
                     )}
+                    <label className="flex items-center gap-2 rounded-xl border border-slate-100 p-2.5 cursor-pointer">
+                      <Checkbox checked={duplicateOnly} onCheckedChange={(v) => setDuplicateOnly(!!v)} />
+                      <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                        <AlertTriangle className="h-3.5 w-3.5 text-amber-600" /> Duplicate leads only
+                      </span>
+                    </label>
                     {advancedFilterCount > 0 && (
                       <Button variant="ghost" size="sm" onClick={clearAdvancedFilters} className="w-full h-8 text-xs font-bold text-slate-500">
                         Clear filters
@@ -2314,6 +2459,97 @@ const Leads = () => {
         }}
       />
       )}
+
+      {/* Import result — duplicates (imported, flagged) and rows that failed, by sheet row */}
+      <Dialog open={!!importResult} onOpenChange={(o) => { if (!o) { setImportResult(null); setImportWarnings([]); } }}>
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-lg font-bold">Import Result</DialogTitle>
+          </DialogHeader>
+          {importResult && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-3 gap-2.5">
+                <div className="rounded-xl border bg-emerald-50 border-emerald-200 p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Imported</p>
+                  <p className="text-2xl font-black text-emerald-700">{importResult.count || 0}</p>
+                </div>
+                <div className="rounded-xl border bg-amber-50 border-amber-200 p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-amber-700">Duplicates</p>
+                  <p className="text-2xl font-black text-amber-700">{importResult.duplicates || 0}</p>
+                  <p className="text-[10px] text-amber-700">imported, marked "Duplicate"</p>
+                </div>
+                <div className="rounded-xl border bg-red-50 border-red-200 p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-red-700">Failed</p>
+                  <p className="text-2xl font-black text-red-700">{importResult.failed || 0}</p>
+                  <p className="text-[10px] text-red-700">not imported</p>
+                </div>
+              </div>
+
+              {importResult.errorRows?.length > 0 && (
+                <div className="space-y-1.5">
+                  <p className="text-sm font-bold text-red-700">Rows that were not imported — fix them in the sheet and import those rows again</p>
+                  <div className="rounded-xl border divide-y max-h-[260px] overflow-y-auto">
+                    {importResult.errorRows.map((e: any, i: number) => (
+                      <div key={i} className="px-3 py-2 text-xs flex gap-3">
+                        <span className="font-black text-red-700 whitespace-nowrap">Row {e.row}</span>
+                        <span className="font-semibold whitespace-nowrap">{e.name || "(no name)"}</span>
+                        <span className="text-muted-foreground">{e.message}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {importResult.duplicateRows?.length > 0 && (
+                <div className="space-y-1.5">
+                  <p className="text-sm font-bold text-amber-700">Duplicates (imported and marked "Duplicate" in the Leads list)</p>
+                  <div className="rounded-xl border divide-y max-h-[260px] overflow-y-auto">
+                    {importResult.duplicateRows.map((d: any, i: number) => (
+                      <div key={i} className="px-3 py-2 text-xs flex gap-3">
+                        <span className="font-black text-amber-700 whitespace-nowrap">Row {d.row}</span>
+                        <span className="font-semibold whitespace-nowrap">{d.name}</span>
+                        <span className="text-muted-foreground">{d.reason}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="text-[11px] text-muted-foreground">Tip: Leads → Filters → "Duplicate leads only" lists them.</p>
+                </div>
+              )}
+
+              {importResult.createdFields?.length > 0 && (
+                <div className="rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-900">
+                  <b>New fields created:</b> {importResult.createdFields.map((f: any) => f.name).join(", ")} — they show as Leads table columns and in the lead form
+                  (Setup → Custom Fields to rename, change type or hide).
+                </div>
+              )}
+
+              {importWarnings.length > 0 && (
+                <div className="space-y-1.5">
+                  <p className="text-sm font-bold text-blue-700">Imported with the fallback Status / Source (the sheet's value isn't in the CRM)</p>
+                  <div className="rounded-xl border divide-y max-h-[220px] overflow-y-auto">
+                    {importWarnings.map((w, i) => (
+                      <div key={i} className="px-3 py-2 text-xs flex gap-3">
+                        <span className="font-black text-blue-700 whitespace-nowrap">Row {w.row}</span>
+                        <span className="font-semibold whitespace-nowrap">{w.name || "(no name)"}</span>
+                        <span className="text-muted-foreground">{w.message}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {!importResult.errorRows?.length && !importResult.duplicateRows?.length && !importWarnings.length && (
+                <p className="text-sm text-emerald-700 font-semibold">All rows were imported — no duplicates, no errors.</p>
+              )}
+
+              <div className="flex justify-end">
+                <Button onClick={() => { setImportResult(null); setImportWarnings([]); }} className="rounded-xl font-bold">OK</Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
       {hasSpend && (
       <MarketingSpendDialog
         open={spendOpen}

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type DragEvent } from "react";
+import { useMemo, useRef, useState, type DragEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -29,7 +29,12 @@ export interface ImportColumn {
 interface ImportDialogProps {
   title: string;
   columns: ImportColumn[];
-  onData: (rows: Record<string, any>[]) => void;
+  /** meta.createFields = sheet columns with no CRM field that the user chose to create as new fields. */
+  onData: (rows: Record<string, any>[], meta?: { createFields: string[] }) => void;
+  /** Offer "Create new field" for sheet columns that match no CRM field (their values stay on each row under the column name). */
+  allowCreateFields?: boolean;
+  /** false = no "Select columns to include in sample file" picker; the sample always has the core columns. */
+  sampleChooser?: boolean;
   loading?: boolean;
   triggerLabel?: string;
   mappingNote?: string;
@@ -37,6 +42,9 @@ interface ImportDialogProps {
   sheetName?: string;
   /** Skip the column-mapping step and hand the rows over as soon as the file is read. */
   skipMapping?: boolean;
+  /** Extra choices shown under the sample-file box and again on the mapping step (e.g. Leads: fallback Status / Source, Assignee). */
+  extraFields?: ReactNode;
+  extraTitle?: string;
 }
 
 const SKIP = "__skip__";
@@ -76,7 +84,13 @@ export function ImportDialog({
   templateFilename = "sample_import.xlsx",
   sheetName = "Sample",
   skipMapping = false,
+  extraFields,
+  extraTitle,
+  allowCreateFields = false,
+  sampleChooser = true,
 }: ImportDialogProps) {
+  // Unmatched sheet columns the user does NOT want created as new fields.
+  const [skipCreate, setSkipCreate] = useState<Set<string>>(new Set());
   const fileRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [showMore, setShowMore] = useState(false);
@@ -99,11 +113,13 @@ export function ImportDialog({
   };
 
   const handleDownloadSample = () => {
-    if (selected.length === 0) {
+    // No column picker → always the module's main (core) columns.
+    const chosen = sampleChooser ? selected : columns.filter((c) => c.core !== false).map((c) => c.key);
+    if (chosen.length === 0) {
       toast.error("Select at least one column to download.");
       return;
     }
-    const picked = columns.filter((c) => selected.includes(c.key));
+    const picked = columns.filter((c) => chosen.includes(c.key));
     const headers = picked.map((c) => c.key);
     const sampleRow = picked.map((c) => c.sample);
     const ws = XLSX.utils.aoa_to_sheet([headers, sampleRow]);
@@ -120,7 +136,7 @@ export function ImportDialog({
     const seen = new Set<string>();
     const headers: string[] = [];
     const add = (h: string) => {
-      if (!h || h.startsWith("__EMPTY") || seen.has(h)) return;
+      if (!h || h.startsWith("__") || seen.has(h)) return; // __EMPTY* = blank header cells, __row = ours
       seen.add(h);
       headers.push(h);
     };
@@ -137,6 +153,7 @@ export function ImportDialog({
     setPendingRows([]);
     setSheetHeaders([]);
     setMapping({});
+    setSkipCreate(new Set());
   };
 
   const mappedHeaders = useMemo(
@@ -144,6 +161,11 @@ export function ImportDialog({
     [mapping]
   );
   const unmappedHeaders = sheetHeaders.filter((h) => !mappedHeaders.has(h));
+  const createList = allowCreateFields ? unmappedHeaders.filter((h) => !skipCreate.has(h)) : [];
+  const notImported = unmappedHeaders.filter((h) => !createList.includes(h));
+  const firstValueOf = (h: string) => String(pendingRows.find((r) => String(r[h] ?? "").trim())?.[h] ?? "").trim();
+  const toggleCreate = (h: string) =>
+    setSkipCreate((prev) => { const next = new Set(prev); if (next.has(h)) next.delete(h); else next.add(h); return next; });
   const missingRequired = columns.filter((c) => c.required && (!mapping[c.key] || mapping[c.key] === SKIP));
 
   // Puts each mapped sheet column's value under the CRM column's key. The
@@ -162,8 +184,9 @@ export function ImportDialog({
       });
       return out;
     });
+    const createFields = [...createList];
     closeMapping();
-    onData(rows);
+    onData(rows, { createFields });
   };
 
   const handleFile = (file: File) => {
@@ -175,8 +198,24 @@ export function ImportDialog({
         try {
           const wb = XLSX.read(e.target?.result, { type: "binary", cellDates: true });
           const ws = wb.Sheets[wb.SheetNames[0]];
-          const rows = XLSX.utils.sheet_to_json<Record<string, any>>(ws, { defval: "", raw: false });
-          if (!rows.length) { toast.error("Excel file is empty"); return; }
+          const shown = XLSX.utils.sheet_to_json<Record<string, any>>(ws, { defval: "", raw: false });
+          if (!shown.length) { toast.error("Excel file is empty"); return; }
+          // Cells are read as shown in Excel (dates, leading zeros) — except long
+          // numbers Excel shows as "9.18001E+11": those take the real digits.
+          // __row = the sheet row number, so problems can be reported per row.
+          const rawRows = XLSX.utils.sheet_to_json<Record<string, any>>(ws, { defval: "", raw: true });
+          const SCI = /^-?\d+(\.\d+)?e[+-]?\d+$/i;
+          const rows = shown.map((r, i) => {
+            const out: Record<string, any> = { ...r };
+            const rr = rawRows[i] || {};
+            Object.keys(out).forEach((k) => {
+              if (typeof rr[k] === "number" && SCI.test(String(out[k]).trim())) {
+                out[k] = Number.isInteger(rr[k]) ? rr[k].toFixed(0) : String(rr[k]);
+              }
+            });
+            out.__row = ((r as any).__rowNum__ ?? i) + 1;
+            return out;
+          });
           const headerRow = (XLSX.utils.sheet_to_json<any[]>(ws, { header: 1 })[0] || []).map((h) => String(h ?? ""));
           startMapping(rows, headerRow);
         } catch {
@@ -194,7 +233,7 @@ export function ImportDialog({
           const realErrors = errors.filter((e) => e.type !== "Delimiter");
           if (realErrors.length) { toast.error("CSV parse error: " + realErrors[0].message); return; }
           if (!data.length) { toast.error("CSV file is empty"); return; }
-          startMapping(data, meta.fields);
+          startMapping(data.map((r, i) => ({ ...r, __row: i + 2 })), meta.fields);
         },
         error: (err) => toast.error("Failed to read CSV: " + err.message),
       });
@@ -306,6 +345,14 @@ export function ImportDialog({
             </div>
 
             <div className="rounded-xl border border-border/50 p-3 space-y-2">
+              {!sampleChooser ? (
+                // Fixed sample: the module's main columns, no picking.
+                <p className="text-xs text-muted-foreground">
+                  <span className="font-semibold text-foreground">Sample file columns:</span>{" "}
+                  {coreColumns.map((c) => `${c.key}${c.required ? "*" : ""}`).join(", ")}
+                </p>
+              ) : (
+              <>
               <p className="text-xs font-semibold text-foreground">
                 Select columns to include in sample file:
               </p>
@@ -363,6 +410,8 @@ export function ImportDialog({
                   )}
                 </button>
               )}
+              </>
+              )}
 
               <Button
                 type="button"
@@ -375,6 +424,13 @@ export function ImportDialog({
                 Download Sample Data
               </Button>
             </div>
+
+            {extraFields && (
+              <div className="rounded-xl border border-border/50 p-3 space-y-3">
+                {extraTitle && <p className="text-xs font-semibold text-foreground">{extraTitle}</p>}
+                {extraFields}
+              </div>
+            )}
           </div>
         </DialogContent>
       </Dialog>
@@ -427,10 +483,35 @@ export function ImportDialog({
               </div>
             )}
 
-            {unmappedHeaders.length > 0 && (
+            {allowCreateFields && unmappedHeaders.length > 0 && (
+              <div className="rounded-xl border border-blue-200 bg-blue-50/60 p-3 space-y-2">
+                <p className="text-xs font-bold text-blue-900">
+                  Columns of your sheet with no CRM field ({unmappedHeaders.length}) — ticked ones are created as new fields
+                  (shown as table columns and in the form) and imported:
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-[180px] overflow-y-auto pr-1">
+                  {unmappedHeaders.map((h) => (
+                    <label key={h} className="flex items-center gap-2 rounded-lg bg-white border border-blue-100 px-2.5 py-1.5 text-xs cursor-pointer">
+                      <Checkbox checked={!skipCreate.has(h)} onCheckedChange={() => toggleCreate(h)} aria-label={`Create new field ${h}`} />
+                      <span className="font-semibold truncate">{h}</span>
+                      {firstValueOf(h) && <span className="text-muted-foreground truncate">e.g. {firstValueOf(h)}</span>}
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {notImported.length > 0 && (
               <div className="flex items-start gap-2 px-3 py-2 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900 font-medium">
                 <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
-                <span>These columns of your sheet will NOT be imported: <strong>{unmappedHeaders.join(", ")}</strong></span>
+                <span>These columns of your sheet will NOT be imported: <strong>{notImported.join(", ")}</strong></span>
+              </div>
+            )}
+
+            {extraFields && (
+              <div className="rounded-xl border border-border/50 p-3 space-y-3">
+                {extraTitle && <p className="text-xs font-semibold text-foreground">{extraTitle}</p>}
+                {extraFields}
               </div>
             )}
 

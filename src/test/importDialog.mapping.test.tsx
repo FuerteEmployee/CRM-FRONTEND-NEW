@@ -71,6 +71,25 @@ describe("ImportDialog — popup + column mapping", () => {
     expect(rows[1].Phone).toBe("9068795938");
   });
 
+  it("long numbers Excel shows as 9.18001E+11 come through as the real digits, with the sheet row number", async () => {
+    const onData = vi.fn();
+    const ws = XLSX.utils.aoa_to_sheet([["Name", "Phone"], ["patel lalo", 918000740004], [], ["Pinak", 917567755522]]);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Leads");
+    const bin = XLSX.write(wb, { type: "binary", bookType: "xlsx" });
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i) & 0xff;
+    const { container } = render(<ImportDialog title="Import Leads" columns={COLUMNS} onData={onData} />);
+    upload(container, new File([bytes], "leads.xlsx"));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).queryByText("__row")).not.toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: /complete import/i }));
+    await waitFor(() => expect(onData).toHaveBeenCalled());
+    const rows = onData.mock.calls[0][0];
+    expect(rows[0]).toMatchObject({ Phone: "918000740004", __row: 2 });
+    expect(rows[1]).toMatchObject({ Phone: "917567755522", __row: 4 }); // blank row 3 skipped, numbering kept
+  });
+
   it("warns when a required field can't be matched", async () => {
     const { container } = render(<ImportDialog title="Import Leads" columns={COLUMNS} onData={vi.fn()} />);
     upload(container, csvFile("Customer,Mobile\nRavi,9000000001\n"));

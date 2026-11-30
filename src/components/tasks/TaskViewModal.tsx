@@ -33,8 +33,10 @@ import {
   ChevronDown,
   ChevronUp,
   X,
-  Edit2
+  Edit2,
+  Copy
 } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { formatDate } from "@/lib/dateFormat";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { taskService } from "@/api/services/task.service";
@@ -61,6 +63,11 @@ interface TaskViewModalProps {
   staffOptions: any[]; // active staff — offered in pickers
   allStaffOptions?: any[]; // every staff incl. inactive — used only to show names
   allTasks?: any[]; // for references if needed
+  /** "⋯" menu → Edit. Given by the Tasks page (opens its Edit Task form);
+   *  elsewhere the menu opens the Tasks page with that form. */
+  onEdit?: (task: any) => void;
+  /** "⋯" menu → Copy: a new task pre-filled from this one. */
+  onCopy?: (task: any) => void;
 }
 
 const taskStatusConfig = [
@@ -78,11 +85,25 @@ const priorityLabels: Record<number, string> = {
   4: "Urgent",
 };
 
-export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOptions }: TaskViewModalProps) => {
+export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOptions, onEdit, onCopy }: TaskViewModalProps) => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { symbol } = useCurrency();
-  const { user, isAdmin, isModuleEnabled } = usePermissions();
+  const { user, isAdmin, isModuleEnabled, can } = usePermissions();
+  const navigate = useNavigate();
+  const location = useLocation();
+  // "⋯" menu next to Task Info — same rights as the Actions column on the Tasks page.
+  const canEditTask = isAdmin || !!can?.("Tasks", "Edit");
+  const canCopyTask = !task?.isTodo && (isAdmin || !!can?.("Tasks", "Create"));
+  const runMenuAction = (action: "edit" | "copy") => {
+    const handler = action === "edit" ? onEdit : onCopy;
+    onClose();
+    if (handler) return handler(task);
+    // Opened outside the Tasks page (project / lead / overview): the Tasks page
+    // opens the same form from ?taskId=…&action=edit|copy.
+    const prefix = location.pathname.startsWith("/staff") ? "/staff" : "/admin";
+    navigate(`${prefix}/tasks?taskId=${task._id}&action=${action}`);
+  };
   const isPilot = isTrinetraPilotUser(user?.email);
   // Branch is sourced from the HRMS module — only show it when the
   // tenant's plan actually includes HRMS, even for a pilot-flagged user.
@@ -731,11 +752,33 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
                   <HelpCircle className="h-4 w-4 opacity-50" />
                   Task Info
                 </div>
-                <div className="flex gap-1">
-                  <div className="h-1.5 w-1.5 rounded-full border border-slate-400" />
-                  <div className="h-1.5 w-1.5 rounded-full border border-slate-400" />
-                  <div className="h-1.5 w-1.5 rounded-full border border-slate-400" />
-                </div>
+                {(canEditTask || canCopyTask) && (
+                  <DropdownMenu modal={false}>
+                    <DropdownMenuTrigger asChild>
+                      <button
+                        type="button"
+                        aria-label="Task actions"
+                        className="flex gap-1 rounded-md px-1.5 py-1.5 hover:bg-slate-200/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                      >
+                        <span className="h-1.5 w-1.5 rounded-full border border-slate-400" />
+                        <span className="h-1.5 w-1.5 rounded-full border border-slate-400" />
+                        <span className="h-1.5 w-1.5 rounded-full border border-slate-400" />
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-36">
+                      {canEditTask && (
+                        <DropdownMenuItem onSelect={() => runMenuAction("edit")} className="gap-2 cursor-pointer">
+                          <Edit2 className="h-3.5 w-3.5" /> Edit
+                        </DropdownMenuItem>
+                      )}
+                      {canCopyTask && (
+                        <DropdownMenuItem onSelect={() => runMenuAction("copy")} className="gap-2 cursor-pointer">
+                          <Copy className="h-3.5 w-3.5" /> Copy
+                        </DropdownMenuItem>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
               </div>
 
               <div className="space-y-3 text-sm">
