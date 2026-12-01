@@ -12,6 +12,7 @@ import {
   Menu,
   X,
   Settings,
+  Server,
 } from "lucide-react";
 import { usePermissionContext } from "@/context/PermissionContext";
 import { useSettings } from "@/context/SettingsContext";
@@ -23,6 +24,7 @@ import { prefetchSaPage } from "@/lib/superAdminQueries";
 const mainItems = [
   { name: "Dashboard", path: "/super-admin/dashboard", icon: LayoutDashboard },
   { name: "Customer", path: "/super-admin/companies", icon: Building2 },
+  { name: "Server Analytics", path: "/super-admin/server-analytics", icon: Server },
 ];
 
 const subscriptionItems = [
@@ -120,7 +122,7 @@ export function SuperAdminLayout() {
         <nav className="flex-1 overflow-y-auto px-2 py-3 space-y-0.5">
           {/* Main items */}
           {mainItems.map((item) => {
-            const isActive = location.pathname === item.path;
+            const isActive = location.pathname === item.path || location.pathname.startsWith(`${item.path}/`);
             const Icon = item.icon;
             return (
               <Link
@@ -155,7 +157,7 @@ export function SuperAdminLayout() {
 
           {/* Subscription items, then the System section */}
           {[...subscriptionItems, ...systemItems].map((item, index) => {
-            const isActive = location.pathname === item.path;
+            const isActive = location.pathname === item.path || location.pathname.startsWith(`${item.path}/`);
             const Icon = item.icon;
             return (
               <Fragment key={item.path}>

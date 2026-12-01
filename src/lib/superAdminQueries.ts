@@ -5,11 +5,152 @@
 import { useEffect, useRef, useState } from "react";
 import { keepPreviousData, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { apiClient as api } from "@/api/client";
+import { getAccessToken, fetchWithTimeout, REQUEST_TIMEOUT_MS } from "@/lib/session";
 
 export const SA_KEY = ["super-admin"] as const;
 const STALE_MS = 60 * 1000;
 
 export type TenantListParams = { page: number; limit: number; search?: string; status?: string };
+
+export type ConnectedRangeParams = { from?: string; to?: string; refresh?: boolean };
+export type ConnectedModuleKey =
+  | "leads"
+  | "tasks"
+  | "staff"
+  | "clients"
+  | "invoices"
+  | "payments"
+  | "expenses"
+  | "quotations"
+  | "estimates"
+  | "projects";
+
+export type ConnectedRecordsParams = {
+  module: ConnectedModuleKey;
+  page?: number;
+  limit?: number;
+  search?: string;
+  status?: string;
+  from?: string;
+  to?: string;
+};
+
+export interface ConnectedServerMetrics {
+  tenant?: { _id: string; company_name: string; status: string; currency: string };
+  server?: { version?: string; uptime_seconds?: number; server_time?: string | null };
+  staff?: { total: number; active: number; admins: number; hrms_only: number };
+  clients?: { total: number; active: number; contacts_total: number; new_in_period: number };
+  leads?: {
+    total: number;
+    converted: number;
+    junk: number;
+    lost: number;
+    total_value: number;
+    new_in_period: number;
+    value_in_period: number;
+    by_status?: Array<{ status_id?: string | null; name: string; color: string; count: number }>;
+  };
+  tasks?: {
+    total: number;
+    open: number;
+    overdue: number;
+    created_in_period: number;
+    completed_in_period: number;
+    by_status?: Record<string, number>;
+  };
+  projects?: {
+    total: number;
+    active: number;
+    overdue: number;
+    by_status?: Record<string, number>;
+  };
+  finance?: {
+    invoices?: {
+      total_count: number;
+      total_amount: number;
+      in_period_count: number;
+      in_period_amount: number;
+      paid_count: number;
+      paid_amount: number;
+      unpaid_count: number;
+      unpaid_amount: number;
+      partially_paid_count: number;
+      partially_paid_amount: number;
+      overdue_count: number;
+      overdue_amount: number;
+    };
+    payments?: { total_count: number; total_amount: number; in_period_count: number; in_period_amount: number };
+    expenses?: { total_count: number; total_amount: number; in_period_count: number; in_period_amount: number };
+    quotations?: { total_count: number; total_amount: number; accepted_count: number; in_period_count: number; in_period_amount: number };
+    estimates?: { total_count: number; total_amount: number; accepted_count: number; in_period_count: number; in_period_amount: number };
+  };
+}
+
+export interface ConnectedServerItem {
+  tenant_id: string;
+  company_name: string;
+  status: string;
+  plan_name?: string | null;
+  remote_url: string;
+  remote_tenant_id: string;
+  online: boolean;
+  outdated: boolean;
+  cached: boolean;
+  fetched_at?: string | null;
+  last_success_at?: string | null;
+  last_error?: string;
+  currency: string;
+  metrics: ConnectedServerMetrics | null;
+}
+
+export interface ConnectedOverviewResponse {
+  cache_ttl_seconds: number;
+  period: { from: string | null; to: string | null } | null;
+  generated_at: string;
+  servers: { total: number; online: number; offline: number; outdated: number };
+  totals: {
+    staff_total: number;
+    staff_active: number;
+    clients_total: number;
+    clients_active: number;
+    contacts_total: number;
+    leads_total: number;
+    leads_new_in_period: number;
+    leads_converted: number;
+    tasks_total: number;
+    tasks_open: number;
+    tasks_overdue: number;
+    tasks_completed_in_period: number;
+    projects_total: number;
+    projects_active: number;
+    projects_overdue: number;
+  };
+  finance_by_currency: Record<string, {
+    server_count: number;
+    invoiced_total: number;
+    invoiced_in_period: number;
+    paid_total: number;
+    unpaid_total: number;
+    overdue_total: number;
+    collected_total: number;
+    collected_in_period: number;
+    expenses_total: number;
+    expenses_in_period: number;
+    quotations_total: number;
+    estimates_total: number;
+  }>;
+  items: ConnectedServerItem[];
+}
+
+export interface ConnectedServerRecordsResponse {
+  module: ConnectedModuleKey;
+  currency: string;
+  page: number;
+  limit: number;
+  total: number;
+  total_pages: number;
+  rows: Record<string, any>[];
+}
 
 const fetchDashboard = async () => {
   const res: any = await api.get("/super-admin/dashboard");
@@ -30,6 +171,60 @@ const fetchDismissedAlerts = async () => {
   const res: any = await api.get("/super-admin/alerts/dismissed");
   return Array.isArray(res) ? (res as string[]) : [];
 };
+export const fetchConnectedOverview = async (params: ConnectedRangeParams = {}): Promise<ConnectedOverviewResponse> => {
+  const res: any = await api.get("/super-admin/connected-servers/overview", { params });
+  if (!res || Array.isArray(res)) throw new Error("No response from server");
+  return res;
+};
+export const syncAllConnectedServers = async (params: ConnectedRangeParams = {}): Promise<ConnectedOverviewResponse> => {
+  return api.post("/super-admin/connected-servers/sync-all", { from: params.from, to: params.to }) as Promise<ConnectedOverviewResponse>;
+};
+export const fetchConnectedServerDetails = async (id: string, params: ConnectedRangeParams = {}): Promise<ConnectedServerItem> => {
+  return api.get(`/super-admin/connected-servers/${id}/metrics`, { params }) as Promise<ConnectedServerItem>;
+};
+export const fetchConnectedServerRecords = async (id: string, params: ConnectedRecordsParams): Promise<ConnectedServerRecordsResponse> => {
+  return api.get(`/super-admin/connected-servers/${id}/records`, { params }) as Promise<ConnectedServerRecordsResponse>;
+};
+
+export const downloadConnectedCsv = async (
+  endpoint: string,
+  params: Record<string, string | number | undefined>,
+  fallbackFilename: string,
+) => {
+  const baseUrl = (import.meta as any).env?.VITE_API_URL || "/api";
+  const qs = new URLSearchParams();
+  Object.entries(params || {}).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && String(v) !== "") qs.set(k, String(v));
+  });
+  const query = qs.toString();
+  const url = `${baseUrl}${endpoint}${query ? `?${query}` : ""}`;
+  const token = getAccessToken();
+  const res = await fetchWithTimeout(
+    url,
+    {
+      method: "GET",
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      credentials: "include",
+    },
+    REQUEST_TIMEOUT_MS,
+  );
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.message || `Export failed (${res.status})`);
+  }
+  const blob = await res.blob();
+  const disp = res.headers.get("content-disposition") || "";
+  const match = disp.match(/filename="?([^";]+)"?/i);
+  const filename = match?.[1] || fallbackFilename;
+  const href = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = href;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(href);
+};
 
 export const saQueries = {
   dashboard: { queryKey: [...SA_KEY, "dashboard"], queryFn: fetchDashboard, staleTime: STALE_MS },
@@ -42,6 +237,28 @@ export const useSaDashboard = () => useQuery(saQueries.dashboard);
 export const useSaAllTenants = () => useQuery(saQueries.allTenants);
 export const useSaPlans = () => useQuery(saQueries.plans);
 export const useSaDismissedAlerts = () => useQuery(saQueries.dismissedAlerts);
+export const useSaConnectedOverview = (params: ConnectedRangeParams = {}) =>
+  useQuery({
+    queryKey: [...SA_KEY, "connected-servers", "overview", params.from || "", params.to || ""],
+    queryFn: () => fetchConnectedOverview(params),
+    staleTime: STALE_MS,
+    placeholderData: keepPreviousData,
+  });
+export const useSaConnectedServerDetails = (id: string, params: ConnectedRangeParams = {}) =>
+  useQuery({
+    queryKey: [...SA_KEY, "connected-servers", "details", id, params.from || "", params.to || ""],
+    queryFn: () => fetchConnectedServerDetails(id, params),
+    enabled: Boolean(id),
+    staleTime: STALE_MS,
+  });
+export const useSaConnectedServerRecords = (id: string, params: ConnectedRecordsParams, enabled = true) =>
+  useQuery({
+    queryKey: [...SA_KEY, "connected-servers", "records", id, params],
+    queryFn: () => fetchConnectedServerRecords(id, params),
+    enabled: Boolean(id && enabled),
+    staleTime: 30 * 1000,
+    placeholderData: keepPreviousData,
+  });
 
 // Customer table: keeps the previous page's rows on screen while the next
 // page/search loads, instead of blanking the table.
@@ -77,6 +294,12 @@ export const prefetchSaPage = (qc: QueryClient, path: string) => {
       qc.prefetchQuery(saQueries.allTenants);
       qc.prefetchQuery(saQueries.dismissedAlerts);
     },
+    "/super-admin/server-analytics": () =>
+      qc.prefetchQuery({
+        queryKey: [...SA_KEY, "connected-servers", "overview", "", ""],
+        queryFn: () => fetchConnectedOverview({}),
+        staleTime: STALE_MS,
+      }),
   };
   byPath[path]?.();
 };

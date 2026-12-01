@@ -1,10 +1,11 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import {
   Building2, Package, TrendingUp, Activity,
   ShieldCheck, Clock, AlertTriangle, CheckCircle2, RefreshCw,
-  Ban, PlayCircle, UserPlus, UserMinus,
+  Ban, PlayCircle, UserPlus, UserMinus, Server, ArrowRight,
 } from "lucide-react";
-import { useSaDashboard, useSaSkeleton } from "@/lib/superAdminQueries";
+import { useSaDashboard, useSaConnectedOverview, useSaSkeleton } from "@/lib/superAdminQueries";
 import { SuperAdminDashboardSkeleton } from "@/components/ui/page-skeleton";
 import { formatDistanceToNow } from "date-fns";
 
@@ -55,6 +56,7 @@ const formatINR = (n: number) =>
 export default function SuperAdminDashboard() {
   // Cached (lib/superAdminQueries.ts): revisits show the last data at once.
   const { data, isPending, isFetching, error, refetch } = useSaDashboard();
+  const { data: connected } = useSaConnectedOverview({});
   const metrics = (data as DashboardMetrics | undefined) ?? null;
   const loadError = error ? (error as Error).message || "Couldn't load the dashboard" : "";
   const refreshing = isFetching && !isPending;
@@ -135,6 +137,30 @@ export default function SuperAdminDashboard() {
             </div>
           );
         })}
+      </div>
+
+      {/* Connected Client Servers Live Snapshot */}
+      <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <div className="p-2.5 rounded-lg bg-indigo-50 text-indigo-600 shrink-0">
+            <Server className="h-5 w-5" />
+          </div>
+          <div>
+            <h2 className="text-base font-semibold text-gray-900">Connected Client Servers</h2>
+            <p className="text-xs text-gray-500 mt-0.5">
+              {connected
+                ? `${connected.servers.online} of ${connected.servers.total} online · ${connected.totals.staff_active} active staff · ${connected.totals.leads_total} leads · ${connected.totals.tasks_open} open tasks · ${connected.totals.clients_total} clients`
+                : "Aggregated Leads, Tasks, Staff, Clients, Finance & Projects across client servers."}
+            </p>
+          </div>
+        </div>
+        <Link
+          to="/super-admin/server-analytics"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors shrink-0 self-start md:self-auto"
+        >
+          Open Server Analytics
+          <ArrowRight className="h-3.5 w-3.5" />
+        </Link>
       </div>
 
       {/* Tenant Status Breakdown + Activity */}
