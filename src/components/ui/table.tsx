@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // The app-wide table design (matches Setup → Staff / the shared DataTable):
@@ -171,14 +171,24 @@ const presetFor = (label: string): ColumnPreset | null => {
 const hasExplicitWidth = (className?: string, style?: React.CSSProperties) =>
   !!(style?.width || style?.minWidth || /(^|\s)(min-|max-)?w-/.test(className || ""));
 
+export type SortDir = "asc" | "desc" | null;
+
 // Header cell with a drag handle on its right edge: drag to resize the column,
 // double-click the handle to reset it to its default. Pass resizable={false}
 // to opt out (e.g. checkbox columns) and autoWidth={false} to skip the
 // content-based default width.
+// Sortable column: pass onSort (and sortDir for the column the list is sorted
+// by). The label becomes a button with an arrow box: ⇅ not sorted, ▲ A→Z /
+// old→new, ▼ Z→A / new→old. Clicking cycles ▲ → ▼ → off (see lib/tableSort).
 const TableHead = React.forwardRef<
   HTMLTableCellElement,
-  React.ThHTMLAttributes<HTMLTableCellElement> & { resizable?: boolean; autoWidth?: boolean }
->(({ className, children, resizable = true, autoWidth = true, style, ...props }, ref) => {
+  React.ThHTMLAttributes<HTMLTableCellElement> & {
+    resizable?: boolean;
+    autoWidth?: boolean;
+    sortDir?: SortDir;
+    onSort?: () => void;
+  }
+>(({ className, children, resizable = true, autoWidth = true, style, sortDir = null, onSort, ...props }, ref) => {
   const label = textOf(children);
   const selectColumn = isSelectHeader(children, label);
   const isActionColumn = /^(actions?|options?|manage|operations?)$/i.test(label.trim());
@@ -258,9 +268,38 @@ const TableHead = React.forwardRef<
         SELECT_CELL,
       )}
       style={presetStyle ? { ...presetStyle, ...style } : style}
+      aria-sort={onSort ? (sortDir === "asc" ? "ascending" : sortDir === "desc" ? "descending" : "none") : undefined}
       {...props}
     >
-      {children}
+      {onSort ? (
+        <button
+          type="button"
+          onClick={onSort}
+          title={sortDir === "asc" ? "Sorted ascending · click for descending" : sortDir === "desc" ? "Sorted descending · click to clear" : "Click to sort"}
+          className="group/sort inline-flex max-w-full items-center gap-1.5 uppercase tracking-wider text-inherit font-inherit focus-visible:outline-none"
+        >
+          <span className="truncate">{children}</span>
+          <span
+            data-sort-arrow={sortDir || "none"}
+            className={cn(
+              "inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors",
+              sortDir
+                ? "border-primary/30 bg-primary/10 text-primary"
+                : "border-border/60 bg-muted/60 text-muted-foreground/60 group-hover/sort:text-foreground group-hover/sort:border-border",
+            )}
+          >
+            {sortDir === "asc" ? (
+              <ChevronUp className="h-3.5 w-3.5" />
+            ) : sortDir === "desc" ? (
+              <ChevronDown className="h-3.5 w-3.5" />
+            ) : (
+              <ChevronsUpDown className="h-3 w-3" />
+            )}
+          </span>
+        </button>
+      ) : (
+        children
+      )}
       {resizable && (
         <span
           role="separator"

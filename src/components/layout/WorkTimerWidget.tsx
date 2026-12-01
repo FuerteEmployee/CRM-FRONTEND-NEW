@@ -136,12 +136,15 @@ export function WorkTimerWidget({ compact = false }: { compact?: boolean }) {
   );
 }
 
-/** After login: "Start your work day?" — once per login, only when no work day is open. */
+/**
+ * After login the work timer starts by itself — no "Start your work day?"
+ * popup. Once per login (new token), only when no work day is open; a refresh
+ * or a Stop Work later in the same login does not start it again.
+ */
 export function WorkStartPrompt() {
   const w = useWorkTimer();
-  const [show, setShow] = useState(false);
-  // First of the opening popups (lib/startupPopups): the demo tour and the
-  // notifications wait until this one is answered or has nothing to ask.
+  // First step of the opening sequence (lib/startupPopups): the demo tour and
+  // the notifications wait until this one has finished.
   useEffect(() => {
     let token = "";
     try { token = localStorage.getItem("crm_token") || ""; } catch { /* ignore */ }
@@ -151,34 +154,17 @@ export function WorkStartPrompt() {
     if (w.status.session) { workPromptDone(); return; } // already working
     const key = "crm_work_prompt:" + token.slice(-24);
     try {
-      if (sessionStorage.getItem(key)) { workPromptDone(); return; } // asked once this login
+      if (sessionStorage.getItem(key)) { workPromptDone(); return; } // already started once this login
       sessionStorage.setItem(key, "1");
-    } catch { /* storage blocked: ask anyway */ }
-    setShow(true);
+    } catch { /* storage blocked: start anyway */ }
     workPromptShowing();
+    w.start()
+      .then(() => toast.success("Work timer started"))
+      .catch((e) => toast.error(errText(e)))
+      .finally(() => workPromptDone());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [w.enabled, w.status, w.loading]);
-  const close = () => { setShow(false); workPromptDone(); };
-  if (!show) return null;
-  const worked = w.status?.today.workedSeconds || 0;
-  return (
-    <Dialog open onOpenChange={(o) => !o && close()}>
-      <DialogContent className="sm:max-w-[420px]">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2"><Timer className="h-5 w-5 text-emerald-600" />Start your work day?</DialogTitle>
-          <DialogDescription>
-            The timer runs in the top bar while you work. Use Pause for breaks and Stop Work when you leave.
-            {worked > 0 && <> You have already worked <b>{clock(worked)}</b> today.</>}
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={close}>Later</Button>
-          <Button className="gap-1.5" disabled={w.busy} onClick={() => w.start().then(() => { close(); toast.success("Work started"); }).catch((e) => toast.error(errText(e)))}>
-            <Play className="h-4 w-4" />Start Work
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
+  return null;
 }
 
 /** At logout with the work timer running: "Stop Work & Log out". */

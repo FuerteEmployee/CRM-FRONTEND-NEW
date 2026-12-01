@@ -89,7 +89,13 @@ class ApiClient {
       throw error;
     }
 
-    return response.json();
+    const data = await response.json();
+    // A task was just marked Complete and the server stopped the task timer(s)
+    // running on it — tell the top-bar work timer (context/WorkTimerContext).
+    if (data && Array.isArray(data.timer_stopped) && data.timer_stopped.length && typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("crm:task-timer-stopped", { detail: data.timer_stopped }));
+    }
+    return data;
   }
 
   async get(endpoint, options) {

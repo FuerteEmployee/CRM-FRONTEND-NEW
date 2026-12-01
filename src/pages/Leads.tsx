@@ -74,6 +74,7 @@ import { AdminTablePageSkeleton } from "@/components/ui/page-skeleton";
 import { useMinimumLoading } from "@/hooks/useMinimumLoading";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination } from "@/components/ui/table";
 import { defaultPageSize } from "@/lib/tablePageSize";
+import { useTableSort, sortRows } from "@/lib/tableSort";
 
 const DATE_FILTER_OPTIONS = [
   { value: "all", label: "All Time" },
@@ -105,6 +106,12 @@ const LEAD_IMPORT_COLUMNS: ImportColumn[] = [
   { key: "Tags", sample: "hot, follow-up", core: false, aliases: ["Tag", "Labels"] },
   { key: "Description", sample: "Interested in billing software", core: false, aliases: ["Notes", "Note", "Remarks", "Requirement", "Details"] },
 ];
+
+// Leads table columns the header arrow can sort by (custom field columns "cf_<id>" too).
+const LEAD_SORT_KEYS = new Set([
+  "name", "company", "email", "phone", "value", "tags", "assigned", "salesPerson", "branch",
+  "status", "source", "campaign", "followup", "conversion", "treatmentValue", "lastContact", "created",
+]);
 
 const Leads = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -164,9 +171,11 @@ const Leads = () => {
     setConvertedFilter("all");
     setReminderFilter("all");
   };
+  // Table header arrows (?sort=&dir=): the backend sorts paged lists, "All" mode sorts here.
+  const tableSort = useTableSort((k) => LEAD_SORT_KEYS.has(k) || /^cf_[0-9a-f]{24}$/i.test(k));
   useEffect(() => {
     setCurrentPage(1);
-  }, [debouncedSearch, statusFilter, metaFormFilter, dateFilter, customDateFrom, customDateTo, sourceFilter, assignedFilter, debouncedCampaign, whatsappOnly, duplicateOnly, convertedFilter, reminderFilter]);
+  }, [debouncedSearch, statusFilter, metaFormFilter, dateFilter, customDateFrom, customDateTo, sourceFilter, assignedFilter, debouncedCampaign, whatsappOnly, duplicateOnly, convertedFilter, reminderFilter, tableSort.key, tableSort.dir]);
   const [selectedLeads, setSelectedLeads] = useState<string[]>([]);
   const [viewItem, setViewItem] = useState(null);
   const [editItem, setEditItem] = useState(null);
@@ -271,7 +280,7 @@ const Leads = () => {
   const uniqueCampaigns = (rows: any[]): string[] =>
     Array.from(new Set(rows.map((l: any) => String(l.campaign || "").trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b));
   const { data: leadsResult, isLoading } = useQuery<LeadsPage>({
-    queryKey: ["leads", itemsPerPage, currentPage, debouncedSearch, statusFilter, metaFormFilter, dateFilter, customDateFrom, customDateTo, sourceFilter, assignedFilter, debouncedCampaign, whatsappOnly, duplicateOnly, convertedFilter, reminderFilter],
+    queryKey: ["leads", itemsPerPage, currentPage, debouncedSearch, statusFilter, metaFormFilter, dateFilter, customDateFrom, customDateTo, sourceFilter, assignedFilter, debouncedCampaign, whatsappOnly, duplicateOnly, convertedFilter, reminderFilter, tableSort.key, tableSort.dir],
     queryFn: async () => {
       if (itemsPerPage === "all") {
         const response = await leadService.getAll({ insights: "1" });
@@ -302,6 +311,8 @@ const Leads = () => {
         duplicate: duplicateOnly ? "1" : undefined,
         converted: convertedFilter !== "all" ? convertedFilter : undefined,
         reminder: reminderFilter !== "all" ? reminderFilter : undefined,
+        sort: tableSort.key || undefined,
+        dir: tableSort.key ? tableSort.dir : undefined,
       });
       if (Array.isArray(res)) return { rows: [], total: 0, pages: 1, statusCounts: {}, campaigns: [] };
       const statusCounts: Record<string, number> = {};
@@ -1021,10 +1032,50 @@ const Leads = () => {
       .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
   };
 
+  // What each Leads column is sorted by when every lead is already loaded
+  // ("All" mode, export) — the same values the backend sorts by.
+  const leadSortValue = (l: any, key: string): unknown => {
+    const num = (v: any) => (v === null || v === undefined || String(v).trim() === "" || Number.isNaN(Number(v)) ? null : Number(v));
+    const idOf = (v: any) => (v && typeof v === "object" ? v._id : v);
+    if (key.startsWith("cf_")) {
+      const cf = tableCustomFields.find((f: any) => `cf_${f._id}` === key);
+      return cf ? l.custom_fields?.[cf.slug] : null;
+    }
+    switch (key) {
+      case "name": return l.name;
+      case "company": return l.company;
+      case "email": return l.email;
+      case "phone": return l.phonenumber;
+      case "value": return num(l.lead_value);
+      case "tags": return l.tags;
+      case "assigned": {
+        const a = typeof l.assigned === "object" && l.assigned?.firstname ? l.assigned : staff.find((x: any) => x._id === idOf(l.assigned));
+        return a ? `${a.firstname || ""} ${a.lastname || ""}`.trim() : null;
+      }
+      case "salesPerson": return l.salesPerson;
+      case "branch": return typeof l.branch === "object" ? l.branch?.name : l.branch;
+      case "status": {
+        const st = typeof l.status === "object" && l.status ? l.status : statuses.find((x: any) => x._id === l.status);
+        return st ? num(st.statusorder) : null;
+      }
+      case "source": return typeof l.source === "object" ? l.source?.name : sources.find((x: any) => x._id === l.source)?.name;
+      case "campaign": return l.campaign || l.meta_form_name;
+      case "followup": return l.followup_date;
+      case "conversion": return l.converted_at;
+      case "treatmentValue": return num(l.conversion?.treatment_amount);
+      case "lastContact": return l.lastcontact;
+      case "created": return l.createdAt;
+      default: return null;
+    }
+  };
+  const sortLeadRows = (rows: any[]) =>
+    tableSort.key ? sortRows(rows, (l) => leadSortValue(l, tableSort.key as string), tableSort.dir) : rows;
+
   const filtered = useMemo(() => {
     if (itemsPerPage !== "all") return leads;
-    return filterLeadsClientSide(leads, debouncedSearch.toLowerCase());
-  }, [leads, debouncedSearch, statusFilter, metaFormFilter, dateFilter, customDateFrom, customDateTo, statuses, itemsPerPage, sourceFilter, assignedFilter, debouncedCampaign, whatsappOnly, duplicateOnly, convertedFilter, reminderFilter]);
+    return sortLeadRows(filterLeadsClientSide(leads, debouncedSearch.toLowerCase()));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [leads, debouncedSearch, statusFilter, metaFormFilter, dateFilter, customDateFrom, customDateTo, statuses, itemsPerPage, sourceFilter, assignedFilter, debouncedCampaign, whatsappOnly, duplicateOnly, convertedFilter, reminderFilter, tableSort.key, tableSort.dir, staff, sources, tableCustomFields]);
 
   const paginated = filtered;
   const totalPages = itemsPerPage === "all" ? 1 : (leadsResult?.pages ?? 1);
@@ -1366,7 +1417,7 @@ const Leads = () => {
   const loadAllFilteredLeads = async () => {
     const response = await leadService.getAll({ insights: "1" });
     const rows: any[] = Array.isArray(response) ? response : response?.data || [];
-    return filterLeadsClientSide(rows, debouncedSearch.toLowerCase());
+    return sortLeadRows(filterLeadsClientSide(rows, debouncedSearch.toLowerCase()));
   };
 
   const statusCards = [...statuses]
@@ -2384,7 +2435,7 @@ const Leads = () => {
                     </TableHead>
                     <TableHead className="w-12 text-center">#</TableHead>
                     {visibleLeadColumns.map((col) => (
-                      <TableHead key={col.id} className={col.thClassName}>{col.label}</TableHead>
+                      <TableHead key={col.id} className={col.thClassName} {...tableSort.headProps(col.id)}>{col.label}</TableHead>
                     ))}
                     <TableHead>Actions</TableHead>
                   </TableRow>

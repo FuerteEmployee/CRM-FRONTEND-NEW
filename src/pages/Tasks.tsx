@@ -68,6 +68,7 @@ import { InquiryOutcomeDialog } from "@/components/tasks/InquiryOutcomeDialog";
 import { TasksKanban, type KanbanTask } from "@/pages/TasksKanban";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination } from "@/components/ui/table";
 import { defaultPageSize } from "@/lib/tablePageSize";
+import { useTableSort, sortRows } from "@/lib/tableSort";
 
 export const taskStatusConfig = [
   { id: 1, label: "Not Started", bg: "bg-slate-100", text: "text-slate-700", border: "border-slate-200" },
@@ -106,6 +107,9 @@ const todayYmd = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
+
+// Tasks table columns the header arrow can sort by.
+const TASK_SORT_KEYS = new Set(["name", "category", "status", "startdate", "duedate", "assigned", "branch", "tags", "priority"]);
 
 const Tasks = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -150,9 +154,11 @@ const Tasks = () => {
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [itemsPerPage, setItemsPerPage] = useState<number | "all">(() => defaultPageSize(25));
   const [currentPage, setCurrentPage] = useState(1);
+  // Table header arrows (?sort=&dir=): the backend sorts paged lists, "All" mode sorts here.
+  const tableSort = useTableSort((k) => TASK_SORT_KEYS.has(k));
   useEffect(() => {
     setCurrentPage(1);
-  }, [debouncedSearch, activeStatus, activeCategory]);
+  }, [debouncedSearch, activeStatus, activeCategory, tableSort.key, tableSort.dir]);
   const [showAttachment, setShowAttachment] = useState(false);
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
   const [isNewTaskModalOpen, setIsNewTaskModalOpen] = useState(false);
@@ -290,7 +296,7 @@ const Tasks = () => {
 
   interface TasksPage { rows: any[]; total: number; statusCounts: Record<number, number> }
   const { data: tasksResult, isLoading: tasksLoading } = useQuery<TasksPage>({
-    queryKey: ["tasks", itemsPerPage, currentPage, debouncedSearch, activeStatus, activeCategory],
+    queryKey: ["tasks", itemsPerPage, currentPage, debouncedSearch, activeStatus, activeCategory, itemsPerPage === "all" ? null : tableSort.key, itemsPerPage === "all" ? null : tableSort.dir],
     queryFn: async () => {
       if (itemsPerPage === "all") {
         // "All" keeps the legacy full fetch, filtered client-side exactly
@@ -314,6 +320,8 @@ const Tasks = () => {
         search: debouncedSearch || undefined,
         status: activeStatus !== "all" ? activeStatus : undefined,
         category: activeCategory !== "all" ? activeCategory : undefined,
+        sort: tableSort.key || undefined,
+        dir: tableSort.key ? tableSort.dir : undefined,
       });
       if (Array.isArray(res)) return { rows: [], total: 0, statusCounts: {} };
       const statusCounts: Record<number, number> = {};
@@ -427,11 +435,42 @@ const Tasks = () => {
   // (filtered) task collection, so that shortfall is exactly the Todo count
   // needed, starting from wherever the previous page(s) left off. "All"
   // mode already has every task loaded, so every todo joins them too.
+  // What each column is sorted by in the browser: "All" mode (every row is
+  // loaded) and the personal Todos that follow the tasks — the same values
+  // the backend sorts tasks by.
+  const taskSortValue = (t: any, key: string): unknown => {
+    switch (key) {
+      case "name": return t.name;
+      case "category": return t.isTodo ? "To-Do" : t.category || "To-Do";
+      case "status": return t.displayStatus;
+      case "startdate": return t.startdate;
+      case "duedate": return t.duedate;
+      case "assigned": {
+        const first = Array.isArray(t.assignees) ? t.assignees[0] : null;
+        if (!first) return null;
+        const id = typeof first === "object" ? first._id : first;
+        const m = typeof first === "object" && first.firstname ? first : staffMembers.find((x: any) => x._id === id);
+        return m ? `${m.firstname || ""} ${m.lastname || ""}`.trim() : null;
+      }
+      case "branch": return typeof t.branch === "object" ? t.branch?.name : t.branch;
+      case "tags": return Array.isArray(t.tags) ? t.tags[0] : t.tags;
+      case "priority": return t.displayPriority;
+      default: return null;
+    }
+  };
+  const sortTaskRows = (rows: any[]) =>
+    tableSort.key ? sortRows(rows, (t) => taskSortValue(t, tableSort.key as string), tableSort.dir) : rows;
+  const sortedTodos = sortTaskRows(filteredTodos);
+
   const todosNeeded = itemsPerPage === "all" ? filteredTodos.length : Math.max(0, itemsPerPage - tasksOnPage.length);
   const todoStart = itemsPerPage === "all" ? 0 : Math.max(0, pageStart - totalTasks);
-  const todoSlice = filteredTodos.slice(todoStart, todoStart + todosNeeded);
+  const todoSlice = sortedTodos.slice(todoStart, todoStart + todosNeeded);
 
-  const filteredTasks = [...normalizedTasksOnPage, ...todoSlice];
+  // Paged: tasks come sorted from the server, Todos (sorted too) fill the rest.
+  // "All": every task and Todo is here, so they are sorted together.
+  const filteredTasks = itemsPerPage === "all"
+    ? sortTaskRows([...normalizedTasksOnPage, ...todoSlice])
+    : [...normalizedTasksOnPage, ...todoSlice];
 
   // Independent of the currently active search/status/category filters —
   // matches prior behavior (computed from the full, unfiltered list).
@@ -1450,15 +1489,15 @@ const Tasks = () => {
                       />
                     </TableHead>
                     <TableHead className="w-16">#</TableHead>
-                    <TableHead className="min-w-[200px]">Name</TableHead>
-                    <TableHead>Category</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Start Date</TableHead>
-                    <TableHead>Due Date</TableHead>
-                    <TableHead>Assigned to</TableHead>
-                    {canUseBranch && <TableHead>Branch</TableHead>}
-                    <TableHead>Tags</TableHead>
-                    <TableHead>Priority</TableHead>
+                    <TableHead className="min-w-[200px]" {...tableSort.headProps("name")}>Name</TableHead>
+                    <TableHead {...tableSort.headProps("category")}>Category</TableHead>
+                    <TableHead {...tableSort.headProps("status")}>Status</TableHead>
+                    <TableHead {...tableSort.headProps("startdate")}>Start Date</TableHead>
+                    <TableHead {...tableSort.headProps("duedate")}>Due Date</TableHead>
+                    <TableHead {...tableSort.headProps("assigned")}>Assigned to</TableHead>
+                    {canUseBranch && <TableHead {...tableSort.headProps("branch")}>Branch</TableHead>}
+                    <TableHead {...tableSort.headProps("tags")}>Tags</TableHead>
+                    <TableHead {...tableSort.headProps("priority")}>Priority</TableHead>
                     <TableHead className="sticky right-0 bg-muted z-10 text-right shadow-[-6px_0_10px_-4px_rgba(0,0,0,0.06)] border-l border-border/40">Actions</TableHead>
                   </TableRow>
                 </TableHeader>

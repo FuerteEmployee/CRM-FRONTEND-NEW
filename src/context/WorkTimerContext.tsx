@@ -7,6 +7,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { utilityService } from "@/api/services/utility.service";
 import { usePermissionContext } from "@/context/PermissionContext";
+import { toast } from "sonner";
 
 export type WorkStatus = {
   serverNow: string;
@@ -77,6 +78,26 @@ export function WorkTimerProvider({ children }: { children: React.ReactNode }) {
     const id = window.setInterval(beat, HEARTBEAT_MS);
     return () => window.clearInterval(id);
   }, [enabled, open]);
+
+  // Task marked Complete → the server stopped its timer and saved the time
+  // (api/client.js sends this event). Refresh the top bar right away.
+  useEffect(() => {
+    if (!enabled) return;
+    const onStopped = (e: Event) => {
+      const list = ((e as CustomEvent).detail || []) as { staff: string; hours: number; taskName?: string }[];
+      qc.invalidateQueries({ queryKey: KEY });
+      qc.invalidateQueries({ queryKey: ["timesheets"] });
+      const mine = list.find((t) => String(t.staff) === String(user?._id));
+      if (mine) {
+        const h = Number(mine.hours) || 0;
+        toast.success(`Task completed — timer stopped`, {
+          description: h > 0 ? `${mine.taskName ? `"${mine.taskName}": ` : ""}${h.toFixed(2)} hours saved` : "Less than the rounding step — nothing saved",
+        });
+      }
+    };
+    window.addEventListener("crm:task-timer-stopped", onStopped);
+    return () => window.removeEventListener("crm:task-timer-stopped", onStopped);
+  }, [enabled, qc, user?._id]);
 
   const now = useCallback(() => Date.now() + offset.current, []);
   const workedToday = useCallback((atMs?: number) => {
