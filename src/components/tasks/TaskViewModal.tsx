@@ -33,8 +33,10 @@ import {
   ChevronDown,
   ChevronUp,
   X,
-  Edit2
+  Edit2,
+  Copy
 } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { formatDate } from "@/lib/dateFormat";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { taskService } from "@/api/services/task.service";
@@ -46,10 +48,13 @@ import { useToast } from "@/hooks/use-toast";
 import { useCurrency } from "@/context/CurrencyContext";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useSettings } from "@/context/SettingsContext";
+import { useTick, useWorkTimer } from "@/context/WorkTimerContext";
 import { isTrinetraPilotUser } from "@/lib/trinetraPilot";
 import { InquiryOutcomeDialog } from "@/components/tasks/InquiryOutcomeDialog";
 import { TaskVoiceNotes, isAudioFile } from "@/components/tasks/TaskVoiceNotes";
 import { Mic } from "lucide-react";
+import { useReminderSettings } from "@/lib/reminderSettings";
+import { ReminderQuickTimes, ReminderReadyText } from "@/components/reminders/ReminderQuickFill";
 
 interface TaskViewModalProps {
   isOpen: boolean;
@@ -58,6 +63,11 @@ interface TaskViewModalProps {
   staffOptions: any[]; // active staff — offered in pickers
   allStaffOptions?: any[]; // every staff incl. inactive — used only to show names
   allTasks?: any[]; // for references if needed
+  /** "⋯" menu → Edit. Given by the Tasks page (opens its Edit Task form);
+   *  elsewhere the menu opens the Tasks page with that form. */
+  onEdit?: (task: any) => void;
+  /** "⋯" menu → Copy: a new task pre-filled from this one. */
+  onCopy?: (task: any) => void;
 }
 
 const taskStatusConfig = [
@@ -75,11 +85,25 @@ const priorityLabels: Record<number, string> = {
   4: "Urgent",
 };
 
-export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOptions }: TaskViewModalProps) => {
+export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOptions, onEdit, onCopy }: TaskViewModalProps) => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { symbol } = useCurrency();
-  const { user, isAdmin, isModuleEnabled } = usePermissions();
+  const { user, isAdmin, isModuleEnabled, can } = usePermissions();
+  const navigate = useNavigate();
+  const location = useLocation();
+  // "⋯" menu next to Task Info — same rights as the Actions column on the Tasks page.
+  const canEditTask = isAdmin || !!can?.("Tasks", "Edit");
+  const canCopyTask = !task?.isTodo && (isAdmin || !!can?.("Tasks", "Create"));
+  const runMenuAction = (action: "edit" | "copy") => {
+    const handler = action === "edit" ? onEdit : onCopy;
+    onClose();
+    if (handler) return handler(task);
+    // Opened outside the Tasks page (project / lead / overview): the Tasks page
+    // opens the same form from ?taskId=…&action=edit|copy.
+    const prefix = location.pathname.startsWith("/staff") ? "/staff" : "/admin";
+    navigate(`${prefix}/tasks?taskId=${task._id}&action=${action}`);
+  };
   const isPilot = isTrinetraPilotUser(user?.email);
   // Branch is sourced from the HRMS module — only show it when the
   // tenant's plan actually includes HRMS, even for a pilot-flagged user.
@@ -100,20 +124,32 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
   const [reminderStaffId, setReminderStaffId] = useState("");
   const [reminderDescription, setReminderDescription] = useState("");
   const [reminderNotifyEmail, setReminderNotifyEmail] = useState(false);
+  // Setup > Settings > Reminders: quick times, ready texts, default staff.
+  const reminderDefaults = useReminderSettings();
 
   const [isOutcomeOpen, setIsOutcomeOpen] = useState(false);
   const [isAddChecklistOpen, setIsAddChecklistOpen] = useState(false);
   const [checklistTitle, setChecklistTitle] = useState("");
   const [checklistAssignedTo, setChecklistAssignedTo] = useState("");
 
-  const [isTimerRunning, setIsTimerRunning] = useState(false);
+  // Task timer: real tasks use the server timer (context/WorkTimerContext) so it
+  // keeps running when this popup closes or the page reloads, and shows in the
+  // top bar. To-do items (not real tasks) keep the old popup-only timer.
+  const work = useWorkTimer();
+  const [localTimerRunning, setIsTimerRunning] = useState(false);
   const { getSetting } = useSettings();
   // Setup > Settings > Tasks > "Modal Width Class".
   const modalWidthClass = ({ "modal-lg": "max-w-[1000px]", "modal-xl": "max-w-[1200px]", "modal-xxl": "max-w-[1400px]" } as Record<string, string>)[
     String(getSetting("taskModalWidthClass", "modal-lg") || "modal-lg").trim()
   ] || "max-w-[1000px]";
-  const [timerStartMs, setTimerStartMs] = useState<number | null>(null);
-  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [localStartMs, setTimerStartMs] = useState<number | null>(null);
+  const [localElapsed, setElapsedSeconds] = useState(0);
+  const serverTimerHere = !!task && !task.isTodo && work.enabled && work.status?.taskTimer?.taskId === String(task?._id);
+  const useServerTimer = !!task && !task.isTodo && work.enabled;
+  const isTimerRunning = useServerTimer ? serverTimerHere : localTimerRunning;
+  const timerStartMs = useServerTimer ? (serverTimerHere ? new Date(work.status!.taskTimer!.start).getTime() : null) : localStartMs;
+  useTick(useServerTimer && serverTimerHere);
+  const elapsedSeconds = useServerTimer ? (timerStartMs ? Math.max(0, Math.floor((work.now() - timerStartMs) / 1000)) : 0) : localElapsed;
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { data: timesheets = [] } = useQuery({
@@ -206,13 +242,13 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
 
   useEffect(() => {
     let interval: any;
-    if (isTimerRunning && timerStartMs) {
+    if (!useServerTimer && isTimerRunning && timerStartMs) {
       interval = setInterval(() => {
         setElapsedSeconds(Math.floor((Date.now() - timerStartMs) / 1000));
       }, 1000);
     }
     return () => clearInterval(interval);
-  }, [isTimerRunning, timerStartMs]);
+  }, [useServerTimer, isTimerRunning, timerStartMs]);
 
   // Drop unsaved description/comment/checklist drafts when the modal is (re)opened or switches task.
   useEffect(() => {
@@ -227,8 +263,11 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
     mutationFn: ({ id, isTodo, data }: { id: string; isTodo: boolean; data: any }) => 
       isTodo ? utilityService.updateTodo(id, data) : taskService.update(id, data),
     onSuccess: () => {
+      // ["tasks"] also covers the Project > Tasks list (key ["tasks", "project", id]).
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
       queryClient.invalidateQueries({ queryKey: ["todos"] });
+      queryClient.invalidateQueries({ queryKey: ["lead-tasks"] });
+      queryClient.invalidateQueries({ queryKey: ["project-activity"] });
       toast({ title: "Saved" });
     },
     onError: (err: any) => {
@@ -325,6 +364,13 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
     return staff ? staff.label : "Unknown";
   };
 
+  // Who created the task: the backend sends created_by_name; fall back to the staff list.
+  const creatorId = task.created_by && typeof task.created_by === "object" ? task.created_by._id : task.created_by;
+  const creatorName: string =
+    task.created_by_name ||
+    (creatorId ? (allStaffOptions || staffOptions).find(s => String(s.value) === String(creatorId))?.label : "") ||
+    "";
+
   // Setup > Settings > Tasks: timer round off + "Change task status to In Progress on timer started".
   const roundTimerHours = (seconds: number) => {
     const mode = String(getSetting("taskRoundOffTimer", "no") || "no");
@@ -336,14 +382,39 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
   };
 
   const handleToggleTimer = () => {
+    if (useServerTimer) {
+      const on = (v: any) => v === true || v === 1 || v === "1" || v === "true";
+      if (isTimerRunning) {
+        work.stopTask().then((r: any) => {
+          const h = Number(r?.entry?.hours || 0);
+          toast({ title: "Timer Stopped", description: h > 0 ? `Time entry saved: ${h.toFixed(2)} hours` : "Less than the rounding step — nothing saved" });
+          queryClient.invalidateQueries({ queryKey: ["timesheets", task._id] });
+        }).catch((err: any) => toast({ title: "Error", description: err?.response?.data?.message || err.message, variant: "destructive" }));
+      } else {
+        const other = work.status?.taskTimer;
+        work.startTask(String(task._id)).then(() => {
+          toast({ title: "Timer started", description: other ? `"${other.taskName}" timer was stopped and saved.` : "It keeps running in the top bar." });
+          if (other) queryClient.invalidateQueries({ queryKey: ["timesheets", other.taskId] });
+        }).catch((err: any) => toast({ title: "Error", description: err?.response?.data?.message || err.message, variant: "destructive" }));
+        if (on(getSetting("taskStatusInProgressOnTimer", false)) && Number(task.status) !== 2 && Number(task.status) !== 5) {
+          updateMutation.mutate({ id: task._id, isTodo: false, data: { status: 2 } });
+        }
+      }
+      return;
+    }
     if (isTimerRunning) {
       setIsTimerRunning(false);
       const hours = roundTimerHours(elapsedSeconds);
       if (hours > 0) {
+        // start_time / end_time: when the work was done (Reports > Staff Work / Project Work).
+        const relId = task.rel_id && typeof task.rel_id === "object" ? task.rel_id._id : task.rel_id;
         timeEntryService.createTimeEntry({
           task: task._id,
           hours,
-          date: new Date()
+          date: new Date(),
+          start_time: timerStartMs ? new Date(timerStartMs) : undefined,
+          end_time: new Date(),
+          ...(task.rel_type === "project" && relId ? { project: String(relId) } : {}),
         }).then(() => {
           toast({ title: "Timer Stopped", description: `Time entry saved: ${hours.toFixed(2)} hours` });
           setElapsedSeconds(0);
@@ -406,7 +477,9 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
     setReminderDate("");
     setReminderDescription("");
     setReminderNotifyEmail(false);
-    setReminderStaffId(user?._id || "");
+    // Me, or the task's first assignee (Setup > Settings > Reminders).
+    const firstAssignee = task?.assignees?.[0];
+    setReminderStaffId(reminderDefaults.defaultStaff(firstAssignee?._id || firstAssignee) || user?._id || "");
     setIsAddReminderOpen(true);
   };
 
@@ -429,7 +502,8 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
       rel_type: "task",
       staff: isAdmin ? reminderStaffId : user?._id,
       description: reminderDescription.trim(),
-      date: reminderDate,
+      // The browser's local time as a real moment (the server may run in another time zone).
+      date: new Date(reminderDate).toISOString(),
       notify_by_email: reminderNotifyEmail,
     };
     if (editingReminderId) {
@@ -481,6 +555,11 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
             <div className="space-y-4">
               <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">
                 Created at {task.dateadded ? formatDate(task.dateadded) : (task.createdAt ? formatDate(task.createdAt) : "Unknown Date")}
+                {creatorName && (
+                  <>
+                    {" "}by <span className="text-slate-700 normal-case">{creatorName}</span>
+                  </>
+                )}
               </div>
               <div className="flex items-center gap-3">
                 <Button 
@@ -673,11 +752,33 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
                   <HelpCircle className="h-4 w-4 opacity-50" />
                   Task Info
                 </div>
-                <div className="flex gap-1">
-                  <div className="h-1.5 w-1.5 rounded-full border border-slate-400" />
-                  <div className="h-1.5 w-1.5 rounded-full border border-slate-400" />
-                  <div className="h-1.5 w-1.5 rounded-full border border-slate-400" />
-                </div>
+                {(canEditTask || canCopyTask) && (
+                  <DropdownMenu modal={false}>
+                    <DropdownMenuTrigger asChild>
+                      <button
+                        type="button"
+                        aria-label="Task actions"
+                        className="flex gap-1 rounded-md px-1.5 py-1.5 hover:bg-slate-200/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                      >
+                        <span className="h-1.5 w-1.5 rounded-full border border-slate-400" />
+                        <span className="h-1.5 w-1.5 rounded-full border border-slate-400" />
+                        <span className="h-1.5 w-1.5 rounded-full border border-slate-400" />
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-36">
+                      {canEditTask && (
+                        <DropdownMenuItem onSelect={() => runMenuAction("edit")} className="gap-2 cursor-pointer">
+                          <Edit2 className="h-3.5 w-3.5" /> Edit
+                        </DropdownMenuItem>
+                      )}
+                      {canCopyTask && (
+                        <DropdownMenuItem onSelect={() => runMenuAction("copy")} className="gap-2 cursor-pointer">
+                          <Copy className="h-3.5 w-3.5" /> Copy
+                        </DropdownMenuItem>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
               </div>
 
               <div className="space-y-3 text-sm">
@@ -980,8 +1081,14 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
               <DialogTitle>{editingReminderId ? "Edit Reminder" : "Create Reminder"}</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-2">
+              {!reminderDefaults.moduleOn("task") && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+                  Task reminder notifications are turned off in Setup &gt; Settings &gt; Reminders. It will be saved, but nobody will be notified.
+                </div>
+              )}
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Date to be notified</label>
+                <ReminderQuickTimes onPick={setReminderDate} />
                 <Input
                   type="datetime-local"
                   value={reminderDate}
@@ -1004,7 +1111,10 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
               )}
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Description</label>
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Description</label>
+                  <ReminderReadyText onPick={setReminderDescription} />
+                </div>
                 <Textarea
                   value={reminderDescription}
                   onChange={(e) => setReminderDescription(e.target.value)}

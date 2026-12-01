@@ -64,6 +64,8 @@ import i18n from "@/i18n/config";
 import { APP_LANGUAGES, applyAppLanguage } from "@/lib/appLanguage";
 import { clearThemeFromDom } from "@/lib/themeUtils";
 import { isSuperAdminEnabled } from "@/lib/panelBranding";
+import { guardedLogout } from "@/lib/logoutGuard";
+import { WorkTimerWidget } from "@/components/layout/WorkTimerWidget";
 
 
 export function TopNavbar() {
@@ -99,7 +101,8 @@ export function TopNavbar() {
     { label: "Ticket", icon: Headphones, path: `${base}/support/create`, color: "text-pink-500 bg-pink-50 dark:bg-pink-500/10", permission: "Support", moduleKey: "support" },
     { label: "Event", icon: CalendarPlus, path: `${base}/calendar`, color: "text-teal-500 bg-teal-50 dark:bg-teal-500/10", permission: "Calendar", moduleKey: "calendar" },
   ].filter((item) => ((typeof can === "function" ? can(item.permission, "Create") : true) || canView(item.permission)) && (!item.moduleKey || isModuleEnabled(item.moduleKey)));
-  const { notifications, unreadCount, markAllAsRead, markAsRead } = useNotificationContext();
+  const { notifications, unreadCount, markAllAsRead, markAsRead, notificationsPath = "/admin/notifications" } = useNotificationContext();
+  const [bellOpen, setBellOpen] = useState(false);
   const { toast } = useToast();
 
   // Resolve the current text to a CRM page and navigate there.
@@ -200,12 +203,16 @@ export function TopNavbar() {
   };
 
   const handleLogout = async () => {
-    clearThemeFromDom();
-    await logout();
-    // Drop this tenant's branding and fall back to the public/global settings
-    refreshSettings();
     const loginTarget = isStaff ? "/staff/login" : (user?.is_superadmin && isSuperAdminEnabled()) ? "/super-admin/login" : "/admin/login";
-    navigate(loginTarget);
+    // Staff with tasks due today / overdue are not logged out — a popup lists
+    // the tasks instead (lib/logoutGuard.ts). The steps below run only on a real logout.
+    await guardedLogout(async () => {
+      clearThemeFromDom();
+      await logout();
+      // Drop this tenant's branding and fall back to the public/global settings
+      refreshSettings();
+      navigate(loginTarget);
+    });
   };
 
   // i18next: instant switch — no page reload, no Google Translate cookie.
@@ -345,6 +352,10 @@ export function TopNavbar() {
 
       {/* Quick Action Icons */}
       <div className="flex items-center gap-0.5 md:gap-1 ml-auto">
+        {/* Work-day timer: Start Work / running clock (context/WorkTimerContext) */}
+        <div className="mr-1">
+          <WorkTimerWidget />
+        </div>
         {/* Settings - visible on md and up with text, always icon */}
         <NavLink to={`${base}/setup`} className="hidden sm:inline-flex">
           <Button
@@ -456,8 +467,8 @@ export function TopNavbar() {
           <ShareMenuContent open={mobileShareOpen} />
         </Popover>
 
-        {/* Notifications */}
-        <Popover>
+        {/* Notifications: latest 10 here; "View All Notifications" opens the full page */}
+        <Popover open={bellOpen} onOpenChange={setBellOpen}>
           <PopoverTrigger asChild>
             <Button
               variant="ghost"
@@ -468,8 +479,8 @@ export function TopNavbar() {
             >
               <Bell className="h-4 w-4" />
               {unreadCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-[10px] text-destructive-foreground font-medium animate-scale-in">
-                  {unreadCount}
+                <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 px-0.5 items-center justify-center rounded-full bg-destructive text-[10px] text-destructive-foreground font-medium animate-scale-in">
+                  {unreadCount > 99 ? "99+" : unreadCount}
                 </span>
               )}
             </Button>
@@ -492,11 +503,12 @@ export function TopNavbar() {
                   No notifications yet.
                 </div>
               ) : (
-                notifications.map((n) => (
+                notifications.slice(0, 10).map((n) => (
                   <div
                     key={n.id}
                     onClick={() => {
                       markAsRead(n.id);
+                      setBellOpen(false);
                       if (n.link) {
                         let targetLink = n.link;
                         if (isStaff && targetLink.startsWith("/admin")) {
@@ -524,6 +536,17 @@ export function TopNavbar() {
                   </div>
                 ))
               )}
+              {/* At the bottom of the list: the full history page (1 year, Load more). */}
+              <button
+                type="button"
+                onClick={() => {
+                  setBellOpen(false);
+                  navigate(notificationsPath);
+                }}
+                className="w-full border-t p-2.5 text-xs font-semibold text-primary hover:bg-muted/50"
+              >
+                View All Notifications
+              </button>
             </div>
           </PopoverContent>
         </Popover>

@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/select";
 import { Search, Filter, ArrowLeft } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { projectService } from "@/api/services/project.service";
+import { taskService } from "@/api/services/task.service";
 import { staffService } from "@/api/services/staff.service";
 import { formatDate } from "@/lib/dateFormat";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -24,6 +24,9 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmp
 import { ExportButton } from "@/components/ui/export-button";
 import { TaskViewModal } from "@/components/tasks/TaskViewModal";
 import { defaultPageSize } from "@/lib/tablePageSize";
+
+// Page size meaning "All" (every row).
+const ALL_ROWS = Number.MAX_SAFE_INTEGER;
 
 const taskStatusConfig = [
   { id: 1, label: "Not Started", bg: "bg-slate-100", text: "text-slate-700", border: "border-slate-200" },
@@ -66,7 +69,9 @@ const TaskOverview = () => {
   const { data: rawTasks = [], isLoading: tasksLoading } = useQuery<any[]>({
     queryKey: ["tasks-overview"],
     queryFn: async () => {
-      const res: any = await projectService.getTasks();
+      // Use taskService.getAll() — this endpoint runs enrichTasks() which adds
+      // created_by_name (who created the task) and all other computed fields.
+      const res: any = await taskService.getAll();
       return Array.isArray(res) ? res : res?.data ?? [];
     },
   });
@@ -109,11 +114,12 @@ const TaskOverview = () => {
 
   // Pagination logic
   const totalItems = filteredTasks.length;
-  const totalPages = Math.ceil(totalItems / itemsPerPage);
-  const paginatedTasks = filteredTasks.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
+  // "All" = every task (no 1000 cap). The page is kept inside the range so a
+  // bigger page size or a narrower filter never shows an empty table.
+  const pageSize = itemsPerPage >= ALL_ROWS ? Math.max(totalItems, 1) : itemsPerPage;
+  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+  const safePage = Math.min(Math.max(currentPage, 1), totalPages);
+  const paginatedTasks = filteredTasks.slice((safePage - 1) * pageSize, safePage * pageSize);
 
   return (
     <DashboardLayout>
@@ -205,7 +211,7 @@ const TaskOverview = () => {
             {/* Table Header Controls */}
             <div className="p-4 border-b flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-50/50">
               <div className="flex items-center gap-4">
-                <Select value={itemsPerPage.toString()} onValueChange={(v) => setItemsPerPage(parseInt(v))}>
+                <Select value={itemsPerPage >= ALL_ROWS ? "all" : itemsPerPage.toString()} onValueChange={(v) => { setItemsPerPage(v === "all" ? ALL_ROWS : parseInt(v)); setCurrentPage(1); }}>
                   <SelectTrigger className="w-[70px] h-9 bg-white border-slate-200 rounded-lg text-xs">
                     <SelectValue />
                   </SelectTrigger>
@@ -214,7 +220,7 @@ const TaskOverview = () => {
                     <SelectItem value="25">25</SelectItem>
                     <SelectItem value="50">50</SelectItem>
                     <SelectItem value="100">100</SelectItem>
-                    <SelectItem value="1000">ALL</SelectItem>
+                    <SelectItem value="all">All</SelectItem>
                   </SelectContent>
                 </Select>
                 
@@ -247,6 +253,8 @@ const TaskOverview = () => {
                 <TableHeader>
                   <TableRow>
                     <TableHead className="min-w-[220px]">Name</TableHead>
+                    <TableHead>Created By</TableHead>
+                    <TableHead>Created At</TableHead>
                     <TableHead>Start Date</TableHead>
                     <TableHead>Due Date</TableHead>
                     <TableHead>Status</TableHead>
@@ -260,13 +268,13 @@ const TaskOverview = () => {
                   {tasksLoading ? (
                     Array.from({ length: 5 }).map((_, i) => (
                       <TableRow key={i}>
-                        <TableCell colSpan={8}>
+                        <TableCell colSpan={10}>
                           <Skeleton className="h-10 w-full" />
                         </TableCell>
                       </TableRow>
                     ))
                   ) : paginatedTasks.length === 0 ? (
-                    <TableEmpty colSpan={8}>No tasks found matching current filters</TableEmpty>
+                    <TableEmpty colSpan={10}>No tasks found matching current filters</TableEmpty>
                   ) : (
                     paginatedTasks.map((task) => {
                       const status = taskStatusConfig.find(s => s.id === task.status) || taskStatusConfig[0];
@@ -284,6 +292,12 @@ const TaskOverview = () => {
                             >
                               {task.name}
                             </span>
+                          </TableCell>
+                          <TableCell className="text-sm text-slate-600 font-medium">
+                            {task.created_by_name || "-"}
+                          </TableCell>
+                          <TableCell className="text-sm text-slate-600">
+                            {task.dateadded ? formatDate(task.dateadded) : task.createdAt ? formatDate(task.createdAt) : "-"}
                           </TableCell>
                           <TableCell>
                             {task.startdate ? formatDate(task.startdate) : "-"}
@@ -338,10 +352,10 @@ const TaskOverview = () => {
             {/* Pagination */}
             {!tasksLoading && filteredTasks.length > 0 && (
               <TablePagination
-                page={currentPage}
-                pageSize={itemsPerPage}
+                page={safePage}
+                pageSize={pageSize}
                 total={totalItems}
-                onPageChange={(p) => setCurrentPage(Math.min(Math.max(1, p), Math.max(totalPages, 1)))}
+                onPageChange={(p) => setCurrentPage(Math.min(Math.max(1, p), totalPages))}
               />
             )}
           </CardContent>
@@ -352,8 +366,14 @@ const TaskOverview = () => {
           <TaskViewModal
             isOpen={!!selectedTask}
             onClose={() => setSelectedTask(null)}
-            task={selectedTask}
+            task={{
+              ...selectedTask,
+              displayStatus: selectedTask.status || 1,
+              displayPriority: selectedTask.priority || 2,
+              isTodo: false,
+            }}
             staffOptions={staffOptions}
+            allStaffOptions={staffOptions}
           />
         )}
       </div>

@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { useLocation, useNavigate, type NavigateFunction } from "react-router-dom";
 import { usePermissionContext } from "@/context/PermissionContext";
 import { tourSequence, type TourTarget } from "./tourSteps";
+import { claimTour, releaseTour, useStartupPopups } from "@/lib/startupPopups";
 
 /**
  * Full-CRM demo tour.
@@ -123,20 +124,30 @@ export function TourContinuation() {
 /**
  * Runs `start` automatically the first time this user lands on the page
  * identified by `key` (remembered per user in this browser).
+ * Second in the opening popups (lib/startupPopups): it waits until the
+ * work-timer popup is closed, and the notifications wait until it is over.
  */
 export function useAutoTour(key: string, start: () => void) {
   const { user } = usePermissionContext() as any;
   const uid = user?._id || user?.id || user?.email;
   const startRef = useRef(start);
   startRef.current = start;
+  const { tourMayStart: mayStart } = useStartupPopups();
+  const storageKey = uid ? `demo_tour_seen:${uid}:${key}` : "";
+  const unseen = (() => {
+    if (!storageKey) return false;
+    try { return !localStorage.getItem(storageKey); } catch { return false; }
+  })();
+
+  // Hold the notifications back while this tour is waiting for its turn.
   useEffect(() => {
-    if (!uid) return;
-    const storageKey = `demo_tour_seen:${uid}:${key}`;
-    try {
-      if (localStorage.getItem(storageKey)) return;
-    } catch {
-      return;
-    }
+    if (!unseen) return;
+    claimTour();
+    return () => releaseTour();
+  }, [unseen]);
+
+  useEffect(() => {
+    if (!unseen || !mayStart) return;
     const t = setTimeout(() => {
       try {
         localStorage.setItem(storageKey, "1");
@@ -144,7 +155,9 @@ export function useAutoTour(key: string, start: () => void) {
         /* ignore */
       }
       startRef.current();
+      // From here the running tour itself (sessionStorage) holds the notifications back.
+      releaseTour();
     }, 1800);
     return () => clearTimeout(t);
-  }, [uid, key]);
+  }, [unseen, mayStart, storageKey]);
 }

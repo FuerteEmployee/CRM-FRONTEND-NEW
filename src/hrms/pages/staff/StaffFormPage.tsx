@@ -159,7 +159,7 @@ const FEATURES_CONFIG = [
     name: "Purchases",
     caps: ["View (Own)", "View(Global)", "Create", "Edit", "Delete"],
   },
-  { name: "Reports", caps: ["View(Global)", "View Timesheets Report"] },
+  { name: "Reports", caps: ["View(Global)", "View Timesheets Report", "View All Staff Work"] },
   { name: "Staff Roles", caps: ["View(Global)", "Create", "Edit", "Delete"] },
   { name: "Settings", caps: ["View(Global)", "Edit"] },
   { name: "Staff", caps: ["View(Global)", "Create", "Edit", "Delete"] },

@@ -44,7 +44,7 @@ import {
   KanbanSquare, Mic, X, Zap
 } from "lucide-react";
 import { ExportButton } from "@/components/ui/export-button";
-import { ImportButton } from "@/components/ui/import-button";
+import { ImportDialog, type ImportColumn } from "@/components/ui/import-dialog";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { projectService } from "@/api/services/project.service";
 import { utilityService } from "@/api/services/utility.service";
@@ -91,6 +91,22 @@ const priorityLabels: Record<number, string> = {
   4: "Urgent",
 };
 
+// Import popup columns = sample-file headers; processTaskRows reads them via getField.
+const TASK_IMPORT_COLUMNS: ImportColumn[] = [
+  { key: "Task Name", sample: "Call the client about renewal", required: true, aliases: ["Name", "Subject", "Task", "Title"] },
+  { key: "Description", sample: "Discuss next year's plan", aliases: ["Details", "Notes", "Remarks"] },
+  { key: "Status", sample: "Not Started", aliases: ["Task Status"] },
+  { key: "Priority", sample: "Medium" },
+  { key: "Start Date", sample: "2026-12-01", aliases: ["startdate", "Start", "From"] },
+  { key: "Due Date", sample: "2026-12-05", aliases: ["duedate", "Deadline", "End Date", "Due"] },
+];
+
+// New tasks start today (local date — toISOString() would give yesterday before 05:30 IST).
+const todayYmd = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
 const Tasks = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const view = searchParams.get("view") === "kanban" ? "kanban" : "list";
@@ -101,7 +117,7 @@ const Tasks = () => {
     hourly_rate: "",
     related_to: "",
     rel_id: "",
-    startdate: "",
+    startdate: todayYmd(),
     duedate: "",
     priority: "2",
     repeat_every: "none",
@@ -142,6 +158,7 @@ const Tasks = () => {
   const [isNewTaskModalOpen, setIsNewTaskModalOpen] = useState(false);
   useOpenCreateModal(() => setIsNewTaskModalOpen(true));
   const [editingTask, setEditingTask] = useState<any>(null);
+  const [copyingFrom, setCopyingFrom] = useState<any>(null);
   const [selectedViewTask, setSelectedViewTask] = useState<any>(null);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
   const [selectedTasks, setSelectedTasks] = useState<string[]>([]);
@@ -158,6 +175,41 @@ const Tasks = () => {
   const [isBulkLoading, setIsBulkLoading] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  // A notification link (/tasks?taskId=…, "New task assigned" / "Task status
+  // changed") opens that task straight away; the param is then dropped so
+  // closing the task does not reopen it.
+  // &action=edit|copy (task view "⋯" menu from a project / lead / overview page)
+  // opens the Edit Task / copy form instead of the view.
+  const linkedTaskId = searchParams.get("taskId");
+  useEffect(() => {
+    if (!linkedTaskId) return;
+    const action = searchParams.get("action");
+    let cancelled = false;
+    taskService
+      .getById(linkedTaskId)
+      .then((t: any) => {
+        if (cancelled || !t?._id) return;
+        if (action === "edit" && (isAdmin || can("Tasks", "Edit"))) return handleEdit(t);
+        if (action === "copy" && (isAdmin || can("Tasks", "Create"))) return handleCopy(t);
+        setSelectedViewTask(t);
+        setIsViewModalOpen(true);
+      })
+      .catch((err: any) => {
+        if (!cancelled) toast({ title: "Task not available", description: err?.message || "It may have been deleted or you no longer have access.", variant: "destructive" });
+      })
+      .finally(() => {
+        if (cancelled) return;
+        setSearchParams((prev) => {
+          const next = new URLSearchParams(prev);
+          next.delete("taskId");
+          next.delete("action");
+          return next;
+        }, { replace: true });
+      });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [linkedTaskId]);
   const { can, user, isStaff, isAdmin, isModuleEnabled } = usePermissions();
   const isPilot = isTrinetraPilotUser(user?.email);
   // Branch is sourced from the HRMS module — only show/fetch it when the
@@ -473,7 +525,7 @@ const Tasks = () => {
       const rawStatus = getField(row, "status");
       const rawPriority = getField(row, "priority");
       return {
-        name: getField(row, "name", "subject", "task", "taskname", "task name"),
+        name: getField(row, "task name", "name", "subject", "task", "taskname"),
         description: getField(row, "description"),
         status: statusNameToId[String(rawStatus).toLowerCase().trim()] ?? (Number(rawStatus) || 1),
         priority: priorityNameToId[String(rawPriority).toLowerCase().trim()] ?? (Number(rawPriority) || 2),
@@ -570,6 +622,7 @@ const Tasks = () => {
   const handleCloseModal = () => {
     setIsNewTaskModalOpen(false);
     setEditingTask(null);
+    setCopyingFrom(null);
     setFormData({
       public: false,
       billable: false,
@@ -577,7 +630,7 @@ const Tasks = () => {
       hourly_rate: "",
       related_to: "",
       rel_id: "",
-      startdate: "",
+      startdate: todayYmd(),
       duedate: "",
       priority: "2",
       repeat_every: "none",
@@ -594,7 +647,18 @@ const Tasks = () => {
     setShowAttachment(false);
   };
 
+  // Task view "⋯" → Copy: the New Task form, pre-filled from this task. Nothing
+  // is saved until "Save"; the copy starts as Not Started.
+  const handleCopy = (task: any) => {
+    handleEdit(task);
+    setEditingTask(null);
+    setCopyingFrom(task);
+    // Start date is required on a new task — an old task may not have one.
+    setFormData((prev) => ({ ...prev, status: 1, inquiry_outcome: "", startdate: prev.startdate || todayYmd() }));
+  };
+
   const handleEdit = (task: any) => {
+    setCopyingFrom(null);
     setEditingTask(task);
     setFormData({
       public: task.public || false,
@@ -742,6 +806,8 @@ const Tasks = () => {
           task={(selectedViewTask && paginatedTasks.find((t: any) => t._id === selectedViewTask._id)) || selectedViewTask}
           staffOptions={staffOptions}
           allStaffOptions={allStaffOptions}
+          onEdit={(isAdmin || can("Tasks", "Edit")) ? handleEdit : undefined}
+          onCopy={(isAdmin || can("Tasks", "Create")) ? handleCopy : undefined}
         />
         <InquiryOutcomeDialog
           isOpen={!!outcomeTask}
@@ -776,7 +842,16 @@ const Tasks = () => {
           {(isAdmin || isStaff || can("Tasks", "Create")) && (
             <div className="flex flex-wrap gap-2 items-center">
               {(isAdmin || can("Tasks", "Create")) && (
-                <ImportButton onData={processTaskRows} loading={importTasksMutation.isPending} label="Import Tasks" />
+                <ImportDialog
+                  title="Import Tasks"
+                  triggerLabel="Import Tasks"
+                  columns={TASK_IMPORT_COLUMNS}
+                  onData={processTaskRows}
+                  loading={importTasksMutation.isPending}
+                  templateFilename="tasks_sample_import.xlsx"
+                  sheetName="Tasks"
+                  mappingNote="Status: Not Started / In Progress / Testing / Awaiting Feedback / Complete. Priority: Low / Medium / High / Urgent. Dates as YYYY-MM-DD."
+                />
               )}
               <Dialog open={isNewTaskModalOpen} onOpenChange={(open) => (open ? setIsNewTaskModalOpen(true) : handleCloseModal())}>
                 {/* Only the "New Task" button needs Create — the dialog itself stays,
@@ -792,7 +867,7 @@ const Tasks = () => {
                 <DialogContent className="max-w-4xl max-h-[90vh] p-0 overflow-hidden flex flex-col bg-white">
                   <DialogHeader className="p-6 bg-white border-b border-slate-100 flex-shrink-0">
                     <DialogTitle className="text-xl font-bold text-slate-800">
-                      {editingTask ? "Edit task" : "Add new task"}
+                      {editingTask ? "Edit task" : copyingFrom ? "Copy task" : "Add new task"}
                     </DialogTitle>
                   </DialogHeader>
                   <div className="flex-1 overflow-y-auto p-6 space-y-8">
@@ -1166,7 +1241,7 @@ const Tasks = () => {
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 border-b gap-4">
               <div className="flex flex-wrap items-center gap-2">
                 <Select
-                  value={itemsPerPage.toString()}
+                  value={itemsPerPage === "all" ? "All" : itemsPerPage.toString()}
                   onValueChange={(val) => {
                     setItemsPerPage(val === "All" ? "all" : Number(val));
                     setCurrentPage(1);
@@ -1384,7 +1459,7 @@ const Tasks = () => {
                     {canUseBranch && <TableHead>Branch</TableHead>}
                     <TableHead>Tags</TableHead>
                     <TableHead>Priority</TableHead>
-                    <TableHead className="sticky right-0 bg-muted/90 backdrop-blur-sm z-10 text-right shadow-[-6px_0_10px_-4px_rgba(0,0,0,0.06)] border-l border-border/40">Actions</TableHead>
+                    <TableHead className="sticky right-0 bg-muted z-10 text-right shadow-[-6px_0_10px_-4px_rgba(0,0,0,0.06)] border-l border-border/40">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -1521,7 +1596,7 @@ const Tasks = () => {
                               <span className="text-xs text-slate-400">-</span>
                             )}
                           </TableCell>
-                          <TableCell className="sticky right-0 bg-card/95 backdrop-blur-sm z-10 text-right shadow-[-6px_0_10px_-4px_rgba(0,0,0,0.06)] border-l border-border/40">
+                          <TableCell className="sticky right-0 bg-card z-10 text-right shadow-[-6px_0_10px_-4px_rgba(0,0,0,0.06)] border-l border-border/40">
                             <TableActions
                               onView={() => handleView(task)}
                               onEdit={(isAdmin || can("Tasks", "Edit")) ? () => handleEdit(task) : undefined}
