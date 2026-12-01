@@ -622,20 +622,40 @@ const Leads = () => {
     const defaultStatusId = statuses.length > 0 ? statuses[0]._id : undefined;
     const defaultSourceId = sources.length > 0 ? sources[0]._id : undefined;
 
+    // Perfex/MySQL exports store HTML line breaks in description.
+    const cleanText = (v: any) =>
+      String(v ?? "").replace(/<br\s*\/?>/gi, "\n").replace(/\r\n/g, "\n").replace(/<[^>]+>/g, "").trim();
+    const validDate = (v: any) => {
+      if (!v || String(v).startsWith("0000")) return undefined;
+      const d = new Date(String(v).replace(" ", "T"));
+      return isNaN(d.getTime()) ? undefined : d.toISOString();
+    };
+    // Old-system status/source are numeric IDs we can't resolve; only a
+    // textual name (e.g. "Hot") is passed on for the server to match.
+    const nameOrDefault = (v: any, def: any) => {
+      const s = String(v ?? "").trim();
+      return s && !/^\d+$/.test(s) ? s : def;
+    };
+
     const leadsData = rows.map((row: any) => ({
-      name: row.name || row.Name || "",
+      name: String(row.name || row.Name || "").trim(),
       email: row.email || row.Email || "",
       company: row.company || row.Company || "",
-      phonenumber: row.phonenumber || row.phone || row.Phone || "",
+      phonenumber: String(row.phonenumber || row.phone || row.Phone || "").trim(),
       position: row.position || row.Position || row.title || row.Title || "",
+      title: row.title || row.Title || "",
+      website: row.website || row.Website || "",
+      description: cleanText(row.description || row.Description),
       lead_value: Number(row.lead_value || row.leadValue || row.Value || 0) || 0,
       address: row.address || row.Address || "",
       city: row.city || row.City || "",
       state: row.state || row.State || "",
-      country: row.country || row.Country || "",
+      country: row.country && row.country !== "0" ? row.country : row.Country || "",
       zip: row.zip || row.Zip || "",
-      status: defaultStatusId,
-      source: defaultSourceId,
+      dateadded: validDate(row.dateadded),
+      lastcontact: validDate(row.lastcontact),
+      status: nameOrDefault(row.status ?? row.Status, defaultStatusId),
+      source: nameOrDefault(row.source ?? row.Source, defaultSourceId),
     }));
 
     const validLeads = leadsData.filter(l => l.name);

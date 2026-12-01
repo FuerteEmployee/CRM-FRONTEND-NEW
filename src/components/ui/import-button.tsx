@@ -42,8 +42,31 @@ export function ImportButton({ onData, loading, label = "Import" }: ImportButton
         },
         error: (err) => toast.error("Failed to read CSV: " + err.message),
       });
+    } else if (ext === "json") {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(String(e.target?.result ?? ""));
+          let rows: any = parsed;
+          // phpMyAdmin "Export to JSON" wraps rows as
+          // [{type:"header"},{type:"database"},{type:"table", data:[...]}]
+          if (Array.isArray(parsed)) {
+            const tbl = parsed.find((x: any) => x && x.type === "table" && Array.isArray(x.data));
+            if (tbl) rows = tbl.data;
+          } else if (parsed && Array.isArray(parsed.data)) {
+            rows = parsed.data;
+          } else if (parsed && Array.isArray(parsed.leads)) {
+            rows = parsed.leads;
+          }
+          if (!Array.isArray(rows) || !rows.length) { toast.error("JSON file has no rows"); return; }
+          onData(rows);
+        } catch {
+          toast.error("Failed to parse JSON file");
+        }
+      };
+      reader.readAsText(file);
     } else {
-      toast.error("Unsupported file type. Use .xlsx, .xls, or .csv");
+      toast.error("Unsupported file type. Use .xlsx, .xls, .csv, or .json");
     }
   };
 
@@ -52,7 +75,7 @@ export function ImportButton({ onData, loading, label = "Import" }: ImportButton
       <input
         ref={fileRef}
         type="file"
-        accept=".csv,.xlsx,.xls"
+        accept=".csv,.xlsx,.xls,.json"
         hidden
         onChange={(e) => {
           const file = e.target.files?.[0];

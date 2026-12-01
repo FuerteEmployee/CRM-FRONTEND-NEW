@@ -206,6 +206,7 @@ const Profile = () => {
                         value={formData.password}
                         onChange={handleChange}
                         placeholder="Min. 8 characters"
+                        autoComplete="new-password"
                       />
                     </div>
                     <div className="space-y-2">
@@ -217,6 +218,7 @@ const Profile = () => {
                         value={formData.confirmPassword}
                         onChange={handleChange}
                         placeholder="Re-enter new password"
+                        autoComplete="new-password"
                       />
                     </div>
                   </div>

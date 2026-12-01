@@ -15,7 +15,7 @@ const STAFF_IMPORT_COLUMNS: ImportColumn[] = [
   { key: "First Name", sample: "Jane", required: true, core: true },
   { key: "Last Name", sample: "Doe", required: true, core: true },
   { key: "Email", sample: "jane.doe@example.com", required: true, core: true },
-  { key: "Phone Number", sample: "9876543210", core: true },
+  { key: "Phone Number", sample: "9876543210", required: true, core: true },
   { key: "Role", sample: "Manager", core: true },
   { key: "Departments", sample: "Sales, Support", core: true },
   { key: "Active", sample: "Yes", core: true },
@@ -116,9 +116,13 @@ export default function SetupStaff() {
     onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ["staff"] });
       const count = data?.data?.count ?? data?.count ?? 0;
+      const dupEmails: string[] = data?.data?.duplicateEmails ?? data?.duplicateEmails ?? [];
+      const baseMsg = data?.data?.message ?? data?.message ?? `Imported ${count} staff member(s).`;
       toast({
         title: count === 0 ? "No New Staff Imported" : "Import Successful",
-        description: data?.data?.message ?? data?.message ?? `Imported ${count} staff member(s).`,
+        description: dupEmails.length
+          ? `${baseMsg} Already exist: ${dupEmails.slice(0, 10).join(", ")}${dupEmails.length > 10 ? ` +${dupEmails.length - 10} more` : ""}`
+          : baseMsg,
         variant: count === 0 ? "destructive" : "default",
       });
     },
