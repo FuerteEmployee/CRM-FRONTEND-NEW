@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { FileSpreadsheet, Loader2, Plus, Search } from "lucide-react";
 import * as XLSX from "xlsx";
 import { useToast } from "@/hooks/use-toast";
@@ -169,7 +169,7 @@ export const AddCatalogDialog = ({ open, onOpenChange, onAdded, onOpenItem, onAd
                     <TableHead className="text-right">DP</TableHead>
                     <TableHead className="text-right">EP</TableHead>
                     <TableHead>Lead time</TableHead>
-                    <TableHead className="text-right"><span className="sr-only">Action</span></TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}><span className="sr-only">Action</span></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -190,7 +190,7 @@ export const AddCatalogDialog = ({ open, onOpenChange, onAdded, onOpenItem, onAd
                       <TableCell className="text-right text-xs whitespace-nowrap">{r.entry ? formatInr(r.entry.distributor_price) : "—"}</TableCell>
                       <TableCell className="text-right text-xs whitespace-nowrap">{r.entry ? formatInr(r.entry.end_customer_price) : "—"}</TableCell>
                       <TableCell className="text-xs whitespace-nowrap">{r.entry?.lead_time || "—"}</TableCell>
-                      <TableCell className="text-right whitespace-nowrap">
+                      <TableCell className={`${STICKY_ACTION_CELL} whitespace-nowrap`}>
                         {r.status === "found" && (
                           <Button size="sm" className="h-7 gap-1" disabled={!!busy} onClick={() => add([r.query])} aria-label={`Add ${r.entry?.item_code || r.query} to PO Items`}>
                             <Plus className="h-3.5 w-3.5" /> Add to PO Items

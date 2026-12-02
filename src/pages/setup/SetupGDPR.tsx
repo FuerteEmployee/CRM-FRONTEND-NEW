@@ -7,7 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { RichTextEditor } from "@/components/shared/RichTextEditor";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableContainer, TableEmpty, TablePagination } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableContainer, TableEmpty, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import {
   Select,
   SelectContent,
@@ -1034,7 +1034,7 @@ export default function SetupGDPR() {
                             <TableHead>Description</TableHead>
                             <TableHead>Created</TableHead>
                             <TableHead>Last Update</TableHead>
-                            <TableHead className="text-right">Option</TableHead>
+                            <TableHead className={STICKY_ACTION_HEAD}>Option</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -1051,7 +1051,7 @@ export default function SetupGDPR() {
                                 <TableCell className="text-muted-foreground">{p.description || "-"}</TableCell>
                                 <TableCell className="text-muted-foreground">{formatDateShort(p.createdAt)}</TableCell>
                                 <TableCell className="text-muted-foreground">{formatDateShort(p.updatedAt)}</TableCell>
-                                <TableCell className="text-right">
+                                <TableCell className={STICKY_ACTION_CELL}>
                                   <div className="flex justify-end gap-1">
                                     {can("GDPR", "Edit") && (
                                       <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-primary" onClick={() => openPurposeModal(p)}>

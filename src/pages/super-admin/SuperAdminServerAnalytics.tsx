@@ -469,7 +469,7 @@ export default function SuperAdminServerAnalytics() {
                   <th className="py-3 px-3 font-semibold text-right">Projects</th>
                   <th className="py-3 px-3 font-semibold text-right">Invoiced / Collected</th>
                   <th className="py-3 px-3 font-semibold">Last Sync</th>
-                  <th className="py-3 px-4 font-semibold text-right">Action</th>
+                  <th className="py-3 px-4 font-semibold text-right sticky right-0 z-10 bg-gray-50 border-l border-gray-200 shadow-[-6px_0_10px_-4px_rgba(0,0,0,0.06)]">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -514,7 +514,7 @@ export default function SuperAdminServerAnalytics() {
                       <td className="py-3 px-3 text-xs text-gray-500 whitespace-nowrap">
                         {syncTs ? formatDistanceToNow(new Date(syncTs), { addSuffix: true }) : "Never"}
                       </td>
-                      <td className="py-3 px-4 text-right">
+                      <td className="py-3 px-4 text-right sticky right-0 z-10 bg-white border-l border-gray-200 shadow-[-6px_0_10px_-4px_rgba(0,0,0,0.06)]">
                         <Link
                           to={`/super-admin/server-analytics/${item.tenant_id}`}
                           className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 transition-colors"

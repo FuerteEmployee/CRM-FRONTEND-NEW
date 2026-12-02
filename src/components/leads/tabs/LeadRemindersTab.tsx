@@ -11,7 +11,7 @@ import { LeadReminderModal, type LeadReminderFormData } from "@/components/leads
 import { useNotificationContext } from "@/context/NotificationContext";
 import { useReminderSettings } from "@/lib/reminderSettings";
 import { toast } from "sonner";
-import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 
 const emptyForm: LeadReminderFormData = { date: "", staff: "", description: "", notify_by_email: false };
 
@@ -189,7 +189,7 @@ export function LeadRemindersTab({ lead }: { lead: any }) {
                 <TableHead>Remind</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Is notified?</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -210,7 +210,7 @@ export function LeadRemindersTab({ lead }: { lead: any }) {
                       {r.isnotified ? "Yes" : "No"}
                     </Badge>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className={STICKY_ACTION_CELL}>
                     <div className="flex items-center justify-end gap-0.5">
                       {isOpen ? (
                         <>

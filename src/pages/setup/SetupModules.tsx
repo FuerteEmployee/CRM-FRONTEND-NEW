@@ -19,7 +19,7 @@ import { moduleService } from "@/api/services/module.service";
 import { ExportButton } from "@/components/ui/export-button";
 import { useToast } from "@/hooks/use-toast";
 import { usePermissions } from "@/hooks/usePermissions";
-import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination } from "@/components/ui/table";
+import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 
 export default function SetupModules() {
   const { toast } = useToast();
@@ -177,7 +177,7 @@ export default function SetupModules() {
             <TableHeader>
               <TableRow>
                 {["Module", "Description", "Status", "Actions"].map((h) => (
-                  <TableHead key={h}>{h}</TableHead>
+                  <TableHead key={h} className={/^(actions?|options?)$/i.test(h) ? STICKY_ACTION_HEAD : undefined}>{h}</TableHead>
                 ))}
               </TableRow>
             </TableHeader>
@@ -210,7 +210,7 @@ export default function SetupModules() {
                         <span className="text-xs font-bold text-muted-foreground">{m.active ? "Active" : "Disabled"}</span>
                       </div>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className={STICKY_ACTION_CELL}>
                       {!m.core && canManage && (
                         <Button
                           variant="ghost"

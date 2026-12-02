@@ -19,7 +19,7 @@ import { ExportButton } from "@/components/ui/export-button";
 import { useToast } from "@/hooks/use-toast";
 import { formatDate } from "@/lib/dateFormat";
 import { usePermissions } from "@/hooks/usePermissions";
-import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination } from "@/components/ui/table";
+import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 
 export default function SetupEstimateRequestForms() {
   const navigate = useNavigate();
@@ -118,7 +118,7 @@ export default function SetupEstimateRequestForms() {
             <TableHeader>
               <TableRow>
                 {["ID", "Form Name", "Total Submissions", "Created", "Actions"].map((h) => (
-                  <TableHead key={h}>{h}</TableHead>
+                  <TableHead key={h} className={/^(actions?|options?)$/i.test(h) ? STICKY_ACTION_HEAD : undefined}>{h}</TableHead>
                 ))}
               </TableRow>
             </TableHeader>
@@ -147,7 +147,7 @@ export default function SetupEstimateRequestForms() {
                     <TableCell className="text-muted-foreground">
                       {form.createdAt ? formatDate(form.createdAt) : "-"}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className={STICKY_ACTION_CELL}>
                       <TableActions
                         onView={() => navigate(`/admin/setup/estimate-request/forms/${form._id}/preview`)}
                         onEdit={can("Estimate Request", "Edit") ? () => navigate(`/admin/setup/estimate-request/form-fields/${form._id}`) : undefined}

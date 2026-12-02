@@ -22,7 +22,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
-import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty } from "@/components/ui/table";
+import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 
 export default function SetupEstimateRequestFormFields() {
   const navigate = useNavigate();
@@ -67,7 +67,7 @@ export default function SetupEstimateRequestFormFields() {
                 <TableRow>
                   <TableHead>Form Name</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -88,7 +88,7 @@ export default function SetupEstimateRequestFormFields() {
                           {form.status?.name || "Active"}
                         </span>
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className={STICKY_ACTION_CELL}>
                         <div className="flex justify-end gap-2">
                           <Button 
                             variant="ghost" 

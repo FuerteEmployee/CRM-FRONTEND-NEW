@@ -209,7 +209,7 @@ import {
   CommandInput,
   CommandItem
 } from "@/components/ui/command";
-import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination } from "@/components/ui/table";
+import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { RichTextEditor } from "@/components/shared/RichTextEditor";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useReminderSettings } from "@/lib/reminderSettings";
@@ -2083,7 +2083,7 @@ export default function CustomerView() {
                                 <TableRow>
                                   <TableHead>Staff Member</TableHead>
                                   <TableHead>Date Assigned</TableHead>
-                                  <TableHead className="text-right">Options</TableHead>
+                                  <TableHead className={STICKY_ACTION_HEAD}>Options</TableHead>
                                 </TableRow>
                               </TableHeader>
                               <TableBody>
@@ -2105,7 +2105,7 @@ export default function CustomerView() {
                                       <TableCell className="text-muted-foreground">
                                         {formatDateTime(admin.date_assigned)}
                                       </TableCell>
-                                      <TableCell className="text-right">
+                                      <TableCell className={STICKY_ACTION_CELL}>
                                         <Button
                                           variant="ghost"
                                           size="icon"
@@ -2236,7 +2236,7 @@ export default function CustomerView() {
                               <TableHead>Phone</TableHead>
                               <TableHead>Active</TableHead>
                               <TableHead>Last Login</TableHead>
-                              <TableHead className="text-right">Options</TableHead>
+                              <TableHead className={STICKY_ACTION_HEAD}>Options</TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
@@ -2285,7 +2285,7 @@ export default function CustomerView() {
                                   <TableCell className="text-muted-foreground">
                                     {contact.last_login ? formatDate(contact.last_login) : "Never"}
                                   </TableCell>
-                                  <TableCell className="text-right">
+                                  <TableCell className={STICKY_ACTION_CELL}>
                                     <div className="flex items-center justify-end">
                                       <TableActions
                                         onEdit={() => handleEditContact(contact)}
@@ -2410,7 +2410,7 @@ export default function CustomerView() {
                                 <TableHead>Description</TableHead>
                                 <TableHead>Added From</TableHead>
                                 <TableHead>Date Added</TableHead>
-                                <TableHead className="text-right">Options</TableHead>
+                                <TableHead className={STICKY_ACTION_HEAD}>Options</TableHead>
                               </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -2434,7 +2434,7 @@ export default function CustomerView() {
                                       <TableCell className="text-muted-foreground">
                                         {formatDateTime(note.dateadded)}
                                       </TableCell>
-                                      <TableCell className="text-right">
+                                      <TableCell className={STICKY_ACTION_CELL}>
                                         <div className="flex items-center justify-end gap-1">
                                           <Button
                                             variant="ghost"
@@ -2765,7 +2765,7 @@ export default function CustomerView() {
                           <TableHeader>
                             <TableRow>
                               {["Invoice #", "Amount", "Total Tax", "Date", "Project", "Tags", "Due Date", "Status", "Actions"].map(h => (
-                                <TableHead key={h}>{h}</TableHead>
+                                <TableHead key={h} className={/^(actions?|options?)$/i.test(h) ? STICKY_ACTION_HEAD : undefined}>{h}</TableHead>
                               ))}
                             </TableRow>
                           </TableHeader>
@@ -2805,7 +2805,7 @@ export default function CustomerView() {
                                       {inv.status}
                                     </Badge>
                                   </TableCell>
-                                  <TableCell className="text-right">
+                                  <TableCell className={STICKY_ACTION_CELL}>
                                     <div className="flex items-center gap-2 justify-end">
                                       <Button
                                         variant="ghost"
@@ -4463,7 +4463,7 @@ export default function CustomerView() {
                           <TableHeader>
                             <TableRow>
                               {["#", "File", "Show to customers area", "Date Uploaded", "Options"].map(h => (
-                                <TableHead key={h}>{h}</TableHead>
+                                <TableHead key={h} className={/^(actions?|options?)$/i.test(h) ? STICKY_ACTION_HEAD : undefined}>{h}</TableHead>
                               ))}
                             </TableRow>
                           </TableHeader>
@@ -4495,7 +4495,7 @@ export default function CustomerView() {
                                     />
                                   </TableCell>
                                   <TableCell className="text-muted-foreground">{formatDate(f.dateadded)}</TableCell>
-                                  <TableCell>
+                                  <TableCell className={STICKY_ACTION_CELL}>
                                     <Button
                                       variant="ghost"
                                       size="icon"
@@ -4587,7 +4587,7 @@ export default function CustomerView() {
                           <TableHeader>
                             <TableRow>
                               {["#", "Server Address", "Port", "Username", "Password", "Options"].map(h => (
-                                <TableHead key={h}>{h}</TableHead>
+                                <TableHead key={h} className={/^(actions?|options?)$/i.test(h) ? STICKY_ACTION_HEAD : undefined}>{h}</TableHead>
                               ))}
                             </TableRow>
                           </TableHeader>
@@ -4626,7 +4626,7 @@ export default function CustomerView() {
                                       </Button>
                                     </div>
                                   </TableCell>
-                                  <TableCell>
+                                  <TableCell className={STICKY_ACTION_CELL}>
                                     <div className="flex items-center gap-2">
                                       <Button
                                         variant="ghost"
@@ -4732,7 +4732,7 @@ export default function CustomerView() {
                           <TableHeader>
                             <TableRow>
                               {["#", "Date", "Description", "Reminder set to", "Email sent?", "Options"].map(h => (
-                                <TableHead key={h}>{h}</TableHead>
+                                <TableHead key={h} className={/^(actions?|options?)$/i.test(h) ? STICKY_ACTION_HEAD : undefined}>{h}</TableHead>
                               ))}
                             </TableRow>
                           </TableHeader>
@@ -4755,7 +4755,7 @@ export default function CustomerView() {
                                       {r.notify_by_email ? "Yes" : "No"}
                                     </Badge>
                                   </TableCell>
-                                  <TableCell>
+                                  <TableCell className={STICKY_ACTION_CELL}>
                                     <div className="flex items-center gap-2">
                                       <Button
                                         variant="ghost"

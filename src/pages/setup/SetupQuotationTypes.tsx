@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { Plus, Search, Edit2, Trash2, FileBarChart } from "lucide-react";
 import * as Icons from "lucide-react";
 import {
@@ -172,7 +172,7 @@ const SetupQuotationTypes = () => {
                     <TableHead>Theme</TableHead>
                     <TableHead>Order</TableHead>
                     <TableHead>Active</TableHead>
-                    <TableHead className="text-right">Options</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>Options</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -216,7 +216,7 @@ const SetupQuotationTypes = () => {
                               {item.active !== false ? "Active" : "Inactive"}
                             </span>
                           </TableCell>
-                          <TableCell className="text-right">
+                          <TableCell className={STICKY_ACTION_CELL}>
                             <div className="flex items-center justify-end gap-1">
                               <Button
                                 variant="ghost"

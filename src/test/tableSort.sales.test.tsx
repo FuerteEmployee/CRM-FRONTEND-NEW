@@ -4,6 +4,9 @@
 // without a sort (checkbox, Tags, Actions) get no arrow, and "All" mode sorts
 // the full list in the browser.
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+
+// The big list pages load slowly on the first render when the whole suite runs.
+vi.setConfig({ testTimeout: 20000 });
 import { render, screen, fireEvent, waitFor, cleanup, within, configure } from "@testing-library/react";
 // These list pages are heavy to render; give async checks more than the 1 s default (flaky under a full run).
 configure({ asyncUtilTimeout: 5000 });

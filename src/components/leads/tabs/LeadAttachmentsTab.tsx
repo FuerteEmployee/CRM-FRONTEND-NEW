@@ -7,7 +7,7 @@ import { formatDateTime } from "@/lib/dateFormat";
 import { fileService } from "@/api/services/file.service";
 import { resolveImageUrl } from "@/lib/resolveImageUrl";
 import { toast } from "sonner";
-import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 
 const ALLOWED_TYPES = [
   "application/pdf",
@@ -120,7 +120,7 @@ export function LeadAttachmentsTab({ lead }: { lead: any }) {
                 <TableHead>Uploaded By</TableHead>
                 <TableHead>Date</TableHead>
                 <TableHead>Size</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -139,7 +139,7 @@ export function LeadAttachmentsTab({ lead }: { lead: any }) {
                     <TableCell>{uploaderName}</TableCell>
                     <TableCell>{formatDateTime(f.dateadded)}</TableCell>
                     <TableCell>{formatSize(f.size)}</TableCell>
-                    <TableCell>
+                    <TableCell className={STICKY_ACTION_CELL}>
                       <div className="flex items-center justify-end gap-1">
                         <a
                           href={resolveImageUrl(`uploads/${f.attachment_key}`)}

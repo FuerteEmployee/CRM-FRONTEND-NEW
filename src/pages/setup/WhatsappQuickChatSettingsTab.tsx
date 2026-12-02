@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableContainer } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableContainer, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { MessageCircle, Plus, Pencil, Trash2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -173,7 +173,7 @@ export function WhatsappQuickChatSettingsTab({ enabled, setEnabled, templates, s
                   <TableRow className="hover:bg-transparent">
                     <TableHead>Name</TableHead>
                     <TableHead>Message</TableHead>
-                    <TableHead className="w-24 text-right">Actions</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -181,7 +181,7 @@ export function WhatsappQuickChatSettingsTab({ enabled, setEnabled, templates, s
                     <TableRow key={t.id}>
                       <TableCell className="whitespace-nowrap"><span className="font-medium">{t.name}</span></TableCell>
                       <TableCell className="text-muted-foreground truncate max-w-[360px]">{t.template}</TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className={STICKY_ACTION_CELL}>
                         <div className="flex justify-end gap-1">
                           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(t)}>
                             <Pencil className="h-4 w-4" />

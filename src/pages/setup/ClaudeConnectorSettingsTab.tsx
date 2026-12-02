@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableContainer } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableContainer, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -167,7 +167,7 @@ export function ClaudeConnectorSettingsTab() {
                       <TableHead>App</TableHead>
                       <TableHead>Connected</TableHead>
                       <TableHead>Last used</TableHead>
-                      <TableHead className="text-right">Action</TableHead>
+                      <TableHead className={STICKY_ACTION_HEAD}>Action</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -180,7 +180,7 @@ export function ClaudeConnectorSettingsTab() {
                         <TableCell>{c.client_name}</TableCell>
                         <TableCell>{formatDate(c.connected_at)}</TableCell>
                         <TableCell>{formatDate(c.last_used_at)}</TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className={STICKY_ACTION_CELL}>
                           <Button variant="outline" size="sm" onClick={() => revokeOne(c.id)}>
                             Disconnect
                           </Button>

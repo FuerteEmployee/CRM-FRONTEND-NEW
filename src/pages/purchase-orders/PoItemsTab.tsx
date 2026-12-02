@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination } from "@/components/ui/table";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { SkeletonTableRows } from "@/components/ui/skeleton-table-rows";
 import { ExportButton } from "@/components/ui/export-button";
 import { Eye, Info, Layers, Lock, Pencil, Plus, Search, Trash2 } from "lucide-react";
@@ -314,7 +314,7 @@ export const PoItemsTab = () => {
                     <TableHead>Lead time</TableHead>
                     <TableHead>Series</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead className="w-[150px] text-right">Actions</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -352,7 +352,7 @@ export const PoItemsTab = () => {
                             {it.active === false ? "Off" : "Active"}
                           </Badge>
                         </TableCell>
-                        <TableCell onClick={(e) => e.stopPropagation()}>
+                        <TableCell className={STICKY_ACTION_CELL} onClick={(e) => e.stopPropagation()}>
                           <div className="flex items-center justify-end gap-0.5" data-testid={`po-item-actions-${it.item_code || it.name}`}>
                             {canManage && (
                               <Switch checked={it.active !== false} disabled={activeMutation.isPending} className="mr-1"

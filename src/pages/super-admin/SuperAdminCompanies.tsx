@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import { format } from "date-fns";
 import { SuperAdminTablePageSkeleton } from "@/components/ui/page-skeleton";
 import { useInvalidateSa, useSaPlans, useSaSkeleton, useSaTenantPage } from "@/lib/superAdminQueries";
-import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/table";
+import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { getDaysLeft, getExpiryDate, isLifetimePlan, planPriceLabel, graceDaysLeft } from "@/lib/tenantExpiry";
 import { clampPhone10, phone10Error } from "@/lib/validation";
 import {
@@ -438,7 +438,7 @@ export default function SuperAdminCompanies() {
                   <TableHead className="whitespace-nowrap">Banner Shows</TableHead>
                   <TableHead className="whitespace-nowrap">Status</TableHead>
                   <TableHead className="whitespace-nowrap">Joined</TableHead>
-                  <TableHead className="text-right whitespace-nowrap">Actions</TableHead>
+                  <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -600,7 +600,7 @@ export default function SuperAdminCompanies() {
                       })()}
                     </TableCell>
                     {/* Actions */}
-                    <TableCell className="text-right whitespace-nowrap">
+                    <TableCell className={STICKY_ACTION_CELL}>
                       <div className="flex items-center justify-end gap-1.5">
                         {(() => {
                           // A suspended company is re-activated, not renewed.

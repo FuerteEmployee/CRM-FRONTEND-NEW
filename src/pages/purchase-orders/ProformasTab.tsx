@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination } from "@/components/ui/table";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { SkeletonTableRows } from "@/components/ui/skeleton-table-rows";
 import { Ban, Eye, Pencil, Search } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -85,7 +85,7 @@ export const ProformasTab = ({ onOpen, onOpenPo }: { onOpen: (id: string, mode?:
                 <TableHead className="text-right">Grand total</TableHead>
                 <TableHead className="text-right">Balance</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -108,7 +108,7 @@ export const ProformasTab = ({ onOpen, onOpenPo }: { onOpen: (id: string, mode?:
                   <TableCell className="text-right">{formatInr(p.totals?.grand_total)}</TableCell>
                   <TableCell className="text-right">{formatInr(p.totals?.balance)}</TableCell>
                   <TableCell><Badge variant="outline" className={STATUS_CLASS[p.status]}>{p.status}</Badge></TableCell>
-                  <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
+                  <TableCell className={STICKY_ACTION_CELL} onClick={(e) => e.stopPropagation()}>
                     {(() => {
                       const acts = proformaActions(p, { canEdit });
                       return (

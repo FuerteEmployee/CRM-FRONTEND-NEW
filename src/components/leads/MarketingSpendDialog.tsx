@@ -11,7 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { marketingSpendService } from "@/api/services/marketingSpend.service";
 import { MetaAdsAccountsPanel } from "@/components/leads/MetaAdsAccountsPanel";
 import { useCurrency } from "@/context/CurrencyContext";
-import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty } from "@/components/ui/table";
+import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 
 const NO_SOURCE = "none";
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -197,7 +197,7 @@ export function MarketingSpendDialog({ open, onOpenChange, sources, canCreate, c
                     <TableHead className="text-right">Amount</TableHead>
                     <TableHead className="text-right">Leads</TableHead>
                     <TableHead className="text-right">Cost / lead</TableHead>
-                    {(canEdit || canDelete) && <TableHead className="text-right">Actions</TableHead>}
+                    {(canEdit || canDelete) && <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -220,7 +220,7 @@ export function MarketingSpendDialog({ open, onOpenChange, sources, canCreate, c
                         <TableCell className="text-right">{r.leads_count}</TableCell>
                         <TableCell className="text-right">{r.cost_per_lead != null ? formatAmount(r.cost_per_lead) : "—"}</TableCell>
                         {(canEdit || canDelete) && (
-                          <TableCell>
+                          <TableCell className={STICKY_ACTION_CELL}>
                             <div className="flex justify-end gap-1">
                               {r.sync_source === "meta_ads" ? (
                                 <span className="text-[10px] font-bold text-slate-400" title="Synced from Meta Ads">Auto</span>
