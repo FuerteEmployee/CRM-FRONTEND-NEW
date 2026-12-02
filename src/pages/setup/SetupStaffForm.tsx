@@ -976,7 +976,7 @@ export default function SetupStaffForm() {
               <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">
-                    First Name <span className="text-red-500">*</span>
+                    <span className="text-red-500 mr-1">*</span>First Name
                   </label>
                   <Input
                     value={formData.firstname}
@@ -989,7 +989,7 @@ export default function SetupStaffForm() {
                 </div>
                 <div className="space-y-2">
                   <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">
-                    Last Name <span className="text-red-500">*</span>
+                    <span className="text-red-500 mr-1">*</span>Last Name
                   </label>
                   <Input
                     value={formData.lastname}
@@ -1002,7 +1002,7 @@ export default function SetupStaffForm() {
                 </div>
                 <div className="space-y-2">
                   <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">
-                    Email <span className="text-red-500">*</span>
+                    <span className="text-red-500 mr-1">*</span>Email
                   </label>
                   <Input
                     type="email"
@@ -1016,7 +1016,7 @@ export default function SetupStaffForm() {
                 </div>
                 <div className="space-y-2">
                   <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">
-                    Mobile Number <span className="text-red-500">*</span>
+                    <span className="text-red-500 mr-1">*</span>Mobile Number
                   </label>
                   <Input
                     value={formData.phonenumber}
@@ -1356,7 +1356,7 @@ export default function SetupStaffForm() {
               {/* Password Section - Matches the bottom placement in reference */}
               <div className="space-y-2 pt-4 border-t">
                 <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">
-                  Password <span className="text-red-500">*</span>
+                  <span className="text-red-500 mr-1">*</span>Password
                 </label>
                 <div className="relative group max-w-md">
                   <Input

@@ -608,7 +608,7 @@ const SalarySettlementLedgerPage = () => {
           <div className="space-y-4 pt-2">
             <div>
               <label className="text-xs font-bold text-muted-foreground uppercase mb-2 block">
-                Employee (branch-managed only) <span className="text-red-500 font-bold ml-1">*</span>
+                <span className="text-red-500 mr-1">*</span>Employee (branch-managed only)
               </label>
               <Select value={addEmployeeId} onValueChange={setAddEmployeeId}>
                 <SelectTrigger className="h-10 rounded-lg">

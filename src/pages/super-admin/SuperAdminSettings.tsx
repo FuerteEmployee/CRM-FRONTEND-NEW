@@ -128,7 +128,7 @@ export default function SuperAdminSettings() {
 
         <div className="space-y-1.5">
           <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide">
-            Panel name <span className="text-red-500">*</span>
+            <span className="text-red-500 mr-1">*</span>Panel name
           </label>
           <div className="relative">
             <Type className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 z-10" />

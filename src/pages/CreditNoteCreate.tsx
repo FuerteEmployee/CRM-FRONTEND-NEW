@@ -391,8 +391,7 @@ export default function CreditNoteCreate() {
             {canUseBranch && (
               <div className="space-y-2">
                 <div className="flex items-center gap-1">
-                  <span className="text-destructive font-bold">*</span>
-                  <Label className="text-[13px] font-bold text-slate-700">Branch</Label>
+                  <Label className="text-[13px] font-bold text-slate-700">* Branch</Label>
                 </div>
                 <Select
                   value={formData.branch || "none"}
@@ -416,8 +415,7 @@ export default function CreditNoteCreate() {
 
             <div className="space-y-2">
               <div className="flex items-center gap-1">
-                <span className="text-destructive font-bold">*</span>
-                <Label className="text-[13px] font-bold text-slate-700">Customer</Label>
+                <Label className="text-[13px] font-bold text-slate-700">* Customer</Label>
               </div>
               <SearchableSelect
                 placeholder={canUseBranch && !formData.branch ? "Please select a branch first..." : "Select Customer"}
@@ -511,8 +509,7 @@ export default function CreditNoteCreate() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4">
               <div className="space-y-2">
                 <div className="flex items-center gap-1">
-                  <span className="text-destructive font-bold">*</span>
-                  <Label className="text-[13px] font-bold text-slate-700">Credit Note Date</Label>
+                  <Label className="text-[13px] font-bold text-slate-700">* Credit Note Date</Label>
                 </div>
                 <div className="flex bg-white rounded-xl border border-slate-200 overflow-hidden shadow-none focus-within:ring-1 ring-primary/20 transition-all">
                   <Input 
@@ -528,8 +525,7 @@ export default function CreditNoteCreate() {
               </div>
               <div className="space-y-2">
                 <div className="flex items-center gap-1">
-                  <span className="text-destructive font-bold">*</span>
-                  <Label className="text-[13px] font-bold text-slate-700">Credit Note #</Label>
+                  <Label className="text-[13px] font-bold text-slate-700">* Credit Note #</Label>
                 </div>
                 <Input
                   className="h-11 rounded-xl border-slate-200 shadow-none font-medium"
@@ -556,8 +552,7 @@ export default function CreditNoteCreate() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div className="space-y-2">
                 <div className="flex items-center gap-1">
-                  <span className="text-destructive font-bold">*</span>
-                  <Label className="text-[13px] font-bold text-slate-700">Currency</Label>
+                  <Label className="text-[13px] font-bold text-slate-700">* Currency</Label>
                 </div>
                 <Select value={formData.currency || currencies.find((c: any) => c.isdefault)?.name} onValueChange={(v) => setFormData(p => ({ ...p, currency: v }))}>
                   <SelectTrigger className="h-11 rounded-xl bg-white border-slate-200 shadow-none">

@@ -226,7 +226,7 @@ export default function FAQ() {
             </DialogHeader>
             <div className="grid gap-4 py-4">
               <div className="space-y-2">
-                <label className="text-sm font-semibold">Question <span className="text-destructive">*</span></label>
+                <label className="text-sm font-semibold"><span className="text-red-500 mr-1">*</span>Question</label>
                 <Input
                   value={formData.question}
                   onChange={(e) => setFormData({ ...formData, question: e.target.value })}
@@ -234,7 +234,7 @@ export default function FAQ() {
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-semibold">Answer <span className="text-destructive">*</span></label>
+                <label className="text-sm font-semibold"><span className="text-red-500 mr-1">*</span>Answer</label>
                 <Textarea
                   value={formData.answer}
                   onChange={(e) => setFormData({ ...formData, answer: e.target.value })}

@@ -183,8 +183,8 @@ export default function BulkAddStaffPage() {
                     <thead className="bg-slate-50 border-b border-slate-200">
                         <tr>
                             <th className={th}>#</th>
-                            <th className={th}>Name *</th>
-                            <th className={th}>Email *</th>
+                            <th className={th}><span className="text-red-500 mr-1">*</span>Name</th>
+                            <th className={th}><span className="text-red-500 mr-1">*</span>Email</th>
                             <th className={th}>Mobile</th>
                             <th className={th}>Gender</th>
                             <th className={th}>Department</th>

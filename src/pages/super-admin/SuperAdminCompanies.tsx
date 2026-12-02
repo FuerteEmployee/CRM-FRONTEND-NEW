@@ -694,7 +694,7 @@ export default function SuperAdminCompanies() {
             <form onSubmit={handleCreate} className="p-6 space-y-4 overflow-y-auto overscroll-contain">
               {/* Company Name */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide">Company Name{!createSeparate && <span className="text-red-500 ml-0.5">*</span>}</label>
+                <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide">{!createSeparate && <span className="text-red-500 mr-1">*</span>}Company Name</label>
                 <div className="relative">
                   <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 z-10" />
                   <Input
@@ -759,7 +759,7 @@ export default function SuperAdminCompanies() {
 
               {/* Email */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide">Email ID<span className="text-red-500 ml-0.5">*</span></label>
+                <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide"><span className="text-red-500 mr-1">*</span>Email ID</label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                   <input
@@ -776,7 +776,7 @@ export default function SuperAdminCompanies() {
 
               {/* Owner mobile — one mobile = one account, exactly 10 digits */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide">Mobile Number<span className="text-red-500 ml-0.5">*</span></label>
+                <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide"><span className="text-red-500 mr-1">*</span>Mobile Number</label>
                 <div className="relative">
                   <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                   <input
@@ -795,7 +795,7 @@ export default function SuperAdminCompanies() {
 
               {/* Password */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide">Password<span className="text-red-500 ml-0.5">*</span></label>
+                <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide"><span className="text-red-500 mr-1">*</span>Password</label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                   <input
@@ -884,7 +884,7 @@ export default function SuperAdminCompanies() {
             <form onSubmit={handleManageSave} className="p-6 space-y-4 overflow-y-auto overscroll-contain">
               {/* Company Name */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide">Company Name<span className="text-red-500 ml-0.5">*</span></label>
+                <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide"><span className="text-red-500 mr-1">*</span>Company Name</label>
                 <div className="relative">
                   <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 z-10" />
                   <Input
@@ -971,7 +971,7 @@ export default function SuperAdminCompanies() {
 
               {/* Email */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide">Email ID{(selectedTenant?.owner_id || manageForm.password) && <span className="text-red-500 ml-0.5">*</span>}</label>
+                <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide">{(selectedTenant?.owner_id || manageForm.password) && <span className="text-red-500 mr-1">*</span>}Email ID</label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                   <input
@@ -988,7 +988,7 @@ export default function SuperAdminCompanies() {
 
               {/* Owner mobile — required; older companies without one are asked here */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide">Owner Mobile Number{(selectedTenant?.owner_id || manageForm.password) && <span className="text-red-500 ml-0.5">*</span>}</label>
+                <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide">{(selectedTenant?.owner_id || manageForm.password) && <span className="text-red-500 mr-1">*</span>}Owner Mobile Number</label>
                 <div className="relative">
                   <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                   <input

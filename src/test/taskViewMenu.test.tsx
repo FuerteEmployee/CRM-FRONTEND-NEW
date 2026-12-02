@@ -107,6 +107,17 @@ describe("Task view ⋯ menu", () => {
     expect(screen.queryByRole("menuitem", { name: /Copy/ })).toBeNull();
   });
 
+  it("opening with no task first, then a task, does not crash (hooks stay in order)", () => {
+    const wrap = (t: any) => (
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter><TaskViewModal isOpen onClose={() => {}} task={t} staffOptions={[]} /></MemoryRouter>
+      </QueryClientProvider>
+    );
+    const { rerender } = render(wrap(null));
+    rerender(wrap(task));
+    expect(screen.getByText("Task Info")).toBeInTheDocument();
+  });
+
   it("no Edit and no Create right → no ⋯ button at all", () => {
     perm.isAdmin = false;
     show({ onEdit: vi.fn(), onCopy: vi.fn() });

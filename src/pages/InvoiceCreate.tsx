@@ -717,8 +717,7 @@ export default function InvoiceCreate() {
               {canUseBranch && (
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <Label className="text-sm font-medium text-foreground">Branch</Label>
-                    <span className="text-destructive text-lg leading-none">*</span>
+                    <Label className="text-sm font-medium text-foreground">Branch *</Label>
                   </div>
                   <Select
                     value={formData.branch || "none"}
@@ -749,8 +748,7 @@ export default function InvoiceCreate() {
               {/* Customer Selection */}
               <div className="space-y-2.5">
                 <div className="flex items-center gap-2">
-                  <Label className="text-sm font-medium text-foreground">Customer</Label>
-                  <span className="text-destructive text-lg leading-none">*</span>
+                  <Label className="text-sm font-medium text-foreground">Customer *</Label>
                 </div>
                 <SearchableSelect
                   placeholder={canUseBranch && !formData.branch ? "Please select a branch first..." : "Select Customer"}
@@ -811,8 +809,7 @@ export default function InvoiceCreate() {
               {/* Invoice Number */}
               <div className="space-y-2.5">
                 <div className="flex items-center gap-2">
-                  <Label className="text-sm font-medium text-foreground">Invoice Number</Label>
-                  <span className="text-destructive text-lg leading-none">*</span>
+                  <Label className="text-sm font-medium text-foreground">Invoice Number *</Label>
                   <HelpCircle className="h-3.5 w-3.5 text-muted-foreground/50 cursor-help" />
                 </div>
                 <Input
@@ -837,8 +834,7 @@ export default function InvoiceCreate() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <Label className="text-sm font-medium text-foreground">Invoice Date</Label>
-                    <span className="text-destructive text-lg leading-none">*</span>
+                    <Label className="text-sm font-medium text-foreground">Invoice Date *</Label>
                   </div>
                   <Input 
                     type="date" 
@@ -989,8 +985,7 @@ export default function InvoiceCreate() {
                 {/* Currency */}
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <Label className="text-sm font-medium text-foreground">Currency</Label>
-                    <span className="text-destructive text-lg leading-none">*</span>
+                    <Label className="text-sm font-medium text-foreground">Currency *</Label>
                   </div>
                   <Select 
                     value={formData.currency || currencies.find((c: any) => c.isdefault)?.name}

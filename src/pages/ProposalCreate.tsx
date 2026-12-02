@@ -466,8 +466,7 @@ export default function ProposalCreate() {
               {canUseBranch && (
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Branch</Label>
-                    <span className="text-destructive text-lg leading-none">*</span>
+                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Branch *</Label>
                   </div>
                   <Select
                     value={formData.branch || "none"}
@@ -508,8 +507,7 @@ export default function ProposalCreate() {
               {/* Subject */}
               <div className="space-y-2.5">
                 <div className="flex items-center gap-2">
-                  <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Subject</Label>
-                  <span className="text-destructive text-lg leading-none">*</span>
+                  <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Subject *</Label>
                 </div>
                 <Input 
                   className="h-12 rounded-2xl border-border/50 bg-background shadow-sm font-bold"
@@ -522,8 +520,7 @@ export default function ProposalCreate() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Related</Label>
-                    <span className="text-destructive text-lg leading-none">*</span>
+                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Related *</Label>
                   </div>
                   <Select value={formData.rel_type} onValueChange={(v: any) => setFormData(p => ({ ...p, rel_type: v, rel_id: "" }))}>
                     <SelectTrigger className="h-12 rounded-2xl bg-background border-border/50">
@@ -576,8 +573,7 @@ export default function ProposalCreate() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Date</Label>
-                    <span className="text-destructive text-lg leading-none">*</span>
+                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Date *</Label>
                   </div>
                   <div className="relative">
                     <Input 
@@ -610,8 +606,7 @@ export default function ProposalCreate() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Currency</Label>
-                    <span className="text-destructive text-lg leading-none">*</span>
+                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Currency *</Label>
                   </div>
                   <Select value={formData.currency || currencies.find((c: any) => c.isdefault)?.name} onValueChange={(v) => setFormData(p => ({ ...p, currency: v }))}>
                     <SelectTrigger className="h-12 rounded-2xl bg-background border-border/50">
@@ -702,8 +697,7 @@ export default function ProposalCreate() {
               <div className="space-y-6">
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">To</Label>
-                    <span className="text-destructive text-lg leading-none">*</span>
+                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">To *</Label>
                   </div>
                   <Input 
                     className="h-12 rounded-2xl border-border/50 bg-background shadow-sm font-bold"
@@ -762,8 +756,7 @@ export default function ProposalCreate() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div className="space-y-2.5">
                     <div className="flex items-center gap-2">
-                      <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Email</Label>
-                      <span className="text-destructive text-lg leading-none">*</span>
+                      <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Email *</Label>
                     </div>
                     <div className="relative">
                       <Input 

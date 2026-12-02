@@ -65,7 +65,7 @@ export function RemoteFields({
   return (
     <div className="space-y-3">
       <div className="space-y-1.5">
-        <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide">Server URL<span className="text-red-500 ml-0.5">*</span></label>
+        <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide"><span className="text-red-500 mr-1">*</span>Server URL</label>
         <div className="relative">
           <Globe className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
           <input
@@ -79,7 +79,7 @@ export function RemoteFields({
         <p className="text-[11px] text-gray-400">That CRM's backend address (not the login page).</p>
       </div>
       <div className="space-y-1.5">
-        <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide">Company ID on that server<span className="text-red-500 ml-0.5">*</span></label>
+        <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide"><span className="text-red-500 mr-1">*</span>Company ID on that server</label>
         <div className="relative">
           <Hash className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
           <input

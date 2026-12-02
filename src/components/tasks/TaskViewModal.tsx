@@ -34,7 +34,8 @@ import {
   ChevronUp,
   X,
   Edit2,
-  Copy
+  Copy,
+  Loader2
 } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { formatDate } from "@/lib/dateFormat";
@@ -51,8 +52,8 @@ import { useSettings } from "@/context/SettingsContext";
 import { useTick, useWorkTimer } from "@/context/WorkTimerContext";
 import { isTrinetraPilotUser } from "@/lib/trinetraPilot";
 import { InquiryOutcomeDialog } from "@/components/tasks/InquiryOutcomeDialog";
+import { TaskAttachments } from "@/components/tasks/TaskAttachments";
 import { TaskVoiceNotes, isAudioFile } from "@/components/tasks/TaskVoiceNotes";
-import { Mic } from "lucide-react";
 import { useReminderSettings } from "@/lib/reminderSettings";
 import { ReminderQuickTimes, ReminderReadyText } from "@/components/reminders/ReminderQuickFill";
 
@@ -128,6 +129,7 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
   const reminderDefaults = useReminderSettings();
 
   const [isOutcomeOpen, setIsOutcomeOpen] = useState(false);
+  const [dragOver, setDragOver] = useState(false); // file drop box highlight
   const [isAddChecklistOpen, setIsAddChecklistOpen] = useState(false);
   const [checklistTitle, setChecklistTitle] = useState("");
   const [checklistAssignedTo, setChecklistAssignedTo] = useState("");
@@ -451,12 +453,18 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
   };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      uploadFileMutation.mutate([file]);
-    }
+    const picked = Array.from(e.target.files || []);
+    if (picked.length) uploadFileMutation.mutate(picked);
     e.target.value = "";
   };
+  // The dashed box really takes dropped files (it only opened the picker before).
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setDragOver(false);
+    const dropped = Array.from(e.dataTransfer?.files || []);
+    if (dropped.length) uploadFileMutation.mutate(dropped);
+  };
+  const attachmentFiles = (taskFiles as any[]).filter((f) => !isAudioFile(f));
 
   const getFileUrl = (attachmentKey: string) => {
     const apiBase = (import.meta.env.VITE_API_URL as string) || "/api";
@@ -694,6 +702,20 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
             />
 
             <div className="w-full h-px bg-slate-100" />
+
+            {/* Attachments (voice notes have their own section above) */}
+            {attachmentFiles.length > 0 && (
+              <>
+                <TaskAttachments
+                  taskId={task._id}
+                  files={attachmentFiles}
+                  getFileUrl={getFileUrl}
+                  onDelete={(fileId) => deleteFileMutation.mutate(fileId)}
+                  staffOptions={allStaffOptions?.length ? allStaffOptions : staffOptions}
+                />
+                <div className="w-full h-px bg-slate-100" />
+              </>
+            )}
 
             {/* Comments */}
             <div className="space-y-6">
@@ -993,74 +1015,24 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
 
             {/* File Upload Dropzone */}
             <div className="p-6 space-y-3">
-              <input type="file" ref={fileInputRef} onChange={handleFileUpload} className="hidden" />
+              <input type="file" multiple ref={fileInputRef} onChange={handleFileUpload} className="hidden" data-testid="task-file-input" />
               <div
+                role="button"
+                tabIndex={0}
+                aria-label="Upload files"
                 onClick={handleFileClick}
-                className="border-2 border-dashed border-slate-200 rounded-xl bg-white p-8 flex flex-col items-center justify-center gap-2 cursor-pointer hover:border-primary/50 hover:bg-slate-50 transition-all"
+                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleFileClick(); } }}
+                onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+                onDragLeave={() => setDragOver(false)}
+                onDrop={handleDrop}
+                className={`border-2 border-dashed rounded-xl p-8 flex flex-col items-center justify-center gap-2 cursor-pointer transition-all ${dragOver ? "border-primary bg-primary/5" : "border-slate-200 bg-white hover:border-primary/50 hover:bg-slate-50"}`}
               >
-                <Paperclip className="h-5 w-5 text-slate-400" />
+                {uploadFileMutation.isPending ? <Loader2 className="h-5 w-5 text-primary animate-spin" /> : <Paperclip className="h-5 w-5 text-slate-400" />}
                 <span className="font-bold text-slate-600 text-sm text-center">
                   {uploadFileMutation.isPending ? "Uploading..." : "Drop files here to upload"}
                 </span>
+                <span className="text-xs text-slate-400">or click to choose</span>
               </div>
-              {taskFiles.length > 0 && (
-                <div className="space-y-2">
-                  {taskFiles.map((f: any) => {
-                    const isImage = (f.filetype || "").startsWith("image/");
-                    const isAudio = isAudioFile(f);
-                    return (
-                      <div key={f._id} className="flex items-center gap-3 bg-white rounded-lg border border-slate-200 px-3 py-2">
-                        <a
-                          href={getFileUrl(f.attachment_key)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="shrink-0"
-                        >
-                          {isImage ? (
-                            <img
-                              src={getFileUrl(f.attachment_key)}
-                              alt={f.file_name}
-                              className="h-10 w-10 rounded-lg object-cover border border-slate-200"
-                            />
-                          ) : isAudio ? (
-                            <div className="h-10 w-10 rounded-lg bg-purple-50 border border-purple-200 text-purple-600 flex items-center justify-center">
-                              <Mic className="h-4 w-4" />
-                            </div>
-                          ) : (
-                            <div className="h-10 w-10 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center">
-                              <Paperclip className="h-4 w-4 text-slate-400" />
-                            </div>
-                          )}
-                        </a>
-                        <div className="flex-1 min-w-0">
-                          <a
-                            href={getFileUrl(f.attachment_key)}
-                            download={f.file_name}
-                            className="text-sm font-medium text-primary hover:underline truncate block"
-                          >
-                            {f.file_name}
-                          </a>
-                          {isAudio && (
-                            <span className="text-[10px] font-bold text-purple-600 bg-purple-50 px-1.5 py-0.5 rounded-full inline-block mt-0.5">
-                              Voice Note
-                            </span>
-                          )}
-                        </div>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-6 w-6 rounded-full shrink-0 hover:bg-red-50 hover:text-red-500"
-                          onClick={() => {
-                            if (window.confirm("Delete this file?")) deleteFileMutation.mutate(f._id);
-                          }}
-                        >
-                          <X className="h-3 w-3" />
-                        </Button>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
             </div>
 
           </div>

@@ -486,8 +486,7 @@ export default function EstimateCreate() {
               {canUseBranch && (
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Branch</Label>
-                    <span className="text-destructive text-lg leading-none">*</span>
+                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Branch *</Label>
                   </div>
                   <Select
                     value={formData.branch || "none"}
@@ -511,8 +510,7 @@ export default function EstimateCreate() {
 
               <div className="space-y-2.5">
                 <div className="flex items-center gap-2">
-                  <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Customer</Label>
-                  <span className="text-destructive text-lg leading-none">*</span>
+                  <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Customer *</Label>
                 </div>
                 <SearchableSelect
                   placeholder={canUseBranch && !formData.branch ? "Please select a branch first..." : "Select Customer"}
@@ -624,8 +622,7 @@ export default function EstimateCreate() {
 
               <div className="space-y-2.5">
                 <div className="flex items-center gap-2">
-                  <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Estimate Number</Label>
-                  <span className="text-destructive text-lg leading-none">*</span>
+                  <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Estimate Number *</Label>
                 </div>
                 <Input
                   className="h-12 rounded-2xl border-border/50 bg-background shadow-sm font-mono font-bold text-lg tracking-wider"
@@ -648,8 +645,7 @@ export default function EstimateCreate() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Estimate Date</Label>
-                    <span className="text-destructive text-lg leading-none">*</span>
+                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Estimate Date *</Label>
                   </div>
                   <Input
                     type="date"
@@ -694,8 +690,7 @@ export default function EstimateCreate() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Currency</Label>
-                    <span className="text-destructive text-lg leading-none">*</span>
+                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Currency *</Label>
                   </div>
                   <Select value={formData.currency || currencies.find((c: any) => c.isdefault)?.name} onValueChange={(v) => setFormData(p => ({ ...p, currency: v }))}>
                     <SelectTrigger className="h-12 rounded-2xl bg-background border-border/50 shadow-sm font-medium">

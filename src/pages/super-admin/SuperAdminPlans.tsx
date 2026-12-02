@@ -400,7 +400,7 @@ Cancel = keep their current end dates; only new companies and renewals get the n
                   <p className="text-[11px] font-bold text-blue-600 uppercase tracking-wider pb-1.5 border-b border-gray-100">Plan Details</p>
 
                   <div className="flex flex-col gap-1">
-                    <label className="text-xs font-semibold text-gray-600">Plan Name<span className="text-red-500 ml-0.5">*</span></label>
+                    <label className="text-xs font-semibold text-gray-600"><span className="text-red-500 mr-1">*</span>Plan Name</label>
                     <Input
                       type="text" required value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -421,7 +421,7 @@ Cancel = keep their current end dates; only new companies and renewals get the n
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div className="flex flex-col gap-1">
-                      <label className="text-xs font-semibold text-gray-600">Price (₹)<span className="text-red-500 ml-0.5">*</span></label>
+                      <label className="text-xs font-semibold text-gray-600"><span className="text-red-500 mr-1">*</span>Price (₹)</label>
                       <input
                         type="number" required min="0" step="0.01" value={formData.price}
                         onChange={(e) => setFormData({ ...formData, price: parseFloat(e.target.value) })}
@@ -430,7 +430,7 @@ Cancel = keep their current end dates; only new companies and renewals get the n
                       <p className="text-[11px] text-gray-400">0 = free plan. A change applies from each company's next renewal.</p>
                     </div>
                     <div className="flex flex-col gap-1">
-                      <label className="text-xs font-semibold text-gray-600">Billing<span className="text-red-500 ml-0.5">*</span></label>
+                      <label className="text-xs font-semibold text-gray-600"><span className="text-red-500 mr-1">*</span>Billing</label>
                       <select
                         value={formData.billing_cycle}
                         onChange={(e) => setFormData({ ...formData, billing_cycle: e.target.value as any })}
@@ -474,7 +474,7 @@ Cancel = keep their current end dates; only new companies and renewals get the n
 
                   {/* Team Members limit (features.max_users, -1 = unlimited) */}
                   <div className="flex flex-col gap-1">
-                    <label className="text-xs font-semibold text-gray-600">Team Members<span className="text-red-500 ml-0.5">*</span></label>
+                    <label className="text-xs font-semibold text-gray-600"><span className="text-red-500 mr-1">*</span>Team Members</label>
                     <div className="flex items-center gap-3">
                       <input
                         type="number" min="1" step="1"

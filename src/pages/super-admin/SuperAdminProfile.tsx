@@ -103,7 +103,7 @@ export default function SuperAdminProfile() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide">
-                First Name <span className="text-red-500">*</span>
+                <span className="text-red-500 mr-1">*</span>First Name
               </label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none z-10" />
@@ -134,7 +134,7 @@ export default function SuperAdminProfile() {
           {/* Email — required */}
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide">
-              Email <span className="text-red-500">*</span>
+              <span className="text-red-500 mr-1">*</span>Email
             </label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
@@ -152,7 +152,7 @@ export default function SuperAdminProfile() {
           {/* Phone — required (one mobile per account) */}
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide">
-              Phone Number <span className="text-red-500">*</span>
+              <span className="text-red-500 mr-1">*</span>Phone Number
             </label>
             <div className="relative">
               <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
@@ -192,7 +192,7 @@ export default function SuperAdminProfile() {
 
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide">
-              New Password <span className="text-red-500">*</span>
+              <span className="text-red-500 mr-1">*</span>New Password
             </label>
             <div className="relative">
               <input
@@ -212,7 +212,7 @@ export default function SuperAdminProfile() {
 
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide">
-              Confirm Password <span className="text-red-500">*</span>
+              <span className="text-red-500 mr-1">*</span>Confirm Password
             </label>
             <div className="relative">
               <input
