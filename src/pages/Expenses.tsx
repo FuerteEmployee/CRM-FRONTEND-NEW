@@ -43,7 +43,7 @@ import { salesService } from "@/api/services/sales.service";
 import { formatDate } from "@/lib/dateFormat";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
-import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination } from "@/components/ui/table";
+import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useCurrency } from "@/context/CurrencyContext";
 import { defaultPageSize } from "@/lib/tablePageSize";
@@ -318,7 +318,7 @@ const Expenses = () => {
                     <TableHead {...tableSort.headProps("invoice")}>Invoice</TableHead>
                     <TableHead {...tableSort.headProps("reference")}>Reference #</TableHead>
                     <TableHead {...tableSort.headProps("paymentmode")}>Payment Mode</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -394,7 +394,7 @@ const Expenses = () => {
                             {e.paymentmode || "Cash"}
                           </Badge>
                         </TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className={STICKY_ACTION_CELL}>
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-background shadow-none transition-all">

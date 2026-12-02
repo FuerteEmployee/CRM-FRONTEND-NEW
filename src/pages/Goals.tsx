@@ -15,6 +15,8 @@ import {
   TableRow,
   TableEmpty,
   TablePagination,
+  STICKY_ACTION_HEAD,
+  STICKY_ACTION_CELL,
 } from "@/components/ui/table";
 import { Plus, Search, Eye, Edit2, Trash2 } from "lucide-react";
 import { ExportButton } from "@/components/ui/export-button";
@@ -232,7 +234,7 @@ const Goals = () => {
                   <TableHead {...tableSort.headProps("end_date")}>End Date</TableHead>
                   <TableHead {...tableSort.headProps("goal_type")}>Goal Type</TableHead>
                   <TableHead {...tableSort.headProps("progress")}>Progress</TableHead>
-                  <TableHead className="text-right">Options</TableHead>
+                  <TableHead className={STICKY_ACTION_HEAD}>Options</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -277,7 +279,7 @@ const Goals = () => {
                           <span className="text-xs text-muted-foreground">{clampProgress(goal.progress)}%</span>
                         </div>
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className={STICKY_ACTION_CELL}>
                         <div className="flex items-center justify-end gap-1">
                           <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="View" onClick={() => setSelectedGoal(goal)}>
                             <Eye className="h-4 w-4" />

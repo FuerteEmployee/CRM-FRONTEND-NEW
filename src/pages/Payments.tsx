@@ -59,7 +59,7 @@ import { formatDate } from "@/lib/dateFormat";
 import { TableActions } from "@/components/TableActions";
 import { useToast } from "@/hooks/use-toast";
 import { SkeletonTableRows } from "@/components/ui/skeleton-table-rows";
-import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination } from "@/components/ui/table";
+import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useCurrency } from "@/context/CurrencyContext";
 import { ExportButton } from "@/components/ui/export-button";
@@ -610,7 +610,7 @@ const Payments = () => {
                     {label}
                   </TableHead>
                 ))}
-                <TableHead>Actions</TableHead>
+                <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -652,7 +652,7 @@ const Payments = () => {
                       <TableCell className="text-foreground">
                         {p.transactionid || "-"}
                       </TableCell>
-                      <TableCell>
+                      <TableCell className={STICKY_ACTION_CELL}>
                         <TableActions
                           onView={() => openView(p)}
                         />

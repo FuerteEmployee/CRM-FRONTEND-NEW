@@ -17,6 +17,8 @@ import {
   TableRow,
   TableEmpty,
   TablePagination,
+  STICKY_ACTION_HEAD,
+  STICKY_ACTION_CELL,
 } from "@/components/ui/table";
 import {
   Select,
@@ -256,7 +258,7 @@ const TicketPipeLog = () => {
                     <TableHead>Subject</TableHead>
                     <TableHead>Message</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead className="text-center">Action</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>Action</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -292,7 +294,7 @@ const TicketPipeLog = () => {
                         <TableCell className="whitespace-nowrap">
                           {getStatusBadge(log.status)}
                         </TableCell>
-                        <TableCell className="text-center">
+                        <TableCell className={STICKY_ACTION_CELL}>
                           <Button 
                             variant="ghost" 
                             size="icon" 

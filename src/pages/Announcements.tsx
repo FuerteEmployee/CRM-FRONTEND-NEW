@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { 
+import {
   Table, 
   TableBody, 
   TableCell, 
@@ -15,6 +15,8 @@ import {
   TableRow,
   TableEmpty,
   TablePagination,
+  STICKY_ACTION_HEAD,
+  STICKY_ACTION_CELL,
 } from "@/components/ui/table";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
@@ -249,7 +251,7 @@ const Announcements = () => {
                     </TableHead>
                     <TableHead {...tableSort.headProps("name")}>Name</TableHead>
                     <TableHead {...tableSort.headProps("date")}>Date</TableHead>
-                    <TableHead className="text-right">Options</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>Options</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -289,7 +291,7 @@ const Announcements = () => {
                             {format(new Date(announcement.dateadded), "MMM dd, yyyy")}
                           </div>
                         </TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className={STICKY_ACTION_CELL}>
                           <div className="flex items-center justify-end gap-1">
                             <Button 
                               variant="ghost" 

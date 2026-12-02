@@ -35,7 +35,7 @@ import { isTrinetraPilotUser } from "@/lib/trinetraPilot";
 import { hrmsbranchService } from "@/api/services/hrmsbranch.service";
 import { ExportButton } from "@/components/ui/export-button";
 import { ImportDialog, type ImportColumn } from "@/components/ui/import-dialog";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination } from "@/components/ui/table";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 
@@ -605,7 +605,7 @@ const Vendors = () => {
                     <TableHead {...tableSort.headProps("accountDetails")}>Account Details</TableHead>
                     <TableHead {...tableSort.headProps("salesPerson")}>Sales Person</TableHead>
                     {canUseBranch && <TableHead {...tableSort.headProps("branch")}>Branch</TableHead>}
-                    <TableHead>Actions</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -640,7 +640,7 @@ const Vendors = () => {
                         <TableCell className="max-w-[180px] truncate">{v.account_details || "-"}</TableCell>
                         <TableCell>{v.sales_person || "-"}</TableCell>
                         {canUseBranch && <TableCell>{v.branch || "-"}</TableCell>}
-                        <TableCell>
+                        <TableCell className={STICKY_ACTION_CELL}>
                           <TableActions
                             onView={() => navigate(`/admin/vendors/${v._id}`)}
                             onEdit={can("Vendors", "Edit") ? () => handleEdit(v) : undefined}

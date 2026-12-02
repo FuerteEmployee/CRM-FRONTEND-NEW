@@ -363,6 +363,14 @@ TableCaption.displayName = "TableCaption";
 // (10 / 25 / 50 / 100 / All) — for tables that have no rows-per-page control
 // of their own (e.g. the HRMS DataTable).
 export const PAGE_SIZE_CHOICES = ["10", "25", "50", "100", "All"] as const;
+
+// Actions column pinned to the right edge (same look as Tasks): the other
+// columns scroll sideways under it. Put STICKY_ACTION_HEAD on the Actions
+// <TableHead> and STICKY_ACTION_CELL on each row's Actions <TableCell>.
+const STICKY_ACTION_BASE =
+  "sticky right-0 z-10 text-right shadow-[-6px_0_10px_-4px_rgba(0,0,0,0.06)] border-l border-border/40";
+export const STICKY_ACTION_HEAD = `${STICKY_ACTION_BASE} bg-muted`;
+export const STICKY_ACTION_CELL = `${STICKY_ACTION_BASE} bg-card`;
 function TablePagination({
   page,
   pageSize,

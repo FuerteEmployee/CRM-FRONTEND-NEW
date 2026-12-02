@@ -22,7 +22,7 @@ import { useQuery } from "@tanstack/react-query";
 import { salesService } from "@/api/services/sales.service";
 import { formatDate } from "@/lib/dateFormat";
 import { Skeleton } from "@/components/ui/skeleton";
-import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination } from "@/components/ui/table";
+import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
@@ -308,7 +308,7 @@ const Subscriptions = () => {
                     <TableHead {...tableSort.headProps("next_billing")}>Next Billing Cycle</TableHead>
                     <TableHead {...tableSort.headProps("date_subscribed")}>Date Subscribed</TableHead>
                     <TableHead {...tableSort.headProps("last_sent")}>Last Sent</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -375,7 +375,7 @@ const Subscriptions = () => {
                           <TableCell className="font-bold text-slate-400 italic">
                             {s.last_sent ? formatDate(s.last_sent) : "Never"}
                           </TableCell>
-                          <TableCell className="text-right">
+                          <TableCell className={STICKY_ACTION_CELL}>
                             <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full hover:bg-primary/10 hover:text-primary transition-all">
                               <MoreHorizontal className="h-4 w-4" />
                             </Button>

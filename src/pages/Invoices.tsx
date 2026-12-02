@@ -55,7 +55,7 @@ import { TableActions } from "@/components/TableActions";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SkeletonTableRows } from "@/components/ui/skeleton-table-rows";
-import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination } from "@/components/ui/table";
+import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { usePermissions } from "@/hooks/usePermissions";
 import { cn } from "@/lib/utils";
 import { ExportButton } from "@/components/ui/export-button";
@@ -1792,7 +1792,7 @@ const Invoices = () => {
                     {h}
                   </TableHead>
                 ))}
-                <TableHead>Actions</TableHead>
+                <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -1849,7 +1849,7 @@ const Invoices = () => {
                       <TableCell className="font-black text-primary whitespace-nowrap">{formatRowAmount(inv, row.total || 0)}</TableCell>
                       {canUseBranch && <TableCell className="text-muted-foreground whitespace-nowrap">{row.branch || "-"}</TableCell>}
                       {canUseBankDetails && <TableCell className="text-muted-foreground whitespace-nowrap">{row.bankDetails || "-"}</TableCell>}
-                      <TableCell>
+                      <TableCell className={STICKY_ACTION_CELL}>
                         <TableActions
                           onView={() => openInvoicePreview(inv)}
                           onEdit={can("Invoices", "Edit") ? () => navigate(`/admin/invoices/edit/${inv._id}`) : undefined}

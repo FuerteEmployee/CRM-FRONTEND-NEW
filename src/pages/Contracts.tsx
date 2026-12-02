@@ -34,7 +34,7 @@ import { customerService } from "@/api/services/customer.service";
 import { ExportButton } from "@/components/ui/export-button";
 import { ImportDialog, type ImportColumn } from "@/components/ui/import-dialog";
 import { SkeletonTableRows } from "@/components/ui/skeleton-table-rows";
-import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination } from "@/components/ui/table";
+import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { useCurrency } from "@/context/CurrencyContext";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
@@ -478,7 +478,7 @@ const Contracts = () => {
                     <TableHead {...tableSort.headProps("status")}>Status</TableHead>
                     <TableHead {...tableSort.headProps("start")}>Start</TableHead>
                     <TableHead {...tableSort.headProps("end")}>End</TableHead>
-                    <TableHead>Actions</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -518,7 +518,7 @@ const Contracts = () => {
                       <TableCell className="text-muted-foreground">
                         {c.dateend ? formatDate(c.dateend) : "-"}
                       </TableCell>
-                      <TableCell>
+                      <TableCell className={STICKY_ACTION_CELL}>
                         <TableActions
                           onView={() => window.open(`/admin/contracts/view/${c._id}`, "_blank")}
                           onEdit={

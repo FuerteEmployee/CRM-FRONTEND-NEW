@@ -58,7 +58,7 @@ import { formatDate } from "@/lib/dateFormat";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link, useSearchParams } from "react-router-dom";
 import { TableActions } from "@/components/TableActions";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination } from "@/components/ui/table";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { ImportDialog, type ImportColumn } from "@/components/ui/import-dialog";
 import { useTableSort, sortRows } from "@/lib/tableSort";
@@ -471,7 +471,7 @@ const Contacts = () => {
                     <TableHead {...tableSort.headProps("phone")}>Phone</TableHead>
                     <TableHead {...tableSort.headProps("active")}>Active</TableHead>
                     <TableHead {...tableSort.headProps("lastLogin")}>Last Login</TableHead>
-                    <TableHead className="text-right">Options</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>Options</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -525,7 +525,7 @@ const Contacts = () => {
                         <TableCell className="text-[#64748b]">
                           {contact.last_login ? formatDate(contact.last_login) : "Never"}
                         </TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className={STICKY_ACTION_CELL}>
                           <div className="flex justify-end">
                             <TableActions
                               onEdit={() => setEditContact(contact)}

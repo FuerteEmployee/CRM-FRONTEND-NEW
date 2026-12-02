@@ -7,6 +7,8 @@ import {
   TableHeader,
   TableRow,
   TablePagination,
+  STICKY_ACTION_HEAD,
+  STICKY_ACTION_CELL,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -516,7 +518,7 @@ export function DataTable<T extends Record<string, any>>({
                   </TableHead>
                 ))}
                 {(onEdit || onDelete || renderCustomActions) && (
-                  <TableHead className="text-right font-semibold text-foreground py-3 px-4 w-28 uppercase tracking-wider text-[11px] whitespace-nowrap">
+                  <TableHead className={`${STICKY_ACTION_HEAD} font-semibold text-foreground py-3 px-4 w-28 uppercase tracking-wider text-[11px] whitespace-nowrap`}>
                     Options
                   </TableHead>
                 )}
@@ -547,7 +549,7 @@ export function DataTable<T extends Record<string, any>>({
                       </TableCell>
                     ))}
                     {(onEdit || onDelete || renderCustomActions) && (
-                      <TableCell />
+                      <TableCell className={STICKY_ACTION_CELL} />
                     )}
                   </TableRow>
                 ))
@@ -596,7 +598,7 @@ export function DataTable<T extends Record<string, any>>({
                       </TableCell>
                     ))}
                     {(onEdit || onDelete || renderCustomActions) && (
-                      <TableCell className="text-right py-2 px-4">
+                      <TableCell className={`${STICKY_ACTION_CELL} py-2 px-4`}>
                         <div className="flex justify-end gap-1">
                           {renderCustomActions && renderCustomActions(item)}
                           {onEdit && (

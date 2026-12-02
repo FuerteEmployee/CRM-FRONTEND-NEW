@@ -4,7 +4,7 @@ import { useSearchParams, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
-import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/table";
+import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -2740,7 +2740,7 @@ export default function QuotationModule() {
                             <TableHead {...tableSort.headProps("total")}>Grand Total</TableHead>
                             <TableHead {...tableSort.headProps("status")}>Status</TableHead>
                             {canUseBankDetails && <TableHead {...tableSort.headProps("bank")}>Bank Details</TableHead>}
-                            <TableHead className="w-24 text-right">Actions</TableHead>
+                            <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -2786,7 +2786,7 @@ export default function QuotationModule() {
                                   {(q as any).bank_detail ? `${(q as any).bank_detail.bankName || ""} — ${(q as any).bank_detail.accountNumber || ""}` : "-"}
                                 </TableCell>
                               )}
-                              <TableCell className="text-right">
+                              <TableCell className={STICKY_ACTION_CELL}>
                                 <div className="flex items-center justify-end gap-1">
                                   {approvalOn && !canApprove && (q.approval?.status === "none" || q.approval?.status === "rejected") && (
                                     <button
@@ -2899,7 +2899,7 @@ export default function QuotationModule() {
                           <TableHead {...tableSort.headProps("ap_by")}>Requested By</TableHead>
                           <TableHead {...tableSort.headProps("ap_on")}>Requested On</TableHead>
                           <TableHead {...tableSort.headProps("ap_total")}>Grand Total</TableHead>
-                          <TableHead className="text-right">Actions</TableHead>
+                          <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -2916,7 +2916,7 @@ export default function QuotationModule() {
                                 {q.approval?.requested_at ? new Date(q.approval.requested_at).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "—"}
                               </TableCell>
                               <TableCell className="font-medium">₹{(q.total || 0).toLocaleString("en-IN")}</TableCell>
-                              <TableCell className="text-right">
+                              <TableCell className={STICKY_ACTION_CELL}>
                                 <div className="flex items-center justify-end gap-2">
                                   <button onClick={() => handleDownloadPDF(q)} className="p-1.5 rounded-lg hover:bg-muted/60 text-muted-foreground hover:text-primary transition-colors" title="View PDF">
                                     <Download className="h-3.5 w-3.5" />

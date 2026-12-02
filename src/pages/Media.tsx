@@ -39,7 +39,7 @@ import { mediaService } from "@/api/services/media.service";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
-import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 
 const MEDIA_SORT_KEYS = new Set(["name", "size", "type"]);
@@ -284,7 +284,7 @@ const Media = () => {
                       <TableHead {...tableSort.headProps("name")}>Name</TableHead>
                       <TableHead {...tableSort.headProps("size")}>Size</TableHead>
                       <TableHead {...tableSort.headProps("type")}>Type</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
+                      <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -298,7 +298,7 @@ const Media = () => {
                         </TableCell>
                         <TableCell className="text-muted-foreground">{item.isFolder ? "-" : (item.size / 1024).toFixed(1) + " KB"}</TableCell>
                         <TableCell className="text-muted-foreground uppercase">{item.isFolder ? "Folder" : item.extension.replace(".", "") || "File"}</TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className={STICKY_ACTION_CELL}>
                            <button onClick={() => deleteMutation.mutate(item.name)} className="p-1 hover:text-red-600 opacity-0 group-hover:opacity-100 transition-opacity"><Trash2 className="h-3 w-3" /></button>
                         </TableCell>
                       </TableRow>

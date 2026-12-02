@@ -27,7 +27,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Table as UITable, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination } from "@/components/ui/table";
+import { Table as UITable, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { Plus, Search, BookOpen, Eye, ThumbsUp, Download, ChevronDown, FileSpreadsheet, FileJson, FileType, Printer, Undo, Redo, Bold, Italic, Underline, AlignLeft, List, Zap, Trash2, Pencil, AlignCenter, AlignRight, AlignJustify, Strikethrough, Link, Image, Code, Quote, Eraser, Type, Palette, Minus, MoreHorizontal, Save, Copy, Scissors, ClipboardPaste, ZoomIn, ZoomOut, Maximize2, FileText, Table, Film } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supportService } from "@/api/services/support.service";
@@ -951,7 +951,7 @@ const KnowledgeBase = () => {
                     <TableHead {...tableSort.headProps("article")}>Article Name</TableHead>
                     <TableHead {...tableSort.headProps("group")}>Group</TableHead>
                     <TableHead {...tableSort.headProps("published")}>Date Published</TableHead>
-                    <TableHead className="text-right">Options</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>Options</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -996,7 +996,7 @@ const KnowledgeBase = () => {
                         <TableCell onClick={() => openEditModal(article)}>
                           {formatDate(article.datecreated || article.createdAt)}
                         </TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className={STICKY_ACTION_CELL}>
                           <div className="flex justify-end gap-1">
                             <Button
                               variant="ghost"

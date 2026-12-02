@@ -66,7 +66,7 @@ import { TableActions } from "@/components/TableActions";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SkeletonTableRows } from "@/components/ui/skeleton-table-rows";
-import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination } from "@/components/ui/table";
+import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { usePermissions } from "@/hooks/usePermissions";
 import { cn } from "@/lib/utils";
 import { ExportButton } from "@/components/ui/export-button";
@@ -388,7 +388,7 @@ const CreditNotes = () => {
             <TableHeader>
               <TableRow>
                 {["Credit Note #", "Customer", "Date", "Status", "Reference#", "Amount", "Remaining Amount", "Actions"].map((h) => (
-                  <TableHead key={h} {...(CREDIT_NOTE_SORT_BY_HEADER[h] ? tableSort.headProps(CREDIT_NOTE_SORT_BY_HEADER[h]) : {})}>
+                  <TableHead key={h} className={h === "Actions" ? STICKY_ACTION_HEAD : undefined} {...(CREDIT_NOTE_SORT_BY_HEADER[h] ? tableSort.headProps(CREDIT_NOTE_SORT_BY_HEADER[h]) : {})}>
                     {h}
                   </TableHead>
                 ))}
@@ -431,7 +431,7 @@ const CreditNotes = () => {
                         <TableCell className="font-black text-primary">
                           {formatRowAmount(note, note.remaining_amount ?? note.total ?? 0)}
                         </TableCell>
-                        <TableCell>
+                        <TableCell className={STICKY_ACTION_CELL}>
                           <TableActions
                             onView={() => setViewItem(note)}
                             onEdit={can("Invoices", "Edit") ? () => navigate(`/admin/credit-notes/edit/${note._id}`) : undefined}

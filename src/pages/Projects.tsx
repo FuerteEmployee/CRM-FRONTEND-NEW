@@ -54,7 +54,7 @@ import { toast } from "sonner";
 import { usePermissions } from "@/hooks/usePermissions";
 import { isTrinetraPilotUser } from "@/lib/trinetraPilot";
 import { htmlToPlainText } from "@/lib/richText";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination } from "@/components/ui/table";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 
@@ -448,7 +448,7 @@ const Projects = () => {
                     <TableHead className="text-center" {...tableSort.headProps("deadline")}>Deadline</TableHead>
                     <TableHead className="text-center">Members</TableHead>
                     <TableHead className="text-center" {...tableSort.headProps("status")}>Status</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -530,7 +530,7 @@ const Projects = () => {
                             {statusConfig.find(s => s.id === project.status)?.label || "Not Started"}
                           </Badge>
                         </TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className={STICKY_ACTION_CELL}>
                           <TableActions
                             onView={() => navigate(`/admin/projects/view/${project._id}`)}
                             onEdit={() => navigate(`/admin/projects/edit/${project._id}`)}

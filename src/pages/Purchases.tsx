@@ -43,7 +43,7 @@ import { VendorSelect, type VendorRecord } from "@/components/VendorSelect";
 import { vendorService } from "@/api/services/vendor.service";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { ItemSelect, gstRateFromItem, type ItemRecord } from "@/components/ItemSelect";
-import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination } from "@/components/ui/table";
+import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 import { isProcurementTypesEnabled, PROCUREMENT_TYPES } from "@/lib/procurement";
@@ -1326,7 +1326,7 @@ const Purchases = () => {
                     <TableHead {...tableSort.headProps("igst18")}>IGST 18%</TableHead>
                     <TableHead {...tableSort.headProps("roundOff")}>Round off</TableHead>
                     {canUseBranch && <TableHead {...tableSort.headProps("branch")}>Branch</TableHead>}
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -1364,7 +1364,7 @@ const Purchases = () => {
                         <TableCell>{money(p.igst)}</TableCell>
                         <TableCell>{p.round_off ? money(p.round_off) : "-"}</TableCell>
                         {canUseBranch && <TableCell>{p.branch || "-"}</TableCell>}
-                        <TableCell>
+                        <TableCell className={STICKY_ACTION_CELL}>
                           <div className="flex justify-end gap-1">
                             {can("Purchases", "Edit") && (
                               <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={() => handleEdit(p)}>

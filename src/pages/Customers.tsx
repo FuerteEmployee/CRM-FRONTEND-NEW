@@ -65,7 +65,7 @@ import { hrmsbranchService, type HRMSBranch } from "@/hrms/services/hrmsbranchSe
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { formatDate } from "@/lib/dateFormat";
 import { TableActions } from "@/components/TableActions";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination } from "@/components/ui/table";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SkeletonTableRows } from "@/components/ui/skeleton-table-rows";
@@ -1650,7 +1650,7 @@ const Customers = () => {
                     <TableHead {...tableSort.headProps("groups")}>Groups</TableHead>
                     <TableHead {...tableSort.headProps("branch")}>Branch</TableHead>
                     <TableHead {...tableSort.headProps("created")}>Date Created</TableHead>
-                    <TableHead>Actions</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -1736,7 +1736,7 @@ const Customers = () => {
                         <TableCell className="text-muted-foreground">
                           {formatDate(c.datecreated)}
                         </TableCell>
-                        <TableCell>
+                        <TableCell className={STICKY_ACTION_CELL}>
                           <TableActions
                             onView={() => navigate(`/admin/customers/${c._id}`)}
                             onEdit={can("Customers", "Edit") ? () => {

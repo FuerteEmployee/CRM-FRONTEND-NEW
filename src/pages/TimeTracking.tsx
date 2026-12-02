@@ -12,7 +12,7 @@ import { formatDate } from "@/lib/dateFormat";
 import { TableActions } from "@/components/TableActions";
 import { useToast } from "@/hooks/use-toast";
 import { timeEntryService } from "@/api/services/time_entry.service";
-import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty } from "@/components/ui/table";
+import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { useQuery } from "@tanstack/react-query";
 import { projectService } from "@/api/services/project.service";
@@ -276,7 +276,7 @@ const TimeTracking = () => {
                     <TableHead {...tableSort.headProps("hours")}>Hours</TableHead>
                     <TableHead {...tableSort.headProps("billable")}>Billable</TableHead>
                     <TableHead {...tableSort.headProps("date")}>Date</TableHead>
-                    <TableHead>Actions</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -292,7 +292,7 @@ const TimeTracking = () => {
                       <TableCell>{entry.hours}h</TableCell>
                       <TableCell><Badge variant="outline" className={entry.billable ? "bg-success/10 text-success border-success/20" : "bg-muted text-muted-foreground"}>{entry.billable ? "Yes" : "No"}</Badge></TableCell>
                       <TableCell className="text-muted-foreground">{entry.date ? formatDate(entry.date) : "-"}</TableCell>
-                      <TableCell>
+                      <TableCell className={STICKY_ACTION_CELL}>
                         <TableActions 
                           onView={() => setViewItem(entry)} 
                           onEdit={() => {

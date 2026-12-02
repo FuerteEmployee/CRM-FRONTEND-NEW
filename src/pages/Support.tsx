@@ -40,7 +40,7 @@ import { useToast } from "@/hooks/use-toast";
 import { SkeletonTableRows } from "@/components/ui/skeleton-table-rows";
 import { usePermissions } from "@/hooks/usePermissions";
 import { SearchableSelect } from "@/components/ui/searchable-select";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination } from "@/components/ui/table";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 
@@ -419,7 +419,7 @@ const Support = () => {
                     <TableHead {...tableSort.headProps("priority")}>Priority</TableHead>
                     <TableHead {...tableSort.headProps("last_reply")}>Last Reply</TableHead>
                     <TableHead {...tableSort.headProps("created")}>Created</TableHead>
-                    <TableHead className="w-20 text-center">Options</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>Options</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -476,7 +476,7 @@ const Support = () => {
                         </TableCell>
                         <TableCell>{ticket.last_reply ? formatDate(ticket.last_reply) : "No reply yet"}</TableCell>
                         <TableCell>{formatDate(ticket.createdAt)}</TableCell>
-                        <TableCell className="text-center">
+                        <TableCell className={STICKY_ACTION_CELL}>
                           <TableActions 
                             onView={() => navigate(`/admin/support/view/${ticket._id}`)}
                             onEdit={() => navigate(`/admin/support/edit/${ticket._id}`)}

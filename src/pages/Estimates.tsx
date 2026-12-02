@@ -16,7 +16,7 @@ import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tansta
 import { estimateService } from "@/api/services/estimate.service";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SkeletonTableRows } from "@/components/ui/skeleton-table-rows";
-import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination } from "@/components/ui/table";
+import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -1185,7 +1185,7 @@ const Estimates = () => {
                 {tableHeaders.map(h => (
                   <TableHead key={h} {...(ESTIMATE_SORT_BY_HEADER[h] ? tableSort.headProps(ESTIMATE_SORT_BY_HEADER[h]) : {})}>{h}</TableHead>
                 ))}
-                <TableHead>Actions</TableHead>
+                <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -1240,7 +1240,7 @@ const Estimates = () => {
                           {est.bank_detail ? `${est.bank_detail.bankName || ""} — ${est.bank_detail.accountNumber || ""}` : "-"}
                         </TableCell>
                       )}
-                      <TableCell>
+                      <TableCell className={STICKY_ACTION_CELL}>
                         <TableActions
                           onView={() => openEstimatePreview(est)}
                           onEdit={can("Estimates", "Edit") ? () => navigate(`/admin/estimates/edit/${estId}`) : undefined}

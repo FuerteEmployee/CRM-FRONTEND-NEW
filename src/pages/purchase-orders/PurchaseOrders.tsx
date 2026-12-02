@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination } from "@/components/ui/table";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { SkeletonTableRows } from "@/components/ui/skeleton-table-rows";
 import { ExportButton } from "@/components/ui/export-button";
 import { CheckCircle2, ClipboardList, Eye, Pencil, Plus, Search, Trash2, XCircle } from "lucide-react";
@@ -195,7 +195,7 @@ const PurchaseOrders = () => {
             <TableHead {...tableSort.headProps("margin")} className="text-right">Margin %</TableHead>
             <TableHead {...tableSort.headProps("status")}>Status</TableHead>
             <TableHead {...tableSort.headProps("created_by")}>Created by</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
+            <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -238,7 +238,7 @@ const PurchaseOrders = () => {
                     return <div className="truncate" title={by}>{by}</div>;
                   })()}
                 </TableCell>
-                <TableCell onClick={(e) => e.stopPropagation()}>
+                <TableCell className={STICKY_ACTION_CELL} onClick={(e) => e.stopPropagation()}>
                   {(() => {
                     // S2: View / Edit / Delete on every row; a disabled icon says why.
                     const acts = rowActions(p, { canEdit: canEditPo, canDelete: canDeletePo, hasProforma: !!p.has_proforma });

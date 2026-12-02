@@ -16,7 +16,7 @@ import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { salesService } from "@/api/services/sales.service";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SkeletonTableRows } from "@/components/ui/skeleton-table-rows";
-import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination } from "@/components/ui/table";
+import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -895,7 +895,7 @@ const Proposals = () => {
                 {tableHeaders.map(h => (
                   <TableHead key={h} {...(PROPOSAL_SORT_BY_HEADER[h] ? tableSort.headProps(PROPOSAL_SORT_BY_HEADER[h]) : {})}>{h}</TableHead>
                 ))}
-                <TableHead>Actions</TableHead>
+                <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -956,7 +956,7 @@ const Proposals = () => {
                           {typeof prop.branch === "object" ? (prop.branch?.name || "-") : (prop.branch || "-")}
                         </TableCell>
                       )}
-                      <TableCell>
+                      <TableCell className={STICKY_ACTION_CELL}>
                         <TableActions
                           onView={() => setPreviewProposal(prop)}
                           onEdit={can("Proposals", "Edit") ? () => navigate(`/admin/proposals/edit/${prop._id || prop.id}`) : undefined}

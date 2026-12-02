@@ -72,7 +72,7 @@ import { metaIntegrationService } from "@/api/services/metaIntegration.service";
 import { WebsiteFormsDialog } from "@/components/leads/WebsiteFormsDialog";
 import { AdminTablePageSkeleton } from "@/components/ui/page-skeleton";
 import { useMinimumLoading } from "@/hooks/useMinimumLoading";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination } from "@/components/ui/table";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 
@@ -2437,7 +2437,7 @@ const Leads = () => {
                     {visibleLeadColumns.map((col) => (
                       <TableHead key={col.id} className={col.thClassName} {...tableSort.headProps(col.id)}>{col.label}</TableHead>
                     ))}
-                    <TableHead>Actions</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -2474,7 +2474,7 @@ const Leads = () => {
                             {col.cell(l)}
                           </TableCell>
                         ))}
-                        <TableCell>
+                        <TableCell className={STICKY_ACTION_CELL}>
                            <TableActions
                              onView={() => openModal("view", l)}
                              onEdit={() => openModal("edit", l)}
