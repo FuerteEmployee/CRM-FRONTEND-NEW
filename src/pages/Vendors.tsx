@@ -37,6 +37,23 @@ import { ExportButton } from "@/components/ui/export-button";
 import { ImportDialog, type ImportColumn } from "@/components/ui/import-dialog";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination } from "@/components/ui/table";
 import { defaultPageSize } from "@/lib/tablePageSize";
+import { useTableSort, sortRows } from "@/lib/tableSort";
+
+// Header sort arrow column → vendor field (backend: vendor_controller
+// VENDOR_SORT_COLUMNS). Used for "All" mode and export too.
+const VENDOR_SORT_FIELDS: Record<string, string> = {
+  company: "company_name",
+  reference: "vendor_reference",
+  connectPerson: "connect_person",
+  phone: "phone_number",
+  address: "address",
+  email: "email",
+  pan: "pan_number",
+  gst: "gst_number",
+  accountDetails: "account_details",
+  salesPerson: "sales_person",
+  branch: "branch",
+};
 
 const VENDOR_IMPORT_COLUMNS: ImportColumn[] = [
   { key: "Company Name", sample: "Orion Supplies Pvt Ltd", required: true, core: true },
@@ -96,6 +113,12 @@ const Vendors = () => {
   const [formData, setFormData] = useState<any>(emptyForm);
   const [itemsPerPage, setItemsPerPage] = useState<number | "all">(() => defaultPageSize(25));
   const [currentPage, setCurrentPage] = useState(1);
+  const tableSort = useTableSort((k) => Object.prototype.hasOwnProperty.call(VENDOR_SORT_FIELDS, k));
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [tableSort.key, tableSort.dir]);
+  const sortVendorRows = (rows: any[]) =>
+    tableSort.key ? sortRows(rows, (v) => v[VENDOR_SORT_FIELDS[tableSort.key as string]], tableSort.dir) : rows;
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [bulkActionOpen, setBulkActionOpen] = useState(false);
   const [isBulkLoading, setIsBulkLoading] = useState(false);
@@ -106,7 +129,7 @@ const Vendors = () => {
   // the legacy full fetch, filtered client-side exactly as this page always has.
   interface VendorsPage { rows: any[]; total: number; pages: number }
   const { data: vendorsResult, isLoading } = useQuery<VendorsPage>({
-    queryKey: ["vendors", itemsPerPage, currentPage, debouncedSearch, branchFilter],
+    queryKey: ["vendors", itemsPerPage, currentPage, debouncedSearch, branchFilter, tableSort.key, tableSort.dir],
     queryFn: async () => {
       const matchesSearch = (v: any, q: string) =>
         !q ||
@@ -127,7 +150,7 @@ const Vendors = () => {
         const rows: any[] = Array.isArray(response) ? response : response?.data || [];
         const q = debouncedSearch.toLowerCase();
         const rowsFiltered = rows.filter((v: any) => matchesSearch(v, q) && (branchFilter === "all" || v.branch === branchFilter));
-        return { rows: rowsFiltered, total: rowsFiltered.length, pages: 1 };
+        return { rows: sortVendorRows(rowsFiltered), total: rowsFiltered.length, pages: 1 };
       }
 
       const res: any = await vendorService.getAll({
@@ -135,6 +158,8 @@ const Vendors = () => {
         limit: itemsPerPage,
         search: debouncedSearch || undefined,
         branch: branchFilter !== "all" ? branchFilter : undefined,
+        sort: tableSort.key || undefined,
+        dir: tableSort.key ? tableSort.dir : undefined,
       });
       if (Array.isArray(res)) return { rows: [], total: 0, pages: 1 };
       return { rows: res?.data ?? [], total: res?.total ?? 0, pages: res?.pages ?? 1 };
@@ -318,7 +343,7 @@ const Vendors = () => {
     const response = await vendorService.getAll();
     const rows: any[] = Array.isArray(response) ? response : response?.data || [];
     const q = debouncedSearch.toLowerCase();
-    return rows.filter((v: any) => {
+    return sortVendorRows(rows.filter((v: any) => {
       const matchesSearch = !q ||
         v.company_name?.toLowerCase().includes(q) ||
         v.vendor_reference?.toLowerCase().includes(q) ||
@@ -333,7 +358,7 @@ const Vendors = () => {
         v.account_details?.toLowerCase().includes(q);
       const matchesBranch = branchFilter === "all" || v.branch === branchFilter;
       return matchesSearch && matchesBranch;
-    });
+    }));
   };
 
   // Pagination
@@ -569,17 +594,17 @@ const Vendors = () => {
                     <TableHead className="w-12">
                       <Checkbox className="border-slate-300" checked={allPageSelected} onCheckedChange={toggleSelectAll} />
                     </TableHead>
-                    <TableHead>Company Name</TableHead>
-                    <TableHead>Vendor Reference</TableHead>
-                    <TableHead>Connect Person</TableHead>
-                    <TableHead>Phone Number</TableHead>
-                    <TableHead>Address with State</TableHead>
-                    <TableHead>Email</TableHead>
-                    <TableHead>PAN</TableHead>
-                    <TableHead>GST Number</TableHead>
-                    <TableHead>Account Details</TableHead>
-                    <TableHead>Sales Person</TableHead>
-                    {canUseBranch && <TableHead>Branch</TableHead>}
+                    <TableHead {...tableSort.headProps("company")}>Company Name</TableHead>
+                    <TableHead {...tableSort.headProps("reference")}>Vendor Reference</TableHead>
+                    <TableHead {...tableSort.headProps("connectPerson")}>Connect Person</TableHead>
+                    <TableHead {...tableSort.headProps("phone")}>Phone Number</TableHead>
+                    <TableHead {...tableSort.headProps("address")}>Address with State</TableHead>
+                    <TableHead {...tableSort.headProps("email")}>Email</TableHead>
+                    <TableHead {...tableSort.headProps("pan")}>PAN</TableHead>
+                    <TableHead {...tableSort.headProps("gst")}>GST Number</TableHead>
+                    <TableHead {...tableSort.headProps("accountDetails")}>Account Details</TableHead>
+                    <TableHead {...tableSort.headProps("salesPerson")}>Sales Person</TableHead>
+                    {canUseBranch && <TableHead {...tableSort.headProps("branch")}>Branch</TableHead>}
                     <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>

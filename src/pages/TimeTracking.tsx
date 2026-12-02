@@ -19,6 +19,9 @@ import { projectService } from "@/api/services/project.service";
 import { taskService } from "@/api/services/task.service";
 import { staffService } from "@/api/services/staff.service";
 import { usePermissions } from "@/hooks/usePermissions";
+import { useTableSort, sortRows } from "@/lib/tableSort";
+
+const TIME_SORT_KEYS = new Set(["task", "project", "member", "hours", "billable", "date"]);
 
 // Project / Task / Member are picked from the CRM's own lists and saved as ids,
 // so the time shows up in Reports (Staff Work, Project Work, Customer Work).
@@ -47,6 +50,7 @@ const TimeTracking = () => {
   const { toast } = useToast();
   const { user } = usePermissions();
   const me = String(user?._id || "");
+  const tableSort = useTableSort((k) => TIME_SORT_KEYS.has(k));
 
   const { data: projectsRaw } = useQuery({ queryKey: ["time-tracking", "projects"], queryFn: () => projectService.getAll() });
   const { data: tasksRaw } = useQuery({ queryKey: ["time-tracking", "tasks"], queryFn: () => taskService.getAll() });
@@ -202,6 +206,22 @@ const TimeTracking = () => {
 
   const billableHours = sumHours(filtered.filter((t) => t.billable));
 
+  // Table header arrows (?sort=&dir=): every entry is loaded, so the list is sorted here.
+  // Sorted by what each column shows (names, not ids); "-" counts as empty.
+  const shown = (v: any) => (v === "-" ? null : v);
+  const timeSortValue = (e: any, key: string): unknown => {
+    switch (key) {
+      case "task": return shown(taskName(e.task));
+      case "project": return shown(projectName(e));
+      case "member": return shown(memberName(e));
+      case "hours": return e.hours === "" || e.hours == null ? null : Number(e.hours);
+      case "billable": return e.billable ? "Yes" : "No";
+      case "date": return e.date;
+      default: return null;
+    }
+  };
+  const sorted = tableSort.key ? sortRows(filtered, (e) => timeSortValue(e, tableSort.key as string), tableSort.dir) : filtered;
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -250,12 +270,12 @@ const TimeTracking = () => {
               <Table className="min-w-[800px]">
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Task</TableHead>
-                    <TableHead>Project</TableHead>
-                    <TableHead>Member</TableHead>
-                    <TableHead>Hours</TableHead>
-                    <TableHead>Billable</TableHead>
-                    <TableHead>Date</TableHead>
+                    <TableHead {...tableSort.headProps("task")}>Task</TableHead>
+                    <TableHead {...tableSort.headProps("project")}>Project</TableHead>
+                    <TableHead {...tableSort.headProps("member")}>Member</TableHead>
+                    <TableHead {...tableSort.headProps("hours")}>Hours</TableHead>
+                    <TableHead {...tableSort.headProps("billable")}>Billable</TableHead>
+                    <TableHead {...tableSort.headProps("date")}>Date</TableHead>
                     <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -264,7 +284,7 @@ const TimeTracking = () => {
                     <TableEmpty colSpan={7}>Loading...</TableEmpty>
                   ) : filtered.length === 0 ? (
                     <TableEmpty colSpan={7}>No entries found.</TableEmpty>
-                  ) : filtered.map((entry) => (
+                  ) : sorted.map((entry) => (
                     <TableRow key={entry._id}>
                       <TableCell className="font-medium">{taskName(entry.task)}</TableCell>
                       <TableCell className="text-muted-foreground">{projectName(entry)}</TableCell>

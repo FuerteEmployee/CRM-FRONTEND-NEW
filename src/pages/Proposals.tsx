@@ -8,7 +8,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
+import { useTableSort, sortRows } from "@/lib/tableSort";
 import { Search, FileText, Plus, Zap, Mail, Eye, Maximize2, Pencil, ChevronDown } from "lucide-react";
 import { formatDate } from "@/lib/dateFormat";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
@@ -52,6 +53,32 @@ const STATUS_MAP: Record<string, { label: string; className: string }> = {
 const getStatus = (status: any) => STATUS_MAP[String(status)] ?? { label: "Unknown", className: "bg-muted text-muted-foreground" };
 
 const DETAIL_TABS = ["Proposal", "Comments", "Reminders", "Tasks", "Notes", "Templates"];
+
+// Table header arrow sort: column header → sort key the backend whitelists
+// (proposal_controller PROPOSAL_SORT_COLUMNS). No arrow on Tags: proposals
+// have no tags field, so the column is always empty.
+const PROPOSAL_SORT_BY_HEADER: Record<string, string> = {
+  "Proposal #": "number", "Subject": "subject", "To": "to", "Total": "total", "Date": "date",
+  "Open Till": "openTill", "Date Created": "created", "Status": "status", "Branch": "branch",
+};
+
+// What each column is sorted by when every proposal is already loaded ("All"
+// mode, export) — the same values the backend sorts by.
+const proposalSortValue = (p: any, key: string): unknown => {
+  const num = (v: any) => (v === null || v === undefined || String(v).trim() === "" || Number.isNaN(Number(v)) ? null : Number(v));
+  switch (key) {
+    case "number": return p.number;
+    case "subject": return p.subject || p.title;
+    case "to": return p.proposal_to;
+    case "total": return num(p.total);
+    case "date": return p.date;
+    case "openTill": return p.open_till;
+    case "created": return p.createdAt;
+    case "status": return num(p.status ?? 1);
+    case "branch": return typeof p.branch === "object" ? p.branch?.name : p.branch;
+    default: return null;
+  }
+};
 
 const ProposalDetailPanel = ({ proposal, onClose, onEdit, onView, isFullscreen, setIsFullscreen }: {
   proposal: any;
@@ -536,6 +563,19 @@ const Proposals = () => {
     staleTime: 5 * 60 * 1000,
   });
   const branches: { _id: string; name: string }[] = branchesRaw;
+
+  // Main table columns; header arrows (?sort=&dir=) only for columns this user
+  // can see — the backend sorts paged lists, "All" mode and export sort here.
+  const tableHeaders = [
+    "Proposal #", "Subject", "To", "Total", "Date", "Open Till", "Tags", "Date Created", "Status",
+    ...(canUseBranch ? ["Branch"] : []),
+  ];
+  const tableSort = useTableSort((k) => tableHeaders.some((h) => PROPOSAL_SORT_BY_HEADER[h] === k));
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [tableSort.key, tableSort.dir]);
+  const sortProposalRows = (rows: any[]) =>
+    tableSort.key ? sortRows(rows, (p) => proposalSortValue(p, tableSort.key as string), tableSort.dir) : rows;
   const { formatAmount, symbol } = useCurrency();
   const { data: currencies = [] } = useQuery<any>({
     queryKey: ["currencies"],
@@ -581,7 +621,8 @@ const Proposals = () => {
 
   interface ProposalsPage { rows: any[]; total: number; pages: number }
   const { data: proposalsResult, isLoading: isLoadingProposals } = useQuery<ProposalsPage>({
-    queryKey: ["proposals", proposalItemsPerPage, currentPage, debouncedProposalSearch, branchFilter],
+    // "All" mode sorts in the browser (below), so a sort change doesn't refetch it.
+    queryKey: ["proposals", proposalItemsPerPage, currentPage, debouncedProposalSearch, branchFilter, proposalItemsPerPage === "All" ? null : tableSort.key, proposalItemsPerPage === "All" ? null : tableSort.dir],
     queryFn: async () => {
       if (proposalItemsPerPage === "All") {
         const response = await salesService.getProposals();
@@ -600,13 +641,19 @@ const Proposals = () => {
         limit: proposalItemsPerPage,
         search: debouncedProposalSearch || undefined,
         branch: branchFilter !== "all" ? branchFilter : undefined,
+        sort: tableSort.key || undefined,
+        dir: tableSort.key ? tableSort.dir : undefined,
       });
       if (Array.isArray(res)) return { rows: [], total: 0, pages: 1 };
       return { rows: res?.data ?? [], total: res?.total ?? 0, pages: res?.pages ?? 1 };
     },
     placeholderData: keepPreviousData,
   });
-  const proposals: any[] = proposalsResult?.rows ?? [];
+  const proposals: any[] = useMemo(() => {
+    const rows = proposalsResult?.rows ?? [];
+    return proposalItemsPerPage === "All" ? sortProposalRows(rows) : rows;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [proposalsResult, proposalItemsPerPage, tableSort.key, tableSort.dir]);
 
   const importMutation = useMutation({
     mutationFn: (rows: any[]) => salesService.importProposals(rows),
@@ -676,11 +723,11 @@ const Proposals = () => {
     const response = await salesService.getProposals();
     const rows: any[] = Array.isArray(response) ? response : response?.data || [];
     const q = debouncedProposalSearch.toLowerCase();
-    return rows.filter((p: any) => {
+    return sortProposalRows(rows.filter((p: any) => {
       const matchesSearch = proposalMatchesSearch(p, q);
       const matchesBranch = branchFilter === "all" || getProposalBranchName(p) === branchFilter;
       return matchesSearch && matchesBranch;
-    });
+    }));
   };
 
   const handleSelectAll = () => {
@@ -845,13 +892,10 @@ const Proposals = () => {
                     onChange={handleSelectAll}
                   />
                 </TableHead>
-                {[
-                  "Proposal #", "Subject", "To", "Total", "Date", "Open Till", "Tags", "Date Created", "Status",
-                  ...(canUseBranch ? ["Branch"] : []),
-                  "Actions",
-                ].map(h => (
-                  <TableHead key={h}>{h}</TableHead>
+                {tableHeaders.map(h => (
+                  <TableHead key={h} {...(PROPOSAL_SORT_BY_HEADER[h] ? tableSort.headProps(PROPOSAL_SORT_BY_HEADER[h]) : {})}>{h}</TableHead>
                 ))}
+                <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -888,7 +932,7 @@ const Proposals = () => {
                         </button>
                       </TableCell>
                       <TableCell className="font-medium text-foreground">{prop.subject || prop.title}</TableCell>
-                      <TableCell className="text-muted-foreground">{prop.rel_id || prop.customer || "N/A"}</TableCell>
+                      <TableCell className="text-muted-foreground">{prop.proposal_to || prop.rel_id || prop.customer || "N/A"}</TableCell>
                       <TableCell className="font-black text-foreground">{formatRowAmount(prop, prop.total || prop.amount || 0)}</TableCell>
                       <TableCell className="text-muted-foreground">{prop.date ? formatDate(prop.date) : "-"}</TableCell>
                       <TableCell className="text-muted-foreground">{prop.open_till ? formatDate(prop.open_till) : "-"}</TableCell>

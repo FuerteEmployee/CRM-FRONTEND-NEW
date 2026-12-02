@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { useOpenCreateModal } from "@/hooks/useOpenCreateModal";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import {
@@ -49,14 +49,21 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import ReactQuill from "react-quill";
 import { defaultPageSize } from "@/lib/tablePageSize";
+import { useTableSort, sortRows } from "@/lib/tableSort";
 import "react-quill/dist/quill.snow.css";
 
+
+const ARTICLE_SORT_KEYS = new Set(["article", "group", "published"]);
 
 const KnowledgeBase = () => {
   const [search, setSearch] = useState("");
   const [selectedGroupId, setSelectedGroupId] = useState("all");
   const [itemsPerPage, setItemsPerPage] = useState(() => String(defaultPageSize(10)));
   const [currentPage, setCurrentPage] = useState(1);
+  const tableSort = useTableSort((k) => ARTICLE_SORT_KEYS.has(k));
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [tableSort.key, tableSort.dir]);
   const [isAddGroupModalOpen, setIsAddGroupModalOpen] = useState(false);
   const [isNewArticleModalOpen, setIsNewArticleModalOpen] = useState(false);
   useOpenCreateModal(() => setIsNewArticleModalOpen(true));
@@ -106,10 +113,21 @@ const KnowledgeBase = () => {
     );
   });
 
+  // Table header arrows (?sort=&dir=): the whole article list is loaded, so it is sorted here.
+  const articleSortValue = (a: any, key: string): unknown => {
+    switch (key) {
+      case "article": return a.title || a.subject;
+      case "group": return a.group_name || (groups as any[]).find((g: any) => g._id === a.group)?.name || "General";
+      case "published": return a.datecreated || a.createdAt;
+      default: return null;
+    }
+  };
+  const sorted = tableSort.key ? sortRows(filtered, (a: any) => articleSortValue(a, tableSort.key as string), tableSort.dir) : filtered;
+
   const totalEntries = filtered.length;
   const pageSize = itemsPerPage === "All" ? totalEntries : parseInt(itemsPerPage);
   const totalPages = Math.ceil(totalEntries / pageSize) || 1;
-  const paginatedArticles = filtered.slice(
+  const paginatedArticles = sorted.slice(
     (currentPage - 1) * pageSize,
     currentPage * pageSize
   );
@@ -930,9 +948,9 @@ const KnowledgeBase = () => {
                       />
                     </TableHead>
                     <TableHead className="w-10">#</TableHead>
-                    <TableHead>Article Name ↕</TableHead>
-                    <TableHead>Group</TableHead>
-                    <TableHead>Date Published</TableHead>
+                    <TableHead {...tableSort.headProps("article")}>Article Name</TableHead>
+                    <TableHead {...tableSort.headProps("group")}>Group</TableHead>
+                    <TableHead {...tableSort.headProps("published")}>Date Published</TableHead>
                     <TableHead className="text-right">Options</TableHead>
                   </TableRow>
                 </TableHeader>

@@ -69,6 +69,34 @@ import { isTrinetraPilotUser } from "@/lib/trinetraPilot";
 import { Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { defaultPageSize } from "@/lib/tablePageSize";
+import { useTableSort, sortRows } from "@/lib/tableSort";
+
+// Payments table columns the header arrow can sort by (key → header label).
+const PAYMENT_SORT_COLUMNS: [string, string][] = [
+  ["company", "Company Name"],
+  ["voucher", "Voucher Number"],
+  ["billDate", "Bill Date"],
+  ["mode", "Payment Mode"],
+  ["journal", "Journal"],
+  ["amount", "Amount"],
+  ["transaction", "Transaction ID"],
+];
+const PAYMENT_SORT_KEYS = new Set(PAYMENT_SORT_COLUMNS.map(([k]) => k));
+
+// What each column is sorted by when every payment is already loaded ("All"
+// mode, export) — the same values the backend sorts by.
+const paymentSortValue = (p: any, key: string): unknown => {
+  switch (key) {
+    case "company": return p.companyName || p.invoice?.client?.company;
+    case "voucher": return p.voucherNumber;
+    case "billDate": return p.billDate;
+    case "mode": return p.paymentmode || "Bank Transfer";
+    case "journal": return p.journal;
+    case "amount": return p.amount === null || p.amount === undefined || p.amount === "" ? null : Number(p.amount);
+    case "transaction": return p.transactionid;
+    default: return null;
+  }
+};
 
 // Import popup columns = sample-file headers the backend's importPayments reads.
 const PAYMENT_IMPORT_COLUMNS: ImportColumn[] = [
@@ -92,6 +120,13 @@ const Payments = () => {
   }, [search]);
   const [itemsPerPage, setItemsPerPage] = useState(() => String(defaultPageSize(10)));
   const [currentPage, setCurrentPage] = useState(1);
+  // Table header arrows (?sort=&dir=): the backend sorts paged lists, "All" mode sorts here.
+  const tableSort = useTableSort((k) => PAYMENT_SORT_KEYS.has(k));
+  const sortPaymentRows = (rows: any[]) =>
+    tableSort.key ? sortRows(rows, (p) => paymentSortValue(p, tableSort.key as string), tableSort.dir) : rows;
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [tableSort.key, tableSort.dir]);
   const [viewItem, setViewItem] = useState<any>(null);
   const [viewTab, setViewTab] = useState<"receipt" | "payment">("receipt");
   const [paymentForm, setPaymentForm] = useState({ amount: "", date: "", paymentmode: "", paymentmethod: "", transactionid: "", note: "", companyName: "", voucherNumber: "", billDate: "", journal: "" });
@@ -257,7 +292,7 @@ const Payments = () => {
   // the legacy full fetch, filtered client-side exactly as this page always has.
   interface PaymentsPage { rows: any[]; total: number; pages: number; totalAmount: number }
   const { data: paymentsResult, isLoading } = useQuery<PaymentsPage>({
-    queryKey: ["payments", itemsPerPage, currentPage, debouncedSearch],
+    queryKey: ["payments", itemsPerPage, currentPage, debouncedSearch, tableSort.key, tableSort.dir],
     queryFn: async () => {
       const matchesSearch = (p: any, q: string) =>
         !q ||
@@ -277,7 +312,7 @@ const Payments = () => {
         // search filter — matches the paginated path's server-side sum.
         const totalAmount = rows.reduce((sum: number, p: any) => sum + (p.amount || 0), 0);
         const q = debouncedSearch.toLowerCase();
-        const rowsFiltered = rows.filter((p: any) => matchesSearch(p, q));
+        const rowsFiltered = sortPaymentRows(rows.filter((p: any) => matchesSearch(p, q)));
         return { rows: rowsFiltered, total: rowsFiltered.length, pages: 1, totalAmount };
       }
 
@@ -285,6 +320,8 @@ const Payments = () => {
         page: currentPage,
         limit: itemsPerPage,
         search: debouncedSearch || undefined,
+        sort: tableSort.key || undefined,
+        dir: tableSort.key ? tableSort.dir : undefined,
       });
       if (Array.isArray(res)) return { rows: [], total: 0, pages: 1, totalAmount: 0 };
       return { rows: res?.data ?? [], total: res?.total ?? 0, pages: res?.pages ?? 1, totalAmount: res?.totalAmount ?? 0 };
@@ -397,7 +434,7 @@ const Payments = () => {
     const response = await salesService.getPayments();
     const rows: any[] = Array.isArray(response) ? response : response?.data || [];
     const q = debouncedSearch.toLowerCase();
-    return rows.filter((p: any) =>
+    return sortPaymentRows(rows.filter((p: any) =>
       !q ||
       (p._id || "").toLowerCase().includes(q) ||
       (p.invoice?.number || "").toLowerCase().includes(q) ||
@@ -407,7 +444,7 @@ const Payments = () => {
       (p.companyName || "").toLowerCase().includes(q) ||
       (p.voucherNumber || "").toLowerCase().includes(q) ||
       (p.journal || "").toLowerCase().includes(q)
-    );
+    ));
   };
 
   return (
@@ -568,11 +605,12 @@ const Payments = () => {
                     onCheckedChange={() => toggleSelectAll(paginatedPayments)}
                   />
                 </TableHead>
-                {["Company Name", "Voucher Number", "Bill Date", "Payment Mode", "Journal", "Amount", "Transaction ID", "Actions"].map((h) => (
-                  <TableHead key={h}>
-                    {h}
+                {PAYMENT_SORT_COLUMNS.map(([key, label]) => (
+                  <TableHead key={key} {...tableSort.headProps(key)}>
+                    {label}
                   </TableHead>
                 ))}
+                <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

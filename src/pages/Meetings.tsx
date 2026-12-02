@@ -39,9 +39,26 @@ import { isTrinetraPilotUser } from "@/lib/trinetraPilot";
 import { hrmsbranchService } from "@/hrms/services/hrmsbranchService";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty } from "@/components/ui/table";
 import { useSettings } from "@/context/SettingsContext";
+import { useTableSort, sortRows } from "@/lib/tableSort";
 
 const memberLabel = (m: any) =>
   typeof m === "string" ? m : [m?.firstname, m?.lastname].filter(Boolean).join(" ") || m?.email || m?._id;
+
+const MEETING_SORT_KEYS = new Set(["topic", "datetime", "members", "status"]);
+// Status arrows follow the meeting's life: Scheduled → Completed → Cancelled.
+const MEETING_STATUS_ORDER: Record<string, number> = { Scheduled: 1, Completed: 2, Cancelled: 3 };
+
+/** What each Meetings column shows, used by the header arrows. */
+export const meetingSortValue = (m: any, key: string): unknown => {
+  switch (key) {
+    case "topic": return m.topic;
+    // Date first, then time (HH:MM sorts as text).
+    case "datetime": return m.date ? `${String(m.date).slice(0, 10)} ${m.time || ""}`.trim() : null;
+    case "members": return Array.isArray(m.members) && m.members.length ? m.members.map(memberLabel).join(", ") : null;
+    case "status": return MEETING_STATUS_ORDER[m.status] ?? m.status;
+    default: return null;
+  }
+};
 
 // Import popup columns = sample-file headers the backend's importMeetings reads.
 const MEETING_IMPORT_COLUMNS: ImportColumn[] = [
@@ -271,6 +288,13 @@ export default function Meetings() {
       (Array.isArray(m.members) && m.members.some((member: any) => memberLabel(member)?.toLowerCase().includes(q)))
     );
   }, [meetings, search]);
+
+  // Table header arrows (?sort=&dir=): every meeting is loaded, so the list is sorted here.
+  const tableSort = useTableSort((k) => MEETING_SORT_KEYS.has(k));
+  const sortedMeetings = useMemo(
+    () => (tableSort.key ? sortRows(filteredMeetings, (m: any) => meetingSortValue(m, tableSort.key as string), tableSort.dir) : filteredMeetings),
+    [filteredMeetings, tableSort.key, tableSort.dir],
+  );
 
   // Blocks a second Save before the first request has even started rendering.
   const savingRef = useRef(false);
@@ -672,7 +696,7 @@ export default function Meetings() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <ExportButton
-              data={filteredMeetings} 
+              data={sortedMeetings}
               filename="meetings"
               columns={[
                 { header: "Topic", key: "topic" },
@@ -839,10 +863,10 @@ export default function Meetings() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Topic</TableHead>
-                    <TableHead>Date & Time</TableHead>
-                    <TableHead>Members</TableHead>
-                    <TableHead>Status</TableHead>
+                    <TableHead {...tableSort.headProps("topic")}>Topic</TableHead>
+                    <TableHead {...tableSort.headProps("datetime")}>Date & Time</TableHead>
+                    <TableHead {...tableSort.headProps("members")}>Members</TableHead>
+                    <TableHead {...tableSort.headProps("status")}>Status</TableHead>
                     <TableHead>Summary</TableHead>
                     <TableHead className="text-right sticky right-0 bg-card z-10">Actions</TableHead>
                   </TableRow>
@@ -869,7 +893,7 @@ export default function Meetings() {
                   ) : filteredMeetings.length === 0 ? (
                     <TableEmpty colSpan={6}>No meetings found.</TableEmpty>
                   ) : (
-                    filteredMeetings.map((meeting: any) => (
+                    sortedMeetings.map((meeting: any) => (
                       <TableRow key={meeting._id}>
                         <TableCell>
                           <div className="flex items-center gap-2 flex-wrap">

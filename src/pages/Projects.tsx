@@ -56,6 +56,7 @@ import { isTrinetraPilotUser } from "@/lib/trinetraPilot";
 import { htmlToPlainText } from "@/lib/richText";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination } from "@/components/ui/table";
 import { defaultPageSize } from "@/lib/tablePageSize";
+import { useTableSort, sortRows } from "@/lib/tableSort";
 
 const statusConfig = [
   { id: 1, label: "Not Started", color: "bg-slate-100 text-slate-700 border-slate-200" },
@@ -64,6 +65,27 @@ const statusConfig = [
   { id: 5, label: "Cancelled", color: "bg-red-50 text-red-700 border-red-200" },
   { id: 4, label: "Finished", color: "bg-green-50 text-green-700 border-green-200" },
 ];
+
+// Columns of the projects table that have a header sort arrow (backend:
+// project_controller PROJECT_SORT_COLUMNS). Members has none (it shows no
+// real data yet).
+const PROJECT_SORT_KEYS = new Set(["name", "customer", "branch", "tags", "start", "deadline", "status"]);
+
+// What each column is sorted by when every project is already loaded ("All"
+// mode, export) — the same values the backend sorts by. Status follows the
+// order of statusConfig (an unknown status shows as "Not Started").
+const projectSortValue = (p: any, key: string): unknown => {
+  switch (key) {
+    case "name": return p.name;
+    case "customer": return p.clientid?.company;
+    case "branch": return typeof p.branch === "object" ? p.branch?.name : p.branch;
+    case "tags": return Array.isArray(p.tags) ? p.tags[0] : p.tags;
+    case "start": return p.start_date;
+    case "deadline": return p.deadline;
+    case "status": return Math.max(statusConfig.findIndex((s) => s.id === p.status), 0);
+    default: return null;
+  }
+};
 
 const Projects = () => {
   const [search, setSearch] = useState("");
@@ -86,12 +108,18 @@ const Projects = () => {
   // tenant's plan actually includes HRMS, even for a pilot-flagged user.
   const canUseBranch = isPilot && isModuleEnabled("hrms");
   const navigate = useNavigate();
+  const tableSort = useTableSort((k) => PROJECT_SORT_KEYS.has(k));
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [tableSort.key, tableSort.dir]);
+  const sortProjectRows = (rows: any[]) =>
+    tableSort.key ? sortRows(rows, (p) => projectSortValue(p, tableSort.key as string), tableSort.dir) : rows;
 
   // Server-paginated once a finite page size is chosen; "All" (itemsPerPage
   // >= 999999) keeps the legacy full fetch, filtered client-side exactly as
   // this page always has — same split used on Invoices/Leads/Items.
   const { data: projectsResult, isLoading } = useQuery({
-    queryKey: ["projects", itemsPerPage, currentPage, debouncedSearch, activeStatus],
+    queryKey: ["projects", itemsPerPage, currentPage, debouncedSearch, activeStatus, tableSort.key, tableSort.dir],
     queryFn: async () => {
       if (itemsPerPage >= 999999) {
         const response = await projectService.getAll();
@@ -112,7 +140,7 @@ const Projects = () => {
         const aggMap = new Map<number, number>();
         rows.forEach((p: any) => aggMap.set(p.status, (aggMap.get(p.status) || 0) + 1));
         const statusAgg = Array.from(aggMap.entries()).map(([status, count]) => ({ status, count }));
-        return { rows: rowsFiltered, total: rowsFiltered.length, pages: 1, statusAgg };
+        return { rows: sortProjectRows(rowsFiltered), total: rowsFiltered.length, pages: 1, statusAgg };
       }
 
       const res: any = await projectService.getAll({
@@ -120,6 +148,8 @@ const Projects = () => {
         limit: itemsPerPage,
         search: debouncedSearch || undefined,
         status: activeStatus !== "all" ? activeStatus : undefined,
+        sort: tableSort.key || undefined,
+        dir: tableSort.key ? tableSort.dir : undefined,
       });
       if (Array.isArray(res)) return { rows: [], total: 0, pages: 1, statusAgg: [] };
       return {
@@ -151,7 +181,7 @@ const Projects = () => {
     const response = await projectService.getAll();
     const rows: any[] = Array.isArray(response) ? response : response?.data || [];
     const q = debouncedSearch.toLowerCase();
-    return rows.filter((p: any) => {
+    return sortProjectRows(rows.filter((p: any) => {
       const branchName = typeof p.branch === "object" ? (p.branch?.name || "") : (p.branch || "");
       const matchesSearch =
         !q ||
@@ -162,7 +192,7 @@ const Projects = () => {
         branchName.toLowerCase().includes(q);
       const matchesStatus = activeStatus === "all" || p.status === activeStatus;
       return matchesSearch && matchesStatus;
-    });
+    }));
   };
 
   // The table already shows exactly one server-paginated page — no further
@@ -410,14 +440,14 @@ const Projects = () => {
                       />
                     </TableHead>
                     <TableHead>#</TableHead>
-                    <TableHead>Project Name ↕</TableHead>
-                    <TableHead>Customer</TableHead>
-                    {canUseBranch && <TableHead>Branch</TableHead>}
-                    <TableHead>Tags</TableHead>
-                    <TableHead className="text-center">Start Date</TableHead>
-                    <TableHead className="text-center">Deadline</TableHead>
+                    <TableHead {...tableSort.headProps("name")}>Project Name</TableHead>
+                    <TableHead {...tableSort.headProps("customer")}>Customer</TableHead>
+                    {canUseBranch && <TableHead {...tableSort.headProps("branch")}>Branch</TableHead>}
+                    <TableHead {...tableSort.headProps("tags")}>Tags</TableHead>
+                    <TableHead className="text-center" {...tableSort.headProps("start")}>Start Date</TableHead>
+                    <TableHead className="text-center" {...tableSort.headProps("deadline")}>Deadline</TableHead>
                     <TableHead className="text-center">Members</TableHead>
-                    <TableHead className="text-center">Status</TableHead>
+                    <TableHead className="text-center" {...tableSort.headProps("status")}>Status</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>

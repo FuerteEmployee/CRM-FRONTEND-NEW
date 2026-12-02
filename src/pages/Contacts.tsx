@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import * as XLSX from "xlsx";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
@@ -61,6 +61,26 @@ import { TableActions } from "@/components/TableActions";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination } from "@/components/ui/table";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { ImportDialog, type ImportColumn } from "@/components/ui/import-dialog";
+import { useTableSort, sortRows } from "@/lib/tableSort";
+
+// Columns of the contacts table that have a header sort arrow (backend:
+// client_controller CONTACT_SORT_COLUMNS).
+const CONTACT_SORT_KEYS = new Set(["name", "customer", "email", "position", "phone", "active", "lastLogin"]);
+
+// What each column is sorted by when every contact is already loaded ("All"
+// mode, export) — the same values the backend sorts by.
+const contactSortValue = (c: any, key: string): unknown => {
+  switch (key) {
+    case "name": return `${c.firstname || ""} ${c.lastname || ""}`.trim();
+    case "customer": return c.userid?.company;
+    case "email": return c.email;
+    case "position": return c.title;
+    case "phone": return c.phonenumber;
+    case "active": return c.active === false ? "Inactive" : "Active";
+    case "lastLogin": return c.last_login;
+    default: return null;
+  }
+};
 
 // Import popup columns = sample-file headers processContactRows reads.
 const CONTACT_IMPORT_COLUMNS: ImportColumn[] = [
@@ -83,11 +103,20 @@ const Contacts = () => {
   const queryClient = useQueryClient();
   const [itemsPerPage, setItemsPerPage] = useState(() => String(defaultPageSize(25)));
   const [currentPage, setCurrentPage] = useState(1);
+  const tableSort = useTableSort((k) => CONTACT_SORT_KEYS.has(k));
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [tableSort.key, tableSort.dir]);
 
   // Search + sort exactly as this page always has, applied over an
   // unbounded fetch — used for "All" page-size mode and for exporting the
-  // full filtered set (independent of whatever page is on screen).
+  // full filtered set (independent of whatever page is on screen). A header
+  // arrow sort, when chosen, is applied on top.
   const filterAndSortContacts = (rows: any[]) => {
+    const sorted = filterAndSortContactsDefault(rows);
+    return tableSort.key ? sortRows(sorted, (c) => contactSortValue(c, tableSort.key as string), tableSort.dir) : sorted;
+  };
+  const filterAndSortContactsDefault = (rows: any[]) => {
     const q = search.toLowerCase();
     return rows
       .filter((contact: any) => {
@@ -125,7 +154,7 @@ const Contacts = () => {
   // the legacy full fetch, filtered/sorted client-side exactly as this
   // page always has.
   const { data: contactsResult, isLoading, refetch } = useQuery<ContactsPage>({
-    queryKey: ["contacts", itemsPerPage, currentPage, search, statusParam, filterParam],
+    queryKey: ["contacts", itemsPerPage, currentPage, search, statusParam, filterParam, tableSort.key, tableSort.dir],
     queryFn: async () => {
       if (itemsPerPage === "All") {
         const response = await customerService.getContactsPaginated().catch(() => []);
@@ -140,6 +169,8 @@ const Contacts = () => {
         search: search || undefined,
         status: statusParam || undefined,
         filter: filterParam || undefined,
+        sort: tableSort.key || undefined,
+        dir: tableSort.key ? tableSort.dir : undefined,
       })
         .catch(() => null);
       if (!res || Array.isArray(res)) return { rows: [], total: 0, pages: 1 };
@@ -355,7 +386,13 @@ const Contacts = () => {
             <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-primary/10 text-primary flex items-center gap-1.5 border border-primary/20">
               Filter: {statusParam === "active" ? "Active Contacts" : statusParam === "inactive" ? "Inactive Contacts" : "Logged In Contacts"}
               <button
-                onClick={() => setSearchParams({})}
+                onClick={() => setSearchParams((prev) => {
+                  // Clear only the filter — keep the header sort (?sort=&dir=).
+                  const next = new URLSearchParams(prev);
+                  next.delete("status");
+                  next.delete("filter");
+                  return next;
+                })}
                 className="hover:bg-primary/20 rounded-full p-0.5 ml-1 transition-colors"
                 title="Clear filter"
               >
@@ -427,13 +464,13 @@ const Contacts = () => {
               <Table className="min-w-[900px]">
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Full Name</TableHead>
-                    <TableHead>Customer</TableHead>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Position</TableHead>
-                    <TableHead>Phone</TableHead>
-                    <TableHead>Active</TableHead>
-                    <TableHead>Last Login</TableHead>
+                    <TableHead {...tableSort.headProps("name")}>Full Name</TableHead>
+                    <TableHead {...tableSort.headProps("customer")}>Customer</TableHead>
+                    <TableHead {...tableSort.headProps("email")}>Email</TableHead>
+                    <TableHead {...tableSort.headProps("position")}>Position</TableHead>
+                    <TableHead {...tableSort.headProps("phone")}>Phone</TableHead>
+                    <TableHead {...tableSort.headProps("active")}>Active</TableHead>
+                    <TableHead {...tableSort.headProps("lastLogin")}>Last Login</TableHead>
                     <TableHead className="text-right">Options</TableHead>
                   </TableRow>
                 </TableHeader>

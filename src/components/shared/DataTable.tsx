@@ -32,9 +32,7 @@ import {
   RotateCcw,
   Pencil,
   Trash2,
-  ChevronUp,
   ChevronDown,
-  ChevronsUpDown,
   CheckSquare,
   Zap,
   FileSpreadsheet,
@@ -45,6 +43,30 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "@/hooks/use-toast";
 import { defaultPageSize } from "@/lib/tablePageSize";
+import { sortRows } from "@/lib/tableSort";
+
+// Header arrow sort (same look and rules as the other list pages, see
+// lib/tableSort): ▲ asc → ▼ desc → off; empty values last both ways, text
+// without case, numbers inside text in number order, dates by time.
+// The ID column shows the row number, so it sorts by the original row order.
+const ID_SORT_KEY = "__row_order__";
+const ACTION_LABEL = /^(actions?|options?|manage|operations?)$/i;
+
+// Value at a column key: an own field first (keys may contain dots), else a dotted path.
+const valueAt = (item: Record<string, any>, key: string): unknown => {
+  if (item && Object.prototype.hasOwnProperty.call(item, key)) return item[key];
+  return key.split(".").reduce<any>((obj, k) => (obj == null ? undefined : obj[k]), item);
+};
+
+// What a column sorts by: placeholder dashes count as empty, objects by their name/label.
+const sortableValue = (v: unknown): unknown => {
+  if (typeof v === "string" && /^[-–—]+$/.test(v.trim())) return "";
+  if (v && typeof v === "object" && !(v instanceof Date) && !Array.isArray(v)) {
+    const o = v as Record<string, unknown>;
+    return o.name ?? o.label ?? o.title ?? "";
+  }
+  return v;
+};
 
 export interface DataTableColumn<T> {
   key: keyof T | string;
@@ -111,7 +133,17 @@ export function DataTable<T extends Record<string, any>>({
       direction = null;
     }
     setSortConfig({ key: direction ? key : null, direction });
+    setCurrentPage(1);
   };
+
+  const isSortable = (col: DataTableColumn<T>) =>
+    col.sortable !== false && !ACTION_LABEL.test(String(col.label || "").trim());
+
+  // Props for a sortable <TableHead>: the arrow and its click handler.
+  const sortHeadProps = (key: string) => ({
+    sortDir: sortConfig.key === key ? sortConfig.direction : null,
+    onSort: () => requestSort(key),
+  });
 
   const filteredData = data.filter((item) =>
     Object.values(item).some(
@@ -120,23 +152,16 @@ export function DataTable<T extends Record<string, any>>({
     ),
   );
 
-  const sortedData = [...filteredData].sort((a, b) => {
-    if (!sortConfig.key || !sortConfig.direction) return 0;
-
-    let aValue = a[sortConfig.key];
-    let bValue = b[sortConfig.key];
-
-    if (typeof aValue === "string") aValue = aValue.toLowerCase();
-    if (typeof bValue === "string") bValue = bValue.toLowerCase();
-
-    if (aValue < bValue) {
-      return sortConfig.direction === "asc" ? -1 : 1;
+  const sortedData = (() => {
+    const { key, direction } = sortConfig;
+    if (!key || !direction) return filteredData;
+    if (key === ID_SORT_KEY) {
+      return direction === "desc" ? [...filteredData].reverse() : filteredData;
     }
-    if (aValue > bValue) {
-      return sortConfig.direction === "asc" ? 1 : -1;
-    }
-    return 0;
-  });
+    const col = columns.find((c) => String(c.key) === key && isSortable(c));
+    if (!col) return filteredData;
+    return sortRows(filteredData, (item) => sortableValue(valueAt(item, key)), direction);
+  })();
 
   // "All" = every row on one page.
   const itemsPerPage = pageSize === "All" ? Math.max(sortedData.length, 1) : parseInt(pageSize, 10) || 25;
@@ -146,18 +171,6 @@ export function DataTable<T extends Record<string, any>>({
   const startIndex = (safeCurrentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
   const currentItems = sortedData.slice(startIndex, endIndex);
-
-  const getSortIcon = (key: string) => {
-    if (sortConfig.key !== key)
-      return (
-        <ChevronsUpDown className="h-4 w-4 text-gray-400 group-hover:text-gray-600 transition-colors" />
-      );
-    return sortConfig.direction === "asc" ? (
-      <ChevronUp className="h-4 w-4 text-primary" />
-    ) : (
-      <ChevronDown className="h-4 w-4 text-primary" />
-    );
-  };
 
   const getFormattedExportData = () => {
     let rawData: Record<string, any>[] = [];
@@ -486,31 +499,20 @@ export function DataTable<T extends Record<string, any>>({
                 )}
                 {showIdColumn && (
                   <TableHead
-                    className="w-16 font-semibold text-foreground py-3 px-4 border-r cursor-pointer hover:bg-accent/50 group whitespace-nowrap"
-                    onClick={() => requestSort(idField as string)}
+                    className="w-16 font-semibold text-foreground py-3 px-4 border-r whitespace-nowrap"
+                    {...sortHeadProps(ID_SORT_KEY)}
                   >
-                    <div className="flex items-center gap-2">
-                      ID
-                      {getSortIcon(idField as string)}
-                    </div>
+                    ID
                   </TableHead>
                 )}
                 {columns.map((col, i) => (
                   <TableHead
                     key={i}
-                    className={`font-semibold text-foreground py-3 px-4 group select-none whitespace-nowrap ${col.sortable !== false
-                      ? "cursor-pointer hover:bg-accent/50"
-                      : ""
-                      } ${col.className || ""} ${i < columns.length - 1 ? "border-r" : ""}`}
+                    className={`font-semibold text-foreground py-3 px-4 select-none whitespace-nowrap ${col.className || ""} ${i < columns.length - 1 ? "border-r" : ""}`}
                     style={{ width: col.width }}
-                    onClick={() =>
-                      col.sortable !== false && requestSort(col.key as string)
-                    }
+                    {...(isSortable(col) ? sortHeadProps(String(col.key)) : {})}
                   >
-                    <div className="flex items-center gap-2">
-                      {col.label}
-                      {col.sortable !== false && getSortIcon(col.key as string)}
-                    </div>
+                    {col.label}
                   </TableHead>
                 ))}
                 {(onEdit || onDelete || renderCustomActions) && (

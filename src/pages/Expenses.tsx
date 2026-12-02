@@ -47,6 +47,25 @@ import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, Tab
 import { usePermissions } from "@/hooks/usePermissions";
 import { useCurrency } from "@/context/CurrencyContext";
 import { defaultPageSize } from "@/lib/tablePageSize";
+import { useTableSort, sortRows } from "@/lib/tableSort";
+
+const EXPENSE_SORT_KEYS = new Set(["category", "amount", "name", "receipt", "date", "project", "invoice", "reference", "paymentmode"]);
+
+/** What each Expenses column shows, used by the header arrows. */
+export const expenseSortValue = (e: any, key: string): unknown => {
+  switch (key) {
+    case "category": return e.category || "General";
+    case "amount": return Number(e.amount) || 0;
+    case "name": return e.expense_name;
+    case "receipt": return e.receipt ? "Receipt" : "No Receipt";
+    case "date": return e.date;
+    case "project": return typeof e.project === "object" ? e.project?.name : e.project;
+    case "invoice": return e.invoiceid ? e.invoiceid?.number || "INV-MATCHED" : null;
+    case "reference": return e.reference_no;
+    case "paymentmode": return e.paymentmode || "Cash";
+    default: return null;
+  }
+};
 
 const Expenses = () => {
   const [search, setSearch] = useState("");
@@ -66,6 +85,10 @@ const Expenses = () => {
   const { toast } = useToast();
   const { can } = usePermissions();
   const { formatAmount } = useCurrency();
+  const tableSort = useTableSort((k) => EXPENSE_SORT_KEYS.has(k));
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [tableSort.key, tableSort.dir]);
 
   const { data: expenses = [], isLoading } = useQuery<any[]>({
     queryKey: ["expenses", debouncedSearch],
@@ -86,10 +109,13 @@ const Expenses = () => {
     );
   });
 
+  // Table header arrows (?sort=&dir=): the whole list is loaded, so it is sorted here.
+  const sorted = tableSort.key ? sortRows(filtered, (e: any) => expenseSortValue(e, tableSort.key as string), tableSort.dir) : filtered;
+
   const expensePageSize = itemsPerPage === "All" ? (filtered.length || 1) : parseInt(itemsPerPage);
   const totalExpensePages = Math.max(1, Math.ceil(filtered.length / expensePageSize));
   const safeExpensePage = Math.min(currentPage, totalExpensePages);
-  const paginatedExpenses = itemsPerPage === "All" ? filtered : filtered.slice((safeExpensePage - 1) * expensePageSize, safeExpensePage * expensePageSize);
+  const paginatedExpenses = itemsPerPage === "All" ? sorted : sorted.slice((safeExpensePage - 1) * expensePageSize, safeExpensePage * expensePageSize);
   const allExpensePageSelected = paginatedExpenses.length > 0 && paginatedExpenses.every((e: any) => selectedExpenses.includes(e._id));
 
   const handleBulkAction = async () => {
@@ -283,15 +309,15 @@ const Expenses = () => {
                         }}
                       />
                     </TableHead>
-                    <TableHead>Category</TableHead>
-                    <TableHead>Amount</TableHead>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Receipt</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Project</TableHead>
-                    <TableHead>Invoice</TableHead>
-                    <TableHead>Reference #</TableHead>
-                    <TableHead>Payment Mode</TableHead>
+                    <TableHead {...tableSort.headProps("category")}>Category</TableHead>
+                    <TableHead {...tableSort.headProps("amount")}>Amount</TableHead>
+                    <TableHead {...tableSort.headProps("name")}>Name</TableHead>
+                    <TableHead {...tableSort.headProps("receipt")}>Receipt</TableHead>
+                    <TableHead {...tableSort.headProps("date")}>Date</TableHead>
+                    <TableHead {...tableSort.headProps("project")}>Project</TableHead>
+                    <TableHead {...tableSort.headProps("invoice")}>Invoice</TableHead>
+                    <TableHead {...tableSort.headProps("reference")}>Reference #</TableHead>
+                    <TableHead {...tableSort.headProps("paymentmode")}>Payment Mode</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>

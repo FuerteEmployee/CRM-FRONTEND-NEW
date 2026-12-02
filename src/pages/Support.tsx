@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
@@ -42,9 +42,29 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination } from "@/components/ui/table";
 import { defaultPageSize } from "@/lib/tablePageSize";
+import { useTableSort, sortRows } from "@/lib/tableSort";
 
 // Page size meaning "All" (every row).
 const ALL_ROWS = Number.MAX_SAFE_INTEGER;
+
+const TICKET_SORT_KEYS = new Set(["subject", "tags", "department", "service", "contact", "status", "priority", "last_reply", "created"]);
+const nameOf = (v: any) => (v && typeof v === "object" ? v.name : v);
+
+/** What each ticket column shows, used by the header arrows. */
+export const ticketSortValue = (t: any, key: string): unknown => {
+  switch (key) {
+    case "subject": return t.subject;
+    case "tags": return Array.isArray(t.tags) ? t.tags[0] : t.tags;
+    case "department": return nameOf(t.department);
+    case "service": return t.service;
+    case "contact": return t.contact_name || t.name;
+    case "status": return nameOf(t.status) || "Open";
+    case "priority": return nameOf(t.priority) || "Medium";
+    case "last_reply": return t.last_reply;
+    case "created": return t.createdAt;
+    default: return null;
+  }
+};
 
 const Support = () => {
   const [search, setSearch] = useState("");
@@ -54,6 +74,10 @@ const Support = () => {
   const { can } = usePermissions();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const tableSort = useTableSort((k) => TICKET_SORT_KEYS.has(k));
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [tableSort.key, tableSort.dir]);
 
   const [selectedTickets, setSelectedTickets] = useState<string[]>([]);
   const [bulkActionOpen, setBulkActionOpen] = useState(false);
@@ -148,6 +172,9 @@ const Support = () => {
     );
   });
 
+  // Table header arrows (?sort=&dir=): every ticket is loaded, so the list is sorted here.
+  const sorted = tableSort.key ? sortRows(filtered, (t: any) => ticketSortValue(t, tableSort.key as string), tableSort.dir) : filtered;
+
   const handleExport = (type: "xlsx" | "csv" | "pdf" | "print" | "json") => {
     if (filtered.length === 0) {
       toast({ title: "Error", description: "No data to export", variant: "destructive" });
@@ -156,7 +183,7 @@ const Support = () => {
 
     if (type === "csv" || type === "xlsx") {
       const headers = ["Subject", "Tags", "Department", "Service", "Contact", "Status", "Priority", "Last Reply", "Created"];
-      const rows = filtered.map((t: any) => [
+      const rows = sorted.map((t: any) => [
         t.subject || "",
         t.tags ? t.tags.join(", ") : "",
         typeof t.department === 'object' ? t.department?.name : t.department || "-",
@@ -180,7 +207,7 @@ const Support = () => {
       document.body.removeChild(link);
       toast({ title: "Success", description: `Exported successfully as ${type.toUpperCase()}` });
     } else if (type === "json") {
-      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(filtered, null, 2));
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(sorted, null, 2));
       const link = document.createElement("a");
       link.setAttribute("href", dataStr);
       link.setAttribute("download", `tickets_export_${new Date().toISOString().split('T')[0]}.json`);
@@ -202,7 +229,7 @@ const Support = () => {
   const pageSize = itemsPerPage >= ALL_ROWS ? Math.max(totalItems, 1) : itemsPerPage;
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
   const safePage = Math.min(Math.max(currentPage, 1), totalPages);
-  const paginated = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
+  const paginated = sorted.slice((safePage - 1) * pageSize, safePage * pageSize);
 
   return (
     <DashboardLayout>
@@ -383,15 +410,15 @@ const Support = () => {
                       />
                     </TableHead>
                     <TableHead className="w-12">#</TableHead>
-                    <TableHead className="min-w-[200px]">Subject</TableHead>
-                    <TableHead>Tags</TableHead>
-                    <TableHead>Department</TableHead>
-                    <TableHead>Service</TableHead>
-                    <TableHead>Contact</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Priority</TableHead>
-                    <TableHead>Last Reply</TableHead>
-                    <TableHead>Created</TableHead>
+                    <TableHead className="min-w-[200px]" {...tableSort.headProps("subject")}>Subject</TableHead>
+                    <TableHead {...tableSort.headProps("tags")}>Tags</TableHead>
+                    <TableHead {...tableSort.headProps("department")}>Department</TableHead>
+                    <TableHead {...tableSort.headProps("service")}>Service</TableHead>
+                    <TableHead {...tableSort.headProps("contact")}>Contact</TableHead>
+                    <TableHead {...tableSort.headProps("status")}>Status</TableHead>
+                    <TableHead {...tableSort.headProps("priority")}>Priority</TableHead>
+                    <TableHead {...tableSort.headProps("last_reply")}>Last Reply</TableHead>
+                    <TableHead {...tableSort.headProps("created")}>Created</TableHead>
                     <TableHead className="w-20 text-center">Options</TableHead>
                   </TableRow>
                 </TableHeader>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -26,9 +26,29 @@ import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { usePermissions } from "@/hooks/usePermissions";
 import { formatDate, goalTypeLabel } from "@/lib/goalTypes";
+import { useTableSort, sortRows } from "@/lib/tableSort";
 
 const clampProgress = (p: any) => Math.min(100, Math.max(0, Number(p) || 0));
 const staffName = (g: any) => `${g.staff_member?.firstname || ""} ${g.staff_member?.lastname || ""}`.trim();
+
+const GOAL_SORT_KEYS = new Set(["subject", "staff", "achievement", "start_date", "end_date", "goal_type", "progress"]);
+
+/** What each Goals column shows, used by the header arrows. */
+export const goalSortValue = (g: any, key: string): unknown => {
+  switch (key) {
+    case "subject": return g.subject;
+    case "staff": return staffName(g);
+    case "achievement": {
+      const n = Number(g.achievement);
+      return g.achievement === "" || g.achievement == null ? null : Number.isFinite(n) ? n : g.achievement;
+    }
+    case "start_date": return g.start_date;
+    case "end_date": return g.end_date;
+    case "goal_type": return g.goal_type ? goalTypeLabel(g.goal_type) : null;
+    case "progress": return clampProgress(g.progress);
+    default: return null;
+  }
+};
 
 const Goals = () => {
   const navigate = useNavigate();
@@ -43,6 +63,11 @@ const Goals = () => {
   const [pageSize, setPageSize] = useState("25");
   const [page, setPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
+  // Table header arrows (?sort=&dir=): every goal is loaded, so the list is sorted here.
+  const tableSort = useTableSort((k) => GOAL_SORT_KEYS.has(k));
+  useEffect(() => {
+    setPage(1);
+  }, [tableSort.key, tableSort.dir]);
   const [selectedGoal, setSelectedGoal] = useState<any | null>(null);
 
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
@@ -107,7 +132,8 @@ const Goals = () => {
   const size = pageSize === "All" ? Math.max(filteredData.length, 1) : parseInt(pageSize);
   const totalPages = Math.max(1, Math.ceil(filteredData.length / size));
   const currentPage = Math.min(page, totalPages);
-  const displayData = filteredData.slice((currentPage - 1) * size, currentPage * size);
+  const sortedData = tableSort.key ? sortRows(filteredData, (g: any) => goalSortValue(g, tableSort.key as string), tableSort.dir) : filteredData;
+  const displayData = sortedData.slice((currentPage - 1) * size, currentPage * size);
 
   const handleSelectAll = (checked: boolean) => {
     setSelectedItems(checked ? displayData.map((a: any) => a._id) : []);
@@ -144,7 +170,7 @@ const Goals = () => {
               </Select>
 
               <ExportButton
-                data={filteredData}
+                data={sortedData}
                 filename="goals"
                 columns={[
                   { header: "Subject", key: "subject" },
@@ -199,13 +225,13 @@ const Goals = () => {
                       />
                     </TableHead>
                   )}
-                  <TableHead>Subject</TableHead>
-                  <TableHead>Staff Member</TableHead>
-                  <TableHead>Achievement</TableHead>
-                  <TableHead>Start Date</TableHead>
-                  <TableHead>End Date</TableHead>
-                  <TableHead>Goal Type</TableHead>
-                  <TableHead>Progress</TableHead>
+                  <TableHead {...tableSort.headProps("subject")}>Subject</TableHead>
+                  <TableHead {...tableSort.headProps("staff")}>Staff Member</TableHead>
+                  <TableHead {...tableSort.headProps("achievement")}>Achievement</TableHead>
+                  <TableHead {...tableSort.headProps("start_date")}>Start Date</TableHead>
+                  <TableHead {...tableSort.headProps("end_date")}>End Date</TableHead>
+                  <TableHead {...tableSort.headProps("goal_type")}>Goal Type</TableHead>
+                  <TableHead {...tableSort.headProps("progress")}>Progress</TableHead>
                   <TableHead className="text-right">Options</TableHead>
                 </TableRow>
               </TableHeader>

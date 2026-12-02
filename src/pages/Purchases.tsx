@@ -45,6 +45,7 @@ import { SearchableSelect } from "@/components/ui/searchable-select";
 import { ItemSelect, gstRateFromItem, type ItemRecord } from "@/components/ItemSelect";
 import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination } from "@/components/ui/table";
 import { defaultPageSize } from "@/lib/tablePageSize";
+import { useTableSort, sortRows } from "@/lib/tableSort";
 import { isProcurementTypesEnabled, PROCUREMENT_TYPES } from "@/lib/procurement";
 import { procurementService } from "@/api/services/procurement.service";
 
@@ -130,6 +131,29 @@ const emptyForm = {
 
 const toDateInput = (d: any) => (d ? new Date(d).toISOString().split("T")[0] : "");
 
+// Purchase Day Book columns the header arrow can sort by → the bill field each
+// one shows. "PURCHASE GST" repeats Amount and "IGST 18%" repeats PURCHASE
+// IGST, but they keep their own keys so only the clicked header lights up.
+const PURCHASE_SORT_FIELDS: Record<string, string> = {
+  billDate: "bill_date",
+  supplier: "supplier_name",
+  voucherType: "voucher_type",
+  billNo: "bill_no",
+  salesPerson: "sales_person",
+  quantity: "quantity",
+  rate: "rate",
+  amount: "amount",
+  total: "total",
+  purchaseGst: "amount",
+  cgst: "cgst",
+  sgst: "sgst",
+  igst: "igst",
+  freight: "freight_charge",
+  igst18: "igst",
+  roundOff: "round_off",
+  branch: "branch",
+};
+
 const Purchases = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -211,6 +235,13 @@ const Purchases = () => {
   const [lineItems, setLineItems] = useState<any[]>([]);
   const [itemsPerPage, setItemsPerPage] = useState<number | "all">(() => defaultPageSize(25));
   const [currentPage, setCurrentPage] = useState(1);
+  // Table header arrows (?sort=&dir=): the backend sorts paged lists, "all" mode sorts here.
+  const tableSort = useTableSort((k) => Object.prototype.hasOwnProperty.call(PURCHASE_SORT_FIELDS, k));
+  const sortPurchaseRows = (rows: any[]) =>
+    tableSort.key ? sortRows(rows, (p) => p[PURCHASE_SORT_FIELDS[tableSort.key as string]], tableSort.dir) : rows;
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [tableSort.key, tableSort.dir]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [bulkActionOpen, setBulkActionOpen] = useState(false);
   const [isBulkLoading, setIsBulkLoading] = useState(false);
@@ -243,7 +274,7 @@ const Purchases = () => {
   const ZERO_TOTALS: PurchaseTotals = { amount: 0, cgst: 0, sgst: 0, igst: 0, total: 0 };
   interface PurchasesPage { rows: any[]; total: number; pages: number; totals: PurchaseTotals }
   const { data: purchasesResult, isLoading } = useQuery<PurchasesPage>({
-    queryKey: ["purchases", itemsPerPage, currentPage, debouncedSearch, branchFilter, vendorFilter, procurementTypeFilter, factoryLocationFilter],
+    queryKey: ["purchases", itemsPerPage, currentPage, debouncedSearch, branchFilter, vendorFilter, procurementTypeFilter, factoryLocationFilter, tableSort.key, tableSort.dir],
     queryFn: async () => {
       if (itemsPerPage === "all") {
         const response = await purchaseService.getAll();
@@ -259,6 +290,8 @@ const Purchases = () => {
         vendor: vendorFilter.length ? vendorFilter.join(",") : undefined,
         type: isKiran && procurementTypeFilter !== "ALL" ? procurementTypeFilter : undefined,
         locationId: isKiran && factoryLocationFilter !== "all" ? factoryLocationFilter : undefined,
+        sort: tableSort.key || undefined,
+        dir: tableSort.key ? tableSort.dir : undefined,
       });
       if (Array.isArray(res)) return { rows: [], total: 0, pages: 1, totals: ZERO_TOTALS };
       return {
@@ -891,8 +924,9 @@ const Purchases = () => {
 
   const filteredPurchases = useMemo(() => {
     if (itemsPerPage !== "all") return purchases;
-    return filterPurchasesClientSide(purchases as any[], debouncedSearch.toLowerCase());
-  }, [purchases, debouncedSearch, vendorFilter, branchFilter, vendors, itemsPerPage]);
+    return sortPurchaseRows(filterPurchasesClientSide(purchases as any[], debouncedSearch.toLowerCase()));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [purchases, debouncedSearch, vendorFilter, branchFilter, vendors, itemsPerPage, tableSort.key, tableSort.dir]);
 
   const totals: PurchaseTotals = useMemo(() => {
     if (itemsPerPage !== "all") return purchasesResult?.totals ?? ZERO_TOTALS;
@@ -929,7 +963,7 @@ const Purchases = () => {
   const loadAllFilteredPurchases = async () => {
     const response = await purchaseService.getAll();
     const rows: any[] = Array.isArray(response) ? response : response?.data || [];
-    return filterPurchasesClientSide(rows, debouncedSearch.toLowerCase());
+    return sortPurchaseRows(filterPurchasesClientSide(rows, debouncedSearch.toLowerCase()));
   };
 
   // Selection (page-scoped select-all)
@@ -1275,23 +1309,23 @@ const Purchases = () => {
                     </TableHead>
                     {/* Fixed 15-column Tally-style Purchase Day Book layout — kept in sync
                         with exportColumns above; no simplifiedRegister toggle here anymore. */}
-                    <TableHead>Bill Date</TableHead>
-                    <TableHead>Particulars</TableHead>
-                    <TableHead>Voucher Type</TableHead>
-                    <TableHead>Voucher No.</TableHead>
-                    {isPilot && <TableHead>Sales Person</TableHead>}
-                    <TableHead>Quantity</TableHead>
-                    <TableHead>Rate</TableHead>
-                    <TableHead>Amount</TableHead>
-                    <TableHead>Total</TableHead>
-                    <TableHead>PURCHASE GST</TableHead>
-                    <TableHead>CGST 9%</TableHead>
-                    <TableHead>SGST 9%</TableHead>
-                    <TableHead>PURCHASE IGST</TableHead>
-                    <TableHead>Freight</TableHead>
-                    <TableHead>IGST 18%</TableHead>
-                    <TableHead>Round off</TableHead>
-                    {canUseBranch && <TableHead>Branch</TableHead>}
+                    <TableHead {...tableSort.headProps("billDate")}>Bill Date</TableHead>
+                    <TableHead {...tableSort.headProps("supplier")}>Particulars</TableHead>
+                    <TableHead {...tableSort.headProps("voucherType")}>Voucher Type</TableHead>
+                    <TableHead {...tableSort.headProps("billNo")}>Voucher No.</TableHead>
+                    {isPilot && <TableHead {...tableSort.headProps("salesPerson")}>Sales Person</TableHead>}
+                    <TableHead {...tableSort.headProps("quantity")}>Quantity</TableHead>
+                    <TableHead {...tableSort.headProps("rate")}>Rate</TableHead>
+                    <TableHead {...tableSort.headProps("amount")}>Amount</TableHead>
+                    <TableHead {...tableSort.headProps("total")}>Total</TableHead>
+                    <TableHead {...tableSort.headProps("purchaseGst")}>PURCHASE GST</TableHead>
+                    <TableHead {...tableSort.headProps("cgst")}>CGST 9%</TableHead>
+                    <TableHead {...tableSort.headProps("sgst")}>SGST 9%</TableHead>
+                    <TableHead {...tableSort.headProps("igst")}>PURCHASE IGST</TableHead>
+                    <TableHead {...tableSort.headProps("freight")}>Freight</TableHead>
+                    <TableHead {...tableSort.headProps("igst18")}>IGST 18%</TableHead>
+                    <TableHead {...tableSort.headProps("roundOff")}>Round off</TableHead>
+                    {canUseBranch && <TableHead {...tableSort.headProps("branch")}>Branch</TableHead>}
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>

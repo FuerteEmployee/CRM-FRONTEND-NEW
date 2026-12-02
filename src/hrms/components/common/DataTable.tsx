@@ -14,6 +14,7 @@ import { Skeleton } from "@/hrms/components/ui/skeleton";
 import { isValidElement, useState, useMemo, useEffect, useRef } from "react";
 import { MoreHorizontal } from "lucide-react";
 import { cn } from "@/hrms/lib/utils";
+import { sortRows } from "@/lib/tableSort";
 
 export interface Column<T> {
   id?: string;
@@ -22,6 +23,89 @@ export interface Column<T> {
   header: string | React.ReactNode;
   accessorKey: keyof T | ((item: T) => React.ReactNode);
   className?: string;
+  /**
+   * Value this column sorts by (header arrow). Optional: without it a plain
+   * accessorKey sorts by that field, and a render function by the first line
+   * of text it shows (₹ amounts / plain numbers as numbers, "05 Nov 2026" /
+   * dd/mm/yyyy dates by time).
+   */
+  sortValue?: (item: T) => unknown;
+  /** false = no sort arrow on this column. */
+  sortable?: boolean;
+}
+
+export type DataTableSort = { key: string | null; dir: "asc" | "desc" | null };
+
+// ── Header arrow sort helpers ───────────────────────────────────────────────
+// Click cycle (same as every list page, see lib/tableSort): ▲ asc → ▼ desc → off.
+const ACTION_LABEL = /^(actions?|options?|manage|operations?)$/i;
+const BLOCK_TAGS = new Set(["div", "p", "li", "ul", "ol", "h1", "h2", "h3", "h4", "h5", "h6", "br", "section", "header", "footer", "table", "tr"]);
+
+// Text a rendered cell shows; block elements (div, p…) start a new line so the
+// first line is the cell's main value (e.g. the name above an employee code).
+const nodeText = (node: React.ReactNode): string => {
+  if (node === null || node === undefined || typeof node === "boolean") return "";
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(nodeText).join("");
+  if (isValidElement(node)) {
+    const inner = nodeText((node.props as { children?: React.ReactNode }).children);
+    return typeof node.type === "string" && BLOCK_TAGS.has(node.type) ? `\n${inner}\n` : inner;
+  }
+  return "";
+};
+const firstLine = (text: string) =>
+  text.split("\n").map((l) => l.replace(/\s+/g, " ").trim()).find(Boolean) || "";
+
+const MONTH = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\b/i;
+// Turns shown text into something that sorts well: amounts/numbers → number,
+// dates → time, placeholders ("—", "N/A") → empty, anything else → the text.
+const parseShown = (raw: string): unknown => {
+  const t = raw.replace(/\s+/g, " ").trim();
+  if (!t || /^[-–—]+$/.test(t) || /^n\/?a$/i.test(t)) return "";
+  const num = t.replace(/^(₹|rs\.?|inr|\$|€|£)\s*/i, "").replace(/,/g, "").replace(/\s*%$/, "");
+  if (/^[-+]?\d+(\.\d+)?$/.test(num)) return Number(num);
+  const dmy = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})\b/.exec(t);
+  if (dmy) return new Date(+dmy[3], +dmy[2] - 1, +dmy[1]).getTime();
+  if (MONTH.test(t) && /\b(19|20)\d{2}\b/.test(t)) {
+    // "05 Nov 2026", "Nov 5, 2026", "05 Nov 2026 – 07 Nov 2026" (first date)
+    const m = /(\d{1,2}\s+[a-z]{3,9},?\s+\d{4}|[a-z]{3,9}\s+\d{1,2},?\s+\d{4})/i.exec(t);
+    const time = Date.parse((m ? m[1] : t).replace(",", ""));
+    if (!Number.isNaN(time)) return time;
+  }
+  return t;
+};
+
+const plainValue = (v: unknown): unknown => {
+  if (typeof v === "string" && /^[-–—]+$/.test(v.trim())) return "";
+  if (v && typeof v === "object" && !(v instanceof Date) && !Array.isArray(v) && !isValidElement(v)) {
+    const o = v as Record<string, unknown>;
+    return o.name ?? o.label ?? o.title ?? "";
+  }
+  return v;
+};
+
+const isBlankValue = (v: unknown) =>
+  v === null || v === undefined || (typeof v === "string" && v.trim() === "") || (typeof v === "number" && Number.isNaN(v));
+
+// A select-all checkbox header (no label).
+const isCheckboxHeader = (header: React.ReactNode) =>
+  isValidElement(header) &&
+  (() => {
+    const p = header.props as Record<string, unknown>;
+    return "onCheckedChange" in p || "checked" in p || p.type === "checkbox";
+  })();
+
+function columnSortValue<T>(col: Column<T>, row: T): unknown {
+  try {
+    if (col.sortValue) return col.sortValue(row);
+    if (typeof col.accessorKey !== "function") return plainValue((row as any)?.[col.accessorKey as any]);
+    const out = col.accessorKey(row);
+    if (typeof out === "number") return out;
+    if (typeof out === "string") return parseShown(out);
+    return parseShown(firstLine(nodeText(out)));
+  } catch {
+    return "";
+  }
 }
 
 interface DataTableProps<T> {
@@ -35,6 +119,15 @@ interface DataTableProps<T> {
   onPageChange?: (page: number) => void;
   onPageSizeChange?: (size: number) => void;
   currentPage?: number;
+  /**
+   * Header arrow sort. Client-paged tables sort by themselves (no props needed).
+   * Server-paged tables (totalItems + onPageChange) show arrows only when
+   * onSortChange is given: the page must re-fetch with that sort (the key is
+   * the column's id, else its accessorKey). `sort` makes it controlled.
+   * Clearing the sort calls onSortChange(key, null).
+   */
+  sort?: DataTableSort;
+  onSortChange?: (key: string, dir: "asc" | "desc" | null) => void;
 }
 
 // Renders with the app-wide table design (same as Setup → Staff / the shared
@@ -51,8 +144,12 @@ export function DataTable<T extends { id?: string | number; _id?: string | numbe
   onPageChange,
   onPageSizeChange,
   currentPage: externalCurrentPage,
+  sort: sortProp,
+  onSortChange,
 }: DataTableProps<T>) {
   const [internalPage, setInternalPage] = useState(1);
+  const [localSort, setLocalSort] = useState<DataTableSort>({ key: null, dir: null });
+  const activeSort = sortProp ?? localSort;
   // Rows per page chosen in the footer: "10" / "25" / "50" / "100" / "All".
   const [sizeChoice, setSizeChoice] = useState(String(defaultPageSize));
 
@@ -113,11 +210,50 @@ export function DataTable<T extends { id?: string | number; _id?: string | numbe
     }
   }, [totalPages, internalPage, isServerSide]);
 
+  // Sort key per column (null = no arrow). Client mode: every data column whose
+  // value can be read (sortValue, a plain accessorKey, or a render function that
+  // shows some text). Server mode: only with onSortChange, and only columns with
+  // an id or a plain accessorKey (the backend needs a field name). Never on
+  // Actions / checkbox / unlabeled columns or sortable: false.
+  const sortKeys = useMemo(() => {
+    const sample = data.slice(0, 50);
+    return columns.map((col, idx): string | null => {
+      if (col.sortable === false) return null;
+      if (isServerSide && !onSortChange) return null;
+      const label = firstLine(nodeText(col.header as React.ReactNode));
+      if (!label || ACTION_LABEL.test(label) || isCheckboxHeader(col.header as React.ReactNode)) return null;
+      const plainKey = typeof col.accessorKey === "function" ? null : String(col.accessorKey);
+      if (isServerSide) return col.id ?? plainKey;
+      const key = col.id ?? plainKey ?? `${idx}:${label}`;
+      if (col.sortValue || plainKey) return key;
+      return sample.some((row) => !isBlankValue(columnSortValue(col, row))) ? key : null;
+    });
+  }, [columns, data, isServerSide, onSortChange]);
+
+  const toggleSort = (key: string) => {
+    const dir: DataTableSort["dir"] =
+      activeSort.key !== key ? "asc" : activeSort.dir === "asc" ? "desc" : activeSort.dir === "desc" ? null : "asc";
+    setLocalSort({ key: dir ? key : null, dir });
+    setInternalPage(1);
+    onSortChange?.(key, dir);
+    if (isServerSide && currentPage !== 1) onPageChange?.(1);
+  };
+
+  // Client mode: sort every row first, then cut the page (server mode: the
+  // server already sent this page in order — never re-sort just one page).
+  const sortedData = useMemo(() => {
+    if (isServerSide || !activeSort.key || !activeSort.dir) return data;
+    const idx = sortKeys.indexOf(activeSort.key);
+    if (idx < 0) return data;
+    const col = columns[idx];
+    return sortRows(data, (row) => columnSortValue(col, row), activeSort.dir);
+  }, [data, columns, sortKeys, activeSort.key, activeSort.dir, isServerSide]);
+
   const paginatedData = useMemo(() => {
     if (isServerSide) return data;
     const start = (currentPage - 1) * pageSize;
-    return data.slice(start, start + pageSize);
-  }, [data, currentPage, pageSize, isServerSide]);
+    return sortedData.slice(start, start + pageSize);
+  }, [data, sortedData, currentPage, pageSize, isServerSide]);
 
   const handlePageChange = (page: number) => {
     if (page >= 1 && page <= totalPages) {
@@ -147,15 +283,24 @@ export function DataTable<T extends { id?: string | number; _id?: string | numbe
         <Table wrapperClassName="custom-scrollbar hidden md:block">
           <TableHeader>
             <TableRow>
-              {columns.map((col, idx) => (
-                <TableHead
-                  key={colKey(col, idx)}
-                  style={{ minWidth: col.minWidth, width: col.width }}
-                  className={col.className}
-                >
-                  {col.header}
-                </TableHead>
-              ))}
+              {columns.map((col, idx) => {
+                const sortKey = sortKeys[idx];
+                return (
+                  <TableHead
+                    key={colKey(col, idx)}
+                    style={{ minWidth: col.minWidth, width: col.width }}
+                    className={col.className}
+                    {...(sortKey
+                      ? {
+                          sortDir: activeSort.key === sortKey ? activeSort.dir : null,
+                          onSort: () => toggleSort(sortKey),
+                        }
+                      : {})}
+                  >
+                    {col.header}
+                  </TableHead>
+                );
+              })}
             </TableRow>
           </TableHeader>
 

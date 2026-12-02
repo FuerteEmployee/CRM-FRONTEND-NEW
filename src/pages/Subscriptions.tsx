@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -38,6 +38,25 @@ import {
 import { Label } from "@/components/ui/label";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { defaultPageSize } from "@/lib/tablePageSize";
+import { useTableSort, sortRows } from "@/lib/tableSort";
+
+const SUBSCRIPTION_SORT_KEYS = new Set(["name", "project", "status", "next_billing", "date_subscribed", "last_sent"]);
+const SUBSCRIPTION_STATUS_LABELS: Record<string, string> = {
+  active: "Active", future: "Future", in_trial: "In Trial", past_due: "Past Due", canceled: "Canceled", unpaid: "Unpaid",
+};
+
+/** What each Subscriptions column shows, used by the header arrows. */
+const subscriptionSortValue = (s: any, key: string): unknown => {
+  switch (key) {
+    case "name": return s.name;
+    case "project": return s.project?.name;
+    case "status": return SUBSCRIPTION_STATUS_LABELS[s.status] || "Active";
+    case "next_billing": return s.next_billing_cycle;
+    case "date_subscribed": return s.date_subscribed;
+    case "last_sent": return s.last_sent;
+    default: return null;
+  }
+};
 
 const Subscriptions = () => {
   const [search, setSearch] = useState("");
@@ -51,6 +70,10 @@ const Subscriptions = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const tableSort = useTableSort((k) => SUBSCRIPTION_SORT_KEYS.has(k));
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [tableSort.key, tableSort.dir]);
 
   const { data: subscriptions = [], isLoading } = useQuery<any[]>({
     queryKey: ["subscriptions"],
@@ -63,10 +86,13 @@ const Subscriptions = () => {
     (s.status || "").toLowerCase().includes(search.toLowerCase())
   );
 
+  // Table header arrows (?sort=&dir=): the whole list is loaded, so it is sorted here.
+  const sorted = tableSort.key ? sortRows(filtered, (s: any) => subscriptionSortValue(s, tableSort.key as string), tableSort.dir) : filtered;
+
   const subPageSize = itemsPerPage === "All" ? (filtered.length || 1) : parseInt(itemsPerPage);
   const totalSubPages = Math.max(1, Math.ceil(filtered.length / subPageSize));
   const safeSubPage = Math.min(currentPage, totalSubPages);
-  const paginatedSubs = itemsPerPage === "All" ? filtered : filtered.slice((safeSubPage - 1) * subPageSize, safeSubPage * subPageSize);
+  const paginatedSubs = itemsPerPage === "All" ? sorted : sorted.slice((safeSubPage - 1) * subPageSize, safeSubPage * subPageSize);
 
   const handleBulkAction = async () => {
     if (selectedItems.length === 0) {
@@ -110,7 +136,7 @@ const Subscriptions = () => {
 
     if (type === "csv") {
       const headers = ["Subscription Name", "Client", "Amount", "Status", "Date Created"];
-      const rows = filtered.map((s: any) => [
+      const rows = sorted.map((s: any) => [
         s.name || "",
         s.client?.company || "-",
         s.amount || "0.00",
@@ -276,12 +302,12 @@ const Subscriptions = () => {
                       />
                     </TableHead>
                     <TableHead className="w-16">#</TableHead>
-                    <TableHead>Subscription Name</TableHead>
-                    <TableHead>Project</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Next Billing Cycle</TableHead>
-                    <TableHead>Date Subscribed</TableHead>
-                    <TableHead>Last Sent</TableHead>
+                    <TableHead {...tableSort.headProps("name")}>Subscription Name</TableHead>
+                    <TableHead {...tableSort.headProps("project")}>Project</TableHead>
+                    <TableHead {...tableSort.headProps("status")}>Status</TableHead>
+                    <TableHead {...tableSort.headProps("next_billing")}>Next Billing Cycle</TableHead>
+                    <TableHead {...tableSort.headProps("date_subscribed")}>Date Subscribed</TableHead>
+                    <TableHead {...tableSort.headProps("last_sent")}>Last Sent</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>

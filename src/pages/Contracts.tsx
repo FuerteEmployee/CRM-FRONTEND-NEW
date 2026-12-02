@@ -37,6 +37,7 @@ import { SkeletonTableRows } from "@/components/ui/skeleton-table-rows";
 import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination } from "@/components/ui/table";
 import { useCurrency } from "@/context/CurrencyContext";
 import { defaultPageSize } from "@/lib/tablePageSize";
+import { useTableSort, sortRows } from "@/lib/tableSort";
 
 const statusColors: Record<string, string> = {
   Active:
@@ -59,6 +60,31 @@ const CONTRACT_IMPORT_COLUMNS: ImportColumn[] = [
   { key: "Signed", sample: "Yes", core: false, aliases: ["is_signed", "Is Signed"] },
 ];
 
+// Contracts table columns the header arrow can sort by.
+const CONTRACT_SORT_KEYS = new Set(["subject", "customer", "value", "status", "start", "end"]);
+// Status order used by the backend too: Active → Expired → Signed.
+const CONTRACT_STATUS_ORDER: Record<string, number> = { Active: 1, Expired: 2, Signed: 3 };
+
+const contractStatus = (c: any) => {
+  if (c.is_signed) return "Signed";
+  if (c.dateend && new Date(c.dateend) < new Date()) return "Expired";
+  return "Active";
+};
+
+// What each column is sorted by when every contract is already loaded ("All"
+// mode, export) — the same values the backend sorts by.
+const contractSortValue = (c: any, key: string): unknown => {
+  switch (key) {
+    case "subject": return c.subject;
+    case "customer": return c.client?.company;
+    case "value": return c.contract_value === null || c.contract_value === undefined || c.contract_value === "" ? null : Number(c.contract_value);
+    case "status": return CONTRACT_STATUS_ORDER[contractStatus(c)];
+    case "start": return c.datestart;
+    case "end": return c.dateend;
+    default: return null;
+  }
+};
+
 const Contracts = () => {
   const [clients, setClients] = useState<any[]>([]);
   const [editItem, setEditItem] = useState<any | null>(null);
@@ -72,6 +98,13 @@ const Contracts = () => {
   }, [search]);
   const [itemsPerPage, setItemsPerPage] = useState(() => String(defaultPageSize(10)));
   const [currentPage, setCurrentPage] = useState(1);
+  // Table header arrows (?sort=&dir=): the backend sorts paged lists, "All" mode sorts here.
+  const tableSort = useTableSort((k) => CONTRACT_SORT_KEYS.has(k));
+  const sortContractRows = (rows: any[]) =>
+    tableSort.key ? sortRows(rows, (c) => contractSortValue(c, tableSort.key as string), tableSort.dir) : rows;
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [tableSort.key, tableSort.dir]);
   const { toast } = useToast();
   const { can } = usePermissions();
   const { formatAmount } = useCurrency();
@@ -86,17 +119,17 @@ const Contracts = () => {
   // legacy full fetch, filtered client-side exactly as this page always has
   // — same split used on Invoices/Leads/Projects.
   const { data: contractsResult, isLoading: loading } = useQuery({
-    queryKey: ["contracts", itemsPerPage, currentPage, debouncedSearch],
+    queryKey: ["contracts", itemsPerPage, currentPage, debouncedSearch, tableSort.key, tableSort.dir],
     queryFn: async () => {
       if (itemsPerPage === "All") {
         const response = await contractService.getContracts();
         const rows: any[] = Array.isArray(response) ? response : response?.data || [];
         const q = debouncedSearch.toLowerCase();
-        const rowsFiltered = rows.filter((c: any) =>
+        const rowsFiltered = sortContractRows(rows.filter((c: any) =>
           (c.subject || "").toLowerCase().includes(q) ||
           (c.client?.company || "").toLowerCase().includes(q) ||
           String(c.contract_value ?? "").toLowerCase().includes(q)
-        );
+        ));
         return { rows: rowsFiltered, total: rowsFiltered.length, pages: 1 };
       }
 
@@ -104,6 +137,8 @@ const Contracts = () => {
         page: currentPage,
         limit: itemsPerPage,
         search: debouncedSearch || undefined,
+        sort: tableSort.key || undefined,
+        dir: tableSort.key ? tableSort.dir : undefined,
       });
       if (Array.isArray(res)) return { rows: [], total: 0, pages: 1 };
       return { rows: res?.data ?? [], total: res?.total ?? 0, pages: res?.pages ?? 1 };
@@ -121,11 +156,11 @@ const Contracts = () => {
     const response = await contractService.getContracts();
     const rows: any[] = Array.isArray(response) ? response : response?.data || [];
     const q = debouncedSearch.toLowerCase();
-    return rows.filter((c: any) =>
+    return sortContractRows(rows.filter((c: any) =>
       (c.subject || "").toLowerCase().includes(q) ||
       (c.client?.company || "").toLowerCase().includes(q) ||
       String(c.contract_value ?? "").toLowerCase().includes(q)
-    );
+    ));
   };
 
   // The table already shows exactly one server-paginated page — no further
@@ -254,12 +289,7 @@ const Contracts = () => {
     }
   };
 
-  const getStatus = (c: any) => {
-    if (c.is_signed) return "Signed";
-    const now = new Date();
-    if (c.dateend && new Date(c.dateend) < now) return "Expired";
-    return "Active";
-  };
+  const getStatus = contractStatus;
 
   return (
     <DashboardLayout>
@@ -442,12 +472,12 @@ const Contracts = () => {
                         onChange={(e) => handleSelectAll(e.target.checked)}
                       />
                     </TableHead>
-                    <TableHead>Title</TableHead>
-                    <TableHead>Customer</TableHead>
-                    <TableHead>Value</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Start</TableHead>
-                    <TableHead>End</TableHead>
+                    <TableHead {...tableSort.headProps("subject")}>Title</TableHead>
+                    <TableHead {...tableSort.headProps("customer")}>Customer</TableHead>
+                    <TableHead {...tableSort.headProps("value")}>Value</TableHead>
+                    <TableHead {...tableSort.headProps("status")}>Status</TableHead>
+                    <TableHead {...tableSort.headProps("start")}>Start</TableHead>
+                    <TableHead {...tableSort.headProps("end")}>End</TableHead>
                     <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>

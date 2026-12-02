@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,7 @@ import {
   TablePagination,
 } from "@/components/ui/table";
 import { defaultPageSize } from "@/lib/tablePageSize";
+import { useTableSort, sortRows } from "@/lib/tableSort";
 import {
   Plus,
   Search,
@@ -43,12 +44,28 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { RichTextContent } from "@/components/shared/RichTextContent";
 
+const ANNOUNCEMENT_SORT_KEYS = new Set(["name", "date"]);
+
+/** What each Announcements column shows, used by the header arrows. */
+const announcementSortValue = (a: any, key: string): unknown => {
+  switch (key) {
+    case "name": return a.name;
+    case "date": return a.dateadded;
+    default: return null;
+  }
+};
+
 const Announcements = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [pageSize, setPageSize] = useState(() => String(defaultPageSize(25)));
   const [page, setPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
+  // Table header arrows (?sort=&dir=): every announcement is loaded, so the list is sorted here.
+  const tableSort = useTableSort((k) => ANNOUNCEMENT_SORT_KEYS.has(k));
+  useEffect(() => {
+    setPage(1);
+  }, [tableSort.key, tableSort.dir]);
   const [viewAnnouncement, setViewAnnouncement] = useState<any>(null);
   
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
@@ -118,7 +135,8 @@ const Announcements = () => {
   const size = pageSize === "All" ? Math.max(filteredData.length, 1) : parseInt(pageSize, 10) || 25;
   const totalPages = Math.max(1, Math.ceil(filteredData.length / size));
   const currentPage = Math.min(page, totalPages);
-  const displayData = filteredData.slice((currentPage - 1) * size, currentPage * size);
+  const sortedData = tableSort.key ? sortRows(filteredData, (a: any) => announcementSortValue(a, tableSort.key as string), tableSort.dir) : filteredData;
+  const displayData = sortedData.slice((currentPage - 1) * size, currentPage * size);
 
   const stripHtml = (html: string) => (html || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 
@@ -157,7 +175,7 @@ const Announcements = () => {
                 </Select>
                 
                 <ExportButton
-                  data={filteredData}
+                  data={sortedData}
                   filename="announcements"
                   columns={[
                     { header: "Name", key: "name" },
@@ -229,8 +247,8 @@ const Announcements = () => {
                         className="border-muted-foreground/30"
                       />
                     </TableHead>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Date</TableHead>
+                    <TableHead {...tableSort.headProps("name")}>Name</TableHead>
+                    <TableHead {...tableSort.headProps("date")}>Date</TableHead>
                     <TableHead className="text-right">Options</TableHead>
                   </TableRow>
                 </TableHeader>

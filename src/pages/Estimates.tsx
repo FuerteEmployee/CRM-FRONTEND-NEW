@@ -33,6 +33,7 @@ import { hrmsbranchService } from "@/api/services/hrmsbranch.service";
 import { useSettings } from "@/context/SettingsContext";
 import { getCompanyInfo, companyInfoHtml } from "@/lib/companyInfo";
 import { canAccessBankDetails } from "@/lib/bankDetailsAccess";
+import { useTableSort, sortRows } from "@/lib/tableSort";
 
 const ESTIMATE_IMPORT_COLUMNS: ImportColumn[] = [
   { key: "Company Name", sample: "Acme Traders", required: true, core: true },
@@ -66,6 +67,37 @@ const getStatus = (status: any) => {
 };
 
 const DETAIL_TABS = ["Estimate", "Comments", "Reminders", "Tasks", "Notes", "Templates"];
+
+// Table header arrow sort: column header → sort key the backend whitelists
+// (estimate_controller ESTIMATE_SORT_COLUMNS). Item / Quantity / Rate / Amount
+// sort estimates by their first item, the first row each estimate shows.
+const ESTIMATE_SORT_BY_HEADER: Record<string, string> = {
+  "Company Name": "company", "Connect Person": "connectPerson", "Phone Number": "phone", "Mail Id": "mailId",
+  "Item": "item", "Quantity": "qty", "Rate": "rate", "Amount": "amount", "Sales Person": "salesPerson",
+  "Date": "date", "Branch": "branch", "Bank Details": "bank",
+};
+
+// What each column is sorted by when every estimate is already loaded ("All"
+// mode, export) — the same values the backend sorts by.
+const estimateSortValue = (e: any, key: string): unknown => {
+  const num = (v: any) => (v === null || v === undefined || String(v).trim() === "" || Number.isNaN(Number(v)) ? null : Number(v));
+  const item = e.items?.[0];
+  switch (key) {
+    case "company": return e.contact_name || e.client?.company || e.client_id?.company;
+    case "connectPerson": return e.connectPerson;
+    case "phone": return e.phone;
+    case "mailId": return e.mailId;
+    case "item": return item?.description;
+    case "qty": return num(item?.qty);
+    case "rate": return num(item?.rate);
+    case "amount": return num(item?.amount);
+    case "salesPerson": return e.salesPerson;
+    case "date": return e.date;
+    case "branch": return typeof e.branch === "object" ? e.branch?.name : e.branch;
+    case "bank": return e.bank_detail?.bankName;
+    default: return null;
+  }
+};
 
 const EstimateDetailPanel = ({ estimate, onClose, onEdit, onView, isFullscreen, setIsFullscreen }: {
   estimate: any;
@@ -706,6 +738,20 @@ const Estimates = () => {
   const { toast } = useToast();
   const { formatAmount, symbol } = useCurrency();
 
+  // Main table columns (one row per line item); header arrows (?sort=&dir=)
+  // only for columns this user can see — the backend sorts paged lists,
+  // "All" mode and export sort here.
+  const tableHeaders = [
+    "Company Name", "Connect Person", "Phone Number", "Mail Id", "Item", "Quantity", "Rate", "Amount", "Sales Person", "Date",
+    ...(canUseBranch ? ["Branch"] : []), ...(canUseBankDetails ? ["Bank Details"] : []),
+  ];
+  const tableSort = useTableSort((k) => tableHeaders.some((h) => ESTIMATE_SORT_BY_HEADER[h] === k));
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [tableSort.key, tableSort.dir]);
+  const sortEstimateRows = (rows: any[]) =>
+    tableSort.key ? sortRows(rows, (e) => estimateSortValue(e, tableSort.key as string), tableSort.dir) : rows;
+
   const { data: branchesData } = useQuery({
     queryKey: ["hrms-branches"],
     queryFn: () => hrmsbranchService.getAll(),
@@ -776,7 +822,8 @@ const Estimates = () => {
   // as this page always has.
   interface EstimatesPage { rows: any[]; total: number; pages: number }
   const { data: estimatesResult, isLoading: isLoadingEstimates } = useQuery<EstimatesPage>({
-    queryKey: ["estimates", estimateItemsPerPage, currentPage, debouncedEstimateSearch, branchFilter],
+    // "All" mode sorts in the browser (below), so a sort change doesn't refetch it.
+    queryKey: ["estimates", estimateItemsPerPage, currentPage, debouncedEstimateSearch, branchFilter, estimateItemsPerPage === "All" ? null : tableSort.key, estimateItemsPerPage === "All" ? null : tableSort.dir],
     queryFn: async () => {
       if (estimateItemsPerPage === "All") {
         const response = await estimateService.getEstimates();
@@ -795,6 +842,8 @@ const Estimates = () => {
         limit: estimateItemsPerPage,
         search: debouncedEstimateSearch || undefined,
         branch: branchFilter !== "all" ? branchFilter : undefined,
+        sort: tableSort.key || undefined,
+        dir: tableSort.key ? tableSort.dir : undefined,
       });
       if (Array.isArray(res)) return { rows: [], total: 0, pages: 1 };
       const rows: any[] = (res?.data ?? []).filter((item: any) => !item.form);
@@ -802,7 +851,11 @@ const Estimates = () => {
     },
     placeholderData: keepPreviousData,
   });
-  const estimates: any[] = estimatesResult?.rows ?? [];
+  const estimates: any[] = useMemo(() => {
+    const rows = estimatesResult?.rows ?? [];
+    return estimateItemsPerPage === "All" ? sortEstimateRows(rows) : rows;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [estimatesResult, estimateItemsPerPage, tableSort.key, tableSort.dir]);
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => estimateService.deleteEstimate(id),
@@ -896,11 +949,11 @@ const Estimates = () => {
     const response = await estimateService.getEstimates();
     const rows: any[] = (Array.isArray(response) ? response : response?.data || []).filter((item: any) => !item.form);
     const q = debouncedEstimateSearch.toLowerCase();
-    return rows.filter((e: any) => {
+    return sortEstimateRows(rows.filter((e: any) => {
       const matchesSearch = estimateMatchesSearch(e, q);
       const matchesBranch = branchFilter === "all" || getBranchName(e) === branchFilter;
       return matchesSearch && matchesBranch;
-    });
+    }));
   };
 
   // Same flattening as buildEstimateExportRows, but keeps a reference to the
@@ -1129,9 +1182,10 @@ const Estimates = () => {
                     onCheckedChange={() => toggleSelectAll(pageEstIds)}
                   />
                 </TableHead>
-                {["Company Name", "Connect Person", "Phone Number", "Mail Id", "Item", "Quantity", "Rate", "Amount", "Sales Person", "Date", ...(canUseBranch ? ["Branch"] : []), ...(canUseBankDetails ? ["Bank Details"] : []), "Actions"].map(h => (
-                  <TableHead key={h}>{h}</TableHead>
+                {tableHeaders.map(h => (
+                  <TableHead key={h} {...(ESTIMATE_SORT_BY_HEADER[h] ? tableSort.headProps(ESTIMATE_SORT_BY_HEADER[h]) : {})}>{h}</TableHead>
                 ))}
+                <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

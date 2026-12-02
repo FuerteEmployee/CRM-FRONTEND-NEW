@@ -40,12 +40,27 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { useTableSort, sortRows } from "@/lib/tableSort";
+
+const MEDIA_SORT_KEYS = new Set(["name", "size", "type"]);
+
+/** What each Media list column shows, used by the header arrows. */
+const mediaSortValue = (item: any, key: string): unknown => {
+  switch (key) {
+    case "name": return item.name;
+    case "size": return item.isFolder ? null : Number(item.size) || 0;
+    case "type": return item.isFolder ? "Folder" : (item.extension || "").replace(".", "") || "File";
+    default: return null;
+  }
+};
 
 const Media = () => {
   const [currentPath, setCurrentPath] = useState("");
   const [search, setSearch] = useState("");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const queryClient = useQueryClient();
+  // Table header arrows (?sort=&dir=) for the list view; the folder is loaded whole.
+  const tableSort = useTableSort((k) => MEDIA_SORT_KEYS.has(k));
 
   // Fetch media items
   const { data: items = [], isLoading, refetch } = useQuery({
@@ -88,6 +103,8 @@ const Media = () => {
   const filteredItems = items.filter((item: any) =>
     item.name.toLowerCase().includes(search.toLowerCase())
   );
+
+  const sortedItems = tableSort.key ? sortRows(filteredItems, (item: any) => mediaSortValue(item, tableSort.key as string), tableSort.dir) : filteredItems;
 
   const getIcon = (item: any) => {
     if (item.isFolder) return <Folder className="h-4 w-4 text-gray-500 fill-gray-200" />;
@@ -264,14 +281,14 @@ const Media = () => {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Name</TableHead>
-                      <TableHead>Size</TableHead>
-                      <TableHead>Type</TableHead>
+                      <TableHead {...tableSort.headProps("name")}>Name</TableHead>
+                      <TableHead {...tableSort.headProps("size")}>Size</TableHead>
+                      <TableHead {...tableSort.headProps("type")}>Type</TableHead>
                       <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {filteredItems.map((item: any) => (
+                    {sortedItems.map((item: any) => (
                       <TableRow key={item.name} className="group cursor-pointer" onDoubleClick={() => item.isFolder && navigateTo(item.name)}>
                         <TableCell>
                           <div className="flex items-center gap-2">

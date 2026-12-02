@@ -43,6 +43,11 @@ import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, Tab
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { isProcurementTypesEnabled } from "@/lib/procurement";
 import { procurementService } from "@/api/services/procurement.service";
+import { useTableSort, sortRows } from "@/lib/tableSort";
+
+// Items table columns the header arrow can sort by (custom field columns "cf_<id>" too).
+// Description is long free text, so it has no arrow.
+const ITEM_SORT_KEYS = new Set(["name", "group", "quantity", "rate", "amount", "unit", "tax", "hsn", "branch"]);
 
 const ITEM_IMPORT_COLUMNS: ImportColumn[] = [
   { key: "Item Name", sample: "Laptop Stand", required: true, core: true },
@@ -82,6 +87,11 @@ const Items = () => {
   const [editItem, setEditItem] = useState<any>(null);
   const [itemsPerPage, setItemsPerPage] = useState(() => String(defaultPageSize(10)));
   const [currentPage, setCurrentPage] = useState(1);
+  // Table header arrows (?sort=&dir=): the backend sorts paged lists, "All" mode sorts here.
+  const tableSort = useTableSort((k) => ITEM_SORT_KEYS.has(k) || /^cf_[0-9a-f]{24}$/i.test(k));
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [tableSort.key, tableSort.dir]);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { can, user, isModuleEnabled } = usePermissions();
@@ -153,13 +163,13 @@ const Items = () => {
   // elsewhere), filtered client-side exactly as this page always has.
   interface ItemsPage { rows: any[]; total: number; pages: number }
   const { data: itemsResult, isLoading } = useQuery<ItemsPage>({
-    queryKey: ["items", itemsPerPage, currentPage, debouncedSearch, branchFilter],
+    queryKey: ["items", itemsPerPage, currentPage, debouncedSearch, branchFilter, tableSort.key, tableSort.dir],
     queryFn: async () => {
       if (itemsPerPage === "All") {
         const response = await itemService.getAll();
         const rows: any[] = Array.isArray(response) ? response : response?.data || [];
         const q = debouncedSearch.toLowerCase();
-        const rowsFiltered = rows.filter((i: any) => {
+        const rowsFiltered = sortItemRows(rows.filter((i: any) => {
           const matchesSearch =
             !q ||
             (i.name || i.description || "").toLowerCase().includes(q) ||
@@ -170,7 +180,7 @@ const Items = () => {
             getItemBranchName(i).toLowerCase().includes(q);
           const matchesBranch = branchFilter === "all" || getItemBranchName(i) === branchFilter;
           return matchesSearch && matchesBranch;
-        });
+        }));
         return { rows: rowsFiltered, total: rowsFiltered.length, pages: 1 };
       }
 
@@ -179,6 +189,8 @@ const Items = () => {
         limit: parseInt(itemsPerPage, 10),
         search: debouncedSearch || undefined,
         branch: branchFilter !== "all" ? branchFilter : undefined,
+        sort: tableSort.key || undefined,
+        dir: tableSort.key ? tableSort.dir : undefined,
       });
       if (Array.isArray(res)) return { rows: [], total: 0, pages: 1 };
       return { rows: res?.data ?? [], total: res?.total ?? 0, pages: res?.pages ?? 1 };
@@ -212,6 +224,30 @@ const Items = () => {
   const tableCustomFields = useMemo(() => {
     return customFieldDefs.filter((cf: any) => cf.show_on_table);
   }, [customFieldDefs]);
+
+  // What each Items column is sorted by when every item is already loaded
+  // ("All" mode, export) — the same values the backend sorts by.
+  const itemSortValue = (i: any, key: string): unknown => {
+    const num = (v: any) => (v === null || v === undefined || String(v).trim() === "" || Number.isNaN(Number(v)) ? null : Number(v));
+    if (key.startsWith("cf_")) {
+      const cf = tableCustomFields.find((f: any) => `cf_${f._id}` === key);
+      return cf ? i.custom_fields?.[cf.slug] : null;
+    }
+    switch (key) {
+      case "name": return i.name || i.description;
+      case "group": return i.categoryId?.name || i.group;
+      case "quantity": return num(i.quantity ?? 1);
+      case "rate": return num(i.rate ?? 0);
+      case "amount": return num(i.amount ?? (i.quantity ?? 1) * (i.rate ?? 0));
+      case "unit": return i.unit || "item";
+      case "tax": return typeof i.tax === "object" ? i.tax?.name : null;
+      case "hsn": return i.hsn_sac_code;
+      case "branch": return typeof i.branch === "object" ? i.branch?.name : i.branch;
+      default: return null;
+    }
+  };
+  const sortItemRows = (rows: any[]) =>
+    tableSort.key ? sortRows(rows, (i) => itemSortValue(i, tableSort.key as string), tableSort.dir) : rows;
 
   // Create Mutation
   const createMutation = useMutation({
@@ -360,7 +396,7 @@ const Items = () => {
     const response = await itemService.getAll();
     const rows: any[] = Array.isArray(response) ? response : response?.data || [];
     const q = debouncedSearch.toLowerCase();
-    return rows.filter((i: any) => {
+    return sortItemRows(rows.filter((i: any) => {
       const matchesSearch =
         !q ||
         (i.name || i.description || "").toLowerCase().includes(q) ||
@@ -371,7 +407,7 @@ const Items = () => {
         getItemBranchName(i).toLowerCase().includes(q);
       const matchesBranch = branchFilter === "all" || getItemBranchName(i) === branchFilter;
       return matchesSearch && matchesBranch;
-    });
+    }));
   };
 
   const handleSelectAll = () => {
@@ -1056,18 +1092,18 @@ const Items = () => {
                         onChange={handleSelectAll}
                       />
                     </TableHead>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Group</TableHead>
+                    <TableHead {...tableSort.headProps("name")}>Name</TableHead>
+                    <TableHead {...tableSort.headProps("group")}>Group</TableHead>
                     <TableHead>Description</TableHead>
-                    <TableHead>Quantity</TableHead>
-                    <TableHead>Rate</TableHead>
-                    <TableHead>Amount</TableHead>
-                    <TableHead>Unit</TableHead>
-                    <TableHead>Tax</TableHead>
-                    <TableHead>HSN/SAC</TableHead>
-                    {canUseBranch && <TableHead>Branch</TableHead>}
+                    <TableHead {...tableSort.headProps("quantity")}>Quantity</TableHead>
+                    <TableHead {...tableSort.headProps("rate")}>Rate</TableHead>
+                    <TableHead {...tableSort.headProps("amount")}>Amount</TableHead>
+                    <TableHead {...tableSort.headProps("unit")}>Unit</TableHead>
+                    <TableHead {...tableSort.headProps("tax")}>Tax</TableHead>
+                    <TableHead {...tableSort.headProps("hsn")}>HSN/SAC</TableHead>
+                    {canUseBranch && <TableHead {...tableSort.headProps("branch")}>Branch</TableHead>}
                     {tableCustomFields.map((cf: any) => (
-                      <TableHead key={cf._id}>
+                      <TableHead key={cf._id} {...tableSort.headProps(`cf_${cf._id}`)}>
                         {cf.name}
                       </TableHead>
                     ))}

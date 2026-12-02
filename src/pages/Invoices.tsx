@@ -76,6 +76,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { EkagraTaxInvoiceLayout, ClassicInvoiceLayout, LetterheadInvoiceLayout } from "@/components/invoiceFormatLayouts";
 import { getLetterheadCompany, getLetterheadTitle, isLetterheadFormat } from "@/lib/invoicePdfFormats";
 import { defaultPageSize } from "@/lib/tablePageSize";
+import { useTableSort, sortRows } from "@/lib/tableSort";
 
 const INVOICE_IMPORT_COLUMNS: ImportColumn[] = [
   { key: "Voucher Number", sample: "INV-2201", core: true },
@@ -131,6 +132,49 @@ const getStatus = (statusId: any) => {
 };
 
 const DETAIL_TABS = ["Invoice", "Comments", "Reminders", "Tasks", "Notes", "Templates"];
+
+// Table header arrow sort: column header → sort key the backend whitelists
+// (invoice_controller INVOICE_SORT_COLUMNS). Item columns sort invoices by
+// their first item, the first row each invoice shows.
+const INVOICE_SORT_BY_HEADER: Record<string, string> = {
+  "Voucher Number": "number", "Bill Date": "date", "Voucher Type": "voucherType", "Sales Person": "salesPerson",
+  "Party Name": "party", "Party Address": "partyAddress", "Party Group": "partyGroup", "Terms of Payment": "termsOfPayment",
+  "GSTIN/UIN": "gstin", "Item Name": "itemName", "Item Group": "itemGroup", "Item HSN": "itemHSN",
+  "GST percentage": "gstPercentage", "Item Batch": "itemBatch", "Quantity": "qty", "Rate": "rate", "Unit": "unit",
+  "Amount": "amount", "Freight": "freight", "Total": "total", "Branch": "branch", "Bank Details": "bank",
+};
+
+// What each column is sorted by when every invoice is already loaded ("All"
+// mode, export) — the same values the backend sorts by.
+const invoiceSortValue = (inv: any, key: string): unknown => {
+  const num = (v: any) => (v === null || v === undefined || String(v).trim() === "" || Number.isNaN(Number(v)) ? null : Number(v));
+  const item = inv.items?.[0];
+  switch (key) {
+    case "number": return inv.number;
+    case "date": return inv.date;
+    case "voucherType": return inv.voucherType;
+    case "salesPerson": return inv.salesPerson;
+    case "party": return inv.client?.company;
+    case "partyAddress": return inv.partyAddress;
+    case "partyGroup": return inv.partyGroup;
+    case "termsOfPayment": return inv.termsOfPayment;
+    case "gstin": return inv.gstin;
+    case "itemName": return item?.description;
+    case "itemGroup": return item?.itemGroup;
+    case "itemHSN": return item?.itemHSN;
+    case "gstPercentage": return num(item?.gstPercentage);
+    case "itemBatch": return item?.itemBatch;
+    case "qty": return num(item?.qty);
+    case "rate": return num(item?.rate);
+    case "unit": return item?.unit;
+    case "amount": return num(item?.amount);
+    case "freight": return num(item?.freight_charge);
+    case "total": return num(inv.total);
+    case "branch": return typeof inv.branch === "object" ? inv.branch?.name : inv.branch;
+    case "bank": return inv.bank_detail?.bankName;
+    default: return null;
+  }
+};
 
 export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscreen, setIsFullscreen, autoOpenEmail = false, emailOnly = false }: {
   invoice: any;
@@ -1253,6 +1297,15 @@ const Invoices = () => {
     ...(canUseBankDetails ? ["Bank Details"] : []),
   ], [isPilot, canUseBranch, canUseBankDetails]);
 
+  // Table header arrows (?sort=&dir=), only for columns this user can see:
+  // the backend sorts paged lists, "All" mode and export sort here.
+  const tableSort = useTableSort((k) => tableHeaders.some((h) => INVOICE_SORT_BY_HEADER[h] === k));
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [tableSort.key, tableSort.dir]);
+  const sortInvoiceRows = (rows: any[]) =>
+    tableSort.key ? sortRows(rows, (inv) => invoiceSortValue(inv, tableSort.key as string), tableSort.dir) : rows;
+
   const exportColumns = useMemo(() => [
     { header: "Voucher Number", key: "voucherNumber" },
     { header: "Bill Date", key: "billDate", type: "date" as const },
@@ -1379,7 +1432,8 @@ const Invoices = () => {
   // the legacy full fetch (also used by dashboard/report aggregation),
   // filtered client-side exactly as this page always has.
   const { data: invoicesResult, isLoading } = useQuery<InvoicesPage>({
-    queryKey: ["invoices", itemsPerPage, currentPage, debouncedSearch, statusFilter, branchFilter],
+    // "All" mode sorts in the browser (below), so a sort change doesn't refetch it.
+    queryKey: ["invoices", itemsPerPage, currentPage, debouncedSearch, statusFilter, branchFilter, itemsPerPage === "All" ? null : tableSort.key, itemsPerPage === "All" ? null : tableSort.dir],
     queryFn: async () => {
       if (itemsPerPage === "All") {
         const response = await salesService.getInvoices();
@@ -1415,6 +1469,8 @@ const Invoices = () => {
         search: debouncedSearch || undefined,
         status: statusFilter !== "all" ? statusFilter : undefined,
         branch: branchFilter !== "all" ? branchFilter : undefined,
+        sort: tableSort.key || undefined,
+        dir: tableSort.key ? tableSort.dir : undefined,
       });
       if (Array.isArray(res)) return { rows: [], total: 0, pages: 1, statusAgg: [] };
       return {
@@ -1426,7 +1482,11 @@ const Invoices = () => {
     },
     placeholderData: keepPreviousData,
   });
-  const invoices: any[] = invoicesResult?.rows ?? [];
+  const invoices: any[] = useMemo(() => {
+    const rows = invoicesResult?.rows ?? [];
+    return itemsPerPage === "All" ? sortInvoiceRows(rows) : rows;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [invoicesResult, itemsPerPage, tableSort.key, tableSort.dir]);
 
   const importMutation = useMutation({
     mutationFn: (rows: any[]) => salesService.importInvoices(rows),
@@ -1529,12 +1589,12 @@ const Invoices = () => {
     const response = await salesService.getInvoices();
     const rows: any[] = Array.isArray(response) ? response : response?.data || [];
     const q = debouncedSearch.toLowerCase();
-    return rows.filter((i: any) => {
+    return sortInvoiceRows(rows.filter((i: any) => {
       const matchSearch = invoiceMatchesSearch(i, q);
       const matchStatus = statusFilter === "all" || statusBucket(i.status) === statusFilter;
       const matchBranch = branchFilter === "all" || getInvoiceBranchName(i) === branchFilter;
       return matchSearch && matchStatus && matchBranch;
-    });
+    }));
   };
 
   // One row per line item for the on-screen table (mirrors buildExportRows),
@@ -1728,7 +1788,7 @@ const Invoices = () => {
                   />
                 </TableHead>
                 {tableHeaders.map((h) => (
-                  <TableHead key={h} className="whitespace-nowrap">
+                  <TableHead key={h} className="whitespace-nowrap" {...(INVOICE_SORT_BY_HEADER[h] ? tableSort.headProps(INVOICE_SORT_BY_HEADER[h]) : {})}>
                     {h}
                   </TableHead>
                 ))}

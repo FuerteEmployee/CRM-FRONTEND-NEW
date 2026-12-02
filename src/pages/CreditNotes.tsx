@@ -74,11 +74,37 @@ import { ImportDialog, type ImportColumn } from "@/components/ui/import-dialog";
 import { useCurrency } from "@/context/CurrencyContext";
 import { financeService } from "@/api/services/finance.service";
 import { defaultPageSize } from "@/lib/tablePageSize";
+import { useTableSort, sortRows } from "@/lib/tableSort";
 
 const statusMap: Record<number, { label: string; color: string }> = {
   1: { label: "Open", color: "bg-yellow-50 text-yellow-700 border-yellow-200" },
   2: { label: "Closed", color: "bg-emerald-50 text-emerald-700 border-emerald-200" },
   3: { label: "Void", color: "bg-slate-50 text-slate-700 border-slate-200" },
+};
+
+// Table header arrow sort: column header → sort key the backend whitelists
+// (credit_note_controller CREDIT_NOTE_SORT_COLUMNS). Status sorts by its code
+// (Open → Closed → Void).
+const CREDIT_NOTE_SORT_BY_HEADER: Record<string, string> = {
+  "Credit Note #": "number", "Customer": "customer", "Date": "date", "Status": "status",
+  "Reference#": "reference", "Amount": "total", "Remaining Amount": "remaining",
+};
+const CREDIT_NOTE_SORT_KEYS = new Set(Object.values(CREDIT_NOTE_SORT_BY_HEADER));
+
+// What each column is sorted by when every credit note is already loaded
+// ("All" mode, export) — the same values the backend sorts by.
+const creditNoteSortValue = (cn: any, key: string): unknown => {
+  const num = (v: any) => (v === null || v === undefined || String(v).trim() === "" || Number.isNaN(Number(v)) ? null : Number(v));
+  switch (key) {
+    case "number": return cn.number;
+    case "customer": return cn.client?.company;
+    case "date": return cn.date;
+    case "status": return num(cn.status ?? 1);
+    case "reference": return cn.reference;
+    case "total": return num(cn.total);
+    case "remaining": return num(cn.remaining_amount ?? cn.total ?? 0);
+    default: return null;
+  }
 };
 
 // Import popup columns = sample-file headers the backend's importCreditNotes reads.
@@ -107,11 +133,21 @@ const CreditNotes = () => {
   const { can } = usePermissions();
   const { symbol, formatAmount } = useCurrency();
 
+  // Table header arrows (?sort=&dir=): the backend sorts paged lists, "All"
+  // mode and export sort here.
+  const tableSort = useTableSort((k) => CREDIT_NOTE_SORT_KEYS.has(k));
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [tableSort.key, tableSort.dir]);
+  const sortCreditNoteRows = (rows: any[]) =>
+    tableSort.key ? sortRows(rows, (cn) => creditNoteSortValue(cn, tableSort.key as string), tableSort.dir) : rows;
+
   // Paginated server-side once a finite page size is chosen; "All" keeps
   // the legacy full fetch, filtered client-side exactly as this page always has.
   interface CreditNotesPage { rows: any[]; total: number; pages: number; creditsAvailable: number }
   const { data: creditNotesResult, isLoading, isError, error } = useQuery<CreditNotesPage>({
-    queryKey: ["creditNotes", itemsPerPage, currentPage, debouncedSearch],
+    // "All" mode sorts in the browser (below), so a sort change doesn't refetch it.
+    queryKey: ["creditNotes", itemsPerPage, currentPage, debouncedSearch, itemsPerPage === "All" ? null : tableSort.key, itemsPerPage === "All" ? null : tableSort.dir],
     queryFn: async () => {
       const matchesSearch = (cn: any, q: string) =>
         !q ||
@@ -136,6 +172,8 @@ const CreditNotes = () => {
         page: currentPage,
         limit: itemsPerPage,
         search: debouncedSearch || undefined,
+        sort: tableSort.key || undefined,
+        dir: tableSort.key ? tableSort.dir : undefined,
       });
       if (Array.isArray(res)) return { rows: [], total: 0, pages: 1, creditsAvailable: 0 };
       return {
@@ -148,7 +186,11 @@ const CreditNotes = () => {
     placeholderData: keepPreviousData,
     retry: false,
   });
-  const creditNotes: any[] = creditNotesResult?.rows ?? [];
+  const creditNotes: any[] = useMemo(() => {
+    const rows = creditNotesResult?.rows ?? [];
+    return itemsPerPage === "All" ? sortCreditNoteRows(rows) : rows;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [creditNotesResult, itemsPerPage, tableSort.key, tableSort.dir]);
 
   const { data: currencies = [] } = useQuery<any[]>({
     queryKey: ["currencies"],
@@ -221,14 +263,14 @@ const CreditNotes = () => {
     const response = await creditNoteService.getAll();
     const rows: any[] = Array.isArray(response) ? response : response?.data || [];
     const q = debouncedSearch.toLowerCase();
-    return rows.filter((cn: any) =>
+    return sortCreditNoteRows(rows.filter((cn: any) =>
       !q ||
       (cn.number || "").toLowerCase().includes(q) ||
       (cn.client?.company || "").toLowerCase().includes(q) ||
       (cn._id || "").toLowerCase().includes(q) ||
       (cn.reference || "").toLowerCase().includes(q) ||
       (statusMap[cn.status]?.label || "").toLowerCase().includes(q)
-    );
+    ));
   };
 
   return (
@@ -346,7 +388,7 @@ const CreditNotes = () => {
             <TableHeader>
               <TableRow>
                 {["Credit Note #", "Customer", "Date", "Status", "Reference#", "Amount", "Remaining Amount", "Actions"].map((h) => (
-                  <TableHead key={h}>
+                  <TableHead key={h} {...(CREDIT_NOTE_SORT_BY_HEADER[h] ? tableSort.headProps(CREDIT_NOTE_SORT_BY_HEADER[h]) : {})}>
                     {h}
                   </TableHead>
                 ))}

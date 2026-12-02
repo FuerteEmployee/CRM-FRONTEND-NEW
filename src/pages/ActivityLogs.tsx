@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -42,6 +42,22 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { utilityService } from "@/api/services/utility.service";
 import { format } from "date-fns";
 import { toast } from "sonner";
+import { useTableSort, sortRows } from "@/lib/tableSort";
+
+const LOG_SORT_KEYS = new Set(["description", "date", "staff"]);
+
+/** What each Activity Log column shows, used by the header arrows. */
+const logSortValue = (log: any, key: string): unknown => {
+  switch (key) {
+    case "description": return log.description;
+    case "date": {
+      const t = log.date ? new Date(log.date).getTime() : NaN;
+      return Number.isNaN(t) ? null : t;
+    }
+    case "staff": return log.staffid ? `${log.staffid.firstname || ""} ${log.staffid.lastname || ""}`.trim() : "System";
+    default: return null;
+  }
+};
 
 const ActivityLogs = () => {
   const [pageSize, setPageSize] = useState("10");
@@ -49,6 +65,11 @@ const ActivityLogs = () => {
   const [filterDate, setFilterDate] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const queryClient = useQueryClient();
+  // Table header arrows (?sort=&dir=): the loaded log list is sorted here.
+  const tableSort = useTableSort((k) => LOG_SORT_KEYS.has(k));
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [tableSort.key, tableSort.dir]);
 
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
   const [bulkActionOpen, setBulkActionOpen] = useState(false);
@@ -97,6 +118,8 @@ const ActivityLogs = () => {
     return matchesSearch && matchesDate;
   });
 
+  const sortedData = tableSort.key ? sortRows(filteredData, (log: any) => logSortValue(log, tableSort.key as string), tableSort.dir) : filteredData;
+
   // Pagination calculation
   const totalEntries = filteredData.length;
   const sizeVal = pageSize === "All" ? totalEntries : parseInt(pageSize);
@@ -109,8 +132,8 @@ const ActivityLogs = () => {
   const endIndex = Math.min(activePage * sizeVal, totalEntries);
 
   const displayData = pageSize === "All" 
-    ? filteredData 
-    : filteredData.slice((activePage - 1) * sizeVal, activePage * sizeVal);
+    ? sortedData 
+    : sortedData.slice((activePage - 1) * sizeVal, activePage * sizeVal);
 
 
   // Export handlers
@@ -220,7 +243,7 @@ const ActivityLogs = () => {
                 </Select>
 
                 <ExportButton
-                  data={filteredData}
+                  data={sortedData}
                   filename="activity_logs"
                   columns={[
                     { header: "Description", key: "description" },
@@ -298,9 +321,9 @@ const ActivityLogs = () => {
                         className="border-muted-foreground/30"
                       />
                     </TableHead>
-                    <TableHead>Description</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Staff</TableHead>
+                    <TableHead {...tableSort.headProps("description")}>Description</TableHead>
+                    <TableHead {...tableSort.headProps("date")}>Date</TableHead>
+                    <TableHead {...tableSort.headProps("staff")}>Staff</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

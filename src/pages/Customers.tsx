@@ -71,6 +71,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { SkeletonTableRows } from "@/components/ui/skeleton-table-rows";
 import { usePermissions } from "@/hooks/usePermissions";
 import { defaultPageSize } from "@/lib/tablePageSize";
+import { useTableSort, sortRows } from "@/lib/tableSort";
+
+// Columns of the customers table that have a header sort arrow (backend:
+// client_controller CLIENT_SORT_COLUMNS).
+const CUSTOMER_SORT_KEYS = new Set([
+  "company", "primaryContact", "primaryEmail", "phone", "pan", "gst", "active", "groups", "branch", "created",
+]);
 
 const COUNTRIES = [
   "Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", "Argentina", "Armenia", "Australia", "Austria", "Azerbaijan",
@@ -126,9 +133,10 @@ const Customers = () => {
   const [statusFilter, setStatusFilter] = useState("all");
   const [branchFilter, setBranchFilter] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
+  const tableSort = useTableSort((k) => CUSTOMER_SORT_KEYS.has(k));
   useEffect(() => {
     setCurrentPage(1);
-  }, [debouncedSearch, statusFilter, branchFilter]);
+  }, [debouncedSearch, statusFilter, branchFilter, tableSort.key, tableSort.dir]);
   const [showFilters, setShowFilters] = useState(false);
   const [viewItem, setViewItem] = useState(null);
   const [editItem, setEditItem] = useState(null);
@@ -190,7 +198,7 @@ const Customers = () => {
     isLoading,
     error,
   } = useQuery<CustomersPage>({
-    queryKey: ["customers", itemsPerPage, currentPage, debouncedSearch, statusFilter, branchFilter],
+    queryKey: ["customers", itemsPerPage, currentPage, debouncedSearch, statusFilter, branchFilter, tableSort.key, tableSort.dir],
     queryFn: async () => {
       // "All" keeps the legacy unpaginated fetch (needed anyway for dropdown
       // consumers elsewhere in the app), filtered the same way this page
@@ -217,7 +225,7 @@ const Customers = () => {
         });
         const activeCount = rowsFiltered.filter((c: any) => c.active).length;
         return {
-          rows: rowsFiltered,
+          rows: sortCustomerRows(rowsFiltered),
           total: rowsFiltered.length,
           activeCount,
           inactiveCount: rowsFiltered.length - activeCount,
@@ -231,6 +239,8 @@ const Customers = () => {
         search: debouncedSearch || undefined,
         status: statusFilter !== "all" ? statusFilter : undefined,
         branch: branchFilter !== "all" ? branchFilter : undefined,
+        sort: tableSort.key || undefined,
+        dir: tableSort.key ? tableSort.dir : undefined,
       });
       // Defensive: the shared apiClient swallows non-auth errors into `[]`,
       // which would otherwise crash the `.data`/`.total` access below.
@@ -370,6 +380,32 @@ const Customers = () => {
   const getCustomerGroupNames = (c: any) =>
     (c.groups || []).map((g: any) => (typeof g === "string" ? g : g?.name || "")).join(" ");
 
+  // What each column is sorted by when every customer is already loaded ("All"
+  // mode, export) — the same values the backend sorts by.
+  const customerSortValue = (c: any, key: string): unknown => {
+    switch (key) {
+      case "company": return c.company;
+      case "primaryContact": {
+        const pc = c.primaryContact ? `${c.primaryContact.firstname || ""} ${c.primaryContact.lastname || ""}`.trim() : "";
+        return pc || c.contact_person;
+      }
+      case "primaryEmail": return c.primaryContact?.email || c.email;
+      case "phone": return c.phonenumber;
+      case "pan": return c.pan_number;
+      case "gst": return c.gst_number;
+      case "active": return c.active === true ? "Active" : "Inactive";
+      case "groups": {
+        const g = (c.groups || [])[0];
+        return typeof g === "string" ? g : g?.name;
+      }
+      case "branch": return getCustomerBranchName(c) || null;
+      case "created": return c.datecreated;
+      default: return null;
+    }
+  };
+  const sortCustomerRows = (rows: any[]) =>
+    tableSort.key ? sortRows(rows, (c) => customerSortValue(c, tableSort.key as string), tableSort.dir) : rows;
+
   // Export needs the *full* filtered set, not just the current page, so it
   // fetches on demand (same legacy unpaginated endpoint the rest of the app
   // relies on) instead of keeping every row in memory just in case.
@@ -389,7 +425,7 @@ const Customers = () => {
     const all = await customerService.getAll();
     const rows0: any[] = Array.isArray(all) ? all : (all?.data ?? []);
     const searchLower = debouncedSearch.toLowerCase();
-    const exportRows = rows0.filter((c: any) => {
+    const exportRows = sortCustomerRows(rows0.filter((c: any) => {
       const matchSearch =
         !searchLower ||
         (c.company || "").toLowerCase().includes(searchLower) ||
@@ -404,7 +440,7 @@ const Customers = () => {
         statusFilter === "all" || (c.active ? "Active" : "Inactive") === statusFilter;
       const matchBranch = branchFilter === "all" || getCustomerBranchId(c) === branchFilter;
       return matchSearch && matchStatus && matchBranch;
-    });
+    }));
 
     if (exportRows.length === 0) {
       toast({ title: "Error", description: "No data to export", variant: "destructive" });
@@ -1604,16 +1640,16 @@ const Customers = () => {
                       />
                     </TableHead>
                     <TableHead>#</TableHead>
-                    <TableHead>Company ↕</TableHead>
-                    <TableHead>Primary Contact</TableHead>
-                    <TableHead>Primary Email</TableHead>
-                    <TableHead>Phone</TableHead>
-                    <TableHead>Pan Number</TableHead>
-                    <TableHead>Gst Number</TableHead>
-                    <TableHead>Active</TableHead>
-                    <TableHead>Groups</TableHead>
-                    <TableHead>Branch</TableHead>
-                    <TableHead>Date Created</TableHead>
+                    <TableHead {...tableSort.headProps("company")}>Company</TableHead>
+                    <TableHead {...tableSort.headProps("primaryContact")}>Primary Contact</TableHead>
+                    <TableHead {...tableSort.headProps("primaryEmail")}>Primary Email</TableHead>
+                    <TableHead {...tableSort.headProps("phone")}>Phone</TableHead>
+                    <TableHead {...tableSort.headProps("pan")}>Pan Number</TableHead>
+                    <TableHead {...tableSort.headProps("gst")}>Gst Number</TableHead>
+                    <TableHead {...tableSort.headProps("active")}>Active</TableHead>
+                    <TableHead {...tableSort.headProps("groups")}>Groups</TableHead>
+                    <TableHead {...tableSort.headProps("branch")}>Branch</TableHead>
+                    <TableHead {...tableSort.headProps("created")}>Date Created</TableHead>
                     <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>

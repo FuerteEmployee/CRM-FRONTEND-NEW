@@ -23,9 +23,27 @@ import { PoSettingsTab } from "./PoSettingsTab";
 import { ProformasTab } from "./ProformasTab";
 import { ProformaEditorDialog } from "./ProformaEditorDialog";
 import { ActionIcon } from "./ActionIcon";
+import { useTableSort, sortRows } from "@/lib/tableSort";
 import { deleteConfirmText, rowActions } from "./poActions";
 
 const PAGE_SIZE = 25;
+// Header arrows: the Orders tab is sorted by the server, the Approvals tab
+// (always fully loaded) in the browser with the same values.
+const PO_SORT_KEYS = new Set(["po_number", "division", "date", "customer", "total", "margin", "status", "created_by"]);
+const PO_STATUS_ORDER = ["draft", "pending_approval", "approved", "sent", "partially_received", "received", "cancelled"];
+export const poSortValue = (p: any, key: string): unknown => {
+  switch (key) {
+    case "po_number": return p.po_number;
+    case "division": return p.division;
+    case "date": return p.po_date;
+    case "customer": return p.customer_snapshot?.name;
+    case "total": return p.totals?.grand_total;
+    case "margin": return p.totals?.margin_pct;
+    case "status": { const i = PO_STATUS_ORDER.indexOf(p.status); return i < 0 ? null : i; }
+    case "created_by": return [p.created_by?.firstname, p.created_by?.lastname].filter(Boolean).join(" ");
+    default: return null;
+  }
+};
 const fmtDate = (d?: string) => (d ? new Date(d).toLocaleDateString("en-IN") : "-");
 
 const PurchaseOrders = () => {
@@ -44,6 +62,8 @@ const PurchaseOrders = () => {
   const [search, setSearch] = useState("");
   const [debounced, setDebounced] = useState("");
   const [page, setPage] = useState(1);
+  const tableSort = useTableSort((k) => PO_SORT_KEYS.has(k));
+  useEffect(() => { setPage(1); }, [tableSort.key, tableSort.dir]);
   // mode "view" = read-only (eye icon); "edit" = the normal editor (pencil / new).
   const [editor, setEditor] = useState<{ open: boolean; id?: string | null; mode?: "view" | "edit" }>({ open: false });
   const [proforma, setProforma] = useState<{ open: boolean; id?: string | null; mode?: "view" | "edit" }>({ open: false });
@@ -78,8 +98,8 @@ const PurchaseOrders = () => {
   };
 
   const { data: list, isLoading } = useQuery({
-    queryKey: ["purchase-orders", filters, page],
-    queryFn: () => purchaseOrderService.list({ ...filters, page, limit: PAGE_SIZE }),
+    queryKey: ["purchase-orders", filters, page, tableSort.key, tableSort.dir],
+    queryFn: () => purchaseOrderService.list({ ...filters, page, limit: PAGE_SIZE, sort: tableSort.key || undefined, dir: tableSort.key ? tableSort.dir : undefined }),
     enabled,
     placeholderData: keepPreviousData,
   });
@@ -141,7 +161,7 @@ const PurchaseOrders = () => {
 
   // R6: the export never carries the margin or selling prices (it may be sent out).
   const loadAllForExport = async () => {
-    const res: any = await purchaseOrderService.list({ ...filters, page: 1, limit: 500 });
+    const res: any = await purchaseOrderService.list({ ...filters, page: 1, limit: 500, sort: tableSort.key || undefined, dir: tableSort.key ? tableSort.dir : undefined });
     return (res?.data || []).map((p: any) => ({
       po_number: p.po_number,
       division_name: divisionName(p.division),
@@ -167,14 +187,14 @@ const PurchaseOrders = () => {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>PO No.</TableHead>
-            <TableHead>Division</TableHead>
-            <TableHead>Date</TableHead>
-            <TableHead>Customer</TableHead>
-            <TableHead className="text-right">Total</TableHead>
-            <TableHead className="text-right">Margin %</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Created by</TableHead>
+            <TableHead {...tableSort.headProps("po_number")}>PO No.</TableHead>
+            <TableHead {...tableSort.headProps("division")}>Division</TableHead>
+            <TableHead {...tableSort.headProps("date")}>Date</TableHead>
+            <TableHead {...tableSort.headProps("customer")}>Customer</TableHead>
+            <TableHead {...tableSort.headProps("total")} className="text-right">Total</TableHead>
+            <TableHead {...tableSort.headProps("margin")} className="text-right">Margin %</TableHead>
+            <TableHead {...tableSort.headProps("status")}>Status</TableHead>
+            <TableHead {...tableSort.headProps("created_by")}>Created by</TableHead>
             <TableHead className="text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
@@ -352,7 +372,7 @@ const PurchaseOrders = () => {
             <TabsContent value="approvals">
               <Card className="rounded-lg shadow-sm overflow-hidden">
                 <CardContent className="p-0">
-                  {renderTable(pending as any[], false, "Nothing is waiting for your approval.", true)}
+                  {renderTable(tableSort.key ? sortRows(pending as any[], (p) => poSortValue(p, tableSort.key as string), tableSort.dir) : (pending as any[]), false, "Nothing is waiting for your approval.", true)}
                 </CardContent>
               </Card>
             </TabsContent>

@@ -27,6 +27,7 @@ import { quotationTypeService } from "@/api/services/quotationType.service";
 import { hrmsbranchService } from "@/hrms/services/hrmsbranchService";
 import { mediaService } from "@/api/services/media.service";
 import { resolveImageUrl } from "@/lib/resolveImageUrl";
+import { useTableSort, sortRows } from "@/lib/tableSort";
 import { WhatsAppQuickChat } from "@/components/shared/WhatsAppQuickChat";
 import {
   LayoutDashboard,
@@ -142,6 +143,39 @@ const BRANDING_DEFAULTS_KEY = "quotationBrandingDefaults";
 const formatValue = (value: number) => {
   if (value >= 100000) return `₹${(value / 100000).toFixed(1)}L`;
   return `₹${value.toLocaleString("en-IN")}`;
+};
+
+// Header arrow sort. The URL holds one ?sort=; the List tab uses these keys
+// (sorted on the server when paged), the Approvals tab the "ap_" keys (its
+// list is always fully loaded, so it sorts here).
+const QUOTATION_LIST_SORT_KEYS = new Set(["number", "client", "format", "date", "items", "amount", "total", "status", "bank"]);
+const QUOTATION_APPROVAL_SORT_KEYS = new Set(["ap_number", "ap_client", "ap_type", "ap_by", "ap_on", "ap_total"]);
+// Same workflow order the backend sorts Status by.
+const QUOTATION_STATUS_ORDER = ["draft", "sent", "pending", "accepted", "rejected", "expired"];
+const quotationItemCount = (q: any) =>
+  q.format === "pro" ? (q.rooms || []).reduce((s: number, r: any) => s + (r.items?.length || 0), 0) : q.items?.length || 0;
+const quotationSortValue = (q: any, key: string): unknown => {
+  switch (key) {
+    case "number": case "ap_number": return q.number;
+    case "client": case "ap_client": return q.client?.company;
+    case "format": return q.format || "simple";
+    case "date": return q.date;
+    case "items": return quotationItemCount(q);
+    case "amount": return q.subtotal ?? 0;
+    case "total": case "ap_total": return q.total ?? 0;
+    case "status": {
+      const i = QUOTATION_STATUS_ORDER.indexOf(String(q.status || "draft").toLowerCase());
+      return i >= 0 ? i : null;
+    }
+    case "bank": return q.bank_detail ? `${q.bank_detail.bankName || ""} — ${q.bank_detail.accountNumber || ""}`.trim() : null;
+    case "ap_type": return q.quotation_type?.name;
+    case "ap_by": {
+      const by = q.approval?.requested_by;
+      return by ? [by.firstname, by.lastname].filter(Boolean).join(" ") || by.email : null;
+    }
+    case "ap_on": return q.approval?.requested_at;
+    default: return null;
+  }
 };
 
 const STATUS_STYLES: Record<string, string> = {
@@ -368,15 +402,24 @@ export default function QuotationModule() {
   // back to the old unbounded fetch, exactly as this tab always did before. ──
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(() => String(defaultPageSize(25)));
+  // Only the visible tab's sort keys apply, so switching tabs never applies a wrong sort.
+  const tableSort = useTableSort((k) =>
+    activeTab === "list" ? QUOTATION_LIST_SORT_KEYS.has(k) : activeTab === "approvals" ? QUOTATION_APPROVAL_SORT_KEYS.has(k) : false,
+  );
+  const listSortKey = activeTab === "list" ? tableSort.key : null;
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [listSortKey, tableSort.dir]);
 
   interface QuotationsListPage { rows: Quotation[]; total: number; pages: number }
   const { data: quotationsListResult, isLoading: isLoadingList } = useQuery<QuotationsListPage>({
-    queryKey: ["quotations-list", currentType?._id, currentPage, itemsPerPage],
+    queryKey: ["quotations-list", currentType?._id, currentPage, itemsPerPage, listSortKey, listSortKey ? tableSort.dir : null],
     queryFn: async () => {
       if (itemsPerPage === "All") {
         try {
           const result = await quotationService.getQuotations(undefined, currentType?._id);
-          const rows = Array.isArray(result) ? result : [];
+          const all = Array.isArray(result) ? result : [];
+          const rows = listSortKey ? sortRows(all, (q) => quotationSortValue(q, listSortKey), tableSort.dir) : all;
           return { rows, total: rows.length, pages: 1 };
         } catch {
           return { rows: [], total: 0, pages: 1 };
@@ -387,6 +430,8 @@ export default function QuotationModule() {
           page: currentPage,
           limit: itemsPerPage,
           quotation_type: currentType?._id,
+          sort: listSortKey || undefined,
+          dir: listSortKey ? tableSort.dir : undefined,
         });
         if (Array.isArray(res)) return { rows: [], total: 0, pages: 1 };
         return { rows: res?.data ?? [], total: res?.total ?? 0, pages: res?.pages ?? 1 };
@@ -835,6 +880,10 @@ export default function QuotationModule() {
     },
     enabled: canApprove,
   });
+  const approvalSortKey = activeTab === "approvals" ? tableSort.key : null;
+  const sortedApprovals = approvalSortKey
+    ? sortRows(pendingApprovals, (q) => quotationSortValue(q, approvalSortKey), tableSort.dir)
+    : pendingApprovals;
 
   const refreshQuotationLists = () => {
     queryClient.invalidateQueries({ queryKey: ["quotations-recent"] });
@@ -2682,15 +2731,15 @@ export default function QuotationModule() {
                       <Table className="whitespace-nowrap">
                         <TableHeader>
                           <TableRow>
-                            <TableHead>#</TableHead>
-                            <TableHead>Client</TableHead>
-                            <TableHead>Format</TableHead>
-                            <TableHead>Date</TableHead>
-                            <TableHead>Items</TableHead>
-                            <TableHead>Amount</TableHead>
-                            <TableHead>Grand Total</TableHead>
-                            <TableHead>Status</TableHead>
-                            {canUseBankDetails && <TableHead>Bank Details</TableHead>}
+                            <TableHead {...tableSort.headProps("number")}>#</TableHead>
+                            <TableHead {...tableSort.headProps("client")}>Client</TableHead>
+                            <TableHead {...tableSort.headProps("format")}>Format</TableHead>
+                            <TableHead {...tableSort.headProps("date")}>Date</TableHead>
+                            <TableHead {...tableSort.headProps("items")}>Items</TableHead>
+                            <TableHead {...tableSort.headProps("amount")}>Amount</TableHead>
+                            <TableHead {...tableSort.headProps("total")}>Grand Total</TableHead>
+                            <TableHead {...tableSort.headProps("status")}>Status</TableHead>
+                            {canUseBankDetails && <TableHead {...tableSort.headProps("bank")}>Bank Details</TableHead>}
                             <TableHead className="w-24 text-right">Actions</TableHead>
                           </TableRow>
                         </TableHeader>
@@ -2844,17 +2893,17 @@ export default function QuotationModule() {
                     <Table className="whitespace-nowrap">
                       <TableHeader>
                         <TableRow>
-                          <TableHead>#</TableHead>
-                          <TableHead>Client</TableHead>
-                          <TableHead>Type</TableHead>
-                          <TableHead>Requested By</TableHead>
-                          <TableHead>Requested On</TableHead>
-                          <TableHead>Grand Total</TableHead>
+                          <TableHead {...tableSort.headProps("ap_number")}>#</TableHead>
+                          <TableHead {...tableSort.headProps("ap_client")}>Client</TableHead>
+                          <TableHead {...tableSort.headProps("ap_type")}>Type</TableHead>
+                          <TableHead {...tableSort.headProps("ap_by")}>Requested By</TableHead>
+                          <TableHead {...tableSort.headProps("ap_on")}>Requested On</TableHead>
+                          <TableHead {...tableSort.headProps("ap_total")}>Grand Total</TableHead>
                           <TableHead className="text-right">Actions</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {pendingApprovals.map((q) => {
+                        {sortedApprovals.map((q) => {
                           const by = q.approval?.requested_by;
                           const byName = by ? [by.firstname, by.lastname].filter(Boolean).join(" ") || by.email : "—";
                           return (
