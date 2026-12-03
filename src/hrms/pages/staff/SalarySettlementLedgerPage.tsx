@@ -5,7 +5,7 @@ import { Badge } from "@/hrms/components/ui/badge";
 import { Button } from "@/hrms/components/ui/button";
 import { Input } from "@/hrms/components/ui/input";
 import { Skeleton } from "@/hrms/components/ui/skeleton";
-import { Table, TableBody, TableCell, TableContainer, TableEmpty, TableHead, TableHeader, TableRow } from "@/hrms/components/ui/table";
+import { Table, TableBody, TableCell, TableContainer, TableEmpty, TableHead, TableHeader, TableRow, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/hrms/components/ui/table";
 import {
   Select,
   SelectContent,
@@ -432,7 +432,7 @@ const SalarySettlementLedgerPage = () => {
                   <TableHead className="text-right">Settlement</TableHead>
                   <TableHead className="text-center">Direction</TableHead>
                   <TableHead className="text-center">Status</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -536,7 +536,7 @@ const SalarySettlementLedgerPage = () => {
                               : "Slip?"}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-right space-x-1">
+                      <TableCell className={`${STICKY_ACTION_CELL} space-x-1`}>
                         {editingId === recordId ? (
                           <>
                             <Button

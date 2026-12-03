@@ -5,7 +5,7 @@ import {
   DialogContent,
 } from "@/hrms/components/ui/dialog";
 import { toast } from "@/hrms/components/ui/use-toast";
-import { Table, TableBody, TableCell, TableContainer, TableEmpty, TableHead, TableHeader, TableRow } from "@/hrms/components/ui/table";
+import { Table, TableBody, TableCell, TableContainer, TableEmpty, TableHead, TableHeader, TableRow, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/hrms/components/ui/table";
 import {
   Trash2, Star, Pencil, Loader2, LayoutTemplate, PlusCircle,
   Palette, Upload,
@@ -339,7 +339,7 @@ export default function SalaryTemplateBuilder() {
               <TableHead className="text-left">Template Name</TableHead>
               <TableHead className="text-left hidden md:table-cell">Sections</TableHead>
               <TableHead className="text-left hidden sm:table-cell">Status</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -436,7 +436,7 @@ export default function SalaryTemplateBuilder() {
                   </TableCell>
 
                   {/* Actions */}
-                  <TableCell>
+                  <TableCell className={STICKY_ACTION_CELL}>
                     <div className="flex items-center justify-end gap-1">
                       <Button
                         size="sm"

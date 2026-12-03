@@ -4,7 +4,7 @@ import { Button } from "@/hrms/components/ui/button";
 import { Input } from "@/hrms/components/ui/input";
 import { Badge } from "@/hrms/components/ui/badge";
 import { Skeleton } from "@/hrms/components/ui/skeleton";
-import { Table, TableBody, TableCell, TableContainer, TableEmpty, TableHead, TableHeader, TableRow } from "@/hrms/components/ui/table";
+import { Table, TableBody, TableCell, TableContainer, TableEmpty, TableHead, TableHeader, TableRow, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/hrms/components/ui/table";
 import { Plus, Edit2, Power } from "lucide-react";
 import {
   Dialog,
@@ -130,7 +130,7 @@ const ManagingCompaniesPage = () => {
                   <TableRow>
                     <TableHead className="text-left">Name</TableHead>
                     <TableHead className="text-left">Status</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -146,7 +146,7 @@ const ManagingCompaniesPage = () => {
                           {company.active ? "Active" : "Inactive"}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-right space-x-2">
+                      <TableCell className={`${STICKY_ACTION_CELL} space-x-2`}>
                         <Button
                           variant="ghost"
                           size="sm"

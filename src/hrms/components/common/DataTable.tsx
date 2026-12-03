@@ -8,6 +8,8 @@ import {
   TableHeader,
   TablePagination,
   TableRow,
+  STICKY_ACTION_HEAD,
+  STICKY_ACTION_CELL,
 } from "@/hrms/components/ui/table";
 import { Card } from "@/hrms/components/ui/card";
 import { Skeleton } from "@/hrms/components/ui/skeleton";
@@ -273,6 +275,17 @@ export function DataTable<T extends { id?: string | number; _id?: string | numbe
   const colKey = (col: Column<T>, idx: number) =>
     col.id || (typeof col.header === "string" ? col.header : idx);
 
+  // The last column, when it is Actions, stays pinned to the right edge while
+  // the other columns scroll sideways (same look as the CRM lists / Tasks).
+  // Only the last one: e.g. Session Logs has a data column called "Action".
+  const lastIdx = columns.length - 1;
+  const pinnedActions = useMemo(() => {
+    const col = columns[lastIdx];
+    if (!col) return false;
+    return col.id === "actions" || ACTION_LABEL.test(firstLine(nodeText(col.header as React.ReactNode)));
+  }, [columns, lastIdx]);
+  const isPinned = (idx: number) => pinnedActions && idx === lastIdx;
+
   const showSkeleton = isLoading || (data.length === 0 && !showEmpty);
   const isEmpty = showEmpty && data.length === 0;
 
@@ -289,7 +302,7 @@ export function DataTable<T extends { id?: string | number; _id?: string | numbe
                   <TableHead
                     key={colKey(col, idx)}
                     style={{ minWidth: col.minWidth, width: col.width }}
-                    className={col.className}
+                    className={cn(col.className, isPinned(idx) && STICKY_ACTION_HEAD)}
                     {...(sortKey
                       ? {
                           sortDir: activeSort.key === sortKey ? activeSort.dir : null,
@@ -309,7 +322,7 @@ export function DataTable<T extends { id?: string | number; _id?: string | numbe
               Array.from({ length: Math.min(pageSize, 10) }).map((_, rowIndex) => (
                 <TableRow key={`skeleton-row-${rowIndex}`}>
                   {columns.map((_, colIndex) => (
-                    <TableCell key={`skeleton-cell-${colIndex}`}>
+                    <TableCell key={`skeleton-cell-${colIndex}`} className={isPinned(colIndex) ? STICKY_ACTION_CELL : undefined}>
                       <Skeleton className="h-4 w-full max-w-[120px]" />
                     </TableCell>
                   ))}
@@ -329,7 +342,7 @@ export function DataTable<T extends { id?: string | number; _id?: string | numbe
                     <TableCell
                       key={colKey(col, idx)}
                       style={{ minWidth: col.minWidth, width: col.width }}
-                      className={col.className}
+                      className={cn(col.className, isPinned(idx) && STICKY_ACTION_CELL)}
                     >
                       {renderValue(item, col)}
                     </TableCell>

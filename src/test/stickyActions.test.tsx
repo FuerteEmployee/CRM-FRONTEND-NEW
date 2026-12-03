@@ -5,6 +5,7 @@ import { render, screen, cleanup } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { DataTable } from "@/components/shared/DataTable";
+import { DataTable as HrmsDataTable } from "@/hrms/components/common/DataTable";
 
 afterEach(() => cleanup());
 
@@ -42,5 +43,28 @@ describe("sticky Actions column", () => {
     );
     expect(pinned(screen.getByRole("columnheader", { name: "Options" }))).toBe(true);
     expect(pinned(screen.getByRole("button", { name: "Edit" }).closest("td"))).toBe(true);
+  });
+
+  it("the HRMS DataTable pins only a last Actions column (a data column called Action is left alone)", () => {
+    const rows = [{ _id: "1", name: "Ravi", action: "Login" }];
+    const { unmount } = render(
+      <HrmsDataTable
+        data={rows}
+        columns={[
+          { header: "Name", accessorKey: "name" },
+          { header: "Action", accessorKey: "action" },
+          { header: "Actions", accessorKey: () => <button>Open</button> },
+        ]}
+      />,
+    );
+    expect(pinned(screen.getByRole("columnheader", { name: "Actions" }))).toBe(true);
+    // (the mobile card view renders the same button again, outside the table)
+    expect(pinned(screen.getByRole("table").querySelector("tbody button")!.closest("td"))).toBe(true);
+    expect(pinned(screen.getByRole("columnheader", { name: /^Action$/ }))).toBe(false);
+    unmount();
+
+    render(<HrmsDataTable data={rows} columns={[{ header: "Action", accessorKey: "action" }, { header: "Name", accessorKey: "name" }]} />);
+    expect(pinned(screen.getByRole("columnheader", { name: /^Action/ }))).toBe(false);
+    expect(pinned(screen.getByRole("columnheader", { name: /^Name/ }))).toBe(false);
   });
 });
