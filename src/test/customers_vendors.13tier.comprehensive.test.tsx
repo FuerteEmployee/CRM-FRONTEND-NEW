@@ -336,7 +336,8 @@ describe("13-Tier Master QA Audit: Customers & Vendors Modules", () => {
     it("verifies Vault, Reminders and Files sub-tables use standard rounded-lg action buttons", () => {
       const customerViewSource = fs.readFileSync(path.join(__dirname, '..', 'pages', 'CustomerView.tsx'), 'utf8');
       // Verify deletion buttons use rounded-lg and text-destructive hover states
-      expect(customerViewSource).toContain('title="Delete Vault Entry"');
+      // Vault tab is now the shared Credentials panel (components/credentials/CredentialsPanel.tsx)
+      expect(customerViewSource).toContain('<CredentialsPanel clientId={id!} embedded />');
       expect(customerViewSource).toContain('title="Delete Reminder"');
       expect(customerViewSource).toContain('title="Delete File"');
     });

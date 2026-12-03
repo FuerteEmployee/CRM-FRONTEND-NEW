@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, Fragment } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { CredentialsPanel } from "@/components/credentials/CredentialsPanel";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -294,19 +295,6 @@ export default function CustomerView() {
   const [taskItemsPerPage, setTaskItemsPerPage] = useState("10");
   const [fileSearch, setFileSearch] = useState("");
   const [fileItemsPerPage, setFileItemsPerPage] = useState("10");
-  const [vaultSearch, setVaultSearch] = useState("");
-  const [vaultItemsPerPage, setVaultItemsPerPage] = useState("10");
-  const [isVaultModalOpen, setIsVaultModalOpen] = useState(false);
-  const [vaultFormData, setVaultFormData] = useState<any>({
-    server: "",
-    port: "",
-    username: "",
-    password: "",
-    description: "",
-    visibility: "all_staff",
-    share_in_projects: false
-  });
-  const [visibleVaultPasswords, setVisibleVaultPasswords] = useState<Record<string, boolean>>({});
   const [reminderSearch, setReminderSearch] = useState("");
   const [reminderItemsPerPage, setReminderItemsPerPage] = useState("10");
 
@@ -738,11 +726,6 @@ export default function CustomerView() {
     enabled: activeTab === "files",
   });
 
-  const { data: customerVault = [], isLoading: isLoadingVault } = useQuery({
-    queryKey: ["customerVault", id],
-    queryFn: () => customerService.getVault(id!),
-    enabled: activeTab === "vault",
-  });
 
   const { data: customerReminders = [], isLoading: isLoadingReminders } = useQuery({
     queryKey: ["customerReminders", id],
@@ -799,41 +782,6 @@ export default function CustomerView() {
     }
   });
 
-  const filteredVault = useMemo(() => {
-    return customerVault.filter((v: any) =>
-      v.server?.toLowerCase().includes(vaultSearch.toLowerCase()) ||
-      v.username?.toLowerCase().includes(vaultSearch.toLowerCase())
-    );
-  }, [customerVault, vaultSearch]);
-
-  const createVaultMutation = useMutation({
-    mutationFn: (data: any) => customerService.createVaultEntry(id!, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["customerVault", id] });
-      setIsVaultModalOpen(false);
-      setVaultFormData({
-        server: "",
-        port: "",
-        username: "",
-        password: "",
-        description: "",
-        visibility: "all_staff",
-        share_in_projects: false
-      });
-      toast({ title: "Success", description: "Vault entry created successfully" });
-    },
-    onError: (err: any) => {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
-    }
-  });
-
-  const deleteVaultMutation = useMutation({
-    mutationFn: (vaultId: string) => apiClient.delete(`/clients/vault/${vaultId}`),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["customerVault", id] });
-      toast({ title: "Success", description: "Vault entry removed successfully" });
-    }
-  });
 
 
 
@@ -4517,142 +4465,17 @@ export default function CustomerView() {
                   )}
 
                   {activeTab === "vault" && (
-                    <div className="p-8 space-y-8 animate-in fade-in duration-500">
-                      {/* Header Actions */}
-                      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-                        <div className="flex items-center gap-4">
-                          <div className="p-3 bg-primary/10 rounded-2xl">
-                            <Lock className="h-6 w-6 text-primary" />
-                          </div>
-                          <div>
-                            <h2 className="text-xl font-black text-slate-900 tracking-tight">Vault</h2>
-                            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Secure credential storage</p>
-                          </div>
+                    <div className="p-8 space-y-6 animate-in fade-in duration-500">
+                      <div className="flex items-center gap-4">
+                        <div className="p-3 bg-primary/10 rounded-2xl">
+                          <Lock className="h-6 w-6 text-primary" />
                         </div>
-                        <Button
-                          onClick={() => setIsVaultModalOpen(true)}
-                          className="rounded-xl font-black gap-2 shadow-lg shadow-primary/20 px-6 h-11 uppercase text-xs tracking-widest"
-                        >
-                          <Plus className="h-4 w-4" />
-                          New Vault Entry
-                        </Button>
-                      </div>
-
-                      {/* Table Controls */}
-                      <div className="flex flex-col md:flex-row justify-between items-center gap-4 bg-muted/10 p-4 rounded-2xl border border-border/50">
-                        <div className="flex items-center gap-3">
-                          <Select value={vaultItemsPerPage} onValueChange={(v) => { setVaultItemsPerPage(v); firstPage("vault"); }}>
-                            <SelectTrigger className="h-9 w-[80px] bg-background border-none shadow-sm rounded-lg text-xs font-bold">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {["10", "25", "50", "100", "All"].map(v => (
-                                <SelectItem key={v} value={v}>{v}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="outline" size="sm" className="h-9 rounded-lg font-bold uppercase tracking-wider text-[10px] gap-2 border-none bg-background shadow-sm">
-                                <Download className="h-3.5 w-3.5 text-primary" />
-                                Export
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="start" className="w-40 rounded-xl border-border/50 shadow-xl p-1">
-                              <DropdownMenuItem className="gap-3 py-2 px-3 cursor-pointer rounded-lg hover:bg-primary/5 transition-colors group">
-                                <FileText className="h-4 w-4 text-rose-500 group-hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold">PDF</span>
-                              </DropdownMenuItem>
-                              <DropdownMenuItem className="gap-3 py-2 px-3 cursor-pointer rounded-lg hover:bg-primary/5 transition-colors group">
-                                <FileText className="h-4 w-4 text-blue-500 group-hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold">CSV</span>
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </div>
-                        <div className="relative w-full md:w-64">
-                          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-                          <Input
-                            placeholder="Search vault..."
-                            className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
-                            value={vaultSearch}
-                            onChange={(e: any) => setVaultSearch(e.target.value)}
-                          />
+                        <div>
+                          <h2 className="text-xl font-black text-slate-900 tracking-tight">Vault</h2>
+                          <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">This customer's credentials (also in Utilities &gt; Credentials)</p>
                         </div>
                       </div>
-
-                      {/* Vault Table */}
-                      <TableContainer>
-                        <Table>
-                          <TableHeader>
-                            <TableRow>
-                              {["#", "Server Address", "Port", "Username", "Password", "Options"].map(h => (
-                                <TableHead key={h} className={/^(actions?|options?)$/i.test(h) ? STICKY_ACTION_HEAD : undefined}>{h}</TableHead>
-                              ))}
-                            </TableRow>
-                          </TableHeader>
-                          <TableBody>
-                            {isLoadingVault ? (
-                              Array(3).fill(0).map((_, i) => (
-                                <TableRow key={i}><TableCell colSpan={6}><Skeleton className="h-10 w-full" /></TableCell></TableRow>
-                              ))
-                            ) : filteredVault.length === 0 ? (
-                              <TableEmpty colSpan={6}>No vault entries found for this customer.</TableEmpty>
-                            ) : (
-                              paged("vault", vaultItemsPerPage, filteredVault).map((v: any, idx: number) => (
-                                <TableRow key={v._id}>
-                                  <TableCell>{rowNo("vault", idx)}</TableCell>
-                                  <TableCell>{v.server}</TableCell>
-                                  <TableCell className="text-muted-foreground">{v.port || "-"}</TableCell>
-                                  <TableCell>{v.username}</TableCell>
-                                  <TableCell>
-                                    <div className="flex items-center gap-2">
-                                      <span className={cn(
-                                        "font-mono transition-all duration-300",
-                                        visibleVaultPasswords[v._id] ? "text-slate-700 font-bold" : "text-muted-foreground tracking-tighter"
-                                      )}>
-                                        {visibleVaultPasswords[v._id] ? v.password : "••••••••"}
-                                      </span>
-                                      <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        onClick={() => setVisibleVaultPasswords(p => ({ ...p, [v._id]: !p[v._id] }))}
-                                        className={cn(
-                                          "h-7 w-7 rounded-lg transition-colors",
-                                          visibleVaultPasswords[v._id] ? "bg-primary/10 text-primary" : "hover:bg-primary/10 hover:text-primary"
-                                        )}
-                                      >
-                                        {visibleVaultPasswords[v._id] ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                                      </Button>
-                                    </div>
-                                  </TableCell>
-                                  <TableCell className={STICKY_ACTION_CELL}>
-                                    <div className="flex items-center gap-2">
-                                      <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        className="h-8 w-8 rounded-lg text-primary hover:bg-primary/10 transition-colors"
-                                      >
-                                        <Edit2 className="h-4 w-4" />
-                                      </Button>
-                                      <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        onClick={() => deleteVaultMutation.mutate(v._id)}
-                                        className="h-8 w-8 rounded-lg text-destructive hover:bg-destructive/10 transition-colors"
-                                        title="Delete Vault Entry"
-                                      >
-                                        <Trash2 className="h-4 w-4" />
-                                      </Button>
-                                    </div>
-                                  </TableCell>
-                                </TableRow>
-                              ))
-                            )}
-                          </TableBody>
-                        </Table>
-                        {pager("vault", vaultItemsPerPage)}
-                      </TableContainer>
+                      <CredentialsPanel clientId={id!} embedded />
                     </div>
                   )}
 
@@ -5107,17 +4930,6 @@ export default function CustomerView() {
         creditNotes={creditNotes}
         customer={customer}
       />
-      <VaultEntryModal
-        open={isVaultModalOpen}
-        onOpenChange={(open: boolean) => {
-          setIsVaultModalOpen(open);
-          if (!open) setVaultFormData({ server: "", port: "", username: "", password: "", description: "", visibility: "all_staff", share_in_projects: false });
-        }}
-        formData={vaultFormData}
-        setFormData={setVaultFormData}
-        onSave={() => createVaultMutation.mutate(vaultFormData)}
-        isPending={createVaultMutation.isPending}
-      />
       <ReminderModal
         open={isReminderModalOpen}
         onOpenChange={(open: boolean) => {
@@ -5480,147 +5292,6 @@ function ReminderModal({ open, onOpenChange, formData, setFormData, staff, onSav
             disabled={isPending || !formData.date || !formData.staff || !formData.description}
           >
             {isPending ? "Saving..." : "Save Reminder"}
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function VaultEntryModal({ open, onOpenChange, formData, setFormData, onSave, isPending }: any) {
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl p-0 overflow-hidden rounded-3xl border-none shadow-2xl bg-white">
-        <div className="bg-primary/5 px-8 py-6 border-b border-primary/10">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-black text-slate-900 tracking-tight flex items-center gap-3">
-              <div className="p-2 shrink-0 bg-primary/10 rounded-xl">
-                <Lock className="h-5 w-5 shrink-0 text-primary" />
-              </div>
-              New Vault Entry
-            </DialogTitle>
-          </DialogHeader>
-        </div>
-
-        <div className="p-8 space-y-6 max-h-[70vh] overflow-y-auto no-scrollbar">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">
-                Server Address <span className="text-rose-500">*</span>
-              </Label>
-              <Input
-                placeholder="e.g. 192.168.1.1 or example.com"
-                value={formData.server}
-                onChange={(e) => setFormData((p: any) => ({ ...p, server: e.target.value }))}
-                className="h-10 rounded-xl border-slate-200 bg-slate-50/50 px-4 font-bold"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">Port</Label>
-              <Input
-                placeholder="e.g. 22 or 80"
-                value={formData.port}
-                onChange={(e) => setFormData((p: any) => ({ ...p, port: e.target.value }))}
-                className="h-10 rounded-xl border-slate-200 bg-slate-50/50 px-4 font-bold"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">
-                Username <span className="text-rose-500">*</span>
-              </Label>
-              <Input
-                placeholder="Username"
-                value={formData.username}
-                onChange={(e) => setFormData((p: any) => ({ ...p, username: e.target.value }))}
-                className="h-10 rounded-xl border-slate-200 bg-slate-50/50 px-4 font-bold"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">
-                Password <span className="text-rose-500">*</span>
-              </Label>
-              <div className="relative">
-                <Input
-                  type={formData.showPassword ? "text" : "password"}
-                  disableVoice
-                  placeholder="Password"
-                  value={formData.password}
-                  onChange={(e) => setFormData((p: any) => ({ ...p, password: e.target.value }))}
-                  className="h-10 rounded-xl border-slate-200 bg-slate-50/50 px-4 font-bold"
-                />
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => setFormData((p: any) => ({ ...p, showPassword: !p.showPassword }))}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-lg"
-                >
-                  {formData.showPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                </Button>
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">Short Description</Label>
-            <Textarea
-              placeholder="Enter additional details..."
-              value={formData.description}
-              onChange={(e: any) => setFormData((p: any) => ({ ...p, description: e.target.value }))}
-              className="min-h-[100px] rounded-xl border-slate-200 bg-slate-50/50 p-4 font-medium"
-            />
-          </div>
-
-          <div className="space-y-4 pt-2">
-            <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">Visibility Settings</Label>
-            <div className="space-y-3 bg-slate-50 p-6 rounded-2xl border border-slate-100">
-              {[
-                { id: "all_staff", label: "Visible to all staff member who have access to this customer" },
-                { id: "admins", label: "Visible only to administrators" },
-                { id: "self", label: "Visible only to me (administrators are not excluded)" }
-              ].map((opt) => (
-                <div key={opt.id} className="flex items-center gap-3">
-                  <Checkbox
-                    id={opt.id}
-                    checked={formData.visibility === opt.id}
-                    onCheckedChange={() => setFormData((p: any) => ({ ...p, visibility: opt.id }))}
-                    className="rounded-md border-slate-300"
-                  />
-                  <Label htmlFor={opt.id} className="text-xs font-bold text-slate-600 cursor-pointer">{opt.label}</Label>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 p-4 rounded-2xl bg-blue-50/50 border border-blue-100/50">
-            <Checkbox
-              id="share_in_projects"
-              checked={formData.share_in_projects}
-              onCheckedChange={(val) => setFormData((p: any) => ({ ...p, share_in_projects: !!val }))}
-              className="rounded-md border-blue-300"
-            />
-            <Label htmlFor="share_in_projects" className="text-xs font-black text-blue-700 cursor-pointer">
-              Share this vault entry in projects with project members
-            </Label>
-          </div>
-        </div>
-
-        <div className="p-8 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-3">
-          <Button
-            variant="ghost"
-            onClick={() => onOpenChange(false)}
-            className="rounded-xl font-bold h-10 px-6 hover:bg-white transition-all"
-          >
-            Close
-          </Button>
-          <Button
-            className="rounded-xl px-8 h-10 shadow-lg shadow-primary/20 font-black uppercase text-[10px] tracking-widest"
-            onClick={onSave}
-            disabled={isPending || !formData.server || !formData.username || !formData.password}
-          >
-            {isPending ? "Saving..." : "Save Entry"}
           </Button>
         </div>
       </DialogContent>

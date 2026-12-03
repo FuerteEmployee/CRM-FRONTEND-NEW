@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { CredentialsPanel } from "@/components/credentials/CredentialsPanel";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
@@ -110,7 +111,7 @@ const statusConfig = [
 
 const billingTypeLabels: Record<number, string> = { 1: "Fixed Rate", 2: "Project Hours", 3: "Task Hours" };
 
-const TABS = ["Overview", "Tasks", "Timesheets", "Milestones", "Files", "Discussions", "Gantt", "Tickets", "Contracts", "Sales", "Notes", "Activity"];
+const TABS = ["Overview", "Tasks", "Timesheets", "Milestones", "Files", "Discussions", "Gantt", "Tickets", "Contracts", "Sales", "Notes", "Credentials", "Activity"];
 
 const TAB_VISIBILITY_IDS: Record<string, string[]> = {
   Overview: ["project_overview"],
@@ -124,6 +125,7 @@ const TAB_VISIBILITY_IDS: Record<string, string[]> = {
   Contracts: ["project_contracts"],
   Sales: ["project_proposals", "project_estimates", "project_invoices", "project_subscriptions", "project_credit_notes"],
   Notes: ["project_notes"],
+  Credentials: [], // staff only, never in the customer view
   Activity: ["project_activity"],
 };
 
@@ -141,7 +143,7 @@ export default function ProjectView() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { symbol } = useCurrency();
-  const { user, isAdmin } = usePermissions();
+  const { user, isAdmin, canView } = usePermissions();
   const asCustomer = new URLSearchParams(location.search).get("asCustomer") === "1";
 
   const [activeTab, setActiveTab] = useState("Overview");
@@ -378,7 +380,7 @@ export default function ProjectView() {
 
   const visibleTabs = asCustomer
     ? TABS.filter(tab => TAB_VISIBILITY_IDS[tab].some(tid => (project?.visible_tabs || []).includes(tid)))
-    : TABS;
+    : TABS.filter(tab => tab !== "Credentials" || canView("Credentials"));
 
   if (isLoading || !project) {
     return (
@@ -629,6 +631,7 @@ export default function ProjectView() {
         {activeTab === "Contracts" && <ProjectContractsTab projectId={id!} />}
         {activeTab === "Sales" && <ProjectSalesTab projectId={id!} expenses={expenses} />}
         {activeTab === "Notes" && <ProjectNotesTab projectId={id!} readOnly={asCustomer} />}
+        {activeTab === "Credentials" && !asCustomer && <CredentialsPanel projectId={id!} embedded />}
         {activeTab === "Activity" && <ProjectActivityTab projectId={id!} />}
       </div>
 
