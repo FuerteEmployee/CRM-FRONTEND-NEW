@@ -6,7 +6,7 @@ import { Sparkles, Mic, MicOff, X, Volume2, VolumeX, Trash2 } from "lucide-react
 import { usePermissionContext } from "@/context/PermissionContext";
 import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognition";
 import { startListening, stopListening } from "@/lib/speechControl";
-import { onDictationBusyChange } from "@/lib/dictation";
+import { onDictationBusyChange, useDictation } from "@/lib/dictation";
 import { resolveCommand, applyBasePath } from "@/lib/voiceCommands";
 import { assistantService } from "@/api/services/assistant.service";
 import { logVoiceEvent, voiceLogMeta } from "@/lib/voiceLog";
@@ -74,6 +74,32 @@ const ROUTE_PERMISSION_MAP: Record<string, string> = {
 };
 
 type AIState = "sleeping" | "listening" | "awake";
+
+// Voice typing languages for the panel (Chrome / Edge speech recognition).
+export const AGENT_VOICE_LANGS = [
+  { value: "gu-IN", short: "ગુ", label: "ગુજરાતી" },
+  { value: "en-IN", short: "EN", label: "English" },
+  { value: "hi-IN", short: "हि", label: "हिन्दी" },
+];
+const VOICE_LANG_KEY = "fuerteVoiceLang";
+// Quiet time after the last spoken phrase before it is sent to the agent.
+export const SEND_AFTER_PAUSE_MS = 1500;
+
+/** Appends a spoken phrase to what is already in the box. */
+export const joinSpoken = (current: string, phrase: string) =>
+  !current.trim() ? phrase.trim() : `${current.replace(/\s+$/, "")} ${phrase.trim()}`;
+
+/**
+ * Only short page commands ("open tasks", "invoices", "new lead") are handled
+ * locally. A sentence like "Ramesh ne kale website update no task aapo" contains
+ * "task" too, but it is a request for the agent — not "open the Tasks page".
+ */
+export const isPageCommand = (text: string) => {
+  const t = text.toLowerCase().replace(/[.,!?]/g, "").trim();
+  if (/^(open up|open|go to|navigate to|take me to|show me|show|visit|launch|load)\s+/.test(t)) return t.split(/\s+/).length <= 5;
+  if (/^(create|new|add|make)\s+/.test(t)) return t.split(/\s+/).length <= 3;
+  return t.split(/\s+/).length <= 2;
+};
 
 export function FuerteAIAssistant() {
   const { getSetting } = useSettings();
@@ -171,7 +197,11 @@ export function FuerteAIAssistant() {
       onDictationBusyChange((busy) => {
         fieldMicBusyRef.current = busy;
         setFieldMicBusy(busy);
-        if (busy && aiStateRef.current !== "sleeping") return stopListening();
+        // Only wait for the wake-word engine when it is really running: its
+        // stopListening() resolves on the engine's "end" event, which never
+        // comes when it is already off — that cost a fixed 0.5 s before every
+        // voice-typing start.
+        if (busy && aiStateRef.current !== "sleeping" && listeningRef.current) return stopListening();
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
@@ -190,11 +220,21 @@ export function FuerteAIAssistant() {
     speak(text, {
       onStart: () => {
         setIsSpeaking(true);
+        // The panel mic would type the reply it hears — pause it while speaking.
+        if (voiceTypingRef.current && dictationRef.current.isRecording) {
+          resumeAfterSpeechRef.current = true;
+          dictationRef.current.stop();
+        }
         wasListeningRef.current = aiStateRef.current !== "sleeping";
         if (wasListeningRef.current) stopListening();
       },
       onEnd: () => {
         setIsSpeaking(false);
+        if (resumeAfterSpeechRef.current) {
+          resumeAfterSpeechRef.current = false;
+          if (voiceTypingRef.current) dictationRef.current.start();
+          return;
+        }
         if (wasListeningRef.current && aiStateRef.current !== "sleeping" && !fieldMicBusyRef.current) {
           resetTranscript();
           consumedRef.current = 0;
@@ -220,6 +260,8 @@ export function FuerteAIAssistant() {
   };
 
   const { transcript, listening, resetTranscript, browserSupportsSpeechRecognition, isMicrophoneAvailable } = useSpeechRecognition();
+  const listeningRef = useRef(listening);
+  listeningRef.current = listening;
 
   // Speech recognition (like getUserMedia) only runs in a secure context —
   // https or localhost. On plain http the browser never shows a permission
@@ -243,6 +285,99 @@ const speechErrorRef = useRef<string | null>(null);
 // Last thing the mic actually recognised — kept after it's acted on so the
 // user can always see whether their voice is being picked up at all.
 const [lastHeard, setLastHeard] = useState("");
+
+// ─── Voice typing in the panel ───────────────────────────────────────────
+// Opening CRM Agent starts the mic straight away and writes what you say into
+// the box, live, in the chosen language — no click on the field and no wake
+// word needed. About 1.5 s after you stop talking it is sent to the agent.
+// The mic stays on for the next sentence (e.g. "ha" to confirm), pauses
+// while a reply is read aloud, and stops when the panel is closed.
+const [voiceLang, setVoiceLangState] = useState<string>(() => {
+  try { return localStorage.getItem(VOICE_LANG_KEY) || "gu-IN"; } catch { return "gu-IN"; }
+});
+const [interimText, setInterimText] = useState("");
+const voiceTypingRef = useRef(false); // the user wants the panel mic on
+const resumeAfterSpeechRef = useRef(false);
+const typedRef = useRef("");
+const sendTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+const isThinkingRef = useRef(false);
+isThinkingRef.current = isThinking;
+const sendVoiceRef = useRef<(text: string) => void>(() => {});
+
+const setTyped = (value: string) => {
+  typedRef.current = value;
+  setTypedCommand(value);
+};
+const clearSendTimer = () => {
+  if (sendTimerRef.current) clearTimeout(sendTimerRef.current);
+  sendTimerRef.current = null;
+};
+const scheduleSend = () => {
+  clearSendTimer();
+  const fire = () => {
+    // Still waiting for the previous answer: keep the words, send right after.
+    if (isThinkingRef.current) {
+      sendTimerRef.current = setTimeout(fire, 300);
+      return;
+    }
+    sendTimerRef.current = null;
+    const text = typedRef.current.trim();
+    if (!text) return;
+    setTyped("");
+    sendVoiceRef.current(text);
+  };
+  sendTimerRef.current = setTimeout(fire, SEND_AFTER_PAUSE_MS);
+};
+
+// "Ask" pressed while a phrase was still being spoken: that phrase was sent
+// already, so its late final result must not be typed and sent a second time.
+const skipNextPhraseRef = useRef(false);
+const dictation = useDictation(
+  (phrase) => {
+    setInterimText("");
+    if (skipNextPhraseRef.current) {
+      skipNextPhraseRef.current = false;
+      return;
+    }
+    setTyped(joinSpoken(typedRef.current, phrase));
+    scheduleSend();
+  },
+  {
+    lang: voiceLang,
+    continuous: true,
+    keepAlive: true,
+    // Still talking: show the words live and hold the send.
+    onInterim: (text) => {
+      setInterimText(text);
+      clearSendTimer();
+    },
+  },
+);
+const dictationRef = useRef(dictation);
+dictationRef.current = dictation;
+useEffect(() => () => clearSendTimer(), []);
+
+const startVoiceTyping = () => {
+  if (!isSecureCtx) return;
+  voiceTypingRef.current = true;
+  if (!dictationRef.current.isRecording) dictationRef.current.start();
+};
+const stopVoiceTyping = () => {
+  voiceTypingRef.current = false;
+  resumeAfterSpeechRef.current = false;
+  clearSendTimer();
+  setInterimText("");
+  dictationRef.current.stop();
+};
+const changeVoiceLang = (value: string) => {
+  setVoiceLangState(value);
+  try { localStorage.setItem(VOICE_LANG_KEY, value); } catch { /* private mode */ }
+  // The language is read when the mic starts, so restart it if it is on.
+  if (dictationRef.current.isRecording) {
+    dictationRef.current.stop();
+    setTimeout(() => { if (voiceTypingRef.current) dictationRef.current.start(); }, 300);
+  }
+};
 
 const SPEECH_ERROR_MESSAGES: Record<string, string> = {
   "not-allowed": "Microphone is blocked for this site. Click the lock icon in the address bar → Microphone → Allow, then reload.",
@@ -378,6 +513,7 @@ if (!browserSupportsSpeechRecognition) return null;
 // it; a second click while awake turns it off.
 const toggleListening = () => {
   if (aiState === "awake") {
+    stopVoiceTyping();
     stopListening();
     stopSpeaking();
     changeState("sleeping");
@@ -407,23 +543,49 @@ const toggleListening = () => {
     setSpeechError(null);
     resetTranscript();
     consumedRef.current = 0;
-    startListening({ continuous: true, language: "en-US" });
 
     logVoiceEvent("mic_on");
-    // Start directly in "awake" state when button is clicked manually
+    // Opening the agent = voice typing on at once: what you say appears in
+    // the box and is sent after a short pause (no click on the field).
     changeState("awake");
     setTooltip(true);
     if (awakeTimerRef.current) clearTimeout(awakeTimerRef.current);
-    awakeTimerRef.current = setTimeout(() => {
-      changeState("listening");
-      resetTranscript();
-      consumedRef.current = 0;
-      logVoiceEvent("timeout");
-      toast({ title: aiAgentName, description: "No command heard. Back to listening…" });
-    }, 30000);
-    toast({ title: aiAgentName, description: 'Awake! Say your command (e.g. "open Task")' });
+    startVoiceTyping();
   }
 };
+
+// Closing the panel (×) turns its mic off; the hands-free wake word resumes.
+const closePanel = () => {
+  stopVoiceTyping();
+  stopSpeaking();
+  setTooltip(false);
+  if (awakeTimerRef.current) clearTimeout(awakeTimerRef.current);
+  changeState(autoListen ? "listening" : "sleeping");
+  if (!autoListen) stopListening();
+};
+
+// A spoken sentence after the pause: short page commands open the page,
+// everything else goes to the agent.
+const sendVoice = (text: string) => {
+  setLastHeard(text);
+  const match = isPageCommand(text) ? matchCommand(text.toLowerCase()) : null;
+  if (!match) {
+    askFuerteAI(text, "voice");
+    return;
+  }
+  if (!canAccessRoute(match.route)) {
+    logVoiceEvent("no_access", { heard: text, result: match.label });
+    toast({ title: aiAgentName, description: `You don't have access to ${match.label}.`, variant: "destructive" });
+    return;
+  }
+  logVoiceEvent("command", { heard: text, result: match.label });
+  toast({ title: aiAgentName, description: `Opening ${match.label}…` });
+  if (match.section) {
+    window.dispatchEvent(new CustomEvent("fuerte:open-section", { detail: { section: match.section } }));
+  }
+  navigate(applyBasePath(match.route, isStaff));
+};
+sendVoiceRef.current = sendVoice;
 
 // ─── Resolve + navigate (create intent first, then plain navigation) ──────
 const matchCommand = resolveCommand;
@@ -464,6 +626,8 @@ const askFuerteAI = async (text: string, source: "voice" | "typed" = "voice") =>
 
 // ─── Keyword matcher ─────────────────────────────────────────────────────
 const handleTranscript = (cmd: string) => {
+  // The panel's voice typing owns the mic — ignore the wake-word engine.
+  if (voiceTypingRef.current) return;
   // Step 1 — check for the wake word regardless of current state (listening
   // OR already awake). Saying "Hey CRM" again while already awake used to
   // fall through to the command matcher, fail, and get shipped to the Claude
@@ -493,7 +657,7 @@ const handleTranscript = (cmd: string) => {
 
     // If a command was spoken in the same breath ("Hey CRM open Task")
     if (afterWake.length > 2) {
-      const match = matchCommand(afterWake);
+      const match = isPageCommand(afterWake) ? matchCommand(afterWake) : null;
       if (match) {
         if (!canAccessRoute(match.route)) {
           logVoiceEvent("no_access", { heard: afterWake, result: match.label });
@@ -514,26 +678,24 @@ const handleTranscript = (cmd: string) => {
       }
     }
 
-    // No command yet — wait up to 30 s for the next utterance. This timer only
-    // fires on genuine silence (any new speech clears and re-arms it), so a real
-    // resetTranscript() here is safe — it's also our one deliberate cleanup point
-    // that keeps the accumulated transcript from growing unbounded all session.
-    awakeTimerRef.current = setTimeout(() => {
-      changeState("listening");
-      resetTranscript();
-      consumedRef.current = 0;
-      logVoiceEvent("timeout");
-      toast({ title: aiAgentName, description: "No command heard. Back to listening…" });
-    }, 30000);
-    toast({ title: aiAgentName, description: 'Listening for your command… (e.g. "open Task")' });
+    // Anything else — switch to voice typing in the open panel: what was
+    // already said after the wake word goes into the box, the rest of the
+    // sentence is typed live, and it is sent after a short pause.
+    resetTranscript();
+    consumedRef.current = 0;
+    if (afterWake.length > 2) {
+      setTyped(joinSpoken(typedRef.current, afterWake));
+      scheduleSend();
+    }
+    startVoiceTyping();
     return;
   }
 
   // Step 2 — only match commands when awake
   if (aiStateRef.current !== "awake") return;
 
-  // Step 3 — keyword matcher: phrases → route
-  const match = matchCommand(cmd);
+  // Step 3 — keyword matcher: short page commands → route
+  const match = isPageCommand(cmd) ? matchCommand(cmd) : null;
   if (match) {
     if (!canAccessRoute(match.route)) {
       logVoiceEvent("no_access", { heard: cmd, result: match.label });
@@ -670,7 +832,9 @@ return (
               </button>
             )}
             <button
-              onClick={() => setTooltip(false)}
+              onClick={closePanel}
+              title="Close"
+              aria-label={`Close ${aiAgentName}`}
               className="text-gray-400 hover:text-gray-600 transition-colors"
             >
               <X className="h-3.5 w-3.5" />
@@ -679,7 +843,28 @@ return (
         </div>
 
         {/* Status */}
-        <p className="text-xs text-gray-500 mb-2">{statusLabel}</p>
+        <p className="text-xs text-gray-500 mb-2">
+          {dictation.isRecording ? "Speak now — your words are typed below" : statusLabel}
+        </p>
+
+        {/* Voice typing language (saved per browser) */}
+        <div className="mb-2 flex items-center gap-1" role="group" aria-label="Voice language">
+          <span className="mr-1 text-[10px] uppercase tracking-wider text-gray-400">Voice</span>
+          {AGENT_VOICE_LANGS.map((l) => (
+            <button
+              key={l.value}
+              type="button"
+              onClick={() => changeVoiceLang(l.value)}
+              title={l.label}
+              aria-pressed={voiceLang === l.value}
+              className={`rounded-md px-2 py-0.5 text-[11px] font-semibold transition-colors ${
+                voiceLang === l.value ? "bg-primary text-primary-foreground" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+              }`}
+            >
+              {l.short}
+            </button>
+          ))}
+        </div>
 
         {/* Voice diagnostics — makes "nothing happens" visible: is the mic
             engine actually running, what did it last hear, and did the
@@ -733,7 +918,7 @@ return (
 
         {/* Live transcript — only the part not yet acted on, not the whole
             session (the mic itself no longer resets between commands). */}
-        {transcript.slice(consumedRef.current).trim() && (
+        {!dictation.isRecording && transcript.slice(consumedRef.current).trim() && (
           <div className="bg-gray-50 border border-gray-100 rounded-lg px-3 py-2 mb-3">
             <p className="text-[10px] text-gray-400 uppercase tracking-wider mb-0.5">Hearing</p>
             <p className="text-xs text-gray-700 font-medium leading-snug line-clamp-2">{transcript.slice(consumedRef.current)}</p>
@@ -744,24 +929,47 @@ return (
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            const text = typedCommand.trim();
-            if (!text) return;
-            setTypedCommand("");
-            askFuerteAI(text, "typed");
+            const text = joinSpoken(typedCommand, interimText).trim();
+            if (!text || isThinking) return;
+            clearSendTimer();
+            if (interimText) skipNextPhraseRef.current = true;
+            setInterimText("");
+            setTyped("");
+            askFuerteAI(text, dictation.isRecording ? "voice" : "typed");
           }}
           className="flex items-center gap-2 mb-3"
         >
           <input
             type="text"
-            value={typedCommand}
-            onChange={(e) => setTypedCommand(e.target.value)}
-            placeholder="Or type a command…"
-            disabled={isThinking}
-            className="flex-1 text-xs px-2.5 py-1.5 rounded-lg border border-gray-200 focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
+            data-testid="agent-input"
+            // Live words (still being spoken) are shown in the box too.
+            value={interimText ? joinSpoken(typedCommand, interimText) : typedCommand}
+            onChange={(e) => {
+              // Typing on the keyboard: stop the mic so the two don't mix.
+              if (dictation.isRecording) stopVoiceTyping();
+              clearSendTimer();
+              setInterimText("");
+              setTyped(e.target.value);
+            }}
+            placeholder={dictation.isRecording ? "Listening… speak" : "Type or click the mic…"}
+            className={`flex-1 text-xs px-2.5 py-1.5 rounded-lg border focus:outline-none focus:ring-1 focus:ring-primary ${
+              dictation.isRecording ? "border-primary/50 bg-primary/5" : "border-gray-200"
+            }`}
           />
           <button
+            type="button"
+            onClick={() => (dictation.isRecording ? stopVoiceTyping() : startVoiceTyping())}
+            title={dictation.isRecording ? "Stop voice typing" : "Start voice typing"}
+            aria-label={dictation.isRecording ? "Stop voice typing" : "Start voice typing"}
+            className={`rounded-full p-1.5 transition-colors ${
+              dictation.isRecording ? "bg-red-50 text-red-600 animate-pulse" : "text-gray-400 hover:text-primary"
+            }`}
+          >
+            {dictation.isRecording ? <MicOff className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}
+          </button>
+          <button
             type="submit"
-            disabled={isThinking || !typedCommand.trim()}
+            disabled={isThinking || !joinSpoken(typedCommand, interimText).trim()}
             className="text-xs font-bold text-primary disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {isThinking ? "…" : "Ask"}
