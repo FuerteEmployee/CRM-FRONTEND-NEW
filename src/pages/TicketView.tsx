@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { TagInput } from "@/components/shared/TagInput";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -75,7 +76,6 @@ export default function TicketView() {
   const repliesNewestFirst = String(getSetting("supRepliesOrder", "desc") || "desc") !== "asc";
   const [returnToList, setReturnToList] = useState(true);
   const [attachments, setAttachments] = useState<File[]>([]);
-  const [tagInput, setTagInput] = useState("");
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [infoForm, setInfoForm] = useState({
     subject: "",
@@ -241,15 +241,6 @@ export default function TicketView() {
     });
   };
 
-  const addTag = () => {
-    const t = tagInput.trim();
-    if (t && !infoForm.tags.includes(t)) {
-      setInfoForm(p => ({ ...p, tags: [...p.tags, t] }));
-    }
-    setTagInput("");
-  };
-
-  const removeTag = (t: string) => setInfoForm(p => ({ ...p, tags: p.tags.filter(x => x !== t) }));
 
   const selectedContact = allContacts.find((c: any) => c._id === infoForm.contact);
 
@@ -439,21 +430,11 @@ export default function TicketView() {
 
               <div className="space-y-2">
                 <Label className="text-xs font-bold">Tags</Label>
-                <div className="flex flex-wrap gap-1.5 border border-border/60 rounded-lg p-2">
-                  {infoForm.tags.map(t => (
-                    <Badge key={t} variant="secondary" className="gap-1 font-normal">
-                      {t}
-                      <X className="h-3 w-3 cursor-pointer" onClick={() => removeTag(t)} />
-                    </Badge>
-                  ))}
-                  <input
-                    value={tagInput}
-                    onChange={(e) => setTagInput(e.target.value)}
-                    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addTag(); } }}
-                    placeholder="Add tag..."
-                    className="flex-1 min-w-[80px] text-xs outline-none bg-transparent"
-                  />
-                </div>
+                <TagInput
+                  value={infoForm.tags}
+                  onChange={(tags) => setInfoForm(p => ({ ...p, tags }))}
+                  className="border-border/60"
+                />
               </div>
 
               <div className="space-y-2">

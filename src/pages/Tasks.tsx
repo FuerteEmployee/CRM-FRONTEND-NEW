@@ -62,6 +62,7 @@ import { isTrinetraPilotUser } from "@/lib/trinetraPilot";
 import { hrmsbranchService } from "@/hrms/services/hrmsbranchService";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { SearchableSelect } from "@/components/ui/searchable-select";
+import { TagInput, splitTags, joinTags } from "@/components/shared/TagInput";
 import { customerService } from "@/api/services/customer.service";
 import { TaskViewModal } from "@/components/tasks/TaskViewModal";
 import { InquiryOutcomeDialog } from "@/components/tasks/InquiryOutcomeDialog";
@@ -1213,7 +1214,7 @@ const Tasks = () => {
 
                         <div className="col-span-2 space-y-1">
                           <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Tags</Label>
-                          <Input id="tags" value={formData.tags} onChange={handleInputChange} className="h-12 bg-white rounded-xl border-slate-200 font-medium" placeholder="Type and press enter..." />
+                          <TagInput id="tags" value={splitTags(formData.tags)} onChange={(tags) => setFormData((prev: any) => ({ ...prev, tags: joinTags(tags) }))} className="min-h-12 bg-white rounded-xl border-slate-200" />
                         </div>
                       </div>
 
@@ -1420,11 +1421,9 @@ const Tasks = () => {
                         </div>
                         <div className="space-y-2">
                           <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">Tags</Label>
-                          <Input
-                            placeholder="Enter tags separated by commas"
-                            className="h-10"
-                            value={bulkState.tags}
-                            onChange={(e) => setBulkState({ ...bulkState, tags: e.target.value })}
+                          <TagInput
+                            value={splitTags(bulkState.tags)}
+                            onChange={(tags) => setBulkState({ ...bulkState, tags: joinTags(tags) })}
                             disabled={bulkState.massDelete}
                           />
                         </div>

@@ -1,0 +1,276 @@
+import * as React from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Plus, X, Loader2, Tag as TagIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { tagService } from "@/api/services/tag.service";
+
+/**
+ * "+ tag" box used on every tag field (Tasks, Leads, Projects, Tickets,
+ * Invoices, Estimates, Proposals, bulk actions).
+ * - Chips show the record's tags; × removes one.
+ * - "+ Add tag" opens a search box: pick an existing company tag, or type a new
+ *   name and press Enter — it is saved to the company tag list straight away.
+ * - Records still store tag names as text, so nothing else changes.
+ */
+
+export const TAG_MAX_LENGTH = 30;
+export const TAGS_QUERY_KEY = ["tags"];
+
+type TagRow = { _id?: string; name: string; color?: string };
+
+/** "a, b ,c" → ["a","b","c"] (Leads store tags as one comma separated string). */
+export const splitTags = (v: unknown): string[] =>
+  Array.isArray(v)
+    ? v.map((t) => String(t ?? "").trim()).filter(Boolean)
+    : String(v ?? "").split(",").map((t) => t.trim()).filter(Boolean);
+
+export const joinTags = (tags: string[]) => tags.join(", ");
+
+/** Trim, single spaces, no commas — the same rule as the server. */
+export const cleanTagName = (raw: string) => String(raw ?? "").replace(/,/g, " ").replace(/\s+/g, " ").trim();
+
+export function useCompanyTags(enabled = true) {
+  return useQuery<TagRow[]>({
+    queryKey: TAGS_QUERY_KEY,
+    queryFn: async () => {
+      const res: any = await tagService.list();
+      return Array.isArray(res) ? res : res?.data || [];
+    },
+    enabled,
+    staleTime: 60_000,
+  });
+}
+
+export interface TagInputProps {
+  value: string[];
+  onChange: (tags: string[]) => void;
+  readOnly?: boolean;
+  disabled?: boolean;
+  placeholder?: string;
+  className?: string;
+  id?: string;
+}
+
+export function TagInput({ value, onChange, readOnly, disabled, placeholder = "No tags", className, id }: TagInputProps) {
+  const tags = React.useMemo(() => splitTags(value), [value]);
+  const [open, setOpen] = React.useState(false);
+  const [query, setQuery] = React.useState("");
+  const [error, setError] = React.useState("");
+  const [saving, setSaving] = React.useState(false);
+  const queryClient = useQueryClient();
+  const { data: companyTags = [], isLoading } = useCompanyTags(!readOnly);
+
+  const has = (name: string) => tags.some((t) => t.toLowerCase() === name.toLowerCase());
+  const q = cleanTagName(query);
+  const ql = q.toLowerCase();
+  const exact = companyTags.find((t) => t.name.toLowerCase() === ql);
+  const suggestions = companyTags
+    .filter((t) => !has(t.name) && (!ql || t.name.toLowerCase().includes(ql)))
+    .sort((a, b) => Number(!a.name.toLowerCase().startsWith(ql)) - Number(!b.name.toLowerCase().startsWith(ql)))
+    .slice(0, 50);
+  const canCreate = !!q && !exact && !has(q);
+
+  const attach = (name: string) => {
+    if (!has(name)) onChange([...tags, name]);
+    setQuery("");
+    setError("");
+  };
+
+  const createAndAttach = async () => {
+    if (!q) return;
+    if (q.length > TAG_MAX_LENGTH) {
+      setError(`Tag can be at most ${TAG_MAX_LENGTH} characters`);
+      return;
+    }
+    setSaving(true);
+    setError("");
+    try {
+      const res: any = await tagService.create(q);
+      const saved: TagRow = res?.tag || { name: q };
+      queryClient.setQueryData<TagRow[]>(TAGS_QUERY_KEY, (old = []) =>
+        old.some((t) => t.name.toLowerCase() === saved.name.toLowerCase())
+          ? old
+          : [...old, saved].sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase())),
+      );
+      // Setup > Settings > Tags and Theme > Tags list the new tag too.
+      queryClient.invalidateQueries({ queryKey: ["settings-tags"] });
+      queryClient.invalidateQueries({ queryKey: ["settings-used-tags"] });
+      attach(saved.name);
+    } catch (e: any) {
+      setError(e?.message || "Could not save the tag");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const remove = (name: string) => onChange(tags.filter((t) => t !== name));
+  const locked = readOnly || disabled;
+
+  return (
+    <div
+      id={id}
+      data-testid="tag-input"
+      className={cn(
+        "flex flex-wrap items-center gap-1.5 rounded-lg border border-input bg-background px-2 py-1.5 min-h-9",
+        disabled && "opacity-60",
+        className,
+      )}
+    >
+      {tags.map((t) => (
+        <Badge key={t.toLowerCase()} variant="secondary" className="gap-1 font-medium rounded-md px-2 py-0.5 text-xs">
+          {t}
+          {!locked && (
+            <button
+              type="button"
+              aria-label={`Remove tag ${t}`}
+              onClick={() => remove(t)}
+              className="rounded-sm opacity-60 hover:opacity-100 hover:text-rose-500"
+            >
+              <X className="h-3 w-3" />
+            </button>
+          )}
+        </Badge>
+      ))}
+      {locked && tags.length === 0 && <span className="text-xs text-muted-foreground">{placeholder}</span>}
+      {!locked && (
+        <Popover
+          open={open}
+          onOpenChange={(o) => { setOpen(o); if (!o) { setQuery(""); setError(""); } }}
+          modal
+        >
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              className="inline-flex items-center gap-1 rounded-md border border-dashed border-primary/40 px-2 py-0.5 text-xs font-semibold text-primary hover:bg-primary/5"
+            >
+              <Plus className="h-3 w-3" /> Add tag
+            </button>
+          </PopoverTrigger>
+          <PopoverContent
+            className="p-0 w-64"
+            align="start"
+            collisionPadding={8}
+            onWheel={(e) => e.stopPropagation()}
+            onTouchMove={(e) => e.stopPropagation()}
+          >
+            <Command shouldFilter={false}>
+              <CommandInput
+                value={query}
+                onValueChange={(v) => { setQuery(v); setError(""); }}
+                placeholder="Search or type a new tag"
+                maxLength={TAG_MAX_LENGTH + 10}
+                onKeyDown={(e) => {
+                  // Enter with nothing highlighted (e.g. list still loading) still creates.
+                  if (e.key === "Enter" && !suggestions.length && !exact && canCreate) {
+                    e.preventDefault();
+                    createAndAttach();
+                  }
+                }}
+              />
+              <CommandList className="max-h-60 overscroll-contain">
+                {canCreate && (
+                  <CommandGroup>
+                    <CommandItem value={`__create__${q}`} onSelect={createAndAttach} disabled={saving}>
+                      {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
+                      <span className="truncate">Create "{q}"</span>
+                    </CommandItem>
+                  </CommandGroup>
+                )}
+                {exact && !has(exact.name) && (
+                  <CommandGroup>
+                    <CommandItem value={`__exact__${exact.name}`} onSelect={() => attach(exact.name)}>
+                      <TagIcon className="mr-2 h-4 w-4 shrink-0 opacity-60" />
+                      <span className="truncate">{exact.name}</span>
+                    </CommandItem>
+                  </CommandGroup>
+                )}
+                {suggestions.filter((t) => t !== exact).length > 0 && (
+                  <CommandGroup heading={q ? "Existing tags" : "Company tags"}>
+                    {suggestions.filter((t) => t !== exact).map((t) => (
+                      <CommandItem key={t._id || t.name} value={t.name} onSelect={() => attach(t.name)}>
+                        <TagIcon className="mr-2 h-4 w-4 shrink-0 opacity-60" />
+                        <span className="truncate">{t.name}</span>
+                      </CommandItem>
+                    ))}
+                  </CommandGroup>
+                )}
+                {!canCreate && !suggestions.length && !(exact && !has(exact.name)) && (
+                  <p className="py-5 text-center text-xs text-muted-foreground">
+                    {isLoading
+                      ? "Loading tags…"
+                      : q
+                        ? "Already added"
+                        : companyTags.length
+                          ? "All tags are added. Type a name to create a new one."
+                          : "No tags yet. Type a name to create one."}
+                  </p>
+                )}
+              </CommandList>
+              <div className="border-t px-3 py-1.5 text-[11px] text-muted-foreground flex justify-between">
+                <span className={cn(error && "text-rose-500 font-semibold")}>{error || "Enter = add"}</span>
+                <span className={cn(q.length > TAG_MAX_LENGTH && "text-rose-500 font-semibold")}>{q.length}/{TAG_MAX_LENGTH}</span>
+              </div>
+            </Command>
+          </PopoverContent>
+        </Popover>
+      )}
+    </div>
+  );
+}
+
+/** Setup > Settings > Tags: add a tag to the company list without opening a record. */
+export function AddCompanyTag({ onAdded }: { onAdded?: (name: string) => void }) {
+  const [name, setName] = React.useState("");
+  const [error, setError] = React.useState("");
+  const [saving, setSaving] = React.useState(false);
+  const queryClient = useQueryClient();
+
+  const submit = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    const q = cleanTagName(name);
+    if (!q) return setError("Type a tag name");
+    if (q.length > TAG_MAX_LENGTH) return setError(`Tag can be at most ${TAG_MAX_LENGTH} characters`);
+    setSaving(true);
+    setError("");
+    try {
+      const res: any = await tagService.create(q);
+      if (res?.existing) setError(`"${res.tag?.name || q}" already exists`);
+      else setName("");
+      queryClient.invalidateQueries({ queryKey: TAGS_QUERY_KEY });
+      onAdded?.(res?.tag?.name || q);
+    } catch (err: any) {
+      setError(err?.message || "Could not save the tag");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <form onSubmit={submit} className="space-y-1">
+      <div className="flex gap-2">
+        <input
+          value={name}
+          onChange={(e) => { setName(e.target.value); setError(""); }}
+          placeholder="New tag name"
+          aria-label="New tag name"
+          className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        />
+        <button
+          type="submit"
+          disabled={saving}
+          className="inline-flex h-9 shrink-0 items-center gap-1 rounded-md bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+        >
+          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Add tag
+        </button>
+      </div>
+      <p className={cn("text-xs", error ? "text-rose-500 font-semibold" : "text-muted-foreground")}>
+        {error || `Up to ${TAG_MAX_LENGTH} characters. Same name in another case counts as the same tag.`}
+      </p>
+    </form>
+  );
+}
+
+export default TagInput;

@@ -40,6 +40,7 @@ import { useToast } from "@/hooks/use-toast";
 import { SkeletonTableRows } from "@/components/ui/skeleton-table-rows";
 import { usePermissions } from "@/hooks/usePermissions";
 import { SearchableSelect } from "@/components/ui/searchable-select";
+import { TagInput, splitTags, joinTags } from "@/components/shared/TagInput";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
@@ -349,12 +350,11 @@ const Support = () => {
                         </div>
                         <div className="space-y-1.5">
                           <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Tags</Label>
-                          <Input 
-                            className="h-10 bg-slate-50/50 border-slate-200 rounded-lg" 
-                            placeholder="Tag1, Tag2..." 
-                            value={bulkState.tags}
-                            onChange={(e) => setBulkState({...bulkState, tags: e.target.value})}
+                          <TagInput
+                            value={splitTags(bulkState.tags)}
+                            onChange={(tags) => setBulkState({ ...bulkState, tags: joinTags(tags) })}
                             disabled={bulkState.massDelete}
+                            className="min-h-10 bg-slate-50/50 border-slate-200"
                           />
                         </div>
                         <div className="space-y-1.5">

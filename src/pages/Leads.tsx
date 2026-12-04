@@ -56,6 +56,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { TagInput, splitTags, joinTags } from "@/components/shared/TagInput";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
@@ -1642,7 +1643,7 @@ const Leads = () => {
 
                       <div className="space-y-2">
                         <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">Tags</Label>
-                        <Input readOnly={modalMode === "view"} value={leadForm.tags} onChange={(e) => setLeadForm(prev => ({ ...prev, tags: e.target.value }))} className="h-11 rounded-xl bg-slate-50/50 border-slate-300 px-4 text-slate-950 font-bold transition-all focus:bg-white" placeholder="tag1, tag2" />
+                        <TagInput readOnly={modalMode === "view"} value={splitTags(leadForm.tags)} onChange={(tags) => setLeadForm(prev => ({ ...prev, tags: joinTags(tags) }))} className="min-h-11 rounded-xl bg-slate-50/50 border-slate-300" />
                       </div>
 
                       <div className="space-y-2">
@@ -2208,12 +2209,11 @@ const Leads = () => {
 
                         <div className={cn("space-y-2", (bulkState.massDelete || bulkState.convertToCustomer) && "opacity-40 pointer-events-none")}>
                             <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Tags</Label>
-                            <Input 
-                              placeholder="Enter tags separated by comma" 
-                              className="h-11 rounded-xl border-slate-100 bg-slate-50/50 px-4" 
-                              value={bulkState.tags}
-                              onChange={(e) => setBulkState({...bulkState, tags: e.target.value})}
+                            <TagInput
+                              value={splitTags(bulkState.tags)}
+                              onChange={(tags) => setBulkState({ ...bulkState, tags: joinTags(tags) })}
                               disabled={bulkState.massDelete || bulkState.convertToCustomer}
+                              className="min-h-11 rounded-xl border-slate-100 bg-slate-50/50"
                             />
                         </div>
 

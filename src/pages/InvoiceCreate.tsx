@@ -56,6 +56,7 @@ import { financeService } from "@/api/services/finance.service";
 import { salesService } from "@/api/services/sales.service";
 import { itemService } from "@/api/services/item.service";
 import { SearchableSelect } from "@/components/ui/searchable-select";
+import { TagInput } from "@/components/shared/TagInput";
 import { ItemSelect, gstRateFromItem, type ItemRecord } from "@/components/ItemSelect";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -955,11 +956,10 @@ export default function InvoiceCreate() {
                   <TagIcon className="h-3.5 w-3.5 text-primary" />
                   <Label className="text-sm font-medium text-foreground">Tags</Label>
                 </div>
-                <Input
-                  placeholder="Tags, separated by commas"
-                  className="h-10 rounded-lg border-border/50 bg-background shadow-sm text-xs font-bold"
-                  value={formData.tags.join(", ")}
-                  onChange={(e) => setFormData(p => ({ ...p, tags: e.target.value.split(",").map((t) => t.trimStart()) }))}
+                <TagInput
+                  value={formData.tags}
+                  onChange={(tags) => setFormData(p => ({ ...p, tags }))}
+                  className="min-h-10 border-border/50 shadow-sm"
                 />
               </div>
 

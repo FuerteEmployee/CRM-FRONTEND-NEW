@@ -60,6 +60,7 @@ import { usePermissionContext } from "@/context/PermissionContext";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { SearchableSelect } from "@/components/ui/searchable-select";
+import { TagInput, splitTags, joinTags } from "@/components/shared/TagInput";
 import {
   Select,
   SelectContent,
@@ -537,12 +538,11 @@ export default function TicketCreate() {
 
                     <div className="space-y-2">
                         <Label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">Tags</Label>
-                        <Input
-                            name="tags"
-                            value={formData.tags}
-                            onChange={handleInputChange}
-                            placeholder="Tag1, Tag2..."
-                            className="h-10 rounded-xl border-slate-200 bg-slate-50/50 focus:bg-white transition-all text-sm font-bold px-4 shadow-sm"
+                        <TagInput
+                            id="tags"
+                            value={splitTags(formData.tags)}
+                            onChange={(tags) => setFormData((prev: any) => ({ ...prev, tags: joinTags(tags) }))}
+                            className="min-h-10 rounded-xl border-slate-200 bg-slate-50/50 shadow-sm"
                         />
                     </div>
                 </div>

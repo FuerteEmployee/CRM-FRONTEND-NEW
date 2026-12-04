@@ -41,6 +41,7 @@ import { financeService } from "@/api/services/finance.service";
 import { estimateService } from "@/api/services/estimate.service";
 import { itemService } from "@/api/services/item.service";
 import { SearchableSelect } from "@/components/ui/searchable-select";
+import { TagInput } from "@/components/shared/TagInput";
 import { ItemSelect, gstRateFromItem, type ItemRecord } from "@/components/ItemSelect";
 import { useToast } from "@/hooks/use-toast";
 import { useCurrency } from "@/context/CurrencyContext";
@@ -680,10 +681,10 @@ export default function EstimateCreate() {
                   <TagIcon className="h-3.5 w-3.5 text-primary" />
                   <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Tags</Label>
                 </div>
-                <Input
-                  placeholder="Tag"
-                  className="h-12 rounded-2xl border-border/50 bg-background shadow-sm text-xs font-bold"
-                  onChange={(e) => setFormData(p => ({ ...p, tags: e.target.value.split(',').map(t => t.trim()) }))}
+                <TagInput
+                  value={formData.tags || []}
+                  onChange={(tags) => setFormData(p => ({ ...p, tags }))}
+                  className="min-h-12 rounded-2xl border-border/50 shadow-sm"
                 />
               </div>
 

@@ -92,6 +92,7 @@ import {
   DropdownMenuPortal
 } from "@/components/ui/dropdown-menu";
 import { SearchableSelect } from "@/components/ui/searchable-select";
+import { TagInput, splitTags, joinTags } from "@/components/shared/TagInput";
 import { formatDate, formatDateTime } from "@/lib/dateFormat";
 import { useToast } from "@/hooks/use-toast";
 import { useSettings } from "@/context/SettingsContext";
@@ -4006,7 +4007,7 @@ export default function CustomerView() {
                                   </div>
                                   <div className="col-span-2 space-y-1">
                                     <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Tags</Label>
-                                    <Input id="tags" value={taskFormData.tags} onChange={handleTaskInputChange} className="h-12 bg-white rounded-xl border-slate-200 font-medium" placeholder="Type and press enter..." />
+                                    <TagInput id="tags" value={splitTags(taskFormData.tags)} onChange={(tags) => setTaskFormData((prev: any) => ({ ...prev, tags: joinTags(tags) }))} className="min-h-12 bg-white rounded-xl border-slate-200" />
                                   </div>
                                 </div>
                                 <div className="space-y-2">

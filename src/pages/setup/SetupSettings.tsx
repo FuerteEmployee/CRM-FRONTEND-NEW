@@ -2,6 +2,7 @@ import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AddCompanyTag, TAGS_QUERY_KEY } from "@/components/shared/TagInput";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -371,6 +372,7 @@ export default function SetupSettings() {
       const res: any = await settingsService.deleteTag(tag);
       toast.success(res?.message || `Tag "${tag}" removed`);
       refetchTags();
+      queryClient.invalidateQueries({ queryKey: TAGS_QUERY_KEY });
     } catch (err: any) {
       toast.error(err?.message || "Could not remove the tag");
     }
@@ -5770,6 +5772,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                 </CardHeader>
                 <CardContent className="p-6 space-y-6">
                   <div className="space-y-4 max-w-2xl">
+                    <AddCompanyTag onAdded={() => refetchTags()} />
                     <div className="space-y-3">
                       <Label className="text-base font-bold">Active Tags</Label>
                       <div className="flex flex-col gap-3 pt-2">
@@ -5781,7 +5784,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                               <div className="flex items-center gap-3">
                                 <Tag className="h-4 w-4 text-primary/40" />
                                 <span className="text-sm font-semibold text-primary">{tag}</span>
-                                <span className="text-xs text-muted-foreground">{count} record{count === 1 ? "" : "s"} · {(modules || []).join(", ")}</span>
+                                <span className="text-xs text-muted-foreground">{count} record{count === 1 ? "" : "s"}{(modules || []).length ? ` · ${modules.join(", ")}` : ""}</span>
                               </div>
                               <button
                                 title="Remove this tag from all records"
@@ -5799,7 +5802,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                           </div>
                         )}
                       </div>
-                      <p className="text-xs text-muted-foreground italic mt-4">Tags come from your Invoices, Estimates, Leads, Projects, Tickets and Tasks. Removing a tag takes it off every record that uses it (no need to click Save).</p>
+                      <p className="text-xs text-muted-foreground italic mt-4">Tags come from your Invoices, Estimates, Proposals, Leads, Projects, Tickets and Tasks, plus the ones added here or with "+ Add tag". "0 records" = in the list but not used yet. Removing a tag takes it off every record that uses it (no need to click Save).</p>
                     </div>
                   </div>
                 </CardContent>

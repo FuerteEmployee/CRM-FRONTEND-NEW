@@ -56,6 +56,7 @@ import { financeService } from "@/api/services/finance.service";
 import { salesService } from "@/api/services/sales.service";
 import { itemService } from "@/api/services/item.service";
 import { SearchableSelect } from "@/components/ui/searchable-select";
+import { TagInput } from "@/components/shared/TagInput";
 import { ItemSelect, gstRateFromItem, type ItemRecord } from "@/components/ItemSelect";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -641,7 +642,11 @@ export default function ProposalCreate() {
                     <TagIcon className="h-3.5 w-3.5 text-primary" />
                     <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Tags</Label>
                   </div>
-                  <Input placeholder="Tag" className="h-12 rounded-2xl border-border/50 bg-background shadow-sm text-xs font-bold" />
+                  <TagInput
+                    value={formData.tags || []}
+                    onChange={(tags) => setFormData(p => ({ ...p, tags }))}
+                    className="min-h-12 rounded-2xl border-border/50 shadow-sm"
+                  />
                 </div>
                 <div className="flex items-center justify-between p-5 rounded-[1.5rem] bg-primary/5 border border-primary/10">
                   <div className="space-y-0.5">

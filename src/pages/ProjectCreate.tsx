@@ -75,6 +75,7 @@ import { projectService } from "@/api/services/project.service";
 import { customerService } from "@/api/services/customer.service";
 import { staffService } from "@/api/services/staff.service";
 import { SearchableSelect } from "@/components/ui/searchable-select";
+import { TagInput } from "@/components/shared/TagInput";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -131,7 +132,6 @@ const ProjectCreate = () => {
     }
   });
 
-  const [tagInput, setTagInput] = useState("");
 
   const { user, isModuleEnabled } = usePermissions();
   const isPilot = isTrinetraPilotUser(user?.email);
@@ -570,37 +570,11 @@ const ProjectCreate = () => {
                   {/* Tags */}
                   <div className="space-y-4">
                     <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Tags</Label>
-                    <div className="flex gap-2">
-                      <Input 
-                        value={tagInput} 
-                        onChange={(e) => setTagInput(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            e.preventDefault();
-                            if (tagInput.trim() && !formData.tags.includes(tagInput.trim())) {
-                              handleSelectChange("tags", [...formData.tags, tagInput.trim()]);
-                              setTagInput("");
-                            }
-                          }
-                        }}
-                        className="rounded-xl h-12 text-sm font-bold border-slate-200" 
-                        placeholder="Add tags (press Enter)..."
-                      />
-                    </div>
-                    <div className="flex flex-wrap gap-2 mt-2">
-                      {formData.tags.map((tag: string, i: number) => (
-                        <Badge key={i} className="bg-slate-900 text-white px-3 py-1.5 rounded-lg flex items-center gap-2 group">
-                          {tag}
-                          <button 
-                            type="button" 
-                            onClick={() => handleSelectChange("tags", formData.tags.filter((t: string) => t !== tag))}
-                            className="hover:text-rose-400 transition-colors"
-                          >
-                            <Trash2 className="h-3 w-3" />
-                          </button>
-                        </Badge>
-                      ))}
-                    </div>
+                    <TagInput
+                      value={formData.tags}
+                      onChange={(tags) => handleSelectChange("tags", tags)}
+                      className="rounded-xl min-h-12 border-slate-200 bg-white"
+                    />
                   </div>
 
                   {/* Description */}
