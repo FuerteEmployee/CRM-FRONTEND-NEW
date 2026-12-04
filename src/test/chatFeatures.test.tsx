@@ -255,6 +255,32 @@ describe("Chat page", () => {
     expect((screen.getByLabelText("Ravi Shah") as HTMLButtonElement).getAttribute("data-state")).toBe("checked");
   });
 
+  it("Add Member: search staff not yet in the group by name or e-mail", async () => {
+    h.chatService.getContacts.mockResolvedValue([
+      { _id: "u1", firstname: "Ravi", lastname: "Shah", email: "ravi@a.test", admin: false, unreadCount: 0 },
+      { _id: "u2", firstname: "Priya", lastname: "Patel", email: "priya@a.test", admin: false, unreadCount: 0 },
+      { _id: "u3", firstname: "Karan", lastname: "Mehta", email: "karan@a.test", admin: false, unreadCount: 0 },
+      { _id: "g1", isGroup: true, firstname: "Sales Team", lastname: "", email: "Group", admin: false, groupAdmin: "me", participants: ["me", "u1"], unreadCount: 0 },
+    ]);
+    h.chatService.getHistory.mockResolvedValue([]);
+    await renderChat();
+    fireEvent.click(screen.getByText("Sales Team"));
+    fireEvent.click(await screen.findByTitle("Add Member"));
+    const dlg = await screen.findByRole("dialog");
+    // Ravi is already in the group.
+    expect(dlg.textContent).not.toContain("Ravi Shah");
+    expect(dlg.textContent).toContain("Priya Patel");
+    expect(dlg.textContent).toContain("Karan Mehta");
+
+    const search = screen.getByLabelText("Search staff to add");
+    fireEvent.change(search, { target: { value: "karan@" } });
+    expect(dlg.textContent).toContain("Karan Mehta");
+    expect(dlg.textContent).not.toContain("Priya Patel");
+
+    fireEvent.change(search, { target: { value: "ravi" } });
+    expect(dlg.textContent).toContain('No staff match "ravi".');
+  });
+
   it("no Tasks > Create permission: no Create Task button", async () => {
     h.state.canCreateTask = false;
     await renderChat();

@@ -177,6 +177,7 @@ const Chat = () => {
   const [groupName, setGroupName] = useState("");
   const [selectedParticipants, setSelectedParticipants] = useState<string[]>([]);
   const [groupSearch, setGroupSearch] = useState(""); // Create Group > search staff
+  const [memberSearch, setMemberSearch] = useState(""); // Add Member > search staff
   const [isAddMemberOpen, setIsAddMemberOpen] = useState(false);
   const [isViewMembersOpen, setIsViewMembersOpen] = useState(false);
   const call = useCall();
@@ -477,6 +478,19 @@ const Chat = () => {
         `${c.firstname} ${c.lastname}`.toLowerCase().includes(groupTerm) ||
         (c.email || "").toLowerCase().includes(groupTerm)),
   );
+
+  // Add Member: staff not yet in the open group, then those matching the search.
+  const addableMembers = contacts.filter(
+    (c) => !c.isGroup && c._id !== currentUser?._id && !selectedContact?.participants?.includes(c._id),
+  );
+  const memberTerm = memberSearch.trim().toLowerCase();
+  const memberMatches = memberTerm
+    ? addableMembers.filter(
+        (c) =>
+          `${c.firstname} ${c.lastname}`.toLowerCase().includes(memberTerm) ||
+          (c.email || "").toLowerCase().includes(memberTerm),
+      )
+    : addableMembers;
 
   const showError = (error: unknown) =>
     toast({
@@ -1492,14 +1506,25 @@ const Chat = () => {
       </Dialog>
 
       {/* Add Member Modal */}
-      <Dialog open={isAddMemberOpen} onOpenChange={setIsAddMemberOpen}>
+      <Dialog open={isAddMemberOpen} onOpenChange={(open) => { setIsAddMemberOpen(open); if (!open) setMemberSearch(""); }}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Add Member</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 py-4">
+          <div className="space-y-3 py-4">
+            {/* Search by name or e-mail */}
+            <div className="relative">
+              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Input
+                value={memberSearch}
+                onChange={(e) => setMemberSearch(e.target.value)}
+                placeholder="Search staff..."
+                className="pl-9 h-9"
+                aria-label="Search staff to add"
+              />
+            </div>
             <ScrollArea className="h-[300px] border rounded-md p-2">
-              {contacts.filter(c => !c.isGroup && c._id !== currentUser?._id && !selectedContact?.participants?.includes(c._id)).map((contact) => (
+              {memberMatches.map((contact) => (
                 <div key={contact._id} className="flex items-center justify-between py-2 border-b last:border-0">
                   <span className="text-sm">{contact.firstname} {contact.lastname}</span>
                   <Button
@@ -1509,6 +1534,7 @@ const Chat = () => {
                       try {
                         await chatService.addGroupMember(selectedContact._id, contact._id);
                         setIsAddMemberOpen(false);
+                        setMemberSearch("");
                         const data = await chatService.getContacts();
                         setContacts(data || []);
                         setSelectedContact((prev) => {
@@ -1526,8 +1552,12 @@ const Chat = () => {
                   </Button>
                 </div>
               ))}
-              {contacts.filter(c => !c.isGroup && c._id !== currentUser?._id && !selectedContact?.participants?.includes(c._id)).length === 0 && (
-                <div className="text-center text-sm text-muted-foreground p-4">All available staff are already in this group.</div>
+              {memberMatches.length === 0 && (
+                <div className="text-center text-sm text-muted-foreground p-4">
+                  {addableMembers.length === 0
+                    ? "All available staff are already in this group."
+                    : `No staff match "${memberSearch.trim()}".`}
+                </div>
               )}
             </ScrollArea>
           </div>
