@@ -258,11 +258,14 @@ export default function Meetings() {
 
   // Members are picked from actual Staff accounts, fetched dynamically —
   // each entry shows whether it's a regular Staff member or an Admin.
+  // /staff/assignable (same list as the task form) needs only a login, so staff
+  // without the Staff module permission can pick members too (GET /staff
+  // answered them 403 → "No staff found"). Inactive staff are not offered.
   const { data: staffList = [] } = useQuery({
     queryKey: ["staff-for-meetings"],
     queryFn: async () => {
-      const res = await staffService.getAll();
-      return res || [];
+      const res = await staffService.getAssignable();
+      return (Array.isArray(res) ? res : []).filter((s: any) => s.active !== false);
     },
     retry: false,
   });

@@ -26,10 +26,14 @@ const perms = vi.hoisted(() => ({ current: { admin: true, caps: {} as Record<str
 
 vi.mock("@/api/services/meeting.service", () => ({ meetingService: svc }));
 vi.mock("@/api/services/staff.service", () => ({
+  // Members come from /staff/assignable (login only, like the task form); GET /staff
+  // needs the Staff permission and must not be used, or plain staff see "No staff found".
   staffService: {
-    getAll: vi.fn(async () => [
-      { _id: "s1", firstname: "Asha", lastname: "Patel", admin: true },
-      { _id: "s2", firstname: "Ravi", lastname: "Shah", admin: false },
+    getAll: vi.fn(async () => { throw new Error("Forbidden: no View permission for Staff"); }),
+    getAssignable: vi.fn(async () => [
+      { _id: "s1", firstname: "Asha", lastname: "Patel", admin: true, active: true },
+      { _id: "s2", firstname: "Ravi", lastname: "Shah", admin: false, active: true },
+      { _id: "s3", firstname: "Left", lastname: "Company", admin: false, active: false },
     ]),
   },
 }));
@@ -261,6 +265,16 @@ describe("Meetings page — create / edit dialog", () => {
     fireEvent.click(within(dlg).getByRole("button", { name: "Save" }));
     await waitFor(() => expect(svc.createMeeting).toHaveBeenCalledTimes(1));
     expect(svc.createMeeting.mock.calls[0][0].agenda).toBe("");
+  });
+
+  it("[ui] Members list: company staff with Admin / Staff badge, inactive staff hidden", async () => {
+    renderPage();
+    const dlg = await openNew();
+    expect(await within(dlg).findByText("Ravi Shah", { exact: false })).toBeInTheDocument();
+    expect(within(dlg).getByText("Asha Patel", { exact: false })).toBeInTheDocument();
+    expect(within(dlg).queryByText("Left Company", { exact: false })).toBeNull();
+    expect(within(dlg).queryByText("No staff found.")).toBeNull();
+    expect(within(dlg).getAllByText("Admin").length).toBeGreaterThan(0);
   });
 
   it("[ui] Cancel closes the dialog and saves nothing", async () => {

@@ -176,6 +176,7 @@ const Chat = () => {
   const [isCreateGroupOpen, setIsCreateGroupOpen] = useState(false);
   const [groupName, setGroupName] = useState("");
   const [selectedParticipants, setSelectedParticipants] = useState<string[]>([]);
+  const [groupSearch, setGroupSearch] = useState(""); // Create Group > search staff
   const [isAddMemberOpen, setIsAddMemberOpen] = useState(false);
   const [isViewMembersOpen, setIsViewMembersOpen] = useState(false);
   const call = useCall();
@@ -464,6 +465,17 @@ const Chat = () => {
         .toLowerCase()
         .includes(searchContacts.toLowerCase()) ||
       c.email.toLowerCase().includes(searchContacts.toLowerCase()),
+  );
+
+  // Create Group: staff (not groups, not me) matching the search by name or e-mail.
+  const groupTerm = groupSearch.trim().toLowerCase();
+  const groupCandidates = contacts.filter(
+    (c) =>
+      !c.isGroup &&
+      c._id !== currentUser?._id &&
+      (!groupTerm ||
+        `${c.firstname} ${c.lastname}`.toLowerCase().includes(groupTerm) ||
+        (c.email || "").toLowerCase().includes(groupTerm)),
   );
 
   const showError = (error: unknown) =>
@@ -1400,7 +1412,7 @@ const Chat = () => {
       {/* Create Group Modal */}
       <Dialog open={isCreateGroupOpen} onOpenChange={(open) => {
         setIsCreateGroupOpen(open);
-        if (!open) { setGroupName(""); setSelectedParticipants([]); } // discard unsaved group draft
+        if (!open) { setGroupName(""); setSelectedParticipants([]); setGroupSearch(""); } // discard unsaved group draft
       }}>
         <DialogContent>
           <DialogHeader>
@@ -1412,9 +1424,30 @@ const Chat = () => {
               <Input value={groupName} onChange={(e) => setGroupName(e.target.value)} placeholder="Enter group name" />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium">Select Participants</label>
+              <div className="flex items-center justify-between">
+                <label className="text-sm font-medium">Select Participants</label>
+                {selectedParticipants.length > 0 && (
+                  <span className="text-xs text-muted-foreground">{selectedParticipants.length} selected</span>
+                )}
+              </div>
+              {/* Search by name or e-mail; ticked people stay ticked while searching. */}
+              <div className="relative">
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input
+                  value={groupSearch}
+                  onChange={(e) => setGroupSearch(e.target.value)}
+                  placeholder="Search staff..."
+                  className="pl-9 h-9"
+                  aria-label="Search staff"
+                />
+              </div>
               <ScrollArea className="h-[200px] border rounded-md p-2">
-                {contacts.filter(c => !c.isGroup && c._id !== currentUser?._id).map((contact) => (
+                {groupCandidates.length === 0 && (
+                  <div className="p-3 text-center text-sm text-muted-foreground">
+                    {groupSearch.trim() ? `No staff match "${groupSearch.trim()}".` : "No staff to add."}
+                  </div>
+                )}
+                {groupCandidates.map((contact) => (
                   <div key={contact._id} className="flex items-center space-x-2 py-2">
                     <Checkbox
                       id={`participant-${contact._id}`}
@@ -1443,6 +1476,7 @@ const Chat = () => {
                   setIsCreateGroupOpen(false);
                   setGroupName("");
                   setSelectedParticipants([]);
+                  setGroupSearch("");
                   const data = await chatService.getContacts();
                   setContacts(data || []);
                 } catch (e) {

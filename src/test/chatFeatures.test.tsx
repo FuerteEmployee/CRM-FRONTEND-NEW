@@ -230,6 +230,31 @@ describe("Chat page", () => {
     expect(await screen.findByTestId("tasks-page")).toBeTruthy();
   });
 
+  it("Create Group: search staff by name or e-mail; ticks stay while searching", async () => {
+    h.chatService.getContacts.mockResolvedValue([
+      { _id: "u1", firstname: "Ravi", lastname: "Shah", email: "ravi@a.test", admin: false, unreadCount: 0 },
+      { _id: "u2", firstname: "Priya", lastname: "Patel", email: "priya@a.test", admin: false, unreadCount: 0 },
+      { _id: "g1", isGroup: true, firstname: "Sales Team", lastname: "", email: "Group", admin: false, unreadCount: 0 },
+    ]);
+    await renderChat();
+    fireEvent.click(screen.getByRole("button", { name: "Create Group" }));
+    const dlg = await screen.findByRole("dialog");
+    const search = screen.getByLabelText("Search staff");
+    fireEvent.click(screen.getByLabelText("Ravi Shah"));
+    expect(dlg.textContent).toContain("1 selected");
+
+    fireEvent.change(search, { target: { value: "PRIYA@" } });
+    expect(screen.queryByLabelText("Ravi Shah")).toBeNull();
+    expect(screen.getByLabelText("Priya Patel")).toBeTruthy();
+    expect(dlg.textContent).not.toContain("Sales Team");
+
+    fireEvent.change(search, { target: { value: "zzz" } });
+    expect(dlg.textContent).toContain('No staff match "zzz".');
+
+    fireEvent.change(search, { target: { value: "" } });
+    expect((screen.getByLabelText("Ravi Shah") as HTMLButtonElement).getAttribute("data-state")).toBe("checked");
+  });
+
   it("no Tasks > Create permission: no Create Task button", async () => {
     h.state.canCreateTask = false;
     await renderChat();
