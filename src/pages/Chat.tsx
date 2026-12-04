@@ -45,7 +45,15 @@ import {
   ArrowLeft,
   AlertCircle,
   RotateCw,
+  Mic,
+  MicOff,
+  ClipboardList,
+  Upload,
 } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useDictation } from "@/lib/dictation";
+import { LinkifiedText } from "@/components/chat/LinkifiedText";
+import { ChatTaskDialog, type ChatTaskSource } from "@/components/chat/ChatTaskDialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -110,8 +118,10 @@ interface ChatMessage {
   receiver: string;
   message: string;
   attachments?: ChatAttachment[];
-  kind?: "text" | "call"; // "call" = note the server writes when a call ends
+  kind?: "text" | "call" | "task"; // "call" = note the server writes when a call ends
   call?: { type: "voice" | "video"; status: string; durationSec?: number };
+  task?: { taskId: string; name: string }; // kind "task": a task was made from a message
+
   createdAt: string;
   read?: boolean;
   conversationId?: string;
@@ -122,6 +132,24 @@ interface ChatMessage {
 // Setup > Settings > Misc limits and the allowed file types).
 const MAX_PENDING_FILES = 10;
 
+// 🎤 voice typing languages (Chrome / Edge speech recognition).
+const VOICE_LANGS = [
+  { value: "en-IN", short: "EN", label: "English" },
+  { value: "gu-IN", short: "ગુ", label: "ગુજરાતી (Gujarati)" },
+  { value: "hi-IN", short: "हि", label: "हिन्दी (Hindi)" },
+];
+const VOICE_LANG_KEY = "chatVoiceLang";
+
+/** A pasted screenshot arrives as "image.png": give it a readable, unique name. */
+const namePastedFile = (f: File) => {
+  if (!/^image\.(png|jpe?g|gif|webp)$/i.test(f.name)) return f;
+  const ext = f.name.split(".").pop();
+  return new File([f], `screenshot-${format(new Date(), "yyyyMMdd-HHmmss")}.${ext}`, { type: f.type });
+};
+
+/** True when something being dragged over the page contains files (not text). */
+const isFileDrag = (e: React.DragEvent | DragEvent) => Array.from(e.dataTransfer?.types || []).includes("Files");
+
 /** Contact-list preview for a message that may be only files. */
 const messagePreview = (msg: ChatMessage) => {
   if (msg.message) return msg.message;
@@ -131,7 +159,7 @@ const messagePreview = (msg: ChatMessage) => {
 };
 
 const Chat = () => {
-  const { user: currentUser } = usePermissionContext();
+  const { user: currentUser, can, isAdmin } = usePermissionContext();
   const { setChatUnreadCount } = useNotificationContext();
   const [contacts, setContacts] = useState<ChatContact[]>([]);
   const [selectedContact, setSelectedContact] = useState<ChatContact | null>(
@@ -169,6 +197,30 @@ const Chat = () => {
   const [presence, setPresence] = useState<Presence>({});
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const navigate = useNavigate();
+  const routeBase = useLocation().pathname.startsWith("/staff") ? "/staff" : "/admin";
+  const canCreateTask = isAdmin || can("Tasks", "Create");
+  // Message → "Create Task"
+  const [taskSource, setTaskSource] = useState<ChatTaskSource | null>(null);
+  // Files dragged over the chat: shows the "Drop files here" layer.
+  const [dragActive, setDragActive] = useState(false);
+  const dragDepth = useRef(0);
+
+  // 🎤 voice typing: spoken text is added to the message box (never sent by itself).
+  const [voiceLang, setVoiceLang] = useState(() => {
+    const saved = typeof localStorage !== "undefined" ? localStorage.getItem(VOICE_LANG_KEY) : null;
+    return VOICE_LANGS.some((l) => l.value === saved) ? (saved as string) : "en-IN";
+  });
+  const dictation = useDictation(
+    (text) => setMessage((prev) => (prev && !/\s$/.test(prev) ? `${prev} ` : prev) + text),
+    { lang: voiceLang },
+  );
+  const changeVoiceLang = (value: string) => {
+    if (dictation.isRecording) dictation.stop(); // the new language is used from the next start
+    setVoiceLang(value);
+    try { localStorage.setItem(VOICE_LANG_KEY, value); } catch { /* private mode */ }
+  };
+  const currentVoiceLang = VOICE_LANGS.find((l) => l.value === voiceLang) || VOICE_LANGS[0];
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const socketRef = useRef<Socket | null>(null);
@@ -421,7 +473,7 @@ const Chat = () => {
       variant: "destructive",
     });
 
-  const addPendingFiles = (list: FileList | null) => {
+  const addPendingFiles = (list: FileList | File[] | null) => {
     if (!list?.length) return;
     const picked = Array.from(list);
     setPendingFiles((prev) => {
@@ -433,8 +485,80 @@ const Chat = () => {
     });
   };
 
+  // Ctrl+V of a screenshot / copied file in the message box attaches it.
+  const handlePaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const files = Array.from(e.clipboardData?.files || []);
+    if (!files.length) return; // plain text: normal paste
+    e.preventDefault();
+    addPendingFiles(files.map(namePastedFile));
+  };
+
+  // Drag files anywhere on the chat (search box, messages, message box) to attach them.
+  const handleDragEnter = (e: React.DragEvent) => {
+    if (!isFileDrag(e)) return;
+    e.preventDefault();
+    dragDepth.current += 1;
+    setDragActive(true);
+  };
+  const handleDragOver = (e: React.DragEvent) => {
+    if (!isFileDrag(e)) return;
+    e.preventDefault(); // allows the drop (and stops a search box taking the file)
+    e.dataTransfer.dropEffect = selectedContact ? "copy" : "none";
+  };
+  const handleDragLeave = (e: React.DragEvent) => {
+    if (!isFileDrag(e)) return;
+    dragDepth.current = Math.max(0, dragDepth.current - 1);
+    if (dragDepth.current === 0) setDragActive(false);
+  };
+  const handleDrop = (e: React.DragEvent) => {
+    if (!isFileDrag(e)) return;
+    e.preventDefault();
+    dragDepth.current = 0;
+    setDragActive(false);
+    if (!selectedContact) {
+      toast({ title: "Open a chat first", description: "Choose who to send the files to, then drop them again." });
+      return;
+    }
+    addPendingFiles(e.dataTransfer.files);
+    messageBoxRef.current?.focus();
+  };
+
+  // A file dropped just outside the chat must not open in the browser tab
+  // (that would leave the CRM and lose what was typed).
+  useEffect(() => {
+    const stop = (e: DragEvent) => {
+      if (isFileDrag(e)) e.preventDefault();
+    };
+    window.addEventListener("dragover", stop);
+    window.addEventListener("drop", stop);
+    return () => {
+      window.removeEventListener("dragover", stop);
+      window.removeEventListener("drop", stop);
+    };
+  }, []);
+
+  // Voice typing stops when another chat is opened.
+  useEffect(() => {
+    if (dictation.isRecording) dictation.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedContact?._id]);
+
+  // "Create Task" saved: show the "📋 Task created" note at once (the other person gets it live).
+  const handleTaskCreated = (_task: { _id: string; name: string }, note: any | null) => {
+    if (!note || !selectedContact) return;
+    const withSender: ChatMessage = {
+      ...note,
+      sender: { _id: currentUser?._id || "", firstname: currentUser?.firstname || "", lastname: currentUser?.lastname || "" },
+    };
+    setMessages((prev) => (prev.some((m) => m._id === note._id) ? prev : [...prev, withSender]));
+    setContacts((prev) => prev.map((c) => (c._id === selectedContact._id ? { ...c, lastMessage: note.message, lastMessageTime: note.createdAt } : c)));
+    setTimeout(scrollToBottom, 50);
+  };
+  const openTask = (taskId: string) => navigate(`${routeBase}/tasks?taskId=${taskId}`);
+
   const handleSend = async () => {
     if (!selectedContact || sending) return;
+    if (dictation.isRecording) dictation.stop();
     const text = message.trim();
     const files = pendingFiles;
     if (!text && files.length === 0) return;
@@ -605,7 +729,25 @@ const Chat = () => {
   return (
     <DashboardLayout>
       <div className="h-[calc(100vh-8rem)]">
-        <div className="flex h-full gap-0 border rounded-lg overflow-hidden">
+        <div
+          className="relative flex h-full gap-0 border rounded-lg overflow-hidden"
+          onDragEnter={handleDragEnter}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+        >
+          {dragActive && (
+            <div
+              className="pointer-events-none absolute inset-0 z-40 m-2 flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-primary bg-background/85 backdrop-blur-sm"
+              data-testid="chat-drop-overlay"
+            >
+              <Upload className="h-10 w-10 text-primary" />
+              <p className="text-base font-semibold">
+                {selectedContact ? `Drop files to send to ${contactTitle}` : "Open a chat first, then drop files here"}
+              </p>
+              {selectedContact && <p className="text-xs text-muted-foreground">Up to {MAX_PENDING_FILES} files · you can add a caption before sending</p>}
+            </div>
+          )}
           {/* Contacts sidebar — on a phone it is the whole screen until a chat is opened */}
           <div className={`w-full md:w-80 border-r flex-col bg-card ${selectedContact ? "hidden md:flex" : "flex"}`}>
             <div className="p-3 border-b">
@@ -907,6 +1049,39 @@ const Chat = () => {
                             );
                           }
 
+                          // A task was made from a message: centred line with a link to the task.
+                          if (msg.kind === "task" && msg.task) {
+                            const taskId = msg.task.taskId;
+                            return (
+                              <div key={msg._id} className="flex justify-center mt-4">
+                                <span className="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full border bg-muted px-3 py-1 text-xs text-muted-foreground">
+                                  <ClipboardList className="h-3.5 w-3.5 text-primary" />
+                                  <span>{isMe ? "You" : msg.sender.firstname} created a task:</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => openTask(taskId)}
+                                    className="font-semibold text-primary underline underline-offset-2 hover:opacity-80"
+                                    title="Open task"
+                                  >
+                                    {msg.task.name}
+                                  </button>
+                                  <span className="opacity-70">{format(new Date(msg.createdAt), "hh:mm a")}</span>
+                                </span>
+                              </div>
+                            );
+                          }
+
+                          const taskButton = canCreateTask && (msg.message || msg.attachments?.length) ? (
+                            <button
+                              onClick={() => setTaskSource(msg)}
+                              className={`${isMe ? "mr-1" : "ml-1"} opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity text-primary p-2 rounded-full hover:bg-primary/10 shrink-0`}
+                              title="Create Task from this message"
+                              aria-label="Create Task from this message"
+                            >
+                              <ClipboardList className="h-4 w-4" />
+                            </button>
+                          ) : null;
+
                           let roundedClass = "rounded-2xl";
                           if (isMe) {
                             roundedClass += isSequential ? " rounded-tr-sm" : " rounded-tl-xl rounded-bl-sm";
@@ -919,6 +1094,7 @@ const Chat = () => {
                             key={msg._id}
                             className={`flex group items-center ${isSequential ? "mt-1" : "mt-4"} ${isMe ? "justify-end" : "justify-start"}`}
                           >
+                            {isMe && taskButton}
                             {isMe && (
                               <button
                                 onClick={() => setDeleteMsgId(msg._id)}
@@ -936,7 +1112,11 @@ const Chat = () => {
                                 <ChatAttachments messageId={msg._id} attachments={msg.attachments} onError={showError} />
                               )}
                               {msg.message && (
-                                <p className="text-sm break-words whitespace-pre-wrap">{msg.message}</p>
+                                <LinkifiedText
+                                  text={msg.message}
+                                  className="text-sm break-words whitespace-pre-wrap"
+                                  linkClassName={`underline underline-offset-2 font-medium ${isMe ? "text-primary-foreground" : "text-primary"}`}
+                                />
                               )}
                               <p
                                 className={`flex items-center justify-end gap-1 text-[10px] mt-0.5 ${isMe ? "text-primary-foreground/80" : "text-muted-foreground"}`}
@@ -947,6 +1127,7 @@ const Chat = () => {
                                 )}
                               </p>
                             </div>
+                            {!isMe && taskButton}
                           </div>
                         )})}
                       </>
@@ -1025,9 +1206,45 @@ const Chat = () => {
                           handleSend();
                         }
                       }}
+                      onPaste={handlePaste}
                       aria-label="Message"
                       className="flex-1 min-h-9 max-h-32 resize-none rounded-md border border-input bg-background px-3 py-2 text-sm leading-5 ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     />
+                    {/* 🎤 voice typing + its language */}
+                    <div className="flex items-center shrink-0">
+                      <Button
+                        variant={dictation.isRecording ? "destructive" : "ghost"}
+                        size="icon"
+                        className="h-9 w-9"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => dictation.toggle()}
+                        title={dictation.isRecording ? "Stop voice typing" : `Voice typing (${currentVoiceLang.label})`}
+                        aria-label={dictation.isRecording ? "Stop voice typing" : "Voice typing"}
+                        aria-pressed={dictation.isRecording}
+                      >
+                        {dictation.isRecording ? <MicOff className="h-4 w-4 animate-pulse" /> : <Mic className="h-4 w-4" />}
+                      </Button>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <button
+                            type="button"
+                            className="h-9 px-1 text-[11px] font-semibold text-muted-foreground hover:text-foreground rounded"
+                            title="Voice typing language"
+                            aria-label="Voice typing language"
+                          >
+                            {currentVoiceLang.short}
+                          </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" side="top">
+                          {VOICE_LANGS.map((l) => (
+                            <DropdownMenuItem key={l.value} onClick={() => changeVoiceLang(l.value)}>
+                              <Check className={`h-4 w-4 mr-2 ${l.value === voiceLang ? "opacity-100" : "opacity-0"}`} />
+                              {l.label}
+                            </DropdownMenuItem>
+                          ))}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
                     <div className="relative">
                       <Button
                         variant="ghost"
@@ -1064,6 +1281,18 @@ const Chat = () => {
           </div>
         </div>
       </div>
+      {/* Message → Create Task (mounted only while open: it loads the staff list) */}
+      {taskSource && (
+      <ChatTaskDialog
+        open
+        onOpenChange={(open) => !open && setTaskSource(null)}
+        source={taskSource}
+        chatName={contactTitle}
+        defaultAssignee={selectedContact && !selectedContact.isGroup ? selectedContact._id : currentUser?._id}
+        onCreated={handleTaskCreated}
+      />
+      )}
+
       {/* ⋮ > View Profile (1-to-1 chat) */}
       <Dialog open={isProfileOpen} onOpenChange={setIsProfileOpen}>
         <DialogContent className="sm:max-w-sm">

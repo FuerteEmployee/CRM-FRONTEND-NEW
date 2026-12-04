@@ -58,6 +58,8 @@ type DictationOptions = {
    * clicks it off, the field unmounts, or another field's mic takes over.
    */
   keepAlive?: boolean;
+  /** Spoken language, e.g. "en-IN", "gu-IN", "hi-IN" (default "en-US"). Used from the next start. */
+  lang?: string;
   /** Live partial transcript while the user is still speaking. */
   onInterim?: (text: string) => void;
   /** Called once when listening ends; `heard` is false if nothing was recognised. */
@@ -72,8 +74,10 @@ const MAX_QUICK_RESTARTS = 5;
 /** Voice dictation for one field. `onText` receives each finished phrase. */
 export function useDictation(
   onText: (text: string) => void,
-  { continuous = true, keepAlive = true, onInterim, onFinish }: DictationOptions = {},
+  { continuous = true, keepAlive = true, lang = "en-US", onInterim, onFinish }: DictationOptions = {},
 ) {
+  const langRef = useRef(lang);
+  langRef.current = lang;
   const [isRecording, setIsRecording] = useState(false);
   const [owner] = useState(() => ({}));
   const recognitionRef = useRef<any>(null);
@@ -118,7 +122,7 @@ export function useDictation(
     const recognition = new Recognition();
     recognition.continuous = continuous;
     recognition.interimResults = !!onInterimRef.current;
-    recognition.lang = "en-US";
+    recognition.lang = langRef.current || "en-US";
     heardRef.current = false;
     for (const ev of ["start", "audiostart", "soundstart", "speechstart", "speechend", "soundend", "audioend", "nomatch"]) {
       recognition.addEventListener(ev, () => console.log(`[dictation] ${ev}`));

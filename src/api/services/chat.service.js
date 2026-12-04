@@ -81,6 +81,14 @@ export const chatService = {
     return response;
   },
 
+  /**
+   * After "Create Task" on a message (task already made with POST /tasks):
+   * copies the message's files to the task and posts a "📋 Task created" note.
+   * Returns { filesCopied, note }.
+   */
+  messageToTask: async (messageId, taskId, { copyFiles = true, postNote = true } = {}) =>
+    apiClient.post(`/chat/message/${messageId}/task`, { taskId, copyFiles, postNote }),
+
   markAsRead: async (userId, isGroup = false) => {
     const response = await apiClient.put(`/chat/read/${userId}`, { isGroup });
     return response;

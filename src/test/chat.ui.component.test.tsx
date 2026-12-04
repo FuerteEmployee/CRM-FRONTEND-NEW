@@ -7,6 +7,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, cleanup, fireEvent, waitFor, act, within } from "@testing-library/react";
 import { format } from "date-fns";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter } from "react-router-dom";
 
 const h = vi.hoisted(() => {
   const sockets: any[] = [];
@@ -86,7 +87,7 @@ const chatSocket = () => h.sockets[h.sockets.length - 1];
 const input = () => screen.getByPlaceholderText("Type a message...") as HTMLInputElement;
 
 async function renderChat() {
-  const utils = render(<Chat />);
+  const utils = render(<MemoryRouter><Chat /></MemoryRouter>);
   await screen.findByText("Ravi Shah");
   return utils;
 }
@@ -116,7 +117,7 @@ afterEach(() => cleanup());
 
 describe("Contacts list", () => {
   it("shows a loading skeleton, then contacts with last message, time and unread badge", async () => {
-    const { container } = render(<Chat />);
+    const { container } = render(<MemoryRouter><Chat /></MemoryRouter>);
     expect(container.querySelectorAll("[class*='animate-pulse']").length).toBeGreaterThan(0);
     await screen.findByText("Ravi Shah");
     expect(screen.getByText("See you")).toBeInTheDocument();
@@ -147,7 +148,7 @@ describe("Contacts list", () => {
 
   it("shows an empty state when there are no contacts", async () => {
     h.chatService.getContacts.mockResolvedValue([]);
-    render(<Chat />);
+    render(<MemoryRouter><Chat /></MemoryRouter>);
     await waitFor(() => expect(h.chatService.getContacts).toHaveBeenCalled());
     expect(await screen.findByText(/no contacts|no staff|no conversations/i)).toBeInTheDocument();
   });
