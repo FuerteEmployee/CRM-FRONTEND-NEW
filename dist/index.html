@@ -112,14 +112,31 @@
         function isFromExtension(text) {
           return typeof text === "string" && /-extension:\/\//.test(text);
         }
+        // "ResizeObserver loop ..." is a harmless browser notice (a dropdown or
+        // popup changed size twice in one frame). Nothing is broken, so never
+        // show it — it used to cover the whole page while creating a task.
+        function isHarmless(text) {
+          return typeof text === "string" && /ResizeObserver loop/i.test(text);
+        }
+        // The red overlay is only for "the app never loaded" (white screen).
+        // Once React has drawn the app, an error must not cover the whole
+        // page — the app keeps working, so just log it to the console.
+        function appIsMounted() {
+          var root = document.getElementById("root");
+          return !!(root && root.childNodes.length);
+        }
         window.addEventListener("error", function (e) {
           if (isFromExtension(e.filename) || isFromExtension(e.error && e.error.stack)) return;
-          show("error", (e.error && (e.error.stack || e.error.message)) || e.message || "unknown error");
+          var detail = (e.error && (e.error.stack || e.error.message)) || e.message || "unknown error";
+          if (isHarmless(detail) || isHarmless(e.message)) return;
+          if (appIsMounted()) return console.error("[error]", detail);
+          show("error", detail);
         });
         window.addEventListener("unhandledrejection", function (e) {
           var r = e.reason;
           var detail = (r && (r.stack || r.message)) || String(r);
-          if (isFromExtension(detail)) return;
+          if (isFromExtension(detail) || isHarmless(detail)) return;
+          if (appIsMounted()) return console.error("[unhandledrejection]", detail);
           show("unhandledrejection", detail);
         });
         setTimeout(function () {
@@ -331,7 +348,7 @@
     <meta name="twitter:title" content="CRMPro Dashboard" />
     <meta name="twitter:description" content="A powerful CRM, sales, and team management platform." />
     <meta name="twitter:image" content="" />
-    <script type="module" crossorigin src="/assets/index-DLXrh_mB.js"></script>
+    <script type="module" crossorigin src="/assets/index-C5NMyRct.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/vendor-react-core-cYTHTp_A.js">
     <link rel="modulepreload" crossorigin href="/assets/vendor-socket-BgytvF1K.js">
     <link rel="modulepreload" crossorigin href="/assets/vendor-radix-oHIpNGKx.js">
