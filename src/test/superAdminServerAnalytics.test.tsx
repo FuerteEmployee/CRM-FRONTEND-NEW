@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, cleanup, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, cleanup, fireEvent, waitFor, within } from "@testing-library/react";
 import React from "react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -38,7 +38,7 @@ vi.mock("recharts", () => ({
 }));
 
 import SuperAdminServerAnalytics from "../pages/super-admin/SuperAdminServerAnalytics";
-import SuperAdminServerDetails from "../pages/super-admin/SuperAdminServerDetails";
+import SuperAdminServerDetails, { buildStatusChips } from "../pages/super-admin/SuperAdminServerDetails";
 
 const SAMPLE_OVERVIEW = {
   cache_ttl_seconds: 180,
@@ -238,13 +238,13 @@ describe("Super Admin Connected Server Analytics UI (Step 3)", () => {
     expect(await screen.findByText("Alpha Co")).toBeInTheDocument();
     expect(await screen.findByText("Rajesh Mehta")).toBeInTheDocument();
 
-    // Switch to Tasks tab
-    fireEvent.click(screen.getByRole("button", { name: "Tasks" }));
+    // Switch to Tasks tab (tabs show their record count: "Tasks 30")
+    fireEvent.click(screen.getByRole("button", { name: /^Tasks\b/ }));
     expect(await screen.findByText("Follow Up Client")).toBeInTheDocument();
 
     // Switch to Finance & Sales -> Expenses sub-tab
     fireEvent.click(screen.getByRole("button", { name: "Finance & Sales" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Expenses" }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Expenses\b/ }));
     expect(await screen.findByText("Flight Ticket")).toBeInTheDocument();
 
     // Export current module CSV
@@ -256,5 +256,225 @@ describe("Super Admin Connected Server Analytics UI (Step 3)", () => {
         "Alpha Co-expenses.csv"
       )
     );
+  });
+
+  it("shows rupee amounts, opens a tab from a summary card, and checks the server live from the status badge", async () => {
+    mocks.get.mockImplementation(async (url: string, opts?: any) => {
+      if (url === "/super-admin/connected-servers/t1/metrics") return SAMPLE_OVERVIEW.items[0];
+      if (url === "/super-admin/connected-servers/t1/records") {
+        const mod = opts?.params?.module;
+        if (mod === "payments") {
+          return {
+            module: "payments", currency: "INR", page: 1, limit: 25, total: 1, total_pages: 1,
+            rows: [{ _id: "p1", transactionid: "UTR-778", amount: 35000, client: { company: "Mehta Corp" } }],
+          };
+        }
+        return { module: mod, currency: "INR", page: 1, limit: 25, total: 0, total_pages: 1, rows: [] };
+      }
+      return {};
+    });
+    mocks.post.mockResolvedValue({
+      tenant_id: "t1", company_name: "Alpha Co", remote_url: "https://alpha.crm.test",
+      checked_at: "2026-12-03T10:00:00.000Z", online: true, response_ms: 182, version: "1.2.0",
+      uptime_seconds: 7200, server_time: null, company_found: true,
+      remote_company: { company_name: "Alpha Remote", status: "active", staff_count: 10 }, error: "",
+    });
+
+    wrap(
+      <Routes>
+        <Route path="/super-admin/server-analytics/:id" element={<SuperAdminServerDetails />} />
+      </Routes>,
+      "/super-admin/server-analytics/t1"
+    );
+    expect(await screen.findByText("Alpha Co")).toBeInTheDocument();
+
+    // INR → ₹ with Indian grouping, never $
+    expect(screen.getByText("₹50,000.00")).toBeInTheDocument();
+    expect(screen.getByText("₹35,000.00")).toBeInTheDocument();
+    expect(document.body.textContent).not.toContain("$");
+
+    // "Collected" card opens Finance & Sales → Payments
+    fireEvent.click(screen.getByRole("button", { name: /^Collected/ }));
+    expect(await screen.findByText("UTR-778")).toBeInTheDocument();
+
+    // Click the live status badge → live check popover
+    fireEvent.click(screen.getByRole("button", { name: /Online - check live status/ }));
+    await waitFor(() => expect(mocks.post).toHaveBeenCalledWith("/super-admin/connected-servers/t1/live-check", {}));
+    expect(await screen.findByText("Server is reachable")).toBeInTheDocument();
+    expect(screen.getByText("182 ms")).toBeInTheDocument();
+    expect(screen.getByText("v1.2.0")).toBeInTheDocument();
+    expect(screen.getByText(/Found · active · 10 staff/)).toBeInTheDocument();
+  });
+
+  it("status chips: select shows only that status, select again shows all", async () => {
+    mocks.get.mockReset();
+    mocks.get.mockImplementation(async (url: string, opts?: any) => {
+      if (url === "/super-admin/connected-servers/t1/metrics") return SAMPLE_OVERVIEW.items[0];
+      if (url === "/super-admin/connected-servers/t1/records") {
+        const st = opts?.params?.status;
+        const rows = st === "s1"
+          ? [{ _id: "l1", name: "Only New Lead", status: { name: "New" } }]
+          : [
+              { _id: "l1", name: "Only New Lead", status: { name: "New" } },
+              { _id: "l2", name: "Won Lead", status: { name: "Won" } },
+            ];
+        return { module: opts?.params?.module, currency: "INR", page: 1, limit: 25, total: rows.length, total_pages: 1, rows };
+      }
+      return {};
+    });
+    const recordCalls = () =>
+      mocks.get.mock.calls.filter(([u]: any[]) => u === "/super-admin/connected-servers/t1/records");
+
+    wrap(
+      <Routes>
+        <Route path="/super-admin/server-analytics/:id" element={<SuperAdminServerDetails />} />
+      </Routes>,
+      "/super-admin/server-analytics/t1"
+    );
+    expect(await screen.findByText("Won Lead")).toBeInTheDocument();
+
+    const group = screen.getByRole("group", { name: "Filter by status" });
+    const allChip = within(group).getByRole("button", { name: /^All/ });
+    const newChip = within(group).getByRole("button", { name: /^New/ });
+    expect(allChip).toHaveAttribute("aria-pressed", "true");
+    expect(newChip).toHaveTextContent("12"); // count from the snapshot
+
+    // Select "New" → only New leads
+    fireEvent.click(newChip);
+    await waitFor(() => expect(screen.queryByText("Won Lead")).not.toBeInTheDocument());
+    expect(recordCalls().at(-1)?.[1]?.params?.status).toBe("s1");
+    expect(within(group).getByRole("button", { name: /^New/ })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText(/Showing only/)).toBeInTheDocument();
+
+    // Click "New" again (deselect) → everything back (served from cache, no status filter)
+    fireEvent.click(within(group).getByRole("button", { name: /^New/ }));
+    expect(await screen.findByText("Won Lead")).toBeInTheDocument();
+    expect(screen.getByText("Only New Lead")).toBeInTheDocument();
+    expect(within(group).getByRole("button", { name: /^All/ })).toHaveAttribute("aria-pressed", "true");
+    expect(within(group).getByRole("button", { name: /^New/ })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.queryByText(/Showing only/)).not.toBeInTheDocument();
+
+    // Tasks tab: chips with counts from the snapshot; "Show all" link also clears
+    fireEvent.click(screen.getByRole("button", { name: /^Tasks\b/ }));
+    const taskGroup = await screen.findByRole("group", { name: "Filter by status" });
+    fireEvent.click(within(taskGroup).getByRole("button", { name: /^In Progress/ }));
+    await waitFor(() => expect(recordCalls().at(-1)?.[1]?.params).toMatchObject({ module: "tasks", status: "2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Show all" }));
+    await waitFor(() =>
+      expect(within(taskGroup).getByRole("button", { name: /^All/ })).toHaveAttribute("aria-pressed", "true")
+    );
+  });
+
+  it("Items tab: lists items with rate in ₹, tax and group chips (select / deselect)", async () => {
+    mocks.get.mockReset();
+    const withItems = {
+      ...SAMPLE_OVERVIEW.items[0],
+      metrics: {
+        ...SAMPLE_OVERVIEW.items[0].metrics,
+        items: {
+          total: 3,
+          by_group: [
+            { value: "Raw Material", name: "Raw Material", count: 2 },
+            { value: "__none", name: "No group", count: 1 },
+          ],
+        },
+      },
+    };
+    mocks.get.mockImplementation(async (url: string, opts?: any) => {
+      if (url === "/super-admin/connected-servers/t1/metrics") return withItems;
+      if (url === "/super-admin/connected-servers/t1/records") {
+        const p = opts?.params || {};
+        if (p.module !== "items") return { module: p.module, currency: "INR", page: 1, limit: 25, total: 0, total_pages: 1, rows: [] };
+        const all = [
+          { _id: "i1", name: "Steel Pipe", group: "Raw Material", rate: 450, unit: "kg", hsn_sac_code: "7306", tax: { name: "GST", taxrate: 18 } },
+          { _id: "i2", name: "Copper Wire", group: "Raw Material", rate: 900, unit: "m" },
+          { _id: "i3", name: "Loose Bolt", rate: 2 },
+        ];
+        const rows = p.status === "Raw Material" ? all.slice(0, 2) : p.status === "__none" ? all.slice(2) : all;
+        return { module: "items", currency: "INR", page: 1, limit: 25, total: rows.length, total_pages: 1, rows };
+      }
+      return {};
+    });
+
+    wrap(
+      <Routes>
+        <Route path="/super-admin/server-analytics/:id" element={<SuperAdminServerDetails />} />
+      </Routes>,
+      "/super-admin/server-analytics/t1"
+    );
+    expect(await screen.findByText("Alpha Co")).toBeInTheDocument();
+
+    const itemsTab = screen.getByRole("button", { name: /^Items\b/ });
+    expect(itemsTab).toHaveTextContent("3");
+    fireEvent.click(itemsTab);
+
+    expect(await screen.findByText("Steel Pipe")).toBeInTheDocument();
+    expect(screen.getByText("₹450.00")).toBeInTheDocument();
+    expect(screen.getByText("GST 18%")).toBeInTheDocument();
+    expect(screen.getByText("7306")).toBeInTheDocument();
+    expect(screen.getByText("Loose Bolt")).toBeInTheDocument();
+
+    const group = screen.getByRole("group", { name: "Filter by status" });
+    fireEvent.click(within(group).getByRole("button", { name: /^No group/ }));
+    await waitFor(() => expect(screen.queryByText("Steel Pipe")).not.toBeInTheDocument());
+    expect(screen.getByText("Loose Bolt")).toBeInTheDocument();
+
+    fireEvent.click(within(group).getByRole("button", { name: /^No group/ })); // deselect → all
+    expect(await screen.findByText("Steel Pipe")).toBeInTheDocument();
+  });
+
+  it("Items tab on an old client server explains that it needs the update", async () => {
+    mocks.get.mockReset();
+    mocks.get.mockImplementation(async (url: string, opts?: any) => {
+      if (url === "/super-admin/connected-servers/t1/metrics") return SAMPLE_OVERVIEW.items[0];
+      if (url === "/super-admin/connected-servers/t1/records") {
+        if (opts?.params?.module === "items") throw new Error("Unsupported module 'items'. Allowed: leads, tasks");
+        return { module: opts?.params?.module, currency: "INR", page: 1, limit: 25, total: 0, total_pages: 1, rows: [] };
+      }
+      return {};
+    });
+    wrap(
+      <Routes>
+        <Route path="/super-admin/server-analytics/:id" element={<SuperAdminServerDetails />} />
+      </Routes>,
+      "/super-admin/server-analytics/t1"
+    );
+    expect(await screen.findByText("Alpha Co")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^Items\b/ }));
+    expect(await screen.findByText(/runs older software that cannot list/)).toBeInTheDocument();
+  });
+
+  it("buildStatusChips gives counts per module", () => {
+    const m: any = {
+      staff: { total: 10, active: 8 },
+      tasks: { by_status: { not_started: 4, in_progress: 10, testing: 0, awaiting_feedback: 0, complete: 16 } },
+      finance: { invoices: { by_status: { paid: { count: 6, amount: 35000 }, sent_later: { count: 1, amount: 100 } } } },
+      leads: { by_status: [{ status_id: null, name: "Unassigned", count: 2 }, { status_id: "s1", name: "New", count: 5 }] },
+    };
+    expect(buildStatusChips("staff", m).map((c) => [c.value, c.count])).toEqual([["active", 8], ["inactive", 2]]);
+    expect(buildStatusChips("tasks", m).find((c) => c.value === "2")?.count).toBe(10);
+    expect(buildStatusChips("invoices", m).map((c) => [c.label, c.count])).toEqual([["Paid", 6], ["Sent Later", 1]]);
+    expect(buildStatusChips("leads", m)).toEqual([{ value: "s1", label: "New", count: 5, color: undefined }]);
+    expect(buildStatusChips("payments", m)).toEqual([]);
+  });
+
+  it("live check on the list shows an unreachable server", async () => {
+    // Always the overview: the list refetches after a live check.
+    mocks.get.mockReset();
+    mocks.get.mockResolvedValue(SAMPLE_OVERVIEW);
+    mocks.post.mockResolvedValue({
+      tenant_id: "t2", company_name: "Beta Co", remote_url: "https://beta.crm.test",
+      checked_at: "2026-12-03T10:00:00.000Z", online: false, response_ms: 10000, version: null,
+      uptime_seconds: 0, server_time: null, company_found: false, remote_company: null,
+      error: "Could not reach the server (timeout)",
+    });
+
+    wrap(<SuperAdminServerAnalytics />);
+    expect(await screen.findByText("Beta Co")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Offline \(Cached\) - check live status/ }));
+    await waitFor(() => expect(mocks.post).toHaveBeenCalledWith("/super-admin/connected-servers/t2/live-check", {}));
+    expect(await screen.findByText("Server is not reachable")).toBeInTheDocument();
+    expect(screen.getByText("Could not reach the server (timeout)")).toBeInTheDocument();
   });
 });

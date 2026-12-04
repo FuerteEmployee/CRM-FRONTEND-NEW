@@ -169,6 +169,7 @@ import SuperAdminProfile from "./pages/super-admin/SuperAdminProfile";
 import SuperAdminSettings from "./pages/super-admin/SuperAdminSettings";
 import SuperAdminServerAnalytics from "./pages/super-admin/SuperAdminServerAnalytics";
 import SuperAdminServerDetails from "./pages/super-admin/SuperAdminServerDetails";
+import SuperAdminServerHealth from "./pages/super-admin/SuperAdminServerHealth";
 
 import { HRMSEntry } from "./hrms/HRMSEntry";
 
@@ -527,6 +528,7 @@ const MainApp = () => {
               <Route path="settings" element={<SuperAdminSettings />} />
               <Route path="server-analytics" element={<SuperAdminServerAnalytics />} />
               <Route path="server-analytics/:id" element={<SuperAdminServerDetails />} />
+              <Route path="server-health" element={<SuperAdminServerHealth />} />
             </Route>
           </>
         ) : (

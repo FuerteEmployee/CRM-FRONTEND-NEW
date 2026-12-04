@@ -3,9 +3,9 @@ import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Server, RefreshCw, Download, Search, Users, UserCheck, Target,
-  CheckSquare, FolderKanban, ArrowRight, Wifi, WifiOff, AlertTriangle,
-  IndianRupee, Calendar,
+  CheckSquare, FolderKanban, ArrowRight, IndianRupee, Calendar,
 } from "lucide-react";
+import { ServerLiveStatus } from "./ServerLiveStatus";
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Legend,
 } from "recharts";
@@ -187,36 +187,18 @@ export default function SuperAdminServerAnalytics() {
     },
   ];
 
-  const renderStatusBadge = (item: ConnectedServerItem) => {
-    if (!item.online) {
-      return (
-        <span
-          title={item.last_error || "Server unreachable"}
-          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200"
-        >
-          <WifiOff className="h-3 w-3" />
-          Offline{item.metrics ? " (Cached)" : ""}
-        </span>
-      );
-    }
-    if (item.outdated) {
-      return (
-        <span
-          title="Deploy Step 1 /api/control/tenants/:id/metrics update on this server"
-          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200"
-        >
-          <AlertTriangle className="h-3 w-3" />
-          Update Needed
-        </span>
-      );
-    }
-    return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-        <Wifi className="h-3 w-3" />
-        Online
-      </span>
-    );
-  };
+  // Clickable: runs a live check of that one server (see ServerLiveStatus).
+  const renderStatusBadge = (item: ConnectedServerItem) => (
+    <ServerLiveStatus
+      tenantId={item.tenant_id}
+      remoteUrl={item.remote_url}
+      online={item.online}
+      outdated={item.outdated}
+      hasSnapshot={Boolean(item.metrics)}
+      lastError={item.last_error}
+      lastSuccessAt={item.last_success_at}
+    />
+  );
 
   return (
     <div className="p-4 md:p-6 max-w-7xl mx-auto space-y-6">

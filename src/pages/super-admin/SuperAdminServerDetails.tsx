@@ -2,9 +2,11 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  ArrowLeft, RefreshCw, Download, Search, Wifi, WifiOff, AlertTriangle,
-  ChevronLeft, ChevronRight, Server, Clock, Calendar,
+  ArrowLeft, RefreshCw, Download, Search, WifiOff,
+  ChevronLeft, ChevronRight, Server, Clock, Calendar, UserCheck, Building2,
+  Target, CheckSquare, FolderKanban, IndianRupee, Wallet, Receipt, Package, Inbox, X,
 } from "lucide-react";
+import { ServerLiveStatus } from "./ServerLiveStatus";
 import { format, formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
 import {
@@ -14,6 +16,7 @@ import {
   useSaConnectedServerRecords,
   downloadConnectedCsv,
   type ConnectedModuleKey,
+  type ConnectedServerMetrics,
 } from "@/lib/superAdminQueries";
 import {
   DATE_PRESETS,
@@ -28,7 +31,7 @@ import {
 import { serverHost } from "./SeparateServerPanel";
 import { Button } from "@/components/ui/button";
 
-type PrimaryTab = "leads" | "tasks" | "staff" | "clients" | "finance" | "projects";
+type PrimaryTab = "leads" | "tasks" | "staff" | "clients" | "finance" | "items" | "projects";
 type FinanceSubModule = "invoices" | "payments" | "expenses" | "quotations" | "estimates";
 
 const PRIMARY_TABS: Array<{ key: PrimaryTab; label: string }> = [
@@ -37,6 +40,7 @@ const PRIMARY_TABS: Array<{ key: PrimaryTab; label: string }> = [
   { key: "staff", label: "Staff" },
   { key: "clients", label: "Clients" },
   { key: "finance", label: "Finance & Sales" },
+  { key: "items", label: "Items" },
   { key: "projects", label: "Projects" },
 ];
 
@@ -94,6 +98,81 @@ const STATUS_OPTIONS: Partial<Record<ConnectedModuleKey, Array<{ value: string; 
     { value: "4", label: "Finished" },
     { value: "5", label: "Cancelled" },
   ],
+};
+
+// Status chips above the table: click = show only that status, click again = all.
+export type StatusChip = { value: string; label: string; count?: number; color?: string };
+
+const TASK_STATUS_KEYS: Record<string, string> = {
+  "1": "not_started", "2": "in_progress", "3": "testing", "4": "awaiting_feedback", "5": "complete",
+};
+const PROJECT_STATUS_KEYS: Record<string, string> = {
+  "1": "not_started", "2": "in_progress", "3": "on_hold", "4": "finished", "5": "cancelled",
+};
+const humanize = (s: string) => s.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+
+/** Chips for one module, with counts from the server snapshot (all-time numbers). */
+export const buildStatusChips = (
+  module: ConnectedModuleKey,
+  m: ConnectedServerMetrics | null | undefined,
+): StatusChip[] => {
+  const opts = STATUS_OPTIONS[module] || [];
+  switch (module) {
+    case "leads":
+      // A lead without a status can't be filtered by id, so it has no chip.
+      return (m?.leads?.by_status || [])
+        .filter((s) => s.status_id)
+        .map((s) => ({ value: String(s.status_id), label: s.name, count: s.count, color: s.color }));
+    case "tasks":
+      return opts.map((o) => ({ ...o, count: m?.tasks?.by_status?.[TASK_STATUS_KEYS[o.value]] }));
+    case "projects":
+      return opts.map((o) => ({ ...o, count: m?.projects?.by_status?.[PROJECT_STATUS_KEYS[o.value]] }));
+    case "staff":
+    case "clients": {
+      const total = m?.[module]?.total;
+      const active = m?.[module]?.active;
+      return [
+        { value: "active", label: "Active", count: active, color: "#10b981" },
+        { value: "inactive", label: "Inactive", count: total != null && active != null ? total - active : undefined, color: "#ef4444" },
+      ];
+    }
+    case "invoices": {
+      const by = m?.finance?.invoices?.by_status;
+      if (by && Object.keys(by).length) {
+        const known = opts.map((o) => o.value);
+        const keys = [...known.filter((k) => by[k]), ...Object.keys(by).filter((k) => !known.includes(k) && k !== "unknown")];
+        return keys.map((k) => ({
+          value: k,
+          label: opts.find((o) => o.value === k)?.label || humanize(k),
+          count: by[k]?.count ?? 0,
+        }));
+      }
+      return opts.map((o) => ({ ...o }));
+    }
+    case "items":
+      // Items have no status: their groups are the chips ("__none" = no group).
+      return (m?.items?.by_group || []).map((g) => ({ value: g.value, label: g.name, count: g.count }));
+    case "quotations":
+    case "estimates":
+      return opts.map((o) => ({
+        ...o,
+        count: o.value === "accepted" ? m?.finance?.[module]?.accepted_count : undefined,
+      }));
+    default:
+      return [];
+  }
+};
+
+const moduleTotal = (module: ConnectedModuleKey, m: ConnectedServerMetrics | null | undefined) => {
+  switch (module) {
+    case "leads": return m?.leads?.total;
+    case "tasks": return m?.tasks?.total;
+    case "projects": return m?.projects?.total;
+    case "staff": return m?.staff?.total;
+    case "clients": return m?.clients?.total;
+    case "items": return m?.items?.total;
+    default: return m?.finance?.[module]?.total_count;
+  }
 };
 
 const fmtDate = (d?: string | null) => {
@@ -198,6 +277,36 @@ const MODULE_COLUMNS: Record<ConnectedModuleKey, ColumnDef[]> = {
     { header: "Total", align: "right", render: (r, cur) => <span className="font-semibold">{formatCurrency(r.total, r.currency || cur)}</span> },
     { header: "Date", render: (r) => <span className="text-xs text-gray-500">{fmtDate(r.date)}</span> },
     { header: "Expiry", render: (r) => <span className="text-xs text-gray-500">{fmtDate(r.expirydate)}</span> },
+  ],
+  items: [
+    {
+      header: "Item",
+      render: (r) => (
+        <div className="max-w-xs">
+          <div className="font-semibold text-gray-900">{r.name}</div>
+          {r.long_description && <div className="text-xs text-gray-400 line-clamp-2">{r.long_description}</div>}
+        </div>
+      ),
+    },
+    { header: "Group", render: (r) => (r.group ? badge(r.group, "bg-indigo-50 text-indigo-700") : <span className="text-xs text-gray-400">—</span>) },
+    { header: "Rate", align: "right", render: (r, cur) => <span className="font-semibold">{formatCurrency(r.rate, cur)}</span> },
+    { header: "Unit", render: (r) => <span className="text-xs text-gray-600">{r.unit || r.uom || "—"}</span> },
+    {
+      header: "Tax",
+      render: (r) => {
+        const taxes = [r.tax, r.tax2].filter((t: any) => t && t.name);
+        return taxes.length ? (
+          <span className="text-xs text-gray-700">
+            {taxes.map((t: any) => `${t.name} ${t.taxrate}%`).join(" + ")}
+            {r.tax_inclusive ? <span className="text-gray-400"> (incl.)</span> : null}
+          </span>
+        ) : (
+          <span className="text-xs text-gray-400">No tax</span>
+        );
+      },
+    },
+    { header: "HSN/SAC", render: (r) => <span className="text-xs font-mono text-gray-600">{r.hsn_sac_code || r.hsn || "—"}</span> },
+    { header: "Added", render: (r) => <span className="text-xs text-gray-500">{fmtDate(r.createdAt)}</span> },
   ],
   projects: [
     { header: "Project", render: (r) => <span className="font-semibold text-gray-900">{r.name}</span> },
@@ -345,64 +454,119 @@ export default function SuperAdminServerDetails() {
   }
 
   const m = serverInfo.metrics;
-  const currency = serverInfo.currency || "USD";
+  // The company's own currency (INR unless its server says otherwise).
+  const currency = serverInfo.currency || "INR";
+  const recordsCurrency = recordsData?.currency || currency;
   const columns = MODULE_COLUMNS[activeModule];
   const rows = recordsData?.rows || [];
-  const statusOptions = STATUS_OPTIONS[activeModule] || [];
+  const statusChips = buildStatusChips(activeModule, m);
+  const selectedChip = statusChips.find((c) => c.value === status);
+  const allCount = moduleTotal(activeModule, m);
+  // Snapshot counts are all-time: only show them when no period is picked.
+  const showChipCounts = !range.from && !range.to;
+  const toggleStatus = (value: string) => setStatus((prev) => (prev === value ? "" : value));
+  const fin = m?.finance;
+  const outstanding = (fin?.invoices?.unpaid_amount || 0) + (fin?.invoices?.overdue_amount || 0)
+    + (fin?.invoices?.partially_paid_amount || 0);
+
+  const openModule = (tab: PrimaryTab, sub?: FinanceSubModule) => {
+    setPrimaryTab(tab);
+    if (sub) setFinanceSub(sub);
+  };
+
+  // Clickable summary cards: each opens the matching tab below.
+  const summaryCards: Array<{
+    label: string; val: React.ReactNode; sub: string; icon: React.ElementType; color: string;
+    tab: PrimaryTab; finSub?: FinanceSubModule;
+  }> = [
+    { label: "Active Staff", val: m?.staff?.active ?? "—", sub: `${m?.staff?.total ?? 0} total · ${m?.staff?.admins ?? 0} admins`, icon: UserCheck, color: "from-emerald-500 to-teal-500", tab: "staff" },
+    { label: "Clients", val: m?.clients?.total ?? "—", sub: `${m?.clients?.contacts_total ?? 0} contacts`, icon: Building2, color: "from-cyan-500 to-blue-500", tab: "clients" },
+    { label: "Leads", val: m?.leads?.total ?? "—", sub: `${m?.leads?.converted ?? 0} converted`, icon: Target, color: "from-violet-500 to-purple-500", tab: "leads" },
+    { label: "Open Tasks", val: m?.tasks?.open ?? "—", sub: `${m?.tasks?.overdue ?? 0} overdue`, icon: CheckSquare, color: "from-amber-500 to-orange-500", tab: "tasks" },
+    { label: "Active Projects", val: m?.projects?.active ?? "—", sub: `${m?.projects?.total ?? 0} total · ${m?.projects?.overdue ?? 0} overdue`, icon: FolderKanban, color: "from-blue-600 to-indigo-600", tab: "projects" },
+    { label: "Invoiced", val: fin ? formatCurrency(fin.invoices?.total_amount, currency) : "—", sub: `${fin?.invoices?.total_count ?? 0} invoices`, icon: Receipt, color: "from-sky-500 to-blue-600", tab: "finance", finSub: "invoices" },
+    { label: "Collected", val: fin ? formatCurrency(fin.payments?.total_amount, currency) : "—", sub: `${fin?.payments?.total_count ?? 0} payments`, icon: Wallet, color: "from-emerald-500 to-green-600", tab: "finance", finSub: "payments" },
+    { label: "Outstanding", val: fin ? formatCurrency(outstanding, currency) : "—", sub: fin ? `Overdue ${formatCurrency(fin.invoices?.overdue_amount, currency)}` : "", icon: IndianRupee, color: "from-rose-500 to-red-500", tab: "finance", finSub: "invoices" },
+  ];
+
+  const tabCount: Partial<Record<PrimaryTab, number | undefined>> = {
+    leads: m?.leads?.total,
+    tasks: m?.tasks?.total,
+    staff: m?.staff?.total,
+    clients: m?.clients?.total,
+    items: m?.items?.total,
+    projects: m?.projects?.total,
+  };
+  const finCount: Record<FinanceSubModule, number | undefined> = {
+    invoices: fin?.invoices?.total_count,
+    payments: fin?.payments?.total_count,
+    expenses: fin?.expenses?.total_count,
+    quotations: fin?.quotations?.total_count,
+    estimates: fin?.estimates?.total_count,
+  };
 
   return (
     <div className="p-4 md:p-6 max-w-7xl mx-auto space-y-5">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
-        <div className="space-y-1.5">
-          <Link
-            to="/super-admin/server-analytics"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:underline"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            All Connected Servers
-          </Link>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-bold text-gray-900">{serverInfo.company_name}</h1>
-            {serverInfo.online ? (
-              serverInfo.outdated ? (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-                  <AlertTriangle className="h-3 w-3" /> Update Needed
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  <Wifi className="h-3 w-3" /> Online
-                </span>
-              )
-            ) : (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200">
-                <WifiOff className="h-3 w-3" /> Offline{m ? " (Cached Snapshot)" : ""}
-              </span>
-            )}
-            <span className="px-2 py-0.5 rounded text-xs font-mono bg-gray-100 text-gray-600">
-              {currency}
-            </span>
+      <Link
+        to="/super-admin/server-analytics"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:underline"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" />
+        All Connected Servers
+      </Link>
+
+      {/* Header card */}
+      <div className="bg-white rounded-xl border border-gray-200 p-4 md:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="flex items-start gap-3.5 min-w-0">
+          <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center text-lg font-bold shrink-0">
+            {serverInfo.company_name?.charAt(0)?.toUpperCase() || <Server className="h-5 w-5" />}
           </div>
-          <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500">
-            <span className="inline-flex items-center gap-1 font-mono">
-              <Server className="h-3.5 w-3.5 text-gray-400" />
-              {serverHost(serverInfo.remote_url)}
-            </span>
-            {m?.server?.uptime_seconds ? (
-              <span className="inline-flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5 text-gray-400" />
-                Uptime: {formatUptime(m.server.uptime_seconds)} · v{m.server.version || "1.0.0"}
+          <div className="min-w-0 space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-xl md:text-2xl font-bold text-gray-900 tracking-tight">{serverInfo.company_name}</h1>
+              <ServerLiveStatus
+                tenantId={id}
+                remoteUrl={serverInfo.remote_url}
+                online={serverInfo.online}
+                outdated={serverInfo.outdated}
+                hasSnapshot={Boolean(m)}
+                lastError={serverInfo.last_error}
+                lastSuccessAt={serverInfo.last_success_at}
+                size="md"
+              />
+              <span className="px-2 py-0.5 rounded-md text-xs font-semibold bg-gray-100 text-gray-600" title="Currency of this server's amounts">
+                {currency}
               </span>
-            ) : null}
-            {serverInfo.last_success_at && (
+              {serverInfo.plan_name && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold bg-blue-50 text-blue-700">
+                  <Package className="h-3 w-3" /> {serverInfo.plan_name}
+                </span>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500">
+              <span className="inline-flex items-center gap-1 font-mono">
+                <Server className="h-3.5 w-3.5 text-gray-400" />
+                {serverHost(serverInfo.remote_url)}
+              </span>
+              {m?.server?.uptime_seconds ? (
+                <span className="inline-flex items-center gap-1">
+                  <Clock className="h-3.5 w-3.5 text-gray-400" />
+                  Uptime {formatUptime(m.server.uptime_seconds)}
+                  {m.server.version ? ` · v${m.server.version}` : ""}
+                </span>
+              ) : null}
               <span>
-                Last synced {formatDistanceToNow(new Date(serverInfo.last_success_at), { addSuffix: true })}
+                Last synced{" "}
+                {serverInfo.last_success_at
+                  ? formatDistanceToNow(new Date(serverInfo.last_success_at), { addSuffix: true })
+                  : "never"}
               </span>
-            )}
+              <span className="text-gray-400">Click the status to check the server live</span>
+            </div>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <Button
             variant="outline"
             size="sm"
@@ -424,26 +588,47 @@ export default function SuperAdminServerDetails() {
         </div>
       </div>
 
-      {/* Summary Strip */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-        {[
-          { label: "Active Staff", val: m?.staff?.active ?? "—", sub: `${m?.staff?.total ?? 0} total` },
-          { label: "Clients", val: m?.clients?.total ?? "—", sub: `${m?.clients?.contacts_total ?? 0} contacts` },
-          { label: "Leads", val: m?.leads?.total ?? "—", sub: `${m?.leads?.converted ?? 0} converted` },
-          { label: "Open Tasks", val: m?.tasks?.open ?? "—", sub: `${m?.tasks?.overdue ?? 0} overdue` },
-          { label: "Active Projects", val: m?.projects?.active ?? "—", sub: `${m?.projects?.total ?? 0} total` },
-          {
-            label: "Invoiced / Collected",
-            val: m?.finance ? formatCurrency(m.finance.invoices?.total_amount, currency) : "—",
-            sub: m?.finance ? `Paid: ${formatCurrency(m.finance.payments?.total_amount, currency)}` : "",
-          },
-        ].map((k) => (
-          <div key={k.label} className="bg-white rounded-xl border border-gray-200 p-3.5 shadow-sm">
-            <div className="text-[11px] font-medium text-gray-500">{k.label}</div>
-            <div className="text-lg font-bold text-gray-900 mt-0.5 truncate">{k.val}</div>
-            <div className="text-[11px] text-gray-400 mt-0.5 truncate">{k.sub}</div>
+      {!serverInfo.online && (
+        <div className="flex items-start gap-3 p-4 rounded-xl border border-red-200 bg-red-50 text-sm">
+          <WifiOff className="h-4 w-4 text-red-600 mt-0.5 shrink-0" />
+          <div className="text-red-700">
+            <p className="font-semibold">This server could not be reached.</p>
+            <p className="text-xs mt-0.5">
+              {m
+                ? `The numbers below are the last saved snapshot${serverInfo.last_success_at ? ` (${formatDistanceToNow(new Date(serverInfo.last_success_at), { addSuffix: true })})` : ""}. `
+                : ""}
+              {serverInfo.last_error ? `Error: ${serverInfo.last_error}` : ""}
+            </p>
           </div>
-        ))}
+        </div>
+      )}
+
+      {/* Summary cards (click → open that tab) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {summaryCards.map((k) => {
+          const Icon = k.icon;
+          const active = primaryTab === k.tab && (!k.finSub || financeSub === k.finSub);
+          return (
+            <button
+              key={k.label}
+              type="button"
+              onClick={() => openModule(k.tab, k.finSub)}
+              disabled={serverInfo.outdated}
+              className={`text-left bg-white rounded-xl border p-3.5 shadow-sm transition-all hover:shadow-md hover:border-blue-300 disabled:hover:shadow-sm disabled:hover:border-gray-200 disabled:cursor-default flex items-start gap-3 ${
+                active && !serverInfo.outdated ? "border-blue-400 ring-2 ring-blue-500/15" : "border-gray-200"
+              }`}
+            >
+              <div className={`inline-flex p-2 rounded-lg bg-gradient-to-br ${k.color} text-white shrink-0`}>
+                <Icon className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[11px] font-semibold text-gray-500">{k.label}</div>
+                <div className="text-lg font-bold text-gray-900 leading-tight mt-0.5 break-words">{k.val}</div>
+                <div className="text-[11px] text-gray-400 mt-0.5">{k.sub}</div>
+              </div>
+            </button>
+          );
+        })}
       </div>
 
       {/* Date Range Filter */}
@@ -488,59 +673,122 @@ export default function SuperAdminServerDetails() {
         </div>
       )}
 
-      {/* Lead Pipeline Pills when on Leads tab */}
-      {primaryTab === "leads" && m?.leads?.by_status && m.leads.by_status.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
-          {m.leads.by_status.map((st) => (
-            <span
-              key={String(st.status_id || st.name)}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-white border border-gray-200 shadow-sm"
-            >
-              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: st.color || "#64748b" }} />
-              {st.name}: <strong className="text-gray-900">{st.count}</strong>
-            </span>
-          ))}
-        </div>
-      )}
-
       {/* Module Tabs + Records Table */}
       {!serverInfo.outdated && (
         <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-          <div className="px-4 pt-3 border-b border-gray-200 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap gap-1">
-              {PRIMARY_TABS.map((t) => (
-                <button
-                  key={t.key}
-                  onClick={() => setPrimaryTab(t.key)}
-                  className={`px-3.5 py-2 text-xs font-semibold border-b-2 transition-colors ${
-                    primaryTab === t.key
-                      ? "border-blue-600 text-blue-600"
-                      : "border-transparent text-gray-500 hover:text-gray-800"
-                  }`}
-                >
-                  {t.label}
-                </button>
-              ))}
+          <div className="px-2 sm:px-4 border-b border-gray-200 overflow-x-auto">
+            <div className="flex gap-1 min-w-max">
+              {PRIMARY_TABS.map((t) => {
+                const count = tabCount[t.key];
+                const active = primaryTab === t.key;
+                return (
+                  <button
+                    key={t.key}
+                    onClick={() => setPrimaryTab(t.key)}
+                    className={`px-3.5 py-3 text-xs font-semibold border-b-2 transition-colors inline-flex items-center gap-1.5 ${
+                      active ? "border-blue-600 text-blue-600" : "border-transparent text-gray-500 hover:text-gray-800"
+                    }`}
+                  >
+                    {t.label}
+                    {count !== undefined && (
+                      <span
+                        className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                          active ? "bg-blue-100 text-blue-700" : "bg-gray-100 text-gray-500"
+                        }`}
+                      >
+                        {count.toLocaleString()}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
+          </div>
 
-            {primaryTab === "finance" && (
-              <div className="flex flex-wrap gap-1 pb-2">
-                {FINANCE_SUBS.map((s) => (
+          {primaryTab === "finance" && (
+            <div className="px-4 py-2.5 border-b border-gray-100 bg-gray-50/70 flex flex-wrap gap-1.5">
+              {FINANCE_SUBS.map((s) => {
+                const count = finCount[s.key];
+                const active = financeSub === s.key;
+                return (
                   <button
                     key={s.key}
                     onClick={() => setFinanceSub(s.key)}
-                    className={`px-2.5 py-1 rounded-md text-xs font-medium ${
-                      financeSub === s.key
-                        ? "bg-blue-50 text-blue-700 border border-blue-200"
-                        : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                    className={`px-2.5 py-1 rounded-md text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
+                      active
+                        ? "bg-blue-600 text-white"
+                        : "bg-white border border-gray-200 text-gray-600 hover:bg-gray-100"
                     }`}
                   >
                     {s.label}
+                    {count !== undefined && (
+                      <span className={`text-[10px] font-bold ${active ? "text-blue-100" : "text-gray-400"}`}>
+                        {count.toLocaleString()}
+                      </span>
+                    )}
                   </button>
-                ))}
+                );
+              })}
+            </div>
+          )}
+
+          {/* Status chips: click = only that status, click again (or All) = everything */}
+          {statusChips.length > 0 && (
+            <div className="px-4 py-2.5 border-b border-gray-100 bg-gray-50/70">
+              <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by status">
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-gray-400 mr-0.5">Status</span>
+                <button
+                  type="button"
+                  onClick={() => setStatus("")}
+                  aria-pressed={!status}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition-colors ${
+                    !status ? "bg-gray-900 text-white border-gray-900" : "bg-white text-gray-600 border-gray-200 hover:bg-gray-100"
+                  }`}
+                >
+                  All
+                  {showChipCounts && allCount !== undefined && (
+                    <span className={!status ? "text-gray-300" : "text-gray-400"}>{allCount.toLocaleString()}</span>
+                  )}
+                </button>
+                {statusChips.map((chip) => {
+                  const selected = status === chip.value;
+                  const color = chip.color || "#3b82f6";
+                  return (
+                    <button
+                      key={chip.value}
+                      type="button"
+                      onClick={() => toggleStatus(chip.value)}
+                      aria-pressed={selected}
+                      title={selected ? "Click again to show all" : `Show only ${chip.label}`}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition-colors ${
+                        selected ? "text-white shadow-sm" : "bg-white text-gray-700 border-gray-200 hover:bg-gray-100"
+                      }`}
+                      style={selected ? { backgroundColor: color, borderColor: color } : undefined}
+                    >
+                      {!selected && <span className="h-2 w-2 rounded-full" style={{ backgroundColor: color }} />}
+                      {chip.label}
+                      {showChipCounts && chip.count !== undefined && (
+                        <span className={selected ? "text-white/80" : "text-gray-400"}>{chip.count.toLocaleString()}</span>
+                      )}
+                      {selected && <X className="h-3 w-3" />}
+                    </button>
+                  );
+                })}
               </div>
-            )}
-          </div>
+              {status && (
+                <p className="text-[11px] text-gray-500 mt-1.5">
+                  Showing only <strong className="text-gray-700">{selectedChip?.label || status}</strong>
+                  {" · "}
+                  <button type="button" onClick={() => setStatus("")} className="text-blue-600 font-semibold hover:underline">
+                    Show all
+                  </button>
+                </p>
+              )}
+              {!showChipCounts && (
+                <p className="text-[11px] text-gray-400 mt-1.5">Counts are hidden while a period is selected (they are all-time numbers).</p>
+              )}
+            </div>
+          )}
 
           {/* Search & Status Filters */}
           <div className="p-4 border-b border-gray-100 flex flex-wrap items-center gap-3">
@@ -554,19 +802,6 @@ export default function SuperAdminServerDetails() {
                 className="w-full pl-8 pr-3 py-1.5 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
               />
             </div>
-
-            {statusOptions.length > 0 && (
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value)}
-                className="text-xs border border-gray-300 rounded-lg px-2.5 py-1.5 bg-white text-gray-700"
-              >
-                <option value="">All Statuses</option>
-                {statusOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value}>{opt.label}</option>
-                ))}
-              </select>
-            )}
 
             <div className="ml-auto flex items-center gap-2 text-xs text-gray-500">
               <span>Rows:</span>
@@ -582,16 +817,29 @@ export default function SuperAdminServerDetails() {
             </div>
           </div>
 
-          {recordsErr ? (
+          {recordsErr && /Unsupported module/i.test((recordsErr as Error).message || "") ? (
+            <div className="m-4 p-4 rounded-lg border border-amber-200 bg-amber-50 text-sm text-amber-800">
+              This client server runs older software that cannot list <strong>{activeModule}</strong> yet.
+              Update its backend (<code>src/services/controlMetrics.js</code>) to see them here.
+            </div>
+          ) : recordsErr ? (
             <div className="p-6 text-sm text-red-600 flex items-center justify-between">
               <span>Failed to load {activeModule}: {(recordsErr as Error).message}</span>
               <button onClick={() => refetchRecords()} className="font-semibold underline">Retry</button>
             </div>
           ) : loadingRecords ? (
-            <div className="p-8 text-center text-sm text-gray-400">Loading {activeModule} records...</div>
+            <div className="p-4 space-y-2.5" aria-label={`Loading ${activeModule} records`}>
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="h-9 rounded-md bg-gray-100 animate-pulse" />
+              ))}
+            </div>
           ) : rows.length === 0 ? (
-            <div className="p-10 text-center text-sm text-gray-400">
-              No {activeModule} records match your filters.
+            <div className="p-12 text-center">
+              <Inbox className="h-8 w-8 text-gray-300 mx-auto mb-2" />
+              <p className="text-sm font-medium text-gray-500">No {activeModule} records match your filters.</p>
+              {(debouncedSearch || status || range.from || range.to) && (
+                <p className="text-xs text-gray-400 mt-1">Try another period, status or search.</p>
+              )}
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -616,7 +864,7 @@ export default function SuperAdminServerDetails() {
                           key={col.header}
                           className={`py-3 px-4 ${col.align === "right" ? "text-right" : ""}`}
                         >
-                          {col.render(row, currency)}
+                          {col.render(row, recordsCurrency)}
                         </td>
                       ))}
                     </tr>

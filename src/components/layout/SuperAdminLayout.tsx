@@ -13,6 +13,7 @@ import {
   X,
   Settings,
   Server,
+  Activity,
 } from "lucide-react";
 import { usePermissionContext } from "@/context/PermissionContext";
 import { useSettings } from "@/context/SettingsContext";
@@ -35,6 +36,7 @@ const subscriptionItems = [
 
 const systemItems = [
   { name: "Settings", path: "/super-admin/settings", icon: Settings },
+  { name: "Server Health", path: "/super-admin/server-health", icon: Activity },
 ];
 
 export function SuperAdminLayout() {

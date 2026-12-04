@@ -31,9 +31,10 @@ export const resolveDatePreset = (preset: DatePreset, customFrom = "", customTo 
   }
 };
 
-export const formatCurrency = (amount: number | undefined | null, currency = "USD") => {
+// Default INR: the client servers' amounts are in rupees unless the server says otherwise.
+export const formatCurrency = (amount: number | undefined | null, currency = "INR") => {
   const n = Number(amount) || 0;
-  const code = String(currency || "USD").toUpperCase();
+  const code = String(currency || "INR").toUpperCase();
   const locale = code === "INR" ? "en-IN" : "en-US";
   try {
     return new Intl.NumberFormat(locale, {

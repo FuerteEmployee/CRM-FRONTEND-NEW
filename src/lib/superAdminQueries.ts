@@ -23,7 +23,8 @@ export type ConnectedModuleKey =
   | "expenses"
   | "quotations"
   | "estimates"
-  | "projects";
+  | "projects"
+  | "items";
 
 export type ConnectedRecordsParams = {
   module: ConnectedModuleKey;
@@ -64,6 +65,7 @@ export interface ConnectedServerMetrics {
     overdue: number;
     by_status?: Record<string, number>;
   };
+  items?: { total: number; by_group?: Array<{ value: string; name: string; count: number }> };
   finance?: {
     invoices?: {
       total_count: number;
@@ -78,6 +80,7 @@ export interface ConnectedServerMetrics {
       partially_paid_amount: number;
       overdue_count: number;
       overdue_amount: number;
+      by_status?: Record<string, { count: number; amount: number }>;
     };
     payments?: { total_count: number; total_amount: number; in_period_count: number; in_period_amount: number };
     expenses?: { total_count: number; total_amount: number; in_period_count: number; in_period_amount: number };
@@ -152,6 +155,98 @@ export interface ConnectedServerRecordsResponse {
   rows: Record<string, any>[];
 }
 
+export type ServerHealthRange = "1h" | "6h" | "24h";
+
+export interface ServerHealthResponse {
+  generated_at: string;
+  range: ServerHealthRange;
+  status: "healthy" | "degraded" | "down";
+  problems: string[];
+  process: {
+    pid: number;
+    node_version: string;
+    uptime_seconds: number;
+    started_at: string;
+    pm2_name: string | null;
+    pm2_id: string | null;
+    env: string | null;
+  };
+  host: {
+    hostname: string;
+    platform: string;
+    arch: string;
+    cpu_model: string | null;
+    cpu_cores: number;
+    load_avg: number[];
+    uptime_seconds: number;
+  };
+  cpu: { used_pct: number | null; process_pct: number | null };
+  memory: {
+    total_bytes: number;
+    free_bytes: number;
+    used_bytes: number;
+    used_pct: number;
+    process_rss_bytes: number;
+    process_heap_used_bytes: number;
+    process_heap_total_bytes: number;
+  };
+  disk:
+    | { available: true; path: string; total_bytes: number; free_bytes: number; used_bytes: number; used_pct: number }
+    | { available: false; reason: string };
+  database: {
+    state: string;
+    name: string | null;
+    ping_ms: number | null;
+    error: string | null;
+    stats: { collections: number; objects: number; data_bytes: number; storage_bytes: number; index_bytes: number } | null;
+  };
+  connections: { in_flight_requests: number; live_sockets: number | null };
+  requests: {
+    summary: {
+      minutes_covered: number;
+      requests: number;
+      errors: number;
+      client_errors: number;
+      error_rate_pct: number;
+      requests_per_min: number;
+      avg_ms: number | null;
+      p50_ms: number | null;
+      p95_ms: number | null;
+      p99_ms: number | null;
+      max_ms: number | null;
+    };
+    last_5_min: { requests: number; errors: number; error_rate_pct: number };
+    errors_24h: number;
+    since_start: { requests: number; errors: number; client_errors: number };
+    series: Array<{
+      t: string;
+      requests_per_min: number;
+      errors: number;
+      client_errors: number;
+      avg_ms: number | null;
+      p95_ms: number | null;
+    }>;
+  };
+  system_series: Array<{
+    t: string;
+    cpu: number | null;
+    process_cpu: number | null;
+    mem: number | null;
+    rss_mb: number | null;
+    heap_mb: number | null;
+    loop_ms: number | null;
+  }>;
+  slowest_routes: Array<{ method: string; route: string; count: number; errors: number; avg_ms: number; max_ms: number }>;
+  recent_errors: Array<{ at: string; method: string; path: string; status: number; duration_ms: number; message: string }>;
+  notes: { in_memory: boolean; sample_every_seconds: number; keep_hours: number };
+}
+
+export const fetchServerHealth = async (range: ServerHealthRange = "1h"): Promise<ServerHealthResponse> => {
+  const res: any = await api.get("/super-admin/server-health", { params: { range } });
+  if (!res || Array.isArray(res)) throw new Error("No response from server");
+  return res;
+};
+
 const fetchDashboard = async () => {
   const res: any = await api.get("/super-admin/dashboard");
   // The api client turns a 404/network failure into [] — that's not data.
@@ -184,6 +279,27 @@ export const fetchConnectedServerDetails = async (id: string, params: ConnectedR
 };
 export const fetchConnectedServerRecords = async (id: string, params: ConnectedRecordsParams): Promise<ConnectedServerRecordsResponse> => {
   return api.get(`/super-admin/connected-servers/${id}/records`, { params }) as Promise<ConnectedServerRecordsResponse>;
+};
+
+export interface ConnectedServerLiveCheck {
+  tenant_id: string;
+  company_name: string;
+  remote_url: string;
+  checked_at: string;
+  online: boolean;
+  response_ms: number;
+  version: string | null;
+  uptime_seconds: number;
+  server_time: string | null;
+  company_found: boolean;
+  remote_company: { company_name: string; status: string; staff_count: number } | null;
+  error: string;
+}
+/** Live check of one client server (click on its status badge). */
+export const checkConnectedServerLive = async (id: string): Promise<ConnectedServerLiveCheck> => {
+  const res: any = await api.post(`/super-admin/connected-servers/${id}/live-check`, {});
+  if (!res || Array.isArray(res) || typeof res.online !== "boolean") throw new Error("No response from server");
+  return res;
 };
 
 export const downloadConnectedCsv = async (
@@ -260,6 +376,20 @@ export const useSaConnectedServerRecords = (id: string, params: ConnectedRecords
     placeholderData: keepPreviousData,
   });
 
+// Server Health refreshes itself every 30 s while the page is open.
+export const SERVER_HEALTH_REFRESH_MS = 30 * 1000;
+export const serverHealthQuery = (range: ServerHealthRange) => ({
+  queryKey: [...SA_KEY, "server-health", range],
+  queryFn: () => fetchServerHealth(range),
+  staleTime: 15 * 1000,
+});
+export const useSaServerHealth = (range: ServerHealthRange) =>
+  useQuery({
+    ...serverHealthQuery(range),
+    refetchInterval: SERVER_HEALTH_REFRESH_MS,
+    placeholderData: keepPreviousData,
+  });
+
 // Customer table: keeps the previous page's rows on screen while the next
 // page/search loads, instead of blanking the table.
 export const useSaTenantPage = (params: TenantListParams) =>
@@ -300,6 +430,7 @@ export const prefetchSaPage = (qc: QueryClient, path: string) => {
         queryFn: () => fetchConnectedOverview({}),
         staleTime: STALE_MS,
       }),
+    "/super-admin/server-health": () => qc.prefetchQuery(serverHealthQuery("1h")),
   };
   byPath[path]?.();
 };
