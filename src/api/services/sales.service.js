@@ -9,6 +9,8 @@ export const salesService = {
   // ─────────────────────────────────────────────
   getInvoices: (params) => apiClient.get("/invoices", { params }),
   getInvoiceBranches: () => apiClient.get("/invoices/branches"),
+  // Dashboard "Payments" cards: { outstanding, pastDue, paid } each { amount, count }.
+  getInvoicePaymentSummary: () => apiClient.get("/invoices/payment-summary"),
   getProposals: (params) => apiClient.get("/proposals", { params }),
   getProposalById: (id) => apiClient.get(`/proposals/${id}`),
   // Next proposal number + Setup > Settings > Proposals defaults for a new proposal.

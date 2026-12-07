@@ -1,4 +1,4 @@
-import { driver, type DriveStep, type Driver } from "driver.js";
+import { driver, type Config, type DriveStep, type Driver, type PopoverDOM } from "driver.js";
 import "driver.js/dist/driver.css";
 import { useEffect, useRef } from "react";
 import { useLocation, useNavigate, type NavigateFunction } from "react-router-dom";
@@ -12,7 +12,7 @@ import { claimTour, releaseTour, useStartupPopups } from "@/lib/startupPopups";
  * The Dashboard "Start Demo Tour" button begins it. The Dashboard steps run
  * first, then the tour moves to each module page in turn (Customers, Leads,
  * Sales, Tasks, HRMS) and continues there. Progress is kept in sessionStorage
- * so it survives the page change; closing the tour (X / Esc) cancels it.
+ * so it survives the page change; closing the tour (Skip / X / Esc) cancels it.
  */
 
 const STATE_KEY = "crm_full_tour";
@@ -79,6 +79,40 @@ export function chainDriver(d: Driver, navigate: NavigateFunction) {
   };
 }
 
+/** Ends the whole tour (all modules), the same as closing it with X / Esc. */
+export function skipTour(d: Driver) {
+  writeState(null);
+  d.destroy();
+}
+
+export const TOUR_SKIP_CLASS = "crm-tour-skip-btn";
+
+// The class must not contain "driver-popover": driver.js swallows clicks on
+// those and our own click handler would never run.
+const addSkipButton = (popover: PopoverDOM, d: Driver) => {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = TOUR_SKIP_CLASS;
+  btn.textContent = "Skip tour";
+  btn.style.marginRight = "6px";
+  btn.addEventListener("click", () => skipTour(d));
+  popover.footerButtons.prepend(btn);
+};
+
+/**
+ * Settings shared by every demo tour: a "Skip tour" button on each step, and a
+ * click on the dark backdrop does nothing (only Skip, X, Esc or the last
+ * step's button end the tour).
+ */
+export function tourDriverConfig(): Config {
+  return {
+    showProgress: true,
+    animate: true,
+    overlayClickBehavior: () => {},
+    onPopoverRender: (popover, { driver: d }) => addSkipButton(popover, d),
+  };
+}
+
 /** Mounted once inside the router: runs the current module's steps after navigation. */
 export function TourContinuation() {
   const { pathname } = useLocation();
@@ -104,8 +138,7 @@ export function TourContinuation() {
       writeState({ ...st, started: true });
       const isLast = st.i === seq.length - 1;
       const d: Driver = driver({
-        showProgress: true,
-        animate: true,
+        ...tourDriverConfig(),
         doneBtnText: isLast ? "Finish" : "Next module →",
         steps: live.map<DriveStep>(({ s, el }) => ({
           element: el as Element,

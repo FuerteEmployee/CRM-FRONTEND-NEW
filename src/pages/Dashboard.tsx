@@ -46,7 +46,7 @@ import {
 } from "recharts";
 
 import { driver, type Driver } from "driver.js";
-import { useAutoTour, beginFullTour, chainDriver } from "@/components/shared/PageTourButton";
+import { useAutoTour, beginFullTour, chainDriver, tourDriverConfig } from "@/components/shared/PageTourButton";
 import "driver.js/dist/driver.css";
 import { usePermissionContext } from "@/context/PermissionContext";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -160,6 +160,14 @@ const Dashboard = () => {
       const res = await salesService.getInvoices();
       return Array.isArray(res) ? res : res?.data || [];
     },
+    enabled: !isExpired && isModuleEnabled("finance") && canView("Invoices")
+  });
+
+  // Payments cards (Outstanding / Past Due / Paid) — worked out on the server
+  // from invoice totals minus recorded payments.
+  const { data: paymentSummary } = useQuery({
+    queryKey: ["dashboard-payment-summary"],
+    queryFn: () => salesService.getInvoicePaymentSummary(),
     enabled: !isExpired && isModuleEnabled("finance") && canView("Invoices")
   });
 
@@ -848,8 +856,7 @@ const Dashboard = () => {
     // (see TourContinuation / tourSequence).
     beginFullTour();
     const driverObj: Driver = driver({
-      showProgress: true,
-      animate: true,
+      ...tourDriverConfig(),
       doneBtnText: 'Next module →',
       steps,
       onDestroyStarted: () => chainDriver(driverObj, navigate)(),
@@ -1074,6 +1081,28 @@ const Dashboard = () => {
                 <p className="text-xl font-bold">{formatAmount(paidInvoicesTotal)}</p>
               </CardContent>
             </Card>
+          </div>
+        )}
+
+        {/* Payment Summary Cards */}
+        {isModuleEnabled("finance") && canView("Invoices") && (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4" data-testid="payment-summary">
+            {[
+              { label: "Outstanding Payment", data: paymentSummary?.outstanding, unit: "invoice", border: "border-l-yellow-500", text: "text-yellow-600" },
+              { label: "Past Due Payment", data: paymentSummary?.pastDue, unit: "invoice", border: "border-l-destructive", text: "text-destructive" },
+              { label: "Paid Payment", data: paymentSummary?.paid, unit: "payment", border: "border-l-green-500", text: "text-green-600" },
+            ].map(({ label, data, unit, border, text }) => {
+              const count = Number(data?.count) || 0;
+              return (
+                <Card key={label} className={cn("border-l-4", border)}>
+                  <CardContent className="p-4">
+                    <p className={cn("text-sm font-medium", text)}>{label}</p>
+                    <p className="text-xl font-bold">{formatAmount(Number(data?.amount) || 0)}</p>
+                    <p className="text-xs text-muted-foreground">{count} {unit}{count === 1 ? "" : "s"}</p>
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
         )}
 
