@@ -46,6 +46,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { projectService } from "@/api/services/project.service";
+import { staffService } from "@/api/services/staff.service";
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { useNavigate } from "react-router-dom";
 import { formatDate } from "@/lib/dateFormat";
 import { TableActions } from "@/components/TableActions";
@@ -99,9 +101,22 @@ const Projects = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedProjects, setSelectedProjects] = useState<string[]>([]);
   const [bulkActionOpen, setBulkActionOpen] = useState(false);
-  const [bulkState, setBulkState] = useState({ massDelete: false, status: "" });
+  const emptyBulkState = { massDelete: false, status: "", assignStaff: [] as string[], replaceMembers: false };
+  const [bulkState, setBulkState] = useState(emptyBulkState);
   const [isBulkLoading, setIsBulkLoading] = useState(false);
   const queryClient = useQueryClient();
+  // Same login-only staff list the task form uses; loaded only once Bulk Actions opens.
+  const { data: assignableStaff = [] } = useQuery<any[]>({
+    queryKey: ["staff-assignable"],
+    queryFn: staffService.getAssignable,
+    enabled: bulkActionOpen,
+  });
+  const assignStaffOptions = useMemo(
+    () => (Array.isArray(assignableStaff) ? assignableStaff : [])
+      .filter((s: any) => s.active !== false)
+      .map((s: any) => ({ label: `${s.firstname || ""} ${s.lastname || ""}`.trim() || s.email, value: String(s._id) })),
+    [assignableStaff],
+  );
   const { can, user, isModuleEnabled } = usePermissions();
   const isPilot = isTrinetraPilotUser(user?.email);
   // Branch is sourced from the HRMS module — only show it when the
@@ -215,15 +230,23 @@ const Projects = () => {
       if (bulkState.massDelete) {
         await projectService.bulkDelete(selectedProjects);
         toast.success(`Deleted ${selectedProjects.length} projects.`);
-      } else if (bulkState.status) {
-        const status = parseInt(bulkState.status);
-        await Promise.all(selectedProjects.map(id => projectService.update(id, { status })));
-        toast.success(`Updated ${selectedProjects.length} projects.`);
+      } else {
+        if (bulkState.status) {
+          const status = parseInt(bulkState.status);
+          await Promise.all(selectedProjects.map(id => projectService.update(id, { status })));
+          toast.success(`Updated ${selectedProjects.length} projects.`);
+        }
+        if (bulkState.assignStaff.length > 0) {
+          const res: any = await projectService.bulkAssign(selectedProjects, bulkState.assignStaff, bulkState.replaceMembers);
+          const n = bulkState.assignStaff.length;
+          const m = res?.updated ?? selectedProjects.length;
+          toast.success(`Assigned ${n} staff to ${m} project${m === 1 ? "" : "s"}`);
+        }
       }
       queryClient.invalidateQueries({ queryKey: ["projects"] });
       setSelectedProjects([]);
       setBulkActionOpen(false);
-      setBulkState({ massDelete: false, status: "" });
+      setBulkState(emptyBulkState);
     } catch (err: any) {
       toast.error("Failed to perform bulk action.");
     } finally {
@@ -367,7 +390,7 @@ const Projects = () => {
                     toast.error("Please select at least one project first.");
                     return;
                   }
-                  setBulkState({ massDelete: false, status: "" }); // clear unsaved bulk choices on open/close
+                  setBulkState(emptyBulkState); // clear unsaved bulk choices on open/close
                   setBulkActionOpen(open);
                 }}>
                   <DialogTrigger asChild>
@@ -400,6 +423,26 @@ const Projects = () => {
                               ))}
                             </SelectContent>
                           </Select>
+                        </div>
+                        <div className="space-y-2">
+                          <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">Assign Staff</Label>
+                          <SearchableSelect
+                            multiple
+                            options={assignStaffOptions}
+                            value={bulkState.assignStaff}
+                            onValueChange={(val: string[]) => setBulkState({ ...bulkState, assignStaff: Array.isArray(val) ? val : [] })}
+                            placeholder="Select staff to add as members"
+                            disabled={bulkState.massDelete}
+                          />
+                          <div className="flex items-center space-x-2 pt-1">
+                            <Checkbox
+                              id="replaceMembers"
+                              checked={bulkState.replaceMembers}
+                              onCheckedChange={(checked) => setBulkState({ ...bulkState, replaceMembers: checked as boolean })}
+                              disabled={bulkState.massDelete}
+                            />
+                            <Label htmlFor="replaceMembers" className="text-xs">Replace existing members</Label>
+                          </div>
                         </div>
                       </div>
                       <div className="flex justify-end gap-2 pt-4 border-t mt-4">
