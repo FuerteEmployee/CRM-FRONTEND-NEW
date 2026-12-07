@@ -124,8 +124,29 @@ describe("Contacts list", () => {
     expect(screen.getByText(format(new Date(T2), "HH:mm"))).toBeInTheDocument();
     const raviRow = screen.getByText("Ravi Shah").closest("button")!;
     expect(within(raviRow).getByText("2")).toBeInTheDocument();
-    // contact with no last message shows the email, not "null"
+    // Someone you never chatted with is not listed until searched; then they are
+    // under "Other staff", and with no last message the email shows, not "null".
+    expect(screen.queryByText("Priya Patel")).toBeNull();
+    fireEvent.change(screen.getByPlaceholderText("Search contacts..."), { target: { value: "priya" } });
+    expect(screen.getByText("Other staff")).toBeInTheDocument();
     expect(screen.getByText("priya@a.test")).toBeInTheDocument();
+  });
+
+  it("no chats yet: a hint to search a colleague, not an empty list", async () => {
+    h.chatService.getContacts.mockResolvedValue([
+      { _id: "u2", firstname: "Priya", lastname: "Patel", email: "priya@a.test", admin: false, unreadCount: 0, lastMessage: null, lastMessageTime: null },
+    ]);
+    render(<MemoryRouter><Chat /></MemoryRouter>);
+    expect(await screen.findByText(/No chats yet\. Search a colleague's name/)).toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText("Search contacts..."), { target: { value: "pat" } });
+    expect(screen.getByText("Priya Patel")).toBeInTheDocument();
+  });
+
+  it("/chat?open=<id> (a notification link) opens that chat", async () => {
+    render(<MemoryRouter initialEntries={["/admin/chat?open=u2"]}><Chat /></MemoryRouter>);
+    await waitFor(() => expect(h.chatService.getHistory).toHaveBeenCalledWith("u2", undefined, undefined, undefined));
+    // The opened chat stays in the list even without messages yet.
+    expect(screen.getAllByText("Priya Patel").length).toBeGreaterThan(0);
   });
 
   it("never prints undefined / null / NaN on screen", async () => {
@@ -155,6 +176,7 @@ describe("Contacts list", () => {
 
   it("presence dot is not hard-coded green: a contact with no online info is not shown as online", async () => {
     await renderChat();
+    fireEvent.change(screen.getByPlaceholderText("Search contacts..."), { target: { value: "priya" } });
     const priyaRow = screen.getByText("Priya Patel").closest("button")!;
     expect(priyaRow.querySelector(".bg-success")).toBeNull();
   });
@@ -264,9 +286,13 @@ describe("Input bar", () => {
     await renderChat();
     await openContact("Ravi Shah");
     fireEvent.change(input(), { target: { value: "draft for Ravi" } });
+    // Priya has no chat yet: found through the search box.
+    const search = screen.getByPlaceholderText("Search contacts...");
+    fireEvent.change(search, { target: { value: "priya" } });
     fireEvent.click(screen.getByText("Priya Patel"));
     await waitFor(() => expect(h.chatService.getHistory).toHaveBeenCalledTimes(2));
-    fireEvent.click(screen.getByText("Ravi Shah"));
+    fireEvent.change(search, { target: { value: "" } });
+    fireEvent.click(screen.getAllByText("Ravi Shah")[0]);
     await waitFor(() => expect(h.chatService.getHistory).toHaveBeenCalledTimes(3));
     expect(input().value).toBe("draft for Ravi");
   });

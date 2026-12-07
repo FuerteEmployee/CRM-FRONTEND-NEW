@@ -103,7 +103,7 @@ beforeEach(() => {
   Object.values(h.chatService).forEach((f) => f.mockReset());
   h.projectService.createTask.mockReset();
   h.chatService.getContacts.mockResolvedValue([
-    { _id: "u1", firstname: "Ravi", lastname: "Shah", email: "ravi@a.test", admin: false, unreadCount: 0 },
+    { _id: "u1", firstname: "Ravi", lastname: "Shah", email: "ravi@a.test", admin: false, unreadCount: 0, lastMessage: "Hi", lastMessageTime: T1 },
   ]);
   h.chatService.getHistory.mockResolvedValue(history());
   h.chatService.markAsRead.mockResolvedValue({});
@@ -232,7 +232,7 @@ describe("Chat page", () => {
 
   it("Create Group: search staff by name or e-mail; ticks stay while searching", async () => {
     h.chatService.getContacts.mockResolvedValue([
-      { _id: "u1", firstname: "Ravi", lastname: "Shah", email: "ravi@a.test", admin: false, unreadCount: 0 },
+      { _id: "u1", firstname: "Ravi", lastname: "Shah", email: "ravi@a.test", admin: false, unreadCount: 0, lastMessage: "Hi", lastMessageTime: T1 },
       { _id: "u2", firstname: "Priya", lastname: "Patel", email: "priya@a.test", admin: false, unreadCount: 0 },
       { _id: "g1", isGroup: true, firstname: "Sales Team", lastname: "", email: "Group", admin: false, unreadCount: 0 },
     ]);
@@ -257,7 +257,7 @@ describe("Chat page", () => {
 
   it("Add Member: search staff not yet in the group by name or e-mail", async () => {
     h.chatService.getContacts.mockResolvedValue([
-      { _id: "u1", firstname: "Ravi", lastname: "Shah", email: "ravi@a.test", admin: false, unreadCount: 0 },
+      { _id: "u1", firstname: "Ravi", lastname: "Shah", email: "ravi@a.test", admin: false, unreadCount: 0, lastMessage: "Hi", lastMessageTime: T1 },
       { _id: "u2", firstname: "Priya", lastname: "Patel", email: "priya@a.test", admin: false, unreadCount: 0 },
       { _id: "u3", firstname: "Karan", lastname: "Mehta", email: "karan@a.test", admin: false, unreadCount: 0 },
       { _id: "g1", isGroup: true, firstname: "Sales Team", lastname: "", email: "Group", admin: false, groupAdmin: "me", participants: ["me", "u1"], unreadCount: 0 },

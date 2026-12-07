@@ -50,7 +50,7 @@ import {
   ClipboardList,
   Upload,
 } from "lucide-react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useDictation } from "@/lib/dictation";
 import { LinkifiedText } from "@/components/chat/LinkifiedText";
 import { ChatTaskDialog, type ChatTaskSource } from "@/components/chat/ChatTaskDialog";
@@ -391,6 +391,23 @@ const Chat = () => {
     return () => clearInterval(interval);
   }, []);
 
+  // /chat?open=<staff id or group id> (a chat / call notification) opens that chat.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const openParam = searchParams.get("open");
+  useEffect(() => {
+    if (!openParam || contacts.length === 0) return;
+    const target = contacts.find((c) => c._id === openParam);
+    if (target && selectedContactRef.current?._id !== target._id) setSelectedContact(target);
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete("open");
+        return next;
+      },
+      { replace: true },
+    );
+  }, [openParam, contacts, setSearchParams]);
+
   const scrollToBottom = () => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
@@ -460,13 +477,21 @@ const Chat = () => {
     }
   };
 
-  const filteredContacts = contacts.filter(
-    (c) =>
-      `${c.firstname} ${c.lastname}`
-        .toLowerCase()
-        .includes(searchContacts.toLowerCase()) ||
-      c.email.toLowerCase().includes(searchContacts.toLowerCase()),
-  );
+  // The list shows only chats you have (people you talked with, your groups, and
+  // the chat open now). Searching also finds every other colleague, listed
+  // under "Other staff", so a new chat can be started from the search box.
+  const contactTerm = searchContacts.trim().toLowerCase();
+  const matchesSearch = (c: ChatContact) =>
+    `${c.firstname} ${c.lastname}`.toLowerCase().includes(contactTerm) || (c.email || "").toLowerCase().includes(contactTerm);
+  const hasChat = (c: ChatContact) =>
+    !!c.isGroup || !!c.lastMessageTime || !!c.lastMessage || c.unreadCount > 0 || c._id === selectedContact?._id;
+  const filteredContacts = contacts.filter((c) => hasChat(c) && (!contactTerm || matchesSearch(c)));
+  const otherStaffMatches = contactTerm ? contacts.filter((c) => !hasChat(c) && matchesSearch(c)) : [];
+  const contactRows: (ChatContact | "other-header")[] = [
+    ...filteredContacts,
+    ...(otherStaffMatches.length ? (["other-header"] as const) : []),
+    ...otherStaffMatches,
+  ];
 
   // Create Group: staff (not groups, not me) matching the search by name or e-mail.
   const groupTerm = groupSearch.trim().toLowerCase();
@@ -808,15 +833,22 @@ const Chat = () => {
                     </div>
                   ))}
                 </div>
-              ) : filteredContacts.length === 0 ? (
+              ) : contactRows.length === 0 ? (
                 <div className="flex flex-col items-center gap-2 p-8 text-center text-sm text-muted-foreground">
                   <UsersIcon className="h-8 w-8 opacity-40" />
                   {contacts.length === 0
                     ? "No contacts yet. Staff of your company will appear here."
-                    : `No contacts match "${searchContacts.trim()}".`}
+                    : contactTerm
+                      ? `No contacts match "${searchContacts.trim()}".`
+                      : "No chats yet. Search a colleague's name above to start a chat."}
                 </div>
               ) : (
-                filteredContacts.map((contact) => (
+                contactRows.map((contact) =>
+                  contact === "other-header" ? (
+                    <div key="other-staff-header" className="px-3 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground border-t">
+                      Other staff
+                    </div>
+                  ) : (
                   <button
                     key={contact._id}
                     onClick={() => setSelectedContact(contact)}
@@ -859,7 +891,8 @@ const Chat = () => {
                       </p>
                     </div>
                   </button>
-                ))
+                  ),
+                )
               )}
             </ScrollArea>
           </div>

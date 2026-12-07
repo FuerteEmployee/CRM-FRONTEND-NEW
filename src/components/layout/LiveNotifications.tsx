@@ -50,6 +50,16 @@ export const LiveNotifications = ({ durationMs = 7000 }: { durationMs?: number }
   // and the demo tour. Until then the cards wait (nothing is lost).
   const { notificationsMayShow } = useStartupPopups();
 
+  // A browser (desktop) notification was clicked (context/NotificationContext): open its page here.
+  useEffect(() => {
+    const go = (e: Event) => {
+      const link = (e as CustomEvent<string>).detail;
+      if (typeof link === "string" && link.startsWith("/")) navigate(link);
+    };
+    window.addEventListener("crm:open-link", go);
+    return () => window.removeEventListener("crm:open-link", go);
+  }, [navigate]);
+
   if (live.length === 0 || !canView?.("Dashboard Notifications") || !notificationsMayShow) return null;
 
   const open = (n: NotificationItem) => {

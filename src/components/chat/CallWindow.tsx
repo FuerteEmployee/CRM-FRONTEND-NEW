@@ -17,7 +17,12 @@ const initials = (name: string) =>
 const StreamVideo = ({ stream, muted, className }: { stream: MediaStream | null; muted?: boolean; className?: string }) => {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
-    if (ref.current && ref.current.srcObject !== stream) ref.current.srcObject = stream;
+    const el = ref.current;
+    if (!el || el.srcObject === stream) return;
+    el.srcObject = stream;
+    // A new stream (e.g. their camera track arrived after the audio) can leave
+    // the element paused — then the other person is not heard. Start it again.
+    if (stream) el.play?.()?.catch?.(() => {});
   }, [stream]);
   return <video ref={ref} autoPlay playsInline muted={muted} className={className} />;
 };

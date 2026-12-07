@@ -4,6 +4,7 @@ import { useNotificationContext } from "@/context/NotificationContext";
 import { usePermissionContext } from "@/context/PermissionContext";
 import { chatService } from "@/api/services/chat.service";
 import { startRingback, startRingtone, stopTone } from "@/lib/callTones";
+import { holdMicForCall } from "@/lib/dictation";
 import { CallWindow } from "@/components/chat/CallWindow";
 import { IncomingCallDialog } from "@/components/chat/IncomingCallDialog";
 
@@ -126,6 +127,15 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
   // Live values for socket handlers (they are attached once per socket).
   const stateRef = useRef(state);
   stateRef.current = state;
+
+  // While calling / in a call, voice typing and the "Hey CRM" wake word let go of
+  // the microphone (speech recognition next to a call makes its audio choppy).
+  const callUsesMic = state.phase === "outgoing" || state.phase === "connecting" || state.phase === "active";
+  useEffect(() => {
+    holdMicForCall(callUsesMic);
+  }, [callUsesMic]);
+  useEffect(() => () => holdMicForCall(false), []);
+
   const pcs = useRef(new Map<string, RTCPeerConnection>());
   const pendingIce = useRef(new Map<string, RTCIceCandidateInit[]>());
   const offererFor = useRef(new Set<string>());

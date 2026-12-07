@@ -23,13 +23,28 @@ export const onDictationBusyChange = (fn: BusyListener) => {
   };
 };
 
+// A chat voice / video call needs the microphone to itself: browser speech
+// recognition running next to the call makes the call audio choppy (and the
+// wake word could hear "CRM" in the conversation). While a call is on, field
+// mics stop and refuse to start, and busy listeners stay paused.
+let callHold = false;
+
 // Listeners may return a promise (e.g. stopping their own recognition); wait
 // for them, but never longer than half a second.
 const notifyBusy = (busy: boolean) =>
   Promise.race([
-    Promise.all([...busyListeners].map((fn) => Promise.resolve(fn(busy)).catch(() => undefined))),
+    Promise.all([...busyListeners].map((fn) => Promise.resolve(fn(busy || callHold)).catch(() => undefined))),
     new Promise((resolve) => setTimeout(resolve, 500)),
   ]);
+
+/** Called by the call system (context/CallContext): true while a call is ringing out / connecting / active. */
+export const holdMicForCall = (held: boolean) => {
+  if (callHold === held) return;
+  callHold = held;
+  if (held) stopActive?.();
+  notifyBusy(held);
+};
+export const isMicHeldForCall = () => callHold;
 
 const ERROR_MESSAGES: Record<string, string> = {
   "not-allowed": "Microphone access denied. Click the lock icon in the address bar → Microphone → Allow, then try again.",
@@ -108,6 +123,10 @@ export function useDictation(
     const Recognition = getRecognitionCtor();
     if (!Recognition) {
       toast.error("Voice typing is not supported in this browser. Use Google Chrome or Microsoft Edge.");
+      return;
+    }
+    if (callHold) {
+      toast.info("Voice typing is paused during a call.");
       return;
     }
     const stopPrevious = activeOwner !== owner ? stopActive : null;

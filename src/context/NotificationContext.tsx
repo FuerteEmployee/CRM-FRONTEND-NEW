@@ -236,6 +236,60 @@ export const NotificationProvider = ({ children }: { children: React.ReactNode }
     playNotificationSound(user?.notification_sound || 'default');
   };
 
+  // Working in another tab / app: chat messages and calls also show as a
+  // browser (desktop) notification, and the tab title counts them — "(2) …".
+  // Several open tabs show it once (same tag). Clicking it brings the CRM tab
+  // forward and opens the chat (LiveNotifications listens for "crm:open-link").
+  const awayCount = useRef(0);
+  const baseTitle = useRef<string | null>(null);
+  const showDesktop = (item: NotificationItem) => {
+    if (item.type !== 'chat' && item.type !== 'call') return;
+    const away = document.visibilityState !== 'visible' || !document.hasFocus();
+    if (!away) return;
+    if (baseTitle.current === null) baseTitle.current = document.title.replace(/^\(\d+\)\s*/, '');
+    awayCount.current += 1;
+    document.title = `(${awayCount.current}) ${baseTitle.current}`;
+    try {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      const n = new Notification(item.title, { body: item.message, tag: item.id, icon: '/favicon.ico' });
+      n.onclick = () => {
+        window.focus();
+        if (item.link) window.dispatchEvent(new CustomEvent('crm:open-link', { detail: item.link }));
+        markAsRead(item.id);
+        n.close();
+      };
+    } catch {
+      /* some browsers allow notifications only from a service worker — the tab title still counts */
+    }
+  };
+
+  // Back on the CRM tab: the title count goes away.
+  useEffect(() => {
+    const back = () => {
+      if (document.visibilityState !== 'visible' || baseTitle.current === null) return;
+      document.title = baseTitle.current;
+      baseTitle.current = null;
+      awayCount.current = 0;
+    };
+    document.addEventListener('visibilitychange', back);
+    window.addEventListener('focus', back);
+    return () => {
+      document.removeEventListener('visibilitychange', back);
+      window.removeEventListener('focus', back);
+    };
+  }, []);
+
+  // Browsers ask "Allow notifications?" only after a click: ask once, on the first click after login.
+  useEffect(() => {
+    if (!user?._id || !('Notification' in window) || Notification.permission !== 'default') return;
+    const ask = () => {
+      Notification.requestPermission().catch(() => {});
+      window.removeEventListener('click', ask);
+    };
+    window.addEventListener('click', ask);
+    return () => window.removeEventListener('click', ask);
+  }, [user?._id]);
+
   const dismissLive = useCallback((id: string) => {
     setLive((prev) => prev.filter((x) => x.id !== id));
   }, []);
@@ -394,7 +448,11 @@ export const NotificationProvider = ({ children }: { children: React.ReactNode }
       // Into the bell (kept with any older pages already loaded there).
       setNotifications((prev) => (prev.some((x) => x.id === item.id) ? prev : [item, ...prev]));
       if (!item.read) setUnreadCount((c) => c + 1);
-      if (!quiet) showLive(item);
+      // Saved already read (e.g. a call the person was in): a record, no popup.
+      if (!quiet && !item.read) {
+        showLive(item);
+        showDesktop(item);
+      }
     });
 
     // Read / removed elsewhere (another tab, opening the chat, a deleted message).
