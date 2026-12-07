@@ -101,6 +101,117 @@ export const isPageCommand = (text: string) => {
   return t.split(/\s+/).length <= 2;
 };
 
+// ─── Draggable floating button ─────────────────────────────────────────────
+// The round button floats over every page and can be dragged anywhere; its
+// spot is saved per browser and kept inside the window on resize. A press that
+// moves less than DRAG_THRESHOLD_PX is still a normal click.
+export const FAB_POS_KEY = "fuerte_fab_pos";
+export const DRAG_THRESHOLD_PX = 5;
+const FAB_SIZE = 44; // h-11 / min-w-11
+const FAB_MARGIN = 8; // never closer than this to the window edge
+const FAB_DEFAULT_GAP = 24; // bottom-6 right-6
+
+type FabPos = { x: number; y: number }; // top-left of the button, viewport px
+
+const clampFabPos = (p: FabPos): FabPos => ({
+  x: Math.min(Math.max(p.x, FAB_MARGIN), Math.max(FAB_MARGIN, window.innerWidth - FAB_SIZE - FAB_MARGIN)),
+  y: Math.min(Math.max(p.y, FAB_MARGIN), Math.max(FAB_MARGIN, window.innerHeight - FAB_SIZE - FAB_MARGIN)),
+});
+
+const readFabPos = (): FabPos | null => {
+  try {
+    const p = JSON.parse(localStorage.getItem(FAB_POS_KEY) || "null");
+    return p && Number.isFinite(p.x) && Number.isFinite(p.y) ? clampFabPos(p) : null;
+  } catch {
+    return null;
+  }
+};
+
+function useDraggableFab(onClick: () => void) {
+  const [pos, setPos] = useState<FabPos | null>(readFabPos);
+  const [, setViewport] = useState(0); // re-render on resize (panel side / max height)
+  const dragRef = useRef<{ id: number; sx: number; sy: number; ox: number; oy: number; moved: boolean; last?: FabPos } | null>(null);
+  const suppressClickRef = useRef(false);
+
+  // Keep the button inside the window when it is resized / rotated.
+  useEffect(() => {
+    const onResize = () => {
+      setPos((p) => (p ? clampFabPos(p) : p));
+      setViewport((n) => n + 1);
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const onPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    dragRef.current = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: r.left, oy: r.top, moved: false };
+    try { e.currentTarget.setPointerCapture?.(e.pointerId); } catch { /* not supported */ }
+  };
+  const onPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const d = dragRef.current;
+    if (!d || d.id !== e.pointerId) return;
+    const dx = e.clientX - d.sx;
+    const dy = e.clientY - d.sy;
+    if (!d.moved && Math.hypot(dx, dy) <= DRAG_THRESHOLD_PX) return;
+    d.moved = true;
+    d.last = clampFabPos({ x: d.ox + dx, y: d.oy + dy });
+    setPos(d.last);
+  };
+  const endDrag = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const d = dragRef.current;
+    if (!d || d.id !== e.pointerId) return;
+    dragRef.current = null;
+    try { e.currentTarget.releasePointerCapture?.(e.pointerId); } catch { /* not captured */ }
+    if (d.moved && d.last) {
+      // The click that follows a drag must not open/close the agent.
+      suppressClickRef.current = true;
+      try { localStorage.setItem(FAB_POS_KEY, JSON.stringify(d.last)); } catch { /* storage full / blocked */ }
+    }
+  };
+  const handleClick = () => {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false;
+      return;
+    }
+    onClick();
+  };
+
+  // Anchor to the nearer edges so the hover label and the panel grow towards
+  // the middle of the screen, never off it.
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const x = pos ? pos.x : vw - FAB_DEFAULT_GAP - FAB_SIZE;
+  const y = pos ? pos.y : vh - FAB_DEFAULT_GAP - FAB_SIZE;
+  const onRight = x + FAB_SIZE / 2 >= vw / 2;
+  const onBottom = y + FAB_SIZE / 2 >= vh / 2;
+  const style: React.CSSProperties = {
+    ...(onRight ? { right: vw - x - FAB_SIZE } : { left: x }),
+    ...(onBottom ? { bottom: vh - y - FAB_SIZE } : { top: y }),
+  };
+  // Panel: room left between the button and the window edge, and a sideways
+  // shift when a narrow (mobile) screen would cut it off.
+  const panelW = Math.min(288, vw - 16); // w-72, max-w-[calc(100vw-1rem)]
+  const panelStyle: React.CSSProperties = { maxHeight: Math.max(160, (onBottom ? y : vh - y - FAB_SIZE) - 12 - FAB_MARGIN) };
+  if (onRight) panelStyle.right = Math.min(0, x + FAB_SIZE - panelW - FAB_MARGIN);
+  else panelStyle.left = Math.min(0, vw - FAB_MARGIN - (x + panelW));
+
+  return {
+    style,
+    onRight,
+    onBottom,
+    panelStyle,
+    buttonProps: {
+      onPointerDown,
+      onPointerMove,
+      onPointerUp: endDrag,
+      onPointerCancel: endDrag,
+      onClick: handleClick,
+    },
+  };
+}
+
 export function FuerteAIAssistant() {
   const { getSetting } = useSettings();
   const aiAgentName = getSetting("aiAgentName", "CRM Agent");
@@ -504,6 +615,11 @@ useEffect(() => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
 }, [listening, aiState, isSpeaking, isMicrophoneAvailable, speechError, fieldMicBusy]);
 
+// Draggable button (hook must run before the early return below); the click
+// goes to toggleListening, defined further down.
+const toggleListeningRef = useRef<() => void>(() => {});
+const fab = useDraggableFab(() => toggleListeningRef.current());
+
 if (!browserSupportsSpeechRecognition) return null;
 
 // ─── FAB toggle ──────────────────────────────────────────────────────────
@@ -553,6 +669,7 @@ const toggleListening = () => {
     startVoiceTyping();
   }
 };
+toggleListeningRef.current = toggleListening;
 
 // Closing the panel (×) turns its mic off; the hands-free wake word resumes.
 const closePanel = () => {
@@ -790,7 +907,9 @@ const statusDot =
       : "bg-gray-400";
 
 return (
-  <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
+  // Fixed to the window (never scrolls away). z-[45]: above page content and
+  // sticky bars (z-40), below dialogs/popovers (z-50) and toasts (z-[100]).
+  <div data-testid="agent-fab-wrap" className="fixed z-[45]" style={fab.style}>
 
     {/* ── Tooltip panel ── */}
     {/* Gated on aiState (not the raw `listening` mic-engine flag) so the panel
@@ -798,7 +917,13 @@ return (
         asynchronously after startListening() and lags behind aiState turning
         "awake", which used to leave the button green with no popup showing. */}
     {tooltip && aiState !== "sleeping" && (
-      <div className="bg-white border border-gray-200 rounded-2xl shadow-xl p-4 w-72 animate-fade-in">
+      // Opens on the side of the button that faces the middle of the screen,
+      // so it stays on-screen wherever the button was dragged.
+      <div
+        data-testid="agent-panel"
+        className={`absolute ${fab.onBottom ? "bottom-full mb-3" : "top-full mt-3"} bg-white border border-gray-200 rounded-2xl shadow-xl p-4 w-72 max-w-[calc(100vw-1rem)] overflow-y-auto animate-fade-in`}
+        style={fab.panelStyle}
+      >
         {/* Header */}
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
@@ -995,9 +1120,10 @@ return (
 
     {/* ── FAB button — CRM-styled pill that expands on hover ── */}
     <button
-      onClick={toggleListening}
+      {...fab.buttonProps}
       title={aiState === "awake" ? `Stop ${aiAgentName}` : `Wake ${aiAgentName}`}
-      className="group relative"
+      // touch-none: a finger drag moves the button instead of scrolling the page.
+      className="group relative touch-none select-none"
     >
       {/* Soft ping ring while the mic is live */}
       {aiState !== "sleeping" && (
