@@ -8,6 +8,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { utilityService } from "@/api/services/utility.service";
 import { usePermissionContext } from "@/context/PermissionContext";
 import { toast } from "sonner";
+import { formatDuration, formatHours } from "@/lib/duration";
 
 export type WorkStatus = {
   serverNow: string;
@@ -91,7 +92,7 @@ export function WorkTimerProvider({ children }: { children: React.ReactNode }) {
       if (mine) {
         const h = Number(mine.hours) || 0;
         toast.success(`Task completed — timer stopped`, {
-          description: h > 0 ? `${mine.taskName ? `"${mine.taskName}": ` : ""}${h.toFixed(2)} hours saved` : "Less than the rounding step — nothing saved",
+          description: h > 0 ? `${mine.taskName ? `"${mine.taskName}": ` : ""}${formatHours(h)} saved` : "Less than the rounding step — nothing saved",
         });
       }
     };
@@ -162,9 +163,5 @@ export const useTick = (active: boolean) => {
   }, [active]);
 };
 
-/** 2:05:09 / 05:09 */
-export const clock = (seconds: number) => {
-  const s = Math.max(0, Math.floor(seconds));
-  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
-  return `${h}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
-};
+/** "2h 05m 09s" — the CRM-wide time format (lib/duration). */
+export const clock = (seconds: number) => formatDuration(Math.floor(Math.max(0, seconds)));

@@ -212,17 +212,17 @@ export const ReportProjectWork = () => {
       sections: [
         {
           title: "Projects",
-          headers: ["Project", "Customer", "Status", "Deadline", "Progress", "Tasks Done", "Overdue", "Done in Period", "Hours (h:m)", "Estimated (h)"],
-          rows: projects.map((p) => [p.name, p.client || "-", p.statusLabel, fmtDate(p.deadline), `${p.progress}%`, `${p.completedTasks} / ${p.totalTasks}`, p.overdueTasks, p.completedInPeriod, hm(p.hours), p.estimatedHours || "-"]),
+          headers: ["Project", "Customer", "Status", "Deadline", "Progress", "Tasks Done", "Overdue", "Done in Period", "Hours", "Estimated"],
+          rows: projects.map((p) => [p.name, p.client || "-", p.statusLabel, fmtDate(p.deadline), `${p.progress}%`, `${p.completedTasks} / ${p.totalTasks}`, p.overdueTasks, p.completedInPeriod, hm(p.hours), p.estimatedHours ? hm(p.estimatedHours) : "-"]),
         },
         {
           title: "Work by Staff",
-          headers: ["Project", "Staff", "Tasks", "Completed", "Progress", "Done in Period", "Hours (h:m)", "Last Work"],
+          headers: ["Project", "Staff", "Tasks", "Completed", "Progress", "Done in Period", "Hours", "Last Work"],
           rows: projects.flatMap((p) => p.staff.map((m: any) => [p.name, m.name, m.tasks, m.completed, `${m.progress}%`, m.completedInPeriod, hm(m.hours), dateTime(m.lastWork)])),
         },
         {
           title: "Projects by Staff",
-          headers: ["Staff", "Project", "Customer", "Project Progress", "Their Tasks Done", "Hours (h:m)"],
+          headers: ["Staff", "Project", "Customer", "Project Progress", "Their Tasks Done", "Hours"],
           rows: staffShown.flatMap((r) => r.projects.map((x: any) => [r.name, x.project.name, x.project.client || "-", x.project.progress + "%", x.completed + " / " + x.tasks, hm(x.hours)])),
         },
         {
@@ -294,7 +294,7 @@ export const ReportProjectWork = () => {
                           <div className="h-10 w-10 rounded-full bg-primary/10 text-primary flex items-center justify-center text-sm font-black shrink-0">{initials(r.name)}</div>
                           <div className="min-w-0 flex-1">
                             <p className="font-bold text-sm">{r.name}</p>
-                            <p className="text-[11px] text-muted-foreground">{r.projects.length} project{r.projects.length === 1 ? "" : "s"} · {r.open} task{r.open === 1 ? "" : "s"} pending · {r.completedInPeriod} done in period · {hm(r.hours)} h</p>
+                            <p className="text-[11px] text-muted-foreground">{r.projects.length} project{r.projects.length === 1 ? "" : "s"} · {r.open} task{r.open === 1 ? "" : "s"} pending · {r.completedInPeriod} done in period · {hm(r.hours)}</p>
                           </div>
                         </div>
                         <ProgressBar value={r.progress} label="Their tasks on these projects" sub={r.completed + " / " + r.tasks + " done"} />
@@ -305,7 +305,7 @@ export const ReportProjectWork = () => {
                                 <Link to={base + "/projects/view/" + x.project._id} className="font-bold hover:underline truncate">{x.project.name}</Link>
                                 <Badge variant="outline" className={"rounded-full text-[9px] font-bold " + (statusTone[x.project.status] || "")}>{x.project.statusLabel}</Badge>
                                 <span className="text-muted-foreground truncate">{x.project.client}</span>
-                                <span className="ml-auto whitespace-nowrap text-muted-foreground">their tasks <b className="text-foreground">{x.completed}/{x.tasks}</b> · {hm(x.hours)} h</span>
+                                <span className="ml-auto whitespace-nowrap text-muted-foreground">their tasks <b className="text-foreground">{x.completed}/{x.tasks}</b> · {hm(x.hours)}</span>
                               </div>
                               <ProgressBar size="sm" value={x.project.progress} />
                               <p className="text-[10px] text-muted-foreground">Project {x.project.progress}% complete{x.project.overdueTasks ? " · " + x.project.overdueTasks + " overdue" : ""}</p>
@@ -349,7 +349,7 @@ export const ReportProjectWork = () => {
                                 <span><b className="text-foreground">{p.openTasks}</b> open</span>
                                 <span className={p.overdueTasks ? "text-red-600 font-bold" : ""}><b>{p.overdueTasks}</b> overdue</span>
                                 <span><b className="text-foreground">{p.completedInPeriod}</b> done in period</span>
-                                <span><b className="text-foreground">{hm(p.hours)}</b> h logged{p.estimatedHours ? ` / ${p.estimatedHours} h estimated` : ""}</span>
+                                <span><b className="text-foreground">{hm(p.hours)}</b> logged{p.estimatedHours ? ` / ${hm(p.estimatedHours)} estimated` : ""}</span>
                               </div>
                             </div>
                             <Button variant="outline" size="sm" className="rounded-lg text-xs shrink-0" onClick={() => setOpen({ ...open, [p._id]: !isOpen })}>
@@ -362,7 +362,7 @@ export const ReportProjectWork = () => {
                               <Table>
                                 <TableHeader>
                                   <TableRow>
-                                    {["Staff", "Task Progress", "Tasks Done", "Done in Period", "Hours (h:m)", "Last Work"].map((h) => <TableHead key={h} className="text-xs">{h}</TableHead>)}
+                                    {["Staff", "Task Progress", "Tasks Done", "Done in Period", "Hours", "Last Work"].map((h) => <TableHead key={h} className="text-xs">{h}</TableHead>)}
                                   </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -476,13 +476,13 @@ export const ReportStaffWork = () => {
       sections: [
         {
           title: "Summary by Staff",
-          headers: ["Staff", "Work Time (h:m)", "Break (h:m)", "Work Start", "Work End", "Task Time (h:m)", `Target (${data.hoursPerDay || 8}h/day)`, "Tasks Completed", "Due / Overdue Now", "First Login", "Last Logout", "Projects"],
-          rows: rows.map((r) => [r.name, hm(r.workDay.workedSeconds / 3600), hm(r.workDay.breakSeconds / 3600), dateTime(r.workDay.firstStart), r.workDay.running ? "still working" : dateTime(r.workDay.lastEnd), hm(r.hours), `${r.targetHours}h`, r.completedCount, r.pendingCount, dateTime(r.firstLogin), dateTime(r.lastLogout), r.projects.join(", ") || "-"]),
+          headers: ["Staff", "Work Time", "Break", "Work Start", "Work End", "Task Time", `Target (${data.hoursPerDay || 8}h/day)`, "Tasks Completed", "Due / Overdue Now", "First Login", "Last Logout", "Projects"],
+          rows: rows.map((r) => [r.name, hm(r.workDay.workedSeconds / 3600), hm(r.workDay.breakSeconds / 3600), dateTime(r.workDay.firstStart), r.workDay.running ? "still working" : dateTime(r.workDay.lastEnd), hm(r.hours), hm(r.targetHours), r.completedCount, r.pendingCount, dateTime(r.firstLogin), dateTime(r.lastLogout), r.projects.join(", ") || "-"]),
           footer: ["Total", hm(sum("workSec") / 3600), "", "", "", hm(sum("hours")), "", sum("completedCount"), sum("pendingCount"), "", "", ""],
         },
         {
           title: "Work Log (time on tasks)",
-          headers: ["Staff", "Date", "Start – End", "Task", "Project", "Hours (h:m)"],
+          headers: ["Staff", "Date", "Start – End", "Task", "Project", "Hours"],
           rows: rows.flatMap((r) => r.entries.map((e: any) => [r.name, fmtDate(e.date), clockSpan(e.start, e.end), e.task, e.project || "-", hm(e.hours)])),
         },
         {
@@ -598,8 +598,8 @@ export const ReportStaffWork = () => {
                         </div>
 
                         <div className="space-y-3">
-                          <ProgressBar value={r.workProgress} label="Work time (Start Work … Stop Work)" sub={`${hm(r.workDay.workedSeconds / 3600)} of ${r.targetHours}h`} />
-                          <ProgressBar value={r.hoursProgress} label="Time on tasks" sub={`${hm(r.hours)} of ${r.targetHours}h`} />
+                          <ProgressBar value={r.workProgress} label="Work time (Start Work … Stop Work)" sub={`${hm(r.workDay.workedSeconds / 3600)} of ${hm(r.targetHours)}`} />
+                          <ProgressBar value={r.hoursProgress} label="Time on tasks" sub={`${hm(r.hours)} of ${hm(r.targetHours)}`} />
                           <ProgressBar value={r.taskProgress} label="Tasks" sub={`${r.completedCount} done · ${r.pendingCount} due/overdue`} tone={r.completedCount + r.pendingCount === 0 ? "bg-slate-300" : undefined} />
                         </div>
 
@@ -717,7 +717,7 @@ export const ReportCustomerWork = () => {
       sections: [
         {
           title: "Customers",
-          headers: ["Customer", "Projects (active)", "Progress", "Tasks Done", "Pending", "Overdue", "Due Today", "Done in Period", "Hours (h:m)", "Last Work"],
+          headers: ["Customer", "Projects (active)", "Progress", "Tasks Done", "Pending", "Overdue", "Due Today", "Done in Period", "Hours", "Last Work"],
           rows: rows.map((c) => [c.name, `${c.projects} (${c.activeProjects})`, `${c.progress}%`, `${c.completed} / ${c.totalTasks}`, c.open, c.overdue, c.dueToday, c.completedInPeriod, hm(c.hours), dateTime(c.lastWork)]),
         },
         {
@@ -805,7 +805,7 @@ export const ReportCustomerWork = () => {
                               <span className={c.overdue ? "text-red-600 font-bold" : ""}><b>{c.overdue}</b> overdue</span>
                               <span><b className="text-foreground">{c.dueToday}</b> due today</span>
                               <span><b className="text-foreground">{c.completedInPeriod}</b> done in period</span>
-                              <span><b className="text-foreground">{hm(c.hours)}</b> h logged</span>
+                              <span><b className="text-foreground">{hm(c.hours)}</b> logged</span>
                             </div>
                           </div>
                           <Button variant="outline" size="sm" className="rounded-lg text-xs shrink-0" onClick={() => setOpen({ ...open, [c._id]: !isOpen })}>
@@ -924,7 +924,7 @@ export function WorkOverview({ period, from = "", to = "", registerExport }: { p
       sections: [
         {
           title: "Staff — work done vs pending",
-          headers: ["Staff", "Progress", "Done / Total", "Pending", "Overdue", "Due Today", "Done in Period", "Work Time (h:m)", "Task Time (h:m)", "Active Projects", "Customers", "Last Active"],
+          headers: ["Staff", "Progress", "Done / Total", "Pending", "Overdue", "Due Today", "Done in Period", "Work Time", "Task Time", "Active Projects", "Customers", "Last Active"],
           rows: staff.map((r) => [r.name, `${r.progress}%`, `${r.completed} / ${r.total}`, r.open, r.overdue, r.dueToday, r.completedInPeriod, hm(r.workHours || 0), hm(r.hours), r.activeProjects, r.activeCustomers, dateTime(r.lastActivity)]),
         },
         ...(data.access?.customers ? [{

@@ -121,7 +121,7 @@ function TaskCard({ task, base }: { task: any; base: string }) {
           {task.overdue ? ` · ${task.daysOverdue} day${task.daysOverdue === 1 ? "" : "s"} overdue` : task.dueToday ? " · due today" : ""}
         </span>
         {done && <span className="text-emerald-700">Completed: <b className="font-semibold">{fmtDate(task.datefinished)}</b></span>}
-        <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" />{task.hours ? `${hm(task.hours)} h logged` : "No time logged"}</span>
+        <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" />{task.hours ? `${hm(task.hours)} logged` : "No time logged"}</span>
         {task.checklist?.total > 0 && <span className="inline-flex items-center gap-1"><ListChecks className="h-3 w-3" />Checklist {task.checklist.done}/{task.checklist.total}</span>}
         {task.comments > 0 && <span className="inline-flex items-center gap-1"><MessageSquare className="h-3 w-3" />{task.comments} comment{task.comments === 1 ? "" : "s"}</span>}
       </div>
@@ -143,7 +143,7 @@ function TaskCard({ task, base }: { task: any; base: string }) {
               {task.timeLogs.map((l: any, i: number) => (
                 <div key={i} className="flex justify-between gap-3 px-2.5 py-1.5">
                   <span>{fmtDate(l.date)}{l.start ? ` · ${clockTime(l.start)}${l.end ? ` – ${clockTime(l.end)}` : ""}` : ""}</span>
-                  <b>{hm(l.hours)} h</b>
+                  <b>{hm(l.hours)}</b>
                 </div>
               ))}
             </div>
@@ -212,7 +212,7 @@ export function StaffWorkReportDialog({
         { label: "Hours Logged", value: hm(s.hours || 0) },
       ],
       sections: (data.groups || []).map((g: any) => ({
-        title: `${GROUP_KIND[g.type]}: ${g.name}${g.customer?.name && g.type === "project" ? ` (${g.customer.name})` : ""} — ${g.completed}/${g.total} done${g.hours ? `, ${hm(g.hours)} h` : ""}`,
+        title: `${GROUP_KIND[g.type]}: ${g.name}${g.customer?.name && g.type === "project" ? ` (${g.customer.name})` : ""} — ${g.completed}/${g.total} done${g.hours ? `, ${hm(g.hours)}` : ""}`,
         headers: ["Task", "Description", "Status", "Priority", "Start", "Due", "Completed", "Hours"],
         rows: g.tasks.map((t: any) => [
           t.name,
@@ -269,7 +269,7 @@ export function StaffWorkReportDialog({
                 <Stat label="Overdue" value={s.overdue || 0} tone={s.overdue ? "text-red-600" : "text-foreground"} hint="past due date" active={show === "overdue"} onClick={() => pick("overdue")} />
                 <Stat label="Completed" value={s.completed || 0} tone="text-emerald-600" hint={`${s.completedInPeriod || 0} in this period`} active={show === "done"} onClick={() => pick("done")} />
                 <Stat label="Progress" value={`${s.progress || 0}%`} hint="completed of all tasks" />
-                <Stat label="Hours Logged" value={hm(s.hours || 0)} hint={s.otherHours ? `${hm(s.otherHours)} h on other work` : "in this period"} />
+                <Stat label="Hours Logged" value={hm(s.hours || 0)} hint={s.otherHours ? `${hm(s.otherHours)} on other work` : "in this period"} />
               </div>
               <div className="rounded-xl border p-3">
                 <div className="flex justify-between text-[11px] font-bold text-muted-foreground mb-1">
@@ -327,7 +327,7 @@ export function StaffWorkReportDialog({
                           <div className="flex gap-3 text-[11px] whitespace-nowrap">
                             <span><b>{g.open}</b> pending</span>
                             {g.overdue > 0 && <span className="text-red-600 font-bold">{g.overdue} overdue</span>}
-                            <span className="text-muted-foreground">{hm(g.hours)} h</span>
+                            <span className="text-muted-foreground">{hm(g.hours)}</span>
                           </div>
                         </button>
                         {isOpen && (

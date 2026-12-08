@@ -149,6 +149,12 @@ describe("Contacts list", () => {
     expect(screen.getAllByText("Priya Patel").length).toBeGreaterThan(0);
   });
 
+  it("/chat?open=<id>&reply=1 (Reply on a push notification) opens that chat with the message box focused", async () => {
+    render(<MemoryRouter initialEntries={["/admin/chat?open=u1&reply=1"]}><Chat /></MemoryRouter>);
+    await waitFor(() => expect(h.chatService.getHistory).toHaveBeenCalledWith("u1", undefined, undefined, undefined));
+    await waitFor(() => expect(document.activeElement).toBe(input()));
+  });
+
   it("never prints undefined / null / NaN on screen", async () => {
     const { container } = await renderChat();
     expect(container.textContent).not.toMatch(/\bundefined\b|\bnull\b|\bNaN\b/);
@@ -299,13 +305,21 @@ describe("Input bar", () => {
 });
 
 describe("Messages actions", () => {
-  it("only own messages have a delete button", async () => {
+  it("any message can be deleted for me; only own messages for everyone (WhatsApp)", async () => {
     await renderChat();
     await openContact("Ravi Shah");
     const incoming = (await screen.findByText("Hi Mona")).closest("div.flex")!;
     const outgoing = screen.getByText("Hello Ravi").closest("div.flex")!;
-    expect(within(incoming as HTMLElement).queryByTitle("Delete Message")).toBeNull();
-    expect(within(outgoing as HTMLElement).getByTitle("Delete Message")).toBeInTheDocument();
+    fireEvent.click(within(incoming as HTMLElement).getByTitle("Delete Message"));
+    let dialog = await screen.findByRole("alertdialog");
+    expect(within(dialog).getByRole("button", { name: "Delete for me" })).toBeInTheDocument();
+    expect(within(dialog).queryByRole("button", { name: "Delete for everyone" })).toBeNull();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    fireEvent.click(within(outgoing as HTMLElement).getByTitle("Delete Message"));
+    dialog = await screen.findByRole("alertdialog");
+    expect(within(dialog).getByRole("button", { name: "Delete for everyone" })).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Delete for me" })).toBeInTheDocument();
   });
 
   it("deleting a message asks for confirmation once before calling the API", async () => {

@@ -102,6 +102,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/hrms/components/ui/po
 import { Calendar } from "@/hrms/components/ui/calendar";
 import { realtimeService } from "@/hrms/services/RealtimeService";
 import { toast } from "@/hrms/components/ui/use-toast";
+import { formatHours } from "@/lib/duration";
 
 // ─── Tiny helpers ────────────────────────────────────────────────────────────
 
@@ -1961,7 +1962,7 @@ const EmployeePage = () => {
                 </div>
                 <div className="text-center">
                   <p className="text-[9px] uppercase font-bold text-slate-400 mb-1.5">Total Hours</p>
-                  <p className="text-xs font-semibold text-slate-700">{viewingAttendance.totalHours ? Number(viewingAttendance.totalHours).toFixed(2) : "0.00"} hrs</p>
+                  <p className="text-xs font-semibold text-slate-700">{formatHours(viewingAttendance.totalHours)}</p>
                 </div>
               </div>
 

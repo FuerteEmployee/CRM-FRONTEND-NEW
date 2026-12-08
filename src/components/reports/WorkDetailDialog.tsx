@@ -129,7 +129,7 @@ export function WorkDetailDialog({ kind, period, from = "", to = "", onClose }: 
         {r.lead && <span className="inline-flex items-center gap-1"><Target className="h-3 w-3" />Lead: {r.lead.name}</span>}
         <span className="inline-flex items-center gap-1"><User className="h-3 w-3" />{r.assignees.map((a: any) => a.name).join(", ") || "Not assigned"}</span>
         {r.checklist.total > 0 && <span className="inline-flex items-center gap-1"><CheckSquare className="h-3 w-3" />{r.checklist.done}/{r.checklist.total}</span>}
-        {r.hours > 0 && <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" />{hm(r.hours)} h</span>}
+        {r.hours > 0 && <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" />{hm(r.hours)}</span>}
       </div>
     </div>
   );
@@ -198,7 +198,7 @@ export function WorkDetailDialog({ kind, period, from = "", to = "", onClose }: 
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="flex-1"><Bar value={r.progress} /></div>
-                  <span className="text-[11px] whitespace-nowrap"><b>{r.done}/{r.total}</b> done · {r.progress}% · <span className={r.overdue ? "text-red-600 font-bold" : ""}>{r.overdue} overdue</span> · {hm(r.hours)} h</span>
+                  <span className="text-[11px] whitespace-nowrap"><b>{r.done}/{r.total}</b> done · {r.progress}% · <span className={r.overdue ? "text-red-600 font-bold" : ""}>{r.overdue} overdue</span> · {hm(r.hours)}</span>
                 </div>
                 <div><p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground mb-1">Working on it</p>{staffChips(r.staff)}</div>
               </div>

@@ -28,6 +28,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useCurrency } from "@/context/CurrencyContext";
 import { formatDate, formatDateTime } from "@/lib/dateFormat";
 import { cn } from "@/lib/utils";
+import { formatHours } from "@/lib/duration";
 
 // ── Shared ────────────────────────────────────────────────────────────────
 
@@ -237,10 +238,8 @@ export function ProjectTasksTab({
 
 // ── Timesheets ────────────────────────────────────────────────────────────
 
-const formatHM = (hoursFloat: number): string => {
-  const totalMinutes = Math.round((hoursFloat || 0) * 60);
-  return `${String(Math.floor(totalMinutes / 60)).padStart(2, "0")}:${String(totalMinutes % 60).padStart(2, "0")}`;
-};
+// "1h 30m 00s" — the CRM-wide time format.
+const formatHM = (hoursFloat: number): string => formatHours(hoursFloat);
 
 export function ProjectTimesheetsTab({ entries, tasks, staff }: { entries: any[]; tasks: any[]; staff: any[] }) {
   const staffNames = useStaffNames(staff);
@@ -259,7 +258,7 @@ export function ProjectTimesheetsTab({ entries, tasks, staff }: { entries: any[]
         <Table>
           <TableHeader>
             <TableRow>
-              {["Member", "Task", "Date", "Time (h:m)", "Billable"].map((h) => <TableHead key={h}>{h}</TableHead>)}
+              {["Member", "Task", "Date", "Time", "Billable"].map((h) => <TableHead key={h}>{h}</TableHead>)}
             </TableRow>
           </TableHeader>
           <TableBody>

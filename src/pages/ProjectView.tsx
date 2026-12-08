@@ -100,6 +100,7 @@ import { RichTextContent } from "@/components/shared/RichTextContent";
 import { RichTextEditor } from "@/components/shared/RichTextEditor";
 import { useCurrency } from "@/context/CurrencyContext";
 import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty } from "@/components/ui/table";
+import { formatHours } from "@/lib/duration";
 
 const statusConfig = [
   { id: 1, label: "Not Started", color: "bg-slate-100 text-slate-700 border-slate-200" },
@@ -129,12 +130,8 @@ const TAB_VISIBILITY_IDS: Record<string, string[]> = {
   Activity: ["project_activity"],
 };
 
-const formatHM = (hoursFloat: number): string => {
-  const totalMinutes = Math.round((hoursFloat || 0) * 60);
-  const h = Math.floor(totalMinutes / 60);
-  const m = totalMinutes % 60;
-  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
-};
+// "1h 30m 00s" — the CRM-wide time format.
+const formatHM = (hoursFloat: number): string => formatHours(hoursFloat);
 
 export default function ProjectView() {
   const { id } = useParams();
@@ -606,7 +603,7 @@ export default function ProjectView() {
                     <BarChart data={chartData}>
                       <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
                       <XAxis dataKey="label" className="text-[10px]" />
-                      <YAxis className="text-[10px]" tickFormatter={(v: any) => formatHM(Number(v))} />
+                      <YAxis className="text-[10px]" unit="h" allowDecimals={false} />
                       <Tooltip formatter={(v: any) => [formatHM(Number(v)), "Logged Hours"]} />
                       <Bar dataKey="hours" name="Logged Hours" fill="hsl(199, 89%, 48%)" radius={[4, 4, 0, 0]} />
                     </BarChart>

@@ -66,6 +66,7 @@ import { StatCard, safeFormat, statusColor } from "@/hrms/components/staff/HRMSS
 import { realtimeService } from "@/hrms/services/RealtimeService";
 import { holidayService, type Holiday } from "@/hrms/services/holidayService";
 import { ImportAttendanceDialog } from "@/hrms/components/staff/ImportAttendanceDialog";
+import { formatHours } from "@/lib/duration";
 
 const fmtTime = (time?: string) => {
   if (!time) return null;
@@ -1267,7 +1268,7 @@ const AttendanceDashboardPage: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-100 text-center">
                 <div>
                   <p className="text-[9px] uppercase font-bold text-slate-400 mb-1">Total Hours</p>
-                  <p className="text-sm font-bold text-slate-700">{viewingAttendance.totalHours ? Number(viewingAttendance.totalHours).toFixed(2) : "0.00"} hrs</p>
+                  <p className="text-sm font-bold text-slate-700">{formatHours(viewingAttendance.totalHours)}</p>
                 </div>
                 <div>
                   <p className="text-[9px] uppercase font-bold text-slate-400 mb-1">Geo Status</p>

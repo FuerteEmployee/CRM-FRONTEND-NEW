@@ -20,6 +20,7 @@ import { taskService } from "@/api/services/task.service";
 import { staffService } from "@/api/services/staff.service";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useTableSort, sortRows } from "@/lib/tableSort";
+import { formatHours } from "@/lib/duration";
 
 const TIME_SORT_KEYS = new Set(["task", "project", "member", "hours", "billable", "date"]);
 
@@ -255,10 +256,10 @@ const TimeTracking = () => {
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <Card><CardContent className="p-4 flex items-center gap-3"><div className="p-2 rounded-lg bg-primary/10"><Clock className="h-5 w-5 text-primary" /></div><div><p className="text-2xl font-bold">{todayHours.toFixed(1)}h</p><p className="text-xs text-muted-foreground">Today</p></div></CardContent></Card>
-          <Card><CardContent className="p-4 flex items-center gap-3"><div className="p-2 rounded-lg bg-info/10"><Timer className="h-5 w-5 text-info" /></div><div><p className="text-2xl font-bold">{weekHours.toFixed(1)}h</p><p className="text-xs text-muted-foreground">Last 7 Days</p></div></CardContent></Card>
-          <Card><CardContent className="p-4 flex items-center gap-3"><div className="p-2 rounded-lg bg-success/10"><BarChart3 className="h-5 w-5 text-success" /></div><div><p className="text-2xl font-bold">{totalHours.toFixed(1)}h</p><p className="text-xs text-muted-foreground">Total</p></div></CardContent></Card>
-          <Card><CardContent className="p-4 flex items-center gap-3"><div className="p-2 rounded-lg bg-warning/10"><Clock className="h-5 w-5 text-warning" /></div><div><p className="text-2xl font-bold">{billableHours.toFixed(1)}h</p><p className="text-xs text-muted-foreground">Billable</p></div></CardContent></Card>
+          <Card><CardContent className="p-4 flex items-center gap-3"><div className="p-2 rounded-lg bg-primary/10"><Clock className="h-5 w-5 text-primary" /></div><div><p className="text-2xl font-bold">{formatHours(todayHours)}</p><p className="text-xs text-muted-foreground">Today</p></div></CardContent></Card>
+          <Card><CardContent className="p-4 flex items-center gap-3"><div className="p-2 rounded-lg bg-info/10"><Timer className="h-5 w-5 text-info" /></div><div><p className="text-2xl font-bold">{formatHours(weekHours)}</p><p className="text-xs text-muted-foreground">Last 7 Days</p></div></CardContent></Card>
+          <Card><CardContent className="p-4 flex items-center gap-3"><div className="p-2 rounded-lg bg-success/10"><BarChart3 className="h-5 w-5 text-success" /></div><div><p className="text-2xl font-bold">{formatHours(totalHours)}</p><p className="text-xs text-muted-foreground">Total</p></div></CardContent></Card>
+          <Card><CardContent className="p-4 flex items-center gap-3"><div className="p-2 rounded-lg bg-warning/10"><Clock className="h-5 w-5 text-warning" /></div><div><p className="text-2xl font-bold">{formatHours(billableHours)}</p><p className="text-xs text-muted-foreground">Billable</p></div></CardContent></Card>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3">
@@ -289,7 +290,7 @@ const TimeTracking = () => {
                       <TableCell className="font-medium">{taskName(entry.task)}</TableCell>
                       <TableCell className="text-muted-foreground">{projectName(entry)}</TableCell>
                       <TableCell className="text-muted-foreground">{memberName(entry)}</TableCell>
-                      <TableCell>{entry.hours}h</TableCell>
+                      <TableCell className="tabular-nums whitespace-nowrap">{formatHours(entry.hours)}</TableCell>
                       <TableCell><Badge variant="outline" className={entry.billable ? "bg-success/10 text-success border-success/20" : "bg-muted text-muted-foreground"}>{entry.billable ? "Yes" : "No"}</Badge></TableCell>
                       <TableCell className="text-muted-foreground">{entry.date ? formatDate(entry.date) : "-"}</TableCell>
                       <TableCell className={STICKY_ACTION_CELL}>
@@ -319,7 +320,7 @@ const TimeTracking = () => {
             <div><p className="text-xs text-muted-foreground">Task</p><p className="text-sm font-medium">{taskName(viewItem.task)}</p></div>
             <div><p className="text-xs text-muted-foreground">Project</p><p className="text-sm">{projectName(viewItem)}</p></div>
             <div><p className="text-xs text-muted-foreground">Member</p><p className="text-sm">{memberName(viewItem)}</p></div>
-            <div><p className="text-xs text-muted-foreground">Hours</p><p className="text-sm">{viewItem.hours}h</p></div>
+            <div><p className="text-xs text-muted-foreground">Hours</p><p className="text-sm">{formatHours(viewItem.hours)}</p></div>
             <div><p className="text-xs text-muted-foreground">Billable</p><p className="text-sm">{viewItem.billable ? "Yes" : "No"}</p></div>
             <div><p className="text-xs text-muted-foreground">Date</p><p className="text-sm">{viewItem.date ? formatDate(viewItem.date) : "-"}</p></div>
           </div></div>)}

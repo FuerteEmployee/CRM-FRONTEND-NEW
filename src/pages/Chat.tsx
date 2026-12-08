@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { Fragment, useState, useEffect, useRef } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -49,7 +49,22 @@ import {
   MicOff,
   ClipboardList,
   Upload,
+  CornerUpLeft,
+  Copy,
 } from "lucide-react";
+import {
+  ReplyQuote,
+  ReplyBar,
+  ReactionChips,
+  ReactionPicker,
+  attachmentSummary,
+  deletedText,
+  DELETED_PLACEHOLDER,
+  type ChatPerson,
+  type ChatReplyTo,
+  type ChatReaction,
+} from "@/components/chat/MessageExtras";
+import { dayKey, dayLabel } from "@/components/chat/chatDates";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useDictation } from "@/lib/dictation";
 import { LinkifiedText } from "@/components/chat/LinkifiedText";
@@ -121,6 +136,10 @@ interface ChatMessage {
   kind?: "text" | "call" | "task"; // "call" = note the server writes when a call ends
   call?: { type: "voice" | "video"; status: string; durationSec?: number };
   task?: { taskId: string; name: string }; // kind "task": a task was made from a message
+  // Deleted for everyone: a placeholder that says who deleted it.
+  deleted?: { by?: ChatPerson | null; at?: string } | null;
+  replyTo?: ChatReplyTo | null; // the quoted message
+  reactions?: ChatReaction[];
 
   createdAt: string;
   read?: boolean;
@@ -152,6 +171,7 @@ const isFileDrag = (e: React.DragEvent | DragEvent) => Array.from(e.dataTransfer
 
 /** Contact-list preview for a message that may be only files. */
 const messagePreview = (msg: ChatMessage) => {
+  if (msg.deleted?.by) return DELETED_PLACEHOLDER;
   if (msg.message) return msg.message;
   const files = msg.attachments || [];
   if (files.length === 1) return `📎 ${files[0].name}`;
@@ -191,6 +211,10 @@ const Chat = () => {
   const [isClearOpen, setIsClearOpen] = useState(false);
   // Asked before anything is deleted / left for good.
   const [deleteMsgId, setDeleteMsgId] = useState<string | null>(null);
+  // Reply (quote): the message shown above the message box until sent / cancelled.
+  const [replyingTo, setReplyingTo] = useState<ChatMessage | null>(null);
+  // Clicking a quote briefly highlights the original.
+  const [highlightId, setHighlightId] = useState<string | null>(null);
   const [groupAction, setGroupAction] = useState<"delete" | "exit" | null>(null);
   // Last send failed: the text stays in the box and a "Failed — Retry" line shows.
   const [sendFailed, setSendFailed] = useState(false);
@@ -236,6 +260,7 @@ const Chat = () => {
     setChatSearch("");
     setChatSearchOpen(false);
     setSendFailed(false);
+    setReplyingTo(null);
   }, [selectedContact?._id]);
 
   // The message box grows with the text (Shift+Enter = new line), up to ~5 lines.
@@ -324,8 +349,28 @@ const Chat = () => {
       }
     });
 
+    // "Delete for me" (only my tabs get this).
     socketRef.current.on("messageDeleted", (msgId: string) => {
       setMessages((prev) => prev.filter((m) => m._id !== msgId));
+      setReplyingTo((r) => (r?._id === msgId ? null : r));
+    });
+
+    // "Delete for everyone": the bubble becomes the placeholder; quotes of it say so.
+    socketRef.current.on("messageUpdated", (upd: ChatMessage) => {
+      if (!upd?._id) return;
+      const gone = !!upd.deleted?.by;
+      setMessages((prev) =>
+        prev.map((m) => {
+          if (m._id === upd._id) return { ...m, ...upd, sender: m.sender || upd.sender };
+          if (gone && m.replyTo?.messageId === upd._id) return { ...m, replyTo: { ...m.replyTo, deleted: true, content: "", attachments: "" } };
+          return m;
+        }),
+      );
+      if (gone) setReplyingTo((r) => (r?._id === upd._id ? null : r));
+    });
+
+    socketRef.current.on("messageReactions", ({ messageId, reactions }: { messageId: string; reactions: ChatReaction[] }) => {
+      setMessages((prev) => prev.map((m) => (m._id === messageId ? { ...m, reactions } : m)));
     });
 
     // Back online after the connection dropped (Wi-Fi change, laptop sleep):
@@ -392,21 +437,36 @@ const Chat = () => {
   }, []);
 
   // /chat?open=<staff id or group id> (a chat / call notification) opens that chat.
+  // &reply=1 ("Reply" on a push notification) also puts the cursor in the message box.
   const [searchParams, setSearchParams] = useSearchParams();
   const openParam = searchParams.get("open");
+  const replyParam = searchParams.get("reply") === "1";
+  const [focusComposerFor, setFocusComposerFor] = useState<string | null>(null);
   useEffect(() => {
     if (!openParam || contacts.length === 0) return;
     const target = contacts.find((c) => c._id === openParam);
     if (target && selectedContactRef.current?._id !== target._id) setSelectedContact(target);
+    if (target && replyParam) setFocusComposerFor(target._id);
     setSearchParams(
       (prev) => {
         const next = new URLSearchParams(prev);
         next.delete("open");
+        next.delete("reply");
         return next;
       },
       { replace: true },
     );
-  }, [openParam, contacts, setSearchParams]);
+  }, [openParam, replyParam, contacts, setSearchParams]);
+
+  // The message box is there once that chat is open.
+  useEffect(() => {
+    if (!focusComposerFor || selectedContact?._id !== focusComposerFor) return;
+    const t = setTimeout(() => {
+      messageBoxRef.current?.focus();
+      setFocusComposerFor(null);
+    }, 50);
+    return () => clearTimeout(t);
+  }, [focusComposerFor, selectedContact?._id, loadingHistory]);
 
   const scrollToBottom = () => {
     if (scrollRef.current) {
@@ -615,13 +675,17 @@ const Chat = () => {
     if (!text && files.length === 0) return;
 
     setSendFailed(false);
+    const quoteId = replyingTo?._id;
     if (files.length > 0) {
       // Files (with the typed text as caption) go in one message.
       setSending(true);
       try {
-        const sentMsg = await chatService.sendFiles(selectedContact._id, files, text, selectedContact.isGroup);
+        const sentMsg = quoteId
+          ? await chatService.sendFiles(selectedContact._id, files, text, selectedContact.isGroup, quoteId)
+          : await chatService.sendFiles(selectedContact._id, files, text, selectedContact.isGroup);
         setPendingFiles([]);
         setMessage("");
+        setReplyingTo(null);
         setMessages((prev) => [
           ...prev,
           {
@@ -647,11 +711,10 @@ const Chat = () => {
     const msgToSend = message;
     setMessage(""); // clear optimistic
     try {
-      const sentMsg = await chatService.sendMessage(
-        selectedContact._id,
-        msgToSend,
-        selectedContact.isGroup
-      );
+      const sentMsg = quoteId
+        ? await chatService.sendMessage(selectedContact._id, msgToSend, selectedContact.isGroup, quoteId)
+        : await chatService.sendMessage(selectedContact._id, msgToSend, selectedContact.isGroup);
+      setReplyingTo(null);
       setMessages((prev) => [
         ...prev,
         {
@@ -671,17 +734,74 @@ const Chat = () => {
     }
   };
 
-  // Runs only after "Delete this message?" is confirmed.
-  const handleDeleteMessage = async (msgId: string) => {
+  // "Delete for everyone": the sender, or a group's admin (not a placeholder twice).
+  const canDeleteForEveryone = (m: ChatMessage) =>
+    !m.deleted?.by &&
+    (m.sender._id === currentUser?._id || (!!selectedContact?.isGroup && selectedContact.groupAdmin === currentUser?._id));
+
+  // Runs only after "Delete this message?" is answered with "for me" / "for everyone".
+  const handleDeleteMessage = async (msgId: string, mode: "me" | "everyone") => {
     try {
-      await chatService.deleteMessage(msgId);
-      setMessages((prev) => prev.filter((m) => m._id !== msgId));
+      const res = await chatService.deleteMessage(msgId, mode);
+      if (mode === "me") {
+        setMessages((prev) => prev.filter((m) => m._id !== msgId));
+      } else {
+        const tomb = res?.tombstone;
+        const by = tomb?.deleted?.by || { _id: currentUser?._id || "", firstname: currentUser?.firstname, lastname: currentUser?.lastname };
+        setMessages((prev) =>
+          prev.map((m) => {
+            if (m._id === msgId) return { ...m, message: "", attachments: [], reactions: [], replyTo: null, deleted: { by, at: tomb?.deleted?.at } };
+            if (m.replyTo?.messageId === msgId) return { ...m, replyTo: { ...m.replyTo, deleted: true, content: "", attachments: "" } };
+            return m;
+          }),
+        );
+      }
+      setReplyingTo((r) => (r?._id === msgId ? null : r));
     } catch (error) {
       showError(error);
     } finally {
       setDeleteMsgId(null);
     }
   };
+
+  // Emoji reaction: the server answers with the message's reactions (others get them live).
+  const handleReact = async (msgId: string, emoji: string) => {
+    try {
+      const res = await chatService.react(msgId, emoji);
+      if (Array.isArray(res?.reactions)) {
+        setMessages((prev) => prev.map((m) => (m._id === msgId ? { ...m, reactions: res.reactions } : m)));
+      }
+    } catch (error) {
+      showError(error);
+    }
+  };
+
+  const startReply = (m: ChatMessage) => {
+    setReplyingTo(m);
+    setTimeout(() => messageBoxRef.current?.focus(), 0);
+  };
+
+  const copyMessage = (m: ChatMessage) => {
+    navigator.clipboard?.writeText(m.message).then(
+      () => toast({ title: "Message copied" }),
+      () => showError(new Error("Could not copy the message")),
+    );
+  };
+
+  // Clicking a quote: scroll to the original and flash it, if it is loaded.
+  const jumpToMessage = (id: string) => {
+    const el = scrollRef.current?.querySelector(`[data-message-id="${id}"]`) as HTMLElement | null;
+    if (!el) {
+      toast({ title: "Original message not loaded", description: 'Use "Load previous messages" to see older messages.' });
+      return;
+    }
+    el.scrollIntoView?.({ behavior: "smooth", block: "center" });
+    setHighlightId(id);
+    setTimeout(() => setHighlightId((h) => (h === id ? null : h)), 1600);
+  };
+
+  const replyName = (m: ChatMessage) => (m.sender._id === currentUser?._id ? "You" : `${m.sender.firstname || ""} ${m.sender.lastname || ""}`.trim());
+  const replySnippet = (m: ChatMessage) => m.message || attachmentSummary(m.attachments);
 
   // ⋮ > Clear chat — hides the messages for me only.
   const handleClearChat = async () => {
@@ -776,6 +896,164 @@ const Chat = () => {
         ? `${contactTitle} is offline`
         : "";
   const canCall = !callDisabledReason;
+
+  // Small buttons next to a bubble, shown on hover.
+  const hoverBtn = "opacity-0 group-hover:opacity-100 focus:opacity-100 data-[state=open]:opacity-100 transition-opacity p-1.5 rounded-full shrink-0";
+
+  /** One message: a call / task line, or a bubble (with quote, reactions and its actions). */
+  const renderMessage = (msg: ChatMessage, idx: number, newDay: boolean) => {
+    const isGroup = !!selectedContact?.isGroup;
+    const isSequential = !newDay && idx > 0 && visibleMessages[idx - 1].sender._id === msg.sender._id;
+    const isMe = msg.sender._id === currentUser?._id;
+    const isDeleted = !!msg.deleted?.by;
+
+    // A finished call: a small centred line instead of a bubble.
+    if (!isDeleted && msg.kind === "call" && msg.call) {
+      const { type, status } = msg.call;
+      const label = type === "video" ? "video call" : "voice call";
+      const missedForMe = !isMe && (status === "missed" || status === "cancelled");
+      const text =
+        status === "completed"
+          ? msg.message
+          : isMe
+            ? `${type === "video" ? "🎥" : "📞"} ${status === "rejected" ? "Call declined" : status === "cancelled" ? "Call cancelled" : "No answer"}`
+            : status === "rejected"
+              ? `${type === "video" ? "🎥" : "📞"} You declined a ${label}`
+              : `${type === "video" ? "🎥" : "📞"} Missed ${label}`;
+      return (
+        <div key={msg._id} data-message-id={msg._id} className="flex justify-center mt-4">
+          <span
+            className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs border ${missedForMe ? "border-destructive/30 bg-destructive/10 text-destructive" : "bg-muted text-muted-foreground"}`}
+          >
+            {isGroup && <span className="font-semibold">{msg.sender.firstname}:</span>}
+            {text}
+            <span className="opacity-70">{format(new Date(msg.createdAt), "hh:mm a")}</span>
+          </span>
+        </div>
+      );
+    }
+
+    // A task was made from a message: centred line with a link to the task.
+    if (!isDeleted && msg.kind === "task" && msg.task) {
+      const taskId = msg.task.taskId;
+      return (
+        <div key={msg._id} data-message-id={msg._id} className="flex justify-center mt-4">
+          <span className="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full border bg-muted px-3 py-1 text-xs text-muted-foreground">
+            <ClipboardList className="h-3.5 w-3.5 text-primary" />
+            <span>{isMe ? "You" : msg.sender.firstname} created a task:</span>
+            <button
+              type="button"
+              onClick={() => openTask(taskId)}
+              className="font-semibold text-primary underline underline-offset-2 hover:opacity-80"
+              title="Open task"
+            >
+              {msg.task.name}
+            </button>
+            <span className="opacity-70">{format(new Date(msg.createdAt), "hh:mm a")}</span>
+          </span>
+        </div>
+      );
+    }
+
+    // A deleted message can only be deleted for me — no reply, reaction, copy or task.
+    const myReaction = (msg.reactions || []).find((r) => r.user?._id === currentUser?._id)?.emoji || null;
+    const actions = (
+      <div className={`inline-flex items-center ${isMe ? "mr-1" : "ml-1 flex-row-reverse"}`}>
+        {!isDeleted && (
+          <ReactionPicker
+            current={myReaction}
+            onPick={(emoji) => handleReact(msg._id, emoji)}
+            className={`${hoverBtn} text-muted-foreground hover:bg-muted`}
+          />
+        )}
+        {!isDeleted && (
+          <button onClick={() => startReply(msg)} className={`${hoverBtn} text-muted-foreground hover:bg-muted`} title="Reply" aria-label="Reply">
+            <CornerUpLeft className="h-4 w-4" />
+          </button>
+        )}
+        {!isDeleted && msg.message && (
+          <button onClick={() => copyMessage(msg)} className={`${hoverBtn} text-muted-foreground hover:bg-muted`} title="Copy" aria-label="Copy message">
+            <Copy className="h-4 w-4" />
+          </button>
+        )}
+        {!isDeleted && canCreateTask && (msg.message || msg.attachments?.length) ? (
+          <button
+            onClick={() => setTaskSource(msg)}
+            className={`${hoverBtn} text-primary hover:bg-primary/10`}
+            title="Create Task from this message"
+            aria-label="Create Task from this message"
+          >
+            <ClipboardList className="h-4 w-4" />
+          </button>
+        ) : null}
+        <button
+          onClick={() => setDeleteMsgId(msg._id)}
+          className={`${hoverBtn} text-destructive hover:bg-destructive/10`}
+          title="Delete Message"
+          aria-label="Delete Message"
+        >
+          <Trash2 className="h-4 w-4" />
+        </button>
+      </div>
+    );
+
+    let roundedClass = "rounded-2xl";
+    if (isMe) {
+      roundedClass += isSequential ? " rounded-tr-sm" : " rounded-tl-xl rounded-bl-sm";
+    } else {
+      roundedClass += isSequential ? " rounded-tl-sm" : " rounded-tr-xl rounded-br-sm";
+    }
+    const colors = isDeleted ? "bg-muted text-muted-foreground" : isMe ? "bg-primary text-primary-foreground" : "bg-muted";
+    const highlight = highlightId === msg._id ? " ring-2 ring-amber-400" : "";
+
+    return (
+      <div
+        key={msg._id}
+        data-message-id={msg._id}
+        className={`flex group items-center ${isSequential ? "mt-1" : "mt-4"} ${isMe ? "justify-end" : "justify-start"}`}
+      >
+        {isMe && actions}
+        <div className={`inline-flex max-w-[70%] min-w-0 flex-col ${isMe ? "items-end" : "items-start"}`}>
+          <div className={`max-w-full px-3 py-1.5 ${roundedClass} shadow-sm transition-shadow ${colors}${highlight}`}>
+            {!isMe && isGroup && <span className="text-[10px] font-bold block text-primary mb-0.5">{msg.sender.firstname}</span>}
+            {isDeleted ? (
+              <p className="text-sm italic" data-testid="deleted-message">
+                {deletedText(msg, currentUser?._id, isGroup)}
+              </p>
+            ) : (
+              <>
+                {msg.replyTo && <ReplyQuote replyTo={msg.replyTo} meId={currentUser?._id} mine={isMe} onOpen={jumpToMessage} />}
+                {msg.attachments && msg.attachments.length > 0 && (
+                  <ChatAttachments messageId={msg._id} attachments={msg.attachments} onError={showError} />
+                )}
+                {msg.message && (
+                  <LinkifiedText
+                    text={msg.message}
+                    className="text-sm break-words whitespace-pre-wrap"
+                    linkClassName={`underline underline-offset-2 font-medium ${isMe ? "text-primary-foreground" : "text-primary"}`}
+                  />
+                )}
+              </>
+            )}
+            <p
+              className={`flex items-center justify-end gap-1 text-[10px] mt-0.5 ${isMe && !isDeleted ? "text-primary-foreground/80" : "text-muted-foreground"}`}
+            >
+              {format(new Date(msg.createdAt), "hh:mm a")}
+              {isMe && !isDeleted && (
+                msg.read ? <CheckCheck className="h-3.5 w-3.5 text-[#34B7F1]" /> : <Check className="h-3.5 w-3.5 text-primary-foreground/50" />
+              )}
+            </p>
+          </div>
+          {!isDeleted && (
+            <ReactionChips reactions={msg.reactions || []} meId={currentUser?._id} onRemoveMine={(emoji) => handleReact(msg._id, emoji)} />
+          )}
+        </div>
+        {!isMe && actions}
+      </div>
+    );
+  };
+
+  const deleteTarget = deleteMsgId ? messages.find((m) => m._id === deleteMsgId) || null : null;
 
   return (
     <DashboardLayout>
@@ -1079,116 +1357,21 @@ const Chat = () => {
                           </div>
                         )}
                         {visibleMessages.map((msg, idx) => {
-                          const isSequential = idx > 0 && visibleMessages[idx - 1].sender._id === msg.sender._id;
-                          const isMe = msg.sender._id === currentUser?._id;
-
-                          // A finished call: a small centred line instead of a bubble.
-                          if (msg.kind === "call" && msg.call) {
-                            const { type, status } = msg.call;
-                            const label = type === "video" ? "video call" : "voice call";
-                            const missedForMe = !isMe && (status === "missed" || status === "cancelled");
-                            const text =
-                              status === "completed"
-                                ? msg.message
-                                : isMe
-                                  ? `${type === "video" ? "🎥" : "📞"} ${status === "rejected" ? "Call declined" : status === "cancelled" ? "Call cancelled" : "No answer"}`
-                                  : status === "rejected"
-                                    ? `${type === "video" ? "🎥" : "📞"} You declined a ${label}`
-                                    : `${type === "video" ? "🎥" : "📞"} Missed ${label}`;
-                            return (
-                              <div key={msg._id} className="flex justify-center mt-4">
-                                <span
-                                  className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs border ${missedForMe ? "border-destructive/30 bg-destructive/10 text-destructive" : "bg-muted text-muted-foreground"}`}
-                                >
-                                  {selectedContact.isGroup && <span className="font-semibold">{msg.sender.firstname}:</span>}
-                                  {text}
-                                  <span className="opacity-70">{format(new Date(msg.createdAt), "hh:mm a")}</span>
-                                </span>
-                              </div>
-                            );
-                          }
-
-                          // A task was made from a message: centred line with a link to the task.
-                          if (msg.kind === "task" && msg.task) {
-                            const taskId = msg.task.taskId;
-                            return (
-                              <div key={msg._id} className="flex justify-center mt-4">
-                                <span className="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full border bg-muted px-3 py-1 text-xs text-muted-foreground">
-                                  <ClipboardList className="h-3.5 w-3.5 text-primary" />
-                                  <span>{isMe ? "You" : msg.sender.firstname} created a task:</span>
-                                  <button
-                                    type="button"
-                                    onClick={() => openTask(taskId)}
-                                    className="font-semibold text-primary underline underline-offset-2 hover:opacity-80"
-                                    title="Open task"
-                                  >
-                                    {msg.task.name}
-                                  </button>
-                                  <span className="opacity-70">{format(new Date(msg.createdAt), "hh:mm a")}</span>
-                                </span>
-                              </div>
-                            );
-                          }
-
-                          const taskButton = canCreateTask && (msg.message || msg.attachments?.length) ? (
-                            <button
-                              onClick={() => setTaskSource(msg)}
-                              className={`${isMe ? "mr-1" : "ml-1"} opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity text-primary p-2 rounded-full hover:bg-primary/10 shrink-0`}
-                              title="Create Task from this message"
-                              aria-label="Create Task from this message"
-                            >
-                              <ClipboardList className="h-4 w-4" />
-                            </button>
-                          ) : null;
-
-                          let roundedClass = "rounded-2xl";
-                          if (isMe) {
-                            roundedClass += isSequential ? " rounded-tr-sm" : " rounded-tl-xl rounded-bl-sm";
-                          } else {
-                            roundedClass += isSequential ? " rounded-tl-sm" : " rounded-tr-xl rounded-br-sm";
-                          }
-
+                          // A centred date pill above the first message of each day.
+                          const newDay = idx === 0 || dayKey(visibleMessages[idx - 1].createdAt) !== dayKey(msg.createdAt);
                           return (
-                          <div
-                            key={msg._id}
-                            className={`flex group items-center ${isSequential ? "mt-1" : "mt-4"} ${isMe ? "justify-end" : "justify-start"}`}
-                          >
-                            {isMe && taskButton}
-                            {isMe && (
-                              <button
-                                onClick={() => setDeleteMsgId(msg._id)}
-                                className="mr-2 opacity-0 group-hover:opacity-100 transition-opacity text-destructive p-2 rounded-full hover:bg-destructive/10 shrink-0"
-                                title="Delete Message"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </button>
-                            )}
-                            <div
-                              className={`max-w-[70%] px-3 py-1.5 ${roundedClass} shadow-sm ${isMe ? "bg-primary text-primary-foreground" : "bg-muted"}`}
-                            >
-                              {!isMe && selectedContact.isGroup && <span className="text-[10px] font-bold block text-primary mb-0.5">{msg.sender.firstname}</span>}
-                              {msg.attachments && msg.attachments.length > 0 && (
-                                <ChatAttachments messageId={msg._id} attachments={msg.attachments} onError={showError} />
+                            <Fragment key={msg._id}>
+                              {newDay && (
+                                <div className="flex justify-center mt-4 mb-1" role="separator" aria-label={dayLabel(msg.createdAt)}>
+                                  <span className="rounded-full bg-muted px-3 py-0.5 text-[11px] font-medium text-muted-foreground shadow-sm" data-testid="chat-day">
+                                    {dayLabel(msg.createdAt)}
+                                  </span>
+                                </div>
                               )}
-                              {msg.message && (
-                                <LinkifiedText
-                                  text={msg.message}
-                                  className="text-sm break-words whitespace-pre-wrap"
-                                  linkClassName={`underline underline-offset-2 font-medium ${isMe ? "text-primary-foreground" : "text-primary"}`}
-                                />
-                              )}
-                              <p
-                                className={`flex items-center justify-end gap-1 text-[10px] mt-0.5 ${isMe ? "text-primary-foreground/80" : "text-muted-foreground"}`}
-                              >
-                                {format(new Date(msg.createdAt), "hh:mm a")}
-                                {isMe && (
-                                  msg.read ? <CheckCheck className="h-3.5 w-3.5 text-[#34B7F1]" /> : <Check className="h-3.5 w-3.5 text-primary-foreground/50" />
-                                )}
-                              </p>
-                            </div>
-                            {!isMe && taskButton}
-                          </div>
-                        )})}
+                              {renderMessage(msg, idx, newDay)}
+                            </Fragment>
+                          );
+                        })}
                       </>
                     )}
                   </div>
@@ -1196,6 +1379,10 @@ const Chat = () => {
 
                 {/* Message input */}
                 <div className="p-3 border-t">
+                  {/* Replying to a message: shown until sent or ✕ */}
+                  {replyingTo && (
+                    <ReplyBar name={replyName(replyingTo)} text={replySnippet(replyingTo)} onCancel={() => setReplyingTo(null)} />
+                  )}
                   {/* Files picked with 📎, waiting to be sent */}
                   {pendingFiles.length > 0 && (
                     <div className="flex flex-wrap gap-2 mb-2">
@@ -1260,6 +1447,10 @@ const Chat = () => {
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       onKeyDown={(e) => {
+                        if (e.key === "Escape" && replyingTo) {
+                          setReplyingTo(null);
+                          return;
+                        }
                         if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                           e.preventDefault();
                           handleSend();
@@ -1412,23 +1603,33 @@ const Chat = () => {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Delete one of my messages — asked first */}
+      {/* Delete a message — for me (anyone), or for everyone (sender / group admin) */}
       <AlertDialog open={!!deleteMsgId} onOpenChange={(open) => !open && setDeleteMsgId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this message?</AlertDialogTitle>
             <AlertDialogDescription>
-              It will be removed for everyone in this chat. This cannot be undone.
+              {deleteTarget && canDeleteForEveryone(deleteTarget)
+                ? '"Delete for everyone" leaves "This message was deleted" in the chat for all. "Delete for me" hides it only for you.'
+                : "It will be hidden for you only. Others in this chat still see it."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={() => deleteMsgId && handleDeleteMessage(deleteMsgId)}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => deleteMsgId && handleDeleteMessage(deleteMsgId, "me")}
+              className="bg-secondary text-secondary-foreground hover:bg-secondary/80"
             >
-              Delete
+              Delete for me
             </AlertDialogAction>
+            {deleteTarget && canDeleteForEveryone(deleteTarget) && (
+              <AlertDialogAction
+                onClick={() => deleteMsgId && handleDeleteMessage(deleteMsgId, "everyone")}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              >
+                Delete for everyone
+              </AlertDialogAction>
+            )}
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

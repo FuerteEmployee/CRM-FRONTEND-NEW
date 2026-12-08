@@ -32,6 +32,7 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { useSettings } from "@/context/SettingsContext";
 import { useCurrency } from "@/context/CurrencyContext";
 import { formatDate } from "@/lib/dateFormat";
+import { formatHours } from "@/lib/duration";
 import { exportReport, type ExportKind, type ReportExportInput } from "@/lib/reportExport";
 import { REPORT_RULES, reportAllowed, viewLevel } from "@/lib/reportAccess";
 
@@ -1078,10 +1079,8 @@ const TIMESHEET_PERIODS = [
 /** "10:05 am – 12:40 pm" from the timer start/end (old entries have none: "-"). */
 export const clockTime = (v: any) => (v ? new Date(v).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true }) : "");
 export const clockSpan = (a: any, b: any) => (a ? clockTime(a) + (b ? " – " + clockTime(b) : "") : "-");
-export const hm = (h: number) => {
-  const mins = Math.round(num(h) * 60);
-  return `${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, "0")}`;
-};
+/** Decimal hours → "1h 30m 00s" (the CRM-wide time format, lib/duration). */
+export const hm = (h: number) => formatHours(h);
 
 export const ReportTimesheets = () => {
   const [mode, setMode] = useState<"overview" | "mine">("overview");
@@ -1194,15 +1193,15 @@ export const ReportTimesheets = () => {
       subtitle: filterText,
       companyName,
       kpis: [
-        { label: "Total Time (h:m)", value: hm(total) },
+        { label: "Total Time", value: hm(total) },
         { label: "Billable", value: hm(billableHrs) },
         { label: "Not Billable", value: hm(total - billableHrs) },
         { label: "Entries", value: String(filtered.length) },
       ],
       sections: [
-        ...(mode === "overview" ? [{ title: "Time by Staff", headers: ["Staff", "Entries", "Billable (h:m)", "Total (h:m)"], rows: byStaff.map((r) => [r.name, r.entries, hm(r.billable), hm(r.hours)]) }] : []),
-        { title: "Time by Project", headers: ["Project", "Entries", "Billable (h:m)", "Total (h:m)"], rows: byProject.map((r) => [r.name, r.entries, hm(r.billable), hm(r.hours)]) },
-        { title: "Time Entries", headers: ["Date", "Start – End", "Staff", "Task", "Project", "Billable", "Time (h:m)"], rows: filtered.map((e) => [fmtDate(e.date), clockSpan(e.start, e.end), e.staff, e.task, e.project, e.billable ? "Yes" : "No", hm(e.hours)]), footer: ["Total", "", "", "", "", "", hm(total)] },
+        ...(mode === "overview" ? [{ title: "Time by Staff", headers: ["Staff", "Entries", "Billable", "Total"], rows: byStaff.map((r) => [r.name, r.entries, hm(r.billable), hm(r.hours)]) }] : []),
+        { title: "Time by Project", headers: ["Project", "Entries", "Billable", "Total"], rows: byProject.map((r) => [r.name, r.entries, hm(r.billable), hm(r.hours)]) },
+        { title: "Time Entries", headers: ["Date", "Start – End", "Staff", "Task", "Project", "Billable", "Time"], rows: filtered.map((e) => [fmtDate(e.date), clockSpan(e.start, e.end), e.staff, e.task, e.project, e.billable ? "Yes" : "No", hm(e.hours)]), footer: ["Total", "", "", "", "", "", hm(total)] },
       ],
       fileName: `timesheets_${mode}`,
     });
@@ -1262,7 +1261,7 @@ export const ReportTimesheets = () => {
         {!entriesQ.isLoading && !allStaff && <OwnRecordsNote what="Timesheets (to see all staff, your role needs Reports > View Timesheets Report)" />}
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <Kpi label="Total Time" value={hm(total)} hint="hours:minutes" />
+          <Kpi label="Total Time" value={hm(total)} hint="hours, minutes, seconds" />
           <Kpi label="Billable" value={hm(billableHrs)} tone="text-emerald-600" />
           <Kpi label="Not Billable" value={hm(total - billableHrs)} tone="text-amber-600" />
           <Kpi label="Entries" value={filtered.length} />
@@ -1295,13 +1294,13 @@ export const ReportTimesheets = () => {
                   </BarChart>
                 </ChartCard>
               )}
-              <ChartCard title="Hours by Project" empty={!byProject.length}><SimplePie data={byProject.slice(0, 10).map((r) => ({ name: r.name, value: r.hours }))} /></ChartCard>
+              <ChartCard title="Hours by Project" empty={!byProject.length}><SimplePie data={byProject.slice(0, 10).map((r) => ({ name: r.name, value: r.hours }))} money={hm} /></ChartCard>
             </div>
             <Card className="rounded-2xl overflow-hidden">
               <CardHeader className="border-b py-3 px-5"><CardTitle className="text-sm font-bold">Time Entries ({filtered.length})</CardTitle></CardHeader>
               <div className="overflow-x-auto">
                 <Table>
-                  <TableHeader><TableRow>{["Date", "Start – End", "Staff", "Task", "Project", "Billable", "Time (h:m)"].map((h) => <TableHead key={h}>{h}</TableHead>)}</TableRow></TableHeader>
+                  <TableHeader><TableRow>{["Date", "Start – End", "Staff", "Task", "Project", "Billable", "Time"].map((h) => <TableHead key={h}>{h}</TableHead>)}</TableRow></TableHeader>
                   <TableBody>
                     {filtered.length === 0 ? <TableEmpty colSpan={7}>No time logged for the selected filters.</TableEmpty> : (
                       <>

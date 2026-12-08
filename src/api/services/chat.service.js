@@ -4,13 +4,14 @@ import { getAccessToken, getRefreshToken, isTokenExpired, refreshAccessToken, fe
 const BASE_URL = import.meta.env.VITE_API_URL || "/api";
 
 export const chatService = {
-  /** Send files (FormData field "files"), with an optional caption. */
-  sendFiles: async (receiverId, files, message = "", isGroup = false) => {
+  /** Send files (FormData field "files"), with an optional caption and quoted message id. */
+  sendFiles: async (receiverId, files, message = "", isGroup = false, replyTo = null) => {
     const form = new FormData();
     files.forEach((f) => form.append("files", f));
     form.append("receiverId", receiverId);
     form.append("isGroup", String(!!isGroup));
     if (message) form.append("message", message);
+    if (replyTo) form.append("replyTo", replyTo);
     return apiClient.post("/chat/send-file", form);
   },
 
@@ -71,15 +72,20 @@ export const chatService = {
     return response;
   },
 
-  sendMessage: async (receiverId, message, isGroup = false) => {
-    const response = await apiClient.post("/chat/send", { receiverId, message, isGroup });
+  /** replyTo = id of the quoted message (optional). */
+  sendMessage: async (receiverId, message, isGroup = false, replyTo = null) => {
+    const response = await apiClient.post("/chat/send", { receiverId, message, isGroup, ...(replyTo ? { replyTo } : {}) });
     return response;
   },
 
-  deleteMessage: async (messageId) => {
-    const response = await apiClient.delete(`/chat/message/${messageId}`);
+  /** mode "everyone" (sender / group admin: leaves a "deleted" placeholder) or "me" (hidden for me only). */
+  deleteMessage: async (messageId, mode = "everyone") => {
+    const response = await apiClient.delete(`/chat/message/${messageId}?mode=${mode}`);
     return response;
   },
+
+  /** One reaction per person: another emoji replaces mine, the same one removes it. */
+  react: async (messageId, emoji) => apiClient.put(`/chat/message/${messageId}/reaction`, { emoji }),
 
   /**
    * After "Create Task" on a message (task already made with POST /tasks):

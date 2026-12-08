@@ -23,9 +23,15 @@ const h = vi.hoisted(() => {
   };
   const service = { list: vi.fn(), create: vi.fn(), markRead: vi.fn(), markAllRead: vi.fn(), remove: vi.fn() };
   const me = { _id: "me", firstname: "Mona" };
-  return { sockets, makeSocket, service, me };
+  const push = { active: false, enable: vi.fn(async () => true) };
+  return { sockets, makeSocket, service, me, push };
 });
 
+vi.mock("@/lib/chatPush", () => ({
+  enableChatPush: h.push.enable,
+  isChatPushActive: () => h.push.active,
+  listenForPushClicks: () => () => {},
+}));
 vi.mock("@/lib/appSocket", () => ({ createAppSocket: () => h.makeSocket() }));
 vi.mock("@/api/services/notification.service", () => ({ notificationService: h.service }));
 vi.mock("@/api/services/chat.service", () => ({ chatService: { getContacts: vi.fn(async () => []) } }));
@@ -103,6 +109,9 @@ beforeEach(() => {
   vi.spyOn(document, "hasFocus").mockImplementation(() => !away);
   Object.defineProperty(document, "visibilityState", { configurable: true, get: () => (away ? "hidden" : "visible") });
   document.title = "Fuerte CRM";
+  h.push.active = false;
+  h.push.enable.mockClear();
+  FakeNotification.permission = "granted";
 });
 afterEach(() => {
   cleanup();
@@ -166,6 +175,35 @@ describe("away from the CRM tab", () => {
     act(() => sock().fire("notification:new", chatMsg({ _id: "k2", type: "call", title: "Missed voice call" })));
     expect(desktop.map((d) => d.title)).toEqual(["Missed voice call"]);
     expect(playNotificationSound).toHaveBeenCalled();
+  });
+});
+
+describe("chat Web Push", () => {
+  it("notifications already allowed: this browser is subscribed after login (with the app path)", async () => {
+    renderAll();
+    await waitFor(() => expect(h.push.enable).toHaveBeenCalledWith("/admin"));
+  });
+
+  it("allowed on the first click: subscribed then", async () => {
+    FakeNotification.permission = "default";
+    renderAll();
+    await waitFor(() => expect(sock()).toBeTruthy());
+    expect(h.push.enable).not.toHaveBeenCalled();
+    act(() => { document.body.click(); });
+    await waitFor(() => expect(h.push.enable).toHaveBeenCalledWith("/admin"));
+  });
+
+  it("push on: a chat message away from the tab is left to the service worker (no second desktop notification)", async () => {
+    h.push.active = true;
+    renderAll();
+    await waitFor(() => expect(sock()).toBeTruthy());
+    away = true;
+    act(() => sock().fire("notification:new", chatMsg()));
+    expect(desktop).toHaveLength(0);
+    expect(document.title).toBe("(1) Fuerte CRM");
+    // Calls are not pushed: still the page's own desktop notification.
+    act(() => sock().fire("notification:new", chatMsg({ _id: "k3", type: "call", title: "Missed voice call" })));
+    expect(desktop.map((d) => d.title)).toEqual(["Missed voice call"]);
   });
 });
 

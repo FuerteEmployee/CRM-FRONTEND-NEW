@@ -12,6 +12,7 @@ import { quotationService } from '@/api/services/quotation.service';
 import { hasQuotationApproval } from '@/lib/quotationApproval';
 import { hasPurchaseOrders } from '@/lib/purchaseOrders';
 import { purchaseOrderService } from '@/api/services/purchaseOrder.service';
+import { enableChatPush, isChatPushActive, listenForPushClicks } from '@/lib/chatPush';
 
 // The bell (TopNavbar: every saved notification, old and new, with "Load older")
 // and the live popups (components/layout/LiveNotifications: each NEW one pops
@@ -249,6 +250,8 @@ export const NotificationProvider = ({ children }: { children: React.ReactNode }
     if (baseTitle.current === null) baseTitle.current = document.title.replace(/^\(\d+\)\s*/, '');
     awayCount.current += 1;
     document.title = `(${awayCount.current}) ${baseTitle.current}`;
+    // Chat push is on in this browser: the service worker shows this one (lib/chatPush).
+    if (item.type === 'chat' && isChatPushActive()) return;
     try {
       if (!('Notification' in window) || Notification.permission !== 'granted') return;
       const n = new Notification(item.title, { body: item.message, tag: item.id, icon: '/favicon.ico' });
@@ -280,15 +283,26 @@ export const NotificationProvider = ({ children }: { children: React.ReactNode }
   }, []);
 
   // Browsers ask "Allow notifications?" only after a click: ask once, on the first click after login.
+  // Allowed: chat messages also come as system notifications with the CRM closed (Web Push).
   useEffect(() => {
-    if (!user?._id || !('Notification' in window) || Notification.permission !== 'default') return;
+    if (!user?._id || !('Notification' in window)) return;
+    if (Notification.permission === 'granted') {
+      enableChatPush(baseRef.current);
+      return;
+    }
+    if (Notification.permission !== 'default') return;
     const ask = () => {
-      Notification.requestPermission().catch(() => {});
+      Notification.requestPermission()
+        .then((p) => { if (p === 'granted') enableChatPush(baseRef.current); })
+        .catch(() => {});
       window.removeEventListener('click', ask);
     };
     window.addEventListener('click', ask);
     return () => window.removeEventListener('click', ask);
   }, [user?._id]);
+
+  // A chat push notification clicked while a CRM tab is open: open that chat here.
+  useEffect(() => listenForPushClicks(), []);
 
   const dismissLive = useCallback((id: string) => {
     setLive((prev) => prev.filter((x) => x.id !== id));
@@ -473,7 +487,15 @@ export const NotificationProvider = ({ children }: { children: React.ReactNode }
       setChatUnreadCount((prev) => prev + 1);
     });
 
-    // The sender deleted a message: drop it from the bell right away
+    // Deleted for everyone (it stays as a "deleted" placeholder): its popup goes;
+    // the server removes the saved notification and the bell reloads.
+    sock.on('messageUpdated', (upd: any) => {
+      if (!upd?.deleted?.by || !upd._id) return;
+      const id = String(upd._id);
+      setLive((prev) => prev.filter((n) => n.chatMessageId !== id));
+    });
+
+    // "Delete for me": drop it from the bell right away
     // (the server also removes the saved notification).
     sock.on('messageDeleted', (msgId: string) => {
       const id = String(msgId);

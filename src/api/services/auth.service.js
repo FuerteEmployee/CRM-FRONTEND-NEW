@@ -1,6 +1,7 @@
 import { clearThemeFromDom } from "@/lib/themeUtils";
 import { apiClient } from "../client";
 import { setTokens } from "@/lib/session";
+import { disableChatPush } from "@/lib/chatPush";
 
 export const authService = {
   login: async (data) => {
@@ -20,6 +21,8 @@ export const authService = {
   },
 
   logout: async () => {
+    // Stop chat push notifications in this browser (while still logged in; never waits long).
+    await Promise.race([disableChatPush(), new Promise((r) => setTimeout(r, 3000))]);
     try {
       await apiClient.post("/auth/logout");
     } catch (error) {

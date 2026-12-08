@@ -13,7 +13,9 @@ import {
 } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
-import { useQueries } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
+import { utilityService } from "@/api/services/utility.service";
+import { formatDuration } from "@/lib/duration";
 import { customerService } from "@/api/services/customer.service";
 import { salesService } from "@/api/services/sales.service";
 import { taskService } from "@/api/services/task.service";
@@ -23,7 +25,6 @@ import { supportService } from "@/api/services/support.service";
 import { contractService } from "@/api/services/contract.service";
 import { estimateService } from "@/api/services/estimate.service";
 import { staffService } from "@/api/services/staff.service";
-import { timeEntryService } from "@/api/services/time_entry.service";
 import { useCurrency } from "@/context/CurrencyContext";
 import { useSettings } from "@/context/SettingsContext";
 import { formatDate } from "@/lib/dateFormat";
@@ -100,8 +101,6 @@ const Reports = () => {
       { queryKey: ["contracts-report"], queryFn: () => contractService.getContracts({}) },
       { queryKey: ["estimates-report"], queryFn: () => estimateService.getEstimates({}) },
       { queryKey: ["staff", "assignable"], queryFn: () => staffService.getAssignable() },
-      // Same key as Project View — keep the same (plain array) shape.
-      { queryKey: ["time-entries-source"], queryFn: () => timeEntryService.getTimeEntries().then(toList) },
     ],
   });
   const isAnyLoading = results.some((r) => r.isLoading);
@@ -135,7 +134,6 @@ const Reports = () => {
   const contracts = data(11, ["datestart"]);
   const estimates = data(12, ["date"]);
   const staff = toList(results[13].data);
-  const timeEntries = data(14, ["date"]);
 
   const money = (n: number) => `${symbol}${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 
@@ -241,31 +239,54 @@ const Reports = () => {
   const overdueProjects = projectRows.filter((p) => p.overdue).length;
 
   // ─── Team performance ───
+  // Time comes from the server (GET /reports/team-hours), in seconds:
+  //  work = the work-day timer (Start Work … Stop Work in the top bar, breaks not counted),
+  //  task = task timer + hand-typed time entries.
+  // Admins / "View All Staff Work" get everyone; other staff only themselves.
+  const teamHoursQ = useQuery({
+    queryKey: ["team-hours", period, from, to],
+    queryFn: () => utilityService.getTeamHours(period, from, to),
+    enabled: allowed(7),
+    retry: (n: number, e: any) => !isForbidden(e) && n < 1,
+  });
   const teamRows = useMemo(() => {
     const now = new Date();
-    return staff
-      .map((s: any) => {
-        const sid = String(s._id);
+    const hoursBy = new Map<string, any>(toList((teamHoursQ.data as any)?.staff).map((h: any) => [String(h.staffId), h]));
+    const people = new Map<string, string>();
+    staff.forEach((s: any) => people.set(String(s._id), personName(s)));
+    hoursBy.forEach((h, id) => { if (!people.has(id)) people.set(id, h.name); });
+    return [...people.entries()]
+      .map(([sid, name]) => {
         const mine = tasks.filter((t: any) => (t.assignees || []).some((a: any) => idOf(a) === sid));
         const done = mine.filter((t: any) => Number(t.status) === TASK_DONE).length;
         const overdue = mine.filter((t: any) => Number(t.status) !== TASK_DONE && t.duedate && new Date(t.duedate) < now).length;
-        const hours = timeEntries
-          .filter((e: any) => String(e.member) === sid || (!e.member && idOf(e.created_by) === sid))
-          .reduce((sum: number, e: any) => sum + num(e.hours), 0);
+        const h = hoursBy.get(sid);
+        const workSec = num(h?.workedSeconds);
+        const taskSec = num(h?.taskSeconds);
         return {
-          name: personName(s),
+          name,
           assigned: mine.length,
           completed: done,
           open: mine.length - done,
           overdue,
-          hours: Math.round(hours * 100) / 100,
           rate: mine.length ? Math.round((done / mine.length) * 100) : 0,
+          // false = this user may not see that person's time (shown as "—", never red)
+          hoursKnown: !!h,
+          workSec,
+          breakSec: num(h?.breakSeconds),
+          taskSec,
+          days: num(h?.days),
+          running: h?.running === "running",
+          workHours: Math.round((workSec / 3600) * 100) / 100,
+          taskHours: Math.round((taskSec / 3600) * 100) / 100,
+          noTime: !!h && workSec === 0 && taskSec === 0,
         };
       })
-      .filter((r: any) => r.assigned > 0 || r.hours > 0)
-      .sort((a: any, b: any) => b.completed - a.completed || b.assigned - a.assigned);
+      .filter((r) => r.assigned > 0 || r.hoursKnown)
+      .sort((a, b) => b.workSec - a.workSec || b.taskSec - a.taskSec || b.completed - a.completed || a.name.localeCompare(b.name));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [results, period, from, to]);
+  }, [results, teamHoursQ.data, period, from, to]);
+  const timeText = (known: boolean, sec: number) => (known ? formatDuration(sec) : "—");
 
   // ─── Export ───
   const companyName = String(getSetting("companyName", "") || "");
@@ -287,8 +308,8 @@ const Reports = () => {
   };
   const teamSheet = {
     title: "Team Performance",
-    headers: ["Staff", "Tasks Assigned", "Completed", "Open", "Overdue", "Completion %", "Hours Logged"],
-    rows: teamRows.map((r: any) => [r.name, r.assigned, r.completed, r.open, r.overdue, `${r.rate}%`, r.hours]),
+    headers: ["Staff", "Tasks Assigned", "Completed", "Open", "Overdue", "Completion %", "Work Time", "Break", "Task Time", "Days Worked"],
+    rows: teamRows.map((r) => [r.name, r.assigned, r.completed, r.open, r.overdue, `${r.rate}%`, timeText(r.hoursKnown, r.workSec), timeText(r.hoursKnown, r.breakSec), timeText(r.hoursKnown, r.taskSec), r.hoursKnown ? r.days : "—"]),
   };
   // Revenue compares money in and out: it needs Invoices, Payments and Expenses.
   const canRevenue = allowed(1) && allowed(3) && allowed(4);
@@ -656,38 +677,84 @@ const Reports = () => {
           {/* ─── TEAM PERFORMANCE ─── */}
           {canTeam && <TabsContent value="team" className="space-y-4">
             <Card>
-              <CardHeader><CardTitle>Team Performance</CardTitle></CardHeader>
-              <CardContent>
-                {teamRows.length === 0 ? <Empty text="No assigned tasks or logged hours in this period." /> : (
-                  <ResponsiveContainer width="100%" height={350}>
-                    <BarChart data={teamRows}>
-                      <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
-                      <XAxis dataKey="name" className="text-xs" />
-                      <YAxis className="text-xs" />
-                      <Tooltip />
-                      <Legend />
-                      <Bar dataKey="assigned" fill="hsl(215, 16%, 65%)" radius={[4, 4, 0, 0]} name="Tasks Assigned" />
-                      <Bar dataKey="completed" fill="hsl(213, 44%, 35%)" radius={[4, 4, 0, 0]} name="Tasks Completed" />
-                      <Bar dataKey="hours" fill="hsl(142, 71%, 40%)" radius={[4, 4, 0, 0]} name="Hours Logged" />
-                    </BarChart>
-                  </ResponsiveContainer>
-                )}
+              <CardContent className="py-3 text-xs text-muted-foreground space-y-1">
+                <p><b className="text-foreground">Work Time</b> = the work-day timer (Start Work … Stop Work in the top bar), breaks not counted; a day still running counts up to now.</p>
+                <p><b className="text-foreground">Task Time</b> = the task timer (Start Timer on a task) plus time entries typed in by hand.</p>
+                <p><b className="text-foreground">Tasks</b> = tasks assigned to the person that were added or start in {periodText}. <span className="text-red-600 font-semibold">Red</span> = no time logged in this period.</p>
+                {teamHoursQ.isError && <p className="text-red-600">Could not load the time data — hours are shown as "—".</p>}
               </CardContent>
             </Card>
+            {teamRows.length === 0 ? (
+              <Card><CardContent className="py-6"><Empty text="No assigned tasks or logged time in this period." /></CardContent></Card>
+            ) : (() => {
+              const zero = new Set(teamRows.filter((r) => r.noTime).map((r) => r.name));
+              const height = Math.max(220, teamRows.length * 34 + 70);
+              // Staff names on the left; red when the person logged no time.
+              const NameTick = (p: any) => (
+                <text x={p.x} y={p.y} dy={4} textAnchor="end" fontSize={11} fill={zero.has(p.payload.value) ? "#dc2626" : "currentColor"} fontWeight={zero.has(p.payload.value) ? 700 : 400}>
+                  {String(p.payload.value).length > 18 ? `${String(p.payload.value).slice(0, 17)}…` : p.payload.value}
+                </text>
+              );
+              const taskBars = teamRows.map((r) => ({ name: r.name, completed: r.completed, pending: r.open - r.overdue, overdue: r.overdue }));
+              return (
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                  <Card>
+                    <CardHeader className="pb-2"><CardTitle className="text-base">Time Logged by Staff</CardTitle></CardHeader>
+                    <CardContent>
+                      <ResponsiveContainer width="100%" height={height}>
+                        <BarChart data={teamRows} layout="vertical" margin={{ left: 8, right: 16 }}>
+                          <CartesianGrid strokeDasharray="3 3" horizontal={false} className="stroke-border" />
+                          <XAxis type="number" unit="h" fontSize={11} allowDecimals={false} />
+                          <YAxis type="category" dataKey="name" width={130} tick={NameTick} interval={0} />
+                          <Tooltip formatter={(v: any, n: any) => [formatDuration(Number(v) * 3600), n]} />
+                          <Legend wrapperStyle={{ fontSize: 12 }} />
+                          <Bar dataKey="workHours" name="Work Time" fill="hsl(142, 71%, 40%)" radius={[0, 4, 4, 0]} />
+                          <Bar dataKey="taskHours" name="Task Time" fill="hsl(213, 70%, 45%)" radius={[0, 4, 4, 0]} />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </CardContent>
+                  </Card>
+                  <Card>
+                    <CardHeader className="pb-2"><CardTitle className="text-base">Tasks by Staff</CardTitle></CardHeader>
+                    <CardContent>
+                      <ResponsiveContainer width="100%" height={height}>
+                        <BarChart data={taskBars} layout="vertical" margin={{ left: 8, right: 16 }}>
+                          <CartesianGrid strokeDasharray="3 3" horizontal={false} className="stroke-border" />
+                          <XAxis type="number" fontSize={11} allowDecimals={false} />
+                          <YAxis type="category" dataKey="name" width={130} tick={NameTick} interval={0} />
+                          <Tooltip />
+                          <Legend wrapperStyle={{ fontSize: 12 }} />
+                          <Bar dataKey="completed" stackId="t" name="Completed" fill="hsl(142, 71%, 40%)" />
+                          <Bar dataKey="pending" stackId="t" name="Open (not overdue)" fill="hsl(215, 16%, 65%)" />
+                          <Bar dataKey="overdue" stackId="t" name="Overdue" fill="hsl(0, 72%, 51%)" radius={[0, 4, 4, 0]} />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </CardContent>
+                  </Card>
+                </div>
+              );
+            })()}
             {teamRows.length > 0 && (
               <Card className="overflow-hidden">
                 <Table>
                   <TableHeader><TableRow>{teamSheet.headers.map((h) => <TableHead key={h}>{h}</TableHead>)}</TableRow></TableHeader>
                   <TableBody>
-                    {teamRows.map((r: any) => (
-                      <TableRow key={r.name}>
-                        <TableCell className="font-semibold">{r.name}</TableCell>
+                    {teamRows.map((r) => (
+                      <TableRow key={r.name} className={r.noTime ? "bg-red-50 dark:bg-red-950/30" : ""}>
+                        <TableCell className={`font-semibold ${r.noTime ? "text-red-600" : ""}`}>
+                          {r.name}
+                          {r.running && <Badge variant="outline" className="ml-2 text-[10px] border-emerald-500 text-emerald-600">working now</Badge>}
+                          {r.noTime && <Badge variant="outline" className="ml-2 text-[10px] border-red-500 text-red-600">no time logged</Badge>}
+                        </TableCell>
                         <TableCell>{r.assigned}</TableCell>
                         <TableCell className="text-emerald-600 font-bold">{r.completed}</TableCell>
                         <TableCell>{r.open}</TableCell>
                         <TableCell className={r.overdue ? "text-red-600 font-bold" : ""}>{r.overdue}</TableCell>
                         <TableCell>{r.rate}%</TableCell>
-                        <TableCell>{r.hours}</TableCell>
+                        <TableCell className={`tabular-nums whitespace-nowrap font-semibold ${r.hoursKnown && !r.workSec ? "text-red-600" : ""}`}>{timeText(r.hoursKnown, r.workSec)}</TableCell>
+                        <TableCell className="tabular-nums whitespace-nowrap text-muted-foreground">{timeText(r.hoursKnown, r.breakSec)}</TableCell>
+                        <TableCell className={`tabular-nums whitespace-nowrap font-semibold ${r.hoursKnown && !r.taskSec ? "text-red-600" : ""}`}>{timeText(r.hoursKnown, r.taskSec)}</TableCell>
+                        <TableCell>{r.hoursKnown ? r.days : "—"}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>

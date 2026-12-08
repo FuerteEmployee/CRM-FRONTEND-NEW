@@ -74,7 +74,7 @@ export function WorkTimerWidget({ compact = false }: { compact?: boolean }) {
           <p className={`text-3xl font-black tabular-nums ${onBreak ? "text-amber-600" : "text-emerald-600"}`}>{clock(worked)}</p>
           <p className="text-xs text-muted-foreground mt-0.5">
             {onBreak ? <>On a break for <b>{clock(breakNow)}</b></> : <>Working since <b>{timeOf(session.start)}</b></>}
-            {today.breakSeconds > 0 && <> · breaks {clock(today.breakSeconds + (onBreak ? breakNow - 0 : 0)).slice(0, -3)}</>}
+            {today.breakSeconds > 0 && <> · breaks {clock(today.breakSeconds + (onBreak ? breakNow : 0))}</>}
           </p>
         </div>
 

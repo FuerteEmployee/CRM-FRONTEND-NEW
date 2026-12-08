@@ -52,6 +52,10 @@ export const utilityService = {
 
   getTimesheetsReport: () => apiClient.get('/reports/timesheets'),
 
+  // Reports > Team Performance: work-day timer + task timer seconds per staff.
+  getTeamHours: (period, fromDate, toDate) =>
+    apiClient.get(`/reports/team-hours?period=${period || 'all_time'}&fromDate=${fromDate || ''}&toDate=${toDate || ''}`),
+
   getCustomerWorkReport: (period, fromDate, toDate) =>
     apiClient.get(`/reports/customer-work?period=${period || 'this_month'}&fromDate=${fromDate || ''}&toDate=${toDate || ''}`),
 

@@ -56,6 +56,7 @@ import { TaskAttachments } from "@/components/tasks/TaskAttachments";
 import { TaskVoiceNotes, isAudioFile } from "@/components/tasks/TaskVoiceNotes";
 import { useReminderSettings } from "@/lib/reminderSettings";
 import { ReminderQuickTimes, ReminderReadyText } from "@/components/reminders/ReminderQuickFill";
+import { formatDuration, formatHours } from "@/lib/duration";
 
 interface TaskViewModalProps {
   isOpen: boolean;
@@ -389,7 +390,7 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
       if (isTimerRunning) {
         work.stopTask().then((r: any) => {
           const h = Number(r?.entry?.hours || 0);
-          toast({ title: "Timer Stopped", description: h > 0 ? `Time entry saved: ${h.toFixed(2)} hours` : "Less than the rounding step — nothing saved" });
+          toast({ title: "Timer Stopped", description: h > 0 ? `Time entry saved: ${formatHours(h)}` : "Less than the rounding step — nothing saved" });
           queryClient.invalidateQueries({ queryKey: ["timesheets", task._id] });
         }).catch((err: any) => toast({ title: "Error", description: err?.response?.data?.message || err.message, variant: "destructive" }));
       } else {
@@ -418,7 +419,7 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
           end_time: new Date(),
           ...(task.rel_type === "project" && relId ? { project: String(relId) } : {}),
         }).then(() => {
-          toast({ title: "Timer Stopped", description: `Time entry saved: ${hours.toFixed(2)} hours` });
+          toast({ title: "Timer Stopped", description: `Time entry saved: ${formatHours(hours)}` });
           setElapsedSeconds(0);
           setTimerStartMs(null);
           queryClient.invalidateQueries({ queryKey: ["timesheets", task._id] });
@@ -440,13 +441,7 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
     }
   };
 
-  const formatTimer = (totalSeconds: number) => {
-    const h = Math.floor(totalSeconds / 3600);
-    const m = Math.floor((totalSeconds % 3600) / 60);
-    const s = totalSeconds % 60;
-    if (h > 0) return `${h}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-  };
+  const formatTimer = (totalSeconds: number) => formatDuration(totalSeconds);
 
   const handleFileClick = () => {
     fileInputRef.current?.click();
@@ -588,7 +583,7 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
                       timesheets.map((te: any) => (
                         <div key={te._id} className="flex justify-between items-center px-2 py-2 text-sm border-b last:border-0">
                           <span className="font-medium text-slate-700">{formatDate(te.date)}</span>
-                          <Badge variant="secondary" className="font-bold">{te.hours.toFixed(2)} hrs</Badge>
+                          <Badge variant="secondary" className="font-bold">{formatHours(te.hours)}</Badge>
                         </div>
                       ))
                     ) : (

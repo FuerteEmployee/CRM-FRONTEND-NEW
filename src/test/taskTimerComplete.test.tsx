@@ -53,7 +53,7 @@ describe("task timer stopped on complete", () => {
     });
     await waitFor(() => expect(workStatus).toHaveBeenCalledTimes(2));
     expect(qc.getQueryData<any>(["work-status"])?.taskTimer).toBeNull();
-    expect(toastSuccess).toHaveBeenCalledWith("Task completed — timer stopped", { description: '"Home page": 1.50 hours saved' });
+    expect(toastSuccess).toHaveBeenCalledWith("Task completed — timer stopped", { description: '"Home page": 1h 30m 00s saved' });
   });
 
   it("someone else's timer stopped: refresh, but no message for me", async () => {
