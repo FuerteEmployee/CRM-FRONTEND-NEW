@@ -98,6 +98,7 @@ import Meetings from "./pages/Meetings";
 import MeetingRoom from "./pages/MeetingRoom";
 import Bookmarks from "./pages/Bookmarks";
 import Credentials from "./pages/Credentials";
+import BrowserAnalytics from "./pages/BrowserAnalytics";
 import { ReportSales, ReportExpenses, ReportExpensesVsIncome, ReportLeads, ReportTimesheets, ReportKBArticles, ReportPurchase, ReportGate } from "./pages/ReportPages";
 import { ReportProjectWork, ReportStaffWork, ReportCustomerWork } from "./pages/WorkReports";
 import { PendingTasksLogoutDialog } from "./components/layout/PendingTasksLogoutDialog";
@@ -358,6 +359,7 @@ const renderCommonRoutes = (Wrapper: React.FC<{ children: React.ReactNode }>) =>
     <Route path="meetings/room/:roomId" element={<Wrapper><MeetingRoom /></Wrapper>} />
     <Route path="bookmarks" element={<Wrapper><Bookmarks /></Wrapper>} />
     <Route path="credentials" element={<Wrapper><Credentials /></Wrapper>} />
+    <Route path="browser-analytics" element={<Wrapper><BrowserAnalytics /></Wrapper>} />
     <Route path="reports/master" element={<Wrapper><Reports /></Wrapper>} />
     <Route path="reports/sales" element={<Wrapper><ReportGate slug="sales" title="Sales Report"><ReportSales /></ReportGate></Wrapper>} />
     <Route path="reports/expenses" element={<Wrapper><ReportGate slug="expenses" title="Expenses Report"><ReportExpenses /></ReportGate></Wrapper>} />
