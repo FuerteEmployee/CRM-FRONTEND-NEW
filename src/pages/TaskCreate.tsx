@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useSettings } from "@/context/SettingsContext";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
@@ -123,6 +123,7 @@ const TaskCreate = () => {
     }
   }, [task]);
 
+  const saveInFlight = useRef(false);
   const mutation = useMutation({
     mutationFn: async (data: any) => {
       const res = isEditing
@@ -173,6 +174,8 @@ const TaskCreate = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    // Double click / Enter while saving must not create the task twice.
+    if (saveInFlight.current || mutation.isPending) return;
     if (!formData.name?.trim() || !formData.startdate || !formData.rel_id) {
       toast({ title: "Error", description: "Please fill all required fields.", variant: "destructive" });
       return;
@@ -181,7 +184,8 @@ const TaskCreate = () => {
       toast({ title: "Error", description: "Please select Won or Lost for the closed inquiry." });
       return;
     }
-    mutation.mutate(formData);
+    saveInFlight.current = true;
+    mutation.mutate(formData, { onSettled: () => { saveInFlight.current = false; } });
   };
 
   // Only active staff can be picked as assignees / followers.

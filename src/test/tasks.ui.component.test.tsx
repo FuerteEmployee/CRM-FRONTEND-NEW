@@ -16,7 +16,13 @@ vi.mock("@/components/layout/DashboardLayout", () => ({ DashboardLayout: ({ chil
 vi.mock("@/components/tasks/TaskViewModal", () => ({
   TaskViewModal: ({ isOpen, task }: any) => (isOpen ? <div data-testid="task-view-modal">{task?.name}</div> : null),
 }));
-vi.mock("@/components/tasks/TaskVoiceNotes", () => ({ InlineVoiceRecorder: () => null, AttachedVoicePreview: () => null }));
+vi.mock("@/components/tasks/TaskVoiceNotes", () => ({
+  // A stand-in recorder: one click "records" a voice note file.
+  InlineVoiceRecorder: ({ onRecorded }: any) => (
+    <button type="button" onClick={() => onRecorded(new File(["voice"], "voice-note-20261209_1010.webm", { type: "audio/webm" }))}>fake record</button>
+  ),
+  AttachedVoicePreview: ({ file }: any) => <div data-testid="attached-voice">{file.name}</div>,
+}));
 vi.mock("@/components/shared/RichTextEditor", () => ({ RichTextEditor: () => <textarea aria-label="description" /> }));
 vi.mock("@/context/SettingsContext", () => ({ useSettings: () => ({ getSetting: (_k: string, d: any) => d, settings: {} }) }));
 
@@ -44,16 +50,18 @@ const api = vi.hoisted(() => ({
   taskUpdate: vi.fn(),
   taskDelete: vi.fn(),
   taskCreate: vi.fn(),
+  getById: vi.fn(),
+  uploadFiles: vi.fn(),
   getAssignable: vi.fn(),
 }));
 vi.mock("@/api/services/project.service", () => ({ projectService: { getTasks: api.getTasks, getAll: vi.fn().mockResolvedValue([]) } }));
 vi.mock("@/api/services/task.service", () => ({
-  taskService: { update: api.taskUpdate, delete: api.taskDelete, create: api.taskCreate, importTasks: vi.fn(), getAll: vi.fn() },
+  taskService: { update: api.taskUpdate, delete: api.taskDelete, create: api.taskCreate, getById: api.getById, importTasks: vi.fn(), getAll: vi.fn() },
 }));
 vi.mock("@/api/services/utility.service", () => ({ utilityService: { getTodos: vi.fn().mockResolvedValue([]), deleteTodo: vi.fn(), updateTodo: vi.fn() } }));
 vi.mock("@/api/services/staff.service", () => ({ staffService: { getAssignable: api.getAssignable } }));
 vi.mock("@/api/services/customer.service", () => ({ customerService: { getAll: vi.fn().mockResolvedValue([]) } }));
-vi.mock("@/api/services/file.service", () => ({ fileService: {} }));
+vi.mock("@/api/services/file.service", () => ({ fileService: { uploadFiles: api.uploadFiles } }));
 vi.mock("@/hrms/services/hrmsbranchService", () => ({ hrmsbranchService: { getAll: vi.fn().mockResolvedValue({ data: [] }) } }));
 
 import Tasks, { taskStatusConfig } from "@/pages/Tasks";
@@ -208,6 +216,46 @@ describe("New Task modal", () => {
     fireEvent.click(screen.getByRole("button", { name: /^save$/i }));
     expect(toastSpy).toHaveBeenCalledWith(expect.objectContaining({ description: "Subject and Start Date are required fields" }));
     expect(api.taskCreate).not.toHaveBeenCalled();
+  });
+
+  it("clicking Save 5 times while saving creates the task ONCE; button shows Saving... and is disabled", async () => {
+    let finish!: (v: any) => void;
+    api.taskCreate.mockReset().mockImplementation(() => new Promise((res) => { finish = res; }));
+    renderTasks("/admin/tasks?new=1");
+    await screen.findByText("Add new task");
+    fireEvent.change(screen.getByPlaceholderText("e.g. Design Homepage"), { target: { id: "name", value: "Call client" } });
+    const save = screen.getByRole("button", { name: /^save$/i });
+    for (let i = 0; i < 5; i++) fireEvent.click(save);
+    await waitFor(() => expect(screen.getByRole("button", { name: /saving/i })).toBeDisabled());
+    fireEvent.click(screen.getByRole("button", { name: /saving/i }));
+    expect(api.taskCreate).toHaveBeenCalledTimes(1);
+    finish({ _id: "new1" });
+    await waitFor(() => expect(toastSpy).toHaveBeenCalledWith(expect.objectContaining({ description: "Task created successfully" })));
+    expect(api.taskCreate).toHaveBeenCalledTimes(1);
+  });
+
+  it("new task with a voice note: task created once, then the voice note uploaded to it", async () => {
+    api.taskCreate.mockReset().mockResolvedValue({ _id: "new1" });
+    api.uploadFiles.mockReset().mockResolvedValue([{ _id: "f1" }]);
+    renderTasks("/admin/tasks?new=1");
+    await screen.findByText("Add new task");
+    fireEvent.change(screen.getByPlaceholderText("e.g. Design Homepage"), { target: { value: "Call client" } });
+    fireEvent.click(screen.getByRole("button", { name: "fake record" }));
+    expect(screen.getByTestId("attached-voice")).toHaveTextContent("voice-note-20261209_1010.webm");
+    fireEvent.click(screen.getByRole("button", { name: /^save$/i }));
+    await waitFor(() => expect(api.uploadFiles).toHaveBeenCalledWith("new1", "task", [expect.objectContaining({ name: "voice-note-20261209_1010.webm" })]));
+    expect(api.taskCreate).toHaveBeenCalledTimes(1);
+  });
+
+  it("EDIT task: a voice note recorded in the Edit form is uploaded (it used to be dropped)", async () => {
+    api.getById.mockReset().mockResolvedValue({ ...TASKS[1], startdate: "2026-12-01" });
+    api.uploadFiles.mockReset().mockResolvedValue([{ _id: "f2" }]);
+    renderTasks("/admin/tasks?taskId=t2&action=edit");
+    await screen.findByText("Edit task");
+    fireEvent.click(screen.getByRole("button", { name: "fake record" }));
+    fireEvent.click(screen.getByRole("button", { name: /^update$/i }));
+    await waitFor(() => expect(api.taskUpdate).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(api.uploadFiles).toHaveBeenCalledWith("t2", "task", [expect.objectContaining({ name: "voice-note-20261209_1010.webm" })]));
   });
 
   it("assignee / follower pickers do NOT offer inactive staff (suspected bug 5)", async () => {

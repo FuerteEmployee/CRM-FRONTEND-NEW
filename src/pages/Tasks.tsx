@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { useOpenCreateModal } from "@/hooks/useOpenCreateModal";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
@@ -583,8 +583,20 @@ const Tasks = () => {
   };
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, isTodo, data }: { id: string; isTodo: boolean; data: any }) =>
-      isTodo ? utilityService.updateTodo(id, data) : taskService.update(id, data),
+    mutationFn: async ({ id, isTodo, data }: { id: string; isTodo: boolean; data: any }) => {
+      const res = isTodo ? await utilityService.updateTodo(id, data) : await taskService.update(id, data);
+      // Files / voice notes added in the Edit form were dropped before; save them too.
+      if (!isTodo && attachedFiles.length > 0) {
+        try {
+          await fileService.uploadFiles(id, "task", attachedFiles);
+          queryClient.invalidateQueries({ queryKey: ["task-files", id] });
+        } catch (uploadErr: any) {
+          console.error("Failed to upload attached files/voice notes:", uploadErr);
+          toast({ title: "Task saved, attachments not uploaded", description: uploadErr?.message || "Failed to upload files.", variant: "destructive" });
+        }
+      }
+      return res;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
       queryClient.invalidateQueries({ queryKey: ["todos"] });
@@ -746,7 +758,13 @@ const Tasks = () => {
     setOutcomeTask(null);
   };
 
+  // Saving a task with a voice note / files takes a few seconds (upload).
+  // Clicks during that time used to create the same task 4-5 times.
+  const saveInFlight = useRef(false);
+  const isSavingTask = createMutation.isPending || updateMutation.isPending;
+
   const handleSave = () => {
+    if (saveInFlight.current || isSavingTask) return;
     if (canUseBranch && !formData.branch) {
       toast({ title: "Error", description: "Please select a branch", variant: "destructive" });
       return;
@@ -784,10 +802,12 @@ const Tasks = () => {
       inquiry_outcome: formData.inquiry_outcome || null
     };
 
+    saveInFlight.current = true;
+    const done = { onSettled: () => { saveInFlight.current = false; } };
     if (editingTask) {
-      updateMutation.mutate({ id: editingTask._id, isTodo: editingTask.isTodo, data: payload });
+      updateMutation.mutate({ id: editingTask._id, isTodo: editingTask.isTodo, data: payload }, done);
     } else {
-      createMutation.mutate(payload);
+      createMutation.mutate(payload, done);
     }
   };
 
@@ -937,7 +957,7 @@ const Tasks = () => {
                           <InlineVoiceRecorder
                             onRecorded={(voiceFile) => {
                               setAttachedFiles((prev) => [...prev, voiceFile]);
-                              toast({ title: "Voice Note Recorded", description: "Voice note attached to this new task." });
+                              toast({ title: "Voice Note Recorded", description: "It will be uploaded when you press Save." });
                             }}
                           />
                         </div>
@@ -1233,8 +1253,10 @@ const Tasks = () => {
                     <DialogClose asChild>
                       <Button variant="outline" onClick={handleCloseModal} className="font-bold uppercase tracking-wider text-xs px-4 h-9 bg-white hover:bg-slate-100 border-slate-300">Close</Button>
                     </DialogClose>
-                    <Button onClick={handleSave} className="font-bold uppercase tracking-wider text-xs px-4 h-9 bg-primary text-white hover:bg-primary/90 shadow-sm shadow-primary/20">
-                      {editingTask ? "Update" : "Save"}
+                    <Button onClick={handleSave} disabled={isSavingTask} className="font-bold uppercase tracking-wider text-xs px-4 h-9 bg-primary text-white hover:bg-primary/90 shadow-sm shadow-primary/20">
+                      {isSavingTask
+                        ? (attachedFiles.length > 0 ? "Saving & uploading..." : "Saving...")
+                        : editingTask ? "Update" : "Save"}
                     </Button>
                   </DialogFooter>
                 </DialogContent>

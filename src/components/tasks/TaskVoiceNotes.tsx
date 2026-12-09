@@ -54,9 +54,83 @@ export const isAudioFile = (f?: { filetype?: string; file_name?: string } | null
   );
 };
 
+// Speech needs far less than the browser default (~128 kbps): 32 kbps Opus
+// is clear voice and makes a voice note ~240 KB per minute, so long notes
+// still upload quickly and stay under server upload limits.
+export const VOICE_BITRATE = 32_000;
+const PREFERRED_TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus", "audio/wav"];
+
+/** MediaRecorder with the best supported audio type at voice bitrate. */
+export const createVoiceRecorder = (stream: MediaStream): MediaRecorder => {
+  let mimeType = "";
+  if (typeof MediaRecorder !== "undefined" && typeof MediaRecorder.isTypeSupported === "function") {
+    mimeType = PREFERRED_TYPES.find((t) => MediaRecorder.isTypeSupported(t)) || "";
+  }
+  const options: MediaRecorderOptions = { audioBitsPerSecond: VOICE_BITRATE };
+  if (mimeType) options.mimeType = mimeType;
+  try {
+    return new MediaRecorder(stream, options);
+  } catch {
+    return new MediaRecorder(stream);
+  }
+};
+
+/** File name the backend accepts as an in-app voice note (utils/allowedFileTypes.js). */
+export const voiceNoteFile = (blob: Blob): File => {
+  const mimeType = blob.type || "audio/webm";
+  let ext = "webm";
+  if (mimeType.includes("mp4")) ext = "m4a";
+  else if (mimeType.includes("ogg")) ext = "ogg";
+  else if (mimeType.includes("wav")) ext = "wav";
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const dateTag = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
+  return new File([blob], `voice-note-${dateTag}.${ext}`, { type: mimeType });
+};
+
+/**
+ * Chrome's recorded WebM has no length in its header, so <audio> reports
+ * duration Infinity (player shows 00:00, seeking breaks). Jumping far past
+ * the end makes the browser scan the file and learn the real length.
+ */
+export const watchAudioDuration = (audio: HTMLAudioElement, onDuration: (d: number) => void) => {
+  let probing = false;
+  const report = () => {
+    const d = audio.duration;
+    if (Number.isFinite(d) && d > 0) {
+      onDuration(d);
+      if (probing) {
+        probing = false;
+        audio.currentTime = 0;
+      }
+      return true;
+    }
+    return false;
+  };
+  const onLoaded = () => {
+    if (report()) return;
+    if (audio.duration === Infinity) {
+      probing = true;
+      try { audio.currentTime = 1e101; } catch { probing = false; }
+    }
+  };
+  audio.addEventListener("loadedmetadata", onLoaded);
+  audio.addEventListener("durationchange", report);
+  audio.addEventListener("timeupdate", report);
+  if (audio.readyState >= 1) onLoaded();
+  return {
+    isProbing: () => probing,
+    stop: () => {
+      audio.removeEventListener("loadedmetadata", onLoaded);
+      audio.removeEventListener("durationchange", report);
+      audio.removeEventListener("timeupdate", report);
+    },
+  };
+};
+
 // Formats seconds into mm:ss
 const formatDuration = (seconds: number) => {
-  if (isNaN(seconds) || seconds < 0) return "00:00";
+  if (!Number.isFinite(seconds) || seconds < 0) return "00:00";
   const mins = Math.floor(seconds / 60);
   const secs = Math.floor(seconds % 60);
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
@@ -95,16 +169,9 @@ export const VoiceNotePlayer = ({
     const audio = audioRef.current;
     if (!audio) return;
 
-    const onTimeUpdate = () => setCurrentTime(audio.currentTime);
-    const onLoadedMetadata = () => {
-      if (audio.duration && !isNaN(audio.duration) && audio.duration !== Infinity) {
-        setDuration(audio.duration);
-      }
-    };
-    const onDurationChange = () => {
-      if (audio.duration && !isNaN(audio.duration) && audio.duration !== Infinity) {
-        setDuration(audio.duration);
-      }
+    const durationWatch = watchAudioDuration(audio, setDuration);
+    const onTimeUpdate = () => {
+      if (!durationWatch.isProbing()) setCurrentTime(audio.currentTime);
     };
     const onEnded = () => {
       setIsPlaying(false);
@@ -112,14 +179,11 @@ export const VoiceNotePlayer = ({
     };
 
     audio.addEventListener("timeupdate", onTimeUpdate);
-    audio.addEventListener("loadedmetadata", onLoadedMetadata);
-    audio.addEventListener("durationchange", onDurationChange);
     audio.addEventListener("ended", onEnded);
 
     return () => {
+      durationWatch.stop();
       audio.removeEventListener("timeupdate", onTimeUpdate);
-      audio.removeEventListener("loadedmetadata", onLoadedMetadata);
-      audio.removeEventListener("durationchange", onDurationChange);
       audio.removeEventListener("ended", onEnded);
     };
   }, []);
@@ -338,6 +402,7 @@ export const TaskVoiceNotes = ({
   const [previewAudioUrl, setPreviewAudioUrl] = useState<string | null>(null);
   const [recordedBlob, setRecordedBlob] = useState<Blob | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const savingRef = useRef(false);
 
   // Audio refs
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -379,27 +444,7 @@ export const TaskVoiceNotes = ({
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       audioStreamRef.current = stream;
 
-      // Detect best supported mime type
-      const preferredTypes = [
-        "audio/webm;codecs=opus",
-        "audio/webm",
-        "audio/mp4",
-        "audio/ogg;codecs=opus",
-        "audio/wav",
-      ];
-      let selectedMimeType = "";
-      if (typeof MediaRecorder !== "undefined") {
-        for (const t of preferredTypes) {
-          if (MediaRecorder.isTypeSupported(t)) {
-            selectedMimeType = t;
-            break;
-          }
-        }
-      }
-
-      const recorder = selectedMimeType
-        ? new MediaRecorder(stream, { mimeType: selectedMimeType })
-        : new MediaRecorder(stream);
+      const recorder = createVoiceRecorder(stream);
 
       mediaRecorderRef.current = recorder;
       audioChunksRef.current = [];
@@ -497,23 +542,12 @@ export const TaskVoiceNotes = ({
 
   // Save Recorded Voice Note to Task
   const saveVoiceNote = async () => {
-    if (!recordedBlob) return;
+    // A second click while the upload runs must not upload it again.
+    if (!recordedBlob || savingRef.current) return;
+    savingRef.current = true;
     try {
       setIsSaving(true);
-
-      const mimeType = recordedBlob.type || "audio/webm";
-      let ext = "webm";
-      if (mimeType.includes("mp4")) ext = "m4a";
-      else if (mimeType.includes("ogg")) ext = "ogg";
-      else if (mimeType.includes("wav")) ext = "wav";
-
-      const now = new Date();
-      const pad = (n: number) => String(n).padStart(2, "0");
-      const dateTag = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
-      const fileName = `voice-note-${dateTag}.${ext}`;
-
-      const file = new File([recordedBlob], fileName, { type: mimeType });
-      await onUpload(file);
+      await onUpload(voiceNoteFile(recordedBlob));
 
       toast({
         title: "Voice Note Added",
@@ -529,6 +563,7 @@ export const TaskVoiceNotes = ({
         variant: "destructive",
       });
     } finally {
+      savingRef.current = false;
       setIsSaving(false);
     }
   };
@@ -757,6 +792,7 @@ export const InlineVoiceRecorder = ({ onRecorded, className = "" }: InlineVoiceR
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isPlayingPreview, setIsPlayingPreview] = useState(false);
   const previewAudioRef = useRef<HTMLAudioElement | null>(null);
+  const attachedBlobRef = useRef<Blob | null>(null);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -778,17 +814,7 @@ export const InlineVoiceRecorder = ({ onRecorded, className = "" }: InlineVoiceR
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
 
-      const preferredTypes = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg", "audio/wav"];
-      let mime = "";
-      if (typeof MediaRecorder !== "undefined") {
-        for (const t of preferredTypes) {
-          if (MediaRecorder.isTypeSupported(t)) {
-            mime = t;
-            break;
-          }
-        }
-      }
-      const rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      const rec = createVoiceRecorder(stream);
       mediaRecorderRef.current = rec;
       chunksRef.current = [];
 
@@ -862,19 +888,10 @@ export const InlineVoiceRecorder = ({ onRecorded, className = "" }: InlineVoiceR
   };
 
   const confirmAttach = () => {
-    if (!previewBlob) return;
-    const actualMime = previewBlob.type || "audio/webm";
-    let ext = "webm";
-    if (actualMime.includes("mp4")) ext = "m4a";
-    else if (actualMime.includes("ogg")) ext = "ogg";
-    else if (actualMime.includes("wav")) ext = "wav";
-
-    const pad = (n: number) => String(n).padStart(2, "0");
-    const now = new Date();
-    const dateTag = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
-    const fileName = `voice-note-${dateTag}.${ext}`;
-    const file = new File([previewBlob], fileName, { type: actualMime });
-    onRecorded(file);
+    // A double click must not attach the same recording twice.
+    if (!previewBlob || attachedBlobRef.current === previewBlob) return;
+    attachedBlobRef.current = previewBlob;
+    onRecorded(voiceNoteFile(previewBlob));
 
     if (previewUrl) {
       URL.revokeObjectURL(previewUrl);
