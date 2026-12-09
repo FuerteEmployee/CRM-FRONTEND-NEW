@@ -17,7 +17,9 @@ const ALLOWED_TYPES = [
   "image/jpeg",
 ];
 const ALLOWED_LABEL = "PDF, DOCX, XLSX, PNG, JPG, JPEG";
-const MAX_SIZE_BYTES = 10 * 1024 * 1024; // 10MB
+// Same as the CRM upload limit (Backend utils/uploadLimits.js); the server
+// still applies the company setting (Setup > Settings > Misc).
+const MAX_SIZE_BYTES = 500 * 1024 * 1024; // 500MB
 
 const formatSize = (bytes?: number) => {
   if (!bytes) return "—";
@@ -63,7 +65,7 @@ export function LeadAttachmentsTab({ lead }: { lead: any }) {
         continue;
       }
       if (file.size > MAX_SIZE_BYTES) {
-        toast.error(`"${file.name}" is over the 10MB limit`);
+        toast.error(`"${file.name}" is over the 500MB limit`);
         continue;
       }
       valid.push(file);
@@ -91,7 +93,7 @@ export function LeadAttachmentsTab({ lead }: { lead: any }) {
           {uploadMutation.isPending ? "Uploading..." : "Drag & drop files here, or click to browse"}
         </p>
         <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mt-1">
-          {ALLOWED_LABEL} · up to 10MB
+          {ALLOWED_LABEL} · up to 500MB
         </p>
         <input
           ref={inputRef}

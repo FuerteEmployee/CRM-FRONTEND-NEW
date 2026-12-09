@@ -16,7 +16,7 @@ vi.mock("@/api/client", () => ({ apiClient: { post, get: vi.fn(), delete: vi.fn(
 import {
   TaskVoiceNotes, InlineVoiceRecorder, createVoiceRecorder, voiceNoteFile, watchAudioDuration, VOICE_BITRATE,
 } from "@/components/tasks/TaskVoiceNotes";
-import { fileService, friendlyUploadError } from "@/api/services/file.service";
+import { fileService, friendlyUploadError, ATTACHMENT_UPLOAD_TIMEOUT_MS } from "@/api/services/file.service";
 
 // Same rule as Backend/src/utils/allowedFileTypes.js VOICE_NOTE_NAME.
 const BACKEND_VOICE_NOTE_NAME = /^voice-note-\d{8}_\d{4}\.(webm|m4a|ogg|wav)$/i;
@@ -151,12 +151,13 @@ describe("file upload errors", () => {
     await expect(fileService.uploadFiles("t1", "task", big)).rejects.toBe(err);
   });
 
-  it("uploads get a long timeout (15 min) instead of the normal 2 min", async () => {
+  it("uploads get a long timeout (60 min, for files up to 500 MB) instead of the normal 2 min", async () => {
     post.mockResolvedValueOnce([{ _id: "f1" }]);
     await fileService.uploadFiles("t1", "task", big);
     const [url, form, opts] = post.mock.calls[0];
     expect(url).toBe("/files");
     expect(form.get("rel_type")).toBe("task");
     expect(opts.signal).toBeInstanceOf(AbortSignal);
+    expect(ATTACHMENT_UPLOAD_TIMEOUT_MS).toBe(60 * 60 * 1000);
   });
 });

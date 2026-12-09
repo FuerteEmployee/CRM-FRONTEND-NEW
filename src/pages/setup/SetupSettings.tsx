@@ -799,7 +799,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
   // Misc - Misc State
   const [miscRequireContractLogin, setMiscRequireContractLogin] = useState(() => getInit("miscRequireContractLogin", false));
   const [miscDropboxAppKey, setMiscDropboxAppKey] = useState(() => getInit("miscDropboxAppKey", ""));
-  const [miscMaxFileSize, setMiscMaxFileSize] = useState(() => getInit("miscMaxFileSize", "50"));
+  const [miscMaxFileSize, setMiscMaxFileSize] = useState(() => getInit("miscMaxFileSize", "500"));
   const [miscMaxFilesPost, setMiscMaxFilesPost] = useState(() => getInit("miscMaxFilesPost", "10"));
   const [miscLimitSearch, setMiscLimitSearch] = useState(() => getInit("miscLimitSearch", "10"));
   const [miscDefaultRole, setMiscDefaultRole] = useState(() => getInit("miscDefaultRole", ""));

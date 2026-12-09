@@ -3,8 +3,8 @@ import { getAccessToken, getRefreshToken, isTokenExpired, refreshAccessToken, fe
 
 const BASE_URL = import.meta.env.VITE_API_URL || "/api";
 
-/** Attachment uploads may run up to 15 minutes before giving up. */
-export const ATTACHMENT_UPLOAD_TIMEOUT_MS = 15 * 60 * 1000;
+/** Attachment uploads (up to 500 MB) may run up to 60 minutes before giving up. */
+export const ATTACHMENT_UPLOAD_TIMEOUT_MS = 60 * 60 * 1000;
 
 const uploadSignal = () => {
   if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") {
