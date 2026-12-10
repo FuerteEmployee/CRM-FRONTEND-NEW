@@ -40,6 +40,10 @@ export const CREDENTIAL_CATEGORIES: { value: string; label: string }[] = [
   { value: "card", label: "Card (Debit / Credit)" },
   { value: "wifi", label: "Wi-Fi" },
   { value: "software", label: "Software / licence" },
+  { value: "aws", label: "AWS" },
+  { value: "github", label: "GitHub" },
+  { value: "nas", label: "NAS" },
+  { value: "shopify", label: "Shopify" },
   { value: "other", label: "Other" },
 ];
 const CATEGORY_LABEL = Object.fromEntries(CREDENTIAL_CATEGORIES.map((c) => [c.value, c.label]));
