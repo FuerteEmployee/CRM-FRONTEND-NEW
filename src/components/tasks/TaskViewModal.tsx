@@ -57,6 +57,7 @@ import { TaskVoiceNotes, isAudioFile } from "@/components/tasks/TaskVoiceNotes";
 import { useReminderSettings } from "@/lib/reminderSettings";
 import { ReminderQuickTimes, ReminderReadyText } from "@/components/reminders/ReminderQuickFill";
 import { formatDuration, formatHours } from "@/lib/duration";
+import { uploadFileUrl } from "@/lib/uploadUrl";
 
 interface TaskViewModalProps {
   isOpen: boolean;
@@ -461,10 +462,8 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
   };
   const attachmentFiles = (taskFiles as any[]).filter((f) => !isAudioFile(f));
 
-  const getFileUrl = (attachmentKey: string) => {
-    const apiBase = (import.meta.env.VITE_API_URL as string) || "/api";
-    return `${apiBase.replace(/\/api\/?$/, "")}/uploads/${attachmentKey}`;
-  };
+  // Key encoded: an old file named "Bill #12.pdf" must still open.
+  const getFileUrl = uploadFileUrl;
 
   // Converts an ISO date string to the "YYYY-MM-DDTHH:mm" value a datetime-local input expects,
   // in the browser's local time (so editing a reminder shows the same wall-clock time it was set to).

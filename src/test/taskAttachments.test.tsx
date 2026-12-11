@@ -8,6 +8,7 @@ vi.mock("@/api/services/file.service", () => ({ fileService: { downloadZip: h.do
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: h.toast }) }));
 
 import { TaskAttachments, uploaderName } from "@/components/tasks/TaskAttachments";
+import { uploadFileUrl } from "@/lib/uploadUrl";
 
 const threeMonthsAgo = new Date(Date.now() - 92 * 24 * 3600 * 1000).toISOString();
 const files = [
@@ -77,5 +78,26 @@ describe("Task attachments", () => {
     const { container } = render(<TaskAttachments taskId="t1" files={[]} getFileUrl={url} />);
     expect(container).toBeEmptyDOMElement();
     expect(uploaderName({ addedfrom: "zz" }, staff)).toBe("Unknown");
+  });
+});
+
+describe("file URLs with # ? % in the stored key (old uploads)", () => {
+  it("uploadFileUrl encodes the key so the URL is not cut at '#' or '?'", () => {
+    const u = uploadFileUrl("1733-1-Bill #12? 50%.pdf");
+    expect(u).toMatch(/\/uploads\/1733-1-Bill%20%2312%3F%2050%25\.pdf$/);
+    expect(u).not.toMatch(/[#?\s]/);
+    // Plain keys are unchanged; new uploads already have safe keys.
+    expect(uploadFileUrl("1733-1-quote.pdf")).toMatch(/\/uploads\/1733-1-quote\.pdf$/);
+    expect(uploadFileUrl("1733-1-ગુજરાતી.pdf")).toMatch(/\/uploads\/1733-1-%E0%AA%97/);
+  });
+
+  it("preview and download links use the encoded URL; the card shows the real name", () => {
+    const odd = [
+      { _id: "f9", file_name: "Bill #12.png", filetype: "image/png", attachment_key: "9-Bill #12.png", size: 10, addedfrom: "s2" },
+      { _id: "f8", file_name: "what?.pdf", filetype: "application/pdf", attachment_key: "8-what?.pdf", size: 10, addedfrom: "s2" },
+    ];
+    render(<TaskAttachments taskId="t1" files={odd} getFileUrl={uploadFileUrl} />);
+    expect(screen.getByRole("img", { name: "Bill #12.png" }).getAttribute("src")).toMatch(/\/uploads\/9-Bill%20%2312\.png$/);
+    expect(screen.getByRole("link", { name: "what?.pdf" }).getAttribute("href")).toMatch(/\/uploads\/8-what%3F\.pdf$/);
   });
 });

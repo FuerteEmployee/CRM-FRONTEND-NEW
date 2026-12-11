@@ -258,6 +258,27 @@ describe("New Task modal", () => {
     await waitFor(() => expect(api.uploadFiles).toHaveBeenCalledWith("t2", "task", [expect.objectContaining({ name: "voice-note-20261209_1010.webm" })]));
   });
 
+  it("EDIT Personal Todo: no Attach Files / voice note (todos have no files — they were silently dropped)", async () => {
+    const { utilityService } = await import("@/api/services/utility.service");
+    const getTodos = utilityService.getTodos as unknown as ReturnType<typeof vi.fn>;
+    getTodos.mockResolvedValue([{ _id: "todo1", description: "Buy milk", finished: false }]);
+    try {
+      renderTasks();
+      const row = (await screen.findByText("Buy milk")).closest("tr") as HTMLElement;
+      fireEvent.click(within(row).getByTitle("Edit"));
+      await screen.findByText("Edit task");
+      expect(screen.queryByText("Attach Files")).toBeNull();
+      expect(screen.queryByRole("button", { name: "fake record" })).toBeNull();
+
+      // A real task's Edit form still has them.
+      fireEvent.click(within((screen.getByText("My own task").closest("tr")) as HTMLElement).getByTitle("Edit"));
+      await waitFor(() => expect(screen.getByText("Attach Files")).toBeInTheDocument());
+      expect(screen.getByRole("button", { name: "fake record" })).toBeInTheDocument();
+    } finally {
+      getTodos.mockResolvedValue([]);
+    }
+  });
+
   it("assignee / follower pickers do NOT offer inactive staff (suspected bug 5)", async () => {
     renderTasks("/admin/tasks?new=1");
     await screen.findByText("Add new task");

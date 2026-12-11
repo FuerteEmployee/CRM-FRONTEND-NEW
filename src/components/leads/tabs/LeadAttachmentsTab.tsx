@@ -144,7 +144,7 @@ export function LeadAttachmentsTab({ lead }: { lead: any }) {
                     <TableCell className={STICKY_ACTION_CELL}>
                       <div className="flex items-center justify-end gap-1">
                         <a
-                          href={resolveImageUrl(`uploads/${f.attachment_key}`)}
+                          href={resolveImageUrl(`uploads/${encodeURIComponent(f.attachment_key || "")}`)}
                           target="_blank"
                           rel="noopener noreferrer"
                           download={f.file_name}

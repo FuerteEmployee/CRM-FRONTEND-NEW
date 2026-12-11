@@ -29,6 +29,7 @@ import { useCurrency } from "@/context/CurrencyContext";
 import { formatDate, formatDateTime } from "@/lib/dateFormat";
 import { cn } from "@/lib/utils";
 import { formatHours } from "@/lib/duration";
+import { uploadFileUrl } from "@/lib/uploadUrl";
 
 // ── Shared ────────────────────────────────────────────────────────────────
 
@@ -54,10 +55,8 @@ const idOf = (v: any): string => String(v && typeof v === "object" ? v._id ?? ""
 const personName = (p: any): string =>
   p && typeof p === "object" ? `${p.firstname || ""} ${p.lastname || ""}`.trim() || p.email || "" : "";
 
-const fileUrl = (attachmentKey: string) => {
-  const apiBase = (import.meta.env.VITE_API_URL as string) || "/api";
-  return `${apiBase.replace(/\/api\/?$/, "")}/uploads/${attachmentKey}`;
-};
+// Key encoded: an old file named "Bill #12.pdf" must still open.
+const fileUrl = uploadFileUrl;
 
 const errText = (err: any) => err?.response?.data?.message || err?.message || "Something went wrong";
 

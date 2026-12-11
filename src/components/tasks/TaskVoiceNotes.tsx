@@ -39,20 +39,25 @@ export interface StaffOption {
   label: string;
 }
 
-export const isAudioFile = (f?: { filetype?: string; file_name?: string } | null): boolean => {
+// Name the in-app recorder gives a voice note (voiceNoteFile below):
+// "voice-note-20261209_1010.webm". The backend lets this name through its
+// allowed-file-types check (Backend utils/allowedFileTypes.js).
+export const VOICE_NOTE_NAME = /^voice-note-[\w-]+\.(webm|m4a|ogg|wav)$/i;
+
+/**
+ * A task file is a voice note only when the in-app recorder made it: an audio
+ * type (or no type on an old record) AND the recorder's name. A .webm video or
+ * an ordinary uploaded .mp3/.ogg/.m4a stays under Attachments.
+ */
+export const isVoiceNote = (f?: { filetype?: string; file_name?: string } | null): boolean => {
   if (!f) return false;
-  const type = (f.filetype || "").toLowerCase();
-  const name = (f.file_name || "").toLowerCase();
-  return (
-    type.startsWith("audio/") ||
-    name.endsWith(".webm") ||
-    name.endsWith(".mp3") ||
-    name.endsWith(".wav") ||
-    name.endsWith(".ogg") ||
-    name.endsWith(".m4a") ||
-    name.includes("voice-note")
-  );
+  const type = (f.filetype || "").toLowerCase().trim();
+  if (type && !type.startsWith("audio/")) return false;
+  return VOICE_NOTE_NAME.test((f.file_name || "").trim());
 };
+
+/** Old name, kept for existing callers — same check as isVoiceNote. */
+export const isAudioFile = isVoiceNote;
 
 // Speech needs far less than the browser default (~128 kbps): 32 kbps Opus
 // is clear voice and makes a voice note ~240 KB per minute, so long notes
@@ -267,7 +272,7 @@ export const VoiceNotePlayer = ({
           <div className="min-w-0">
             <p className="text-xs font-bold text-slate-800 truncate">{authorName}</p>
             <p className="text-[10px] font-semibold text-slate-400">
-              {formatDate(file?.dateadded || file?.createdAt)}
+              {formatDate((file?.dateadded || file?.createdAt) as string)}
               {file?.size ? ` · ${formatFileSize(file.size)}` : ""}
             </p>
           </div>

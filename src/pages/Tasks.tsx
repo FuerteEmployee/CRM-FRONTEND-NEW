@@ -944,6 +944,10 @@ const Tasks = () => {
                     </div>
 
                     <div className="space-y-6">
+                      {/* A Personal Todo has no files on the server (only tasks
+                          do), so no "Attach Files" / voice note for it — they
+                          used to be silently dropped on Save. */}
+                      {!editingTask?.isTodo && (
                       <div className="space-y-4">
                         <div className="flex items-center gap-4 flex-wrap">
                           <span
@@ -1012,6 +1016,7 @@ const Tasks = () => {
                           </div>
                         )}
                       </div>
+                      )}
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                         {canUseBranch && (
