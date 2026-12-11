@@ -42,7 +42,7 @@ const FEATURES_CONFIG = [
   { name: "Dashboard Notifications", caps: ["View(Global)"] },
   { name: "Chat", caps: ["View(Global)"] },
   { name: "Meetings", caps: ["View(Global)", "Create", "Edit", "Delete"] },
-  { name: "Credentials", caps: ["View (Own)", "View(Global)", "Create", "Edit", "Delete", "View Password"] },
+  { name: "Credentials", caps: ["View (Own)", "Create", "Edit", "Delete", "View Password"] },
   { name: "Bookmarks", caps: ["View(Global)"] },
   { name: "Media", caps: ["View(Global)"] },
   { name: "Calendar", caps: ["View(Global)"] },
