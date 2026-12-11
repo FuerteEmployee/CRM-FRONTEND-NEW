@@ -16,7 +16,9 @@ vi.mock("@/components/layout/DashboardLayout", () => ({ DashboardLayout: ({ chil
 vi.mock("@/components/tasks/TaskViewModal", () => ({
   TaskViewModal: ({ isOpen, task }: any) => (isOpen ? <div data-testid="task-view-modal">{task?.name}</div> : null),
 }));
-vi.mock("@/components/tasks/TaskVoiceNotes", () => ({
+vi.mock("@/components/tasks/TaskVoiceNotes", async (importOriginal) => ({
+  // The real voice-note rule (the form uses it to preview files before Save).
+  isVoiceNote: ((await importOriginal()) as any).isVoiceNote,
   // A stand-in recorder: one click "records" a voice note file.
   InlineVoiceRecorder: ({ onRecorded }: any) => (
     <button type="button" onClick={() => onRecorded(new File(["voice"], "voice-note-20261209_1010.webm", { type: "audio/webm" }))}>fake record</button>
