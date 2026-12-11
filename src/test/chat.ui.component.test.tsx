@@ -304,19 +304,29 @@ describe("Input bar", () => {
   });
 });
 
+// The message menu (⌄ in the bubble corner): open it, then pick a row.
+const openMenu = async (row: HTMLElement) => {
+  fireEvent.pointerDown(within(row).getByLabelText("Message options"), { button: 0, ctrlKey: false });
+  return screen.findByRole("menu");
+};
+const menuAction = async (row: HTMLElement, name: string) => {
+  const menu = await openMenu(row);
+  fireEvent.click(within(menu).getByRole("menuitem", { name }));
+};
+
 describe("Messages actions", () => {
   it("any message can be deleted for me; only own messages for everyone (WhatsApp)", async () => {
     await renderChat();
     await openContact("Ravi Shah");
     const incoming = (await screen.findByText("Hi Mona")).closest("div.flex")!;
     const outgoing = screen.getByText("Hello Ravi").closest("div.flex")!;
-    fireEvent.click(within(incoming as HTMLElement).getByTitle("Delete Message"));
+    await menuAction(incoming as HTMLElement, "Delete");
     let dialog = await screen.findByRole("alertdialog");
     expect(within(dialog).getByRole("button", { name: "Delete for me" })).toBeInTheDocument();
     expect(within(dialog).queryByRole("button", { name: "Delete for everyone" })).toBeNull();
     fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
-    fireEvent.click(within(outgoing as HTMLElement).getByTitle("Delete Message"));
+    await menuAction(outgoing as HTMLElement, "Delete");
     dialog = await screen.findByRole("alertdialog");
     expect(within(dialog).getByRole("button", { name: "Delete for everyone" })).toBeInTheDocument();
     expect(within(dialog).getByRole("button", { name: "Delete for me" })).toBeInTheDocument();
@@ -327,7 +337,7 @@ describe("Messages actions", () => {
     await renderChat();
     await openContact("Ravi Shah");
     const outgoing = (await screen.findByText("Hello Ravi")).closest("div.flex")!;
-    fireEvent.click(within(outgoing as HTMLElement).getByTitle("Delete Message"));
+    await menuAction(outgoing as HTMLElement, "Delete");
     const dialog = screen.queryByRole("alertdialog");
     expect(confirm.mock.calls.length === 1 || !!dialog).toBe(true);
     expect(h.chatService.deleteMessage).not.toHaveBeenCalled();

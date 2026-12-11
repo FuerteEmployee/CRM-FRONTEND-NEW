@@ -1,7 +1,7 @@
 // Chat: 🎤 voice typing, drag & drop / paste files, clickable links, message → Create Task.
 // Real pages/Chat.tsx with mocked services and socket. No network.
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, cleanup, fireEvent, waitFor, act } from "@testing-library/react";
+import { render, screen, cleanup, fireEvent, waitFor, act, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
@@ -212,7 +212,9 @@ describe("Chat page", () => {
     });
     await renderChat();
     await openRavi();
-    fireEvent.click(screen.getAllByTitle("Create Task from this message")[0]);
+    const row = screen.getByText(/Please fix the banner/).closest("[data-message-id]") as HTMLElement;
+    fireEvent.pointerDown(within(row).getByLabelText("Message options"), { button: 0, ctrlKey: false });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Create Task" }));
     const name = (await screen.findByLabelText(/Task name/)) as HTMLInputElement;
     expect(name.value).toBe("Please fix the banner");
     expect((screen.getByLabelText("Description") as HTMLTextAreaElement).value).toContain("From chat with Ravi Shah, message by Ravi Shah");
@@ -285,7 +287,11 @@ describe("Chat page", () => {
     h.state.canCreateTask = false;
     await renderChat();
     await openRavi();
-    expect(screen.queryByTitle("Create Task from this message")).toBeNull();
+    const row = screen.getByText(/Please fix the banner/).closest("[data-message-id]") as HTMLElement;
+    fireEvent.pointerDown(within(row).getByLabelText("Message options"), { button: 0, ctrlKey: false });
+    await screen.findByRole("menu");
+    expect(screen.queryByRole("menuitem", { name: "Create Task" })).toBeNull();
+    fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
     // Task notes still show for everyone.
     expect(screen.getByRole("button", { name: "Old task" })).toBeTruthy();
   });

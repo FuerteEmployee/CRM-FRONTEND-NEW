@@ -87,6 +87,27 @@ export const chatService = {
   /** One reaction per person: another emoji replaces mine, the same one removes it. */
   react: async (messageId, emoji) => apiClient.put(`/chat/message/${messageId}/reaction`, { emoji }),
 
+  /** Pin / unpin for everyone in the chat (max 3; a 4th unpins the oldest). Returns { pinned, pin, unpinnedId, pins }. */
+  pinMessage: async (messageId, pin = true) => apiClient.put(`/chat/message/${messageId}/pin`, { pin }),
+
+  /** Pinned messages of a chat, newest pin first. */
+  getPins: async (userId, isGroup = false) => {
+    const data = await apiClient.get(`/chat/pins/${userId}${isGroup ? "?isGroup=true" : ""}`);
+    return Array.isArray(data) ? data : [];
+  },
+
+  /** Star / unstar for me only. Returns { messageId, starred }. */
+  starMessage: async (messageId, star = true) => apiClient.put(`/chat/message/${messageId}/star`, { star }),
+
+  /** My starred messages in a chat, newest first. */
+  getStarred: async (userId, isGroup = false) => {
+    const data = await apiClient.get(`/chat/starred/${userId}${isGroup ? "?isGroup=true" : ""}`);
+    return Array.isArray(data) ? data : [];
+  },
+
+  /** Forward messages: targets = [{ id, isGroup }]. Returns { sent, skipped, messages }. */
+  forwardMessages: async (messageIds, targets) => apiClient.post("/chat/forward", { messageIds, targets }),
+
   /**
    * After "Create Task" on a message (task already made with POST /tasks):
    * copies the message's files to the task and posts a "📋 Task created" note.

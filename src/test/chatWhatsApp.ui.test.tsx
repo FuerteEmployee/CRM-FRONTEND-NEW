@@ -72,6 +72,15 @@ const openChat = async (name: string) => {
   await screen.findByPlaceholderText("Type a message...");
 };
 const rowOf = (text: string) => screen.getByText(text).closest("[data-message-id]") as HTMLElement;
+// The message menu (⌄ in the bubble corner): open it, then pick a row.
+const openMenu = async (row: HTMLElement) => {
+  fireEvent.pointerDown(within(row).getByLabelText("Message options"), { button: 0, ctrlKey: false });
+  return screen.findByRole("menu");
+};
+const menuAction = async (row: HTMLElement, name: string) => {
+  const menu = await openMenu(row);
+  fireEvent.click(within(menu).getByRole("menuitem", { name }));
+};
 
 beforeEach(() => {
   h.sockets.length = 0;
@@ -115,14 +124,14 @@ describe("reply (quote)", () => {
       replyTo: { messageId: replyTo, sender: "u1", senderName: "Ravi Shah", content: "Can you send the invoice list?", attachments: "", deleted: false },
     }));
     await openChat("Ravi Shah");
-    fireEvent.click(within(rowOf("Can you send the invoice list?")).getByTitle("Reply"));
+    await menuAction(rowOf("Can you send the invoice list?"), "Reply");
     const bar = screen.getByTestId("reply-bar");
     expect(bar.textContent).toContain("Replying to Ravi Shah");
     expect(bar.textContent).toContain("Can you send the invoice list?");
     fireEvent.click(screen.getByLabelText("Cancel reply"));
     expect(screen.queryByTestId("reply-bar")).toBeNull();
 
-    fireEvent.click(within(rowOf("Can you send the invoice list?")).getByTitle("Reply"));
+    await menuAction(rowOf("Can you send the invoice list?"), "Reply");
     const box = screen.getByPlaceholderText("Type a message...");
     fireEvent.change(box, { target: { value: "Sending now" } });
     fireEvent.keyDown(box, { key: "Enter" });
@@ -140,7 +149,7 @@ describe("reply (quote)", () => {
     h.chatService.sendFiles.mockResolvedValue({ _id: "n2", message: "", createdAt: new Date().toISOString(), attachments: [] });
     await openChat("Ravi Shah");
     const row = (await screen.findByText("brief.pdf")).closest("[data-message-id]") as HTMLElement;
-    fireEvent.click(within(row).getByTitle("Reply"));
+    await menuAction(row, "Reply");
     expect(screen.getByTestId("reply-bar").textContent).toContain("📎 brief.pdf");
     const file = new File(["x"], "answer.txt", { type: "text/plain" });
     fireEvent.change(document.querySelector("input[type='file']")!, { target: { files: [file] } });
@@ -233,10 +242,11 @@ describe("deleted messages", () => {
       "🚫 You deleted this message",
     ]);
     const row = screen.getAllByTestId("deleted-message")[1].closest("[data-message-id]") as HTMLElement;
-    expect(within(row).queryByTitle("Reply")).toBeNull();
     expect(within(row).queryByTitle("React")).toBeNull();
-    expect(within(row).queryByTitle("Copy")).toBeNull();
-    fireEvent.click(within(row).getByTitle("Delete Message"));
+    const menu = await openMenu(row);
+    expect(within(menu).getAllByRole("menuitem").map((i) => i.textContent?.trim())).toEqual(["Select", "Delete"]);
+    expect(within(menu).queryByLabelText("React 👍")).toBeNull();
+    fireEvent.click(within(menu).getByRole("menuitem", { name: "Delete" }));
     const dialog = await screen.findByRole("alertdialog");
     expect(within(dialog).queryByRole("button", { name: "Delete for everyone" })).toBeNull();
   });
@@ -245,7 +255,7 @@ describe("deleted messages", () => {
     h.chatService.getHistory.mockResolvedValue([msg("m1", me, "Oops wrong chat", at(0))]);
     h.chatService.deleteMessage.mockResolvedValue({ tombstone: { _id: "m1", deleted: { by: me } } });
     await openChat("Ravi Shah");
-    fireEvent.click(within(rowOf("Oops wrong chat")).getByTitle("Delete Message"));
+    await menuAction(rowOf("Oops wrong chat"), "Delete");
     fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Delete for everyone" }));
     await waitFor(() => expect(h.chatService.deleteMessage).toHaveBeenCalledWith("m1", "everyone"));
     expect(await screen.findByText("🚫 You deleted this message")).toBeInTheDocument();
@@ -256,7 +266,7 @@ describe("deleted messages", () => {
     h.chatService.getHistory.mockResolvedValue([msg("m1", ravi, "hide this", at(0, 9)), msg("m2", ravi, "will be deleted", at(0, 10))]);
     h.chatService.deleteMessage.mockResolvedValue({});
     await openChat("Ravi Shah");
-    fireEvent.click(within(rowOf("hide this")).getByTitle("Delete Message"));
+    await menuAction(rowOf("hide this"), "Delete");
     fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Delete for me" }));
     await waitFor(() => expect(h.chatService.deleteMessage).toHaveBeenCalledWith("m1", "me"));
     await waitFor(() => expect(screen.queryByText("hide this")).toBeNull());
