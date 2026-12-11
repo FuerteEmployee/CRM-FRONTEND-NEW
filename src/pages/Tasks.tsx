@@ -50,7 +50,7 @@ import { projectService } from "@/api/services/project.service";
 import { utilityService } from "@/api/services/utility.service";
 import { taskService } from "@/api/services/task.service";
 import { fileService } from "@/api/services/file.service";
-import { InlineVoiceRecorder, AttachedVoicePreview } from "@/components/tasks/TaskVoiceNotes";
+import { InlineVoiceRecorder, AttachedVoicePreview, isVoiceNote } from "@/components/tasks/TaskVoiceNotes";
 import { staffService } from "@/api/services/staff.service";
 import { formatDate } from "@/lib/dateFormat";
 import { TableActions } from "@/components/TableActions";
@@ -985,8 +985,9 @@ const Tasks = () => {
                         {attachedFiles.length > 0 && (
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                             {attachedFiles.map((file, idx) => {
-                              const isAudio = file.type.startsWith("audio/") || file.name.includes("voice-note");
-                              if (isAudio) {
+                              // Same rule as after Save: only the recorder's clips are voice notes;
+                              // an uploaded .mp3 / .webm stays an ordinary attachment.
+                              if (isVoiceNote({ filetype: file.type, file_name: file.name })) {
                                 return (
                                   <AttachedVoicePreview
                                     key={idx}
