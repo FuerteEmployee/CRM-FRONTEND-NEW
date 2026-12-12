@@ -1333,7 +1333,7 @@ const Chat = () => {
             </div>
           )}
           {/* Contacts sidebar — on a phone it is the whole screen until a chat is opened */}
-          <div className={`w-full md:w-80 border-r flex-col bg-card ${selectedContact ? "hidden md:flex" : "flex"}`}>
+          <div className={`w-full md:w-80 md:shrink-0 min-w-0 border-r flex-col bg-card overflow-hidden ${selectedContact ? "hidden md:flex" : "flex"}`}>
             <div className="p-3 border-b">
               <div className="flex items-center justify-between mb-2">
                 <h2 className="font-semibold">
@@ -1353,7 +1353,7 @@ const Chat = () => {
                 />
               </div>
             </div>
-            <ScrollArea className="flex-1">
+            <ScrollArea className="flex-1 min-w-0 [&_[data-radix-scroll-area-viewport]>div]:!block [&_[data-radix-scroll-area-viewport]>div]:w-full">
               {loading ? (
                 <div className="flex flex-col gap-2 p-3">
                   {[1, 2, 3, 4, 5, 6].map((i) => (
@@ -1385,9 +1385,9 @@ const Chat = () => {
                   <button
                     key={contact._id}
                     onClick={() => setSelectedContact(contact)}
-                    className={`w-full flex items-center gap-3 p-3 hover:bg-muted/50 transition-colors text-left ${selectedContact?._id === contact._id ? "bg-muted" : ""}`}
+                    className={`w-full min-w-0 flex items-center gap-3 p-3 hover:bg-muted/50 transition-colors text-left overflow-hidden ${selectedContact?._id === contact._id ? "bg-muted" : ""}`}
                   >
-                    <div className="relative">
+                    <div className="relative shrink-0">
                       <Avatar className="h-10 w-10">
                         <AvatarFallback className="bg-primary/10 text-primary text-sm">
                           {contact.isGroup ? <UsersIcon className="h-5 w-5" /> : getInitials(contact.firstname, contact.lastname)}
