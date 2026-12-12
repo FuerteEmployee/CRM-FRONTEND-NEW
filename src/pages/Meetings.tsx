@@ -19,11 +19,20 @@ import {
 } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Search, Calendar, Clock, Users, Trash2, Edit, Video, Copy, Sparkles, Mic, StopCircle } from "lucide-react";
-import { useSpeechRecognition } from "react-speech-recognition";
+import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognition";
 import { startListening, stopListening } from "@/lib/speechControl";
 import { onDictationBusyChange } from "@/lib/dictation";
-import { isQuestionLike, SCRIBE_LANGUAGES } from "@/lib/meetingScribe";
+import {
+  isQuestionLike,
+  SCRIBE_LANGUAGES,
+  scribeLanguageLabel,
+  speechErrorMessage,
+  getDefaultScribeLanguage,
+  rememberScribeLanguage,
+  type ScribeQaEntry,
+} from "@/lib/meetingScribe";
 import { startMeetingCapture, NoMeetingAudioError, type MeetingCapture } from "@/lib/meetingRecorder";
+import { MeetingSummaryView } from "@/components/meetings/MeetingSummaryView";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { meetingService } from "@/api/services/meeting.service";
 import { staffService } from "@/api/services/staff.service";
@@ -98,12 +107,19 @@ export default function Meetings() {
   const branches: { _id: string; name: string }[] = branchesRaw;
 
   const [scribeMeeting, setScribeMeeting] = useState<any>(null);
-  const [scribeText, setScribeText] = useState("");
+  const [scribeText, setScribeTextState] = useState("");
+  // Live CRM Q&A (❓ heard / ✅ answer) — its own list, never mixed into the
+  // transcript that gets summarized.
+  const [scribeQa, setScribeQaState] = useState<ScribeQaEntry[]>([]);
   const [isScribing, setIsScribing] = useState(false);
   const [isSummarizing, setIsSummarizing] = useState(false);
-  // CRM Agent Scribe defaults to Hindi — most meetings this is built for run in Hindi/Hinglish.
-  const [scribeLanguage, setScribeLanguage] = useState("hi-IN");
+  const [summarizeStage, setSummarizeStage] = useState("");
+  // Last language picked (Hindi until one is picked); a meeting's saved language wins.
+  const [scribeLanguage, setScribeLanguage] = useState(getDefaultScribeLanguage);
   const [isScribeThinking, setIsScribeThinking] = useState(false);
+  // Why live speech-to-text is NOT running (unsupported browser, mic blocked, …).
+  const [scribeError, setScribeError] = useState<string | null>(null);
+  const [saveState, setSaveState] = useState<{ status: "idle" | "saving" | "saved" | "error"; at?: Date; message?: string }>({ status: "idle" });
   // Manual diagnostic test box — lets you type a single line and see CRM Agent's
   // full reasoning (verdict + reason), instead of needing a live meeting and
   // guessing why it stayed silent.
@@ -126,12 +142,146 @@ export default function Meetings() {
   // unfinalized interim results). Triggering off interim text would mean
   // reacting to half-spoken sentences, which the backend RULE 2/4 both assume
   // never happens (it expects to see completed sentences only).
-  const { finalTranscript, listening: speechListening, resetTranscript: resetSpeechTranscript } = useSpeechRecognition();
+  const {
+    finalTranscript,
+    interimTranscript,
+    listening: speechListening,
+    resetTranscript: resetSpeechTranscript,
+    browserSupportsSpeechRecognition,
+    isMicrophoneAvailable,
+  } = useSpeechRecognition();
+  const micAvailable = isMicrophoneAvailable !== false;
 
   const isScribingRef = useRef(false);
   isScribingRef.current = isScribing;
   const scribeLanguageRef = useRef(scribeLanguage);
   scribeLanguageRef.current = scribeLanguage;
+  const scribeMeetingRef = useRef<any>(null);
+  scribeMeetingRef.current = scribeMeeting;
+  const speechListeningRef = useRef(false);
+  speechListeningRef.current = speechListening;
+  const interimRef = useRef("");
+  interimRef.current = interimTranscript || "";
+
+  // Transcript + Q&A live in refs too, so saving on Stop / close always sends
+  // the very latest text (state updates land a render later).
+  const scribeTextRef = useRef("");
+  const scribeQaRef = useRef<ScribeQaEntry[]>([]);
+  const setScribeText = (next: string | ((prev: string) => string)) => {
+    const value = typeof next === "function" ? next(scribeTextRef.current) : next;
+    scribeTextRef.current = value;
+    setScribeTextState(value);
+  };
+  const setScribeQa = (next: ScribeQaEntry[]) => {
+    scribeQaRef.current = next;
+    setScribeQaState(next);
+  };
+
+  // ---- Autosave (PUT /meetings/:id/transcript) ----
+  const lastSavedRef = useRef({ text: "", qaLen: 0, lang: "" });
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const AUTOSAVE_MS = 5000;
+  const isScribeDirty = () =>
+    scribeTextRef.current !== lastSavedRef.current.text ||
+    scribeQaRef.current.length !== lastSavedRef.current.qaLen ||
+    scribeLanguageRef.current !== lastSavedRef.current.lang;
+  const markScribeSaved = () => {
+    lastSavedRef.current = { text: scribeTextRef.current, qaLen: scribeQaRef.current.length, lang: scribeLanguageRef.current };
+  };
+
+  /** Saves the transcript now if it changed. Resolves false when the save failed. */
+  const inFlightSaveRef = useRef<Promise<boolean> | null>(null);
+  const saveScribeNow = async (): Promise<boolean> => {
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+    // One save at a time, so an older text can never land after a newer one.
+    while (inFlightSaveRef.current) await inFlightSaveRef.current;
+    const run = saveScribeOnce();
+    inFlightSaveRef.current = run;
+    try {
+      return await run;
+    } finally {
+      inFlightSaveRef.current = null;
+    }
+  };
+  const saveScribeOnce = async (): Promise<boolean> => {
+    const meeting = scribeMeetingRef.current;
+    if (!meeting?._id || !isScribeDirty()) return true;
+    const snapshot = { text: scribeTextRef.current, qaLen: scribeQaRef.current.length, lang: scribeLanguageRef.current };
+    setSaveState({ status: "saving" });
+    try {
+      await meetingService.saveTranscript(meeting._id, {
+        transcript: snapshot.text,
+        scribe_qa: scribeQaRef.current.slice(0, snapshot.qaLen),
+        scribe_language: snapshot.lang,
+      });
+      lastSavedRef.current = snapshot;
+      setSaveState({ status: "saved", at: new Date() });
+      return true;
+    } catch (err: any) {
+      setSaveState({ status: "error", message: err?.response?.data?.message || err?.message || "Save failed" });
+      return false;
+    }
+  };
+  const saveScribeNowRef = useRef(saveScribeNow);
+  saveScribeNowRef.current = saveScribeNow;
+
+  // Save within ~5 s of a change (not reset by every new word, so a long
+  // stretch of speech still gets saved).
+  useEffect(() => {
+    if (!scribeMeeting || !isScribeDirty() || saveTimerRef.current) return;
+    saveTimerRef.current = setTimeout(() => {
+      saveTimerRef.current = null;
+      saveScribeNowRef.current();
+    }, AUTOSAVE_MS);
+  }, [scribeText, scribeQa, scribeLanguage, scribeMeeting]);
+
+  // Leaving / reloading the page while scribing or with unsaved text asks first.
+  useEffect(() => {
+    if (!scribeMeeting) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (!isScribingRef.current && !isScribeDirty()) return;
+      saveScribeNowRef.current();
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [scribeMeeting]);
+
+  useEffect(() => () => {
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+  }, []);
+
+  // ---- Microphone problems ----
+  // The library only reports "not-allowed" (isMicrophoneAvailable); other
+  // recognition errors (no mic, network, …) are caught from the recognizer.
+  const stopScribeWithError = (message: string) => {
+    setScribeError(message);
+    if (isScribingRef.current) {
+      isScribingRef.current = false;
+      setIsScribing(false);
+      stopListening();
+    }
+  };
+  const stopScribeWithErrorRef = useRef(stopScribeWithError);
+  stopScribeWithErrorRef.current = stopScribeWithError;
+  useEffect(() => {
+    const recognition: any = (SpeechRecognition as any).getRecognition?.();
+    if (!recognition?.addEventListener) return;
+    const onError = (event: any) => {
+      if (!isScribingRef.current) return;
+      const message = speechErrorMessage(event?.error || "unknown");
+      if (message) stopScribeWithErrorRef.current(message);
+    };
+    recognition.addEventListener("error", onError);
+    return () => recognition.removeEventListener?.("error", onError);
+  }, []);
+  useEffect(() => {
+    if (!micAvailable && isScribingRef.current) stopScribeWithError(speechErrorMessage("not-allowed")!);
+  }, [micAvailable]);
 
   // Stop the scribe mic when leaving this page, and resume it (in the scribe's
   // language) after voice typing in a form field borrowed the speech engine.
@@ -214,15 +364,12 @@ export default function Meetings() {
       // already have, don't re-display it — unless it's an explicit repeat request.
       if (turn.k && scribeAnsweredRef.current.has(turn.k) && !turn.is_repeat) return;
 
-      setScribeText((prev) => {
-        // question_en/asked_by aren't in this schema — fall back to the raw
-        // speech chunk that triggered this turn as the "question heard" line.
-        const qLine = newChunk.trim() ? `\n❓ ${newChunk.trim()}` : "";
-        const aLine = turn.r ? `\n✅ ${aiAgentName}: ${turn.r}` : "";
-        const updated = `${prev}${qLine}${aLine}`;
-        scribeProcessedLenRef.current = updated.length; // don't answer our own Q&A entry
-        return updated;
-      });
+      // Kept in its own list (shown as "Live CRM Q&A"), NOT in the transcript —
+      // the summary must only describe what people discussed. The raw speech
+      // chunk that triggered this turn is the "question heard".
+      if (scribeMeetingRef.current?._id === meeting._id) {
+        setScribeQa([...scribeQaRef.current, { q: newChunk.trim(), a: turn.r || "", key: turn.k || "", at: new Date().toISOString() }]);
+      }
       if (turn.k) scribeAnsweredRef.current.set(turn.k, { reply: turn.r, at: Date.now() });
       if (turn.r) speakScribeReply(turn.r);
     } catch (err) {
@@ -458,15 +605,101 @@ export default function Meetings() {
     }
   };
 
+  // ---- Live speech -> transcript ----
+  // finalTranscript keeps growing while the mic runs; only the part not taken
+  // yet is appended. (Calling resetTranscript after every phrase aborted the
+  // recognizer mid-sentence and dropped words.)
+  const consumedFinalRef = useRef(0);
+  // After Stop the browser still delivers the last phrase as "final" for a
+  // moment: accept it for STOP_GRACE_MS, and if it never comes keep the
+  // half-finished (interim) words instead of dropping them.
+  const STOP_GRACE_MS = 1500;
+  const stopGraceUntilRef = useRef(0);
+  const pendingInterimRef = useRef("");
+  const graceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const appendSpeech = (text: string) => {
+    const clean = text.trim();
+    if (clean) setScribeText((prev) => (prev ? `${prev}\n${clean}` : clean));
+  };
+
   useEffect(() => {
-    if (speechListening && finalTranscript) {
-      setScribeText((prev) => {
-        const base = prev ? prev + "\n" : "";
-        return base + finalTranscript;
-      });
-      resetSpeechTranscript();
+    if (!finalTranscript) {
+      consumedFinalRef.current = 0;
+      return;
     }
-  }, [finalTranscript, speechListening]);
+    if (finalTranscript.length < consumedFinalRef.current) consumedFinalRef.current = 0; // transcript was reset
+    const fresh = finalTranscript.slice(consumedFinalRef.current);
+    consumedFinalRef.current = finalTranscript.length;
+    const capturing = isScribingRef.current || Date.now() < stopGraceUntilRef.current;
+    if (!capturing || !scribeMeetingRef.current || !fresh.trim()) return;
+    pendingInterimRef.current = ""; // the last phrase arrived as final
+    appendSpeech(fresh);
+  }, [finalTranscript]);
+
+  const flushPendingInterim = () => {
+    if (graceTimerRef.current) {
+      clearTimeout(graceTimerRef.current);
+      graceTimerRef.current = null;
+    }
+    stopGraceUntilRef.current = 0;
+    const pending = pendingInterimRef.current;
+    pendingInterimRef.current = "";
+    if (pending && scribeMeetingRef.current) appendSpeech(pending);
+  };
+
+  /** Stops live speech-to-text. `immediate` keeps the unfinished words right away (used on close / summarize). */
+  const stopScribe = ({ saveAfter = false, immediate = false } = {}) => {
+    const wasScribing = isScribingRef.current;
+    isScribingRef.current = false;
+    setIsScribing(false);
+    if (wasScribing) {
+      pendingInterimRef.current = interimRef.current.trim();
+      stopListening();
+    }
+    if (immediate) {
+      flushPendingInterim();
+      if (saveAfter) saveScribeNow();
+      return;
+    }
+    stopGraceUntilRef.current = Date.now() + STOP_GRACE_MS;
+    if (graceTimerRef.current) clearTimeout(graceTimerRef.current);
+    graceTimerRef.current = setTimeout(() => {
+      graceTimerRef.current = null;
+      flushPendingInterim();
+      if (saveAfter) saveScribeNowRef.current();
+    }, STOP_GRACE_MS);
+  };
+
+  /** Starts live speech-to-text; false (with an error shown) when the browser / mic can't. */
+  const startScribe = (lang: string) => {
+    flushPendingInterim(); // a resume never drops the words from the last stop
+    if (!browserSupportsSpeechRecognition) {
+      setScribeError("Live speech-to-text needs Google Chrome or Microsoft Edge. You can still type notes, or record the meeting and press Transcribe.");
+      return false;
+    }
+    if (!micAvailable) {
+      setScribeError(speechErrorMessage("not-allowed"));
+      return false;
+    }
+    setScribeError(null);
+    resetSpeechTranscript();
+    consumedFinalRef.current = 0;
+    isScribingRef.current = true;
+    setIsScribing(true);
+    startListening({ continuous: true, language: lang });
+    // If the mic never really starts, say so instead of showing "Listening…".
+    setTimeout(() => {
+      if (isScribingRef.current && !speechListeningRef.current) {
+        stopScribeWithErrorRef.current("The microphone did not start. Allow microphone access for this site and close other apps/tabs using the mic, then press Start again.");
+      }
+    }, 5000);
+    return true;
+  };
+
+  useEffect(() => () => {
+    if (graceTimerRef.current) clearTimeout(graceTimerRef.current);
+  }, []);
 
   // Fires on every scribeText change (new speech appended) while actively
   // listening — maybeTriggerScribeTurn itself decides whether that actually
@@ -478,32 +711,180 @@ export default function Meetings() {
     }
   }, [scribeText]);
 
-  // Re-opening shows the saved transcript (what was said), falling back to
-  // the summary for meetings saved before transcripts were stored.
-  const savedNotes = (meeting: any) => meeting.transcript || meeting.summary || "";
+  // ---- Recording -> transcript (server-side, every participant) ----
+  const TRANSCRIBE_POLL_MS = 4000;
+  const transcriptionWaitersRef = useRef<Map<string, Promise<boolean>>>(new Map());
 
-  const handleStartScribe = (meeting: any) => {
-    setScribeMeeting(meeting);
-    setScribeText(savedNotes(meeting));
-    setIsScribing(false);
-    lastScribeCallRef.current = 0;
-    scribeProcessedLenRef.current = 0;
-    scribeAnsweredRef.current = new Map();
+  const mergeRecordingTranscript = (meetingId: string, rec: any, force = false) => {
+    if (scribeMeetingRef.current?._id !== meetingId) return;
+    const t = rec?.transcription;
+    if (!t?.text) return;
+    const local = scribeTextRef.current;
+    if (!force && local.includes(t.text)) return;
+    const section = `${t.label || "—— Recording transcript (all participants) ——"}\n${t.text}`;
+    setScribeText(t.mode === "replace" ? section : local.trim() ? `${local}\n\n${section}` : section);
+    // Recording text is not live speech — don't send it to the live Q&A.
+    scribeProcessedLenRef.current = scribeTextRef.current.length;
   };
+
+  // Polls the meeting until the recording's transcription is done or failed.
+  // Stops when the dialog closes — the server still finishes and saves it.
+  const waitForTranscription = (meetingId: string, recordingId: string): Promise<boolean> => {
+    const existing = transcriptionWaitersRef.current.get(recordingId);
+    if (existing) return existing;
+    const run = (async () => {
+      const deadline = Date.now() + 15 * 60 * 1000;
+      while (Date.now() < deadline) {
+        await new Promise((r) => setTimeout(r, TRANSCRIBE_POLL_MS));
+        if (scribeMeetingRef.current?._id !== meetingId) return false;
+        let fresh: any;
+        try {
+          fresh = await meetingService.getMeeting(meetingId);
+        } catch {
+          continue;
+        }
+        const rec = fresh?.recordings?.find((r: any) => r._id === recordingId);
+        const status = rec?.transcription?.status;
+        if (status === "processing") continue;
+        if (scribeMeetingRef.current?._id === meetingId) setScribeMeeting(fresh);
+        if (status === "done") {
+          mergeRecordingTranscript(meetingId, rec);
+          toast({ title: "Recording transcribed", description: "What every participant said was added to the transcript." });
+          return true;
+        }
+        toast({ title: "Recording not transcribed", description: rec?.transcription?.error || "The recording could not be transcribed.", variant: "destructive" });
+        return false;
+      }
+      return false;
+    })().finally(() => transcriptionWaitersRef.current.delete(recordingId));
+    transcriptionWaitersRef.current.set(recordingId, run);
+    return run;
+  };
+
+  const startRecordingTranscription = async (meeting: any, recordingId: string, mode: "append" | "replace"): Promise<boolean> => {
+    await saveScribeNow(); // the server adds the text to the SAVED transcript
+    try {
+      const res = await meetingService.transcribeRecording(meeting._id, recordingId, { mode, language: scribeLanguageRef.current });
+      if (res?.status === "done" && res.meeting) {
+        if (scribeMeetingRef.current?._id === meeting._id) setScribeMeeting(res.meeting);
+        mergeRecordingTranscript(meeting._id, res.meeting.recordings?.find((r: any) => r._id === recordingId), mode === "replace");
+        return true;
+      }
+      if (scribeMeetingRef.current?._id === meeting._id) {
+        setScribeMeeting((prev: any) =>
+          prev && {
+            ...prev,
+            recordings: (prev.recordings || []).map((r: any) => (r._id === recordingId ? { ...r, transcription: { ...(r.transcription || {}), status: "processing" } } : r)),
+          },
+        );
+      }
+      toast({ title: "Transcribing the recording…", description: "Long meetings take a few minutes. The text is added to the transcript when ready." });
+      return await waitForTranscription(meeting._id, recordingId);
+    } catch (err: any) {
+      if (err?.response?.data?.status === "processing") return waitForTranscription(meeting._id, recordingId);
+      toast({ title: "Could not transcribe the recording", description: err?.response?.data?.message || err?.message, variant: "destructive" });
+      return false;
+    }
+  };
+
+  const handleTranscribeClick = (meeting: any, rec: any) => {
+    let mode: "append" | "replace" = "append";
+    if (scribeTextRef.current.trim()) {
+      const append = window.confirm(
+        "Add the recording's transcript (every participant) to the END of the current transcript?\n\nOK = add at the end · Cancel = other options",
+      );
+      if (!append) {
+        if (!window.confirm("Replace the current transcript with the recording's transcript?\n\nThe text now in the transcript box will be removed.")) return;
+        mode = "replace";
+      }
+    }
+    startRecordingTranscription(meeting, rec._id, mode);
+  };
+
+  // ---- Open / close the Scribe dialog ----
+  // Re-opening shows the saved transcript; the list may be older than the
+  // last autosave, so the latest copy is fetched too (and merged with anything
+  // heard since the dialog opened).
+  const refreshScribeMeeting = async (id: string, openedText: string, openedQaLen: number) => {
+    let fresh: any;
+    try {
+      fresh = await meetingService.getMeeting(id);
+    } catch {
+      return;
+    }
+    if (!fresh || scribeMeetingRef.current?._id !== id) return;
+    setScribeMeeting(fresh);
+    const savedText = typeof fresh.transcript === "string" ? fresh.transcript : openedText;
+    const local = scribeTextRef.current;
+    if (savedText !== openedText && local.startsWith(openedText)) {
+      setScribeText(savedText + local.slice(openedText.length));
+      scribeProcessedLenRef.current += savedText.length - openedText.length;
+      lastSavedRef.current = { ...lastSavedRef.current, text: savedText };
+    }
+    if (Array.isArray(fresh.scribe_qa) && scribeQaRef.current.length === openedQaLen && fresh.scribe_qa.length !== openedQaLen) {
+      setScribeQa(fresh.scribe_qa);
+      lastSavedRef.current = { ...lastSavedRef.current, qaLen: fresh.scribe_qa.length };
+    }
+    for (const rec of fresh.recordings || []) {
+      if (rec.transcription?.status === "processing") waitForTranscription(id, rec._id);
+    }
+  };
+
+  const openScribe = (meeting: any, { autoStart = false } = {}) => {
+    const text = typeof meeting.transcript === "string" ? meeting.transcript : "";
+    const qa: ScribeQaEntry[] = Array.isArray(meeting.scribe_qa) ? meeting.scribe_qa : [];
+    const lang = SCRIBE_LANGUAGES.some((l) => l.value === meeting.scribe_language) ? meeting.scribe_language : scribeLanguageRef.current;
+    scribeMeetingRef.current = meeting;
+    setScribeMeeting(meeting);
+    setScribeText(text);
+    setScribeQa(qa);
+    setScribeLanguage(lang);
+    scribeLanguageRef.current = lang;
+    markScribeSaved();
+    setSaveState({ status: "idle" });
+    setScribeError(null);
+    setSummarizeStage("");
+    lastScribeCallRef.current = 0;
+    scribeProcessedLenRef.current = text.length; // only NEW speech goes to the live Q&A
+    scribeAnsweredRef.current = new Map(qa.filter((e) => e.key).map((e) => [e.key as string, { reply: e.a, at: Date.now() }]));
+    if (autoStart && startScribe(lang)) {
+      toast({
+        title: `${aiAgentName} Scribe Active`,
+        description: `Listening in ${scribeLanguageLabel(lang)} — change the language in the Scribe window if needed. CRM questions are answered automatically.`,
+      });
+    }
+    refreshScribeMeeting(meeting._id, text, qa.length);
+  };
+
+  const handleStartScribe = (meeting: any) => openScribe(meeting);
 
   // CRM Agent Scribe starts automatically the moment the user joins the meeting —
   // nobody has to remember to click "AI Scribe" separately.
   const handleJoinAndScribe = (meeting: any) => {
     openGoogleMeet(meeting.meeting_link || "https://meet.google.com/new");
-    setScribeMeeting(meeting);
-    setScribeText(savedNotes(meeting));
-    lastScribeCallRef.current = 0;
-    scribeProcessedLenRef.current = 0;
-    scribeAnsweredRef.current = new Map();
-    resetSpeechTranscript();
-    startListening({ continuous: true, language: scribeLanguage });
-    setIsScribing(true);
-    toast({ title: `${aiAgentName} Scribe Active`, description: "Listening continuously — it answers any CRM question immediately, in Hindi, no wake word needed." });
+    openScribe(meeting, { autoStart: true });
+  };
+
+  // X / Esc / outside click / Close: keep the last words, stop the mic, save,
+  // and only then close — if saving fails, ask before losing anything.
+  const closingRef = useRef(false);
+  const closeScribe = async () => {
+    const meeting = scribeMeetingRef.current;
+    if (!meeting || closingRef.current) return;
+    closingRef.current = true;
+    try {
+      if (isScribingRef.current) stopScribe({ immediate: true });
+      else flushPendingInterim();
+      if (captureRef.current) handleStopAndUploadRecording(meeting);
+      const saved = await saveScribeNow();
+      if (!saved && !window.confirm("The transcript could not be saved. Close anyway? Unsaved text will be lost.\n\nCancel = keep this window open and try again.")) return;
+      setRecordingUrls({});
+      scribeMeetingRef.current = null;
+      setScribeMeeting(null);
+      queryClient.invalidateQueries({ queryKey: ["meetings"] });
+    } finally {
+      closingRef.current = false;
+    }
   };
 
   // Manually test a single line without a live meeting — always returns a
@@ -529,15 +910,21 @@ export default function Meetings() {
 
   const toggleScribeRecording = () => {
     if (isScribing) {
-      stopListening();
-      setIsScribing(false);
-      toast({ title: "AI Scribe Paused", description: "Stopped recording meeting speech." });
-    } else {
-      resetSpeechTranscript();
-      startListening({ continuous: true, language: scribeLanguage });
-      setIsScribing(true);
-      toast({ title: "AI Scribe Recording", description: "Listening to Google Meet discussion..." });
+      stopScribe({ saveAfter: true });
+      toast({ title: "AI Scribe Paused", description: "Stopped recording meeting speech. The transcript is being saved." });
+    } else if (startScribe(scribeLanguage)) {
+      toast({ title: "AI Scribe Recording", description: `Listening in ${scribeLanguageLabel(scribeLanguage)}…` });
     }
+  };
+
+  // The language can be changed at any time — while listening, the mic is
+  // restarted in the new language (the text heard so far is kept).
+  const handleScribeLanguageChange = (value: string) => {
+    setScribeLanguage(value);
+    scribeLanguageRef.current = value;
+    rememberScribeLanguage(value);
+    // The library stops (keeping the last phrase) and restarts in the new language.
+    if (isScribingRef.current) startListening({ continuous: true, language: value });
   };
 
   // Captures the SHARED TAB itself (audio + optionally video), not just the
@@ -591,13 +978,15 @@ export default function Meetings() {
     }
   };
 
-  const handleStopAndUploadRecording = async (meeting: any) => {
+  // Returns the started transcription of the new recording (as { transcription })
+  // so Summarize can wait for it; null when nothing was uploaded.
+  const handleStopAndUploadRecording = async (meeting: any): Promise<{ transcription: Promise<boolean> } | null> => {
     const capture = captureRef.current;
-    if (!capture) return;
+    if (!capture) return null;
     captureRef.current = null;
     const blob = await capture.stop();
     setIsCapturingMedia(false);
-    if (!blob) return;
+    if (!blob) return null;
 
     const fileName = `meeting-${meeting._id}-${Date.now()}.webm`;
     setIsUploadingRecording(true);
@@ -610,9 +999,14 @@ export default function Meetings() {
       formData.append("duration_seconds", String(durationSeconds));
 
       const updated = await meetingService.uploadRecording(meeting._id, formData);
-      setScribeMeeting(updated);
+      // The dialog may have been closed while uploading — don't reopen it.
+      if (scribeMeetingRef.current?._id === meeting._id) setScribeMeeting(updated);
       queryClient.invalidateQueries({ queryKey: ["meetings"] });
-      toast({ title: "Recording saved", description: "Uploaded and stored securely — playback link is time-limited." });
+      toast({ title: "Recording saved", description: "Uploaded and stored securely — now turning it into text so every participant is in the transcript." });
+      // The newest recording is the one just uploaded: transcribe it (added to the end of the transcript).
+      const recs = Array.isArray(updated?.recordings) ? updated.recordings : [];
+      const newest = recs[recs.length - 1];
+      return newest?._id ? { transcription: startRecordingTranscription(meeting, newest._id, "append") } : null;
     } catch (err: any) {
       // Never lose the meeting: save the file to this computer instead.
       const url = URL.createObjectURL(blob);
@@ -628,6 +1022,7 @@ export default function Meetings() {
         description: `${err.response?.data?.message || err.message}. The file “${fileName}” was saved to your Downloads so the meeting is not lost.`,
         variant: "destructive",
       });
+      return null;
     } finally {
       setIsUploadingRecording(false);
     }
@@ -666,25 +1061,46 @@ export default function Meetings() {
     }
   };
 
+  // Summarize: keep the last words, save + transcribe a running recording
+  // first (so every participant is in it), then summarize in the chosen
+  // language. The dialog stays open to show the result; a failure shows
+  // only an error (the old summary stays as it was on the server).
   const handleSummarizeScribe = async () => {
-    if (!scribeMeeting) return;
-    if (!scribeText.trim()) {
+    const meeting = scribeMeetingRef.current;
+    if (!meeting || isSummarizing) return;
+    if (!scribeTextRef.current.trim() && !captureRef.current) {
       toast({ title: "No Transcript", description: "Please record or type meeting notes first.", variant: "destructive" });
       return;
     }
-    if (isCapturingMedia) await handleStopAndUploadRecording(scribeMeeting);
     setIsSummarizing(true);
     try {
-      await meetingService.summarizeMeeting(scribeMeeting._id, scribeText);
-      toast({ title: "AI Scribe Complete!", description: "Structured summary saved to meeting." });
+      if (isScribingRef.current) stopScribe({ immediate: true });
+      if (captureRef.current) {
+        setSummarizeStage("Saving the recording…");
+        const upload = await handleStopAndUploadRecording(meeting);
+        if (upload) {
+          setSummarizeStage("Transcribing the recording…");
+          // Wait at most 5 minutes; a slower transcript is still added to the meeting later.
+          const ok = await Promise.race([upload.transcription, new Promise<boolean>((r) => setTimeout(() => r(false), 5 * 60 * 1000))]);
+          if (!ok) toast({ title: "Summarizing without the recording", description: "The recording could not be turned into text in time — the summary uses the live transcript." });
+        }
+      }
+      if (!scribeTextRef.current.trim()) {
+        toast({ title: "No Transcript", description: "Nothing was heard or typed for this meeting yet.", variant: "destructive" });
+        return;
+      }
+      setSummarizeStage("AI summarizing…");
+      const updated = await meetingService.summarizeMeeting(meeting._id, scribeTextRef.current, scribeLanguageRef.current);
+      if (!updated || !String(updated.summary || "").trim()) throw new Error("The AI returned no summary. The previous summary was kept.");
+      markScribeSaved();
+      if (scribeMeetingRef.current?._id === meeting._id) setScribeMeeting(updated);
       queryClient.invalidateQueries({ queryKey: ["meetings"] });
-      if (isScribing) stopListening();
-      setIsScribing(false);
-      setScribeMeeting(null);
+      toast({ title: "AI Scribe Complete!", description: "Summary saved — see Meeting Summary in this window." });
     } catch (err: any) {
-      toast({ title: "Summarization Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: "Summarization Error", description: err?.response?.data?.message || err?.message, variant: "destructive" });
     } finally {
       setIsSummarizing(false);
+      setSummarizeStage("");
     }
   };
 
@@ -986,41 +1402,44 @@ export default function Meetings() {
           </CardContent>
         </Card>
         <Dialog open={!!scribeMeeting} onOpenChange={(open) => {
-          if (!open) {
-            if (isScribing) stopListening();
-            if (isCapturingMedia) handleStopAndUploadRecording(scribeMeeting);
-            setIsScribing(false);
-            setRecordingUrls({});
-            setScribeMeeting(null);
-          }
+          if (!open) closeScribe();
         }}>
-          <DialogContent className="max-w-2xl">
+          <DialogContent className="max-w-2xl max-h-[92vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2 text-purple-700">
                 <Sparkles className="h-5 w-5 shrink-0" />
                 <span className="truncate">AI Meeting Scribe — {scribeMeeting?.topic}</span>
               </DialogTitle>
               <DialogDescription>
-                Live Hindi transcript and {aiAgentName} Q&amp;A log for this meeting — recording starts automatically on Join Meet.
+                Live {scribeLanguageLabel(scribeLanguage)} transcript for this meeting (saved automatically) and the {aiAgentName} Q&amp;A log — listening starts automatically on Join Meet.
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-3">
-              <div className="flex items-center justify-between p-3 bg-purple-50/70 border border-purple-200 rounded-xl">
+              <div className="flex items-center justify-between gap-3 flex-wrap p-3 bg-purple-50/70 border border-purple-200 rounded-xl">
                 <div className="flex items-center gap-3">
-                  <div className={`h-3 w-3 rounded-full ${isScribing ? "bg-red-500 animate-pulse" : "bg-gray-400"}`} />
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-purple-900 flex items-center gap-1.5">
-                      {isScribing ? "Listening Continuously..." : "Ready to Record"}
-                      {isScribeThinking && <span className="text-purple-500 normal-case font-semibold animate-pulse">{aiAgentName} is answering…</span>}
-                    </p>
-                    <p className="text-xs text-purple-700/80">
-                      {isScribing ? "No wake word needed — answers any CRM question immediately, in Hindi." : "Click Record to start capturing meeting audio automatically."}
-                    </p>
-                  </div>
+                  {(() => {
+                    const live = isScribing && speechListening && micAvailable;
+                    return (
+                      <>
+                        <div className={`h-3 w-3 rounded-full ${live ? "bg-red-500 animate-pulse" : isScribing ? "bg-amber-400" : "bg-gray-400"}`} />
+                        <div>
+                          <p className="text-xs font-bold uppercase tracking-wider text-purple-900 flex items-center gap-1.5" data-testid="scribe-status">
+                            {live ? "Listening…" : isScribing ? "Starting microphone…" : "Not listening"}
+                            {isScribeThinking && <span className="text-purple-500 normal-case font-semibold animate-pulse">{aiAgentName} is answering…</span>}
+                          </p>
+                          <p className="text-xs text-purple-700/80">
+                            {live
+                              ? `Hearing your microphone in ${scribeLanguageLabel(scribeLanguage)}. Other participants are added from the meeting recording.`
+                              : "Press Start Listening to turn your speech into text, or type notes below."}
+                          </p>
+                        </div>
+                      </>
+                    );
+                  })()}
                 </div>
                 <div className="flex items-center gap-2">
-                  <Select value={scribeLanguage} onValueChange={setScribeLanguage} disabled={isScribing}>
-                    <SelectTrigger className="h-9 w-[110px] text-xs bg-white"><SelectValue /></SelectTrigger>
+                  <Select value={scribeLanguage} onValueChange={handleScribeLanguageChange}>
+                    <SelectTrigger className="h-9 w-[130px] text-xs bg-white" aria-label="Scribe language"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {SCRIBE_LANGUAGES.map((l) => (
                         <SelectItem key={l.value} value={l.value}>{l.label}</SelectItem>
@@ -1034,27 +1453,60 @@ export default function Meetings() {
                     onClick={toggleScribeRecording}
                   >
                     {isScribing ? <StopCircle className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-                    {isScribing ? "Stop Recording" : "Start Recording"}
+                    {isScribing ? "Stop Listening" : "Start Listening"}
                   </Button>
                 </div>
               </div>
 
+              {scribeError && (
+                <div role="alert" className="p-3 text-xs rounded-xl border border-red-200 bg-red-50 text-red-700">
+                  {scribeError}
+                </div>
+              )}
+
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                <div className="flex items-center justify-between gap-2">
+                  <Label htmlFor="scribe-transcript" className="text-xs font-bold uppercase tracking-wider text-slate-700">
                     Live Meeting Transcript / Notes
                   </Label>
-                  <span className="text-[11px] text-muted-foreground">
-                    You can also type or paste manual notes below
+                  <span className="text-[11px] text-muted-foreground" data-testid="scribe-save-state">
+                    {saveState.status === "saving"
+                      ? "Saving…"
+                      : saveState.status === "saved"
+                        ? `Saved ${saveState.at ? saveState.at.toLocaleTimeString() : ""}`
+                        : saveState.status === "error"
+                          ? <span className="text-red-600">Not saved — {saveState.message}. Retrying on the next change.</span>
+                          : "Saved automatically · you can also type or paste notes"}
                   </span>
                 </div>
                 <Textarea
+                  id="scribe-transcript"
                   value={scribeText}
                   onChange={(e) => setScribeText(e.target.value)}
-                  placeholder="Speech from Google Meet will appear here automatically when Recording is on..."
+                  placeholder="Your speech appears here while listening. You can also type or paste notes."
                   className="min-h-[180px] font-mono text-xs leading-relaxed border-purple-200 focus-visible:ring-purple-400"
                 />
+                {isScribing && interimTranscript && (
+                  <p className="text-[11px] text-slate-500 italic truncate" data-testid="scribe-interim">… {interimTranscript}</p>
+                )}
               </div>
+
+              {scribeQa.length > 0 && (
+                <div className="space-y-2 p-3 bg-indigo-50/50 border border-indigo-200 rounded-xl" data-testid="scribe-qa">
+                  <Label className="text-xs font-bold uppercase tracking-wider text-indigo-800">Live CRM Q&amp;A ({aiAgentName})</Label>
+                  <p className="text-[11px] text-muted-foreground">Kept separate — not part of the transcript or the summary.</p>
+                  <ul className="space-y-1.5 text-xs max-h-48 overflow-y-auto">
+                    {scribeQa.map((e, i) => (
+                      <li key={i} className="bg-white border rounded-lg px-2.5 py-1.5">
+                        {e.q && <div>❓ {e.q}</div>}
+                        {e.a && <div className="text-indigo-900">✅ {aiAgentName}: {e.a}</div>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {scribeMeeting && <MeetingSummaryView meeting={scribeMeeting} />}
 
               <div className="space-y-2 p-3 bg-slate-50 border border-slate-200 rounded-xl">
                 <div className="flex items-center justify-between flex-wrap gap-2">
@@ -1107,8 +1559,22 @@ export default function Meetings() {
                       <div key={rec._id} className="flex items-center justify-between gap-2 text-xs bg-white border rounded-lg px-2.5 py-1.5">
                         <span className="text-slate-600">
                           {rec.type === "video" ? "Video" : "Audio"} — {rec.duration_seconds ? `${Math.round(rec.duration_seconds / 60)} min` : "duration n/a"} · {rec.created_at ? new Date(rec.created_at).toLocaleString() : ""}
+                          {rec.transcription?.status === "processing" && <span className="block text-amber-600">Transcribing…</span>}
+                          {rec.transcription?.status === "done" && <span className="block text-emerald-600">Transcribed — in the transcript</span>}
+                          {rec.transcription?.status === "failed" && <span className="block text-red-600">{rec.transcription.error || "Transcription failed"}</span>}
                         </span>
                         <div className="flex items-center gap-1.5">
+                          {rec.transcription?.status !== "processing" && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-7 text-xs text-purple-600"
+                              onClick={() => handleTranscribeClick(scribeMeeting, rec)}
+                              title="Turn this recording (every participant) into text and add it to the transcript"
+                            >
+                              {rec.transcription?.status === "done" ? "Add text again" : "Transcribe"}
+                            </Button>
+                          )}
                           {recordingUrls[rec._id] ? (
                             rec.type === "video" ? (
                               <video src={recordingUrls[rec._id]} controls className="h-8 max-w-[200px]" />
@@ -1184,25 +1650,16 @@ export default function Meetings() {
               </div>
             </div>
             <DialogFooter className="flex items-center justify-between sm:justify-between border-t pt-3">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  if (isScribing) stopListening();
-                  if (isCapturingMedia) handleStopAndUploadRecording(scribeMeeting);
-                  setIsScribing(false);
-                  setRecordingUrls({});
-                  setScribeMeeting(null);
-                }}
-              >
+              <Button variant="outline" onClick={() => closeScribe()}>
                 Close
               </Button>
               <Button
                 onClick={handleSummarizeScribe}
-                disabled={isSummarizing || !scribeText.trim()}
+                disabled={isSummarizing || (!scribeText.trim() && !isCapturingMedia)}
                 className="bg-purple-600 hover:bg-purple-700 text-white font-bold gap-2 rounded-xl"
               >
                 <Sparkles className="h-4 w-4" />
-                {isSummarizing ? "AI Summarizing & Saving..." : "Summarize & Save to Meeting"}
+                {isSummarizing ? summarizeStage || "AI Summarizing & Saving..." : `Summarize in ${scribeLanguageLabel(scribeLanguage)} & Save`}
               </Button>
             </DialogFooter>
           </DialogContent>

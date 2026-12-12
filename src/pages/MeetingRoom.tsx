@@ -10,6 +10,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { meetingService } from "@/api/services/meeting.service";
 import { useDictation } from "@/lib/dictation";
+import { SCRIBE_LANGUAGES, getDefaultScribeLanguage, rememberScribeLanguage } from "@/lib/meetingScribe";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export default function MeetingRoom() {
   const { roomId } = useParams();
@@ -19,8 +21,11 @@ export default function MeetingRoom() {
   const meetingsPath = isStaff ? "/staff/meetings" : "/admin/meetings";
   const [meetingLeft, setMeetingLeft] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  // Dictation here is the meeting TRANSCRIPT (saved to `transcript`), never the
+  // AI summary — Summarize on the Meetings page turns it into the summary.
   const [summary, setSummary] = useState("");
   const summaryRef = useRef("");
+  const [language, setLanguage] = useState(getDefaultScribeLanguage);
   const { toast } = useToast();
 
   const { data: meeting } = useQuery({
@@ -29,15 +34,17 @@ export default function MeetingRoom() {
     enabled: !!roomId,
   });
 
-  // apiClient returns the meeting itself (not { data }): load its saved notes,
-  // otherwise "Save" would overwrite them with only the new text.
+  // apiClient returns the meeting itself (not { data }): load its saved
+  // transcript, otherwise "Save" would overwrite it with only the new text.
   const loadedRef = useRef(false);
   useEffect(() => {
-    const saved = (meeting as any)?.summary;
-    if (!loadedRef.current && typeof saved === "string") {
+    const m = meeting as any;
+    if (!loadedRef.current && m && typeof m === "object") {
       loadedRef.current = true;
+      const saved = typeof m.transcript === "string" ? m.transcript : "";
       setSummary(saved);
       summaryRef.current = saved;
+      if (SCRIBE_LANGUAGES.some((l) => l.value === m.scribe_language)) setLanguage(m.scribe_language);
     }
   }, [meeting]);
 
@@ -50,12 +57,12 @@ export default function MeetingRoom() {
   };
 
   const updateMutation = useMutation({
-    mutationFn: (summaryText: string) => meetingService.updateMeeting(roomId, { summary: summaryText }),
+    mutationFn: (text: string) => meetingService.saveTranscript(roomId, { transcript: text, scribe_language: language }),
     onSuccess: () => {
-      toast({ title: "Saved", description: "Meeting summary saved successfully.", className: "bg-emerald-600 text-white border-none" });
+      toast({ title: "Saved", description: "Meeting transcript saved.", className: "bg-emerald-600 text-white border-none" });
     },
-    onError: () => {
-      toast({ title: "Error", description: "Failed to save summary.", variant: "destructive" });
+    onError: (err: any) => {
+      toast({ title: "Error", description: err?.message || "Failed to save the transcript.", variant: "destructive" });
     }
   });
 
@@ -66,7 +73,7 @@ export default function MeetingRoom() {
 
   // The hook restarts the mic whenever Chrome ends the session on its own, and
   // stops it when this page unmounts (back arrow, sidebar link), not only on Leave.
-  const transcription = useDictation((text) => updateSummary((prev) => prev + (prev ? '\n' : '') + text));
+  const transcription = useDictation((text) => updateSummary((prev) => prev + (prev ? '\n' : '') + text), { lang: language });
   const isListening = transcription.isRecording;
 
   const toggleListening = () => {
@@ -168,11 +175,26 @@ export default function MeetingRoom() {
           <div className="w-80 border-l bg-card flex flex-col transition-all duration-300 shadow-xl z-10">
             <div className="p-4 border-b flex items-center gap-2 bg-gradient-to-r from-accent/10 to-transparent">
               <FileText className="h-5 w-5 text-primary" />
-              <h3 className="font-bold text-sm tracking-tight">Meeting Summary & Notes</h3>
+              <h3 className="font-bold text-sm tracking-tight">Meeting Transcript & Notes</h3>
             </div>
             <div className="flex-1 p-4 flex flex-col gap-4">
               <div className="flex items-center justify-between">
-                <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">Real-time Notes</p>
+                <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">Transcript</p>
+                <Select
+                  value={language}
+                  onValueChange={(v) => {
+                    setLanguage(v);
+                    rememberScribeLanguage(v);
+                  }}
+                  disabled={isListening}
+                >
+                  <SelectTrigger className="h-8 w-[110px] text-[10px]" aria-label="Transcript language"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {SCRIBE_LANGUAGES.map((l) => (
+                      <SelectItem key={l.value} value={l.value}>{l.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
                 <Button 
                   size="sm" 
                   variant={isListening ? "destructive" : "secondary"} 
@@ -195,7 +217,7 @@ export default function MeetingRoom() {
               
               <Textarea 
                 className="flex-1 resize-none bg-background border-border/50 p-4 text-sm font-medium focus-visible:ring-primary/20 leading-relaxed custom-scrollbar shadow-inner"
-                placeholder="Type or dictate notes here...&#10;&#10;Key points, action items, and decisions will be saved to the meeting record."
+                placeholder="Type or dictate notes here...&#10;&#10;Saved as the meeting transcript — use AI Scribe → Summarize on the Meetings page for the summary."
                 value={summary}
                 onChange={(e) => updateSummary(e.target.value)}
                 disableVoice
@@ -207,7 +229,7 @@ export default function MeetingRoom() {
                 disabled={updateMutation.isPending}
               >
                 <Save className="h-4 w-4" />
-                {updateMutation.isPending ? "Saving..." : "Save Summary"}
+                {updateMutation.isPending ? "Saving..." : "Save Transcript"}
               </Button>
             </div>
           </div>

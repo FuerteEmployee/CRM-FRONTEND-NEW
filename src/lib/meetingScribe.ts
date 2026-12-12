@@ -46,3 +46,49 @@ export const SCRIBE_LANGUAGES = [
   { value: "en-IN", label: "English (India)" },
   { value: "en-US", label: "English (US)" },
 ];
+
+export const scribeLanguageLabel = (value: string) => SCRIBE_LANGUAGES.find((l) => l.value === value)?.label || value;
+
+// The last language picked in the Scribe (per browser); a meeting's own saved
+// scribe_language wins over it.
+const LANGUAGE_KEY = "meetingScribeLanguage";
+export const getDefaultScribeLanguage = () => {
+  try {
+    const saved = localStorage.getItem(LANGUAGE_KEY);
+    if (saved && SCRIBE_LANGUAGES.some((l) => l.value === saved)) return saved;
+  } catch {
+    /* storage blocked */
+  }
+  return "hi-IN";
+};
+export const rememberScribeLanguage = (value: string) => {
+  try {
+    localStorage.setItem(LANGUAGE_KEY, value);
+  } catch {
+    /* storage blocked */
+  }
+};
+
+/** One live CRM question heard in the meeting and the agent's reply — kept out of the transcript. */
+export type ScribeQaEntry = { q: string; a: string; key?: string; at?: string };
+
+/** Browser SpeechRecognition error code -> message for the Scribe (null = not worth stopping for). */
+export const speechErrorMessage = (code: string): string | null => {
+  switch (code) {
+    case "no-speech":
+    case "aborted":
+      return null;
+    case "not-allowed":
+      return "Microphone access is blocked. Click the lock icon in the address bar → Microphone → Allow, then reload the page.";
+    case "service-not-allowed":
+      return "This browser does not allow live speech-to-text here. Use Google Chrome or Microsoft Edge.";
+    case "audio-capture":
+      return "No working microphone was found. Check that a mic is connected and not used by another app.";
+    case "network":
+      return "The browser's speech service can't be reached. Check the internet connection, then press Start again.";
+    case "language-not-supported":
+      return "This browser can't recognise the chosen language. Pick another language and press Start again.";
+    default:
+      return `Live speech-to-text stopped (${code}). Press Start to try again.`;
+  }
+};
