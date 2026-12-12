@@ -561,6 +561,19 @@ export function AppSidebar() {
       order: t.order,
     }));
 
+  const socialMediaNav = [
+    { _id: "social-overview", title: "Social Overview", url: "/admin/social/overview", icon: "Activity", permission: "Social Media" },
+    ...(isAdmin ? [{ _id: "social-accounts", title: "Connected Accounts", url: "/admin/social/accounts", icon: "Link", permission: "Social Media" }] : []),
+    { _id: "social-posts", title: "Posts Monitor", url: "/admin/social/posts", icon: "FileText", permission: "Social Media" },
+    { _id: "social-comments", title: "Comments Monitor", url: "/admin/social/comments", icon: "MessageSquare", permission: "Social Media" },
+    { _id: "social-analytics", title: "Analytics", url: "/admin/social/analytics", icon: "BarChart3", permission: "Social Media" },
+    ...(isAdmin ? [
+      { _id: "social-emp-act", title: "Employee Activities", url: "/admin/social/employee-activities", icon: "Users", permission: "Social Media" },
+      { _id: "social-history", title: "Activity History", url: "/admin/social/activity-history", icon: "Clock", permission: "Social Media" },
+    ] : []),
+    { _id: "social-sync", title: "Sync Management", url: "/admin/social/sync", icon: "RefreshCw", permission: "Social Media" },
+  ];
+
   // Every drag/select-reorderable section on the live sidebar, paired with
   // the mutation + query key that owns its persistence — Quotation Maker is
   // backed by QuotationType (a separate collection) while everything else
@@ -1249,6 +1262,7 @@ export function AppSidebar() {
                         module gate ("whatsapp") is applied per-item inside
                         renderItems via moduleForPath, independent of Sales. */}
                     {renderDraggableSection(dynamicNav.marketingNav, mainSidebarDragCtx)}
+                    {isModuleEnabled("social_media") && renderCollapsibleItem("Social Media", Icons.Globe, socialMediaNav)}
                     {renderSectionGroup(salesGroupOrder, "sidebarSalesGroupOrder", setSalesGroupOrder)}
                     {renderDraggableSection(dynamicNav.managementNav, mainSidebarDragCtx)}
                   </>

@@ -31,6 +31,7 @@ const SECTION_MODULES: Record<string, string> = {
   bookmarks: "bookmarks",
   "website-forms": "website_forms",
   whatsapp: "whatsapp",
+  social: "social_media",
   reports: "reports",
   quotations: "sales",
   purchases: "sales",
@@ -75,5 +76,5 @@ export const MODULE_LABELS: Record<string, string> = {
   proposals: "Proposals", estimate_request: "Estimate Request", knowledge_base: "Knowledge Base",
   reports: "Reports", time_tracking: "Time Tracking", goals: "Goals", announcements: "Announcements",
   calendar: "Calendar", bookmarks: "Bookmarks", hrms: "HRMS", sales: "Sales",
-  utility: "Utilities", website_forms: "Website Forms", whatsapp: "WhatsApp",
+  utility: "Utilities", website_forms: "Website Forms", whatsapp: "WhatsApp", social_media: "Social Media",
 };

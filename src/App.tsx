@@ -68,6 +68,14 @@ import LeadView from "./pages/LeadView";
 import CallingAgent from "./pages/CallingAgent";
 import WebsiteForms from "./pages/WebsiteForms";
 import WhatsAppMarketing from "./pages/WhatsAppMarketing";
+import SocialOverview from "./pages/social/SocialOverview";
+import SocialAccounts from "./pages/social/SocialAccounts";
+import SocialPosts from "./pages/social/SocialPosts";
+import SocialComments from "./pages/social/SocialComments";
+import SocialAnalytics from "./pages/social/SocialAnalytics";
+import SocialEmployeeActivities from "./pages/social/SocialEmployeeActivities";
+import SocialActivityHistory from "./pages/social/SocialActivityHistory";
+import SocialSyncManagement from "./pages/social/SocialSyncManagement";
 import Subscriptions from "./pages/Subscriptions";
 import SubscriptionCreate from "./pages/SubscriptionCreate";
 import SubscriptionWebsite from "./pages/SubscriptionWebsite";
@@ -317,6 +325,15 @@ const renderCommonRoutes = (Wrapper: React.FC<{ children: React.ReactNode }>) =>
     <Route path="calling-agent" element={<Wrapper><CallingAgent /></Wrapper>} />
     <Route path="website-forms" element={<Wrapper><WebsiteForms /></Wrapper>} />
     <Route path="whatsapp" element={<Wrapper><WhatsAppMarketing /></Wrapper>} />
+    <Route path="social" element={<Navigate to="overview" replace />} />
+    <Route path="social/overview" element={<Wrapper><SocialOverview /></Wrapper>} />
+    <Route path="social/accounts" element={<Wrapper><SocialAccounts /></Wrapper>} />
+    <Route path="social/posts" element={<Wrapper><SocialPosts /></Wrapper>} />
+    <Route path="social/comments" element={<Wrapper><SocialComments /></Wrapper>} />
+    <Route path="social/analytics" element={<Wrapper><SocialAnalytics /></Wrapper>} />
+    <Route path="social/employee-activities" element={<Wrapper><SocialEmployeeActivities /></Wrapper>} />
+    <Route path="social/activity-history" element={<Wrapper><SocialActivityHistory /></Wrapper>} />
+    <Route path="social/sync" element={<Wrapper><SocialSyncManagement /></Wrapper>} />
     <Route path="subscriptions" element={<Wrapper><Subscriptions /></Wrapper>} />
     <Route path="subscriptions/create" element={<Wrapper><SubscriptionCreate /></Wrapper>} />
     <Route path="subscriptions/create/:clientId" element={<Wrapper><SubscriptionCreate /></Wrapper>} />
