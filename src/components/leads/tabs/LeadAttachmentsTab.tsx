@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Paperclip, UploadCloud, Download, Trash2, FileText } from "lucide-react";
 import { formatDateTime } from "@/lib/dateFormat";
 import { fileService } from "@/api/services/file.service";
-import { resolveImageUrl } from "@/lib/resolveImageUrl";
+import { uploadFileUrl } from "@/lib/uploadUrl";
 import { toast } from "sonner";
 import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 
@@ -144,7 +144,7 @@ export function LeadAttachmentsTab({ lead }: { lead: any }) {
                     <TableCell className={STICKY_ACTION_CELL}>
                       <div className="flex items-center justify-end gap-1">
                         <a
-                          href={resolveImageUrl(`uploads/${encodeURIComponent(f.attachment_key || "")}`)}
+                          href={uploadFileUrl(f.attachment_key || "")}
                           target="_blank"
                           rel="noopener noreferrer"
                           download={f.file_name}

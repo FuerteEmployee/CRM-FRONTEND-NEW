@@ -89,6 +89,9 @@ describe("file URLs with # ? % in the stored key (old uploads)", () => {
     // Plain keys are unchanged; new uploads already have safe keys.
     expect(uploadFileUrl("1733-1-quote.pdf")).toMatch(/\/uploads\/1733-1-quote\.pdf$/);
     expect(uploadFileUrl("1733-1-ગુજરાતી.pdf")).toMatch(/\/uploads\/1733-1-%E0%AA%97/);
+    // Full Cloudinary/remote URLs pass through unchanged.
+    const cloudUrl = "https://res.cloudinary.com/demo/image/upload/v1/crm/files/pic.png";
+    expect(uploadFileUrl(cloudUrl)).toBe(cloudUrl);
   });
 
   it("preview and download links use the encoded URL; the card shows the real name", () => {

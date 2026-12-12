@@ -40,9 +40,9 @@ export default function SuperAdminSettings() {
     setUploading(key);
     try {
       const res: any = await mediaService.uploadFile(file, "panel");
-      const filename = res?.file?.filename;
-      if (!filename) throw new Error("Upload failed");
-      setForm((f) => ({ ...f, [key]: `/uploads/media/panel/${filename}` }));
+      const uploadedUrl = res?.file?.url || (res?.file?.filename ? `/uploads/media/panel/${res.file.filename}` : "");
+      if (!uploadedUrl) throw new Error("Upload failed");
+      setForm((f) => ({ ...f, [key]: uploadedUrl }));
     } catch (error: any) {
       toast.error(error.message || "Could not upload the image");
     } finally {

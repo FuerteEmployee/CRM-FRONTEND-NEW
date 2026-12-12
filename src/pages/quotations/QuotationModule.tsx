@@ -700,6 +700,7 @@ export default function QuotationModule() {
     setUploadingKey(key);
     try {
       const res: any = await mediaService.uploadFile(file, "quotations");
+      if (res?.file?.url) return res.file.url;
       const filename = res?.file?.filename;
       // Stored relative so the link follows whichever server hosts this company's
       // data (shared or dedicated); resolveImageUrl adds the current backend origin.
