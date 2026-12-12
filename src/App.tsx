@@ -5,7 +5,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { TourContinuation } from "@/components/shared/PageTourButton";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
-import { useEffect as useAreaEffect } from "react";
+import { useEffect as useAreaEffect, lazy, Suspense } from "react";
 import { setCssArea, cssAreaForPath, clearThemeFromDom } from "@/lib/themeUtils";
 
 // Theme Style > Custom CSS: switch between the "Admin Area" and "Customers Area" CSS.
@@ -16,6 +16,7 @@ function CssAreaSync() {
     const isPublic =
       pathname === "/" ||
       pathname === "/welcome" ||
+      pathname === "/modules" ||
       pathname.includes("/login") ||
       pathname.includes("/forgot-password") ||
       pathname.startsWith("/register");
@@ -37,6 +38,7 @@ import { Loader2 } from "lucide-react";
 import { Navigate } from "react-router-dom";
 import Login from "./pages/Login";
 import LandingPage from "./pages/LandingPage";
+const Modules3DLanding = lazy(() => import("./pages/Modules3DLanding"));
 import StaffLogin from "./pages/staff/StaffLogin";
 import ForgotPassword from "./pages/ForgotPassword";
 import Dashboard from "./pages/Dashboard";
@@ -500,6 +502,20 @@ const MainApp = () => {
         <Route
           path="/welcome"
           element={isWhiteLabelHost() ? <Navigate to="/admin/login" replace /> : <LandingPage />}
+        />
+        <Route
+          path="/modules"
+          element={
+            <Suspense
+              fallback={
+                <div className="min-h-screen bg-slate-950 flex items-center justify-center text-slate-300 text-sm">
+                  Loading 3D Modules...
+                </div>
+              }
+            >
+              <Modules3DLanding />
+            </Suspense>
+          }
         />
 
         {/* Client Side Routes */}

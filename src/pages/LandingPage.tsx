@@ -138,9 +138,14 @@ const LandingPage = () => {
           )}
           <span className="text-lg font-bold">{settings?.companyName || "Trinetra TechnoWorld"}</span>
         </div>
-        <Link to="/admin/login">
-          <Button variant="outline">Log In</Button>
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link to="/modules">
+            <Button variant="ghost">3D Modules Tour</Button>
+          </Link>
+          <Link to="/admin/login">
+            <Button variant="outline">Log In</Button>
+          </Link>
+        </div>
       </header>
 
       {/* Hero */}
@@ -155,7 +160,7 @@ const LandingPage = () => {
         <p className="text-muted-foreground text-lg max-w-xl mx-auto mb-8">
           The all-in-one CRM platform that helps you close more deals, retain customers, and grow your revenue.
         </p>
-        <div className="flex flex-wrap justify-center gap-6">
+        <div className="flex flex-wrap justify-center gap-6 mb-8">
           {features.map(({ icon: Icon, label }) => (
             <div key={label} className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
               <Icon className="h-4 w-4 text-primary" />
@@ -163,6 +168,12 @@ const LandingPage = () => {
             </div>
           ))}
         </div>
+        <Link to="/modules">
+          <Button size="lg" variant="outline" className="gap-2">
+            Explore All Modules in 3D
+            <ArrowRight className="h-4 w-4" />
+          </Button>
+        </Link>
       </section>
 
       {/* Pricing + Signup */}
