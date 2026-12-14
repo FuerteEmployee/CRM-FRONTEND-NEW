@@ -5,11 +5,22 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ExternalLink, Eye, Heart, MessageSquare, Share2 } from "lucide-react";
+import { ExternalLink, Eye, FileText, Heart, MessageSquare, Share2, Users } from "lucide-react";
 import { socialService } from "@/api/services/social.service";
-import { MetricValue, PlatformBadge, SocialFiltersBar, formatDateTime } from "@/components/social/SocialShared";
+import {
+  MetricValue,
+  PlatformBadge,
+  PlatformLogo,
+  SocialEmptyActions,
+  SocialEmptyState,
+  SocialErrorState,
+  SocialFiltersBar,
+  SocialPageHeader,
+  SocialPagination,
+  formatDateTime,
+} from "@/components/social/SocialShared";
 
 export default function SocialPosts() {
   const [platform, setPlatform] = useState("all");
@@ -40,18 +51,16 @@ export default function SocialPosts() {
   const posts = postsQuery.data?.posts || [];
   const pagination = postsQuery.data?.pagination || { page: 1, totalPages: 1, total: 0 };
   const accounts = accountsQuery.data?.accounts || [];
+  const hasFilters = platform !== "all" || accountId !== "all" || !!from || !!to || !!search;
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-            <Share2 className="h-6 w-6 text-primary" /> Published Posts Monitor
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Read-only archive of published posts accessible via approved platform APIs.
-          </p>
-        </div>
+      <div className="space-y-6 animate-fade-in pb-10">
+        <SocialPageHeader
+          icon={Share2}
+          title="Published Posts Monitor"
+          description="Read-only archive of published posts accessible via approved platform APIs."
+        />
 
         <SocialFiltersBar
           platform={platform}
@@ -84,20 +93,23 @@ export default function SocialPosts() {
                   setPage(1);
                 }}
               >
-                <SelectTrigger className="w-[190px]">
+                <SelectTrigger className="w-full sm:w-[210px]" aria-label="Account">
                   <SelectValue placeholder="All Accounts" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Accounts</SelectItem>
                   {accounts.map((a: any) => (
                     <SelectItem key={a._id} value={a._id}>
-                      {a.accountName} ({a.platform})
+                      <span className="flex items-center gap-2">
+                        <PlatformLogo platform={a.platform} size={14} decorative />
+                        {a.accountName} ({a.platform})
+                      </span>
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
               <Select value={sort} onValueChange={(v) => setSort(v as "latest" | "oldest")}>
-                <SelectTrigger className="w-[140px]">
+                <SelectTrigger className="w-full sm:w-[140px]" aria-label="Sort">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -109,57 +121,89 @@ export default function SocialPosts() {
           }
         />
 
-        {postsQuery.isLoading ? (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {postsQuery.isError ? (
+          <SocialErrorState
+            message={(postsQuery.error as any)?.message || "Failed to load posts."}
+            onRetry={() => postsQuery.refetch()}
+            retrying={postsQuery.isFetching}
+          />
+        ) : postsQuery.isLoading ? (
+          <div className="grid gap-4 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
             {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-64 w-full rounded-xl" />
+              <Card key={i} className="overflow-hidden">
+                <Skeleton className="h-40 w-full rounded-none" />
+                <div className="space-y-2 p-4">
+                  <Skeleton className="h-4 w-1/3" />
+                  <Skeleton className="h-4 w-2/3" />
+                  <Skeleton className="h-12 w-full" />
+                </div>
+              </Card>
             ))}
           </div>
         ) : posts.length === 0 ? (
-          <Card>
-            <CardContent className="py-12 text-center text-sm text-muted-foreground">
-              No posts found for the selected filters.
+          <Card className="shadow-sm">
+            <CardContent className="p-0">
+              {hasFilters ? (
+                <SocialEmptyState
+                  icon={FileText}
+                  title="No posts found for the selected filters."
+                  description="Try a different platform, account or date range."
+                />
+              ) : (
+                <SocialEmptyState
+                  showLogos
+                  title="No posts synced yet — connect an account or run a sync"
+                  description="Published posts from your connected Facebook Pages, Instagram, LinkedIn and YouTube accounts appear here."
+                  action={<SocialEmptyActions />}
+                />
+              )}
             </CardContent>
           </Card>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
             {posts.map((p: any) => (
-              <Card key={p._id} className="flex flex-col justify-between overflow-hidden">
+              <Card key={p._id} className="flex flex-col justify-between overflow-hidden shadow-sm hover:shadow-md transition-shadow">
                 <div>
                   {p.mediaUrl && (
-                    <div className="h-44 w-full bg-muted overflow-hidden">
-                      <img src={p.mediaUrl} alt={p.accountName} className="h-full w-full object-cover" />
+                    <div className="relative h-44 w-full bg-muted overflow-hidden">
+                      <img src={p.mediaUrl} alt={p.accountName} className="h-full w-full object-cover" loading="lazy" />
+                      <span className="absolute left-2 top-2 rounded-full bg-background/90 p-1 shadow" style={{ lineHeight: 0 }}>
+                        <PlatformLogo platform={p.platform} size={18} decorative />
+                      </span>
                     </div>
                   )}
                   <CardHeader className="pb-2">
                     <div className="flex items-center justify-between gap-2">
                       <PlatformBadge platform={p.platform} />
-                      <span className="text-[11px] text-muted-foreground">{formatDateTime(p.publishedAt)}</span>
+                      <span className="text-[11px] text-muted-foreground whitespace-nowrap">{formatDateTime(p.publishedAt)}</span>
                     </div>
-                    <CardTitle className="text-sm font-semibold truncate">{p.accountName}</CardTitle>
-                    <p className="text-[11px] text-muted-foreground">ID: {p.externalPostId}</p>
+                    <CardTitle className="text-sm font-semibold truncate pt-1">{p.accountName}</CardTitle>
+                    <p className="text-[11px] text-muted-foreground truncate">ID: {p.externalPostId}</p>
                   </CardHeader>
                   <CardContent className="space-y-3">
-                    <p className="text-sm text-foreground line-clamp-3 whitespace-pre-line">
+                    <p className="text-sm text-foreground line-clamp-3 whitespace-pre-line break-words">
                       {p.caption || <span className="italic text-muted-foreground">No caption</span>}
                     </p>
-                    <div className="grid grid-cols-2 gap-2 text-xs rounded-md bg-muted/40 p-2.5">
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs rounded-md bg-muted/40 p-2.5">
                       <div className="flex items-center gap-1.5">
-                        <Heart className="h-3.5 w-3.5 text-rose-500" /> Likes: <MetricValue value={p.metrics?.likes} />
+                        <Heart className="h-3.5 w-3.5 text-rose-500 shrink-0" /> Likes: <MetricValue value={p.metrics?.likes} />
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <MessageSquare className="h-3.5 w-3.5 text-blue-500" /> Comments: <MetricValue value={p.metrics?.comments} />
+                        <MessageSquare className="h-3.5 w-3.5 text-blue-500 shrink-0" /> Comments: <MetricValue value={p.metrics?.comments} />
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <Eye className="h-3.5 w-3.5 text-emerald-600" /> Views: <MetricValue value={p.metrics?.views} />
+                        <Eye className="h-3.5 w-3.5 text-emerald-600 shrink-0" /> Views: <MetricValue value={p.metrics?.views} />
                       </div>
-                      <div>
-                        Reach: <MetricValue value={p.metrics?.reach} /> / Imp: <MetricValue value={p.metrics?.impressions} />
+                      <div className="flex items-center gap-1.5">
+                        <Users className="h-3.5 w-3.5 text-violet-500 shrink-0" />
+                        <span>
+                          Reach: <MetricValue value={p.metrics?.reach} /> / Imp: <MetricValue value={p.metrics?.impressions} />
+                        </span>
                       </div>
                     </div>
                   </CardContent>
                 </div>
-                <div className="px-6 pb-4 pt-2 flex items-center justify-between gap-2 border-t text-xs">
+                <div className="px-6 pb-4 pt-3 flex items-center justify-between gap-2 border-t text-xs">
                   <span className="text-muted-foreground truncate">Synced: {formatDateTime(p.lastSyncedAt)}</span>
                   <div className="flex items-center gap-1 shrink-0">
                     <Button size="sm" variant="outline" onClick={() => setSelectedPostId(p._id)}>
@@ -179,42 +223,49 @@ export default function SocialPosts() {
           </div>
         )}
 
-        <div className="flex items-center justify-between text-sm">
-          <span className="text-muted-foreground">
-            Page {pagination.page} of {pagination.totalPages} ({pagination.total} posts)
-          </span>
-          <div className="flex gap-2">
-            <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
-              Previous
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={page >= pagination.totalPages}
-              onClick={() => setPage((p) => p + 1)}
-            >
-              Next
-            </Button>
-          </div>
-        </div>
+        {!postsQuery.isError && (posts.length > 0 || page > 1) && (
+          <SocialPagination
+            page={pagination.page}
+            totalPages={pagination.totalPages}
+            total={pagination.total}
+            noun="posts"
+            canPrev={page > 1}
+            canNext={page < pagination.totalPages}
+            onPrev={() => setPage((p) => p - 1)}
+            onNext={() => setPage((p) => p + 1)}
+          />
+        )}
 
         <Dialog open={!!selectedPostId} onOpenChange={(o) => !o && setSelectedPostId(null)}>
           <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Post Details</DialogTitle>
+              <DialogDescription>Read-only post content and the comments synced for it.</DialogDescription>
             </DialogHeader>
             {detailQuery.isLoading ? (
-              <Skeleton className="h-40 w-full" />
+              <div className="space-y-3">
+                <Skeleton className="h-6 w-1/2" />
+                <Skeleton className="h-24 w-full" />
+                <Skeleton className="h-16 w-full" />
+              </div>
+            ) : detailQuery.isError ? (
+              <SocialErrorState
+                message={(detailQuery.error as any)?.message || "Failed to load post details."}
+                onRetry={() => detailQuery.refetch()}
+                retrying={detailQuery.isFetching}
+              />
             ) : detailQuery.data?.post ? (
               <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
                     <PlatformBadge platform={detailQuery.data.post.platform} />
-                    <span className="font-semibold text-sm">{detailQuery.data.post.accountName}</span>
+                    <span className="font-semibold text-sm truncate">{detailQuery.data.post.accountName}</span>
                   </div>
                   <Badge variant="outline">Publisher: {detailQuery.data.post.authorName || "Unknown / External"}</Badge>
                 </div>
-                <p className="text-sm whitespace-pre-line">{detailQuery.data.post.caption || "No caption"}</p>
+                <p className="text-sm whitespace-pre-line break-words rounded-md bg-muted/30 p-3">
+                  {detailQuery.data.post.caption || "No caption"}
+                </p>
                 <div className="space-y-2">
                   <h4 className="text-sm font-semibold">
                     Collected Comments ({detailQuery.data.comments?.length || 0})
@@ -225,11 +276,11 @@ export default function SocialPosts() {
                     <div className="space-y-2 max-h-60 overflow-y-auto">
                       {detailQuery.data.comments.map((c: any) => (
                         <div key={c._id} className="rounded-md border p-2.5 text-xs">
-                          <div className="flex justify-between font-medium">
-                            <span>{c.commenter?.name || "Unknown / External"}</span>
-                            <span className="text-muted-foreground">{formatDateTime(c.commentCreatedAt)}</span>
+                          <div className="flex justify-between gap-2 font-medium">
+                            <span className="truncate">{c.commenter?.name || "Unknown / External"}</span>
+                            <span className="text-muted-foreground whitespace-nowrap">{formatDateTime(c.commentCreatedAt)}</span>
                           </div>
-                          <p className="mt-1">{c.text}</p>
+                          <p className="mt-1 break-words">{c.text}</p>
                         </div>
                       ))}
                     </div>

@@ -1,14 +1,23 @@
-import { useState } from "react";
+import { useState, type ElementType } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Activity } from "lucide-react";
 import { socialService } from "@/api/services/social.service";
-import { PlatformBadge, SocialFiltersBar, formatDateTime } from "@/components/social/SocialShared";
+import {
+  PlatformBadge,
+  SocialEmptyState,
+  SocialErrorState,
+  SocialFiltersBar,
+  SocialPageHeader,
+  SocialPagination,
+  formatDateTime,
+  isSocialPlatform,
+} from "@/components/social/SocialShared";
 
 const ACTION_OPTIONS = [
   { value: "all", label: "All Actions" },
@@ -26,6 +35,17 @@ const ACTION_OPTIONS = [
   { value: "api_error", label: "API Error" },
 ];
 
+const ACTION_LABELS: Record<string, string> = Object.fromEntries(ACTION_OPTIONS.map((o) => [o.value, o.label]));
+
+const actionTone = (action: string) => {
+  if (action === "api_error" || action === "token_expired" || action === "account_disconnected")
+    return "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-300";
+  if (action.startsWith("account_")) return "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300";
+  if (action.endsWith("_detected") || action.endsWith("_synced") || action === "manual_sync")
+    return "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/40 dark:text-sky-300";
+  return "";
+};
+
 export function SocialActivityTable({
   title,
   subtitle,
@@ -34,7 +54,7 @@ export function SocialActivityTable({
 }: {
   title: string;
   subtitle: string;
-  icon: React.ReactNode;
+  icon: ElementType;
   onlyEmployees?: boolean;
 }) {
   const [platform, setPlatform] = useState("all");
@@ -44,7 +64,7 @@ export function SocialActivityTable({
   const [to, setTo] = useState("");
   const [page, setPage] = useState(1);
 
-  const { data, isLoading, isError, error } = useQuery({
+  const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ["social-activities", onlyEmployees, platform, actionType, employeeId, from, to, page],
     queryFn: () =>
       socialService.getActivities({
@@ -64,13 +84,8 @@ export function SocialActivityTable({
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-            {icon} {title}
-          </h1>
-          <p className="text-sm text-muted-foreground">{subtitle}</p>
-        </div>
+      <div className="space-y-6 animate-fade-in pb-10">
+        <SocialPageHeader icon={icon} title={title} description={subtitle} />
 
         <SocialFiltersBar
           platform={platform}
@@ -97,7 +112,7 @@ export function SocialActivityTable({
                   setPage(1);
                 }}
               >
-                <SelectTrigger className="w-[190px]">
+                <SelectTrigger className="w-full sm:w-[190px]" aria-label="Action">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -115,93 +130,95 @@ export function SocialActivityTable({
                   setEmployeeId(e.target.value);
                   setPage(1);
                 }}
-                className="w-[200px]"
+                className="w-full sm:w-[200px]"
               />
             </>
           }
         />
 
         {isError ? (
-          <Card className="border-destructive/40">
-            <CardContent className="py-6 text-sm text-destructive">
-              {(error as any)?.message || "Failed to load activity logs."}
+          <SocialErrorState
+            message={(error as any)?.message || "Failed to load activity logs."}
+            onRetry={() => refetch()}
+            retrying={isFetching}
+          />
+        ) : isLoading ? (
+          <Card>
+            <CardContent className="space-y-2 p-4">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <Skeleton key={i} className="h-10 w-full" />
+              ))}
             </CardContent>
           </Card>
-        ) : isLoading ? (
-          <div className="space-y-2">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-12 w-full" />
-            ))}
-          </div>
+        ) : activities.length === 0 ? (
+          <Card className="shadow-sm">
+            <CardContent className="p-0">
+              <SocialEmptyState
+                icon={Activity}
+                title="No activity records found."
+                description={
+                  onlyEmployees
+                    ? "Staff actions such as connecting accounts, viewing posts or running syncs will be listed here."
+                    : "Connections, detected posts/comments, syncs and errors will be listed here."
+                }
+              />
+            </CardContent>
+          </Card>
         ) : (
-          <Card>
+          <Card className="shadow-sm">
             <CardContent className="p-0 overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
+              <table className="w-full min-w-[820px] text-sm">
+                <thead className="bg-muted/40">
                   <tr className="border-b text-left text-xs text-muted-foreground">
-                    <th className="p-3">Time</th>
-                    <th className="p-3">Employee / Actor</th>
-                    <th className="p-3">Action</th>
-                    <th className="p-3">Platform</th>
-                    <th className="p-3">Source</th>
-                    <th className="p-3">Description</th>
+                    <th className="p-3 font-medium">Time</th>
+                    <th className="p-3 font-medium">Employee / Actor</th>
+                    <th className="p-3 font-medium">Action</th>
+                    <th className="p-3 font-medium">Platform</th>
+                    <th className="p-3 font-medium">Source</th>
+                    <th className="p-3 font-medium">Description</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {activities.length === 0 ? (
-                    <tr>
-                      <td colSpan={6} className="p-8 text-center text-muted-foreground">
-                        No activity records found.
+                  {activities.map((a: any) => (
+                    <tr key={a._id} className="border-b last:border-0 hover:bg-muted/30">
+                      <td className="p-3 text-xs text-muted-foreground whitespace-nowrap">
+                        {formatDateTime(a.timestamp)}
                       </td>
+                      <td className="p-3 font-medium text-xs">{a.employeeName || "Unknown / External"}</td>
+                      <td className="p-3">
+                        <Badge variant="outline" className={`text-[11px] whitespace-nowrap ${actionTone(a.actionType || "")}`} title={a.actionType}>
+                          {ACTION_LABELS[a.actionType] || a.actionType}
+                        </Badge>
+                      </td>
+                      <td className="p-3">
+                        {isSocialPlatform(a.platform) ? (
+                          <PlatformBadge platform={a.platform} />
+                        ) : (
+                          <Badge variant="secondary" className="capitalize">{a.platform}</Badge>
+                        )}
+                      </td>
+                      <td className="p-3 text-xs text-muted-foreground">{a.source}</td>
+                      <td className="p-3 text-xs">{a.description}</td>
                     </tr>
-                  ) : (
-                    activities.map((a: any) => (
-                      <tr key={a._id} className="border-b last:border-0">
-                        <td className="p-3 text-xs text-muted-foreground whitespace-nowrap">
-                          {formatDateTime(a.timestamp)}
-                        </td>
-                        <td className="p-3 font-medium text-xs">{a.employeeName || "Unknown / External"}</td>
-                        <td className="p-3">
-                          <Badge variant="outline" className="text-[11px]">
-                            {a.actionType}
-                          </Badge>
-                        </td>
-                        <td className="p-3">
-                          {["facebook", "instagram", "linkedin", "youtube"].includes(a.platform) ? (
-                            <PlatformBadge platform={a.platform} />
-                          ) : (
-                            <Badge variant="secondary">{a.platform}</Badge>
-                          )}
-                        </td>
-                        <td className="p-3 text-xs text-muted-foreground">{a.source}</td>
-                        <td className="p-3 text-xs">{a.description}</td>
-                      </tr>
-                    ))
-                  )}
+                  ))}
                 </tbody>
               </table>
             </CardContent>
           </Card>
         )}
 
-        <div className="flex items-center justify-between text-sm">
-          <span className="text-muted-foreground">
-            Page {pagination.page} of {pagination.totalPages} ({pagination.total} entries)
-          </span>
-          <div className="flex gap-2">
-            <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
-              Previous
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={page >= pagination.totalPages}
-              onClick={() => setPage((p) => p + 1)}
-            >
-              Next
-            </Button>
-          </div>
-        </div>
+        {!isError && (activities.length > 0 || page > 1) && (
+          <SocialPagination
+            page={pagination.page}
+            totalPages={pagination.totalPages}
+            total={pagination.total}
+            noun="entries"
+            canPrev={page > 1}
+            canNext={page < pagination.totalPages}
+            onPrev={() => setPage((p) => p - 1)}
+            onNext={() => setPage((p) => p + 1)}
+          />
+        )}
       </div>
     </DashboardLayout>
   );
