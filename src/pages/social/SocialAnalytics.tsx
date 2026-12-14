@@ -1,5 +1,8 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -85,15 +88,34 @@ export default function SocialAnalytics() {
   const trends = data?.trends || [];
   const chartRows = platformPerformance.map((row: any) => ({ ...row, label: platformLabel(row.platform) }));
 
+  const navigate = useNavigate();
+  const [detail, setDetail] = useState<{ label: string; field: string } | null>(null);
+
+  // field = key on each platformPerformance row, used by the breakdown dialog.
   const summaryCards = [
-    { label: "Total Engagement", value: summary.totalEngagement, icon: Activity, tone: "text-primary bg-primary/10" },
-    { label: "Views", value: summary.views, icon: Eye, tone: "text-emerald-600 bg-emerald-500/10" },
-    { label: "Likes", value: summary.likes, icon: Heart, tone: "text-rose-600 bg-rose-500/10" },
-    { label: "Comments", value: summary.comments, icon: MessageSquare, tone: "text-blue-600 bg-blue-500/10" },
-    { label: "Shares", value: summary.shares, icon: Repeat2, tone: "text-green-600 bg-green-500/10" },
-    { label: "Reach", value: summary.reach, icon: Users, tone: "text-violet-600 bg-violet-500/10" },
-    { label: "Impressions", value: summary.impressions, icon: BarChart2, tone: "text-amber-600 bg-amber-500/10" },
+    { label: "Total Engagement", field: "engagement", value: summary.totalEngagement, icon: Activity, tone: "text-primary bg-primary/10" },
+    { label: "Views", field: "views", value: summary.views, icon: Eye, tone: "text-emerald-600 bg-emerald-500/10" },
+    { label: "Likes", field: "likes", value: summary.likes, icon: Heart, tone: "text-rose-600 bg-rose-500/10" },
+    { label: "Comments", field: "comments", value: summary.comments, icon: MessageSquare, tone: "text-blue-600 bg-blue-500/10" },
+    { label: "Shares", field: "shares", value: summary.shares, icon: Repeat2, tone: "text-green-600 bg-green-500/10" },
+    { label: "Reach", field: "reach", value: summary.reach, icon: Users, tone: "text-violet-600 bg-violet-500/10" },
+    { label: "Impressions", field: "impressions", value: summary.impressions, icon: BarChart2, tone: "text-amber-600 bg-amber-500/10" },
   ];
+  const METRIC_HELP: Record<string, string> = {
+    engagement: "Likes + comments + shares on synced posts.",
+    views: "How many times posts were shown (Meta \"media views\").",
+    reach: "Unique people who saw the posts. Meta reports this per post; new posts can show 0 for a day.",
+    impressions: "Meta replaced impressions with media views, so this matches Views for Facebook.",
+  };
+  // Opens the posts/comments list with the same platform + dates as here.
+  const openList = (path: string, p: string = platform) => {
+    const qs = new URLSearchParams();
+    if (p && p !== "all") qs.set("platform", p);
+    if (from) qs.set("from", from);
+    if (to) qs.set("to", to);
+    const s = qs.toString();
+    navigate(`/admin/social/${path}${s ? `?${s}` : ""}`);
+  };
 
   return (
     <DashboardLayout>
@@ -152,7 +174,15 @@ export default function SocialAnalytics() {
           <>
             <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
               {summaryCards.map((c) => (
-                <SocialStatCard key={c.label} label={c.label} icon={c.icon} iconClassName={c.tone} isMetric metric={c.value} />
+                <SocialStatCard
+                  key={c.label}
+                  label={c.label}
+                  icon={c.icon}
+                  iconClassName={c.tone}
+                  isMetric
+                  metric={c.value}
+                  onClick={() => setDetail({ label: c.label, field: c.field })}
+                />
               ))}
             </div>
 
@@ -161,9 +191,20 @@ export default function SocialAnalytics() {
                 {platformPerformance.map((row: any) => (
                   <Card
                     key={row.platform}
-                    className="shadow-sm border-t-4"
+                    className={`shadow-sm border-t-4 cursor-pointer transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${platform === row.platform ? "ring-2 ring-primary/40" : ""}`}
                     style={{ borderTopColor: platformColor(row.platform) }}
                     data-testid={`analytics-platform-${row.platform}`}
+                    role="button"
+                    tabIndex={0}
+                    title={platform === row.platform ? "Show all platforms" : `Show only ${platformLabel(row.platform)}`}
+                    // Click = filter this whole page to the platform; click again = all.
+                    onClick={() => setPlatform(platform === row.platform ? "all" : row.platform)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setPlatform(platform === row.platform ? "all" : row.platform);
+                      }
+                    }}
                   >
                     <CardContent className="p-4 space-y-3">
                       <div className="flex items-center justify-between gap-2">
@@ -372,6 +413,48 @@ export default function SocialAnalytics() {
           </>
         )}
       </div>
+
+      {/* KPI drill-down: the clicked total split by platform. */}
+      <Dialog open={!!detail} onOpenChange={(o) => !o && setDetail(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>{detail?.label}</DialogTitle>
+            <DialogDescription>
+              {(detail && METRIC_HELP[detail.field]) || "Split by platform for the selected dates."}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="divide-y rounded-md border">
+            {platformPerformance.length === 0 ? (
+              <p className="p-4 text-sm text-muted-foreground">No connected platforms yet.</p>
+            ) : (
+              platformPerformance.map((row: any) => (
+                <button
+                  key={row.platform}
+                  type="button"
+                  className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-muted/40"
+                  title={`Open ${platformLabel(row.platform)} posts`}
+                  onClick={() => openList(detail?.field === "comments" ? "comments" : "posts", row.platform)}
+                >
+                  <span className="flex items-center gap-2 text-sm font-medium">
+                    <PlatformLogo platform={row.platform} size={20} />
+                    {platformLabel(row.platform)}
+                    <span className="text-xs font-normal text-muted-foreground">
+                      {Number(row.postsCount || 0).toLocaleString()} posts
+                    </span>
+                  </span>
+                  <span className="text-sm font-semibold tabular-nums">
+                    <MetricValue value={detail ? row[detail.field] : null} />
+                  </span>
+                </button>
+              ))
+            )}
+          </div>
+          <div className="flex justify-end gap-2 pt-1">
+            <Button variant="outline" size="sm" onClick={() => openList("comments")}>View comments</Button>
+            <Button size="sm" onClick={() => openList("posts")}>View posts</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </DashboardLayout>
   );
 }

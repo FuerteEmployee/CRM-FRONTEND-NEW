@@ -252,6 +252,7 @@ export function SocialStatCard({
   isMetric = false,
   sub,
   iconClassName = "text-primary bg-primary/10",
+  onClick,
 }: {
   label: string;
   icon?: React.ElementType;
@@ -262,9 +263,28 @@ export function SocialStatCard({
   isMetric?: boolean;
   sub?: React.ReactNode;
   iconClassName?: string;
+  /** Makes the whole card a button (drill-down). */
+  onClick?: () => void;
 }) {
+  const clickable = typeof onClick === "function";
   return (
-    <Card className="shadow-sm">
+    <Card
+      className={cn("shadow-sm", clickable && "cursor-pointer transition hover:shadow-md hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring")}
+      {...(clickable
+        ? {
+            role: "button",
+            tabIndex: 0,
+            "aria-label": `${label}: view details`,
+            onClick,
+            onKeyDown: (e: React.KeyboardEvent) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onClick!();
+              }
+            },
+          }
+        : {})}
+    >
       <CardContent className="p-4">
         <div className="flex items-start justify-between gap-2">
           <p className="text-xs font-medium text-muted-foreground leading-tight">{label}</p>

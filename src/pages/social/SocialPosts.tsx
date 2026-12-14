@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,10 +24,12 @@ import {
 } from "@/components/social/SocialShared";
 
 export default function SocialPosts() {
-  const [platform, setPlatform] = useState("all");
+  // Analytics drill-down links pass ?platform=&from=&to= as starting filters.
+  const [params] = useSearchParams();
+  const [platform, setPlatform] = useState(params.get("platform") || "all");
   const [accountId, setAccountId] = useState("all");
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
+  const [from, setFrom] = useState(params.get("from") || "");
+  const [to, setTo] = useState(params.get("to") || "");
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<"latest" | "oldest">("latest");
   const [page, setPage] = useState(1);

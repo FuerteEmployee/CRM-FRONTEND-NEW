@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
@@ -28,7 +29,9 @@ const initialsOf = (name?: string) =>
     .join("") || "?";
 
 export default function SocialComments() {
-  const [platform, setPlatform] = useState("all");
+  // Analytics drill-down links pass ?platform= as the starting filter.
+  const [params] = useSearchParams();
+  const [platform, setPlatform] = useState(params.get("platform") || "all");
   const [postId, setPostId] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
