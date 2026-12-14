@@ -1,5 +1,7 @@
-import { useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { usePermissions } from "@/hooks/usePermissions";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -29,10 +31,107 @@ const CONNECT_CARDS: { platform: SocialPlatform; title: string; subtitle: string
   { platform: "youtube", title: "YouTube Channel", subtitle: "Channel videos, comments & YouTube Analytics" },
 ];
 
+const STATUS_HELP: Record<string, string> = {
+  connected: "Token is valid. Posts and comments sync every hour, analytics every 6 hours.",
+  expired: "The access token expired. Click Reconnect and log in again.",
+  revoked: "Access was removed on the platform (password change or app removed). Click Reconnect.",
+  error: "The last sync failed. See the message below; the next sync retries automatically.",
+  disconnected: "Monitoring is stopped for this account.",
+};
+
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="grid grid-cols-[130px_1fr] gap-3 py-2 border-b last:border-b-0 text-sm">
+      <span className="text-muted-foreground">{label}</span>
+      <div className="min-w-0 break-words">{children}</div>
+    </div>
+  );
+}
+
+// Opened by clicking an account's status badge: everything that explains the
+// live status in one place, plus Sync now / jump to its posts.
+function AccountStatusDialog({ account, onClose }: { account: any | null; onClose: () => void }) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const { can } = usePermissions();
+  const canSync = can("Social Media", "Edit");
+  const syncMutation = useMutation({
+    mutationFn: () => socialService.triggerManualSync({ accountId: account?._id, syncType: "full" }),
+    onSuccess: () => {
+      toast({ title: "Synchronization completed" });
+      queryClient.invalidateQueries({ queryKey: ["social-accounts"] });
+    },
+    onError: (err: any) => toast({ title: "Sync failed", description: err.message, variant: "destructive" }),
+  });
+  if (!account) return null;
+  const webhook = account.metadata?.webhook;
+  const perms: string[] = Array.isArray(account.permissions) ? account.permissions : [];
+  return (
+    <Dialog open={!!account} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <SocialAccountAvatar platform={account.platform} src={account.profileImage} name={account.accountName} size={32} />
+            <span className="break-all">{account.accountName}</span>
+          </DialogTitle>
+          <DialogDescription>Live status of this connected account.</DialogDescription>
+        </DialogHeader>
+        <div>
+          <Row label="Status">
+            <ConnectionStatusBadge status={account.connectionStatus} />
+            <p className="text-xs text-muted-foreground mt-1">{STATUS_HELP[account.connectionStatus] || ""}</p>
+            {account.statusMessage && <p className="text-xs text-destructive mt-1">{account.statusMessage}</p>}
+          </Row>
+          <Row label="Last sync">
+            {formatDateTime(account.lastSyncedAt)}
+            {account.lastSyncStatus && <span className="ml-2 text-xs text-muted-foreground">({account.lastSyncStatus})</span>}
+          </Row>
+          <Row label="Token">
+            {account.tokenExpiresAt ? `Expires ${formatDateTime(account.tokenExpiresAt)}` : "Does not expire (unless access is removed)"}
+          </Row>
+          {account.platform === "facebook" && (
+            <Row label="Live updates">
+              {!webhook ? (
+                <span className="text-muted-foreground">Not checked yet (reconnect to set up)</span>
+              ) : webhook.subscribed ? (
+                <span className="text-emerald-700">On: new posts and comments arrive live</span>
+              ) : (
+                <span className="text-destructive">Off: {webhook.error || "subscription failed"}. Hourly sync still runs.</span>
+              )}
+            </Row>
+          )}
+          <Row label="Account ID"><span className="font-mono text-xs">{account.accountId}</span></Row>
+          {perms.length > 0 && (
+            <Row label="Permissions">
+              <div className="flex flex-wrap gap-1">
+                {perms.map((p) => (
+                  <Badge key={p} variant="secondary" className="font-mono text-[10px]">{p}</Badge>
+                ))}
+              </div>
+            </Row>
+          )}
+        </div>
+        <div className="flex flex-wrap justify-end gap-2 pt-2">
+          <Button variant="outline" size="sm" onClick={() => navigate("/admin/social/posts")}>View posts</Button>
+          <Button variant="outline" size="sm" onClick={() => navigate("/admin/social/sync")}>Sync history</Button>
+          {canSync && account.connectionStatus === "connected" && (
+            <Button size="sm" disabled={syncMutation.isPending} onClick={() => syncMutation.mutate()}>
+              {syncMutation.isPending ? <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5 mr-1" />}
+              Sync now
+            </Button>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export default function SocialAccounts() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
+  const [statusAccount, setStatusAccount] = useState<any | null>(null);
 
   useEffect(() => {
     const connected = searchParams.get("connected");
@@ -221,7 +320,15 @@ export default function SocialAccounts() {
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="font-semibold text-sm break-all">{acc.accountName}</span>
                             <PlatformBadge platform={acc.platform} />
-                            <ConnectionStatusBadge status={acc.connectionStatus} />
+                            <button
+                              type="button"
+                              className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring hover:opacity-80"
+                              title="View live status"
+                              aria-label={`View live status of ${acc.accountName}`}
+                              onClick={() => setStatusAccount(acc)}
+                            >
+                              <ConnectionStatusBadge status={acc.connectionStatus} />
+                            </button>
                           </div>
                           <div className="text-xs text-muted-foreground mt-1 flex flex-wrap gap-x-3 gap-y-1">
                             <span className="break-all">Account ID: {acc.accountId}</span>
@@ -243,9 +350,16 @@ export default function SocialAccounts() {
                             <RefreshCw className="h-3.5 w-3.5 mr-1" /> Reconnect
                           </Button>
                         ) : (
-                          <Badge variant="outline" className="text-emerald-700 border-emerald-200 gap-1">
-                            <CheckCircle2 className="h-3 w-3" /> Active
-                          </Badge>
+                          <button
+                            type="button"
+                            className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring hover:opacity-80"
+                            title="View live status"
+                            onClick={() => setStatusAccount(acc)}
+                          >
+                            <Badge variant="outline" className="text-emerald-700 border-emerald-200 gap-1 cursor-pointer">
+                              <CheckCircle2 className="h-3 w-3" /> Active
+                            </Badge>
+                          </button>
                         )}
                         <Button
                           size="sm"
@@ -265,6 +379,7 @@ export default function SocialAccounts() {
           </CardContent>
         </Card>
       </div>
+      <AccountStatusDialog account={statusAccount} onClose={() => setStatusAccount(null)} />
     </DashboardLayout>
   );
 }
