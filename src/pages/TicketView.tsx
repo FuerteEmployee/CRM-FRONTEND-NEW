@@ -48,6 +48,7 @@ import { staffService } from "@/api/services/staff.service";
 import { fileService } from "@/api/services/file.service";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { Linkify } from "@/components/chat/LinkifiedText";
 
 const LEFT_TABS = [
   { id: "reply", label: "Add Reply", icon: Reply },
@@ -404,7 +405,7 @@ export default function TicketView() {
                             </span>
                             <span className="text-[10px] text-muted-foreground">{formatDistanceToNow(new Date(r.date), { addSuffix: true })}</span>
                           </div>
-                          <p className="text-xs text-foreground whitespace-pre-wrap">{r.message}</p>
+                          <p className="text-xs text-foreground whitespace-pre-wrap break-words"><Linkify text={r.message} /></p>
                         </div>
                       ))}
                     </div>

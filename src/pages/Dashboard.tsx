@@ -63,6 +63,7 @@ import { formatDate } from "@/lib/dateFormat";
 import { useCurrency } from "@/context/CurrencyContext";
 import { isPastGrace } from "@/lib/tenantExpiry";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty } from "@/components/ui/table";
+import { Linkify } from "@/components/chat/LinkifiedText";
 
 const OverviewSection = ({ title, icon: Icon, items }: { title: string; icon: React.ElementType; items: { label: string; value: number; percentage: string; color?: string }[] }) => (
   <div className="space-y-3">
@@ -1243,7 +1244,7 @@ const Dashboard = () => {
                           <Clock className="h-4 w-4 text-muted-foreground" />
                           <div className="flex-1">
                             <p className="text-sm font-medium">{r.title}</p>
-                            {r.description && <p className="text-xs text-muted-foreground">{r.description}</p>}
+                            {r.description && <p className="text-xs text-muted-foreground break-words"><Linkify text={r.description} /></p>}
                           </div>
                           <span className="text-xs text-muted-foreground">{r.date}</span>
                         </div>

@@ -8,6 +8,7 @@ import { PhoneCall, PhoneOff, StickyNote, Trash2 } from "lucide-react";
 import { formatDateTime } from "@/lib/dateFormat";
 import { noteService } from "@/api/services/note.service";
 import { toast } from "sonner";
+import { Linkify } from "@/components/chat/LinkifiedText";
 
 const TYPE_BADGE: Record<string, { label: string; className: string }> = {
   contacted: { label: "Contacted", className: "bg-emerald-500/10 text-emerald-600 border-emerald-200" },
@@ -125,7 +126,7 @@ export function LeadNotesTab({ lead }: { lead: any }) {
                     </button>
                   </div>
                 </div>
-                <p className="text-sm font-medium text-slate-700 whitespace-pre-wrap">{note.description}</p>
+                <p className="text-sm font-medium text-slate-700 whitespace-pre-wrap break-words"><Linkify text={note.description} /></p>
                 <p className="text-[10px] font-bold text-slate-400">by {authorName}</p>
               </div>
             );

@@ -13,6 +13,7 @@ import { leadService } from "@/api/services/lead.service";
 import { reminderService } from "@/api/services/reminder.service";
 import { staffService } from "@/api/services/staff.service";
 import { LeadReminderModal, type LeadReminderFormData } from "@/components/leads/LeadReminderModal";
+import { Linkify } from "@/components/chat/LinkifiedText";
 
 export type FollowUpBucket = "today" | "overdue" | "upcoming";
 
@@ -166,7 +167,7 @@ export function FollowUpsSheet({ open, onOpenChange, bucket, onBucketChange, cou
                         {isLate && <div className="text-[9px] uppercase tracking-wider">Overdue</div>}
                       </div>
                     </div>
-                    <p className="text-xs text-slate-600 whitespace-pre-wrap">{r.description}</p>
+                    <p className="text-xs text-slate-600 whitespace-pre-wrap break-words"><Linkify text={r.description} /></p>
                     <div className="flex items-center justify-between gap-2 pt-1">
                       <span className="text-[10px] font-bold text-slate-400">
                         {r.staff ? `Remind: ${r.staff.firstname || ""} ${r.staff.lastname || ""}` : ""}

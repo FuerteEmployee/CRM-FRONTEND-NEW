@@ -4,6 +4,7 @@ import { WhatsAppQuickChat } from "@/components/shared/WhatsAppQuickChat";
 import { Edit } from "lucide-react";
 import { formatDate } from "@/lib/dateFormat";
 import { useCurrency } from "@/context/CurrencyContext";
+import { Linkify } from "@/components/chat/LinkifiedText";
 
 const Field = ({ label, value }: { label: string; value?: React.ReactNode }) => (
   <div className="space-y-1">
@@ -72,7 +73,7 @@ export function LeadProfileTab({ lead, customFieldDefs, onEditClick }: LeadProfi
       {lead.description && (
         <div className="pt-6 border-t border-slate-100 space-y-1">
           <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Description</p>
-          <p className="text-sm font-medium text-slate-700 whitespace-pre-wrap">{lead.description}</p>
+          <p className="text-sm font-medium text-slate-700 whitespace-pre-wrap break-words"><Linkify text={lead.description} /></p>
         </div>
       )}
 

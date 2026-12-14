@@ -52,6 +52,7 @@ import { useQuery } from "@tanstack/react-query";
 import { utilityService } from "@/api/services/utility.service";
 import { format } from "date-fns";
 import { toast } from "sonner";
+import { Linkify } from "@/components/chat/LinkifiedText";
 
 const TicketPipeLog = () => {
   const [pageSize, setPageSize] = useState("10");
@@ -379,7 +380,7 @@ const TicketPipeLog = () => {
               <div className="space-y-1.5">
                 <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">Message Body</span>
                 <div className="p-4 bg-muted/20 border border-border/40 rounded-xl max-h-64 overflow-y-auto text-sm text-gray-700 font-medium leading-relaxed whitespace-pre-wrap">
-                  {selectedLog.message}
+                  <Linkify text={selectedLog.message} />
                 </div>
               </div>
             </div>

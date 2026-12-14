@@ -18,6 +18,7 @@ import { leadService } from "@/api/services/lead.service";
 import { formatDate } from "@/lib/dateFormat";
 import { useCurrency } from "@/context/CurrencyContext";
 import { WhatsAppQuickChat } from "@/components/shared/WhatsAppQuickChat";
+import { Linkify } from "@/components/chat/LinkifiedText";
 
 interface LeadDetail {
   _id: string;
@@ -162,7 +163,7 @@ const LeadView = () => {
                     <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">
                       Description
                     </p>
-                    <p className="text-sm text-slate-600 whitespace-pre-wrap">{lead.description}</p>
+                    <p className="text-sm text-slate-600 whitespace-pre-wrap break-words"><Linkify text={lead.description} /></p>
                   </div>
                 )}
               </CardContent>

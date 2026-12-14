@@ -30,6 +30,7 @@ import { formatDate, formatDateTime } from "@/lib/dateFormat";
 import { cn } from "@/lib/utils";
 import { formatHours } from "@/lib/duration";
 import { uploadFileUrl } from "@/lib/uploadUrl";
+import { Linkify } from "@/components/chat/LinkifiedText";
 
 // ── Shared ────────────────────────────────────────────────────────────────
 
@@ -598,7 +599,7 @@ export function ProjectDiscussionsTab({ projectId, currentUserId, isAdmin }: { p
               <Trash2 className="h-4 w-4" />
             </Button>
           </div>
-          {open.description && <p className="text-sm whitespace-pre-wrap text-foreground/80">{open.description}</p>}
+          {open.description && <p className="text-sm whitespace-pre-wrap break-words text-foreground/80"><Linkify text={open.description} /></p>}
 
           <div className="space-y-3 border-t pt-4">
             {(open.comments || []).length === 0 && <p className="text-sm text-muted-foreground italic">No comments yet.</p>}
@@ -615,7 +616,7 @@ export function ProjectDiscussionsTab({ projectId, currentUserId, isAdmin }: { p
                     )}
                   </div>
                 </div>
-                <p className="text-sm whitespace-pre-wrap mt-1">{c.text}</p>
+                <p className="text-sm whitespace-pre-wrap break-words mt-1"><Linkify text={c.text} /></p>
               </div>
             ))}
           </div>
@@ -1034,7 +1035,7 @@ export function ProjectNotesTab({ projectId, readOnly }: { projectId: string; re
                 <p className="text-xs font-bold text-muted-foreground">
                   {personName(n.addedfrom) || "Unknown"} · {formatDateTime(n.dateadded || n.createdAt)}
                 </p>
-                <p className="text-sm whitespace-pre-wrap break-words">{n.description}</p>
+                <p className="text-sm whitespace-pre-wrap break-words"><Linkify text={n.description} /></p>
               </div>
               {!readOnly && (
                 <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive shrink-0" onClick={() => { if (window.confirm("Delete this note?")) remove.mutate(n._id); }}>

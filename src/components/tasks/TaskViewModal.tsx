@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { RichTextEditor } from "@/components/shared/RichTextEditor";
 import { RichTextContent } from "@/components/shared/RichTextContent";
+import { Linkify } from "@/components/chat/LinkifiedText";
 import {
   Check,
   List,
@@ -735,7 +736,7 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
                         <span className="font-bold text-sm text-slate-800">{getStaffName(comment.added_by)}</span>
                         <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{formatDate(comment.dateadded)}</span>
                       </div>
-                      <p className="text-sm text-slate-600 font-medium whitespace-pre-wrap">{comment.text}</p>
+                      <p className="text-sm text-slate-600 font-medium whitespace-pre-wrap break-words"><Linkify text={comment.text} /></p>
                     </div>
                   </div>
                 ))}
@@ -895,7 +896,7 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
                       <div key={r._id} className="flex items-start justify-between gap-2 bg-white rounded-xl border border-slate-200 p-3">
                         <div className="space-y-0.5 min-w-0">
                           <div className="text-xs font-bold text-slate-700">{formatDate(r.date)}</div>
-                          <div className="text-sm text-slate-600 font-medium break-words">{r.description}</div>
+                          <div className="text-sm text-slate-600 font-medium break-words"><Linkify text={r.description} /></div>
                           <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">
                             For {r.staff?.firstname} {r.staff?.lastname}{r.notify_by_email ? " · Email" : ""}
                           </div>

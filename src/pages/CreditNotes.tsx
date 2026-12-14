@@ -75,6 +75,7 @@ import { useCurrency } from "@/context/CurrencyContext";
 import { financeService } from "@/api/services/finance.service";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
+import { Linkify } from "@/components/chat/LinkifiedText";
 
 const statusMap: Record<number, { label: string; color: string }> = {
   1: { label: "Open", color: "bg-yellow-50 text-yellow-700 border-yellow-200" },
@@ -921,7 +922,7 @@ const CreditNoteViewContent = ({ viewItem, onClose }: { viewItem: any, onClose: 
                   <div className="mt-12">
                     <p className="text-[11px] font-black uppercase tracking-widest text-slate-400 mb-2">Client Note</p>
                     <div className="bg-slate-50 rounded-xl p-4 border border-slate-100">
-                      <p className="text-[13px] text-slate-600 leading-relaxed whitespace-pre-wrap">{item.client_note}</p>
+                      <p className="text-[13px] text-slate-600 leading-relaxed whitespace-pre-wrap break-words"><Linkify text={item.client_note} /></p>
                     </div>
                   </div>
                 )}
@@ -931,7 +932,7 @@ const CreditNoteViewContent = ({ viewItem, onClose }: { viewItem: any, onClose: 
                   <div className="mt-6">
                     <p className="text-[11px] font-black uppercase tracking-widest text-slate-400 mb-2">Terms &amp; Conditions</p>
                     <div className="bg-slate-50 rounded-xl p-4 border border-slate-100">
-                      <p className="text-[13px] text-slate-600 leading-relaxed whitespace-pre-wrap">{item.terms}</p>
+                      <p className="text-[13px] text-slate-600 leading-relaxed whitespace-pre-wrap break-words"><Linkify text={item.terms} /></p>
                     </div>
                   </div>
                 )}

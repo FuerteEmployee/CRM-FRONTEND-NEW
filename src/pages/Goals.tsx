@@ -29,6 +29,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { usePermissions } from "@/hooks/usePermissions";
 import { formatDate, goalTypeLabel } from "@/lib/goalTypes";
 import { useTableSort, sortRows } from "@/lib/tableSort";
+import { Linkify } from "@/components/chat/LinkifiedText";
 
 const clampProgress = (p: any) => Math.min(100, Math.max(0, Number(p) || 0));
 const staffName = (g: any) => `${g.staff_member?.firstname || ""} ${g.staff_member?.lastname || ""}`.trim();
@@ -373,7 +374,7 @@ const Goals = () => {
               {selectedGoal.description && (
                 <div>
                   <div className="text-muted-foreground">Goal Description</div>
-                  <p className="whitespace-pre-wrap break-words max-h-48 overflow-y-auto">{selectedGoal.description}</p>
+                  <p className="whitespace-pre-wrap break-words max-h-48 overflow-y-auto"><Linkify text={selectedGoal.description} /></p>
                 </div>
               )}
 

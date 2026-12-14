@@ -4,6 +4,7 @@
 // *_hi keys (decision_hi, task_hi, …) — both shapes are shown.
 
 import type { ReactNode } from "react";
+import { Linkify } from "@/components/chat/LinkifiedText";
 
 const text = (v: unknown) => (typeof v === "string" ? v.trim() : v == null ? "" : String(v));
 const pick = (obj: any, key: string) => text(obj?.[key] ?? obj?.[`${key}_hi`]);
@@ -36,12 +37,12 @@ export function MeetingSummaryView({ meeting }: { meeting: any }) {
       <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-800">Meeting Summary</h3>
       {summary && (
         <Section title="Summary">
-          <p className="whitespace-pre-wrap text-slate-800">{summary}</p>
+          <p className="whitespace-pre-wrap break-words text-slate-800"><Linkify text={summary} /></p>
         </Section>
       )}
       {summaryEn && summaryEn !== summary && (
         <Section title="Summary (English)">
-          <p className="whitespace-pre-wrap text-slate-700">{summaryEn}</p>
+          <p className="whitespace-pre-wrap break-words text-slate-700"><Linkify text={summaryEn} /></p>
         </Section>
       )}
       {agenda.length > 0 && (

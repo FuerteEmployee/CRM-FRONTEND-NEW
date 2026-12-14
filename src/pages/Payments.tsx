@@ -70,6 +70,7 @@ import { Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
+import { Linkify } from "@/components/chat/LinkifiedText";
 
 // Payments table columns the header arrow can sort by (key → header label).
 const PAYMENT_SORT_COLUMNS: [string, string][] = [
@@ -823,7 +824,7 @@ const Payments = () => {
                     {viewItem.note && (
                       <div className="border-t border-slate-100 pt-4">
                         <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1">Note</p>
-                        <p className="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">{viewItem.note}</p>
+                        <p className="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100 whitespace-pre-wrap break-words"><Linkify text={viewItem.note} /></p>
                       </div>
                     )}
                   </div>

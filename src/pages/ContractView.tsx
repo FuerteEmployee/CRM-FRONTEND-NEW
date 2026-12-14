@@ -20,6 +20,7 @@ import { useCurrency } from "@/context/CurrencyContext";
 import { formatDate } from "@/lib/dateFormat";
 import { ChevronLeft, Download, PenLine, CheckCircle2, Undo2, Eraser } from "lucide-react";
 import { jsPDF } from "jspdf";
+import { Linkify } from "@/components/chat/LinkifiedText";
 
 const statusColors: Record<string, string> = {
   Active: "bg-green-50 text-green-700 border-green-200",
@@ -318,7 +319,7 @@ export default function ContractView() {
             {contract.description && (
               <div>
                 <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-2">Description</p>
-                <p className="text-sm text-foreground/80 whitespace-pre-wrap">{contract.description}</p>
+                <p className="text-sm text-foreground/80 whitespace-pre-wrap break-words"><Linkify text={contract.description} /></p>
               </div>
             )}
 

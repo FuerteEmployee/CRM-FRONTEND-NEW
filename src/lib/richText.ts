@@ -1,4 +1,5 @@
 import DOMPurify from "dompurify";
+import { linkifyParts, linkTitle } from "./linkify";
 
 // Helpers for the HTML produced by <RichTextEditor />. Older records were saved
 // from plain <textarea>s, so every reader must accept both plain text and HTML.
@@ -50,7 +51,55 @@ export const toRichHtml = (value?: string | null): string => {
   return looksLikeHtml(value) ? sanitizeRichHtml(value) : plainTextToHtml(value);
 };
 
-const BLOCK_SELECTOR = "p,div,li,h1,h2,h3,h4,h5,h6,blockquote,pre,tr,table,ul,ol,hr";
+// Text inside these is never turned into a link (already a link / code sample).
+const NO_LINKIFY = new Set(["A", "CODE", "PRE", "SCRIPT", "STYLE", "TEXTAREA"]);
+
+/**
+ * Safe display HTML with clickable links: web addresses, e-mails and phone
+ * numbers typed as plain text become <a> tags, and every web link (typed or
+ * made with the editor's link button) opens in a new tab. For read-only views
+ * only — the saved value is never changed.
+ */
+export const toDisplayHtml = (value?: string | null): string => {
+  const html = toRichHtml(value);
+  if (!html || typeof DOMParser === "undefined") return html;
+  const doc = new DOMParser().parseFromString(`<body>${html}</body>`, "text/html");
+
+  const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+  const textNodes: Text[] = [];
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    let el = n.parentElement;
+    let skip = false;
+    while (el && el !== doc.body) {
+      if (NO_LINKIFY.has(el.tagName)) { skip = true; break; }
+      el = el.parentElement;
+    }
+    if (!skip && /[@.]|\d{5}/.test(n.nodeValue || "")) textNodes.push(n as Text);
+  }
+  for (const node of textNodes) {
+    const parts = linkifyParts(node.nodeValue || "");
+    if (!parts.some((p) => p.type !== "text")) continue;
+    const frag = doc.createDocumentFragment();
+    for (const p of parts) {
+      if (p.type === "text") { frag.appendChild(doc.createTextNode(p.text)); continue; }
+      const a = doc.createElement("a");
+      a.setAttribute("href", p.href);
+      a.setAttribute("title", linkTitle(p));
+      a.textContent = p.text;
+      frag.appendChild(a);
+    }
+    node.replaceWith(frag);
+  }
+  doc.body.querySelectorAll("a[href]").forEach((a) => {
+    if (/^https?:\/\//i.test(a.getAttribute("href") || "")) {
+      a.setAttribute("target", "_blank");
+      a.setAttribute("rel", "noopener noreferrer");
+    }
+  });
+  return doc.body.innerHTML;
+};
+
+const BLOCK_SELECTOR ="p,div,li,h1,h2,h3,h4,h5,h6,blockquote,pre,tr,table,ul,ol,hr";
 
 /** Value (plain text or HTML) -> readable plain text, for table cells, exports, PDFs and previews. */
 export const htmlToPlainText = (value?: string | null): string => {
