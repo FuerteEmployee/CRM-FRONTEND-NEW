@@ -458,7 +458,12 @@ export default function SuperAdminServerDetails() {
   const currency = serverInfo.currency || "INR";
   const recordsCurrency = recordsData?.currency || currency;
   const columns = MODULE_COLUMNS[activeModule];
-  const rows = recordsData?.rows || [];
+  // A document's own currency is only trusted once the backend checked it
+  // (old invoices carry "USD" from a schema default even for rupee amounts);
+  // otherwise rows use the server's currency, like the totals above.
+  const rows = recordsData?.row_currency_checked
+    ? recordsData?.rows || []
+    : (recordsData?.rows || []).map((r: any) => (r && "currency" in r ? { ...r, currency: undefined } : r));
   const statusChips = buildStatusChips(activeModule, m);
   const selectedChip = statusChips.find((c) => c.value === status);
   const allCount = moduleTotal(activeModule, m);

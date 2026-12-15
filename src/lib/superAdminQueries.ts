@@ -148,6 +148,8 @@ export interface ConnectedOverviewResponse {
 export interface ConnectedServerRecordsResponse {
   module: ConnectedModuleKey;
   currency: string;
+  /** Set when each row's own `currency` was checked against the company's currencies. */
+  row_currency_checked?: boolean;
   page: number;
   limit: number;
   total: number;
