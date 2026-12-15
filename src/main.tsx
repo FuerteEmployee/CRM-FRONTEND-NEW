@@ -32,6 +32,20 @@ const resetLayoutShift = () => {
   observer.observe(document.body, { attributes: true, attributeFilter: ["style"] });
 };
 
+// After a new version is deployed, a tab opened earlier still asks for the old
+// hashed JS files (e.g. when clicking Export). Vite fires this event when such
+// a file is gone: reload once to pick up the new version instead of failing.
+const PRELOAD_RELOAD_KEY = "crm_preload_error_reload";
+window.addEventListener("vite:preloadError", (event) => {
+  // Already reloaded for this a moment ago: let the error show (no loop).
+  if (sessionStorage.getItem(PRELOAD_RELOAD_KEY)) return;
+  sessionStorage.setItem(PRELOAD_RELOAD_KEY, "1");
+  event.preventDefault();
+  window.location.reload();
+});
+// The page stayed up after the reload: allow a reload again for a later deploy.
+setTimeout(() => sessionStorage.removeItem(PRELOAD_RELOAD_KEY), 10000);
+
 try {
   resetLayoutShift();
 } catch (e) {
