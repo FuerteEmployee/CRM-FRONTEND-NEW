@@ -59,6 +59,12 @@ const renderWithClient = (ui: React.ReactElement) => {
   );
 };
 
+// The tab's filter bar also renders Selects (all mocked the same way): the task row's status select is the last one.
+const rowStatus = async () => {
+  const all = await screen.findAllByTestId("status-select");
+  return all[all.length - 1] as HTMLSelectElement;
+};
+
 let serverTasks: any[];
 beforeEach(() => {
   serverTasks = [
@@ -75,7 +81,7 @@ afterEach(() => { cleanup(); vi.clearAllMocks(); });
 describe("Project > Tasks tab", () => {
   it("shows the same status names as the Tasks module (2 = In Progress, not Awaiting Feedback)", async () => {
     renderWithClient(<Harness />);
-    const select = (await screen.findByTestId("status-select")) as HTMLSelectElement;
+    const select = await rowStatus();
     expect(select.value).toBe("2");
     expect(select.selectedOptions[0].textContent).toBe("In Progress");
   });
@@ -83,23 +89,24 @@ describe("Project > Tasks tab", () => {
   it("shows who created the task and the assignee names", async () => {
     renderWithClient(<Harness />);
     expect(await screen.findByText("Tirth Patel")).toBeTruthy();
-    expect(screen.getByText("Ravi Kumar")).toBeTruthy();
+    // "Ravi Kumar" is also an option of the Assignee filter: check the row shows it too.
+    expect(screen.getAllByText("Ravi Kumar").some((el) => el.tagName !== "OPTION")).toBe(true);
   });
 
   it("changing the status saves it and the list shows the new status (no stale value)", async () => {
     renderWithClient(<Harness />);
-    const select = (await screen.findByTestId("status-select")) as HTMLSelectElement;
+    const select = await rowStatus();
     fireEvent.change(select, { target: { value: "5" } });
     await waitFor(() => expect(api.update).toHaveBeenCalledWith("t1", { status: 5 }));
     // The list was reloaded from the server after the save.
     await waitFor(() => expect(api.getAll).toHaveBeenCalledTimes(2));
-    await waitFor(() => expect((screen.getByTestId("status-select") as HTMLSelectElement).value).toBe("5"));
+    await waitFor(async () => expect((await rowStatus()).value).toBe("5"));
   });
 
   it("an Inquiry task asks Won/Lost before it can be completed", async () => {
     serverTasks[0].category = "Inquiry";
     renderWithClient(<Harness />);
-    fireEvent.change(await screen.findByTestId("status-select"), { target: { value: "5" } });
+    fireEvent.change(await rowStatus(), { target: { value: "5" } });
     expect(api.update).not.toHaveBeenCalled();
   });
 });

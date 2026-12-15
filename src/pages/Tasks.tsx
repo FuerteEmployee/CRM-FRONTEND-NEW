@@ -177,7 +177,8 @@ const Tasks = () => {
     priority: "",
     assignee: "",
     billable: "",
-    tags: ""
+    tags: "",
+    project: "" // move the selected tasks into this project
   });
   const [isBulkLoading, setIsBulkLoading] = useState(false);
   const { toast } = useToast();
@@ -633,9 +634,24 @@ const Tasks = () => {
         if (bulkState.assignee) updates.assignees = [bulkState.assignee];
         if (bulkState.tags) updates.tags = bulkState.tags.split(",").map(s => s.trim());
         if (bulkState.billable) updates.billable = bulkState.billable === "yes";
+        // Move to project: same fields the task form sends (server maps
+        // related_to -> rel_type/rel_type_model and checks the project's company).
+        if (bulkState.project) {
+          updates.related_to = "project";
+          updates.rel_id = bulkState.project;
+        }
 
         if (Object.keys(updates).length > 0) {
-          await Promise.all(selectedTasks.map(id => {
+          // Personal todos cannot belong to a project; with only a project
+          // chosen they are left untouched instead of sent an empty update.
+          const onlyProject = bulkState.project && Object.keys(updates).every((k) => k === "related_to" || k === "rel_id");
+          const ids = onlyProject ? selectedTasks.filter((id) => !isTodoId(id)) : selectedTasks;
+          const skippedTodos = selectedTasks.length - ids.length;
+          if (ids.length === 0) {
+            toast({ title: "Nothing to move", description: "Personal todos cannot be moved into a project.", variant: "destructive" });
+            return;
+          }
+          const results = await Promise.allSettled(ids.map(id => {
             if (isTodoId(id)) {
               const todoUpdates: any = {};
               if (bulkState.status === "5") todoUpdates.finished = true;
@@ -645,7 +661,24 @@ const Tasks = () => {
               return taskService.update(id, updates);
             }
           }));
-          toast({ title: "Success", description: `Updated ${selectedTasks.length} tasks.` });
+          const failed = results.filter((r) => r.status === "rejected") as PromiseRejectedResult[];
+          const done = ids.length - failed.length;
+          const projectName = bulkState.project
+            ? projectOptions.find((p: any) => p.value === bulkState.project)?.label || "the project"
+            : "";
+          const parts = [
+            bulkState.project ? `Moved ${done} task(s) to ${projectName}.` : `Updated ${done} task(s).`,
+            skippedTodos ? `${skippedTodos} personal todo(s) skipped.` : "",
+            failed.length
+              ? `${failed.length} failed: ${(failed[0].reason as any)?.response?.data?.message || (failed[0].reason as any)?.message || "error"}`
+              : "",
+          ].filter(Boolean);
+          toast({
+            title: failed.length ? (done ? "Partly done" : "Error") : "Success",
+            description: parts.join(" "),
+            variant: failed.length && !done ? "destructive" : undefined,
+          });
+          if (bulkState.project) queryClient.invalidateQueries({ queryKey: ["projects"] });
         } else {
           toast({ title: "Warning", description: "Please select an action or field to update.", variant: "destructive" });
           return;
@@ -655,7 +688,7 @@ const Tasks = () => {
       queryClient.invalidateQueries({ queryKey: ["todos"] });
       setSelectedTasks([]);
       setBulkActionOpen(false);
-      setBulkState({ massDelete: false, status: "", priority: "", assignee: "", billable: "", tags: "" });
+      setBulkState({ massDelete: false, status: "", priority: "", assignee: "", billable: "", tags: "", project: "" });
     } catch (err: any) {
       toast({ title: "Error", description: "Failed to perform bulk action." });
     } finally {
@@ -1369,7 +1402,7 @@ const Tasks = () => {
                     toast({ title: "Error", description: "Please select at least one task first." });
                     return;
                   }
-                  setBulkState({ massDelete: false, status: "", priority: "", assignee: "", billable: "", tags: "" }); // clear unsaved bulk choices on open/close
+                  setBulkState({ massDelete: false, status: "", priority: "", assignee: "", billable: "", tags: "", project: "" }); // clear unsaved bulk choices on open/close
                   setBulkActionOpen(open);
                 }}>
                   <DialogTrigger asChild>
@@ -1393,6 +1426,18 @@ const Tasks = () => {
                         <Label htmlFor="massDelete" className="text-red-600 font-bold">Mass Delete</Label>
                       </div>
                       <div className="grid grid-cols-1 gap-5 mt-2 pt-5 border-t">
+                        <div className="space-y-2">
+                          <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">Move to Project</Label>
+                          <SearchableSelect
+                            options={projectOptions}
+                            value={bulkState.project}
+                            onValueChange={(v) => setBulkState({ ...bulkState, project: v })}
+                            placeholder="Search project..."
+                            className="h-10"
+                            disabled={bulkState.massDelete}
+                          />
+                          <p className="text-[11px] text-slate-500">The selected tasks become tasks of this project (Related To = Project).</p>
+                        </div>
                         <div className="space-y-2">
                           <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">Status</Label>
                           <Select value={bulkState.status} onValueChange={(val) => setBulkState({ ...bulkState, status: val })} disabled={bulkState.massDelete}>

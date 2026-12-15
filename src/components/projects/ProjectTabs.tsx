@@ -1,7 +1,7 @@
 // Project > View: the data for every tab (Tasks, Timesheets, Milestones, Files,
 // Discussions, Gantt, Tickets, Contracts, Sales, Notes, Activity).
 // Each tab loads its own data when it is opened, so it is always current.
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty } from "@/components/ui/table";
-import { Plus, Trash2, Upload, Paperclip, MessageSquare, ChevronLeft, Send, Pencil, X } from "lucide-react";
+import { Plus, Trash2, Upload, Paperclip, MessageSquare, ChevronLeft, Send, Pencil, X, Search } from "lucide-react";
 import { apiClient } from "@/api/client";
 import { taskService } from "@/api/services/task.service";
 import { fileService } from "@/api/services/file.service";
@@ -74,6 +74,105 @@ const ErrorBox = ({ error }: { error: any }) => (
     </CardContent>
   </Card>
 );
+
+// ── Search + filters (every tab) ──────────────────────────────────────────
+// Each tab already holds its whole list, so searching/filtering is done here
+// in the browser. A filter value of "all" means "not filtered".
+
+type FilterOpt = { value: string; label: string };
+type FilterDef = { key: string; label: string; options: FilterOpt[] };
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const todayStart = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
+
+/** True when the search is empty or any of the parts contains it. */
+const matchText = (q: string, ...parts: any[]) => {
+  const s = q.trim().toLowerCase();
+  return !s || parts.some((p) => String(p ?? "").toLowerCase().includes(s));
+};
+
+/** Sorted, de-duplicated options from a list (empty values left out). */
+const uniqueOpts = (items: any[], get: (x: any) => string | null | undefined): FilterOpt[] => {
+  const seen = new Set<string>();
+  items.forEach((x) => { const v = get(x); if (v) seen.add(String(v)); });
+  return [...seen].sort((a, b) => a.localeCompare(b)).map((v) => ({ value: v, label: v }));
+};
+
+/** Id → label options (e.g. staff id → name), sorted by label. */
+const idOpts = (pairs: [string, string][]): FilterOpt[] => {
+  const map = new Map<string, string>();
+  pairs.forEach(([id, label]) => { if (id && label && !map.has(id)) map.set(id, label); });
+  return [...map].map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label));
+};
+
+export function useTabFilters() {
+  const [search, setSearch] = useState("");
+  const [values, setValues] = useState<Record<string, string>>({});
+  const get = (k: string) => values[k] || "all";
+  const set = (k: string, v: string) => setValues((p) => ({ ...p, [k]: v }));
+  const reset = () => { setSearch(""); setValues({}); };
+  const active = !!search.trim() || Object.values(values).some((v) => v && v !== "all");
+  return { search, setSearch, get, set, reset, active };
+}
+type TabFilters = ReturnType<typeof useTabFilters>;
+
+const emptyText = (f: TabFilters, fallback: string) =>
+  f.active ? "Nothing matches your search or filters." : fallback;
+
+function TabToolbar({
+  f,
+  placeholder,
+  filters = [],
+  shown,
+  total,
+  children,
+}: {
+  f: TabFilters;
+  placeholder: string;
+  filters?: FilterDef[];
+  shown: number;
+  total: number;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+      <div className="relative w-full sm:w-64">
+        <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          value={f.search}
+          onChange={(e) => f.setSearch(e.target.value)}
+          placeholder={placeholder}
+          aria-label={placeholder}
+          className="h-9 rounded-xl pl-8"
+        />
+      </div>
+      {filters.map((d) => (
+        <Select key={d.key} value={f.get(d.key)} onValueChange={(v) => f.set(d.key, v)}>
+          <SelectTrigger className="h-9 w-full rounded-xl text-xs sm:w-[170px]" aria-label={d.label}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All {d.label}</SelectItem>
+            {d.options.map((o) => (
+              <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      ))}
+      {f.active && (
+        <Button variant="ghost" size="sm" className="h-9 gap-1 text-xs" onClick={f.reset}>
+          <X className="h-3.5 w-3.5" /> Clear
+        </Button>
+      )}
+      <div className="flex items-center gap-2 sm:ml-auto">
+        <span className="text-xs text-muted-foreground whitespace-nowrap">
+          {f.active ? `${shown} of ${total}` : `${total} total`}
+        </span>
+        {children}
+      </div>
+    </div>
+  );
+}
 
 /** Staff id → name, from the assignable staff list. */
 export const useStaffNames = (staff: any[]) =>
@@ -141,12 +240,58 @@ export function ProjectTasksTab({
     return c;
   }, [tasks]);
 
-  const shown = statusFilter === "all" ? tasks : tasks.filter((t: any) => String(Number(t.status) || 1) === statusFilter);
+  const f = useTabFilters();
+  const assigneeNames = (t: any) =>
+    (t.assignees || []).map((a: any) => staffNames.get(idOf(a)) || personName(a)).filter(Boolean);
+  const assigneeOptions = useMemo(
+    () => idOpts(tasks.flatMap((t: any) => (t.assignees || []).map((a: any) => [idOf(a), staffNames.get(idOf(a)) || personName(a)] as [string, string]))),
+    [tasks, staffNames]
+  );
+  const shown = useMemo(() => {
+    const today = todayStart();
+    const priority = f.get("priority");
+    const assignee = f.get("assignee");
+    const due = f.get("due");
+    return tasks.filter((t: any) => {
+      if (statusFilter !== "all" && String(Number(t.status) || 1) !== statusFilter) return false;
+      if (priority !== "all" && String(t.priority || 2) !== priority) return false;
+      if (assignee !== "all" && !(t.assignees || []).some((a: any) => idOf(a) === assignee)) return false;
+      if (due !== "all") {
+        const d = t.duedate ? new Date(t.duedate).getTime() : null;
+        if (due === "overdue" && !(d !== null && d < today && Number(t.status) !== 5)) return false;
+        if (due === "today" && !(d !== null && d >= today && d < today + DAY_MS)) return false;
+        if (due === "week" && !(d !== null && d >= today && d < today + 7 * DAY_MS)) return false;
+        if (due === "none" && d !== null) return false;
+      }
+      return matchText(f.search, t.name, assigneeNames(t).join(" "), (t.tags || []).join?.(" "));
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tasks, statusFilter, f.search, f.get("priority"), f.get("assignee"), f.get("due"), staffNames]);
 
   if (isLoading) return <Loading />;
 
   return (
     <div className="space-y-4">
+      <TabToolbar
+        f={f}
+        placeholder="Search tasks, assignees, tags..."
+        shown={shown.length}
+        total={tasks.length}
+        filters={[
+          { key: "priority", label: "Priorities", options: Object.entries(PRIORITY_LABELS).map(([v, l]) => ({ value: v, label: l })) },
+          { key: "assignee", label: "Assignees", options: assigneeOptions },
+          {
+            key: "due",
+            label: "Due Dates",
+            options: [
+              { value: "overdue", label: "Overdue" },
+              { value: "today", label: "Due today" },
+              { value: "week", label: "Due in 7 days" },
+              { value: "none", label: "No due date" },
+            ],
+          },
+        ]}
+      />
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         {TASK_STATUSES.map((s) => (
           <button
@@ -174,7 +319,9 @@ export function ProjectTasksTab({
           </TableHeader>
           <TableBody>
             {shown.length === 0 ? (
-              <TableEmpty colSpan={7}>No tasks linked to this project yet.</TableEmpty>
+              <TableEmpty colSpan={7}>
+                {f.active || statusFilter !== "all" ? "Nothing matches your search or filters." : "No tasks linked to this project yet."}
+              </TableEmpty>
             ) : (
               shown.map((t: any) => {
                 const statusId = Number(t.status) || 1;
@@ -244,12 +391,35 @@ const formatHM = (hoursFloat: number): string => formatHours(hoursFloat);
 export function ProjectTimesheetsTab({ entries, tasks, staff }: { entries: any[]; tasks: any[]; staff: any[] }) {
   const staffNames = useStaffNames(staff);
   const taskNames = useMemo(() => new Map(tasks.map((t: any) => [String(t._id), t.name])), [tasks]);
-  const total = entries.reduce((s: number, e: any) => s + (Number(e.hours) || 0), 0);
-  const billable = entries.filter((e: any) => e.billable).reduce((s: number, e: any) => s + (Number(e.hours) || 0), 0);
-  const sorted = [...entries].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  const f = useTabFilters();
+  const memberId = (e: any) => String(e.member || idOf(e.created_by) || "");
+  const memberName = (e: any) => staffNames.get(String(e.member)) || e.member || staffNames.get(idOf(e.created_by)) || "";
+  const taskName = (e: any) => taskNames.get(String(e.task)) || e.task || "";
+  const filtered = entries.filter((e: any) => {
+    if (f.get("member") !== "all" && memberId(e) !== f.get("member")) return false;
+    if (f.get("task") !== "all" && String(e.task) !== f.get("task")) return false;
+    if (f.get("billable") === "yes" && !e.billable) return false;
+    if (f.get("billable") === "no" && e.billable) return false;
+    return matchText(f.search, memberName(e), taskName(e), e.note, e.description);
+  });
+  // Totals follow the search/filters, so they answer "how much for this member/task".
+  const total = filtered.reduce((s: number, e: any) => s + (Number(e.hours) || 0), 0);
+  const billable = filtered.filter((e: any) => e.billable).reduce((s: number, e: any) => s + (Number(e.hours) || 0), 0);
+  const sorted = [...filtered].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   return (
     <div className="space-y-4">
+      <TabToolbar
+        f={f}
+        placeholder="Search member or task..."
+        shown={filtered.length}
+        total={entries.length}
+        filters={[
+          { key: "member", label: "Members", options: idOpts(entries.map((e: any) => [memberId(e), memberName(e)] as [string, string])) },
+          { key: "task", label: "Tasks", options: idOpts(entries.map((e: any) => [String(e.task || ""), taskName(e)] as [string, string])) },
+          { key: "billable", label: "Billable / Not", options: [{ value: "yes", label: "Billable" }, { value: "no", label: "Not billable" }] },
+        ]}
+      />
       <div className="grid grid-cols-2 gap-3 max-w-md">
         <Card className="rounded-xl"><CardContent className="p-4"><p className="text-lg font-black">{formatHM(total)}</p><p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Total Logged</p></CardContent></Card>
         <Card className="rounded-xl"><CardContent className="p-4"><p className="text-lg font-black">{formatHM(billable)}</p><p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Billable</p></CardContent></Card>
@@ -263,7 +433,7 @@ export function ProjectTimesheetsTab({ entries, tasks, staff }: { entries: any[]
           </TableHeader>
           <TableBody>
             {sorted.length === 0 ? (
-              <TableEmpty colSpan={5}>No time logged on this project yet. Start a task's timer to log time.</TableEmpty>
+              <TableEmpty colSpan={5}>{emptyText(f, "No time logged on this project yet. Start a task's timer to log time.")}</TableEmpty>
             ) : (
               sorted.map((e: any) => (
                 <TableRow key={e._id}>
@@ -320,18 +490,47 @@ export function ProjectMilestonesTab({ projectId, readOnly }: { projectId: strin
     onError: (err: any) => toast({ title: "Error", description: errText(err), variant: "destructive" }),
   });
 
+  const f = useTabFilters();
+  const today = todayStart();
+  const shownMilestones = milestones.filter((m: any) => {
+    const d = m.due_date ? new Date(m.due_date).getTime() : null;
+    const due = f.get("due");
+    if (due === "overdue" && !(d !== null && d < today)) return false;
+    if (due === "upcoming" && !(d !== null && d >= today)) return false;
+    if (due === "month" && !(d !== null && d >= today && d < today + 30 * DAY_MS)) return false;
+    if (due === "none" && d !== null) return false;
+    return matchText(f.search, m.name, m.description);
+  });
+
   if (isLoading) return <Loading />;
   if (error) return <ErrorBox error={error} />;
 
   return (
     <div className="space-y-4">
-      {!readOnly && (
-        <div className="flex justify-end">
+      <TabToolbar
+        f={f}
+        placeholder="Search milestones..."
+        shown={shownMilestones.length}
+        total={milestones.length}
+        filters={[
+          {
+            key: "due",
+            label: "Due Dates",
+            options: [
+              { value: "overdue", label: "Past due date" },
+              { value: "upcoming", label: "Upcoming" },
+              { value: "month", label: "Due in 30 days" },
+              { value: "none", label: "No due date" },
+            ],
+          },
+        ]}
+      >
+        {!readOnly && (
           <Button size="sm" className="rounded-xl gap-2" onClick={() => { setForm(emptyMilestone); setEditingId(null); setShowForm(true); }}>
             <Plus className="h-4 w-4" /> New Milestone
           </Button>
-        </div>
-      )}
+        )}
+      </TabToolbar>
 
       {showForm && (
         <Card className="rounded-2xl">
@@ -381,10 +580,10 @@ export function ProjectMilestonesTab({ projectId, readOnly }: { projectId: strin
             </TableRow>
           </TableHeader>
           <TableBody>
-            {milestones.length === 0 ? (
-              <TableEmpty colSpan={6}>No milestones yet.</TableEmpty>
+            {shownMilestones.length === 0 ? (
+              <TableEmpty colSpan={6}>{emptyText(f, "No milestones yet.")}</TableEmpty>
             ) : (
-              milestones.map((m: any) => (
+              shownMilestones.map((m: any) => (
                 <TableRow key={m._id}>
                   <TableCell className="text-muted-foreground">{m.milestone_order ?? 0}</TableCell>
                   <TableCell className="font-medium">{m.name}</TableCell>
@@ -434,6 +633,20 @@ export function ProjectMilestonesTab({ projectId, readOnly }: { projectId: strin
 
 // ── Files ─────────────────────────────────────────────────────────────────
 
+/** Friendly file kind from the MIME type or extension (for the Type filter). */
+const fileKind = (f: any): string => {
+  const t = String(f?.filetype || "").toLowerCase();
+  const ext = String(f?.file_name || "").toLowerCase().split(".").pop() || "";
+  if (t.startsWith("image/") || ["png", "jpg", "jpeg", "gif", "webp", "svg"].includes(ext)) return "Images";
+  if (t.includes("pdf") || ext === "pdf") return "PDF";
+  if (t.startsWith("video/") || ["mp4", "mov", "avi", "mkv"].includes(ext)) return "Videos";
+  if (t.startsWith("audio/") || ["mp3", "wav", "m4a", "ogg"].includes(ext)) return "Audio";
+  if (t.includes("sheet") || t.includes("excel") || t.includes("csv") || ["xls", "xlsx", "csv"].includes(ext)) return "Spreadsheets";
+  if (t.includes("word") || t.includes("document") || t.startsWith("text/") || ["doc", "docx", "txt", "rtf"].includes(ext)) return "Documents";
+  if (t.includes("zip") || t.includes("compressed") || ["zip", "rar", "7z"].includes(ext)) return "Archives";
+  return "Other";
+};
+
 export function ProjectFilesTab({ projectId, readOnly }: { projectId: string; readOnly?: boolean }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -461,11 +674,28 @@ export function ProjectFilesTab({ projectId, readOnly }: { projectId: string; re
     onError: (err: any) => toast({ title: "Error", description: errText(err), variant: "destructive" }),
   });
 
+  const f = useTabFilters();
+  const shownFiles = files.filter((file: any) => {
+    if (f.get("kind") !== "all" && fileKind(file) !== f.get("kind")) return false;
+    if (f.get("by") !== "all" && personName(file.addedfrom) !== f.get("by")) return false;
+    return matchText(f.search, file.file_name, file.filetype, personName(file.addedfrom));
+  });
+
   if (isLoading) return <Loading />;
   if (error) return <ErrorBox error={error} />;
 
   return (
     <div className="space-y-4">
+      <TabToolbar
+        f={f}
+        placeholder="Search file name..."
+        shown={shownFiles.length}
+        total={files.length}
+        filters={[
+          { key: "kind", label: "File Types", options: uniqueOpts(files, fileKind) },
+          { key: "by", label: "Uploaders", options: uniqueOpts(files, (x) => personName(x.addedfrom)) },
+        ]}
+      />
       {!readOnly && (
         <>
           <input
@@ -505,22 +735,22 @@ export function ProjectFilesTab({ projectId, readOnly }: { projectId: string; re
             </TableRow>
           </TableHeader>
           <TableBody>
-            {files.length === 0 ? (
-              <TableEmpty colSpan={5}>No files uploaded to this project.</TableEmpty>
+            {shownFiles.length === 0 ? (
+              <TableEmpty colSpan={5}>{emptyText(f, "No files uploaded to this project.")}</TableEmpty>
             ) : (
-              files.map((f: any) => (
-                <TableRow key={f._id}>
+              shownFiles.map((file: any) => (
+                <TableRow key={file._id}>
                   <TableCell>
-                    <a href={fileUrl(f.attachment_key)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-primary hover:underline font-medium">
-                      <Paperclip className="h-4 w-4 shrink-0" /> {f.file_name}
+                    <a href={fileUrl(file.attachment_key)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-primary hover:underline font-medium">
+                      <Paperclip className="h-4 w-4 shrink-0" /> {file.file_name}
                     </a>
                   </TableCell>
-                  <TableCell className="text-muted-foreground">{f.filetype || "-"}</TableCell>
-                  <TableCell className="text-muted-foreground">{personName(f.addedfrom) || "-"}</TableCell>
-                  <TableCell className="text-muted-foreground">{formatDate(f.dateadded || f.createdAt)}</TableCell>
+                  <TableCell className="text-muted-foreground">{file.filetype || "-"}</TableCell>
+                  <TableCell className="text-muted-foreground">{personName(file.addedfrom) || "-"}</TableCell>
+                  <TableCell className="text-muted-foreground">{formatDate(file.dateadded || file.createdAt)}</TableCell>
                   <TableCell className="text-right">
                     {!readOnly && (
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => { if (window.confirm(`Delete "${f.file_name}"?`)) remove.mutate(f._id); }}>
+                      <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => { if (window.confirm(`Delete "${file.file_name}"?`)) remove.mutate(file._id); }}>
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     )}
@@ -576,6 +806,16 @@ export function ProjectDiscussionsTab({ projectId, currentUserId, isAdmin }: { p
     mutationFn: (id: string) => apiClient.delete(`/project-discussions/${id}`),
     onSuccess: () => { refresh(); setOpenId(null); toast({ title: "Discussion deleted" }); },
     onError: (err: any) => toast({ title: "Error", description: errText(err), variant: "destructive" }),
+  });
+
+  const f = useTabFilters();
+  const shownDiscussions = discussions.filter((d: any) => {
+    if (f.get("by") !== "all" && personName(d.created_by) !== f.get("by")) return false;
+    const comments = d.comments || [];
+    if (f.get("replies") === "none" && comments.length > 0) return false;
+    if (f.get("replies") === "some" && comments.length === 0) return false;
+    // Search also looks inside the comments.
+    return matchText(f.search, d.subject, d.description, ...comments.map((c: any) => c.text));
   });
 
   if (isLoading) return <Loading />;
@@ -634,11 +874,20 @@ export function ProjectDiscussionsTab({ projectId, currentUserId, isAdmin }: { p
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-end">
+      <TabToolbar
+        f={f}
+        placeholder="Search subject or comments..."
+        shown={shownDiscussions.length}
+        total={discussions.length}
+        filters={[
+          { key: "by", label: "Started By", options: uniqueOpts(discussions, (d) => personName(d.created_by)) },
+          { key: "replies", label: "Discussions", options: [{ value: "some", label: "With comments" }, { value: "none", label: "No comments yet" }] },
+        ]}
+      >
         <Button size="sm" className="rounded-xl gap-2" onClick={() => setShowNew(true)}>
           <Plus className="h-4 w-4" /> New Discussion
         </Button>
-      </div>
+      </TabToolbar>
       {showNew && (
         <Card className="rounded-2xl">
           <CardContent className="p-5 space-y-3">
@@ -667,10 +916,10 @@ export function ProjectDiscussionsTab({ projectId, currentUserId, isAdmin }: { p
             </TableRow>
           </TableHeader>
           <TableBody>
-            {discussions.length === 0 ? (
-              <TableEmpty colSpan={4}>No discussions yet. Start one to talk about this project.</TableEmpty>
+            {shownDiscussions.length === 0 ? (
+              <TableEmpty colSpan={4}>{emptyText(f, "No discussions yet. Start one to talk about this project.")}</TableEmpty>
             ) : (
-              discussions.map((d: any) => (
+              shownDiscussions.map((d: any) => (
                 <TableRow key={d._id} className="cursor-pointer" onClick={() => setOpenId(d._id)}>
                   <TableCell className="font-medium text-primary flex items-center gap-2"><MessageSquare className="h-4 w-4" /> {d.subject}</TableCell>
                   <TableCell className="text-muted-foreground">{personName(d.created_by) || "-"}</TableCell>
@@ -692,8 +941,26 @@ const DAY = 24 * 60 * 60 * 1000;
 const dayStart = (d: Date) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
 
 export function ProjectGanttTab({ tasks, project }: { tasks: any[]; project: any }) {
+  const f = useTabFilters();
+  const statusSel = f.get("status");
+  const visibleTasks = useMemo(
+    () =>
+      tasks.filter((t: any) =>
+        (statusSel === "all" || String(Number(t.status) || 1) === statusSel) && matchText(f.search, t.name)
+      ),
+    [tasks, statusSel, f.search]
+  );
+  const toolbar = (
+    <TabToolbar
+      f={f}
+      placeholder="Search tasks on the chart..."
+      shown={visibleTasks.length}
+      total={tasks.length}
+      filters={[{ key: "status", label: "Statuses", options: TASK_STATUSES.map((s) => ({ value: String(s.id), label: s.label })) }]}
+    />
+  );
   const rows = useMemo(() => {
-    return tasks
+    return visibleTasks
       .map((t: any) => {
         const startRaw = t.startdate || t.dateadded || t.createdAt;
         if (!startRaw) return null;
@@ -704,11 +971,14 @@ export function ProjectGanttTab({ tasks, project }: { tasks: any[]; project: any
       })
       .filter(Boolean)
       .sort((a: any, b: any) => a.start.getTime() - b.start.getTime()) as { task: any; start: Date; end: Date; noDue: boolean }[];
-  }, [tasks]);
+  }, [visibleTasks]);
 
   if (rows.length === 0) {
     return (
-      <Card className="rounded-2xl"><CardContent className="p-10 text-center text-sm text-muted-foreground">No tasks to show on the chart yet.</CardContent></Card>
+      <div className="space-y-4">
+        {toolbar}
+        <Card className="rounded-2xl"><CardContent className="p-10 text-center text-sm text-muted-foreground">{emptyText(f, "No tasks to show on the chart yet.")}</CardContent></Card>
+      </div>
     );
   }
 
@@ -734,6 +1004,8 @@ export function ProjectGanttTab({ tasks, project }: { tasks: any[]; project: any
   const barColor: Record<number, string> = { 1: "bg-slate-400", 2: "bg-blue-500", 3: "bg-purple-500", 4: "bg-yellow-500", 5: "bg-green-500" };
 
   return (
+    <div className="space-y-4">
+    {toolbar}
     <Card className="rounded-2xl">
       <CardContent className="p-5 space-y-3 overflow-x-auto">
         <div className="flex flex-wrap gap-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
@@ -771,6 +1043,7 @@ export function ProjectGanttTab({ tasks, project }: { tasks: any[]; project: any
         <p className="text-[10px] text-muted-foreground">Bars run from each task's start date to its due date. The red line is today. Faded bars have no due date.</p>
       </CardContent>
     </Card>
+    </div>
   );
 }
 
@@ -782,9 +1055,31 @@ export function ProjectTicketsTab({ projectId }: { projectId: string }) {
     queryKey: ["project-tickets", projectId],
     queryFn: () => supportService.getTickets({ project: projectId }).then(listOf),
   });
+  const f = useTabFilters();
+  const ticketStatus = (t: any) => titleCase(String(t.status || "open"));
+  const shownTickets = tickets.filter((t: any) => {
+    if (f.get("status") !== "all" && ticketStatus(t) !== f.get("status")) return false;
+    if (f.get("priority") !== "all" && (t.priority?.name || "") !== f.get("priority")) return false;
+    if (f.get("department") !== "all" && (t.department?.name || "") !== f.get("department")) return false;
+    if (f.get("assigned") !== "all" && personName(t.assigned) !== f.get("assigned")) return false;
+    return matchText(f.search, t.subject, t.ticketid, t.message, personName(t.assigned));
+  });
   if (isLoading) return <Loading />;
   if (error) return <ErrorBox error={error} />;
   return (
+    <div className="space-y-4">
+    <TabToolbar
+      f={f}
+      placeholder="Search ticket subject..."
+      shown={shownTickets.length}
+      total={tickets.length}
+      filters={[
+        { key: "status", label: "Statuses", options: uniqueOpts(tickets, ticketStatus) },
+        { key: "priority", label: "Priorities", options: uniqueOpts(tickets, (t) => t.priority?.name) },
+        { key: "department", label: "Departments", options: uniqueOpts(tickets, (t) => t.department?.name) },
+        { key: "assigned", label: "Assignees", options: uniqueOpts(tickets, (t) => personName(t.assigned)) },
+      ]}
+    />
     <TableContainer>
       <Table>
         <TableHeader>
@@ -793,10 +1088,10 @@ export function ProjectTicketsTab({ projectId }: { projectId: string }) {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {tickets.length === 0 ? (
-            <TableEmpty colSpan={7}>No tickets linked to this project.</TableEmpty>
+          {shownTickets.length === 0 ? (
+            <TableEmpty colSpan={7}>{emptyText(f, "No tickets linked to this project.")}</TableEmpty>
           ) : (
-            tickets.map((t: any) => (
+            shownTickets.map((t: any) => (
               <TableRow key={t._id} className="cursor-pointer" onClick={() => navigate(`/admin/support/view/${t._id}`)}>
                 <TableCell className="font-medium text-primary">{t.subject}</TableCell>
                 <TableCell className="text-muted-foreground">{t.department?.name || "-"}</TableCell>
@@ -811,6 +1106,7 @@ export function ProjectTicketsTab({ projectId }: { projectId: string }) {
         </TableBody>
       </Table>
     </TableContainer>
+    </div>
   );
 }
 
@@ -823,9 +1119,39 @@ export function ProjectContractsTab({ projectId }: { projectId: string }) {
     queryKey: ["project-contracts", projectId],
     queryFn: () => contractService.getContracts({ project: projectId }).then(listOf),
   });
+  const f = useTabFilters();
+  const today = todayStart();
+  const shownContracts = contracts.filter((c: any) => {
+    if (f.get("signed") === "yes" && !c.is_signed) return false;
+    if (f.get("signed") === "no" && c.is_signed) return false;
+    const end = c.dateend ? new Date(c.dateend).getTime() : null;
+    if (f.get("state") === "active" && end !== null && end < today) return false;
+    if (f.get("state") === "expired" && !(end !== null && end < today)) return false;
+    if (f.get("state") === "soon" && !(end !== null && end >= today && end < today + 30 * DAY_MS)) return false;
+    return matchText(f.search, c.subject, c.client?.company, c.description);
+  });
   if (isLoading) return <Loading />;
   if (error) return <ErrorBox error={error} />;
   return (
+    <div className="space-y-4">
+    <TabToolbar
+      f={f}
+      placeholder="Search contract or customer..."
+      shown={shownContracts.length}
+      total={contracts.length}
+      filters={[
+        { key: "signed", label: "Signatures", options: [{ value: "yes", label: "Signed" }, { value: "no", label: "Not signed" }] },
+        {
+          key: "state",
+          label: "Contracts",
+          options: [
+            { value: "active", label: "Active" },
+            { value: "soon", label: "Ending in 30 days" },
+            { value: "expired", label: "Expired" },
+          ],
+        },
+      ]}
+    />
     <TableContainer>
       <Table>
         <TableHeader>
@@ -834,10 +1160,10 @@ export function ProjectContractsTab({ projectId }: { projectId: string }) {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {contracts.length === 0 ? (
-            <TableEmpty colSpan={6}>No contracts linked to this project.</TableEmpty>
+          {shownContracts.length === 0 ? (
+            <TableEmpty colSpan={6}>{emptyText(f, "No contracts linked to this project.")}</TableEmpty>
           ) : (
-            contracts.map((c: any) => (
+            shownContracts.map((c: any) => (
               <TableRow key={c._id} className="cursor-pointer" onClick={() => navigate(`/admin/contracts/view/${c._id}`)}>
                 <TableCell className="font-medium text-primary">{c.subject}</TableCell>
                 <TableCell className="text-muted-foreground">{c.client?.company || "-"}</TableCell>
@@ -855,6 +1181,7 @@ export function ProjectContractsTab({ projectId }: { projectId: string }) {
         </TableBody>
       </Table>
     </TableContainer>
+    </div>
   );
 }
 
@@ -891,15 +1218,53 @@ export function ProjectSalesTab({ projectId, expenses }: { projectId: string; ex
 
   const active = { invoices: invoicesQ, estimates: estimatesQ, proposals: proposalsQ, expenses: null }[section];
 
+  // One search/filter bar; it is cleared when you switch section.
+  const f = useTabFilters();
+  const expenseCategory = (e: any) => e.category?.name || (typeof e.category === "string" ? e.category : "");
+  const statusOf: Record<string, (x: any) => string> = {
+    invoices: (x) => titleCase(x.status),
+    estimates: (x) => titleCase(x.status),
+    proposals: (x) => PROPOSAL_STATUS[Number(x.status)] || titleCase(String(x.status)),
+    expenses: (x) => (x.invoiceid ? "Invoiced" : x.billable ? "Billable, not invoiced" : "Not billable"),
+  };
+  const textOf: Record<string, (x: any) => any[]> = {
+    invoices: (x) => [x.number, x.client?.company],
+    estimates: (x) => [x.number, x.client?.company],
+    proposals: (x) => [x.number, x.subject, x.proposal_to],
+    expenses: (x) => [x.expense_name, x.name, x.note, expenseCategory(x)],
+  };
+  const rawList: any[] = section === "expenses" ? expenses : (active?.data as any[]) || [];
+  const filterList = (list: any[]) =>
+    list.filter((x: any) => {
+      if (f.get("status") !== "all" && statusOf[section](x) !== f.get("status")) return false;
+      if (section === "expenses" && f.get("category") !== "all" && expenseCategory(x) !== f.get("category")) return false;
+      return matchText(f.search, ...textOf[section](x));
+    });
+  const invoices = filterList(invoicesQ.data || []);
+  const estimates = filterList(estimatesQ.data || []);
+  const proposals = filterList(proposalsQ.data || []);
+  const shownExpenses = filterList(expenses);
+  const shownCount = { invoices, estimates, proposals, expenses: shownExpenses }[section].length;
+
   return (
     <div className="space-y-4">
       <div className="flex gap-2 flex-wrap">
         {sections.map((s) => (
-          <Button key={s.key} size="sm" variant={section === s.key ? "default" : "outline"} className="rounded-xl gap-2" onClick={() => setSection(s.key)}>
+          <Button key={s.key} size="sm" variant={section === s.key ? "default" : "outline"} className="rounded-xl gap-2" onClick={() => { setSection(s.key); f.reset(); }}>
             {s.label} <Badge variant="secondary" className="rounded-full px-1.5">{s.count}</Badge>
           </Button>
         ))}
       </div>
+      <TabToolbar
+        f={f}
+        placeholder={section === "expenses" ? "Search expense or category..." : section === "proposals" ? "Search number, subject or recipient..." : "Search number or customer..."}
+        shown={shownCount}
+        total={rawList.length}
+        filters={[
+          { key: "status", label: "Statuses", options: uniqueOpts(rawList, statusOf[section]) },
+          ...(section === "expenses" ? [{ key: "category", label: "Categories", options: uniqueOpts(expenses, expenseCategory) }] : []),
+        ]}
+      />
 
       {active?.isLoading ? <Loading /> : active?.error ? <ErrorBox error={active.error} /> : (
         <TableContainer>
@@ -908,8 +1273,8 @@ export function ProjectSalesTab({ projectId, expenses }: { projectId: string; ex
               <>
                 <TableHeader><TableRow>{["Invoice #", "Customer", "Date", "Due Date", "Amount", "Status"].map((h) => <TableHead key={h}>{h}</TableHead>)}</TableRow></TableHeader>
                 <TableBody>
-                  {(invoicesQ.data || []).length === 0 ? <TableEmpty colSpan={6}>No invoices for this project. Use "Invoice Project" to create one.</TableEmpty> :
-                    (invoicesQ.data || []).map((inv: any) => (
+                  {invoices.length === 0 ? <TableEmpty colSpan={6}>{emptyText(f, "No invoices for this project. Use \"Invoice Project\" to create one.")}</TableEmpty> :
+                    invoices.map((inv: any) => (
                       <TableRow key={inv._id} className="cursor-pointer" onClick={() => navigate(`/admin/invoices/edit/${inv._id}`)}>
                         <TableCell className="font-medium text-primary">{inv.number || inv._id.slice(-6).toUpperCase()}</TableCell>
                         <TableCell className="text-muted-foreground">{inv.client?.company || "-"}</TableCell>
@@ -926,8 +1291,8 @@ export function ProjectSalesTab({ projectId, expenses }: { projectId: string; ex
               <>
                 <TableHeader><TableRow>{["Estimate #", "Customer", "Date", "Expiry", "Amount", "Status"].map((h) => <TableHead key={h}>{h}</TableHead>)}</TableRow></TableHeader>
                 <TableBody>
-                  {(estimatesQ.data || []).length === 0 ? <TableEmpty colSpan={6}>No estimates for this project.</TableEmpty> :
-                    (estimatesQ.data || []).map((e: any) => (
+                  {estimates.length === 0 ? <TableEmpty colSpan={6}>{emptyText(f, "No estimates for this project.")}</TableEmpty> :
+                    estimates.map((e: any) => (
                       <TableRow key={e._id} className="cursor-pointer" onClick={() => navigate(`/admin/estimates/edit/${e._id}`)}>
                         <TableCell className="font-medium text-primary">{e.number || e._id.slice(-6).toUpperCase()}</TableCell>
                         <TableCell className="text-muted-foreground">{e.client?.company || "-"}</TableCell>
@@ -944,8 +1309,8 @@ export function ProjectSalesTab({ projectId, expenses }: { projectId: string; ex
               <>
                 <TableHeader><TableRow>{["Proposal #", "Subject", "To", "Date", "Open Till", "Amount", "Status"].map((h) => <TableHead key={h}>{h}</TableHead>)}</TableRow></TableHeader>
                 <TableBody>
-                  {(proposalsQ.data || []).length === 0 ? <TableEmpty colSpan={7}>No proposals for this project.</TableEmpty> :
-                    (proposalsQ.data || []).map((p: any) => (
+                  {proposals.length === 0 ? <TableEmpty colSpan={7}>{emptyText(f, "No proposals for this project.")}</TableEmpty> :
+                    proposals.map((p: any) => (
                       <TableRow key={p._id} className="cursor-pointer" onClick={() => navigate(`/admin/proposals/edit/${p._id}`)}>
                         <TableCell className="font-medium text-primary">{p.number || `PRO-${p._id.slice(-6).toUpperCase()}`}</TableCell>
                         <TableCell>{p.subject || "-"}</TableCell>
@@ -963,8 +1328,8 @@ export function ProjectSalesTab({ projectId, expenses }: { projectId: string; ex
               <>
                 <TableHeader><TableRow>{["Name", "Category", "Date", "Amount", "Billable", "Invoiced"].map((h) => <TableHead key={h}>{h}</TableHead>)}</TableRow></TableHeader>
                 <TableBody>
-                  {expenses.length === 0 ? <TableEmpty colSpan={6}>No expenses recorded on this project.</TableEmpty> :
-                    expenses.map((e: any) => (
+                  {shownExpenses.length === 0 ? <TableEmpty colSpan={6}>{emptyText(f, "No expenses recorded on this project.")}</TableEmpty> :
+                    shownExpenses.map((e: any) => (
                       <TableRow key={e._id} className="cursor-pointer" onClick={() => navigate(`/admin/expenses/edit/${e._id}`)}>
                         <TableCell className="font-medium text-primary">{e.expense_name || e.name || e.note || "Expense"}</TableCell>
                         <TableCell className="text-muted-foreground">{e.category?.name || (typeof e.category === "string" ? e.category : "-")}</TableCell>
@@ -1008,11 +1373,24 @@ export function ProjectNotesTab({ projectId, readOnly }: { projectId: string; re
     onError: (err: any) => toast({ title: "Error", description: errText(err), variant: "destructive" }),
   });
 
+  const f = useTabFilters();
+  const shownNotes = notes.filter((n: any) => {
+    if (f.get("by") !== "all" && personName(n.addedfrom) !== f.get("by")) return false;
+    return matchText(f.search, n.description, personName(n.addedfrom));
+  });
+
   if (isLoading) return <Loading />;
   if (error) return <ErrorBox error={error} />;
 
   return (
     <div className="space-y-4">
+      <TabToolbar
+        f={f}
+        placeholder="Search notes..."
+        shown={shownNotes.length}
+        total={notes.length}
+        filters={[{ key: "by", label: "Authors", options: uniqueOpts(notes, (n) => personName(n.addedfrom)) }]}
+      />
       {!readOnly && (
         <Card className="rounded-2xl">
           <CardContent className="p-5 space-y-3">
@@ -1025,10 +1403,10 @@ export function ProjectNotesTab({ projectId, readOnly }: { projectId: string; re
           </CardContent>
         </Card>
       )}
-      {notes.length === 0 ? (
-        <Card className="rounded-2xl"><CardContent className="p-10 text-center text-sm text-muted-foreground">No notes yet.</CardContent></Card>
+      {shownNotes.length === 0 ? (
+        <Card className="rounded-2xl"><CardContent className="p-10 text-center text-sm text-muted-foreground">{emptyText(f, "No notes yet.")}</CardContent></Card>
       ) : (
-        notes.map((n: any) => (
+        shownNotes.map((n: any) => (
           <Card key={n._id} className="rounded-2xl">
             <CardContent className="p-4 flex items-start justify-between gap-3">
               <div className="space-y-1 min-w-0">
@@ -1057,16 +1435,54 @@ export function ProjectActivityTab({ projectId }: { projectId: string }) {
     queryKey: ["project-activity", projectId],
     queryFn: () => apiClient.get(`/activity-logs?rel_id=${projectId}&rel_type=project`).then(listOf),
   });
+  const f = useTabFilters();
+  const who = (l: any) => personName(l.staffid) || "System";
+  const shownLogs = logs.filter((l: any) => {
+    if (f.get("by") !== "all" && who(l) !== f.get("by")) return false;
+    const t = new Date(l.date || l.createdAt).getTime();
+    const today = todayStart();
+    if (f.get("when") === "today" && !(t >= today)) return false;
+    if (f.get("when") === "week" && !(t >= today - 6 * DAY_MS)) return false;
+    if (f.get("when") === "month" && !(t >= today - 29 * DAY_MS)) return false;
+    return matchText(f.search, l.description, who(l));
+  });
   if (isLoading) return <Loading />;
   if (error) return <ErrorBox error={error} />;
-  if (logs.length === 0) {
-    return <Card className="rounded-2xl"><CardContent className="p-10 text-center text-sm text-muted-foreground">No activity yet.</CardContent></Card>;
+  const toolbar = (
+    <TabToolbar
+      f={f}
+      placeholder="Search activity..."
+      shown={shownLogs.length}
+      total={logs.length}
+      filters={[
+        { key: "by", label: "People", options: uniqueOpts(logs, who) },
+        {
+          key: "when",
+          label: "Dates",
+          options: [
+            { value: "today", label: "Today" },
+            { value: "week", label: "Last 7 days" },
+            { value: "month", label: "Last 30 days" },
+          ],
+        },
+      ]}
+    />
+  );
+  if (shownLogs.length === 0) {
+    return (
+      <div className="space-y-4">
+        {toolbar}
+        <Card className="rounded-2xl"><CardContent className="p-10 text-center text-sm text-muted-foreground">{emptyText(f, "No activity yet.")}</CardContent></Card>
+      </div>
+    );
   }
   return (
+    <div className="space-y-4">
+    {toolbar}
     <Card className="rounded-2xl">
       <CardContent className="p-5">
         <ol className="relative border-l border-border ml-2 space-y-4">
-          {logs.map((l: any) => (
+          {shownLogs.map((l: any) => (
             <li key={l._id} className="ml-4">
               <span className="absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full border-2 border-background bg-primary" />
               <p className="text-sm font-medium">{l.description}</p>
@@ -1078,5 +1494,6 @@ export function ProjectActivityTab({ projectId }: { projectId: string }) {
         </ol>
       </CardContent>
     </Card>
+    </div>
   );
 }
