@@ -66,6 +66,7 @@ import { clearThemeFromDom } from "@/lib/themeUtils";
 import { isSuperAdminEnabled } from "@/lib/panelBranding";
 import { guardedLogout } from "@/lib/logoutGuard";
 import { WorkTimerWidget } from "@/components/layout/WorkTimerWidget";
+import { VoiceAgentButton } from "@/components/voice/VoiceAgentCall";
 
 
 export function TopNavbar() {
@@ -373,6 +374,9 @@ export function TopNavbar() {
 
         {/* Desktop Only Actions */}
         <div className="hidden md:flex items-center gap-0.5 md:gap-1">
+          {/* CRM voice assistant (only when VITE_VOICE_AGENT_URL is set) */}
+          <VoiceAgentButton />
+
           {/* Share */}
           <Popover open={shareOpen} onOpenChange={setShareOpen}>
             <PopoverTrigger asChild>
