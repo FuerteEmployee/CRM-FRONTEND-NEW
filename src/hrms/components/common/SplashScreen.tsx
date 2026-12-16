@@ -3,6 +3,7 @@ import { useTheme } from '@/hrms/contexts/ThemeContext';
 import { Capacitor } from '@capacitor/core';
 import { MockLocationDetector } from '@capgo/capacitor-mock-location-detector';
 import { AlertTriangle } from 'lucide-react';
+import { tr } from "@/lib/i18nText";
 
 interface SplashScreenProps {
   onFinish: () => void;
@@ -85,12 +86,12 @@ const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
         {/* Company Name with Gradient Text */}
         <div className="mt-4 flex flex-col items-center animate-[textFadeIn_1s_ease-out_forwards_0.8s] opacity-0">
           <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight">
-            <span className="text-[#4c1d95]">Screen Time</span>
-            <span className="bg-gradient-to-r from-[#f97316] to-[#ea580c] bg-clip-text text-transparent ml-2">Digital</span>
+            <span className="text-[#4c1d95]">{tr("Screen Time")}</span>
+            <span className="bg-gradient-to-r from-[#f97316] to-[#ea580c] bg-clip-text text-transparent ml-2">{tr("Digital")}</span>
           </h1>
 
           <p className="mt-1 text-lg font-medium text-gray-600 animate-[textFadeIn_1s_ease-out_forwards_1.1s] opacity-0">
-            By General Electronics
+            {tr("By General Electronics")}
           </p>
 
           <div className="mt-4 h-[2px] w-16 bg-[#f97316] rounded-full animate-[lineWidth_1s_ease-out_forwards_1.8s] origin-left scale-x-0"></div>
@@ -101,7 +102,7 @@ const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
         <div className="absolute bottom-8 left-4 right-4 bg-rose-50 border border-rose-200 rounded-2xl p-4 shadow-lg animate-in fade-in slide-in-from-bottom-8 flex gap-3">
           <AlertTriangle className="h-6 w-6 text-rose-600 shrink-0" />
           <div className="text-sm font-medium text-rose-900 leading-tight">
-            Please turn off Developer Options to enter the app. Else not strictly applied.
+            {tr("Please turn off Developer Options to enter the app. Else not strictly applied.")}
           </div>
         </div>
       )}

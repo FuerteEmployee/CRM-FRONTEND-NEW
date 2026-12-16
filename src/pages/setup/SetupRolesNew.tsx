@@ -43,6 +43,7 @@ import { useToast } from "@/hooks/use-toast";
 import { usePermissions } from "@/hooks/usePermissions";
 import { hasQuotationApproval, QUOTATION_APPROVE_PERMISSION } from "@/lib/quotationApproval";
 import { hasPurchaseOrders, PURCHASE_ORDERS_PERMISSION } from "@/lib/purchaseOrders";
+import { tr } from "@/lib/i18nText";
 
 interface Role {
   _id: string;
@@ -443,7 +444,7 @@ function PermissionSummaryChips({ groups }: { groups: FeatureGroup[] }) {
         </span>
       )}
       {groups.length === 0 && (
-        <span className="text-[11px] text-muted-foreground italic">No permissions assigned</span>
+        <span className="text-[11px] text-muted-foreground italic">{tr("No permissions assigned")}</span>
       )}
     </div>
   );
@@ -515,12 +516,12 @@ export default function SetupRolesNew() {
     mutationFn: (data: any) => staffService.createRole(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["roles"] });
-      toast({ title: "Success", description: "Role created successfully" });
+      toast({ title: tr("Success"), description: tr("Role created successfully") });
       setIsDialogOpen(false);
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message || "Failed to create role",
         variant: "destructive",
       });
@@ -532,12 +533,12 @@ export default function SetupRolesNew() {
       staffService.updateRole(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["roles"] });
-      toast({ title: "Success", description: "Role updated successfully" });
+      toast({ title: tr("Success"), description: tr("Role updated successfully") });
       setIsDialogOpen(false);
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message || "Failed to update role",
         variant: "destructive",
       });
@@ -548,10 +549,10 @@ export default function SetupRolesNew() {
     mutationFn: (id: string) => staffService.deleteRole(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["roles"] });
-      toast({ title: "Success", description: "Role removed successfully" });
+      toast({ title: tr("Success"), description: tr("Role removed successfully") });
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message || "Failed to remove role", variant: "destructive" });
+      toast({ title: tr("Error"), description: error.message || "Failed to remove role", variant: "destructive" });
     },
   });
 
@@ -643,7 +644,7 @@ export default function SetupRolesNew() {
   const handleSave = (e: FormEvent) => {
     e.preventDefault();
     if (!formData.name) {
-      toast({ title: "Error", description: "Role name is required", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Role name is required"), variant: "destructive" });
       return;
     }
 
@@ -679,9 +680,9 @@ export default function SetupRolesNew() {
       {/* ── Header ── */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h1 className="text-xl font-bold text-foreground tracking-tight">Roles & Permissions</h1>
+          <h1 className="text-xl font-bold text-foreground tracking-tight">{tr("Roles & Permissions")}</h1>
           <p className="text-muted-foreground text-sm mt-1 font-medium">
-            Each <strong>Role</strong> is like a job title — it decides what a staff member can see and do in the system.
+            {tr("Each")} <strong>{tr("Role")}</strong> {tr("is like a job title — it decides what a staff member can see and do in the system.")}
           </p>
         </div>
         {can("Staff Roles", "Create") && (
@@ -689,7 +690,7 @@ export default function SetupRolesNew() {
             onClick={openCreateDialog}
             className="rounded-md gradient-primary text-white border-0 shadow-sm hover:opacity-95 px-4 h-9 font-medium text-xs flex items-center gap-2 shrink-0"
           >
-            <Plus className="h-4 w-4" /> Add New Role
+            <Plus className="h-4 w-4" /> {tr("Add New Role")}
           </Button>
         )}
       </div>
@@ -698,7 +699,7 @@ export default function SetupRolesNew() {
       <div className="relative max-w-sm">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
-          placeholder="Search roles..."
+          placeholder={tr("Search roles...")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="pl-9 h-11 rounded-xl border-gray-200 bg-white font-medium shadow-sm"
@@ -770,7 +771,7 @@ export default function SetupRolesNew() {
                     <div className="mb-5">
                       <h3 className="text-base font-bold text-gray-900 tracking-tight">{role.name}</h3>
                       <p className="text-xs text-muted-foreground font-normal mt-1">
-                        Lands on: {landingLabel}
+                        {tr("Lands on:")} {landingLabel}
                       </p>
                     </div>
 
@@ -778,7 +779,7 @@ export default function SetupRolesNew() {
                       <div className="flex flex-col gap-1 p-3 bg-gray-50/50 rounded-xl border border-gray-200/50 transition-all hover:bg-white hover:border-gray-200 hover:shadow-sm">
                         <div className="flex items-center gap-1.5">
                           <Users className="h-3 w-3 text-primary/70" />
-                          <span className="text-[10px] uppercase font-bold tracking-widest text-muted-foreground/70">Team</span>
+                          <span className="text-[10px] uppercase font-bold tracking-widest text-muted-foreground/70">{tr("Team")}</span>
                         </div>
                         <span className="text-xs font-bold text-gray-800">
                           {role.staffCount} {role.staffCount === 1 ? "User" : "Users"}
@@ -787,7 +788,7 @@ export default function SetupRolesNew() {
                       <div className="flex flex-col gap-1 p-3 bg-gray-50/50 rounded-xl border border-gray-200/50 transition-all hover:bg-white hover:border-gray-200 hover:shadow-sm">
                         <div className="flex items-center gap-1.5">
                           <Unlock className="h-3 w-3 text-success/70" />
-                          <span className="text-[10px] uppercase font-bold tracking-widest text-muted-foreground/70">Permissions</span>
+                          <span className="text-[10px] uppercase font-bold tracking-widest text-muted-foreground/70">{tr("Permissions")}</span>
                         </div>
                         <span className="text-xs font-bold text-gray-800">
                           {matchedGroups.length} {matchedGroups.length === 1 ? "Area" : "Areas"}
@@ -804,8 +805,8 @@ export default function SetupRolesNew() {
         {!isLoading && filteredRoles.length === 0 && (
           <div className="col-span-full text-center py-16 text-muted-foreground">
             <span className="text-5xl block mb-3">🔍</span>
-            <p className="font-bold text-base">No roles found</p>
-            <p className="text-sm mt-1">Try a different search or create a new role.</p>
+            <p className="font-bold text-base">{tr("No roles found")}</p>
+            <p className="text-sm mt-1">{tr("Try a different search or create a new role.")}</p>
           </div>
         )}
       </div>
@@ -836,16 +837,16 @@ export default function SetupRolesNew() {
               {/* ─ Role Details ─ */}
               <section>
                 <h3 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-4">
-                  📝 Role Details
+                  {tr("📝 Role Details")}
                 </h3>
                 <div className="space-y-1.5">
                   <Label className="text-sm font-bold">
-                    Role Name <span className="text-destructive">*</span>
+                    {tr("Role Name")} <span className="text-destructive">*</span>
                   </Label>
                   <Input
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    placeholder="e.g. Cashier, Store Manager, Delivery Boy"
+                    placeholder={tr("e.g. Cashier, Store Manager, Delivery Boy")}
                     required
                     disabled={!canEditRole}
                     className="h-11 rounded-xl bg-gray-50 border-gray-300"
@@ -856,12 +857,10 @@ export default function SetupRolesNew() {
               {/* ─ Default Landing Module ─ */}
               <section>
                 <h3 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
-                  🚪 Default Landing Module
+                  {tr("🚪 Default Landing Module")}
                 </h3>
                 <p className="text-xs text-muted-foreground mb-4">
-                  Where staff with this role land right after logging in. Add as many as you like, in
-                  priority order — a staff member lands on the first one they actually have permission to
-                  view.
+                  {tr("Where staff with this role land right after logging in. Add as many as you like, in priority order — a staff member lands on the first one they actually have permission to view.")}
                 </p>
 
                 <div className="space-y-1.5">
@@ -881,7 +880,7 @@ export default function SetupRolesNew() {
                           onClick={() => handleMoveDefaultModule(index, -1)}
                           disabled={!canEditRole || index === 0}
                           className="p-1 rounded hover:bg-gray-200 disabled:opacity-30 disabled:hover:bg-transparent"
-                          aria-label="Move up"
+                          aria-label={tr("Move up")}
                         >
                           <ChevronUp className="h-4 w-4" />
                         </button>
@@ -890,7 +889,7 @@ export default function SetupRolesNew() {
                           onClick={() => handleMoveDefaultModule(index, 1)}
                           disabled={!canEditRole || index === formData.default_modules.length - 1}
                           className="p-1 rounded hover:bg-gray-200 disabled:opacity-30 disabled:hover:bg-transparent"
-                          aria-label="Move down"
+                          aria-label={tr("Move down")}
                         >
                           <ChevronDown className="h-4 w-4" />
                         </button>
@@ -899,7 +898,7 @@ export default function SetupRolesNew() {
                           onClick={() => handleRemoveDefaultModule(index)}
                           disabled={!canEditRole}
                           className="p-1 rounded hover:bg-red-100 text-red-600 disabled:opacity-30 disabled:hover:bg-transparent"
-                          aria-label="Remove"
+                          aria-label={tr("Remove")}
                         >
                           <X className="h-4 w-4" />
                         </button>
@@ -908,7 +907,7 @@ export default function SetupRolesNew() {
                   })}
                   {formData.default_modules.length === 0 && (
                     <p className="text-xs text-muted-foreground italic">
-                      No modules picked — staff will land on Dashboard by default.
+                      {tr("No modules picked — staff will land on Dashboard by default.")}
                     </p>
                   )}
                 </div>
@@ -919,7 +918,7 @@ export default function SetupRolesNew() {
                   disabled={!canEditRole || addableModuleOptions.length === 0}
                 >
                   <SelectTrigger className="h-11 rounded-xl bg-gray-50 border-gray-300 mt-2">
-                    <SelectValue placeholder="Add a module to the priority list..." />
+                    <SelectValue placeholder={tr("Add a module to the priority list...")} />
                   </SelectTrigger>
                   <SelectContent>
                     {addableModuleOptions.map((opt) => (
@@ -935,7 +934,7 @@ export default function SetupRolesNew() {
               <section>
                 <div className="flex items-center justify-between mb-1">
                   <h3 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                    🔑 What Can This Role Access?
+                    {tr("🔑 What Can This Role Access?")}
                   </h3>
                   <span className="text-xs font-bold text-primary bg-primary/10 rounded-full px-2.5 py-0.5">
                     {Object.values(formData.permissions).reduce((s, caps) => s + caps.length, 0)} permission
@@ -943,7 +942,7 @@ export default function SetupRolesNew() {
                   </span>
                 </div>
                 <p className="text-xs text-muted-foreground mb-4">
-                  Turn on the areas you want staff with this role to be able to use. Tap a section to expand it.
+                  {tr("Turn on the areas you want staff with this role to be able to use. Tap a section to expand it.")}
                 </p>
 
                 <div className="flex gap-2 mb-4">
@@ -953,7 +952,7 @@ export default function SetupRolesNew() {
                     onClick={handleAllPermissionsOn}
                     className="text-xs font-bold px-3 py-1.5 rounded-xl bg-green-100 text-green-700 border border-green-200 hover:bg-green-200 transition-colors disabled:opacity-50"
                   >
-                    ✓ Give Full Access
+                    {tr("✓ Give Full Access")}
                   </button>
                   <button
                     type="button"
@@ -961,7 +960,7 @@ export default function SetupRolesNew() {
                     onClick={handleAllPermissionsOff}
                     className="text-xs font-bold px-3 py-1.5 rounded-xl bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200 transition-colors disabled:opacity-50"
                   >
-                    ✕ Remove All Access
+                    {tr("✕ Remove All Access")}
                   </button>
                 </div>
 
@@ -989,11 +988,11 @@ export default function SetupRolesNew() {
                 {isSaving ? (
                   <>
                     <Loader2 className="h-5 w-5 mr-2 animate-spin" />
-                    Processing...
+                    {tr("Processing...")}
                   </>
                 ) : currentRole ? (
                   <>
-                    <Save className="h-4 w-4 mr-2 inline" /> Save Changes
+                    <Save className="h-4 w-4 mr-2 inline" /> {tr("Save Changes")}
                   </>
                 ) : (
                   "✅ Create Role"

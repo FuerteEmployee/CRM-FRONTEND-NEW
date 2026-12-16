@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/hrms/compone
 import { toast } from "@/hrms/components/ui/use-toast";
 import { cn } from "@/hrms/lib/utils";
 import { attendanceService, type AttendanceImportRow, type AttendanceImportResult } from "@/hrms/services/attendanceService";
+import { tr } from "@/lib/i18nText";
 
 /* Import offline attendance — for days the punch app/kiosk couldn't be used
  * (Wi-Fi down, power cut…) and attendance was kept on a register instead.
@@ -109,7 +110,7 @@ export function ImportAttendanceDialog({ onImported }: { onImported?: () => void
     if (!file || loading) return;
     const ext = file.name.split(".").pop()?.toLowerCase();
     if (!["xlsx", "xls", "csv"].includes(ext || "")) {
-      toast({ title: "Unsupported file", description: "Use .xlsx, .xls, or .csv", variant: "destructive" });
+      toast({ title: tr("Unsupported file"), description: "Use .xlsx, .xls, or .csv", variant: "destructive" });
       return;
     }
     const reader = new FileReader();
@@ -136,7 +137,7 @@ export function ImportAttendanceDialog({ onImported }: { onImported?: () => void
           if (found.employee !== undefined && found.date !== undefined) { headerIdx = i; cols = found; }
         }
         if (headerIdx < 0) {
-          toast({ title: "Columns not found", description: "The sheet needs at least an \"Employee Code\" and a \"Date\" column. Download the sample to see the format.", variant: "destructive" });
+          toast({ title: tr("Columns not found"), description: tr("The sheet needs at least an \"Employee Code\" and a \"Date\" column. Download the sample to see the format."), variant: "destructive" });
           return;
         }
 
@@ -172,12 +173,12 @@ export function ImportAttendanceDialog({ onImported }: { onImported?: () => void
           });
         });
       } catch {
-        toast({ title: "Error", description: "Failed to read the file", variant: "destructive" });
+        toast({ title: tr("Error"), description: tr("Failed to read the file"), variant: "destructive" });
         return;
       }
 
       if (!rows.length && !parseErrors.length) {
-        toast({ title: "Empty file", description: "No attendance rows found.", variant: "destructive" });
+        toast({ title: tr("Empty file"), description: tr("No attendance rows found."), variant: "destructive" });
         return;
       }
 
@@ -189,7 +190,7 @@ export function ImportAttendanceDialog({ onImported }: { onImported?: () => void
         setResult({ total: results.length, success: res.success, failed, results });
         if (res.success) onImported?.();
       } catch (err: any) {
-        toast({ title: "Import failed", description: err?.message || "Server error", variant: "destructive" });
+        toast({ title: tr("Import failed"), description: err?.message || "Server error", variant: "destructive" });
       } finally {
         setLoading(false);
       }
@@ -209,13 +210,13 @@ export function ImportAttendanceDialog({ onImported }: { onImported?: () => void
     <>
       <input ref={fileRef} type="file" hidden accept=".xlsx,.xls,.csv" onChange={(e) => { handleFile(e.target.files?.[0]); e.target.value = ""; }} />
       <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs font-semibold bg-white" onClick={() => setOpen(true)}>
-        <Upload className="h-3.5 w-3.5 text-indigo-600" /> Import
+        <Upload className="h-3.5 w-3.5 text-indigo-600" /> {tr("Import")}
       </Button>
 
       <Dialog open={open} onOpenChange={close}>
         <DialogContent className="max-w-xl w-full max-h-[85vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-lg font-bold">Import Attendance</DialogTitle>
+            <DialogTitle className="text-lg font-bold">{tr("Import Attendance")}</DialogTitle>
           </DialogHeader>
 
           {result ? (
@@ -223,20 +224,20 @@ export function ImportAttendanceDialog({ onImported }: { onImported?: () => void
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-4 flex items-center gap-3">
                   <CheckCircle2 className="h-6 w-6 text-emerald-600" />
-                  <div><p className="text-2xl font-bold text-emerald-700">{result.success}</p><p className="text-[11px] font-semibold uppercase text-slate-500">Imported</p></div>
+                  <div><p className="text-2xl font-bold text-emerald-700">{result.success}</p><p className="text-[11px] font-semibold uppercase text-slate-500">{tr("Imported")}</p></div>
                 </div>
                 <div className="rounded-xl border border-rose-100 bg-rose-50/50 p-4 flex items-center gap-3">
                   <XCircle className="h-6 w-6 text-rose-600" />
-                  <div><p className="text-2xl font-bold text-rose-700">{result.failed}</p><p className="text-[11px] font-semibold uppercase text-slate-500">Failed</p></div>
+                  <div><p className="text-2xl font-bold text-rose-700">{result.failed}</p><p className="text-[11px] font-semibold uppercase text-slate-500">{tr("Failed")}</p></div>
                 </div>
               </div>
               {failedRows.length > 0 && (
                 <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-3">
-                  <p className="text-xs font-bold text-slate-700 mb-2">Rows not imported — fix them in the sheet and import again</p>
+                  <p className="text-xs font-bold text-slate-700 mb-2">{tr("Rows not imported — fix them in the sheet and import again")}</p>
                   <div className="max-h-[220px] overflow-y-auto space-y-1.5 pr-1">
                     {failedRows.map((r, i) => (
                       <div key={i} className="text-[11px] flex items-start gap-1.5">
-                        <span className="shrink-0 rounded bg-rose-100 px-1.5 py-0.5 font-bold text-rose-700">Row {r.row}</span>
+                        <span className="shrink-0 rounded bg-rose-100 px-1.5 py-0.5 font-bold text-rose-700">{tr("Row")} {r.row}</span>
                         <span className="text-slate-600"><b>{r.employee || "—"}</b>{r.date && ` · ${r.date}`} — <span className="text-rose-600">{r.error}</span></span>
                       </div>
                     ))}
@@ -244,8 +245,8 @@ export function ImportAttendanceDialog({ onImported }: { onImported?: () => void
                 </div>
               )}
               <div className="flex gap-2">
-                <Button variant="outline" className="flex-1" onClick={() => setResult(null)}>Import another file</Button>
-                <Button className="flex-1" onClick={() => close(false)}>Done</Button>
+                <Button variant="outline" className="flex-1" onClick={() => setResult(null)}>{tr("Import another file")}</Button>
+                <Button className="flex-1" onClick={() => close(false)}>{tr("Done")}</Button>
               </div>
             </div>
           ) : (
@@ -277,24 +278,23 @@ export function ImportAttendanceDialog({ onImported }: { onImported?: () => void
 
               <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-[11.5px] text-slate-500 space-y-1.5">
                 <p className="font-semibold text-slate-800 flex items-center gap-1.5">
-                  <WifiOff className="h-3.5 w-3.5 text-amber-600" /> Offline attendance
+                  <WifiOff className="h-3.5 w-3.5 text-amber-600" /> {tr("Offline attendance")}
                 </p>
                 <p>
-                  Use this when staff couldn't punch in the app — Wi-Fi down, power cut, kiosk offline — and attendance
-                  was kept on a register. Each row is saved as an <b>Admin Entry</b>; hours, Full/Half Day, late and
+                  {tr("Use this when staff couldn't punch in the app — Wi-Fi down, power cut, kiosk offline — and attendance was kept on a register. Each row is saved as an")} <b>{tr("Admin Entry")}</b>; hours, Full/Half Day, late and
                   overtime are calculated from the employee's shift just like a normal punch.
                 </p>
                 <ul className="list-disc pl-4 space-y-0.5">
-                  <li><b>Employee Code</b> — code, email or mobile (exact name also works if unique)</li>
-                  <li><b>Date</b> — DD/MM/YYYY · <b>Punch In / Out</b> — 09:30 or 6:30 PM</li>
-                  <li><b>Lunch In / Out</b> — optional; fill both or leave both blank</li>
-                  <li>No times? Put <b>Status</b>: Full Day, Half Day or Absent</li>
-                  <li>An existing record for that day is overwritten</li>
+                  <li><b>{tr("Employee Code")}</b> {tr("— code, email or mobile (exact name also works if unique)")}</li>
+                  <li><b>{tr("Date")}</b> {tr("— DD/MM/YYYY ·")} <b>{tr("Punch In / Out")}</b> {tr("— 09:30 or 6:30 PM")}</li>
+                  <li><b>{tr("Lunch In / Out")}</b> — optional; fill both or leave both blank</li>
+                  <li>{tr("No times? Put")} <b>{tr("Status")}</b>{tr(": Full Day, Half Day or Absent")}</li>
+                  <li>{tr("An existing record for that day is overwritten")}</li>
                 </ul>
               </div>
 
               <Button type="button" variant="outline" size="sm" className="w-full rounded-xl font-bold gap-2 text-xs" onClick={downloadSample}>
-                <Download className="h-3.5 w-3.5" /> Download Sample File
+                <Download className="h-3.5 w-3.5" /> {tr("Download Sample File")}
               </Button>
             </div>
           )}

@@ -77,6 +77,7 @@ import { LANGUAGES_WITH_SYSTEM_DEFAULT } from "@/lib/languages";
 import { staffService as crmStaffService } from "@/api/services/staff.service";
 import { supportService } from "@/api/services/support.service";
 import { customerService } from "@/api/services/customer.service";
+import { tr } from "@/lib/i18nText";
 
 // Permissions capability matrix — mirrors Setup's SetupStaffForm.tsx
 // FEATURES_CONFIG exactly (that constant isn't exported, so it's replicated
@@ -710,7 +711,7 @@ export default function StaffFormPage() {
           }
         }
       } catch (error) {
-        toast({ title: "Error", description: "Failed to load data", variant: "destructive" });
+        toast({ title: tr("Error"), description: tr("Failed to load data"), variant: "destructive" });
       } finally {
         setLoading(false);
       }
@@ -790,7 +791,7 @@ export default function StaffFormPage() {
   const onFormSubmit = async (values: StaffFormValues) => {
     if (!isEdit && (!values.password || values.password.trim() === "")) {
       form.setError("password", { type: "manual", message: "Password is required for new accounts" });
-      toast({ title: "Validation Error", description: "Password is required for new accounts", variant: "destructive" });
+      toast({ title: tr("Validation Error"), description: tr("Password is required for new accounts"), variant: "destructive" });
       return;
     }
     setIsSubmitting(true);
@@ -874,10 +875,10 @@ export default function StaffFormPage() {
       let savedUser: any;
       if (isEdit) {
         savedUser = await staffService.update(cleanId as string, formData as any);
-        toast({ title: "Success", description: "Staff profile updated" });
+        toast({ title: tr("Success"), description: tr("Staff profile updated") });
       } else {
         savedUser = await staffService.create(formData as any);
-        toast({ title: "Success", description: "Staff account created" });
+        toast({ title: tr("Success"), description: tr("Staff account created") });
       }
 
       if (savedUser) {
@@ -897,7 +898,7 @@ export default function StaffFormPage() {
           }
         } catch (assignError) {
           console.warn("Customer assignment sync failed", assignError);
-          toast({ title: "Staff Saved", description: "Staff saved, but assigned customers could not be synced.", variant: "default" });
+          toast({ title: tr("Staff Saved"), description: tr("Staff saved, but assigned customers could not be synced."), variant: "default" });
         }
         if (values.isSalesperson) {
           const salespersonPayload = {
@@ -939,14 +940,14 @@ export default function StaffFormPage() {
           try {
             if (existingSp) {
               await salespersonService.update(existingSp._id, salespersonPayload);
-              toast({ title: "Synced", description: "Salesperson Master profile updated in sync" });
+              toast({ title: tr("Synced"), description: tr("Salesperson Master profile updated in sync") });
             } else {
               await salespersonService.create(salespersonPayload);
-              toast({ title: "Created", description: "Salesperson Master profile created automatically" });
+              toast({ title: tr("Created"), description: tr("Salesperson Master profile created automatically") });
             }
           } catch (spError) {
              console.warn("Salesperson sync failed", spError);
-             toast({ title: "Staff Saved", description: "Staff saved, but salesperson sync is not available yet.", variant: "default" });
+             toast({ title: tr("Staff Saved"), description: tr("Staff saved, but salesperson sync is not available yet."), variant: "default" });
           }
         } else {
           // If isSalesperson is false, remove/delete any existing salesperson profile automatically
@@ -957,7 +958,7 @@ export default function StaffFormPage() {
           try {
             if (existingSp) {
               await salespersonService.delete(existingSp._id);
-              toast({ title: "Updated", description: "Salesperson Master profile removed successfully" });
+              toast({ title: tr("Updated"), description: tr("Salesperson Master profile removed successfully") });
             }
           } catch (spError) {
              console.warn("Salesperson sync failed", spError);
@@ -977,13 +978,13 @@ export default function StaffFormPage() {
       } else if (/email/i.test(msg)) {
         form.setError("email", { type: "manual", message: msg });
       }
-      toast({ title: "Save Failed", description: msg, variant: "destructive" });
+      toast({ title: tr("Save Failed"), description: msg, variant: "destructive" });
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  if (loading) return <div className="flex items-center justify-center min-h-[400px]">Loading...</div>;
+  if (loading) return <div className="flex items-center justify-center min-h-[400px]">{tr("Loading...")}</div>;
 
   return (
     <div className="space-y-6 animate-fade-in pb-20 bg-white min-h-screen">
@@ -1004,7 +1005,7 @@ export default function StaffFormPage() {
             const basePath = location.pathname.includes("/staff/hrms") ? "/staff/hrms" : "/admin/hrms";
             navigate(`${basePath}/staff/users`);
           }} className="h-9 px-5 text-slate-600 font-medium">
-            Cancel
+            {tr("Cancel")}
           </Button>
           <Button
             disabled={isSubmitting}
@@ -1018,7 +1019,7 @@ export default function StaffFormPage() {
                 const subKey = Object.keys(firstError)[0];
                 msg = `${firstKey}.${subKey} is invalid`;
               }
-              toast({ title: "Validation Error", description: msg, variant: "destructive" });
+              toast({ title: tr("Validation Error"), description: msg, variant: "destructive" });
             })}
             className="gradient-primary text-white border-0 rounded-md h-9 px-6 font-medium shadow-sm flex items-center gap-2"
           >
@@ -1032,20 +1033,20 @@ export default function StaffFormPage() {
         <form className="space-y-8">
           <Tabs defaultValue="identity" className="w-full">
             <TabsList className="h-10 bg-transparent p-0 gap-6 border-b border-slate-300 w-full justify-start rounded-none mb-6 overflow-x-auto">
-              <TabsTrigger value="identity" className="h-10 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary font-semibold text-xs tracking-wider px-1 transition-all whitespace-nowrap">Identity & Personal</TabsTrigger>
-              <TabsTrigger value="employment" className="h-10 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary font-semibold text-xs tracking-wider px-1 transition-all whitespace-nowrap">Employment Details</TabsTrigger>
-              <TabsTrigger value="salary" className="h-10 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-primary font-semibold text-xs tracking-wider px-1 transition-all whitespace-nowrap">Salary & Banking</TabsTrigger>
-              <TabsTrigger value="documents" className="h-10 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary font-semibold text-xs tracking-wider px-1 transition-all whitespace-nowrap">Legal Documents</TabsTrigger>
+              <TabsTrigger value="identity" className="h-10 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary font-semibold text-xs tracking-wider px-1 transition-all whitespace-nowrap">{tr("Identity & Personal")}</TabsTrigger>
+              <TabsTrigger value="employment" className="h-10 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary font-semibold text-xs tracking-wider px-1 transition-all whitespace-nowrap">{tr("Employment Details")}</TabsTrigger>
+              <TabsTrigger value="salary" className="h-10 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-primary font-semibold text-xs tracking-wider px-1 transition-all whitespace-nowrap">{tr("Salary & Banking")}</TabsTrigger>
+              <TabsTrigger value="documents" className="h-10 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary font-semibold text-xs tracking-wider px-1 transition-all whitespace-nowrap">{tr("Legal Documents")}</TabsTrigger>
               {form.watch("isSalesperson") && (
-                <TabsTrigger value="salesperson" className="h-10 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary font-semibold text-xs tracking-wider px-1 transition-all whitespace-nowrap">Salesperson Profile</TabsTrigger>
+                <TabsTrigger value="salesperson" className="h-10 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary font-semibold text-xs tracking-wider px-1 transition-all whitespace-nowrap">{tr("Salesperson Profile")}</TabsTrigger>
               )}
               {crmInfo && (
-                <TabsTrigger value="crmInfo" className="h-10 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary font-semibold text-xs tracking-wider px-1 transition-all whitespace-nowrap">CRM Info</TabsTrigger>
+                <TabsTrigger value="crmInfo" className="h-10 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary font-semibold text-xs tracking-wider px-1 transition-all whitespace-nowrap">{tr("CRM Info")}</TabsTrigger>
               )}
-              <TabsTrigger value="permissions" className="h-10 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary font-semibold text-xs tracking-wider px-1 transition-all whitespace-nowrap">Permissions</TabsTrigger>
+              <TabsTrigger value="permissions" className="h-10 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary font-semibold text-xs tracking-wider px-1 transition-all whitespace-nowrap">{tr("Permissions")}</TabsTrigger>
               <TabsTrigger value="assigned-customers" className="h-10 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary font-semibold text-xs tracking-wider px-1 transition-all whitespace-nowrap flex items-center gap-1.5">
                 <Users className="h-4 w-4" />
-                Assigned Customers {selectedClientIds.length > 0 && `(${selectedClientIds.length})`}
+                {tr("Assigned Customers")} {selectedClientIds.length > 0 && `(${selectedClientIds.length})`}
               </TabsTrigger>
             </TabsList>
 
@@ -1065,7 +1066,7 @@ export default function StaffFormPage() {
                             ) : (
                               <div className="flex flex-col items-center gap-2 text-slate-300">
                                 <UserCircle className="h-16 w-16" />
-                                <span className="text-[10px] font-semibold uppercase tracking-widest">No Photo</span>
+                                <span className="text-[10px] font-semibold uppercase tracking-widest">{tr("No Photo")}</span>
                               </div>
                             )}
                             <div
@@ -1073,7 +1074,7 @@ export default function StaffFormPage() {
                               onClick={() => document.getElementById('avatar-upload')?.click()}
                             >
                               <Camera className="h-6 w-6 text-white mb-1" />
-                              <span className="text-[9px] font-semibold text-white uppercase tracking-widest">Update</span>
+                              <span className="text-[9px] font-semibold text-white uppercase tracking-widest">{tr("Update")}</span>
                             </div>
                           </div>
                           <input
@@ -1085,30 +1086,30 @@ export default function StaffFormPage() {
                           />
                         </div>
                         <div className="text-center space-y-1">
-                          <h3 className="text-base font-semibold text-[#1a1a1a]">Profile Picture</h3>
-                          <p className="text-[11px] text-slate-500 font-medium">JPG, PNG or WEBP. Max 2MB.</p>
+                          <h3 className="text-base font-semibold text-[#1a1a1a]">{tr("Profile Picture")}</h3>
+                          <p className="text-[11px] text-slate-500 font-medium">{tr("JPG, PNG or WEBP. Max 2MB.")}</p>
                         </div>
                       </div>
 
                       <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-6">
                         <FormField control={form.control} name="name" render={({ field }) => (
                           <FormItem>
-                            <FormLabel className={labelClass}>Full Name <span className="text-destructive ml-1">*</span></FormLabel>
-                            <FormControl><Input placeholder="John Doe" className={inputClass} {...field} /></FormControl>
+                            <FormLabel className={labelClass}>{tr("Full Name")} <span className="text-destructive ml-1">*</span></FormLabel>
+                            <FormControl><Input placeholder={tr("John Doe")} className={inputClass} {...field} /></FormControl>
                             <FormMessage />
                           </FormItem>
                         )} />
                         <FormField control={form.control} name="email" render={({ field }) => (
                           <FormItem>
-                            <FormLabel className={labelClass}>Email Address <span className="text-destructive ml-1">*</span></FormLabel>
+                            <FormLabel className={labelClass}>{tr("Email Address")} <span className="text-destructive ml-1">*</span></FormLabel>
                             <FormControl><Input placeholder="john@example.com" autoComplete="off" className={inputClass} disabled={isEdit} {...field} /></FormControl>
-                            {isEdit && <FormDescription className="text-[11px] text-slate-400 ml-1">Email cannot be changed after account creation.</FormDescription>}
+                            {isEdit && <FormDescription className="text-[11px] text-slate-400 ml-1">{tr("Email cannot be changed after account creation.")}</FormDescription>}
                             <FormMessage />
                           </FormItem>
                         )} />
                         <FormField control={form.control} name="mobile" render={({ field }) => (
                           <FormItem>
-                            <FormLabel className={labelClass}>Mobile Number <span className="text-destructive ml-1">*</span></FormLabel>
+                            <FormLabel className={labelClass}>{tr("Mobile Number")} <span className="text-destructive ml-1">*</span></FormLabel>
                             <FormControl><Input placeholder="9876543210" inputMode="numeric" maxLength={10} className={inputClass} {...field} onChange={e => field.onChange(e.target.value.replace(/\D/g, "").slice(0, 10))} /></FormControl>
                             <FormMessage />
                           </FormItem>
@@ -1120,22 +1121,22 @@ export default function StaffFormPage() {
                               {!isEdit && <span className="text-destructive ml-1">*</span>}
                             </FormLabel>
                             <FormControl><Input type="password" placeholder="••••••••" autoComplete="new-password" className={inputClass} {...field} /></FormControl>
-                            {isEdit && <FormDescription className="text-[11px] text-slate-400 ml-1">Leave blank to keep the current password.</FormDescription>}
+                            {isEdit && <FormDescription className="text-[11px] text-slate-400 ml-1">{tr("Leave blank to keep the current password.")}</FormDescription>}
                             <FormMessage />
                           </FormItem>
                         )} />
                         <FormField control={form.control} name="gender" render={({ field }) => (
                           <FormItem>
-                            <FormLabel className={labelClass}>Gender</FormLabel>
+                            <FormLabel className={labelClass}>{tr("Gender")}</FormLabel>
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
-                              <FormControl><SelectTrigger className={inputClass}><SelectValue placeholder="Select Gender" /></SelectTrigger></FormControl>
-                              <SelectContent className="rounded-md"><SelectItem value="Male">Male</SelectItem><SelectItem value="Female">Female</SelectItem><SelectItem value="Other">Other</SelectItem></SelectContent>
+                              <FormControl><SelectTrigger className={inputClass}><SelectValue placeholder={tr("Select Gender")} /></SelectTrigger></FormControl>
+                              <SelectContent className="rounded-md"><SelectItem value="Male">{tr("Male")}</SelectItem><SelectItem value="Female">{tr("Female")}</SelectItem><SelectItem value="Other">{tr("Other")}</SelectItem></SelectContent>
                             </Select>
                           </FormItem>
                         )} />
                         <FormField control={form.control} name="dob" render={({ field }) => (
                           <FormItem>
-                            <FormLabel className={labelClass}>Date of Birth</FormLabel>
+                            <FormLabel className={labelClass}>{tr("Date of Birth")}</FormLabel>
                             <FormControl><Input type="date" className={inputClass} {...field} /></FormControl>
                           </FormItem>
                         )} />
@@ -1145,26 +1146,26 @@ export default function StaffFormPage() {
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                       <FormField control={form.control} name="bloodGroup" render={({ field }) => (
                         <FormItem>
-                          <FormLabel className={labelClass}>Blood Group</FormLabel>
+                          <FormLabel className={labelClass}>{tr("Blood Group")}</FormLabel>
                           <FormControl><Input placeholder="e.g. O+" className={inputClass} {...field} /></FormControl>
                         </FormItem>
                       )} />
                       <FormField control={form.control} name="education" render={({ field }) => (
                         <FormItem>
-                          <FormLabel className={labelClass}>Education</FormLabel>
-                          <FormControl><Input placeholder="e.g. MBA, B.Tech" className={inputClass} {...field} /></FormControl>
+                          <FormLabel className={labelClass}>{tr("Education")}</FormLabel>
+                          <FormControl><Input placeholder={tr("e.g. MBA, B.Tech")} className={inputClass} {...field} /></FormControl>
                         </FormItem>
                       )} />
                       <FormField control={form.control} name="totalExperience" render={({ field }) => (
                         <FormItem>
-                          <FormLabel className={labelClass}>Experience</FormLabel>
-                          <FormControl><Input placeholder="e.g. 5 Years" className={inputClass} {...field} /></FormControl>
+                          <FormLabel className={labelClass}>{tr("Experience")}</FormLabel>
+                          <FormControl><Input placeholder={tr("e.g. 5 Years")} className={inputClass} {...field} /></FormControl>
                         </FormItem>
                       )} />
                       <FormField control={form.control} name="residentialPhone" render={({ field }) => (
                         <FormItem>
-                          <FormLabel className={labelClass}>Residential Phone</FormLabel>
-                          <FormControl><Input placeholder="10 digit number" inputMode="numeric" maxLength={10} className={inputClass} {...field} onChange={e => field.onChange(e.target.value.replace(/\D/g, "").slice(0, 10))} /></FormControl>
+                          <FormLabel className={labelClass}>{tr("Residential Phone")}</FormLabel>
+                          <FormControl><Input placeholder={tr("10 digit number")} inputMode="numeric" maxLength={10} className={inputClass} {...field} onChange={e => field.onChange(e.target.value.replace(/\D/g, "").slice(0, 10))} /></FormControl>
                           <FormMessage />
                         </FormItem>
                       )} />
@@ -1172,26 +1173,26 @@ export default function StaffFormPage() {
 
                     <div className="space-y-4">
                       <h3 className="text-sm font-semibold text-[#1a1a1a] flex items-center gap-2">
-                        <AlertCircle className="h-4 w-4 text-orange-500" /> Emergency Contact
+                        <AlertCircle className="h-4 w-4 text-orange-500" /> {tr("Emergency Contact")}
                       </h3>
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                         <FormField control={form.control} name="emergencyContact.name" render={({ field }) => (
                           <FormItem>
-                            <FormLabel className={labelClass}>Contact Name</FormLabel>
-                            <FormControl><Input placeholder="Full Name" className={inputClass} {...field} /></FormControl>
+                            <FormLabel className={labelClass}>{tr("Contact Name")}</FormLabel>
+                            <FormControl><Input placeholder={tr("Full Name")} className={inputClass} {...field} /></FormControl>
                           </FormItem>
                         )} />
                         <FormField control={form.control} name="emergencyContact.phone" render={({ field }) => (
                           <FormItem>
-                            <FormLabel className={labelClass}>Contact Phone</FormLabel>
-                            <FormControl><Input placeholder="10 digit number" inputMode="numeric" maxLength={10} className={inputClass} {...field} onChange={e => field.onChange(e.target.value.replace(/\D/g, "").slice(0, 10))} /></FormControl>
+                            <FormLabel className={labelClass}>{tr("Contact Phone")}</FormLabel>
+                            <FormControl><Input placeholder={tr("10 digit number")} inputMode="numeric" maxLength={10} className={inputClass} {...field} onChange={e => field.onChange(e.target.value.replace(/\D/g, "").slice(0, 10))} /></FormControl>
                             <FormMessage />
                           </FormItem>
                         )} />
                         <FormField control={form.control} name="emergencyContact.relation" render={({ field }) => (
                           <FormItem>
-                            <FormLabel className={labelClass}>Relation</FormLabel>
-                            <FormControl><Input placeholder="e.g. Spouse" className={inputClass} {...field} /></FormControl>
+                            <FormLabel className={labelClass}>{tr("Relation")}</FormLabel>
+                            <FormControl><Input placeholder={tr("e.g. Spouse")} className={inputClass} {...field} /></FormControl>
                           </FormItem>
                         )} />
                       </div>
@@ -1199,19 +1200,19 @@ export default function StaffFormPage() {
 
                     <div className="space-y-4">
                       <h3 className="text-sm font-semibold text-[#1a1a1a] flex items-center gap-2">
-                        <MapPin className="h-4 w-4 text-primary" /> Residential Address
+                        <MapPin className="h-4 w-4 text-primary" /> {tr("Residential Address")}
                       </h3>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <FormField control={form.control} name="address.current" render={({ field }) => (
                           <FormItem>
-                            <FormLabel className={labelClass}>Current Address</FormLabel>
-                            <FormControl><Input placeholder="Full residential address" className={inputClass} {...field} /></FormControl>
+                            <FormLabel className={labelClass}>{tr("Current Address")}</FormLabel>
+                            <FormControl><Input placeholder={tr("Full residential address")} className={inputClass} {...field} /></FormControl>
                           </FormItem>
                         )} />
                         <FormField control={form.control} name="address.permanent" render={({ field }) => (
                           <FormItem>
-                            <FormLabel className={labelClass}>Permanent Address</FormLabel>
-                            <FormControl><Input placeholder="As per documents" className={inputClass} {...field} /></FormControl>
+                            <FormLabel className={labelClass}>{tr("Permanent Address")}</FormLabel>
+                            <FormControl><Input placeholder={tr("As per documents")} className={inputClass} {...field} /></FormControl>
                           </FormItem>
                         )} />
                       </div>
@@ -1224,11 +1225,11 @@ export default function StaffFormPage() {
 
                       <FormField control={form.control} name={"hrmsBranchId" as any} render={({ field }) => (
                         <FormItem>
-                          <FormLabel className={labelClass}>Branch</FormLabel>
+                          <FormLabel className={labelClass}>{tr("Branch")}</FormLabel>
                           <Select onValueChange={field.onChange} value={field.value || ""}>
-                            <FormControl><SelectTrigger className={inputClass}><SelectValue placeholder="Select Branch" /></SelectTrigger></FormControl>
+                            <FormControl><SelectTrigger className={inputClass}><SelectValue placeholder={tr("Select Branch")} /></SelectTrigger></FormControl>
                             <SelectContent className="rounded-md">
-                              <SelectItem value="__none__">*None</SelectItem>
+                              <SelectItem value="__none__">{tr("*None")}</SelectItem>
                               {branches.map(s => <SelectItem key={s._id || s.id} value={s._id || s.id}>{s.name}</SelectItem>)}
                             </SelectContent>
                           </Select>
@@ -1238,9 +1239,9 @@ export default function StaffFormPage() {
 
                       <FormField control={form.control} name="department" render={({ field }) => (
                         <FormItem>
-                          <FormLabel className={labelClass}>Department</FormLabel>
+                          <FormLabel className={labelClass}>{tr("Department")}</FormLabel>
                           <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl><SelectTrigger className={inputClass}><SelectValue placeholder="Select Department" /></SelectTrigger></FormControl>
+                            <FormControl><SelectTrigger className={inputClass}><SelectValue placeholder={tr("Select Department")} /></SelectTrigger></FormControl>
                             <SelectContent className="rounded-md">
                               {departments.map(d => <SelectItem key={d._id} value={d._id}>{d.name}</SelectItem>)}
                             </SelectContent>
@@ -1251,9 +1252,9 @@ export default function StaffFormPage() {
 
                       <FormField control={form.control} name="designation" render={({ field }) => (
                         <FormItem>
-                          <FormLabel className={labelClass}>Designation</FormLabel>
+                          <FormLabel className={labelClass}>{tr("Designation")}</FormLabel>
                           <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl><SelectTrigger className={inputClass}><SelectValue placeholder="Select Designation" /></SelectTrigger></FormControl>
+                            <FormControl><SelectTrigger className={inputClass}><SelectValue placeholder={tr("Select Designation")} /></SelectTrigger></FormControl>
                             <SelectContent className="rounded-md">
                               {designations.map(d => <SelectItem key={d._id} value={d._id}>{d.name}</SelectItem>)}
                             </SelectContent>
@@ -1264,11 +1265,11 @@ export default function StaffFormPage() {
 
                       <FormField control={form.control} name="shiftId" render={({ field }) => (
                         <FormItem>
-                          <FormLabel className={labelClass}>Work Shift</FormLabel>
+                          <FormLabel className={labelClass}>{tr("Work Shift")}</FormLabel>
                           <Select onValueChange={field.onChange} value={field.value || ""}>
-                            <FormControl><SelectTrigger className={inputClass}><SelectValue placeholder="Select Shift" /></SelectTrigger></FormControl>
+                            <FormControl><SelectTrigger className={inputClass}><SelectValue placeholder={tr("Select Shift")} /></SelectTrigger></FormControl>
                             <SelectContent className="rounded-md">
-                              <SelectItem value="__none__">*None</SelectItem>
+                              <SelectItem value="__none__">{tr("*None")}</SelectItem>
                               {shifts.map(s => (
                                 <SelectItem key={s._id} value={s._id}>
                                   {s.name} &nbsp;·&nbsp; {fmt12(s.startTime)} – {fmt12(s.endTime)}
@@ -1282,7 +1283,7 @@ export default function StaffFormPage() {
 
                       <FormField control={form.control} name="joiningDate" render={({ field }) => (
                         <FormItem>
-                          <FormLabel className={labelClass}>Joining Date</FormLabel>
+                          <FormLabel className={labelClass}>{tr("Joining Date")}</FormLabel>
                           <FormControl><Input type="date" className={inputClass} {...field} /></FormControl>
                           <FormMessage />
                         </FormItem>
@@ -1290,8 +1291,8 @@ export default function StaffFormPage() {
                     </div>
 
                     <div className="space-y-3">
-                      <Label className={labelClass}>Supervisor For Branches</Label>
-                      <p className="text-[11px] text-slate-500">If set, this staff member only sees staff/data for the selected branches in the Staff Directory (branch-wise supervisor scoping), instead of the whole organization.</p>
+                      <Label className={labelClass}>{tr("Supervisor For Branches")}</Label>
+                      <p className="text-[11px] text-slate-500">{tr("If set, this staff member only sees staff/data for the selected branches in the Staff Directory (branch-wise supervisor scoping), instead of the whole organization.")}</p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                         {branches.map((b) => (
                           <FormField
@@ -1325,19 +1326,19 @@ export default function StaffFormPage() {
                         <div className="h-8 w-8 rounded-lg bg-primary text-white flex items-center justify-center shadow-sm">
                           <Zap className="h-5 w-5" />
                         </div>
-                        <h3 className="text-sm font-semibold text-[#1a1a1a]">Employment Options</h3>
+                        <h3 className="text-sm font-semibold text-[#1a1a1a]">{tr("Employment Options")}</h3>
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <FormField control={form.control} name="employmentType" render={({ field }) => (
                           <FormItem>
-                            <FormLabel className={labelClass}>Employment Type</FormLabel>
+                            <FormLabel className={labelClass}>{tr("Employment Type")}</FormLabel>
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
-                              <FormControl><SelectTrigger className={inputClass}><SelectValue placeholder="Type" /></SelectTrigger></FormControl>
+                              <FormControl><SelectTrigger className={inputClass}><SelectValue placeholder={tr("Type")} /></SelectTrigger></FormControl>
                               <SelectContent className="rounded-md">
-                                <SelectItem value="permanent">Permanent</SelectItem>
-                                <SelectItem value="contract">Contract</SelectItem>
-                                <SelectItem value="intern">Intern</SelectItem>
-                                <SelectItem value="probation">Probation</SelectItem>
+                                <SelectItem value="permanent">{tr("Permanent")}</SelectItem>
+                                <SelectItem value="contract">{tr("Contract")}</SelectItem>
+                                <SelectItem value="intern">{tr("Intern")}</SelectItem>
+                                <SelectItem value="probation">{tr("Probation")}</SelectItem>
                               </SelectContent>
                             </Select>
                             <FormMessage />
@@ -1346,8 +1347,8 @@ export default function StaffFormPage() {
                         <FormField control={form.control} name="attendanceRequired" render={({ field }) => (
                           <FormItem className="flex flex-row items-center justify-between p-3 rounded-lg bg-white border border-slate-200 mt-5">
                             <div className="space-y-0.5">
-                              <FormLabel className="text-[13px] font-semibold text-[#333333]">Attendance Tracking</FormLabel>
-                              <FormDescription className="text-[10px] text-slate-500">Require biometrics/check-in</FormDescription>
+                              <FormLabel className="text-[13px] font-semibold text-[#333333]">{tr("Attendance Tracking")}</FormLabel>
+                              <FormDescription className="text-[10px] text-slate-500">{tr("Require biometrics/check-in")}</FormDescription>
                             </div>
                             <FormControl><Checkbox checked={field.value} onCheckedChange={field.onChange} className="h-5 w-5 rounded border-slate-300" /></FormControl>
                           </FormItem>
@@ -1355,8 +1356,8 @@ export default function StaffFormPage() {
                         <FormField control={form.control} name="isSalesperson" render={({ field }) => (
                           <FormItem className="flex flex-row items-center justify-between p-3 rounded-lg bg-white border border-slate-200">
                             <div className="space-y-0.5">
-                              <FormLabel className="text-[13px] font-semibold text-[#333333]">Is Salesperson</FormLabel>
-                              <FormDescription className="text-[10px] text-slate-500">Can be assigned to sales vouchers & invoices</FormDescription>
+                              <FormLabel className="text-[13px] font-semibold text-[#333333]">{tr("Is Salesperson")}</FormLabel>
+                              <FormDescription className="text-[10px] text-slate-500">{tr("Can be assigned to sales vouchers & invoices")}</FormDescription>
                             </div>
                             <FormControl><Checkbox checked={field.value} onCheckedChange={field.onChange} className="h-5 w-5 rounded border-slate-300" /></FormControl>
                           </FormItem>
@@ -1365,7 +1366,7 @@ export default function StaffFormPage() {
 
 
                       <div className="space-y-3">
-                        <Label className={labelClass}>Weekly Holidays</Label>
+                        <Label className={labelClass}>{tr("Weekly Holidays")}</Label>
                         <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-3">
                           {["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map((day) => (
                             <FormField
@@ -1401,34 +1402,34 @@ export default function StaffFormPage() {
                           <div className="h-8 w-8 rounded-lg gradient-primary text-white flex items-center justify-center shadow-sm">
                             <CreditCard className="h-5 w-5" />
                           </div>
-                          <h3 className="text-base font-semibold text-[#1a1a1a]">Bank Account Information</h3>
+                          <h3 className="text-base font-semibold text-[#1a1a1a]">{tr("Bank Account Information")}</h3>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           <FormField control={form.control} name="bankInfo.bankName" render={({ field }) => (
                             <FormItem>
-                              <FormLabel className={labelClass}>Bank Name</FormLabel>
-                              <FormControl><Input placeholder="e.g. HDFC Bank" className={inputClass} {...field} /></FormControl>
+                              <FormLabel className={labelClass}>{tr("Bank Name")}</FormLabel>
+                              <FormControl><Input placeholder={tr("e.g. HDFC Bank")} className={inputClass} {...field} /></FormControl>
                               <FormMessage />
                             </FormItem>
                           )} />
                           <FormField control={form.control} name="bankInfo.ifscCode" render={({ field }) => (
                             <FormItem>
-                              <FormLabel className={labelClass}>IFSC Code</FormLabel>
-                              <FormControl><Input placeholder="HDFC0001234" className={`${inputClass} uppercase`} {...field} /></FormControl>
+                              <FormLabel className={labelClass}>{tr("IFSC Code")}</FormLabel>
+                              <FormControl><Input placeholder={tr("HDFC0001234")} className={`${inputClass} uppercase`} {...field} /></FormControl>
                               <FormMessage />
                             </FormItem>
                           )} />
                           <FormField control={form.control} name="bankInfo.accountNumber" render={({ field }) => (
                             <FormItem className="md:col-span-2">
-                              <FormLabel className={labelClass}>Account Number</FormLabel>
-                              <FormControl><Input placeholder="Enter full account number" className={inputClass} {...field} /></FormControl>
+                              <FormLabel className={labelClass}>{tr("Account Number")}</FormLabel>
+                              <FormControl><Input placeholder={tr("Enter full account number")} className={inputClass} {...field} /></FormControl>
                               <FormMessage />
                             </FormItem>
                           )} />
                           <FormField control={form.control} name="bankInfo.accountName" render={({ field }) => (
                             <FormItem className="md:col-span-2">
-                              <FormLabel className={labelClass}>Beneficiary Name</FormLabel>
-                              <FormControl><Input placeholder="Name on account" className={inputClass} {...field} /></FormControl>
+                              <FormLabel className={labelClass}>{tr("Beneficiary Name")}</FormLabel>
+                              <FormControl><Input placeholder={tr("Name on account")} className={inputClass} {...field} /></FormControl>
                               <FormMessage />
                             </FormItem>
                           )} />
@@ -1441,10 +1442,10 @@ export default function StaffFormPage() {
                             <div className="h-8 w-8 rounded-lg bg-emerald-500 text-white flex items-center justify-center shadow-sm">
                               <Briefcase className="h-5 w-5" />
                             </div>
-                            <h3 className="text-base font-semibold text-[#1a1a1a]">Salary Configuration</h3>
+                            <h3 className="text-base font-semibold text-[#1a1a1a]">{tr("Salary Configuration")}</h3>
                           </div>
                           <div className="text-right">
-                            <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-widest">Total CTC</p>
+                            <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-widest">{tr("Total CTC")}</p>
                             <p className="text-xl font-bold text-emerald-600">₹{form.watch("salaryAmount")?.toLocaleString("en-IN") || "0"}</p>
                           </div>
                         </div>
@@ -1453,16 +1454,16 @@ export default function StaffFormPage() {
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <FormField control={form.control} name="payType" render={({ field }) => (
                               <FormItem>
-                                <FormLabel className={labelClass}>Pay Cycle</FormLabel>
+                                <FormLabel className={labelClass}>{tr("Pay Cycle")}</FormLabel>
                                 <Select onValueChange={field.onChange} value={field.value}>
-                                  <FormControl><SelectTrigger className={inputClass}><SelectValue placeholder="Pay Type" /></SelectTrigger></FormControl>
-                                  <SelectContent className="rounded-md"><SelectItem value="Monthly">Monthly</SelectItem><SelectItem value="Weekly">Weekly</SelectItem><SelectItem value="Daily">Daily</SelectItem><SelectItem value="Hourly">Hourly</SelectItem></SelectContent>
+                                  <FormControl><SelectTrigger className={inputClass}><SelectValue placeholder={tr("Pay Type")} /></SelectTrigger></FormControl>
+                                  <SelectContent className="rounded-md"><SelectItem value="Monthly">{tr("Monthly")}</SelectItem><SelectItem value="Weekly">{tr("Weekly")}</SelectItem><SelectItem value="Daily">{tr("Daily")}</SelectItem><SelectItem value="Hourly">{tr("Hourly")}</SelectItem></SelectContent>
                                 </Select>
                               </FormItem>
                             )} />
                             <FormField control={form.control} name="salaryAmount" render={({ field }) => (
                               <FormItem>
-                                <FormLabel className={labelClass}>Base Salary (₹)</FormLabel>
+                                <FormLabel className={labelClass}>{tr("Base Salary (₹)")}</FormLabel>
                                 <FormControl><Input type="number" className={inputClass} {...field} onChange={e => field.onChange(parseFloat(e.target.value) || 0)} /></FormControl>
                                 <FormMessage />
                               </FormItem>
@@ -1476,7 +1477,7 @@ export default function StaffFormPage() {
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <FormField control={form.control} name="salaryManagedBy" render={({ field }) => (
                               <FormItem>
-                                <FormLabel className={labelClass}>Salary Managed By</FormLabel>
+                                <FormLabel className={labelClass}>{tr("Salary Managed By")}</FormLabel>
                                 <Select
                                   value={field.value}
                                   onValueChange={(v) => {
@@ -1484,10 +1485,10 @@ export default function StaffFormPage() {
                                     if (v === "screen_time") form.setValue("managingBranchId", "", { shouldDirty: true });
                                   }}
                                 >
-                                  <FormControl><SelectTrigger className={inputClass}><SelectValue placeholder="Select" /></SelectTrigger></FormControl>
+                                  <FormControl><SelectTrigger className={inputClass}><SelectValue placeholder={tr("Select")} /></SelectTrigger></FormControl>
                                   <SelectContent className="rounded-md">
-                                    <SelectItem value="screen_time">Own Company (Internal)</SelectItem>
-                                    <SelectItem value="branch">Branch</SelectItem>
+                                    <SelectItem value="screen_time">{tr("Own Company (Internal)")}</SelectItem>
+                                    <SelectItem value="branch">{tr("Branch")}</SelectItem>
                                   </SelectContent>
                                 </Select>
                               </FormItem>
@@ -1495,11 +1496,11 @@ export default function StaffFormPage() {
                             {form.watch("salaryManagedBy") === "branch" && (
                               <FormField control={form.control} name="managingBranchId" render={({ field }) => (
                                 <FormItem>
-                                  <FormLabel className={labelClass}>Managing Branch</FormLabel>
+                                  <FormLabel className={labelClass}>{tr("Managing Branch")}</FormLabel>
                                   <Select value={field.value || "none"} onValueChange={(v) => field.onChange(v === "none" ? "" : v)}>
-                                    <FormControl><SelectTrigger className={inputClass}><SelectValue placeholder="Select branch" /></SelectTrigger></FormControl>
+                                    <FormControl><SelectTrigger className={inputClass}><SelectValue placeholder={tr("Select branch")} /></SelectTrigger></FormControl>
                                     <SelectContent className="rounded-md">
-                                      <SelectItem value="none">*None</SelectItem>
+                                      <SelectItem value="none">{tr("*None")}</SelectItem>
                                       {branches.map((b) => <SelectItem key={b._id || b.id} value={b._id || b.id}>{b.name}</SelectItem>)}
                                     </SelectContent>
                                   </Select>
@@ -1514,7 +1515,7 @@ export default function StaffFormPage() {
                           )}
 
                           <div className="p-4 rounded-lg bg-white border border-slate-200 space-y-6">
-                            <h4 className="text-xs font-semibold text-slate-700 flex items-center gap-2"><Info className="h-3.5 w-3.5 text-primary" /> Salary Breakdown</h4>
+                            <h4 className="text-xs font-semibold text-slate-700 flex items-center gap-2"><Info className="h-3.5 w-3.5 text-primary" /> {tr("Salary Breakdown")}</h4>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                               <FormField
@@ -1522,7 +1523,7 @@ export default function StaffFormPage() {
                                 name="salaryConfig.basic.value"
                                 render={({ field }) => (
                                   <FormItem>
-                                    <FormLabel className="text-[11px] font-bold text-slate-500 uppercase">Basic Salary</FormLabel>
+                                    <FormLabel className="text-[11px] font-bold text-slate-500 uppercase">{tr("Basic Salary")}</FormLabel>
                                     <FormControl>
                                       <Input type="number" className={inputClass} {...field} onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)} />
                                     </FormControl>
@@ -1535,7 +1536,7 @@ export default function StaffFormPage() {
                                 name="salaryConfig.hra.value"
                                 render={({ field }) => (
                                   <FormItem>
-                                    <FormLabel className="text-[11px] font-bold text-slate-500 uppercase">HRA</FormLabel>
+                                    <FormLabel className="text-[11px] font-bold text-slate-500 uppercase">{tr("HRA")}</FormLabel>
                                     <FormControl>
                                       <Input type="number" className={inputClass} {...field} onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)} />
                                     </FormControl>
@@ -1549,7 +1550,7 @@ export default function StaffFormPage() {
                                   name="salaryConfig.pf.isIncluded"
                                   render={({ field }) => (
                                     <FormItem>
-                                      <FormLabel className="text-[11px] font-bold text-slate-500 uppercase">PF Applicable</FormLabel>
+                                      <FormLabel className="text-[11px] font-bold text-slate-500 uppercase">{tr("PF Applicable")}</FormLabel>
                                       <div className="flex items-center gap-2 h-10">
                                         <FormControl>
                                           <Switch checked={!!field.value} onCheckedChange={field.onChange} />
@@ -1564,12 +1565,12 @@ export default function StaffFormPage() {
                                   name="salaryConfig.pf.mode"
                                   render={({ field }) => (
                                     <FormItem>
-                                      <FormLabel className="text-[11px] font-bold text-slate-500 uppercase">PF Calculation</FormLabel>
+                                      <FormLabel className="text-[11px] font-bold text-slate-500 uppercase">{tr("PF Calculation")}</FormLabel>
                                       <Select onValueChange={field.onChange} value={field.value || "per_day"} disabled={!form.watch("salaryConfig.pf.isIncluded")}>
                                         <FormControl><SelectTrigger className={inputClass}><SelectValue /></SelectTrigger></FormControl>
                                         <SelectContent className="rounded-md">
-                                          <SelectItem value="fixed_monthly">Fixed monthly</SelectItem>
-                                          <SelectItem value="per_day">Per day</SelectItem>
+                                          <SelectItem value="fixed_monthly">{tr("Fixed monthly")}</SelectItem>
+                                          <SelectItem value="per_day">{tr("Per day")}</SelectItem>
                                         </SelectContent>
                                       </Select>
                                       <p className="text-[10px] text-slate-500">
@@ -1586,7 +1587,7 @@ export default function StaffFormPage() {
                                   render={({ field }) => (
                                     <FormItem>
                                       <FormLabel className="text-[11px] font-bold text-slate-500 uppercase">
-                                        PF (Employee) / {form.watch("salaryConfig.pf.mode") === "fixed_monthly" ? "month" : "day"}
+                                        {tr("PF (Employee) /")} {form.watch("salaryConfig.pf.mode") === "fixed_monthly" ? "month" : "day"}
                                       </FormLabel>
                                       <FormControl>
                                         <Input type="number" className={inputClass} disabled={!form.watch("salaryConfig.pf.isIncluded")} {...field} onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)} />
@@ -1606,7 +1607,7 @@ export default function StaffFormPage() {
                                 name="salaryConfig.esic.value"
                                 render={({ field }) => (
                                   <FormItem>
-                                    <FormLabel className="text-[11px] font-bold text-slate-500 uppercase">ESIC</FormLabel>
+                                    <FormLabel className="text-[11px] font-bold text-slate-500 uppercase">{tr("ESIC")}</FormLabel>
                                     <FormControl>
                                       <Input type="number" className={inputClass} {...field} onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)} />
                                     </FormControl>
@@ -1628,8 +1629,8 @@ export default function StaffFormPage() {
                       <div className="space-y-4">
                         <FormField control={form.control} name="legalDocuments.panNumber" render={({ field }) => (
                           <FormItem>
-                            <FormLabel className={labelClass}>PAN Number</FormLabel>
-                            <FormControl><Input placeholder="ABCDE1234F" className={`${inputClass} uppercase`} {...field} /></FormControl>
+                            <FormLabel className={labelClass}>{tr("PAN Number")}</FormLabel>
+                            <FormControl><Input placeholder={tr("ABCDE1234F")} className={`${inputClass} uppercase`} {...field} /></FormControl>
                             <FormMessage />
                           </FormItem>
                         )} />
@@ -1650,7 +1651,7 @@ export default function StaffFormPage() {
                             form.watch("legalDocuments.panUrl")?.toLowerCase().endsWith('.pdf') ? (
                               <div className="flex flex-col items-center gap-2">
                                 <FileIcon className="h-10 w-10 text-red-500" />
-                                <span className="text-[10px] font-bold text-slate-600 px-4 text-center truncate w-full">PAN Document (PDF)</span>
+                                <span className="text-[10px] font-bold text-slate-600 px-4 text-center truncate w-full">{tr("PAN Document (PDF)")}</span>
                               </div>
                             ) : (
                               <img src={getFileUrl(form.watch("legalDocuments.panUrl"))} alt="PAN" className="h-full w-full object-cover rounded-md" />
@@ -1658,7 +1659,7 @@ export default function StaffFormPage() {
                           ) : (
                             <>
                               <div className="h-10 w-10 rounded-md bg-white shadow-sm flex items-center justify-center text-primary group-hover:scale-105 transition-transform"><Plus className="h-5 w-5" /></div>
-                              <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest">Upload PAN</span>
+                              <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest">{tr("Upload PAN")}</span>
                             </>
                           )}
                           {(panFile || form.watch("legalDocuments.panUrl")) && (
@@ -1671,7 +1672,7 @@ export default function StaffFormPage() {
                                 form.setValue("legalDocuments.panUrl", "");
                               }}
                               className="absolute top-2 right-2 h-7 w-7 rounded-full bg-white/90 shadow-md flex items-center justify-center text-red-500 hover:bg-red-500 hover:text-white transition-all"
-                              aria-label="Remove PAN document"
+                              aria-label={tr("Remove PAN document")}
                             >
                               <X className="h-4 w-4" />
                             </button>
@@ -1684,7 +1685,7 @@ export default function StaffFormPage() {
                       <div className="space-y-4">
                         <FormField control={form.control} name="legalDocuments.aadhaarNumber" render={({ field }) => (
                           <FormItem>
-                            <FormLabel className={labelClass}>Aadhaar Number</FormLabel>
+                            <FormLabel className={labelClass}>{tr("Aadhaar Number")}</FormLabel>
                             <FormControl><Input placeholder="1234 5678 9012" className={inputClass} {...field} /></FormControl>
                             <FormMessage />
                           </FormItem>
@@ -1706,7 +1707,7 @@ export default function StaffFormPage() {
                             form.watch("legalDocuments.aadhaarUrl")?.toLowerCase().endsWith('.pdf') ? (
                               <div className="flex flex-col items-center gap-2">
                                 <FileIcon className="h-10 w-10 text-red-500" />
-                                <span className="text-[10px] font-bold text-slate-600 px-4 text-center truncate w-full">Aadhaar Document (PDF)</span>
+                                <span className="text-[10px] font-bold text-slate-600 px-4 text-center truncate w-full">{tr("Aadhaar Document (PDF)")}</span>
                               </div>
                             ) : (
                               <img src={getFileUrl(form.watch("legalDocuments.aadhaarUrl"))} alt="Aadhaar" className="h-full w-full object-cover rounded-md" />
@@ -1714,7 +1715,7 @@ export default function StaffFormPage() {
                           ) : (
                             <>
                               <div className="h-10 w-10 rounded-md bg-white shadow-sm flex items-center justify-center text-emerald-500 group-hover:scale-105 transition-transform"><Plus className="h-5 w-5" /></div>
-                              <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest">Upload Aadhaar</span>
+                              <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest">{tr("Upload Aadhaar")}</span>
                             </>
                           )}
                           {(aadhaarFile || form.watch("legalDocuments.aadhaarUrl")) && (
@@ -1727,7 +1728,7 @@ export default function StaffFormPage() {
                                 form.setValue("legalDocuments.aadhaarUrl", "");
                               }}
                               className="absolute top-2 right-2 h-7 w-7 rounded-full bg-white/90 shadow-md flex items-center justify-center text-red-500 hover:bg-red-500 hover:text-white transition-all"
-                              aria-label="Remove Aadhaar document"
+                              aria-label={tr("Remove Aadhaar document")}
                             >
                               <X className="h-4 w-4" />
                             </button>
@@ -1739,7 +1740,7 @@ export default function StaffFormPage() {
                       {/* Passport Photo */}
                       <div className="space-y-4">
                         <div className="space-y-1.5">
-                          <Label className={labelClass}>Passport Photo</Label>
+                          <Label className={labelClass}>{tr("Passport Photo")}</Label>
                           <div className="h-10 w-full" />
                         </div>
                         <div
@@ -1753,7 +1754,7 @@ export default function StaffFormPage() {
                           ) : (
                             <>
                               <div className="h-10 w-10 rounded-md bg-white shadow-sm flex items-center justify-center text-purple-500 group-hover:scale-105 transition-transform"><Plus className="h-5 w-5" /></div>
-                              <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest">Select Photo</span>
+                              <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest">{tr("Select Photo")}</span>
                             </>
                           )}
                           {(passportPhotoFile || form.watch("legalDocuments.passportPhotoUrl")) && (
@@ -1766,14 +1767,14 @@ export default function StaffFormPage() {
                                 form.setValue("legalDocuments.passportPhotoUrl", "");
                               }}
                               className="absolute top-2 right-2 h-7 w-7 rounded-full bg-white/90 shadow-md flex items-center justify-center text-red-500 hover:bg-red-500 hover:text-white transition-all"
-                              aria-label="Remove passport photo"
+                              aria-label={tr("Remove passport photo")}
                             >
                               <X className="h-4 w-4" />
                             </button>
                           )}
                           <input id="photo-upload" type="file" className="hidden" accept="image/*" onChange={(e) => setPassportPhotoFile(e.target.files?.[0] || null)} />
                         </div>
-                        <p className="text-[10px] text-slate-500 italic text-center px-4">Used for official ID cards.</p>
+                        <p className="text-[10px] text-slate-500 italic text-center px-4">{tr("Used for official ID cards.")}</p>
                       </div>
                     </div>
                   </TabsContent>
@@ -1784,8 +1785,8 @@ export default function StaffFormPage() {
                       {/* Unique Code */}
                       <FormField control={form.control} name="salespersonCode" render={({ field }) => (
                         <FormItem>
-                          <FormLabel className={labelClass}>Salesperson Unique Code *</FormLabel>
-                          <FormControl><Input placeholder="e.g. SP-001" className={inputClass} {...field} /></FormControl>
+                          <FormLabel className={labelClass}>{tr("Salesperson Unique Code *")}</FormLabel>
+                          <FormControl><Input placeholder={tr("e.g. SP-001")} className={inputClass} {...field} /></FormControl>
                           <FormMessage />
                         </FormItem>
                       )} />
@@ -1793,7 +1794,7 @@ export default function StaffFormPage() {
                       {/* Since */}
                       <FormField control={form.control} name="salespersonSince" render={({ field }) => (
                         <FormItem>
-                          <FormLabel className={labelClass}>Salesperson Since</FormLabel>
+                          <FormLabel className={labelClass}>{tr("Salesperson Since")}</FormLabel>
                           <FormControl><Input type="date" className={inputClass} {...field} /></FormControl>
                           <FormMessage />
                         </FormItem>
@@ -1802,19 +1803,19 @@ export default function StaffFormPage() {
                       {/* Category */}
                       <FormField control={form.control} name="category" render={({ field }) => (
                         <FormItem>
-                          <FormLabel className={labelClass}>Salesperson Category</FormLabel>
+                          <FormLabel className={labelClass}>{tr("Salesperson Category")}</FormLabel>
                           <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
                               <SelectTrigger className={inputClass}>
-                                <SelectValue placeholder="Category" />
+                                <SelectValue placeholder={tr("Category")} />
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent className="bg-white border-slate-200">
-                              <SelectItem value="SALES EXECUTIVE">SALES EXECUTIVE</SelectItem>
-                              <SelectItem value="MANAGER">MANAGER</SelectItem>
-                              <SelectItem value="SENIOR EXECUTIVE">SENIOR EXECUTIVE</SelectItem>
-                              <SelectItem value="AREA MANAGER">AREA MANAGER</SelectItem>
-                              <SelectItem value="DIRECTOR">DIRECTOR</SelectItem>
+                              <SelectItem value="SALES EXECUTIVE">{tr("SALES EXECUTIVE")}</SelectItem>
+                              <SelectItem value="MANAGER">{tr("MANAGER")}</SelectItem>
+                              <SelectItem value="SENIOR EXECUTIVE">{tr("SENIOR EXECUTIVE")}</SelectItem>
+                              <SelectItem value="AREA MANAGER">{tr("AREA MANAGER")}</SelectItem>
+                              <SelectItem value="DIRECTOR">{tr("DIRECTOR")}</SelectItem>
                             </SelectContent>
                           </Select>
                           <FormMessage />
@@ -1824,8 +1825,8 @@ export default function StaffFormPage() {
                       {/* Account Ledger Group */}
                       <FormField control={form.control} name="accountGroup" render={({ field }) => (
                         <FormItem>
-                          <FormLabel className={labelClass}>Account Ledger Group</FormLabel>
-                          <FormControl><Input placeholder="e.g. Sales Ledger" className={inputClass} {...field} /></FormControl>
+                          <FormLabel className={labelClass}>{tr("Account Ledger Group")}</FormLabel>
+                          <FormControl><Input placeholder={tr("e.g. Sales Ledger")} className={inputClass} {...field} /></FormControl>
                           <FormMessage />
                         </FormItem>
                       )} />
@@ -1833,8 +1834,8 @@ export default function StaffFormPage() {
                       {/* Incentive Ledger Account */}
                       <FormField control={form.control} name="incentiveAccount" render={({ field }) => (
                         <FormItem>
-                          <FormLabel className={labelClass}>Incentive Ledger Account</FormLabel>
-                          <FormControl><Input placeholder="e.g. Sales Commission Expense" className={inputClass} {...field} /></FormControl>
+                          <FormLabel className={labelClass}>{tr("Incentive Ledger Account")}</FormLabel>
+                          <FormControl><Input placeholder={tr("e.g. Sales Commission Expense")} className={inputClass} {...field} /></FormControl>
                           <FormMessage />
                         </FormItem>
                       )} />
@@ -1842,8 +1843,8 @@ export default function StaffFormPage() {
                       {/* Incentive Sharing % */}
                       <FormField control={form.control} name="incentiveSharingPercent" render={({ field }) => (
                         <FormItem>
-                          <FormLabel className={labelClass}>Incentive Sharing %</FormLabel>
-                          <FormControl><Input type="number" placeholder="Commission splitting share" className={inputClass} {...field} /></FormControl>
+                          <FormLabel className={labelClass}>{tr("Incentive Sharing %")}</FormLabel>
+                          <FormControl><Input type="number" placeholder={tr("Commission splitting share")} className={inputClass} {...field} /></FormControl>
                           <FormMessage />
                         </FormItem>
                       )} />
@@ -1851,8 +1852,8 @@ export default function StaffFormPage() {
                       {/* Primary Incentive % */}
                       <FormField control={form.control} name="primaryIncentivePercent" render={({ field }) => (
                         <FormItem>
-                          <FormLabel className={labelClass}>Primary Incentive %</FormLabel>
-                          <FormControl><Input type="number" placeholder="Direct commission earning share" className={inputClass} {...field} /></FormControl>
+                          <FormLabel className={labelClass}>{tr("Primary Incentive %")}</FormLabel>
+                          <FormControl><Input type="number" placeholder={tr("Direct commission earning share")} className={inputClass} {...field} /></FormControl>
                           <FormMessage />
                         </FormItem>
                       )} />
@@ -1860,15 +1861,15 @@ export default function StaffFormPage() {
                       {/* Under Manager */}
                       <FormField control={form.control} name="underManagerId" render={({ field }) => (
                         <FormItem>
-                          <FormLabel className={labelClass}>Direct Reporting Manager</FormLabel>
+                          <FormLabel className={labelClass}>{tr("Direct Reporting Manager")}</FormLabel>
                           <Select onValueChange={field.onChange} value={field.value || "none"}>
                             <FormControl>
                               <SelectTrigger className={inputClass}>
-                                <SelectValue placeholder="Select Direct Reporting Manager" />
+                                <SelectValue placeholder={tr("Select Direct Reporting Manager")} />
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent className="bg-white border-slate-200">
-                              <SelectItem value="none">No Manager (Top Level)</SelectItem>
+                              <SelectItem value="none">{tr("No Manager (Top Level)")}</SelectItem>
                               {managersList
                                 .filter(m => m.userId?._id !== id && m.userId?.id !== id) // Prevent self-referencing
                                 .map(m => (
@@ -1886,8 +1887,8 @@ export default function StaffFormPage() {
                       <FormField control={form.control} name="isSalespersonManager" render={({ field }) => (
                         <FormItem className="flex flex-row items-center justify-between p-3 rounded-lg bg-white border border-slate-200 col-span-2">
                           <div className="space-y-0.5">
-                            <FormLabel className="text-[13px] font-semibold text-[#333333]">Is Manager Staff</FormLabel>
-                            <FormDescription className="text-[10px] text-slate-500">Allows other sales executives to report under them</FormDescription>
+                            <FormLabel className="text-[13px] font-semibold text-[#333333]">{tr("Is Manager Staff")}</FormLabel>
+                            <FormDescription className="text-[10px] text-slate-500">{tr("Allows other sales executives to report under them")}</FormDescription>
                           </div>
                           <FormControl><Checkbox checked={field.value} onCheckedChange={field.onChange} className="h-5 w-5 rounded border-slate-300" /></FormControl>
                         </FormItem>
@@ -1896,10 +1897,10 @@ export default function StaffFormPage() {
                       {/* Remarks */}
                       <FormField control={form.control} name="salespersonRemarks" render={({ field }) => (
                         <FormItem className="col-span-2">
-                          <FormLabel className={labelClass}>Additional Remarks / Other Information</FormLabel>
+                          <FormLabel className={labelClass}>{tr("Additional Remarks / Other Information")}</FormLabel>
                           <FormControl>
                             <Textarea
-                              placeholder="Enter any other operational details, incentive remarks or notes..."
+                              placeholder={tr("Enter any other operational details, incentive remarks or notes...")}
                               rows={4}
                               className="w-full rounded-md border-slate-300 bg-white text-[#333333] focus:ring-0 placeholder:text-slate-400 text-sm p-3 border pb-12"
                               {...field}
@@ -1916,27 +1917,27 @@ export default function StaffFormPage() {
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
                         <FormField control={form.control} name="skype" render={({ field }) => (
                           <FormItem>
-                            <FormLabel className={cn(labelClass, "flex items-center gap-2")}><MessageSquare className="h-4 w-4 text-slate-400" /> Skype</FormLabel>
+                            <FormLabel className={cn(labelClass, "flex items-center gap-2")}><MessageSquare className="h-4 w-4 text-slate-400" /> {tr("Skype")}</FormLabel>
                             <FormControl><Input className={inputClass} {...field} /></FormControl>
                           </FormItem>
                         )} />
                         <FormField control={form.control} name="facebook" render={({ field }) => (
                           <FormItem>
-                            <FormLabel className={cn(labelClass, "flex items-center gap-2")}><Facebook className="h-4 w-4 text-slate-400" /> Facebook</FormLabel>
+                            <FormLabel className={cn(labelClass, "flex items-center gap-2")}><Facebook className="h-4 w-4 text-slate-400" /> {tr("Facebook")}</FormLabel>
                             <FormControl><Input className={inputClass} {...field} /></FormControl>
                           </FormItem>
                         )} />
                         <FormField control={form.control} name="linkedin" render={({ field }) => (
                           <FormItem>
-                            <FormLabel className={cn(labelClass, "flex items-center gap-2")}><Linkedin className="h-4 w-4 text-slate-400" /> LinkedIn</FormLabel>
+                            <FormLabel className={cn(labelClass, "flex items-center gap-2")}><Linkedin className="h-4 w-4 text-slate-400" /> {tr("LinkedIn")}</FormLabel>
                             <FormControl><Input className={inputClass} {...field} /></FormControl>
                           </FormItem>
                         )} />
                         <FormField control={form.control} name="default_language" render={({ field }) => (
                           <FormItem>
-                            <FormLabel className={cn(labelClass, "flex items-center gap-2")}><Globe className="h-4 w-4 text-slate-400" /> Default Language</FormLabel>
+                            <FormLabel className={cn(labelClass, "flex items-center gap-2")}><Globe className="h-4 w-4 text-slate-400" /> {tr("Default Language")}</FormLabel>
                             <Select onValueChange={field.onChange} value={field.value}>
-                              <FormControl><SelectTrigger className={inputClass}><SelectValue placeholder="System Default" /></SelectTrigger></FormControl>
+                              <FormControl><SelectTrigger className={inputClass}><SelectValue placeholder={tr("System Default")} /></SelectTrigger></FormControl>
                               <SelectContent className="max-h-[300px]">
                                 {LANGUAGES_WITH_SYSTEM_DEFAULT.map((lang) => (
                                   <SelectItem key={lang.value} value={lang.value}>{lang.label}</SelectItem>
@@ -1947,20 +1948,20 @@ export default function StaffFormPage() {
                         )} />
                         <FormField control={form.control} name="direction" render={({ field }) => (
                           <FormItem>
-                            <FormLabel className={cn(labelClass, "flex items-center gap-2")}><Type className="h-4 w-4 text-slate-400" /> Direction</FormLabel>
+                            <FormLabel className={cn(labelClass, "flex items-center gap-2")}><Type className="h-4 w-4 text-slate-400" /> {tr("Direction")}</FormLabel>
                             <Select onValueChange={field.onChange} value={field.value}>
-                              <FormControl><SelectTrigger className={inputClass}><SelectValue placeholder="System Default" /></SelectTrigger></FormControl>
+                              <FormControl><SelectTrigger className={inputClass}><SelectValue placeholder={tr("System Default")} /></SelectTrigger></FormControl>
                               <SelectContent>
-                                <SelectItem value="System Default">System Default</SelectItem>
-                                <SelectItem value="LTR">LTR</SelectItem>
-                                <SelectItem value="RTL">RTL</SelectItem>
+                                <SelectItem value="System Default">{tr("System Default")}</SelectItem>
+                                <SelectItem value="LTR">{tr("LTR")}</SelectItem>
+                                <SelectItem value="RTL">{tr("RTL")}</SelectItem>
                               </SelectContent>
                             </Select>
                           </FormItem>
                         )} />
                         <FormField control={form.control} name="email_signature" render={({ field }) => (
                           <FormItem className="md:col-span-2">
-                            <FormLabel className={cn(labelClass, "flex items-center gap-2")}><Mail className="h-4 w-4 text-slate-400" /> Email Signature</FormLabel>
+                            <FormLabel className={cn(labelClass, "flex items-center gap-2")}><Mail className="h-4 w-4 text-slate-400" /> {tr("Email Signature")}</FormLabel>
                             <FormControl>
                               <Textarea
                                 className="w-full min-h-[80px] p-3 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-1 focus:ring-primary shadow-sm pb-12"
@@ -1973,7 +1974,7 @@ export default function StaffFormPage() {
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-8 border-t">
                         <div className="space-y-4">
-                          <p className="text-sm font-bold text-slate-800">Member departments</p>
+                          <p className="text-sm font-bold text-slate-800">{tr("Member departments")}</p>
                           <div className="space-y-3 bg-slate-50 p-4 rounded-lg border border-slate-200 border-dashed">
                             {crmDepartments.map((dept: any) => (
                               <FormField
@@ -2005,7 +2006,7 @@ export default function StaffFormPage() {
                               />
                             ))}
                             {crmDepartments.length === 0 && (
-                              <p className="text-xs text-muted-foreground italic">No departments found. Create them in Setup.</p>
+                              <p className="text-xs text-muted-foreground italic">{tr("No departments found. Create them in Setup.")}</p>
                             )}
                           </div>
                         </div>
@@ -2014,8 +2015,8 @@ export default function StaffFormPage() {
                           <FormField control={form.control} name="admin" render={({ field }) => (
                             <FormItem className="flex items-center justify-between p-4 bg-slate-50 rounded-lg border border-slate-200 hover:border-primary/20 transition-colors space-y-0">
                               <div className="space-y-1">
-                                <FormLabel className="text-sm font-bold text-slate-800 flex items-center gap-2"><Shield className="h-4 w-4 text-primary" /> Administrator</FormLabel>
-                                <FormDescription className="text-xs text-muted-foreground">Full access to all modules and settings.</FormDescription>
+                                <FormLabel className="text-sm font-bold text-slate-800 flex items-center gap-2"><Shield className="h-4 w-4 text-primary" /> {tr("Administrator")}</FormLabel>
+                                <FormDescription className="text-xs text-muted-foreground">{tr("Full access to all modules and settings.")}</FormDescription>
                               </div>
                               <FormControl>
                                 <Switch checked={field.value} onCheckedChange={field.onChange} className="data-[state=checked]:bg-primary" />
@@ -2025,8 +2026,8 @@ export default function StaffFormPage() {
                           <FormField control={form.control} name="send_welcome_email" render={({ field }) => (
                             <FormItem className="flex items-center justify-between p-4 bg-slate-50 rounded-lg border border-slate-200 hover:border-primary/20 transition-colors space-y-0">
                               <div className="space-y-1">
-                                <FormLabel className="text-sm font-bold text-slate-800">Send welcome email</FormLabel>
-                                <FormDescription className="text-xs text-muted-foreground">Send login details via email.</FormDescription>
+                                <FormLabel className="text-sm font-bold text-slate-800">{tr("Send welcome email")}</FormLabel>
+                                <FormDescription className="text-xs text-muted-foreground">{tr("Send login details via email.")}</FormDescription>
                               </div>
                               <FormControl>
                                 <Checkbox checked={field.value} onCheckedChange={field.onChange} className="border-slate-300" />
@@ -2041,11 +2042,11 @@ export default function StaffFormPage() {
                   {/* Permissions */}
                   <TabsContent value="permissions" className="m-0 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
                     <div className="space-y-2 max-w-md">
-                      <Label className={labelClass}>Role</Label>
+                      <Label className={labelClass}>{tr("Role")}</Label>
                       <Select value={form.watch("role") || "none"} onValueChange={handleRoleChange}>
-                        <SelectTrigger className={inputClass}><SelectValue placeholder="Nothing selected" /></SelectTrigger>
+                        <SelectTrigger className={inputClass}><SelectValue placeholder={tr("Nothing selected")} /></SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="none">Nothing selected</SelectItem>
+                          <SelectItem value="none">{tr("Nothing selected")}</SelectItem>
                           {crmRoles.map((role: any) => (
                             <SelectItem key={role._id} value={role._id}>{role.name}</SelectItem>
                           ))}
@@ -2057,8 +2058,8 @@ export default function StaffFormPage() {
                       <Table>
                         <TableHeader>
                           <TableRow>
-                            <TableHead className="w-1/3">Features</TableHead>
-                            <TableHead>Capabilities</TableHead>
+                            <TableHead className="w-1/3">{tr("Features")}</TableHead>
+                            <TableHead>{tr("Capabilities")}</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -2094,10 +2095,10 @@ export default function StaffFormPage() {
                     <div>
                       <h3 className="text-base font-bold text-foreground flex items-center gap-2">
                         <Users className="h-5 w-5 text-primary" />
-                        Assign Specific Customers to this Staff Member
+                        {tr("Assign Specific Customers to this Staff Member")}
                       </h3>
                       <p className="text-xs text-muted-foreground mt-1">
-                        Select the customers this staff member is responsible for. If &quot;Customers &gt; View (Own)&quot; is checked on the Permissions tab, this staff member will <strong>only see these selected customers</strong> when they log in.
+                        Select the customers this staff member is responsible for. If &quot;Customers &gt; View (Own)&quot; is checked on the Permissions tab, this staff member will <strong>{tr("only see these selected customers")}</strong> {tr("when they log in.")}
                       </p>
                     </div>
 
@@ -2106,7 +2107,7 @@ export default function StaffFormPage() {
                         <div className="relative flex-1 max-w-md">
                           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                           <Input
-                            placeholder="Search customers by company or contact name..."
+                            placeholder={tr("Search customers by company or contact name...")}
                             value={clientSearch}
                             onChange={(e) => setClientSearch(e.target.value)}
                             className={cn(inputClass, "pl-9")}
@@ -2114,7 +2115,7 @@ export default function StaffFormPage() {
                         </div>
                         <div className="flex items-center gap-3">
                           <span className="text-xs font-semibold text-slate-600">
-                            Selected: <span className="text-primary font-bold">{selectedClientIds.length}</span> / {clients.length}
+                            {tr("Selected:")} <span className="text-primary font-bold">{selectedClientIds.length}</span> / {clients.length}
                           </span>
                           {filteredClients.length > 0 && (
                             <Button type="button" variant="outline" size="sm" className="text-xs h-9" onClick={toggleSelectAllFilteredClients}>
@@ -2127,7 +2128,7 @@ export default function StaffFormPage() {
                       <div className="border border-slate-200 rounded-lg overflow-hidden">
                         <div className="max-h-96 overflow-y-auto divide-y divide-slate-100">
                           {filteredClients.length === 0 ? (
-                            <div className="p-8 text-center text-sm text-muted-foreground">No customers found.</div>
+                            <div className="p-8 text-center text-sm text-muted-foreground">{tr("No customers found.")}</div>
                           ) : (
                             filteredClients.map((client: any) => {
                               const isSelected = selectedClientIds.includes(client._id);

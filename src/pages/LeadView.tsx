@@ -19,6 +19,7 @@ import { formatDate } from "@/lib/dateFormat";
 import { useCurrency } from "@/context/CurrencyContext";
 import { WhatsAppQuickChat } from "@/components/shared/WhatsAppQuickChat";
 import { Linkify } from "@/components/chat/LinkifiedText";
+import { tr } from "@/lib/i18nText";
 
 interface LeadDetail {
   _id: string;
@@ -69,7 +70,7 @@ const LeadView = () => {
               {isLoading ? "Loading lead..." : lead?.name || "Lead"}
             </h1>
             <p className="text-sm font-bold text-slate-400 uppercase tracking-widest mt-1">
-              Lead Details
+              {tr("Lead Details")}
             </p>
           </div>
         </div>
@@ -83,7 +84,7 @@ const LeadView = () => {
           <Card className="rounded-3xl border-slate-100 shadow-sm">
             <CardContent className="p-20 text-center">
               <p className="text-slate-400 font-black uppercase tracking-widest text-xs">
-                Lead not found
+                {tr("Lead not found")}
               </p>
             </CardContent>
           </Card>
@@ -161,7 +162,7 @@ const LeadView = () => {
                 {lead.description && (
                   <div>
                     <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">
-                      Description
+                      {tr("Description")}
                     </p>
                     <p className="text-sm text-slate-600 whitespace-pre-wrap break-words"><Linkify text={lead.description} /></p>
                   </div>
@@ -173,7 +174,7 @@ const LeadView = () => {
               <CardContent className="p-8 space-y-5">
                 <div>
                   <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">
-                    Assigned To
+                    {tr("Assigned To")}
                   </p>
                   <div className="flex items-center gap-2">
                     <div className="h-8 w-8 rounded-xl bg-primary/10 flex items-center justify-center">
@@ -190,7 +191,7 @@ const LeadView = () => {
                 {lead.source && (
                   <div>
                     <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">
-                      Source
+                      {tr("Source")}
                     </p>
                     <p className="text-sm font-bold text-slate-700">{lead.source.name}</p>
                   </div>
@@ -199,7 +200,7 @@ const LeadView = () => {
                 {lead.createdAt && (
                   <div>
                     <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">
-                      Created
+                      {tr("Created")}
                     </p>
                     <p className="text-sm font-bold text-slate-700">{formatDate(lead.createdAt)}</p>
                   </div>

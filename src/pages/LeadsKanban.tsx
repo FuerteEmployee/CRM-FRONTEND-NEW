@@ -23,6 +23,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { leadService } from "@/api/services/lead.service";
 import { LeadCard } from "@/pages/LeadCard";
+import { tr } from "@/lib/i18nText";
 
 export interface KanbanStatus {
   _id: string;
@@ -110,7 +111,7 @@ function KanbanColumn({
         <SortableContext items={leads.map((l) => l._id)} strategy={verticalListSortingStrategy}>
           {leads.length === 0 ? (
             <div className="flex items-center justify-center h-24 text-[10px] font-bold text-slate-300 uppercase tracking-widest">
-              No leads
+              {tr("No leads")}
             </div>
           ) : (
             visibleLeads.map((lead) => (
@@ -123,7 +124,7 @@ function KanbanColumn({
               onClick={() => setShown((n) => n + pageSize)}
               className="w-full py-2 text-[10px] font-bold uppercase tracking-widest text-primary hover:bg-primary/5 rounded-lg"
             >
-              Show more ({leads.length - visibleLeads.length})
+              {tr("Show more (")}{leads.length - visibleLeads.length})
             </button>
           )}
         </SortableContext>
@@ -221,7 +222,7 @@ export function LeadsKanban({ leads, statuses, staff, isLoading }: LeadsKanbanPr
                 ?.message || err.message
             : "Failed to move lead";
         toast({
-          title: "Error",
+          title: tr("Error"),
           description: message,
           variant: "destructive",
         });
@@ -248,7 +249,7 @@ export function LeadsKanban({ leads, statuses, staff, isLoading }: LeadsKanbanPr
         <div className="flex flex-col items-center gap-3">
           <Users className="h-12 w-12 text-slate-100" />
           <p className="text-slate-400 font-black uppercase tracking-widest text-xs">
-            No leads found in the pipeline
+            {tr("No leads found in the pipeline")}
           </p>
         </div>
       </div>

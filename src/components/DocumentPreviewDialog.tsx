@@ -22,6 +22,7 @@ import { customerBillingParts } from "@/lib/customerAutofill";
 import { getCompanyInfo, companyInfoLines } from "@/lib/companyInfo";
 import { getDocDisplayOptions, trimZeroDecimals, stripCurrencySymbol, itemTaxLabel, amountInWords, saleAgentName, projectName, settingOn } from "@/lib/invoiceDisplay";
 import { buildPrintBody, PRINT_LAYOUT_CSS } from "@/lib/printDocument";
+import { tr } from "@/lib/i18nText";
 
 interface DocumentPreviewDialogProps {
   open: boolean;
@@ -237,19 +238,19 @@ export function DocumentPreviewDialog({ open, onOpenChange, type, data }: Docume
     <>
       {D.showTotalPaid && (
         <div style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", marginTop: "6px" }}>
-          <span style={{ color: "#16a34a", fontWeight: 600 }}>Total Paid</span>
+          <span style={{ color: "#16a34a", fontWeight: 600 }}>{tr("Total Paid")}</span>
           <span style={{ color: "#16a34a", fontWeight: 700 }}>− {fmt(totalPaid)}</span>
         </div>
       )}
       {D.showCredits && creditsApplied > 0 && (
         <div style={{ display: "flex", justifyContent: "space-between", padding: "6px 0" }}>
-          <span style={{ color: "#16a34a", fontWeight: 600 }}>Credits Applied</span>
+          <span style={{ color: "#16a34a", fontWeight: 600 }}>{tr("Credits Applied")}</span>
           <span style={{ color: "#16a34a", fontWeight: 700 }}>− {fmt(creditsApplied)}</span>
         </div>
       )}
       {D.showAmountDue && (
         <div style={{ display: "flex", justifyContent: "space-between", padding: "8px 12px", background: due > 0 ? "#fef2f2" : "#f0fdf4", border: `1px solid ${due > 0 ? "#fecaca" : "#bbf7d0"}`, borderRadius: "6px", marginTop: "4px", fontWeight: 800, fontSize: "13px", color: due > 0 ? "#dc2626" : "#16a34a" }}>
-          <span>AMOUNT DUE</span><span>{fmt(due)}</span>
+          <span>{tr("AMOUNT DUE")}</span><span>{fmt(due)}</span>
         </div>
       )}
     </>
@@ -343,10 +344,10 @@ export function DocumentPreviewDialog({ open, onOpenChange, type, data }: Docume
           <div className="flex items-center gap-2">
             <span className={cn("px-2.5 py-0.5 rounded-md text-[11px] font-bold", statusBg)}>{statusLabel}</span>
             <Button onClick={handlePrint} size="sm" className="h-8 gap-1.5 text-xs rounded-lg px-3 font-semibold">
-              <Printer className="h-3.5 w-3.5" /> Print / PDF
+              <Printer className="h-3.5 w-3.5" /> {tr("Print / PDF")}
             </Button>
             <Button onClick={handlePrint} size="sm" variant="outline" className="h-8 gap-1.5 text-xs rounded-lg px-3 font-semibold">
-              <Download className="h-3.5 w-3.5" /> Download
+              <Download className="h-3.5 w-3.5" /> {tr("Download")}
             </Button>
           </div>
         </div>
@@ -428,7 +429,7 @@ export function DocumentPreviewDialog({ open, onOpenChange, type, data }: Docume
                 {/* Seller */}
                 <div style={{ flex: 1, background: "#f8fafc", borderRadius: "6px", border: "1px solid #e2e8f0", padding: "14px 16px" }}>
                   <div style={{ fontSize: "9px", fontWeight: 800, textTransform: "uppercase", letterSpacing: "1px", color: "#2563eb", marginBottom: "8px", borderBottom: "1px solid #dbeafe", paddingBottom: "4px" }}>
-                    From (Seller)
+                    {tr("From (Seller)")}
                   </div>
                   <div style={{ fontSize: "13px", fontWeight: 800, color: "#1e293b", marginBottom: "4px" }}>{companyName}</div>
                   {companyLines.map((line, i) => (
@@ -439,7 +440,7 @@ export function DocumentPreviewDialog({ open, onOpenChange, type, data }: Docume
                 {/* Buyer */}
                 <div style={{ flex: 1, background: "#f8fafc", borderRadius: "6px", border: "1px solid #e2e8f0", padding: "14px 16px" }}>
                   <div style={{ fontSize: "9px", fontWeight: 800, textTransform: "uppercase", letterSpacing: "1px", color: "#2563eb", marginBottom: "8px", borderBottom: "1px solid #dbeafe", paddingBottom: "4px" }}>
-                    Bill To (Buyer)
+                    {tr("Bill To (Buyer)")}
                   </div>
                   {proposalInfoHtml ? (
                     <div style={{ color: "#475569", lineHeight: 1.6 }} dangerouslySetInnerHTML={{ __html: proposalInfoHtml }} />
@@ -450,17 +451,17 @@ export function DocumentPreviewDialog({ open, onOpenChange, type, data }: Docume
                       {clientCityStateZip && <div style={{ color: "#475569", marginBottom: "2px" }}>{clientCityStateZip}</div>}
                       {clientCountry && <div style={{ color: "#475569", marginBottom: "2px" }}>{clientCountry}</div>}
                       {clientEmail && <div style={{ color: "#2563eb", marginBottom: "2px" }}>{clientEmail}</div>}
-                      {clientPhone && <div style={{ color: "#475569", marginBottom: "2px" }}>Ph: {clientPhone}</div>}
+                      {clientPhone && <div style={{ color: "#475569", marginBottom: "2px" }}>{tr("Ph:")} {clientPhone}</div>}
                     </>
                   )}
                   {clientGstin && (
                     <div style={{ marginTop: "6px", fontSize: "10px", fontWeight: 700, color: "#065f46", background: "#d1fae5", display: "inline-block", padding: "2px 8px", borderRadius: "4px", fontFamily: "monospace" }}>
-                      GSTIN: {clientGstin}
+                      {tr("GSTIN:")} {clientGstin}
                     </div>
                   )}
                   {clientVat && (
                     <div style={{ marginTop: "6px", marginLeft: clientGstin ? "6px" : 0, fontSize: "10px", fontWeight: 700, color: "#1e3a8a", background: "#dbeafe", display: "inline-block", padding: "2px 8px", borderRadius: "4px", fontFamily: "monospace" }}>
-                      VAT: {clientVat}
+                      {tr("VAT:")} {clientVat}
                     </div>
                   )}
                 </div>
@@ -493,7 +494,7 @@ export function DocumentPreviewDialog({ open, onOpenChange, type, data }: Docume
                         <td style={{ padding: "9px 10px" }}>
                           <div style={{ fontWeight: 700, color: "#1e293b" }}>{item.description || item.name || "—"}</div>
                           {item.long_description && <div style={{ fontSize: "10px", color: "#64748b", marginTop: "2px" }}>{item.long_description}</div>}
-                          {item.hsn && <div style={{ fontSize: "9px", color: "#94a3b8", marginTop: "1px" }}>HSN: {item.hsn}</div>}
+                          {item.hsn && <div style={{ fontSize: "9px", color: "#94a3b8", marginTop: "1px" }}>{tr("HSN:")} {item.hsn}</div>}
                         </td>
                         <td style={{ padding: "9px 10px", textAlign: "right", color: "#475569" }}>{item.qty || item.quantity || 1}{item.unit ? ` ${item.unit}` : ""}</td>
                         <td style={{ padding: "9px 10px", textAlign: "right", color: "#475569" }}>{itemFmt(Number(item.rate || item.price || 0))}</td>
@@ -505,7 +506,7 @@ export function DocumentPreviewDialog({ open, onOpenChange, type, data }: Docume
                         </td>
                       </tr>
                     )) : (
-                      <tr><td colSpan={itemColumns.length} style={{ padding: "32px", textAlign: "center", color: "#94a3b8", fontStyle: "italic" }}>No items added.</td></tr>
+                      <tr><td colSpan={itemColumns.length} style={{ padding: "32px", textAlign: "center", color: "#94a3b8", fontStyle: "italic" }}>{tr("No items added.")}</td></tr>
                     )}
                   </tbody>
                 </table>
@@ -532,7 +533,7 @@ export function DocumentPreviewDialog({ open, onOpenChange, type, data }: Docume
                         </div>
                       ))}
                       <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 12px", background: "#1e3a5f", color: "#fff", borderRadius: "6px", marginTop: "8px", fontWeight: 800, fontSize: "14px" }}>
-                        <span>TOTAL</span><span>{fmt(roundedTotal)}</span>
+                        <span>{tr("TOTAL")}</span><span>{fmt(roundedTotal)}</span>
                       </div>
                       {paymentRows(balanceDueRounded)}
                     </>
@@ -551,7 +552,7 @@ export function DocumentPreviewDialog({ open, onOpenChange, type, data }: Docume
                         </div>
                       ))}
                       <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 12px", background: "#1e3a5f", color: "#fff", borderRadius: "6px", marginTop: "8px", fontWeight: 800, fontSize: "14px" }}>
-                        <span>GRAND TOTAL</span><span>{fmt(total)}</span>
+                        <span>{tr("GRAND TOTAL")}</span><span>{fmt(total)}</span>
                       </div>
                       {paymentRows(balanceDue)}
                     </>
@@ -562,7 +563,7 @@ export function DocumentPreviewDialog({ open, onOpenChange, type, data }: Docume
               {/* ── Amount in words (Setup > Settings > Finance > Amount to words) ── */}
               {D.amountToWords && (
                 <div data-print-keep="" style={{ padding: "0 32px 12px", fontSize: "11px", color: "#475569" }}>
-                  <b>Amount in words:</b> {amountInWords(isRudraverse && (data.tax_type || data.total_cgst || data.total_sgst || data.total_igst) ? roundedTotal : total, D)}
+                  <b>{tr("Amount in words:")}</b> {amountInWords(isRudraverse && (data.tax_type || data.total_cgst || data.total_sgst || data.total_igst) ? roundedTotal : total, D)}
                 </div>
               )}
 
@@ -571,13 +572,13 @@ export function DocumentPreviewDialog({ open, onOpenChange, type, data }: Docume
                 <div data-print-keep="" style={{ padding: "0 32px 20px", display: "flex", gap: "20px" }}>
                   {(data.clientnote || data.notes) && (
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontSize: "9px", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.8px", color: "#64748b", marginBottom: "4px" }}>Notes</div>
+                      <div style={{ fontSize: "9px", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.8px", color: "#64748b", marginBottom: "4px" }}>{tr("Notes")}</div>
                       <div style={{ fontSize: "11px", color: "#475569", whiteSpace: "pre-wrap", lineHeight: 1.5 }}>{data.clientnote || data.notes}</div>
                     </div>
                   )}
                   {data.terms && (
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontSize: "9px", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.8px", color: "#64748b", marginBottom: "4px" }}>Terms & Conditions</div>
+                      <div style={{ fontSize: "9px", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.8px", color: "#64748b", marginBottom: "4px" }}>{tr("Terms & Conditions")}</div>
                       <div style={{ fontSize: "11px", color: "#475569", whiteSpace: "pre-wrap", lineHeight: 1.5 }}>{data.terms}</div>
                     </div>
                   )}
@@ -588,7 +589,7 @@ export function DocumentPreviewDialog({ open, onOpenChange, type, data }: Docume
               {pdfShowPayments && payments.length > 0 && (
                 <div style={{ padding: "0 32px 20px" }}>
                   <div style={{ fontSize: "9px", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.8px", color: "#64748b", marginBottom: "6px" }}>
-                    Transactions
+                    {tr("Transactions")}
                   </div>
                   <table className="printable-table" style={{ width: "100%", borderCollapse: "collapse", fontSize: "11px" }}>
                     <thead>
@@ -616,13 +617,13 @@ export function DocumentPreviewDialog({ open, onOpenChange, type, data }: Docume
               {bankDetail && (
                 <div data-print-keep="" style={{ padding: "0 32px 20px" }}>
                   <div style={{ fontSize: "9px", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.8px", color: "#64748b", marginBottom: "6px" }}>
-                    Payment / Bank Details
+                    {tr("Payment / Bank Details")}
                   </div>
                   <div style={{ background: "#f8fafc", borderRadius: "6px", border: "1px solid #e2e8f0", padding: "12px 16px", fontSize: "11px", color: "#334155", lineHeight: 1.6 }}>
                     <div style={{ fontWeight: 700, color: "#1e293b" }}>{bankDetail.accountHolderName || "—"}</div>
-                    <div>Bank: {bankDetail.bankName || "—"}</div>
-                    <div>A/C No: {bankDetail.accountNumber || "—"} &nbsp; IFSC: {bankDetail.ifscCode || "—"}</div>
-                    {bankDetail.branch?.name && <div>Branch: {bankDetail.branch.name}</div>}
+                    <div>{tr("Bank:")} {bankDetail.bankName || "—"}</div>
+                    <div>{tr("A/C No:")} {bankDetail.accountNumber || "—"} &nbsp; IFSC: {bankDetail.ifscCode || "—"}</div>
+                    {bankDetail.branch?.name && <div>{tr("Branch:")} {bankDetail.branch.name}</div>}
                   </div>
                 </div>
               )}
@@ -632,7 +633,7 @@ export function DocumentPreviewDialog({ open, onOpenChange, type, data }: Docume
                 <div data-print-keep="" style={{ padding: "0 32px 20px", display: "flex", justifyContent: "flex-end" }}>
                   <div style={{ textAlign: "center", minWidth: "180px" }}>
                     <img src={resolveImageUrl(pdfSignature)} alt="Signature" style={{ maxHeight: "70px", maxWidth: "200px", objectFit: "contain", display: "block", margin: "0 auto 4px" }} />
-                    <div style={{ borderTop: "1px solid #94a3b8", paddingTop: "4px", fontSize: "10px", color: "#475569" }}>Authorised Signatory{S.companyName ? ` — ${S.companyName}` : ""}</div>
+                    <div style={{ borderTop: "1px solid #94a3b8", paddingTop: "4px", fontSize: "10px", color: "#475569" }}>{tr("Authorised Signatory")}{S.companyName ? ` — ${S.companyName}` : ""}</div>
                   </div>
                 </div>
               )}
@@ -669,7 +670,7 @@ export function DocumentPreviewDialog({ open, onOpenChange, type, data }: Docume
             <div className="flex gap-2 pt-2 border-t border-border/30">
               <Input
                 type="text"
-                placeholder="Type a comment..."
+                placeholder={tr("Type a comment...")}
                 value={commentText}
                 onChange={e => setCommentText(e.target.value)}
                 onKeyDown={e => e.key === "Enter" && handleAddComment()}

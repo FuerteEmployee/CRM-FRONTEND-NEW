@@ -13,6 +13,7 @@ import { Input } from "@/hrms/components/ui/input";
 import { Label } from "@/hrms/components/ui/label";
 import { staffService, type BulkStaffUpdates } from "@/hrms/services/staffService";
 import { toast } from "@/hrms/hooks/use-toast";
+import { tr } from "@/lib/i18nText";
 
 // "keep" = leave the field unchanged; "none" = clear it.
 const KEEP = "keep";
@@ -78,11 +79,11 @@ export function BulkEditStaffDialog({ open, userIds, branches, shifts, departmen
         setIsSaving(true);
         try {
             const res = await staffService.bulkUpdate(userIds, changes);
-            toast({ title: "Staff updated", description: res.message });
+            toast({ title: tr("Staff updated"), description: res.message });
             onUpdated();
             onClose();
         } catch (error: any) {
-            toast({ title: "Bulk update failed", description: error.message, variant: "destructive" });
+            toast({ title: tr("Bulk update failed"), description: error.message, variant: "destructive" });
         } finally {
             setIsSaving(false);
         }
@@ -95,7 +96,7 @@ export function BulkEditStaffDialog({ open, userIds, branches, shifts, departmen
         <div className="space-y-1">
             <Label className={labelClass}>{label}</Label>
             <select value={value} onChange={(e) => onChange(e.target.value)} className={selectClass}>
-                <option value={KEEP}>— Don't change —</option>
+                <option value={KEEP}>{tr("— Don't change —")}</option>
                 <option value={NONE}>{noneLabel}</option>
                 {options.map((o) => <option key={idOf(o)} value={idOf(o)}>{o.name}</option>)}
             </select>
@@ -106,7 +107,7 @@ export function BulkEditStaffDialog({ open, userIds, branches, shifts, departmen
         <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
             <DialogContent className="max-w-xl rounded-2xl bg-white">
                 <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2"><PencilLine className="h-5 w-5 text-primary" /> Bulk Edit {userIds.length} Staff</DialogTitle>
+                    <DialogTitle className="flex items-center gap-2"><PencilLine className="h-5 w-5 text-primary" /> {tr("Bulk Edit")} {userIds.length} {tr("Staff")}</DialogTitle>
                     <DialogDescription>Only the fields you change are updated; everything else stays as it is.</DialogDescription>
                 </DialogHeader>
 
@@ -116,50 +117,50 @@ export function BulkEditStaffDialog({ open, userIds, branches, shifts, departmen
                     {refSelect("Department", department, setDepartment, departments, "No department")}
                     {refSelect("Designation", designation, setDesignation, designations, "No designation")}
                     <div className="space-y-1">
-                        <Label className={labelClass}>Pay Cycle</Label>
+                        <Label className={labelClass}>{tr("Pay Cycle")}</Label>
                         <select value={payType} onChange={(e) => setPayType(e.target.value)} className={selectClass}>
-                            <option value={KEEP}>— Don't change —</option>
+                            <option value={KEEP}>{tr("— Don't change —")}</option>
                             {["Monthly", "Weekly", "Daily", "Hourly"].map((p) => <option key={p} value={p}>{p}</option>)}
                         </select>
                     </div>
                     <div className="space-y-1">
-                        <Label className={labelClass}>Status</Label>
+                        <Label className={labelClass}>{tr("Status")}</Label>
                         <select value={status} onChange={(e) => setStatus(e.target.value)} className={selectClass}>
-                            <option value={KEEP}>— Don't change —</option>
-                            <option value="active">Active</option>
-                            <option value="inactive">Inactive</option>
+                            <option value={KEEP}>{tr("— Don't change —")}</option>
+                            <option value="active">{tr("Active")}</option>
+                            <option value="inactive">{tr("Inactive")}</option>
                         </select>
                     </div>
 
                     <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4 p-3 rounded-md border border-slate-200 bg-slate-50/60">
                         <div className="space-y-1">
-                            <Label className={labelClass}>PF Applicable</Label>
+                            <Label className={labelClass}>{tr("PF Applicable")}</Label>
                             <select value={pfApplicable} onChange={(e) => setPfApplicable(e.target.value)} className={selectClass}>
-                                <option value={KEEP}>— Don't change —</option>
-                                <option value="yes">Yes</option>
-                                <option value="no">No</option>
+                                <option value={KEEP}>{tr("— Don't change —")}</option>
+                                <option value="yes">{tr("Yes")}</option>
+                                <option value="no">{tr("No")}</option>
                             </select>
                         </div>
                         <div className="space-y-1">
-                            <Label className={labelClass}>PF Calculation</Label>
+                            <Label className={labelClass}>{tr("PF Calculation")}</Label>
                             <select value={pfMode} onChange={(e) => setPfMode(e.target.value)} className={selectClass}>
-                                <option value={KEEP}>— Don't change —</option>
-                                <option value="fixed_monthly">Fixed monthly</option>
-                                <option value="per_day">Per day</option>
+                                <option value={KEEP}>{tr("— Don't change —")}</option>
+                                <option value="fixed_monthly">{tr("Fixed monthly")}</option>
+                                <option value="per_day">{tr("Per day")}</option>
                             </select>
                         </div>
                         <div className="space-y-1">
-                            <Label className={labelClass}>PF / month (₹)</Label>
-                            <Input type="number" placeholder="Don't change" value={pfAmount} onChange={(e) => setPfAmount(e.target.value)} className="h-9 bg-slate-50 border-slate-200 text-sm" />
+                            <Label className={labelClass}>{tr("PF / month (₹)")}</Label>
+                            <Input type="number" placeholder={tr("Don't change")} value={pfAmount} onChange={(e) => setPfAmount(e.target.value)} className="h-9 bg-slate-50 border-slate-200 text-sm" />
                         </div>
                     </div>
                 </div>
 
                 <DialogFooter>
-                    <Button variant="ghost" onClick={onClose} disabled={isSaving}>Cancel</Button>
+                    <Button variant="ghost" onClick={onClose} disabled={isSaving}>{tr("Cancel")}</Button>
                     <Button onClick={handleSave} disabled={isSaving || !hasChanges} className="gradient-primary text-white border-0">
                         {isSaving && <RefreshCw className="h-4 w-4 mr-2 animate-spin" />}
-                        Update {userIds.length} staff
+                        {tr("Update")} {userIds.length} staff
                     </Button>
                 </DialogFooter>
             </DialogContent>

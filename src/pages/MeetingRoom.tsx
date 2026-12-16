@@ -12,6 +12,7 @@ import { meetingService } from "@/api/services/meeting.service";
 import { useDictation } from "@/lib/dictation";
 import { SCRIBE_LANGUAGES, getDefaultScribeLanguage, rememberScribeLanguage } from "@/lib/meetingScribe";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { tr } from "@/lib/i18nText";
 
 export default function MeetingRoom() {
   const { roomId } = useParams();
@@ -59,16 +60,16 @@ export default function MeetingRoom() {
   const updateMutation = useMutation({
     mutationFn: (text: string) => meetingService.saveTranscript(roomId, { transcript: text, scribe_language: language }),
     onSuccess: () => {
-      toast({ title: "Saved", description: "Meeting transcript saved.", className: "bg-emerald-600 text-white border-none" });
+      toast({ title: tr("Saved"), description: tr("Meeting transcript saved."), className: "bg-emerald-600 text-white border-none" });
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err?.message || "Failed to save the transcript.", variant: "destructive" });
+      toast({ title: tr("Error"), description: err?.message || "Failed to save the transcript.", variant: "destructive" });
     }
   });
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(window.location.href);
-    toast({ title: "Copied!", description: "Meeting link copied to clipboard." });
+    toast({ title: tr("Copied!"), description: tr("Meeting link copied to clipboard.") });
   };
 
   // The hook restarts the mic whenever Chrome ends the session on its own, and
@@ -79,11 +80,11 @@ export default function MeetingRoom() {
   const toggleListening = () => {
     if (isListening) {
       transcription.stop();
-      toast({ title: "Auto-Transcribe Stopped", description: "Background transcription has been stopped." });
+      toast({ title: tr("Auto-Transcribe Stopped"), description: tr("Background transcription has been stopped.") });
       return;
     }
     transcription.start();
-    toast({ title: "Auto-Transcribe Started", description: "Running in background. It will auto-save when you leave." });
+    toast({ title: tr("Auto-Transcribe Started"), description: tr("Running in background. It will auto-save when you leave.") });
   };
 
   const handleSaveSummary = () => {
@@ -103,11 +104,11 @@ export default function MeetingRoom() {
     return (
       <DashboardLayout>
         <div className="flex flex-col items-center justify-center h-[calc(100vh-8rem)] text-center gap-4 bg-card rounded-lg border">
-          <h2 className="text-3xl font-bold mb-2">You left the meeting</h2>
-          <p className="text-muted-foreground mb-4">Hope it was productive!</p>
+          <h2 className="text-3xl font-bold mb-2">{tr("You left the meeting")}</h2>
+          <p className="text-muted-foreground mb-4">{tr("Hope it was productive!")}</p>
           <div className="flex gap-4">
-            <Button variant="outline" onClick={() => setMeetingLeft(false)}>Rejoin</Button>
-            <Button onClick={() => navigate(meetingsPath)}>Return to Meetings</Button>
+            <Button variant="outline" onClick={() => setMeetingLeft(false)}>{tr("Rejoin")}</Button>
+            <Button onClick={() => navigate(meetingsPath)}>{tr("Return to Meetings")}</Button>
           </div>
         </div>
       </DashboardLayout>
@@ -120,25 +121,25 @@ export default function MeetingRoom() {
         <div className="flex flex-col flex-1 min-w-0">
           <div className="flex items-center justify-between p-3 border-b bg-card">
             <div className="flex items-center gap-4">
-              <Button variant="ghost" size="icon" onClick={() => navigate(meetingsPath)} aria-label="Back to Meetings">
+              <Button variant="ghost" size="icon" onClick={() => navigate(meetingsPath)} aria-label={tr("Back to Meetings")}>
                 <ArrowLeft className="h-4 w-4" />
               </Button>
               <div>
-                <h3 className="font-semibold text-sm">Meeting Room</h3>
-                <p className="text-xs text-muted-foreground font-mono">ID: {roomId}</p>
+                <h3 className="font-semibold text-sm">{tr("Meeting Room")}</h3>
+                <p className="text-xs text-muted-foreground font-mono">{tr("ID:")} {roomId}</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
               <Button variant="outline" size="sm" onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="gap-2 font-bold bg-accent/10">
                 {isSidebarOpen ? <PanelRightClose className="h-4 w-4" /> : <PanelRightOpen className="h-4 w-4" />}
-                Notes
+                {tr("Notes")}
               </Button>
               <Button variant="outline" size="sm" onClick={handleCopyLink} className="gap-2">
                 <Copy className="h-3 w-3" />
-                Copy Link
+                {tr("Copy Link")}
               </Button>
               <Button variant="destructive" size="sm" onClick={handleLeaveMeeting}>
-                Leave
+                {tr("Leave")}
               </Button>
             </div>
           </div>
@@ -175,11 +176,11 @@ export default function MeetingRoom() {
           <div className="w-80 border-l bg-card flex flex-col transition-all duration-300 shadow-xl z-10">
             <div className="p-4 border-b flex items-center gap-2 bg-gradient-to-r from-accent/10 to-transparent">
               <FileText className="h-5 w-5 text-primary" />
-              <h3 className="font-bold text-sm tracking-tight">Meeting Transcript & Notes</h3>
+              <h3 className="font-bold text-sm tracking-tight">{tr("Meeting Transcript & Notes")}</h3>
             </div>
             <div className="flex-1 p-4 flex flex-col gap-4">
               <div className="flex items-center justify-between">
-                <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">Transcript</p>
+                <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">{tr("Transcript")}</p>
                 <Select
                   value={language}
                   onValueChange={(v) => {
@@ -188,7 +189,7 @@ export default function MeetingRoom() {
                   }}
                   disabled={isListening}
                 >
-                  <SelectTrigger className="h-8 w-[110px] text-[10px]" aria-label="Transcript language"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="h-8 w-[110px] text-[10px]" aria-label={tr("Transcript language")}><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {SCRIBE_LANGUAGES.map((l) => (
                       <SelectItem key={l.value} value={l.value}>{l.label}</SelectItem>
@@ -204,12 +205,12 @@ export default function MeetingRoom() {
                   {isListening ? (
                     <>
                       <MicOff className="h-3 w-3" />
-                      Stop Dictation
+                      {tr("Stop Dictation")}
                     </>
                   ) : (
                     <>
                       <Mic className="h-3 w-3 text-primary" />
-                      Auto-Transcribe
+                      {tr("Auto-Transcribe")}
                     </>
                   )}
                 </Button>

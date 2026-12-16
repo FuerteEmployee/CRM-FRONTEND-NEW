@@ -39,6 +39,7 @@ import { ProfileDialog } from "./ProfileDialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/hrms/components/ui/avatar";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useHaptics } from "@/hrms/hooks/useHaptics";
+import { tr } from "@/lib/i18nText";
 
 const routeMap: Record<string, string> = {
   "": "Dashboard",
@@ -232,7 +233,7 @@ export function AppHeader() {
           <div className="flex items-center gap-1">
             <span className="h-1 w-1 rounded-full bg-emerald-500 animate-pulse" />
             <span className="text-[8px] sm:text-[9px] font-medium text-slate-400 uppercase tracking-widest">
-              Live {pathnames.length > 0 && `· ${currentPageTitle}`}
+              {tr("Live")} {pathnames.length > 0 && `· ${currentPageTitle}`}
             </span>
           </div>
         </div>
@@ -248,7 +249,7 @@ export function AppHeader() {
         <div className="hidden lg:flex items-center gap-2 mr-1">
           <Select value={selectedStoreId} onValueChange={setSelectedStoreId}>
             <SelectTrigger className="w-[260px] h-9 text-xs font-semibold rounded-xl bg-slate-50 border-slate-200 hover:bg-slate-100 shadow-sm transition-all">
-              <SelectValue placeholder="Branch" />
+              <SelectValue placeholder={tr("Branch")} />
             </SelectTrigger>
             <SelectContent className="rounded-xl border-slate-100 shadow-2xl">
               {stores.map((s) => {
@@ -281,12 +282,12 @@ export function AppHeader() {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-80 rounded-2xl shadow-2xl border-slate-100 p-2 overflow-hidden bg-white/95 backdrop-blur-xl">
             <div className="px-3 py-2.5 border-b border-slate-50 mb-1 flex items-center justify-between">
-              <p className="text-xs font-bold text-slate-800">Alerts & Notifications</p>
-              <Badge variant="secondary" className="text-[9px] bg-slate-100 text-slate-600 border-0">{unreadCount} New</Badge>
+              <p className="text-xs font-bold text-slate-800">{tr("Alerts & Notifications")}</p>
+              <Badge variant="secondary" className="text-[9px] bg-slate-100 text-slate-600 border-0">{unreadCount} {tr("New")}</Badge>
             </div>
             <div className="max-h-[350px] overflow-y-auto no-scrollbar">
               {notifications.length === 0 ? (
-                <div className="p-8 text-center text-slate-400 text-xs italic">No new alerts</div>
+                <div className="p-8 text-center text-slate-400 text-xs italic">{tr("No new alerts")}</div>
               ) : notifications.map((n) => (
                 <DropdownMenuItem
                   key={n.id}
@@ -354,7 +355,7 @@ export function AppHeader() {
 
                 <div className="space-y-1.5 bg-slate-50 p-2 rounded-xl border border-slate-100">
                   <div className="flex flex-col gap-0.5">
-                    <span className="text-[9px] font-bold text-slate-400 uppercase">Email</span>
+                    <span className="text-[9px] font-bold text-slate-400 uppercase">{tr("Email")}</span>
                     <span className="text-[11px] font-semibold text-slate-700 truncate">{user.email}</span>
                   </div>
                 </div>
@@ -364,7 +365,7 @@ export function AppHeader() {
                 onClick={() => navigate('/profile')}
                 className="rounded-xl h-10 font-bold text-xs cursor-pointer text-indigo-600 hover:bg-indigo-50 transition-colors"
               >
-                My Profile
+                {tr("My Profile")}
               </DropdownMenuItem>
               <DropdownMenuItem
                 className="rounded-xl h-10 font-bold text-xs cursor-pointer text-red-500 hover:bg-red-50 transition-colors"
@@ -374,7 +375,7 @@ export function AppHeader() {
                   setIsLogoutOpen(true);
                 }}
               >
-                Sign Out
+                {tr("Sign Out")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -386,21 +387,21 @@ export function AppHeader() {
           <AlertDialogContent className="glass-deep border-0 rounded-3xl">
             <AlertDialogHeader>
               <AlertDialogTitle className="text-xl font-black text-slate-800">
-                Confirm Logout
+                {tr("Confirm Logout")}
               </AlertDialogTitle>
               <AlertDialogDescription className="font-medium text-slate-500">
-                Are you sure you want to log out of the system?
+                {tr("Are you sure you want to log out of the system?")}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter className="gap-2 sm:gap-0 mt-2">
               <AlertDialogCancel className="rounded-xl border-slate-200 font-bold text-slate-600 hover:bg-slate-50 transition-all">
-                Cancel
+                {tr("Cancel")}
               </AlertDialogCancel>
               <AlertDialogAction
                 onClick={logout}
                 className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-lg shadow-indigo-200 border-0 transition-all"
               >
-                Sign Out
+                {tr("Sign Out")}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

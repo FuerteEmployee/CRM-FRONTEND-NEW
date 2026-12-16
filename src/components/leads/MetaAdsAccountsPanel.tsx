@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { metaAdsService } from "@/api/services/metaAds.service";
 import { formatDateTime } from "@/lib/dateFormat";
+import { tr } from "@/lib/i18nText";
 
 interface MetaAdsAccountsPanelProps {
   isAdmin: boolean;
@@ -27,12 +28,11 @@ const toggle = (list: string[], id: string) => (list.includes(id) ? list.filter(
 // counts the whole ad account; picking some counts only those Pages' campaigns
 // (for an agency ad account shared by several clients).
 function PagePicker({ pages, selected, onChange }: { pages: AdPage[]; selected: string[]; onChange: (ids: string[]) => void }) {
-  if (!pages.length) return <p className="text-[11px] text-slate-500">No Facebook Pages found in the last 90 days of ads.</p>;
+  if (!pages.length) return <p className="text-[11px] text-slate-500">{tr("No Facebook Pages found in the last 90 days of ads.")}</p>;
   return (
     <div className="space-y-1.5">
       <p className="text-[11px] text-slate-500">
-        Tick only <b>your</b> Facebook Page(s) if this ad account also runs ads for other businesses. Leave all unticked to count
-        the whole ad account.
+        {tr("Tick only")} <b>your</b> {tr("Facebook Page(s) if this ad account also runs ads for other businesses. Leave all unticked to count the whole ad account.")}
       </p>
       <div className="max-h-56 overflow-y-auto space-y-1.5 pr-1">
         {pages.map((p) => (
@@ -49,7 +49,7 @@ function PagePicker({ pages, selected, onChange }: { pages: AdPage[]; selected: 
             <span className="min-w-0 flex-1">
               <span className="flex flex-wrap items-baseline justify-between gap-x-2">
                 <span className="text-xs font-black text-slate-800">{p.name || `Page ${p.page_id}`}</span>
-                <span className="text-[10px] font-bold text-slate-500">Spent {p.spend.toLocaleString("en-IN")} (90 days)</span>
+                <span className="text-[10px] font-bold text-slate-500">{tr("Spent")} {p.spend.toLocaleString("en-IN")} {tr("(90 days)")}</span>
               </span>
               <span className="block text-[10px] text-slate-500 truncate">{p.campaigns.join(" · ")}</span>
             </span>
@@ -110,7 +110,7 @@ export function MetaAdsAccountsPanel({ isAdmin, canSync }: MetaAdsAccountsPanelP
     mutationFn: () =>
       metaAdsService.connect({ ad_account_id: adAccountId.trim(), access_token: token.trim(), page_ids: formSelected }),
     onSuccess: () => {
-      toast.success("Ad account connected — importing the last 30 days of spend");
+      toast.success(tr("Ad account connected — importing the last 30 days of spend"));
       resetForm();
       refresh();
       setTimeout(refresh, 8000);
@@ -138,7 +138,7 @@ export function MetaAdsAccountsPanel({ isAdmin, canSync }: MetaAdsAccountsPanelP
   const updateMutation = useMutation({
     mutationFn: ({ id, payload }: { id: string; payload: any }) => metaAdsService.update(id, payload),
     onSuccess: (_res: any, vars: { id: string; payload: any }) => {
-      toast.success("Ad account updated");
+      toast.success(tr("Ad account updated"));
       setReplacing(null);
       setNewToken("");
       setEditingPages(null);
@@ -152,7 +152,7 @@ export function MetaAdsAccountsPanel({ isAdmin, canSync }: MetaAdsAccountsPanelP
   const disconnectMutation = useMutation({
     mutationFn: (id: string) => metaAdsService.disconnect(id),
     onSuccess: () => {
-      toast.success("Ad account disconnected");
+      toast.success(tr("Ad account disconnected"));
       refresh();
     },
     onError: (err: any) => toast.error(errMsg(err, "Failed to disconnect")),
@@ -173,8 +173,8 @@ export function MetaAdsAccountsPanel({ isAdmin, canSync }: MetaAdsAccountsPanelP
     <div className="rounded-2xl border border-blue-100 bg-blue-50/30 p-4 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-xs font-black uppercase tracking-widest text-slate-600">Meta Ads accounts</p>
-          <p className="text-[11px] text-slate-500">Spend is pulled automatically every few hours. Synced entries are read-only.</p>
+          <p className="text-xs font-black uppercase tracking-widest text-slate-600">{tr("Meta Ads accounts")}</p>
+          <p className="text-[11px] text-slate-500">{tr("Spend is pulled automatically every few hours. Synced entries are read-only.")}</p>
         </div>
         <div className="flex gap-2">
           {canSync && accounts.length > 0 && (
@@ -191,7 +191,7 @@ export function MetaAdsAccountsPanel({ isAdmin, canSync }: MetaAdsAccountsPanelP
           )}
           {isAdmin && !showForm && (
             <Button size="sm" onClick={() => setShowForm(true)} className="h-8 rounded-xl gap-1.5 text-[11px] font-bold">
-              <Link2 className="h-3.5 w-3.5" /> Connect ad account
+              <Link2 className="h-3.5 w-3.5" /> {tr("Connect ad account")}
             </Button>
           )}
         </div>
@@ -200,7 +200,7 @@ export function MetaAdsAccountsPanel({ isAdmin, canSync }: MetaAdsAccountsPanelP
       {data && data.encryptionConfigured === false && isAdmin && (
         <p className="flex items-center gap-2 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-3 py-2">
           <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-          Server is missing INTEGRATION_ENCRYPTION_KEY — ad accounts can't be connected until it's configured.
+          {tr("Server is missing INTEGRATION_ENCRYPTION_KEY — ad accounts can't be connected until it's configured.")}
         </p>
       )}
 
@@ -208,7 +208,7 @@ export function MetaAdsAccountsPanel({ isAdmin, canSync }: MetaAdsAccountsPanelP
         <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Ad Account ID</Label>
+              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">{tr("Ad Account ID")}</Label>
               <Input
                 value={adAccountId}
                 onChange={(e) => {
@@ -222,7 +222,7 @@ export function MetaAdsAccountsPanel({ isAdmin, canSync }: MetaAdsAccountsPanelP
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Access token (ads_read)</Label>
+              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">{tr("Access token (ads_read)")}</Label>
               <Input
                 type="password"
                 value={token}
@@ -231,15 +231,14 @@ export function MetaAdsAccountsPanel({ isAdmin, canSync }: MetaAdsAccountsPanelP
                   setFormPages(null);
                   setFormSelected([]);
                 }}
-                placeholder="System User token"
+                placeholder={tr("System User token")}
                 autoComplete="new-password"
                 className="h-10 text-xs"
               />
             </div>
           </div>
           <p className="text-[11px] text-slate-500">
-            Meta Business Settings → System Users → Generate token with <b>ads_read</b> for this ad account. The token is
-            checked with Meta, stored encrypted, and never shown again.
+            {tr("Meta Business Settings → System Users → Generate token with")} <b>ads_read</b> {tr("for this ad account. The token is checked with Meta, stored encrypted, and never shown again.")}
           </p>
           {formPages ? (
             <PagePicker pages={formPages} selected={formSelected} onChange={setFormSelected} />
@@ -256,7 +255,7 @@ export function MetaAdsAccountsPanel({ isAdmin, canSync }: MetaAdsAccountsPanelP
             </Button>
           )}
           <div className="flex justify-end gap-2">
-            <Button variant="ghost" size="sm" onClick={resetForm} className="h-8 rounded-xl font-bold">Cancel</Button>
+            <Button variant="ghost" size="sm" onClick={resetForm} className="h-8 rounded-xl font-bold">{tr("Cancel")}</Button>
             <Button
               size="sm"
               disabled={connectMutation.isPending || !adAccountId.trim() || token.trim().length < 20}
@@ -282,7 +281,7 @@ export function MetaAdsAccountsPanel({ isAdmin, canSync }: MetaAdsAccountsPanelP
                   <p className="text-sm font-black text-slate-800 truncate">{a.name || `act_${a.ad_account_id}`}</p>
                   <p className="text-[11px] text-slate-500">
                     act_{a.ad_account_id}
-                    {a.currency ? ` · ${a.currency}` : ""} · token {a.token_hint}
+                    {a.currency ? ` · ${a.currency}` : ""} {tr("· token")} {a.token_hint}
                   </p>
                   <p className="text-[11px] text-slate-500">
                     {a.page_ids?.length
@@ -292,21 +291,21 @@ export function MetaAdsAccountsPanel({ isAdmin, canSync }: MetaAdsAccountsPanelP
                 </div>
                 <div className="flex items-center gap-1.5">
                   {!a.is_active ? (
-                    <Badge variant="outline" className="text-[10px] font-bold text-slate-500">Paused</Badge>
+                    <Badge variant="outline" className="text-[10px] font-bold text-slate-500">{tr("Paused")}</Badge>
                   ) : a.last_sync_status === "error" ? (
-                    <Badge variant="outline" className="text-[10px] font-bold text-red-600 border-red-200 bg-red-50">Sync error</Badge>
+                    <Badge variant="outline" className="text-[10px] font-bold text-red-600 border-red-200 bg-red-50">{tr("Sync error")}</Badge>
                   ) : a.last_sync_status === "ok" ? (
                     <Badge variant="outline" className="text-[10px] font-bold text-emerald-600 border-emerald-200 bg-emerald-50 gap-1">
-                      <CheckCircle2 className="h-3 w-3" /> Synced
+                      <CheckCircle2 className="h-3 w-3" /> {tr("Synced")}
                     </Badge>
                   ) : (
-                    <Badge variant="outline" className="text-[10px] font-bold text-slate-500">Not synced yet</Badge>
+                    <Badge variant="outline" className="text-[10px] font-bold text-slate-500">{tr("Not synced yet")}</Badge>
                   )}
                   {isAdmin && (
                     <>
                       <button
                         type="button"
-                        title="Choose Facebook Pages"
+                        title={tr("Choose Facebook Pages")}
                         onClick={() => openPageEditor(a)}
                         className="h-8 w-8 flex items-center justify-center rounded-lg text-slate-500 hover:text-primary hover:bg-primary/10"
                       >
@@ -314,7 +313,7 @@ export function MetaAdsAccountsPanel({ isAdmin, canSync }: MetaAdsAccountsPanelP
                       </button>
                       <button
                         type="button"
-                        title="Replace token"
+                        title={tr("Replace token")}
                         onClick={() => setReplacing(replacing === a._id ? null : a._id)}
                         className="h-8 w-8 flex items-center justify-center rounded-lg text-slate-500 hover:text-primary hover:bg-primary/10"
                       >
@@ -330,7 +329,7 @@ export function MetaAdsAccountsPanel({ isAdmin, canSync }: MetaAdsAccountsPanelP
                       </button>
                       <button
                         type="button"
-                        title="Disconnect"
+                        title={tr("Disconnect")}
                         onClick={() =>
                           window.confirm(`Disconnect act_${a.ad_account_id}? Already-synced spend is kept.`) &&
                           disconnectMutation.mutate(a._id)
@@ -344,7 +343,7 @@ export function MetaAdsAccountsPanel({ isAdmin, canSync }: MetaAdsAccountsPanelP
                 </div>
               </div>
               {a.last_synced_at && (
-                <p className="text-[10px] text-slate-400">Last sync: {formatDateTime(a.last_synced_at)}</p>
+                <p className="text-[10px] text-slate-400">{tr("Last sync:")} {formatDateTime(a.last_synced_at)}</p>
               )}
               {a.last_sync_status === "error" && a.last_sync_error && (
                 <p className="text-[11px] font-semibold text-red-600 break-words">{a.last_sync_error}</p>
@@ -355,7 +354,7 @@ export function MetaAdsAccountsPanel({ isAdmin, canSync }: MetaAdsAccountsPanelP
                     type="password"
                     value={newToken}
                     onChange={(e) => setNewToken(e.target.value)}
-                    placeholder="New access token"
+                    placeholder={tr("New access token")}
                     autoComplete="new-password"
                     className="h-9 text-xs"
                   />
@@ -365,20 +364,20 @@ export function MetaAdsAccountsPanel({ isAdmin, canSync }: MetaAdsAccountsPanelP
                     onClick={() => updateMutation.mutate({ id: a._id, payload: { access_token: newToken.trim() } })}
                     className="h-9 rounded-xl text-[10px] font-black uppercase tracking-widest shrink-0"
                   >
-                    Save token
+                    {tr("Save token")}
                   </Button>
                 </div>
               )}
               {isAdmin && editingPages === a._id && (
                 <div className="space-y-2 pt-1">
                   {!editPages ? (
-                    <p className="text-[11px] text-slate-500">Reading ads from Meta...</p>
+                    <p className="text-[11px] text-slate-500">{tr("Reading ads from Meta...")}</p>
                   ) : (
                     <>
                       <PagePicker pages={editPages} selected={editSelected} onChange={setEditSelected} />
                       <div className="flex justify-end gap-2">
                         <Button variant="ghost" size="sm" onClick={() => setEditingPages(null)} className="h-8 rounded-xl font-bold">
-                          Cancel
+                          {tr("Cancel")}
                         </Button>
                         <Button
                           size="sm"
@@ -386,7 +385,7 @@ export function MetaAdsAccountsPanel({ isAdmin, canSync }: MetaAdsAccountsPanelP
                           onClick={() => updateMutation.mutate({ id: a._id, payload: { page_ids: editSelected } })}
                           className="h-8 rounded-xl text-[10px] font-black uppercase tracking-widest"
                         >
-                          Save Pages
+                          {tr("Save Pages")}
                         </Button>
                       </div>
                     </>

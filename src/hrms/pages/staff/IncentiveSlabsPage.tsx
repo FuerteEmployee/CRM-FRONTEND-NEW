@@ -19,6 +19,7 @@ import { useConfirm } from "@/hrms/contexts/ConfirmContext";
 import {
   incentiveRuleService, IncentiveRule, SlabEntry,
 } from "@/hrms/services/incentiveRuleService";
+import { tr } from "@/lib/i18nText";
 
 const DEFAULT_SLABS: SlabEntry[] = [
   { minPct: 0,   maxPct: 80,   type: "percentage", value: 0   },
@@ -73,7 +74,7 @@ export default function IncentiveSlabsPage() {
       const data = await incentiveRuleService.getAll();
       setRules(data);
     } catch {
-      toast({ title: "Error", description: "Failed to load incentive rules", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Failed to load incentive rules"), variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -117,10 +118,10 @@ export default function IncentiveSlabsPage() {
     if (!ok) return;
     try {
       await incentiveRuleService.delete(rule._id!);
-      toast({ title: "Deleted", description: `${rule.name} deleted.` });
+      toast({ title: tr("Deleted"), description: `${rule.name} deleted.` });
       fetchRules();
     } catch {
-      toast({ title: "Error", description: "Failed to delete", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Failed to delete"), variant: "destructive" });
     }
   };
 
@@ -130,7 +131,7 @@ export default function IncentiveSlabsPage() {
       fetchRules();
     } catch (err: any) {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: err?.response?.data?.message || "Failed to update status",
         variant: "destructive",
       });
@@ -158,22 +159,22 @@ export default function IncentiveSlabsPage() {
 
   const handleSave = async () => {
     if (!form.name.trim()) {
-      toast({ title: "Validation", description: "Rule name is required", variant: "destructive" });
+      toast({ title: tr("Validation"), description: tr("Rule name is required"), variant: "destructive" });
       return;
     }
     if (form.rewardType === "slab" && form.slabs.length === 0) {
-      toast({ title: "Validation", description: "Add at least one slab entry", variant: "destructive" });
+      toast({ title: tr("Validation"), description: tr("Add at least one slab entry"), variant: "destructive" });
       return;
     }
     const pctOver100 = (type: string | undefined, v: number) => (type || "percentage") === "percentage" && v > 100;
     if (form.rewardType === "slab") {
       const bad = form.slabs.findIndex((s: any) => Number(s.value) < 0 || pctOver100(s.type, Number(s.value)));
       if (bad >= 0) {
-        toast({ title: "Validation", description: `Slab ${bad + 1}: incentive must be between 0 and 100%`, variant: "destructive" });
+        toast({ title: tr("Validation"), description: `Slab ${bad + 1}: incentive must be between 0 and 100%`, variant: "destructive" });
         return;
       }
     } else if (Number(form.rewardValue) < 0 || pctOver100(form.rewardType, Number(form.rewardValue))) {
-      toast({ title: "Validation", description: "Reward value must be 0 or more (and at most 100%)", variant: "destructive" });
+      toast({ title: tr("Validation"), description: tr("Reward value must be 0 or more (and at most 100%)"), variant: "destructive" });
       return;
     }
 
@@ -191,15 +192,15 @@ export default function IncentiveSlabsPage() {
     try {
       if (editing?._id) {
         await incentiveRuleService.update(editing._id, payload);
-        toast({ title: "Updated", description: `${form.name} updated.` });
+        toast({ title: tr("Updated"), description: `${form.name} updated.` });
       } else {
         await incentiveRuleService.create(payload);
-        toast({ title: "Created", description: `${form.name} created.` });
+        toast({ title: tr("Created"), description: `${form.name} created.` });
       }
       setSheetOpen(false);
       fetchRules();
     } catch (err: any) {
-      toast({ title: "Error", description: err?.response?.data?.message || "Save failed", variant: "destructive" });
+      toast({ title: tr("Error"), description: err?.response?.data?.message || "Save failed", variant: "destructive" });
     } finally {
       savingRef.current = false;
       setSaving(false);
@@ -255,8 +256,8 @@ export default function IncentiveSlabsPage() {
         }
         return (
           <div className="text-[11px] text-slate-600">
-            Reward: <b>{rule.rewardType === "fixed" ? `₹${rule.rewardValue}` : `${rule.rewardValue}%`}</b>
-            {rule.conditions?.minRevenue > 0 && <span className="block mt-0.5">Min Revenue: ₹{rule.conditions.minRevenue.toLocaleString("en-IN")}</span>}
+            {tr("Reward:")} <b>{rule.rewardType === "fixed" ? `₹${rule.rewardValue}` : `${rule.rewardValue}%`}</b>
+            {rule.conditions?.minRevenue > 0 && <span className="block mt-0.5">{tr("Min Revenue: ₹")}{rule.conditions.minRevenue.toLocaleString("en-IN")}</span>}
           </div>
         );
       }
@@ -291,7 +292,7 @@ export default function IncentiveSlabsPage() {
         action={
           <Button size="sm" onClick={openNew}
             className="rounded-md gradient-primary text-white border-0 shadow-sm h-9 px-4 text-xs font-medium flex items-center gap-2">
-            <Plus className="h-4 w-4" /> New Slab Config
+            <Plus className="h-4 w-4" /> {tr("New Slab Config")}
           </Button>
         }
       />
@@ -335,36 +336,36 @@ export default function IncentiveSlabsPage() {
               {editing ? "Edit Incentive Rule" : "New Incentive Rule"}
             </SheetTitle>
             <SheetDescription className="text-xs">
-              Configure how incentives are calculated for employee targets.
+              {tr("Configure how incentives are calculated for employee targets.")}
             </SheetDescription>
           </SheetHeader>
 
           <div className="space-y-5">
             {/* Name */}
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-slate-500">Rule Name *</Label>
+              <Label className="text-xs font-bold text-slate-500">{tr("Rule Name *")}</Label>
               <Input
                 value={form.name}
                 onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-                placeholder="e.g. Standard Sales Incentive"
+                placeholder={tr("e.g. Standard Sales Incentive")}
                 className="h-10 rounded-xl bg-slate-50 border-slate-200"
               />
             </div>
 
             {/* Description */}
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-slate-500">Description</Label>
+              <Label className="text-xs font-bold text-slate-500">{tr("Description")}</Label>
               <Input
                 value={form.description}
                 onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
-                placeholder="Optional description"
+                placeholder={tr("Optional description")}
                 className="h-10 rounded-xl bg-slate-50 border-slate-200"
               />
             </div>
 
             {/* Reward Type */}
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-slate-500">Reward Type *</Label>
+              <Label className="text-xs font-bold text-slate-500">{tr("Reward Type *")}</Label>
               <Select
                 value={form.rewardType}
                 onValueChange={val => setForm(f => ({ ...f, rewardType: val as any }))}
@@ -373,9 +374,9 @@ export default function IncentiveSlabsPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="rounded-xl">
-                  <SelectItem value="slab">Slab (achievement % → incentive %)</SelectItem>
-                  <SelectItem value="percentage">Flat Percentage of Revenue</SelectItem>
-                  <SelectItem value="fixed">Fixed Amount</SelectItem>
+                  <SelectItem value="slab">{tr("Slab (achievement % → incentive %)")}</SelectItem>
+                  <SelectItem value="percentage">{tr("Flat Percentage of Revenue")}</SelectItem>
+                  <SelectItem value="fixed">{tr("Fixed Amount")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -399,19 +400,19 @@ export default function IncentiveSlabsPage() {
             {form.rewardType === "slab" && (
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <Label className="text-xs font-bold text-slate-500">Slab Entries</Label>
+                  <Label className="text-xs font-bold text-slate-500">{tr("Slab Entries")}</Label>
                   <Button size="sm" variant="outline" onClick={addSlab}
                     className="h-7 text-[11px] rounded-lg border-primary/30 text-primary hover:bg-primary/5">
-                    <Plus className="h-3 w-3 mr-1" /> Add Row
+                    <Plus className="h-3 w-3 mr-1" /> {tr("Add Row")}
                   </Button>
                 </div>
 
                 {/* Header labels */}
                 <div className="grid grid-cols-10 gap-1 text-[9px] font-bold text-slate-400 uppercase tracking-wider px-1">
-                  <span className="col-span-2">Min %</span>
-                  <span className="col-span-2">Max %</span>
-                  <span className="col-span-3">Type</span>
-                  <span className="col-span-2">Value</span>
+                  <span className="col-span-2">{tr("Min %")}</span>
+                  <span className="col-span-2">{tr("Max %")}</span>
+                  <span className="col-span-3">{tr("Type")}</span>
+                  <span className="col-span-2">{tr("Value")}</span>
                   <span />
                 </div>
 
@@ -438,8 +439,8 @@ export default function IncentiveSlabsPage() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent className="rounded-xl">
-                        <SelectItem value="percentage">% of Revenue</SelectItem>
-                        <SelectItem value="fixed">Fixed ₹</SelectItem>
+                        <SelectItem value="percentage">{tr("% of Revenue")}</SelectItem>
+                        <SelectItem value="fixed">{tr("Fixed ₹")}</SelectItem>
                       </SelectContent>
                     </Select>
                     <Input
@@ -459,7 +460,7 @@ export default function IncentiveSlabsPage() {
 
                 {form.slabs.length === 0 && (
                   <p className="text-[11px] text-slate-400 italic text-center py-2">
-                    No slab rows. Click "Add Row" to define thresholds.
+                    {tr("No slab rows. Click \"Add Row\" to define thresholds.")}
                   </p>
                 )}
               </div>
@@ -468,7 +469,7 @@ export default function IncentiveSlabsPage() {
             {/* Optional conditions */}
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold text-slate-500">Min Revenue Required (₹)</Label>
+                <Label className="text-xs font-bold text-slate-500">{tr("Min Revenue Required (₹)")}</Label>
                 <Input
                   type="number"
                   value={form.conditions.minRevenue}
@@ -477,7 +478,7 @@ export default function IncentiveSlabsPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold text-slate-500">Min Margin Required (%)</Label>
+                <Label className="text-xs font-bold text-slate-500">{tr("Min Margin Required (%)")}</Label>
                 <Input
                   type="number"
                   value={form.conditions.minMarginPercent}
@@ -503,7 +504,7 @@ export default function IncentiveSlabsPage() {
             <div className="flex gap-3 pt-2">
               <Button variant="outline" onClick={() => setSheetOpen(false)}
                 className="flex-1 h-10 rounded-xl border-slate-200 text-xs font-bold">
-                Cancel
+                {tr("Cancel")}
               </Button>
               <Button onClick={handleSave} disabled={saving}
                 className="flex-1 h-10 rounded-xl gradient-primary text-white border-0 text-xs font-bold">

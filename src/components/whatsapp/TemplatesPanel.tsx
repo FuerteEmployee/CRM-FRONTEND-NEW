@@ -26,6 +26,7 @@ import {
   DialogFooter,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { tr } from "@/lib/i18nText";
 
 interface Template {
   id: string;
@@ -123,11 +124,11 @@ export function TemplatesPanel() {
   const pickImage = (file?: File | null) => {
     if (!file) return;
     if (!/^image\/(jpeg|png)$/.test(file.type)) {
-      toast({ title: "Use a JPG or PNG image", variant: "destructive" });
+      toast({ title: tr("Use a JPG or PNG image"), variant: "destructive" });
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      toast({ title: "Image is larger than 5 MB", variant: "destructive" });
+      toast({ title: tr("Image is larger than 5 MB"), variant: "destructive" });
       return;
     }
     setImage(file);
@@ -154,13 +155,13 @@ export function TemplatesPanel() {
       return whatsappCampaignService.createTemplate(payload);
     },
     onSuccess: () => {
-      toast({ title: "Submitted to Meta for review", description: "It will show up here as Pending until Meta approves it." });
+      toast({ title: tr("Submitted to Meta for review"), description: tr("It will show up here as Pending until Meta approves it.") });
       setOpen(false);
       reset();
       queryClient.invalidateQueries({ queryKey: ["whatsapp-templates-all"] });
       queryClient.invalidateQueries({ queryKey: ["whatsapp-templates"] });
     },
-    onError: (err: any) => toast({ title: "Submission failed", description: err.message, variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Submission failed"), description: err.message, variant: "destructive" }),
   });
 
   const missingExample = examples.some((e) => !e.trim());
@@ -178,43 +179,43 @@ export function TemplatesPanel() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <p className="text-sm text-muted-foreground">
-          Templates still need Meta's approval before they can be used — this only saves the trip to WhatsApp Manager.
+          {tr("Templates still need Meta's approval before they can be used — this only saves the trip to WhatsApp Manager.")}
         </p>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={refreshFromMeta} disabled={refreshing || isRefetching}>
-            <RefreshCw className={`h-4 w-4 mr-1 ${refreshing || isRefetching ? "animate-spin" : ""}`} /> Refresh
+            <RefreshCw className={`h-4 w-4 mr-1 ${refreshing || isRefetching ? "animate-spin" : ""}`} /> {tr("Refresh")}
           </Button>
           <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) reset(); }}>
             <DialogTrigger asChild>
-              <Button size="sm"><Plus className="h-4 w-4 mr-1" /> Create Template</Button>
+              <Button size="sm"><Plus className="h-4 w-4 mr-1" /> {tr("Create Template")}</Button>
             </DialogTrigger>
             <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
-                <DialogTitle>Create WhatsApp Template</DialogTitle>
+                <DialogTitle>{tr("Create WhatsApp Template")}</DialogTitle>
               </DialogHeader>
               <div className="grid gap-4 md:grid-cols-[1fr_240px]">
                 <div className="space-y-3">
                   <div>
-                    <Label>Name</Label>
+                    <Label>{tr("Name")}</Label>
                     <Input
                       value={form.name}
                       onChange={(e) => setForm({ ...form, name: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "_") })}
-                      placeholder="e.g. diwali_offer_2026"
+                      placeholder={tr("e.g. diwali_offer_2026")}
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <Label>Category</Label>
+                      <Label>{tr("Category")}</Label>
                       <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
                         <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="MARKETING">Marketing (offers, news)</SelectItem>
-                          <SelectItem value="UTILITY">Utility (order / payment updates)</SelectItem>
+                          <SelectItem value="MARKETING">{tr("Marketing (offers, news)")}</SelectItem>
+                          <SelectItem value="UTILITY">{tr("Utility (order / payment updates)")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     <div>
-                      <Label>Language</Label>
+                      <Label>{tr("Language")}</Label>
                       <Select value={form.language} onValueChange={(v) => setForm({ ...form, language: v })}>
                         <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>
@@ -227,7 +228,7 @@ export function TemplatesPanel() {
                   </div>
 
                   <div>
-                    <Label>Header (optional)</Label>
+                    <Label>{tr("Header (optional)")}</Label>
                     <div className="flex gap-2 mt-1">
                       {(["NONE", "TEXT", "IMAGE"] as HeaderType[]).map((h) => (
                         <Button
@@ -247,13 +248,13 @@ export function TemplatesPanel() {
                         value={form.header}
                         maxLength={60}
                         onChange={(e) => setForm({ ...form, header: e.target.value })}
-                        placeholder="e.g. Special offer for you"
+                        placeholder={tr("e.g. Special offer for you")}
                       />
                     )}
                     {form.headerType === "IMAGE" && (
                       <div className="mt-2 rounded-md border border-primary/30 bg-primary/5 p-3 space-y-2">
                         <div className="flex items-center gap-2 text-sm font-medium">
-                          <ImageIcon className="h-4 w-4" /> Sample image <Badge variant="outline">Required by Meta</Badge>
+                          <ImageIcon className="h-4 w-4" /> {tr("Sample image")} <Badge variant="outline">{tr("Required by Meta")}</Badge>
                         </div>
                         <div className="flex items-center gap-2">
                           <label className="flex flex-1 items-center gap-2 border rounded-md bg-background px-3 py-2 cursor-pointer text-sm text-muted-foreground min-w-0">
@@ -268,20 +269,19 @@ export function TemplatesPanel() {
                           </label>
                           {image && (
                             <Button type="button" variant="outline" size="sm" onClick={() => setImage(null)}>
-                              <X className="h-4 w-4 mr-1" /> Remove
+                              <X className="h-4 w-4 mr-1" /> {tr("Remove")}
                             </Button>
                           )}
                         </div>
                         <p className="text-xs text-muted-foreground">
-                          Only for Meta's review — every campaign can send its own image. JPG or PNG, max 5 MB,
-                          recommended 1080×1080 (square) or 1080×566 (landscape).
+                          {tr("Only for Meta's review — every campaign can send its own image. JPG or PNG, max 5 MB, recommended 1080×1080 (square) or 1080×566 (landscape).")}
                         </p>
                       </div>
                     )}
                   </div>
 
                   <div>
-                    <Label>Body</Label>
+                    <Label>{tr("Body")}</Label>
                     <Textarea
                       value={form.body}
                       onChange={(e) => setForm({ ...form, body: e.target.value })}
@@ -289,13 +289,13 @@ export function TemplatesPanel() {
                       rows={4}
                     />
                     <p className="text-xs text-muted-foreground mt-1">
-                      {"{{1}}"} is filled with each person's name. Add {"{{2}}"}, {"{{3}}"}… for values you type in the campaign.
+                      {"{{1}}"} {tr("is filled with each person's name. Add")} {"{{2}}"}, {"{{3}}"}{tr("… for values you type in the campaign.")}
                     </p>
                   </div>
 
                   {varCount > 0 && (
                     <div className="space-y-2 rounded-md border p-3">
-                      <Label className="text-xs">Example values (Meta needs one for each variable)</Label>
+                      <Label className="text-xs">{tr("Example values (Meta needs one for each variable)")}</Label>
                       {examples.map((ex, i) => (
                         <div key={i} className="flex items-center gap-2">
                           <span className="w-12 text-xs text-muted-foreground">{`{{${i + 1}}}`}</span>
@@ -310,13 +310,13 @@ export function TemplatesPanel() {
                   )}
 
                   <div>
-                    <Label>Footer (optional)</Label>
+                    <Label>{tr("Footer (optional)")}</Label>
                     <Input value={form.footer} maxLength={60} onChange={(e) => setForm({ ...form, footer: e.target.value })} />
                   </div>
                 </div>
 
                 <div>
-                  <Label className="text-xs">Preview</Label>
+                  <Label className="text-xs">{tr("Preview")}</Label>
                   <div className="mt-1 rounded-lg bg-[#efeae2] p-3">
                     <div className="rounded-lg bg-white shadow-sm overflow-hidden text-sm">
                       {form.headerType === "IMAGE" &&
@@ -339,7 +339,7 @@ export function TemplatesPanel() {
               <DialogFooter>
                 <Button onClick={() => createMutation.mutate()} disabled={createMutation.isPending || !canSubmit}>
                   {createMutation.isPending && <Loader2 className="h-4 w-4 mr-1 animate-spin" />}
-                  Submit to Meta
+                  {tr("Submit to Meta")}
                 </Button>
               </DialogFooter>
             </DialogContent>
@@ -348,11 +348,11 @@ export function TemplatesPanel() {
       </div>
 
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">Loading…</p>
+        <p className="text-sm text-muted-foreground">{tr("Loading…")}</p>
       ) : templates.length === 0 ? (
         <Card>
           <CardContent className="py-8 text-center text-sm text-muted-foreground">
-            No templates yet — create one above, or add one directly in Meta WhatsApp Manager.
+            {tr("No templates yet — create one above, or add one directly in Meta WhatsApp Manager.")}
           </CardContent>
         </Card>
       ) : (
@@ -364,14 +364,14 @@ export function TemplatesPanel() {
                   <div className="font-medium flex items-center gap-2">
                     {t.label}
                     {t.headerFormat === "IMAGE" && (
-                      <Badge variant="outline" className="gap-1"><ImageIcon className="h-3 w-3" /> Image</Badge>
+                      <Badge variant="outline" className="gap-1"><ImageIcon className="h-3 w-3" /> {tr("Image")}</Badge>
                     )}
                   </div>
                   <div className="text-xs text-muted-foreground truncate">
                     {t.category} · {t.language} · {t.body}
                   </div>
                   {t.status === "REJECTED" && t.rejectedReason && (
-                    <div className="text-xs text-red-600 mt-0.5">Meta: {t.rejectedReason.replace(/_/g, " ").toLowerCase()}</div>
+                    <div className="text-xs text-red-600 mt-0.5">{tr("Meta:")} {t.rejectedReason.replace(/_/g, " ").toLowerCase()}</div>
                   )}
                 </div>
                 <Badge variant="outline" className={STATUS_STYLES[t.status] || ""}>

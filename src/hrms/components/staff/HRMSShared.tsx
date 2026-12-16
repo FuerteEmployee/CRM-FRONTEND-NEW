@@ -4,6 +4,7 @@ import { cn } from "@/hrms/lib/utils";
 import { Navigation, RefreshCw, Signal, Users } from "lucide-react";
 import { format } from "date-fns";
 import { getFileUrl } from "@/hrms/utils/fileUrl";
+import { tr } from "@/lib/i18nText";
 
 // ─── Tiny helpers ────────────────────────────────────────────────────────────
 
@@ -138,10 +139,10 @@ export const PersonnelCard = ({ emp, loc, isActive, isLive, isStale, onClick, is
             {emp.name}
           </p>
           {isStale && (
-            <span className="shrink-0 text-[9px] font-bold uppercase tracking-wider bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md">⚠ Stale</span>
+            <span className="shrink-0 text-[9px] font-bold uppercase tracking-wider bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md">{tr("⚠ Stale")}</span>
           )}
           {!isStale && isSales && (
-            <span className="shrink-0 text-[9px] font-bold uppercase tracking-wider bg-indigo-100 text-indigo-600 px-1.5 py-0.5 rounded-md">Sales</span>
+            <span className="shrink-0 text-[9px] font-bold uppercase tracking-wider bg-indigo-100 text-indigo-600 px-1.5 py-0.5 rounded-md">{tr("Sales")}</span>
           )}
         </div>
         <div className="flex items-center justify-between">

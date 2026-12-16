@@ -55,6 +55,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/hrms/components/ui/form";
+import { tr } from "@/lib/i18nText";
 
 const designationSchema = z.object({
   name: z.string().min(2, "Designation name must be at least 2 characters"),
@@ -133,13 +134,13 @@ export default function DesignationPage() {
       await designationService.delete(id);
       setDesignations(designations.filter((d) => d._id !== id));
       toast({
-        title: "Designation Deleted",
-        description: "The designation has been removed successfully.",
+        title: tr("Designation Deleted"),
+        description: tr("The designation has been removed successfully."),
         variant: "destructive",
       });
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message || "Failed to delete designation",
         variant: "destructive",
       });
@@ -153,14 +154,14 @@ export default function DesignationPage() {
         const updated = await designationService.update(editingDesg._id, values);
         setDesignations(designations.map((d) => (d._id === editingDesg._id ? updated : d)));
         toast({
-          title: "Designation Updated",
+          title: tr("Designation Updated"),
           description: `${updated.name} has been updated.`,
         });
       } else {
         const newDesg = await designationService.create(values);
         setDesignations([...designations, newDesg]);
         toast({
-          title: "Designation Created",
+          title: tr("Designation Created"),
           description: `${newDesg.name} has been added.`,
         });
       }
@@ -168,7 +169,7 @@ export default function DesignationPage() {
       setEditingDesg(null);
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message || "Something went wrong.",
         variant: "destructive",
       });
@@ -197,7 +198,7 @@ export default function DesignationPage() {
                 className="rounded-md gradient-primary text-white border-0 shadow-sm hover:opacity-95 px-4 h-9 font-medium text-xs flex items-center gap-2"
               >
                 <Plus className="h-4 w-4" />
-                Add Designation
+                {tr("Add Designation")}
               </Button>
             </DialogTrigger>
           )}
@@ -212,7 +213,7 @@ export default function DesignationPage() {
                     {editingDesg ? "Update Designation" : "New Designation"}
                   </DialogTitle>
                   <DialogDescription className="text-muted-foreground font-medium">
-                    Define position names and official titles.
+                    {tr("Define position names and official titles.")}
                   </DialogDescription>
                 </div>
               </div>
@@ -226,9 +227,9 @@ export default function DesignationPage() {
                     name="name"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-xs font-bold text-foreground/70">Name <span className="text-red-500 font-bold ml-0.5">*</span></FormLabel>
+                        <FormLabel className="text-xs font-bold text-foreground/70">{tr("Name")} <span className="text-red-500 font-bold ml-0.5">*</span></FormLabel>
                         <FormControl>
-                          <Input placeholder="e.g. Senior Manager" {...field} className="h-12 rounded-xl" />
+                          <Input placeholder={tr("e.g. Senior Manager")} {...field} className="h-12 rounded-xl" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -239,9 +240,9 @@ export default function DesignationPage() {
                     name="code"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-xs font-bold text-foreground/70">Short Code <span className="text-red-500 font-bold ml-0.5">*</span></FormLabel>
+                        <FormLabel className="text-xs font-bold text-foreground/70">{tr("Short Code")} <span className="text-red-500 font-bold ml-0.5">*</span></FormLabel>
                         <FormControl>
-                          <Input placeholder="e.g. SNR-MGR" {...field} className="h-12 rounded-xl" />
+                          <Input placeholder={tr("e.g. SNR-MGR")} {...field} className="h-12 rounded-xl" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -254,9 +255,9 @@ export default function DesignationPage() {
                   name="description"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-xs font-bold text-foreground/70">Description</FormLabel>
+                      <FormLabel className="text-xs font-bold text-foreground/70">{tr("Description")}</FormLabel>
                       <FormControl>
-                        <Input placeholder="Position details..." {...field} className="h-12 rounded-xl" />
+                        <Input placeholder={tr("Position details...")} {...field} className="h-12 rounded-xl" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -265,7 +266,7 @@ export default function DesignationPage() {
 
                 <DialogFooter className="py-6 pt-2 flex items-center gap-3">
                   <Button variant="ghost" type="button" onClick={() => { setIsAddOpen(false); setEditingDesg(null); }} className="rounded-xl h-12">
-                    Cancel
+                    {tr("Cancel")}
                   </Button>
                   <Button disabled={isSubmitting} type="submit" className="flex-1 rounded-xl h-12 gradient-primary font-bold shadow-glow">
                     {isSubmitting && <div className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2" />}
@@ -285,16 +286,16 @@ export default function DesignationPage() {
               <Users className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-xl font-bold tracking-tight">Designation List</h2>
+              <h2 className="text-xl font-bold tracking-tight">{tr("Designation List")}</h2>
               <p className="text-[10px] font-bold text-muted-foreground tracking-widest">
-                {filteredDesignations.length} Active Designations
+                {filteredDesignations.length} {tr("Active Designations")}
               </p>
             </div>
           </div>
           <div className="relative w-full sm:w-64">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/60" />
             <Input
-              placeholder="Search designations..."
+              placeholder={tr("Search designations...")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9 h-11 rounded-xl border-gray-200 bg-white"
@@ -329,7 +330,7 @@ export default function DesignationPage() {
               ),
             },
             {
-              header: <div className="sticky right-0 bg-inherit px-3 z-20 text-right">Actions</div>,
+              header: <div className="sticky right-0 bg-inherit px-3 z-20 text-right">{tr("Actions")}</div>,
               className: "sticky right-0 bg-inherit z-10 text-right border-l border-slate-50 shadow-[-12px_0_15px_-12px_rgba(0,0,0,0.1)]",
               accessorKey: (d) => (
                 <div className="flex items-center justify-end gap-2 pr-2">

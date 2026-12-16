@@ -36,6 +36,7 @@ import {
   platformColor,
   platformLabel,
 } from "@/components/social/SocialShared";
+import { tr } from "@/lib/i18nText";
 
 const formatNumber = (v: any) =>
   v === null || v === undefined || Number.isNaN(Number(v)) ? "N/A" : Number(v).toLocaleString();
@@ -135,13 +136,13 @@ export default function SocialAnalytics() {
           onToChange={setTo}
           extra={
             <Select value={period} onValueChange={(v) => setPeriod(v as any)}>
-              <SelectTrigger className="w-full sm:w-[150px]" aria-label="Period">
+              <SelectTrigger className="w-full sm:w-[150px]" aria-label={tr("Period")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="daily">Daily</SelectItem>
-                <SelectItem value="weekly">Weekly</SelectItem>
-                <SelectItem value="monthly">Monthly</SelectItem>
+                <SelectItem value="daily">{tr("Daily")}</SelectItem>
+                <SelectItem value="weekly">{tr("Weekly")}</SelectItem>
+                <SelectItem value="monthly">{tr("Monthly")}</SelectItem>
               </SelectContent>
             </Select>
           }
@@ -218,15 +219,15 @@ export default function SocialAnalytics() {
                       </div>
                       <div className="grid grid-cols-3 gap-2 text-center">
                         <div className="rounded-md bg-muted/40 py-1.5">
-                          <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Engagement</p>
+                          <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{tr("Engagement")}</p>
                           <p className="text-sm font-semibold tabular-nums"><MetricValue value={row.engagement} /></p>
                         </div>
                         <div className="rounded-md bg-muted/40 py-1.5">
-                          <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Views</p>
+                          <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{tr("Views")}</p>
                           <p className="text-sm font-semibold tabular-nums"><MetricValue value={row.views} /></p>
                         </div>
                         <div className="rounded-md bg-muted/40 py-1.5">
-                          <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Reach</p>
+                          <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{tr("Reach")}</p>
                           <p className="text-sm font-semibold tabular-nums"><MetricValue value={row.reach} /></p>
                         </div>
                       </div>
@@ -239,8 +240,8 @@ export default function SocialAnalytics() {
             <div className="grid gap-6 lg:grid-cols-2">
               <Card className="shadow-sm min-w-0">
                 <CardHeader>
-                  <CardTitle className="text-base">Engagement Trends ({period})</CardTitle>
-                  <CardDescription>Likes, comments, and shares over time</CardDescription>
+                  <CardTitle className="text-base">{tr("Engagement Trends (")}{period})</CardTitle>
+                  <CardDescription>{tr("Likes, comments, and shares over time")}</CardDescription>
                 </CardHeader>
                 <CardContent className="h-80">
                   {trends.length === 0 ? (
@@ -304,8 +305,8 @@ export default function SocialAnalytics() {
 
               <Card className="shadow-sm min-w-0">
                 <CardHeader>
-                  <CardTitle className="text-base">Platform Comparison</CardTitle>
-                  <CardDescription>Engagement (solid) and views (light) per platform, in each brand colour</CardDescription>
+                  <CardTitle className="text-base">{tr("Platform Comparison")}</CardTitle>
+                  <CardDescription>{tr("Engagement (solid) and views (light) per platform, in each brand colour")}</CardDescription>
                 </CardHeader>
                 <CardContent className="h-80 flex flex-col">
                   {platformPerformance.length === 0 ? (
@@ -364,8 +365,8 @@ export default function SocialAnalytics() {
 
             <Card className="shadow-sm">
               <CardHeader>
-                <CardTitle className="text-base">Platform-wise Metrics & Data Sources</CardTitle>
-                <CardDescription>Totals from synced posts plus account-level insights where the platform provides them</CardDescription>
+                <CardTitle className="text-base">{tr("Platform-wise Metrics & Data Sources")}</CardTitle>
+                <CardDescription>{tr("Totals from synced posts plus account-level insights where the platform provides them")}</CardDescription>
               </CardHeader>
               <CardContent className="p-0">
                 {platformPerformance.length === 0 ? (
@@ -375,16 +376,16 @@ export default function SocialAnalytics() {
                     <table className="w-full min-w-[860px] text-sm">
                       <thead className="bg-muted/40">
                         <tr className="border-b text-left text-xs text-muted-foreground">
-                          <th className="py-2.5 px-4 font-medium">Platform</th>
-                          <th className="py-2.5 pr-4 font-medium text-right">Posts</th>
-                          <th className="py-2.5 pr-4 font-medium text-right">Views</th>
-                          <th className="py-2.5 pr-4 font-medium text-right">Likes</th>
-                          <th className="py-2.5 pr-4 font-medium text-right">Comments</th>
-                          <th className="py-2.5 pr-4 font-medium text-right">Shares</th>
-                          <th className="py-2.5 pr-4 font-medium text-right">Reach</th>
-                          <th className="py-2.5 pr-4 font-medium text-right">Impressions</th>
-                          <th className="py-2.5 pr-4 font-medium">Source</th>
-                          <th className="py-2.5 pr-4 font-medium">Last Updated</th>
+                          <th className="py-2.5 px-4 font-medium">{tr("Platform")}</th>
+                          <th className="py-2.5 pr-4 font-medium text-right">{tr("Posts")}</th>
+                          <th className="py-2.5 pr-4 font-medium text-right">{tr("Views")}</th>
+                          <th className="py-2.5 pr-4 font-medium text-right">{tr("Likes")}</th>
+                          <th className="py-2.5 pr-4 font-medium text-right">{tr("Comments")}</th>
+                          <th className="py-2.5 pr-4 font-medium text-right">{tr("Shares")}</th>
+                          <th className="py-2.5 pr-4 font-medium text-right">{tr("Reach")}</th>
+                          <th className="py-2.5 pr-4 font-medium text-right">{tr("Impressions")}</th>
+                          <th className="py-2.5 pr-4 font-medium">{tr("Source")}</th>
+                          <th className="py-2.5 pr-4 font-medium">{tr("Last Updated")}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -425,7 +426,7 @@ export default function SocialAnalytics() {
           </DialogHeader>
           <div className="divide-y rounded-md border">
             {platformPerformance.length === 0 ? (
-              <p className="p-4 text-sm text-muted-foreground">No connected platforms yet.</p>
+              <p className="p-4 text-sm text-muted-foreground">{tr("No connected platforms yet.")}</p>
             ) : (
               platformPerformance.map((row: any) => (
                 <button
@@ -450,8 +451,8 @@ export default function SocialAnalytics() {
             )}
           </div>
           <div className="flex justify-end gap-2 pt-1">
-            <Button variant="outline" size="sm" onClick={() => openList("comments")}>View comments</Button>
-            <Button size="sm" onClick={() => openList("posts")}>View posts</Button>
+            <Button variant="outline" size="sm" onClick={() => openList("comments")}>{tr("View comments")}</Button>
+            <Button size="sm" onClick={() => openList("posts")}>{tr("View posts")}</Button>
           </div>
         </DialogContent>
       </Dialog>

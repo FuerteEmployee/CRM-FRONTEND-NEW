@@ -16,6 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Loader2, Zap } from "lucide-react";
 import { usePermissions } from "@/hooks/usePermissions";
+import { tr } from "@/lib/i18nText";
 
 interface LeadStatus {
   _id: string;
@@ -50,25 +51,25 @@ export default function SetupLeadsStatuses() {
     mutationFn: (items: string[]) => leadService.bulkCreateStatus({ items }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["lead-statuses"] });
-      toast({ title: "Success", description: "Bulk create successful" });
+      toast({ title: tr("Success"), description: tr("Bulk create successful") });
       setIsBulkModalOpen(false);
       setBulkNames("");
     },
-    onError: () => toast({ title: "Error", variant: "destructive", description: "Failed to bulk create" }),
+    onError: () => toast({ title: tr("Error"), variant: "destructive", description: tr("Failed to bulk create") }),
   });
   const createMutation = useMutation({
     mutationFn: (data: any) => leadService.createStatus(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["lead-statuses"] });
       toast({
-        title: "Success",
-        description: "Lead status created successfully",
+        title: tr("Success"),
+        description: tr("Lead status created successfully"),
       });
       setIsOpen(false);
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -81,14 +82,14 @@ export default function SetupLeadsStatuses() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["lead-statuses"] });
       toast({
-        title: "Success",
-        description: "Lead status updated successfully",
+        title: tr("Success"),
+        description: tr("Lead status updated successfully"),
       });
       setIsOpen(false);
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -100,13 +101,13 @@ export default function SetupLeadsStatuses() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["lead-statuses"] });
       toast({
-        title: "Success",
-        description: "Lead status deleted successfully",
+        title: tr("Success"),
+        description: tr("Lead status deleted successfully"),
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -119,10 +120,10 @@ export default function SetupLeadsStatuses() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["lead-statuses"] });
-      toast({ title: "Deleted", description: "Selected items deleted successfully." });
+      toast({ title: tr("Deleted"), description: tr("Selected items deleted successfully.") });
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: error.message, variant: "destructive" });
     },
   });
 
@@ -155,8 +156,8 @@ export default function SetupLeadsStatuses() {
   const handleSave = () => {
     if (!formData.name) {
       toast({
-        title: "Error",
-        description: "Status Name is required",
+        title: tr("Error"),
+        description: tr("Status Name is required"),
         variant: "destructive",
       });
       return;
@@ -172,7 +173,7 @@ export default function SetupLeadsStatuses() {
 
   const handleBulkSave = () => {
     if (!bulkNames.trim()) {
-      toast({ title: "Error", variant: "destructive", description: "Please enter at least one item" });
+      toast({ title: tr("Error"), variant: "destructive", description: tr("Please enter at least one item") });
       return;
     }
     const names = bulkNames.split(/[\n,]+/).map(n => n.trim()).filter(n => n);
@@ -195,7 +196,7 @@ export default function SetupLeadsStatuses() {
               className="flex items-center gap-2 h-11 px-6 rounded-xl border-border hover:border-primary/50 hover:bg-primary/5 text-muted-foreground hover:text-primary transition-all duration-200 font-black text-[10px] uppercase tracking-widest"
             >
               <Zap className="h-4 w-4" />
-              Bulk Actions
+              {tr("Bulk Actions")}
             </Button>
           )
         }
@@ -219,7 +220,7 @@ export default function SetupLeadsStatuses() {
                   {row.name}
                 </div>
                 <div className="text-[11px] text-muted-foreground font-medium mt-0.5">
-                  Total Leads: {row.totalLeads || 0}
+                  {tr("Total Leads:")} {row.totalLeads || 0}
                 </div>
               </div>
             ),
@@ -251,14 +252,14 @@ export default function SetupLeadsStatuses() {
             <div className="p-6 space-y-6">
               <div className="space-y-2">
                 <Label className="text-[13px] font-bold text-slate-700 flex items-center gap-1">
-                  <span className="text-red-500">*</span> Status Name
+                  <span className="text-red-500">*</span> {tr("Status Name")}
                 </Label>
                 <Input
                   value={formData.name}
                   onChange={(e) =>
                     setFormData({ ...formData, name: e.target.value })
                   }
-                  placeholder="Enter status name..."
+                  placeholder={tr("Enter status name...")}
                   className="h-11 border-slate-200 focus:ring-primary/20 transition-all rounded-lg"
                   disabled={
                     currentStatus
@@ -270,7 +271,7 @@ export default function SetupLeadsStatuses() {
 
               <div className="space-y-2">
                 <Label className="text-[13px] font-bold text-slate-700 flex items-center gap-1">
-                  Color
+                  {tr("Color")}
                 </Label>
                 <div className="flex gap-2">
                   <Input
@@ -304,7 +305,7 @@ export default function SetupLeadsStatuses() {
 
               <div className="space-y-2">
                 <Label className="text-[13px] font-bold text-slate-700 flex items-center gap-1">
-                  Order
+                  {tr("Order")}
                 </Label>
                 <Input
                   type="number"
@@ -328,7 +329,7 @@ export default function SetupLeadsStatuses() {
                 onClick={() => setIsOpen(false)}
                 className="px-6 h-10 border-slate-200 hover:bg-slate-100 text-foreground font-semibold rounded-lg transition-all"
               >
-                Close
+                {tr("Close")}
               </Button>
               <Button
                 type="submit"
@@ -357,19 +358,19 @@ export default function SetupLeadsStatuses() {
         <DialogContent className="sm:max-w-[500px] p-0 overflow-hidden rounded-xl">
           <DialogHeader className="px-6 py-4 border-b">
             <DialogTitle className="text-lg font-semibold text-gray-800">
-              Bulk Create Lead Statuses
+              {tr("Bulk Create Lead Statuses")}
             </DialogTitle>
           </DialogHeader>
           <div className="p-6 space-y-4">
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-foreground">
-                <span className="text-red-500 mr-1">*</span>Item Names (comma or newline separated)
+                <span className="text-red-500 mr-1">*</span>{tr("Item Names (comma or newline separated)")}
               </label>
               <Textarea
                 value={bulkNames}
                 onChange={(e) => setBulkNames(e.target.value)}
                 className="w-full min-h-[120px] p-3 border border-gray-300 rounded-md focus:ring-1 focus:ring-primary focus:outline-none text-gray-800 pb-12"
-                placeholder="Item A, Item B\nItem C"
+                placeholder={tr("Item A, Item B\\nItem C")}
                 disabled={!can("Leads", "Create")}
               />
             </div>
@@ -380,7 +381,7 @@ export default function SetupLeadsStatuses() {
               onClick={() => setIsBulkModalOpen(false)}
               className="bg-white border-gray-300 text-foreground hover:bg-gray-100 px-6 h-10 font-medium"
             >
-              Close
+              {tr("Close")}
             </Button>
             <Button
               onClick={handleBulkSave}

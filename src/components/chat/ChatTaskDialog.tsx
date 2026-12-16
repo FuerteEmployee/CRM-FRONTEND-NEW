@@ -19,6 +19,7 @@ import { projectService } from "@/api/services/project.service";
 import { customerService } from "@/api/services/customer.service";
 import { chatService } from "@/api/services/chat.service";
 import { useToast } from "@/hooks/use-toast";
+import { tr } from "@/lib/i18nText";
 
 export type ChatTaskSource = {
   _id: string;
@@ -120,9 +121,9 @@ export function ChatTaskDialog({ open, onOpenChange, source, chatName, defaultAs
   const save = async () => {
     if (!source || saving) return;
     const title = name.trim();
-    if (!title) return toast({ title: "Task name is required", variant: "destructive" });
-    if (title.length > 255) return toast({ title: "Task name must be at most 255 characters", variant: "destructive" });
-    if (duedate && startdate && duedate < startdate) return toast({ title: "Due date cannot be before the start date", variant: "destructive" });
+    if (!title) return toast({ title: tr("Task name is required"), variant: "destructive" });
+    if (title.length > 255) return toast({ title: tr("Task name must be at most 255 characters"), variant: "destructive" });
+    if (duedate && startdate && duedate < startdate) return toast({ title: tr("Due date cannot be before the start date"), variant: "destructive" });
     if (relatedTo && !relId) return toast({ title: `Please choose the ${relatedTo}`, variant: "destructive" });
 
     setSaving(true);
@@ -143,13 +144,13 @@ export function ChatTaskDialog({ open, onOpenChange, source, chatName, defaultAs
         note = linked?.note || null;
       } catch (err: any) {
         // The task exists; only the files / chat note failed.
-        toast({ title: "Task created, but files or the chat note could not be added", description: err?.message, variant: "destructive" });
+        toast({ title: tr("Task created, but files or the chat note could not be added"), description: err?.message, variant: "destructive" });
       }
-      toast({ title: "Task created", description: title });
+      toast({ title: tr("Task created"), description: title });
       onCreated({ _id: task._id, name: task.name || title }, note);
       onOpenChange(false);
     } catch (err: any) {
-      toast({ title: "Could not create the task", description: err?.message || "Please try again.", variant: "destructive" });
+      toast({ title: tr("Could not create the task"), description: err?.message || "Please try again.", variant: "destructive" });
     } finally {
       setSaving(false);
     }
@@ -159,52 +160,52 @@ export function ChatTaskDialog({ open, onOpenChange, source, chatName, defaultAs
     <Dialog open={open} onOpenChange={(v) => !saving && onOpenChange(v)}>
       <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Create Task from message</DialogTitle>
+          <DialogTitle>{tr("Create Task from message")}</DialogTitle>
         </DialogHeader>
         <div className="space-y-3">
           <div className="space-y-1">
-            <Label htmlFor="chat-task-name" required>Task name</Label>
+            <Label htmlFor="chat-task-name" required>{tr("Task name")}</Label>
             <Input id="chat-task-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={255} />
           </div>
           <div className="space-y-1">
-            <Label htmlFor="chat-task-desc">Description</Label>
+            <Label htmlFor="chat-task-desc">{tr("Description")}</Label>
             <Textarea id="chat-task-desc" value={description} onChange={(e) => setDescription(e.target.value)} rows={5} />
           </div>
           <div className="space-y-1">
-            <Label>Assign to</Label>
-            <SearchableSelect options={staffOptions} value={assignees} onValueChange={setAssignees} multiple placeholder="Select assignees" />
+            <Label>{tr("Assign to")}</Label>
+            <SearchableSelect options={staffOptions} value={assignees} onValueChange={setAssignees} multiple placeholder={tr("Select assignees")} />
           </div>
           <div className="grid grid-cols-3 gap-2">
             <div className="space-y-1">
-              <Label>Priority</Label>
+              <Label>{tr("Priority")}</Label>
               <Select value={priority} onValueChange={setPriority}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="1">Low</SelectItem>
-                  <SelectItem value="2">Medium</SelectItem>
-                  <SelectItem value="3">High</SelectItem>
-                  <SelectItem value="4">Urgent</SelectItem>
+                  <SelectItem value="1">{tr("Low")}</SelectItem>
+                  <SelectItem value="2">{tr("Medium")}</SelectItem>
+                  <SelectItem value="3">{tr("High")}</SelectItem>
+                  <SelectItem value="4">{tr("Urgent")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1">
-              <Label htmlFor="chat-task-start">Start date</Label>
+              <Label htmlFor="chat-task-start">{tr("Start date")}</Label>
               <Input id="chat-task-start" type="date" value={startdate} onChange={(e) => setStartdate(e.target.value)} />
             </div>
             <div className="space-y-1">
-              <Label htmlFor="chat-task-due">Due date</Label>
+              <Label htmlFor="chat-task-due">{tr("Due date")}</Label>
               <Input id="chat-task-due" type="date" value={duedate} min={startdate || undefined} onChange={(e) => setDuedate(e.target.value)} />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div className="space-y-1">
-              <Label>Related to</Label>
+              <Label>{tr("Related to")}</Label>
               <Select value={relatedTo || "none"} onValueChange={(v) => { setRelatedTo(v === "none" ? "" : (v as any)); setRelId(""); }}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="none">Nothing</SelectItem>
-                  <SelectItem value="project">Project</SelectItem>
-                  <SelectItem value="customer">Customer</SelectItem>
+                  <SelectItem value="none">{tr("Nothing")}</SelectItem>
+                  <SelectItem value="project">{tr("Project")}</SelectItem>
+                  <SelectItem value="customer">{tr("Customer")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -224,18 +225,18 @@ export function ChatTaskDialog({ open, onOpenChange, source, chatName, defaultAs
             <label className="flex items-center gap-2 text-sm cursor-pointer">
               <Checkbox checked={copyFiles} onCheckedChange={(v) => setCopyFiles(!!v)} />
               <Paperclip className="h-3.5 w-3.5 text-muted-foreground" />
-              Attach the message's {fileCount === 1 ? "file" : `${fileCount} files`} to the task
+              {tr("Attach the message's")} {fileCount === 1 ? "file" : `${fileCount} files`} {tr("to the task")}
             </label>
           )}
           <label className="flex items-center gap-2 text-sm cursor-pointer">
             <Checkbox checked={postNote} onCheckedChange={(v) => setPostNote(!!v)} />
-            Post "📋 Task created" in this chat
+            {tr("Post \"📋 Task created\" in this chat")}
           </label>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>Cancel</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>{tr("Cancel")}</Button>
           <Button onClick={save} disabled={saving}>
-            {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}Create Task
+            {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}{tr("Create Task")}
           </Button>
         </DialogFooter>
       </DialogContent>

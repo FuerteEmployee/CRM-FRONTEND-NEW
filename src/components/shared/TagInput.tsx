@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { tagService } from "@/api/services/tag.service";
+import { tr } from "@/lib/i18nText";
 
 /**
  * "+ tag" box used on every tag field (Tasks, Leads, Projects, Tickets,
@@ -146,7 +147,7 @@ export function TagInput({ value, onChange, readOnly, disabled, placeholder = "N
               type="button"
               className="inline-flex items-center gap-1 rounded-md border border-dashed border-primary/40 px-2 py-0.5 text-xs font-semibold text-primary hover:bg-primary/5"
             >
-              <Plus className="h-3 w-3" /> Add tag
+              <Plus className="h-3 w-3" /> {tr("Add tag")}
             </button>
           </PopoverTrigger>
           <PopoverContent
@@ -160,7 +161,7 @@ export function TagInput({ value, onChange, readOnly, disabled, placeholder = "N
               <CommandInput
                 value={query}
                 onValueChange={(v) => { setQuery(v); setError(""); }}
-                placeholder="Search or type a new tag"
+                placeholder={tr("Search or type a new tag")}
                 maxLength={TAG_MAX_LENGTH + 10}
                 onKeyDown={(e) => {
                   // Enter with nothing highlighted (e.g. list still loading) still creates.
@@ -175,7 +176,7 @@ export function TagInput({ value, onChange, readOnly, disabled, placeholder = "N
                   <CommandGroup>
                     <CommandItem value={`__create__${q}`} onSelect={createAndAttach} disabled={saving}>
                       {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
-                      <span className="truncate">Create "{q}"</span>
+                      <span className="truncate">{tr("Create \"")}{q}"</span>
                     </CommandItem>
                   </CommandGroup>
                 )}
@@ -254,8 +255,8 @@ export function AddCompanyTag({ onAdded }: { onAdded?: (name: string) => void })
         <input
           value={name}
           onChange={(e) => { setName(e.target.value); setError(""); }}
-          placeholder="New tag name"
-          aria-label="New tag name"
+          placeholder={tr("New tag name")}
+          aria-label={tr("New tag name")}
           className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
         <button
@@ -263,7 +264,7 @@ export function AddCompanyTag({ onAdded }: { onAdded?: (name: string) => void })
           disabled={saving}
           className="inline-flex h-9 shrink-0 items-center gap-1 rounded-md bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
         >
-          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Add tag
+          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} {tr("Add tag")}
         </button>
       </div>
       <p className={cn("text-xs", error ? "text-rose-500 font-semibold" : "text-muted-foreground")}>

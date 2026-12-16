@@ -17,6 +17,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { vendorService } from "@/api/services/vendor.service";
+import { tr } from "@/lib/i18nText";
 
 export interface VendorRecord {
   _id: string;
@@ -52,7 +53,7 @@ export function VendorSelect({ value, onChange, disabled }: VendorSelectProps) {
 
   const handleCreateVendor = async () => {
     if (!newVendor.company_name.trim()) {
-      toast({ title: "Error", description: "Vendor name is required", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Vendor name is required"), variant: "destructive" });
       return;
     }
     setCreating(true);
@@ -62,9 +63,9 @@ export function VendorSelect({ value, onChange, disabled }: VendorSelectProps) {
       onChange(created);
       setIsAddOpen(false);
       setNewVendor(emptyNewVendor);
-      toast({ title: "Success", description: "Vendor created and selected" });
+      toast({ title: tr("Success"), description: tr("Vendor created and selected") });
     } catch (err: any) {
-      toast({ title: "Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message, variant: "destructive" });
     } finally {
       setCreating(false);
     }
@@ -86,9 +87,9 @@ export function VendorSelect({ value, onChange, disabled }: VendorSelectProps) {
         </PopoverTrigger>
         <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
           <Command shouldFilter={true}>
-            <CommandInput placeholder="Search by name, GSTIN, phone, email..." />
+            <CommandInput placeholder={tr("Search by name, GSTIN, phone, email...")} />
             <CommandList>
-              <CommandEmpty>No vendor found.</CommandEmpty>
+              <CommandEmpty>{tr("No vendor found.")}</CommandEmpty>
               <CommandGroup>
                 {vendors.map((v) => (
                   <CommandItem
@@ -116,7 +117,7 @@ export function VendorSelect({ value, onChange, disabled }: VendorSelectProps) {
                 className="w-full justify-start gap-2 text-xs font-bold text-primary"
                 onClick={() => { setOpen(false); setIsAddOpen(true); }}
               >
-                <Plus className="h-3.5 w-3.5" /> Add new vendor
+                <Plus className="h-3.5 w-3.5" /> {tr("Add new vendor")}
               </Button>
             </div>
           </Command>
@@ -146,11 +147,11 @@ export function VendorSelect({ value, onChange, disabled }: VendorSelectProps) {
       <Dialog open={isAddOpen} onOpenChange={(o) => { setIsAddOpen(o); if (!o) setNewVendor(emptyNewVendor); }}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Add New Vendor</DialogTitle>
+            <DialogTitle>{tr("Add New Vendor")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-3 py-2">
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold">* Company Name</Label>
+              <Label className="text-xs font-bold">{tr("* Company Name")}</Label>
               <Input
                 value={newVendor.company_name}
                 onChange={(e) => setNewVendor((p) => ({ ...p, company_name: e.target.value }))}
@@ -158,7 +159,7 @@ export function VendorSelect({ value, onChange, disabled }: VendorSelectProps) {
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold">GST Number</Label>
+              <Label className="text-xs font-bold">{tr("GST Number")}</Label>
               <Input
                 value={newVendor.gst_number}
                 onChange={(e) => setNewVendor((p) => ({ ...p, gst_number: e.target.value.toUpperCase() }))}
@@ -166,7 +167,7 @@ export function VendorSelect({ value, onChange, disabled }: VendorSelectProps) {
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold">Phone</Label>
+              <Label className="text-xs font-bold">{tr("Phone")}</Label>
               <Input
                 value={newVendor.phone_number}
                 onChange={(e) => setNewVendor((p) => ({ ...p, phone_number: e.target.value }))}
@@ -174,7 +175,7 @@ export function VendorSelect({ value, onChange, disabled }: VendorSelectProps) {
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold">Email</Label>
+              <Label className="text-xs font-bold">{tr("Email")}</Label>
               <Input
                 value={newVendor.email}
                 onChange={(e) => setNewVendor((p) => ({ ...p, email: e.target.value }))}
@@ -182,7 +183,7 @@ export function VendorSelect({ value, onChange, disabled }: VendorSelectProps) {
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold">Address</Label>
+              <Label className="text-xs font-bold">{tr("Address")}</Label>
               <Input
                 value={newVendor.address}
                 onChange={(e) => setNewVendor((p) => ({ ...p, address: e.target.value }))}
@@ -191,7 +192,7 @@ export function VendorSelect({ value, onChange, disabled }: VendorSelectProps) {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => { setIsAddOpen(false); setNewVendor(emptyNewVendor); }}>Cancel</Button>
+            <Button variant="ghost" onClick={() => { setIsAddOpen(false); setNewVendor(emptyNewVendor); }}>{tr("Cancel")}</Button>
             <Button onClick={handleCreateVendor} disabled={creating}>
               {creating ? "Creating..." : "Create & Select"}
             </Button>

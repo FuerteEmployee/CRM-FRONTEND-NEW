@@ -18,6 +18,7 @@ import {
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { quotationTypeService } from "@/api/services/quotationType.service";
 import { toast } from "sonner";
+import { tr } from "@/lib/i18nText";
 
 const DEFAULT_THEME = {
   primaryColor: "#3592ea",
@@ -68,7 +69,7 @@ const SetupQuotationTypes = () => {
     mutationFn: (data: any) => quotationTypeService.createQuotationType(data),
     onSuccess: () => {
       invalidate();
-      toast.success("Quotation type created");
+      toast.success(tr("Quotation type created"));
       setIsModalOpen(false);
     },
     onError: (err: any) => toast.error(err?.response?.data?.message || err.message || "Failed to create quotation type"),
@@ -78,7 +79,7 @@ const SetupQuotationTypes = () => {
     mutationFn: ({ id, data }: { id: string; data: any }) => quotationTypeService.updateQuotationType(id, data),
     onSuccess: () => {
       invalidate();
-      toast.success("Quotation type updated");
+      toast.success(tr("Quotation type updated"));
       setIsModalOpen(false);
     },
     onError: (err: any) => toast.error(err?.response?.data?.message || err.message || "Failed to update quotation type"),
@@ -88,7 +89,7 @@ const SetupQuotationTypes = () => {
     mutationFn: (id: string) => quotationTypeService.deleteQuotationType(id),
     onSuccess: () => {
       invalidate();
-      toast.success("Quotation type deleted");
+      toast.success(tr("Quotation type deleted"));
     },
     onError: (err: any) => toast.error(err?.response?.data?.message || err.message || "Failed to delete quotation type"),
   });
@@ -135,9 +136,9 @@ const SetupQuotationTypes = () => {
       <div className="space-y-6 animate-fade-in pb-10">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Quotation Maker — Types</h1>
+            <h1 className="text-2xl font-bold tracking-tight">{tr("Quotation Maker — Types")}</h1>
             <p className="text-muted-foreground text-sm font-medium">
-              Define the quotation types shown under "Quotation Maker" in the sidebar, each with its own PDF theme
+              {tr("Define the quotation types shown under \"Quotation Maker\" in the sidebar, each with its own PDF theme")}
             </p>
           </div>
           <Button
@@ -145,7 +146,7 @@ const SetupQuotationTypes = () => {
             onClick={() => openModal()}
           >
             <Plus className="h-4 w-4" />
-            New Quotation Type
+            {tr("New Quotation Type")}
           </Button>
         </div>
 
@@ -154,7 +155,7 @@ const SetupQuotationTypes = () => {
             <div className="flex-1 max-w-sm relative group">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
               <Input
-                placeholder="Search quotation types..."
+                placeholder={tr("Search quotation types...")}
                 className="pl-10 h-9 rounded-lg border-border/40 bg-background focus-visible:ring-primary/20"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -166,13 +167,13 @@ const SetupQuotationTypes = () => {
               <Table>
                 <TableHeader>
                   <TableRow className="hover:bg-transparent">
-                    <TableHead>Icon</TableHead>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Format</TableHead>
-                    <TableHead>Theme</TableHead>
-                    <TableHead>Order</TableHead>
-                    <TableHead>Active</TableHead>
-                    <TableHead className={STICKY_ACTION_HEAD}>Options</TableHead>
+                    <TableHead>{tr("Icon")}</TableHead>
+                    <TableHead>{tr("Name")}</TableHead>
+                    <TableHead>{tr("Format")}</TableHead>
+                    <TableHead>{tr("Theme")}</TableHead>
+                    <TableHead>{tr("Order")}</TableHead>
+                    <TableHead>{tr("Active")}</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>{tr("Options")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -246,7 +247,7 @@ const SetupQuotationTypes = () => {
                             <FileBarChart className="h-8 w-8" />
                           </div>
                           <p>
-                            No quotation types yet — create one to add it to the "Quotation Maker" sidebar group
+                            {tr("No quotation types yet — create one to add it to the \"Quotation Maker\" sidebar group")}
                           </p>
                         </div>
                     </TableEmpty>
@@ -265,37 +266,37 @@ const SetupQuotationTypes = () => {
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4 pt-4">
             <div className="space-y-2">
-              <Label>Name</Label>
+              <Label>{tr("Name")}</Label>
               <Input
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                placeholder="e.g. Electrical, Interior, Home Automation"
+                placeholder={tr("e.g. Electrical, Interior, Home Automation")}
                 required
               />
             </div>
             <div className="space-y-2">
-              <Label>Icon (Lucide Component Name)</Label>
+              <Label>{tr("Icon (Lucide Component Name)")}</Label>
               <Input
                 value={formData.icon}
                 onChange={(e) => setFormData({ ...formData, icon: e.target.value })}
-                placeholder="e.g. FileBarChart, Lightbulb, Home"
+                placeholder={tr("e.g. FileBarChart, Lightbulb, Home")}
               />
             </div>
             <div className="space-y-2">
-              <Label>Create-Quotation Format</Label>
+              <Label>{tr("Create-Quotation Format")}</Label>
               <Select value={formData.format} onValueChange={(val) => setFormData({ ...formData, format: val })}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="both">Simple + Pro (user chooses)</SelectItem>
-                  <SelectItem value="simple">Simple only</SelectItem>
-                  <SelectItem value="pro">Pro only</SelectItem>
+                  <SelectItem value="both">{tr("Simple + Pro (user chooses)")}</SelectItem>
+                  <SelectItem value="simple">{tr("Simple only")}</SelectItem>
+                  <SelectItem value="pro">{tr("Pro only")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Order</Label>
+              <Label>{tr("Order")}</Label>
               <Input
                 type="number"
                 value={formData.order}
@@ -308,12 +309,12 @@ const SetupQuotationTypes = () => {
                 checked={formData.active}
                 onCheckedChange={(checked) => setFormData({ ...formData, active: checked as boolean })}
               />
-              <Label htmlFor="active">Active (visible in sidebar)</Label>
+              <Label htmlFor="active">{tr("Active (visible in sidebar)")}</Label>
             </div>
 
             <div className="pt-2 border-t border-border/40">
               <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">
-                Default PDF Theme
+                {tr("Default PDF Theme")}
               </Label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
                 {THEME_FIELDS.map((f) => (
@@ -344,9 +345,9 @@ const SetupQuotationTypes = () => {
 
             <div className="pt-4 flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => setIsModalOpen(false)}>
-                Cancel
+                {tr("Cancel")}
               </Button>
-              <Button type="submit">Save</Button>
+              <Button type="submit">{tr("Save")}</Button>
             </div>
           </form>
         </DialogContent>

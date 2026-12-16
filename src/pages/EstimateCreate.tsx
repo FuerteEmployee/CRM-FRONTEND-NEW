@@ -58,6 +58,7 @@ import { useSettings } from "@/context/SettingsContext";
 import { isTrinetraPilotUser } from "@/lib/trinetraPilot";
 import { canAccessBankDetails } from "@/lib/bankDetailsAccess";
 import { hrmsbranchService } from "@/hrms/services/hrmsbranchService";
+import { tr } from "@/lib/i18nText";
 
 export default function EstimateCreate() {
   const { clientId, id } = useParams();
@@ -417,7 +418,7 @@ export default function EstimateCreate() {
     },
     onError: (error: any) => {
       toast({
-        title: "Error Saving Estimate",
+        title: tr("Error Saving Estimate"),
         description: error.response?.data?.message || "An unexpected error occurred.",
         variant: "destructive"
       });
@@ -426,15 +427,15 @@ export default function EstimateCreate() {
 
   const handleSave = (action: string = "save") => {
     if (canUseBranch && !formData.branch) {
-      toast({ title: "Required Field", description: "Branch is mandatory.", variant: "destructive" });
+      toast({ title: tr("Required Field"), description: tr("Branch is mandatory."), variant: "destructive" });
       return;
     }
     if (!formData.client) {
-      toast({ title: "Required Fields", description: "Customer is mandatory.", variant: "destructive" });
+      toast({ title: tr("Required Fields"), description: tr("Customer is mandatory."), variant: "destructive" });
       return;
     }
     if (formData.date && formData.expirydate && new Date(formData.expirydate) < new Date(formData.date)) {
-      toast({ title: "Invalid Dates", description: "Expiry Date cannot be earlier than Estimate Date.", variant: "destructive" });
+      toast({ title: tr("Invalid Dates"), description: tr("Expiry Date cannot be earlier than Estimate Date."), variant: "destructive" });
       return;
     }
 
@@ -474,7 +475,7 @@ export default function EstimateCreate() {
             </Button>
             <div>
               <h1 className="text-2xl font-black tracking-tight text-foreground">{isEdit ? 'Edit Estimate' : 'Create New Estimate'}</h1>
-              <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mt-1">Send professional estimates to your clients</p>
+              <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mt-1">{tr("Send professional estimates to your clients")}</p>
             </div>
           </div>
         </div>
@@ -487,7 +488,7 @@ export default function EstimateCreate() {
               {canUseBranch && (
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Branch *</Label>
+                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">{tr("Branch *")}</Label>
                   </div>
                   <Select
                     value={formData.branch || "none"}
@@ -497,10 +498,10 @@ export default function EstimateCreate() {
                     }}
                   >
                     <SelectTrigger className="h-12 rounded-2xl bg-background border-border/50">
-                      <SelectValue placeholder="Select Branch" />
+                      <SelectValue placeholder={tr("Select Branch")} />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl">
-                      <SelectItem value="none">Select Branch</SelectItem>
+                      <SelectItem value="none">{tr("Select Branch")}</SelectItem>
                       {branches.map((b) => (
                         <SelectItem key={b._id} value={b.name}>{b.name}</SelectItem>
                       ))}
@@ -511,7 +512,7 @@ export default function EstimateCreate() {
 
               <div className="space-y-2.5">
                 <div className="flex items-center gap-2">
-                  <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Customer *</Label>
+                  <Label className="text-[11px] font-black uppercase tracking-widest text-primary">{tr("Customer *")}</Label>
                 </div>
                 <SearchableSelect
                   placeholder={canUseBranch && !formData.branch ? "Please select a branch first..." : "Select Customer"}
@@ -549,7 +550,7 @@ export default function EstimateCreate() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="space-y-2.5">
-                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Connect Person</Label>
+                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("Connect Person")}</Label>
                   <Input
                     className="h-12 rounded-2xl border-border/50 bg-background shadow-sm font-medium"
                     value={formData.connectPerson}
@@ -557,7 +558,7 @@ export default function EstimateCreate() {
                   />
                 </div>
                 <div className="space-y-2.5">
-                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Phone Number</Label>
+                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("Phone Number")}</Label>
                   <Input
                     className="h-12 rounded-2xl border-border/50 bg-background shadow-sm font-medium"
                     value={formData.phone}
@@ -567,7 +568,7 @@ export default function EstimateCreate() {
               </div>
 
               <div className="space-y-2.5">
-                <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Mail Id</Label>
+                <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("Mail Id")}</Label>
                 <Input
                   type="email"
                   className="h-12 rounded-2xl border-border/50 bg-background shadow-sm font-medium"
@@ -578,18 +579,18 @@ export default function EstimateCreate() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="space-y-2.5">
-                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">GSTIN</Label>
+                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("GSTIN")}</Label>
                   <Input
-                    placeholder="Customer GSTIN"
+                    placeholder={tr("Customer GSTIN")}
                     className="h-12 rounded-2xl border-border/50 bg-background shadow-sm font-medium"
                     value={formData.gstin}
                     onChange={(e) => setFormData(p => ({ ...p, gstin: e.target.value.toUpperCase() }))}
                   />
                 </div>
                 <div className="space-y-2.5">
-                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">VAT Number</Label>
+                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("VAT Number")}</Label>
                   <Input
-                    placeholder="Customer VAT number"
+                    placeholder={tr("Customer VAT number")}
                     className="h-12 rounded-2xl border-border/50 bg-background shadow-sm font-medium"
                     value={formData.vat}
                     onChange={(e) => setFormData(p => ({ ...p, vat: e.target.value }))}
@@ -601,7 +602,7 @@ export default function EstimateCreate() {
                 <div className="space-y-3">
                   <div className="flex items-center gap-2 text-primary">
                     <Receipt className="h-3.5 w-3.5" />
-                    <span className="text-[11px] font-black uppercase tracking-widest">Bill To</span>
+                    <span className="text-[11px] font-black uppercase tracking-widest">{tr("Bill To")}</span>
                   </div>
                   <div className="text-xs text-muted-foreground leading-relaxed space-y-0.5 italic">
                     <p className="tracking-wide">{formData.billing_street || "--"}</p>
@@ -611,7 +612,7 @@ export default function EstimateCreate() {
                 </div>
                 <div className="space-y-3 border-l border-border/30 pl-8">
                   <div className="flex items-center gap-2 text-muted-foreground">
-                    <span className="text-[11px] font-black uppercase tracking-widest">Ship to</span>
+                    <span className="text-[11px] font-black uppercase tracking-widest">{tr("Ship to")}</span>
                   </div>
                   <div className="text-xs text-muted-foreground leading-relaxed space-y-0.5 italic">
                     <p className="tracking-wide">{formData.shipping_street || "--"}</p>
@@ -623,7 +624,7 @@ export default function EstimateCreate() {
 
               <div className="space-y-2.5">
                 <div className="flex items-center gap-2">
-                  <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Estimate Number *</Label>
+                  <Label className="text-[11px] font-black uppercase tracking-widest text-primary">{tr("Estimate Number *")}</Label>
                 </div>
                 <Input
                   className="h-12 rounded-2xl border-border/50 bg-background shadow-sm font-mono font-bold text-lg tracking-wider"
@@ -646,7 +647,7 @@ export default function EstimateCreate() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Estimate Date *</Label>
+                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">{tr("Estimate Date *")}</Label>
                   </div>
                   <Input
                     type="date"
@@ -657,7 +658,7 @@ export default function EstimateCreate() {
                 </div>
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Expiry Date</Label>
+                    <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("Expiry Date")}</Label>
                   </div>
                   <Input
                     type="date"
@@ -679,7 +680,7 @@ export default function EstimateCreate() {
               <div className="space-y-2.5">
                 <div className="flex items-center gap-2">
                   <TagIcon className="h-3.5 w-3.5 text-primary" />
-                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Tags</Label>
+                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("Tags")}</Label>
                 </div>
                 <TagInput
                   value={formData.tags || []}
@@ -691,11 +692,11 @@ export default function EstimateCreate() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Currency *</Label>
+                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">{tr("Currency *")}</Label>
                   </div>
                   <Select value={formData.currency || currencies.find((c: any) => c.isdefault)?.name} onValueChange={(v) => setFormData(p => ({ ...p, currency: v }))}>
                     <SelectTrigger className="h-12 rounded-2xl bg-background border-border/50 shadow-sm font-medium">
-                      <SelectValue placeholder="USD $" />
+                      <SelectValue placeholder={tr("USD $")} />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl border-border/50 shadow-xl">
                       {currencies.map((c: any) => (
@@ -705,24 +706,24 @@ export default function EstimateCreate() {
                   </Select>
                 </div>
                 <div className="space-y-2.5">
-                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Status</Label>
+                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("Status")}</Label>
                   <Select value={formData.status} onValueChange={(v) => setFormData(p => ({ ...p, status: v }))}>
                     <SelectTrigger className="h-12 rounded-2xl bg-background border-border/50 shadow-sm font-medium">
-                      <SelectValue placeholder="Draft" />
+                      <SelectValue placeholder={tr("Draft")} />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl border-border/50 shadow-xl">
-                      <SelectItem value="draft">Draft</SelectItem>
-                      <SelectItem value="sent">Sent</SelectItem>
-                      <SelectItem value="accepted">Accepted</SelectItem>
-                      <SelectItem value="declined">Declined</SelectItem>
-                      <SelectItem value="expired">Expired</SelectItem>
+                      <SelectItem value="draft">{tr("Draft")}</SelectItem>
+                      <SelectItem value="sent">{tr("Sent")}</SelectItem>
+                      <SelectItem value="accepted">{tr("Accepted")}</SelectItem>
+                      <SelectItem value="declined">{tr("Declined")}</SelectItem>
+                      <SelectItem value="expired">{tr("Expired")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
               </div>
 
               <div className="space-y-2.5">
-                <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Reference #</Label>
+                <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("Reference #")}</Label>
                 <Input
                   className="h-12 rounded-2xl border-border/50 bg-background shadow-sm text-xs font-bold"
                   value={formData.reference}
@@ -731,7 +732,7 @@ export default function EstimateCreate() {
               </div>
 
               <div className="space-y-2.5">
-                <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Sales Person</Label>
+                <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("Sales Person")}</Label>
                 <Input
                   className="h-12 rounded-2xl border-border/50 bg-background shadow-sm text-xs font-bold"
                   value={formData.salesPerson}
@@ -741,16 +742,16 @@ export default function EstimateCreate() {
 
               {canUseBankDetails && (
                 <div className="space-y-2.5">
-                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Bank Details</Label>
+                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("Bank Details")}</Label>
                   <Select
                     value={formData.bank_detail || "none"}
                     onValueChange={(v) => setFormData(p => ({ ...p, bank_detail: v === "none" ? "" : v }))}
                   >
                     <SelectTrigger className="h-12 rounded-2xl bg-background border-border/50 shadow-sm font-medium">
-                      <SelectValue placeholder="Select Bank Account" />
+                      <SelectValue placeholder={tr("Select Bank Account")} />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl border-border/50 shadow-xl">
-                      <SelectItem value="none">None</SelectItem>
+                      <SelectItem value="none">{tr("None")}</SelectItem>
                       {activeBankDetailsList.map((bd: any) => (
                         <SelectItem key={bd._id} value={bd._id}>
                           {bd.bankName} — {bd.accountNumber}
@@ -763,10 +764,10 @@ export default function EstimateCreate() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="space-y-2.5">
-                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Sale Agent</Label>
+                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("Sale Agent")}</Label>
                   <Select value={formData.sale_agent} onValueChange={(v) => setFormData(p => ({ ...p, sale_agent: v }))}>
                     <SelectTrigger className="h-12 rounded-2xl bg-background border-border/50 shadow-sm font-medium">
-                      <SelectValue placeholder="Select Agent" />
+                      <SelectValue placeholder={tr("Select Agent")} />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl border-border/50 shadow-xl">
                       {staff.map((s: any) => (
@@ -776,22 +777,22 @@ export default function EstimateCreate() {
                   </Select>
                 </div>
                 <div className="space-y-2.5">
-                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Discount Type</Label>
+                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("Discount Type")}</Label>
                   <Select value={formData.discount_type} onValueChange={(v) => setFormData(p => ({ ...p, discount_type: v }))}>
                     <SelectTrigger className="h-12 rounded-2xl bg-background border-border/50 shadow-sm font-medium">
-                      <SelectValue placeholder="No discount" />
+                      <SelectValue placeholder={tr("No discount")} />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl border-border/50 shadow-xl">
-                      <SelectItem value="no_discount">No discount</SelectItem>
-                      <SelectItem value="before_tax">Before Tax</SelectItem>
-                      <SelectItem value="after_tax">After Tax</SelectItem>
+                      <SelectItem value="no_discount">{tr("No discount")}</SelectItem>
+                      <SelectItem value="before_tax">{tr("Before Tax")}</SelectItem>
+                      <SelectItem value="after_tax">{tr("After Tax")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
               </div>
 
               <div className="space-y-2.5 pt-4">
-                <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Admin Note</Label>
+                <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("Admin Note")}</Label>
                 <Textarea
                   className="min-h-[120px] rounded-[2rem] border-border/50 bg-background/50 shadow-sm p-6 text-xs font-medium resize-none focus:ring-primary/20"
                   value={formData.adminnote}
@@ -809,7 +810,7 @@ export default function EstimateCreate() {
               <div className="flex items-center gap-2 flex-1 w-full md:w-auto">
                 <div className="flex-1 max-w-sm">
                   <ItemSelect
-                    placeholder="Select item to add..."
+                    placeholder={tr("Select item to add...")}
                     onChange={(item: ItemRecord) => {
                       const taxId = typeof item.tax === "object" && item.tax ? item.tax._id : (typeof item.tax === "string" ? item.tax : "");
                       const tax2Id = typeof item.tax2 === "object" && item.tax2 ? item.tax2._id : (typeof item.tax2 === "string" ? item.tax2 : "");
@@ -836,7 +837,7 @@ export default function EstimateCreate() {
               </div>
 
               <div className="flex items-center gap-6">
-                <span className="text-[13px] font-bold text-slate-800">Show quantity as:</span>
+                <span className="text-[13px] font-bold text-slate-800">{tr("Show quantity as:")}</span>
                 <div className="flex items-center gap-5">
                   {[
                     { id: "qty", label: "Qty" },
@@ -874,17 +875,17 @@ export default function EstimateCreate() {
                     <TableHead className="text-left">
                       <span className="flex items-center gap-2">
                         <AlertCircle className="h-3.5 w-3.5" />
-                        Item
+                        {tr("Item")}
                       </span>
                     </TableHead>
-                    <TableHead className="text-left">Description</TableHead>
+                    <TableHead className="text-left">{tr("Description")}</TableHead>
                     <TableHead className="text-left w-24">
                       {showQtyAs === "hours" ? "Hours" : "Qty"}
                     </TableHead>
-                    <TableHead className="text-left w-32">Rate</TableHead>
-                    <TableHead className="text-left w-32">Amount</TableHead>
-                    <TableHead className="text-left w-40">Tax</TableHead>
-                    <TableHead className="text-left w-32">Total (w/ Tax)</TableHead>
+                    <TableHead className="text-left w-32">{tr("Rate")}</TableHead>
+                    <TableHead className="text-left w-32">{tr("Amount")}</TableHead>
+                    <TableHead className="text-left w-40">{tr("Tax")}</TableHead>
+                    <TableHead className="text-left w-32">{tr("Total (w/ Tax)")}</TableHead>
                     <TableHead className="text-right">
                       <Settings className="h-4 w-4 ml-auto opacity-50" />
                     </TableHead>
@@ -895,7 +896,7 @@ export default function EstimateCreate() {
                   <TableRow className="bg-primary/5 group">
                     <TableCell className="align-top w-[250px]">
                       <Textarea
-                        placeholder="Description"
+                        placeholder={tr("Description")}
                         className="min-h-[80px] rounded-xl border-border/50 bg-background shadow-sm text-xs font-medium resize-none"
                         value={newItem.description}
                         onChange={(e) => setNewItem(p => ({ ...p, description: e.target.value }))}
@@ -903,7 +904,7 @@ export default function EstimateCreate() {
                     </TableCell>
                     <TableCell className="align-top">
                       <Textarea
-                        placeholder="Long description"
+                        placeholder={tr("Long description")}
                         className="min-h-[80px] rounded-xl border-border/50 bg-background shadow-sm text-xs font-medium resize-none"
                         value={newItem.long_description}
                         onChange={(e) => setNewItem(p => ({ ...p, long_description: e.target.value }))}
@@ -920,12 +921,12 @@ export default function EstimateCreate() {
                           }}
                           className="h-10 rounded-xl border-border/50 bg-background shadow-sm text-xs font-bold"
                         />
-                        <span className="text-[10px] font-black text-muted-foreground/50 uppercase tracking-tighter block text-center">Unit</span>
+                        <span className="text-[10px] font-black text-muted-foreground/50 uppercase tracking-tighter block text-center">{tr("Unit")}</span>
                       </div>
                     </TableCell>
                     <TableCell className="align-top w-[150px]">
                       <Input
-                        placeholder="Rate"
+                        placeholder={tr("Rate")}
                         type="number"
                         value={newItem.rate}
                         onChange={(e) => {
@@ -937,7 +938,7 @@ export default function EstimateCreate() {
                     </TableCell>
                     <TableCell className="align-top w-[150px]">
                       <Input
-                        placeholder="Amount"
+                        placeholder={tr("Amount")}
                         type="number"
                         value={newItem.amount}
                         onChange={(e) => setNewItem(p => ({ ...p, amount: Number(e.target.value), amountOverridden: true }))}
@@ -947,10 +948,10 @@ export default function EstimateCreate() {
                     <TableCell className="align-top w-[180px]">
                       <Select value={newItem.tax} onValueChange={(v) => setNewItem(p => ({ ...p, tax: v }))}>
                         <SelectTrigger className="h-10 rounded-xl bg-background border-border/50 shadow-sm text-xs font-bold">
-                          <SelectValue placeholder="No Tax" />
+                          <SelectValue placeholder={tr("No Tax")} />
                         </SelectTrigger>
                         <SelectContent className="rounded-xl border-border/50">
-                          <SelectItem value="none">No Tax</SelectItem>
+                          <SelectItem value="none">{tr("No Tax")}</SelectItem>
                           {taxes.map((t: any) => (
                             <SelectItem key={t._id} value={t._id}>{t.name} ({t.taxrate}%)</SelectItem>
                           ))}
@@ -992,19 +993,19 @@ export default function EstimateCreate() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 pt-12">
               <div className="space-y-8">
                 <div className="space-y-3">
-                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Client Note</Label>
+                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("Client Note")}</Label>
                   <Textarea
                     className="min-h-[120px] rounded-[2rem] border-border/50 bg-background/50 shadow-sm p-6 text-xs font-medium resize-none focus:ring-primary/20"
-                    placeholder="Visible to client..."
+                    placeholder={tr("Visible to client...")}
                     value={formData.notes}
                     onChange={(e) => setFormData(p => ({ ...p, notes: e.target.value }))}
                   />
                 </div>
                 <div className="space-y-3">
-                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Terms & Conditions</Label>
+                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("Terms & Conditions")}</Label>
                   <Textarea
                     className="min-h-[120px] rounded-[2rem] border-border/50 bg-background/50 shadow-sm p-6 text-xs font-medium resize-none focus:ring-primary/20"
-                    placeholder="Terms and conditions..."
+                    placeholder={tr("Terms and conditions...")}
                     value={formData.terms}
                     onChange={(e) => setFormData(p => ({ ...p, terms: e.target.value }))}
                   />
@@ -1013,12 +1014,12 @@ export default function EstimateCreate() {
 
               <div className="space-y-4 bg-muted/10 p-8 rounded-[2.5rem] border border-border/50 h-fit self-end">
                 <div className="flex justify-between items-center text-sm font-bold text-muted-foreground border-b border-border/30 pb-4">
-                  <span>Sub Total :</span>
+                  <span>{tr("Sub Total :")}</span>
                   <span className="text-foreground">{formatDocAmount(calculations.subTotal)}</span>
                 </div>
 
                 <div className="flex justify-between items-center py-2">
-                  <span className="text-sm font-bold text-muted-foreground">Discount</span>
+                  <span className="text-sm font-bold text-muted-foreground">{tr("Discount")}</span>
                   <div className="flex items-center gap-3">
                     <Input
                       type="number"
@@ -1031,8 +1032,8 @@ export default function EstimateCreate() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent className="rounded-xl border-border/50">
-                        <SelectItem value="percent">% (Percentage)</SelectItem>
-                        <SelectItem value="fixed">Fixed Rate</SelectItem>
+                        <SelectItem value="percent">{tr("% (Percentage)")}</SelectItem>
+                        <SelectItem value="fixed">{tr("Fixed Rate")}</SelectItem>
                       </SelectContent>
                     </Select>
                     <span className="text-sm font-bold text-destructive min-w-[60px] text-right">
@@ -1045,13 +1046,13 @@ export default function EstimateCreate() {
                   isIntraState() ? (
                     <>
                       <div className="flex justify-between items-center py-2">
-                        <span className="text-sm font-bold text-muted-foreground">SGST/UTGST</span>
+                        <span className="text-sm font-bold text-muted-foreground">{tr("SGST/UTGST")}</span>
                         <span className="text-sm font-bold text-foreground min-w-[60px] text-right">
                           {formatDocAmount(calculations.totalTax / 2)}
                         </span>
                       </div>
                       <div className="flex justify-between items-center py-2">
-                        <span className="text-sm font-bold text-muted-foreground">CGST</span>
+                        <span className="text-sm font-bold text-muted-foreground">{tr("CGST")}</span>
                         <span className="text-sm font-bold text-foreground min-w-[60px] text-right">
                           {formatDocAmount(calculations.totalTax / 2)}
                         </span>
@@ -1059,7 +1060,7 @@ export default function EstimateCreate() {
                     </>
                   ) : (
                     <div className="flex justify-between items-center py-2">
-                      <span className="text-sm font-bold text-muted-foreground">IGST</span>
+                      <span className="text-sm font-bold text-muted-foreground">{tr("IGST")}</span>
                       <span className="text-sm font-bold text-foreground min-w-[60px] text-right">
                         {formatDocAmount(calculations.totalTax)}
                       </span>
@@ -1067,7 +1068,7 @@ export default function EstimateCreate() {
                   )
                 ) : (
                   <div className="flex justify-between items-center py-2">
-                    <span className="text-sm font-bold text-muted-foreground">Total Tax</span>
+                    <span className="text-sm font-bold text-muted-foreground">{tr("Total Tax")}</span>
                     <span className="text-sm font-bold text-foreground min-w-[60px] text-right">
                       {formatDocAmount(calculations.totalTax)}
                     </span>
@@ -1075,7 +1076,7 @@ export default function EstimateCreate() {
                 )}
 
                 <div className="flex justify-between items-center py-2">
-                  <span className="text-sm font-bold text-muted-foreground">Adjustment</span>
+                  <span className="text-sm font-bold text-muted-foreground">{tr("Adjustment")}</span>
                   <div className="flex items-center gap-3">
                     <Input
                       type="number"
@@ -1090,7 +1091,7 @@ export default function EstimateCreate() {
                 </div>
 
                 <div className="flex justify-between items-center pt-6 border-t-2 border-primary/20">
-                  <span className="text-lg font-black uppercase tracking-widest text-primary">Total :</span>
+                  <span className="text-lg font-black uppercase tracking-widest text-primary">{tr("Total :")}</span>
                   <span className="text-2xl font-black text-primary">{formatDocAmount(calculations.total)}</span>
                 </div>
               </div>
@@ -1105,7 +1106,7 @@ export default function EstimateCreate() {
             onClick={() => navigate(-1)}
             className="rounded-l-xl rounded-r-none border-r-0 px-6 h-10 text-xs font-bold border-border/50 bg-background/50 backdrop-blur-sm hover:bg-background transition-all shadow-sm"
           >
-            Cancel
+            {tr("Cancel")}
           </Button>
 
           <div className="flex items-center">
@@ -1113,7 +1114,7 @@ export default function EstimateCreate() {
               onClick={() => handleSave("save")}
               className="rounded-none px-8 h-10 shadow-lg shadow-primary/20 font-black tracking-widest uppercase text-xs border-r border-white/10"
             >
-              Save
+              {tr("Save")}
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -1123,10 +1124,10 @@ export default function EstimateCreate() {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="rounded-xl border-border/50 shadow-xl w-48">
                 <DropdownMenuItem className="font-bold text-xs uppercase tracking-widest p-3" onClick={() => handleSave("save_and_send")}>
-                  Save & Send
+                  {tr("Save & Send")}
                 </DropdownMenuItem>
                 <DropdownMenuItem className="font-bold text-xs uppercase tracking-widest p-3" onClick={() => handleSave("save_and_send_later")}>
-                  Save and Send Later
+                  {tr("Save and Send Later")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -1155,25 +1156,25 @@ function AddItemModal({ open, onOpenChange, newItem, setNewItem, onAdd, taxes }:
               <div className="p-2.5 shrink-0 bg-primary/10 rounded-2xl">
                 <Plus className="h-6 w-6 shrink-0 text-primary" />
               </div>
-              Add New Item
+              {tr("Add New Item")}
             </DialogTitle>
           </DialogHeader>
         </div>
 
         <div className="p-8 space-y-6 overflow-y-auto bg-white dark:bg-slate-900 flex-1">
           <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Description</Label>
+            <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">{tr("Description")}</Label>
             <Input
-              placeholder="Item name"
+              placeholder={tr("Item name")}
               value={newItem.description}
               onChange={(e) => setNewItem((p: any) => ({ ...p, description: e.target.value }))}
               className="h-12 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl font-bold focus-visible:ring-1 focus-visible:ring-primary/30"
             />
           </div>
           <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Long Description</Label>
+            <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">{tr("Long Description")}</Label>
             <Textarea
-              placeholder="Details..."
+              placeholder={tr("Details...")}
               value={newItem.long_description}
               onChange={(e) => setNewItem((p: any) => ({ ...p, long_description: e.target.value }))}
               className="min-h-[100px] bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl font-medium resize-none p-4 focus-visible:ring-1 focus-visible:ring-primary/30"
@@ -1181,7 +1182,7 @@ function AddItemModal({ open, onOpenChange, newItem, setNewItem, onAdd, taxes }:
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Qty</Label>
+              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">{tr("Qty")}</Label>
               <Input
                 type="number"
                 value={newItem.qty}
@@ -1193,7 +1194,7 @@ function AddItemModal({ open, onOpenChange, newItem, setNewItem, onAdd, taxes }:
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Rate</Label>
+              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">{tr("Rate")}</Label>
               <Input
                 type="number"
                 value={newItem.rate}
@@ -1205,7 +1206,7 @@ function AddItemModal({ open, onOpenChange, newItem, setNewItem, onAdd, taxes }:
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Amount</Label>
+              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">{tr("Amount")}</Label>
               <Input
                 type="number"
                 value={newItem.amount}
@@ -1215,13 +1216,13 @@ function AddItemModal({ open, onOpenChange, newItem, setNewItem, onAdd, taxes }:
             </div>
           </div>
           <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Tax</Label>
+            <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">{tr("Tax")}</Label>
             <Select value={newItem.tax} onValueChange={(v) => setNewItem((p: any) => ({ ...p, tax: v }))}>
               <SelectTrigger className="h-12 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl font-bold focus:ring-1 focus:ring-primary/30">
-                <SelectValue placeholder="No Tax" />
+                <SelectValue placeholder={tr("No Tax")} />
               </SelectTrigger>
               <SelectContent className="rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl">
-                <SelectItem value="none">No Tax</SelectItem>
+                <SelectItem value="none">{tr("No Tax")}</SelectItem>
                 {taxes.map((t: any) => (
                   <SelectItem key={t._id} value={t._id}>{t.name} ({t.taxrate}%)</SelectItem>
                 ))}
@@ -1231,8 +1232,8 @@ function AddItemModal({ open, onOpenChange, newItem, setNewItem, onAdd, taxes }:
         </div>
 
         <div className="p-8 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-4">
-          <Button variant="ghost" onClick={() => onOpenChange(false)} className="rounded-2xl font-bold h-12 px-8 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100">Cancel</Button>
-          <Button className="rounded-2xl px-12 h-12 shadow-lg shadow-primary/20 font-black tracking-widest uppercase text-xs text-white" onClick={onAdd}>Save</Button>
+          <Button variant="ghost" onClick={() => onOpenChange(false)} className="rounded-2xl font-bold h-12 px-8 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100">{tr("Cancel")}</Button>
+          <Button className="rounded-2xl px-12 h-12 shadow-lg shadow-primary/20 font-black tracking-widest uppercase text-xs text-white" onClick={onAdd}>{tr("Save")}</Button>
         </div>
       </DialogContent>
     </Dialog>

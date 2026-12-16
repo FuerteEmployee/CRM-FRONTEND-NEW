@@ -12,6 +12,7 @@ import { assistantService } from "@/api/services/assistant.service";
 import { logVoiceEvent, voiceLogMeta } from "@/lib/voiceLog";
 import { speak, stopSpeaking, isVoiceReplyEnabled, setVoiceReplyEnabled, speechSupported } from "@/lib/speak";
 import { useSettings } from "@/context/SettingsContext";
+import { tr } from "@/lib/i18nText";
 
 // Wake phrase is English ("Hey CRM") instead of the Spanish brand name
 // ("Fuerte") because the en-US recognizer mishears "Fuerte" constantly,
@@ -265,9 +266,9 @@ export function FuerteAIAssistant() {
     try {
       await assistantService.clearHistory();
       setChatMessages([]);
-      toast({ title: aiAgentName, description: "Conversation cleared." });
+      toast({ title: aiAgentName, description: tr("Conversation cleared.") });
     } catch {
-      toast({ title: aiAgentName, description: "Could not clear the conversation.", variant: "destructive" });
+      toast({ title: aiAgentName, description: tr("Could not clear the conversation."), variant: "destructive" });
     }
   };
 
@@ -289,7 +290,7 @@ export function FuerteAIAssistant() {
       stopListening();
       stopSpeaking();
       changeState("sleeping");
-      toast({ title: aiAgentName, description: "Hands-free mode off. Click the button to use voice." });
+      toast({ title: aiAgentName, description: tr("Hands-free mode off. Click the button to use voice.") });
     }
   };
 
@@ -565,7 +566,7 @@ useEffect(() => {
       try { sessionStorage.setItem("ai-mic-blocked-warned", "1"); } catch { /* storage unavailable */ }
       toast({
         title: aiAgentName,
-        description: "Microphone access is blocked for this site. Check your browser's site permissions and allow microphone access, then try again.",
+        description: tr("Microphone access is blocked for this site. Check your browser's site permissions and allow microphone access, then try again."),
         variant: "destructive",
       });
     }
@@ -584,7 +585,7 @@ useEffect(() => {
     logVoiceEvent("speech_error", { detail: "insecure-context (page not on https)" });
     toast({
       title: aiAgentName,
-      description: "Voice control needs a secure (https) connection. This page is loaded over plain http, so the browser won't allow microphone access here.",
+      description: tr("Voice control needs a secure (https) connection. This page is loaded over plain http, so the browser won't allow microphone access here."),
       variant: "destructive",
     });
     return;
@@ -638,11 +639,11 @@ const toggleListening = () => {
     setTooltip(false);
     if (awakeTimerRef.current) clearTimeout(awakeTimerRef.current);
     logVoiceEvent("mic_off");
-    toast({ title: aiAgentName, description: "Microphone off. AI is sleeping." });
+    toast({ title: aiAgentName, description: tr("Microphone off. AI is sleeping.") });
   } else if (!isSecureCtx) {
     toast({
       title: aiAgentName,
-      description: "Voice control needs a secure (https) connection. This page is loaded over plain http, so the browser won't allow microphone access here.",
+      description: tr("Voice control needs a secure (https) connection. This page is loaded over plain http, so the browser won't allow microphone access here."),
       variant: "destructive",
     });
   } else {
@@ -720,7 +721,7 @@ const askFuerteAI = async (text: string, source: "voice" | "typed" = "voice") =>
 
     if (result?.navigateTo) {
       if (!canAccessRoute(result.navigateTo)) {
-        toast({ title: aiAgentName, description: "You don't have access to that section.", variant: "destructive" });
+        toast({ title: aiAgentName, description: tr("You don't have access to that section."), variant: "destructive" });
       } else {
         navigate(applyBasePath(result.navigateTo, isStaff));
       }
@@ -857,7 +858,7 @@ const handleTranscript = (cmd: string) => {
       askFuerteAI(heard);
     } else {
       logVoiceEvent("timeout");
-      toast({ title: aiAgentName, description: "No command heard. Back to listening…" });
+      toast({ title: aiAgentName, description: tr("No command heard. Back to listening…") });
     }
   }, 3000);
 };
@@ -941,7 +942,7 @@ return (
             {chatMessages.length > 0 && (
               <button
                 onClick={clearChat}
-                title="Clear conversation"
+                title={tr("Clear conversation")}
                 className="text-gray-400 hover:text-red-500 transition-colors"
               >
                 <Trash2 className="h-3.5 w-3.5" />
@@ -958,7 +959,7 @@ return (
             )}
             <button
               onClick={closePanel}
-              title="Close"
+              title={tr("Close")}
               aria-label={`Close ${aiAgentName}`}
               className="text-gray-400 hover:text-gray-600 transition-colors"
             >
@@ -973,8 +974,8 @@ return (
         </p>
 
         {/* Voice typing language (saved per browser) */}
-        <div className="mb-2 flex items-center gap-1" role="group" aria-label="Voice language">
-          <span className="mr-1 text-[10px] uppercase tracking-wider text-gray-400">Voice</span>
+        <div className="mb-2 flex items-center gap-1" role="group" aria-label={tr("Voice language")}>
+          <span className="mr-1 text-[10px] uppercase tracking-wider text-gray-400">{tr("Voice")}</span>
           {AGENT_VOICE_LANGS.map((l) => (
             <button
               key={l.value}
@@ -996,13 +997,13 @@ return (
             browser report an error. */}
         <div className="mb-3 space-y-1 rounded-lg border border-gray-100 bg-gray-50 px-3 py-2 text-[11px] leading-snug">
           <p className="text-gray-500">
-            Mic:{" "}
+            {tr("Mic:")}{" "}
             <span className={listening ? "font-semibold text-green-600" : "font-semibold text-gray-500"}>
               {listening ? "on — listening" : "not listening"}
             </span>
           </p>
           <p className="text-gray-500">
-            Heard:{" "}
+            {tr("Heard:")}{" "}
             <span className="font-medium text-gray-700">
               {lastHeard ? `"${lastHeard}"` : "nothing yet — try speaking"}
             </span>
@@ -1033,7 +1034,7 @@ return (
             {isThinking && (
               <div className="flex justify-start">
                 <div className="bg-gray-100 text-gray-400 rounded-2xl rounded-bl-sm px-3 py-1.5 text-xs animate-pulse">
-                  Thinking…
+                  {tr("Thinking…")}
                 </div>
               </div>
             )}
@@ -1045,7 +1046,7 @@ return (
             session (the mic itself no longer resets between commands). */}
         {!dictation.isRecording && transcript.slice(consumedRef.current).trim() && (
           <div className="bg-gray-50 border border-gray-100 rounded-lg px-3 py-2 mb-3">
-            <p className="text-[10px] text-gray-400 uppercase tracking-wider mb-0.5">Hearing</p>
+            <p className="text-[10px] text-gray-400 uppercase tracking-wider mb-0.5">{tr("Hearing")}</p>
             <p className="text-xs text-gray-700 font-medium leading-snug line-clamp-2">{transcript.slice(consumedRef.current)}</p>
           </div>
         )}

@@ -31,6 +31,7 @@ import { formatDate } from "@/lib/dateFormat";
 import { WorkOverview, WorkReportLinks } from "./WorkReports";
 import { PeriodFilter, periodRange, periodLabel } from "./ReportPages";
 import type { ExportKind } from "@/lib/reportExport";
+import { tr } from "@/lib/i18nText";
 
 // ── Status ids as the modules store them ────────────────────────────────────
 // Projects (Backend models/Project.js, Frontend pages/Projects.tsx)
@@ -391,11 +392,11 @@ const Reports = () => {
   const handleExport = async (type: "xlsx" | "csv" | "pdf" | "print") => {
     if (activeTab === "work") {
       if (workExport.current) workExport.current(type);
-      else toast({ title: "Please wait", description: "Work data is still loading." });
+      else toast({ title: tr("Please wait"), description: tr("Work data is still loading.") });
       return;
     }
     if (isAnyLoading) {
-      toast({ title: "Please wait", description: "Report data is still loading." });
+      toast({ title: tr("Please wait"), description: tr("Report data is still loading.") });
       return;
     }
     try {
@@ -422,10 +423,10 @@ const Reports = () => {
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
         URL.revokeObjectURL(url);
       }
-      toast({ title: "Exported", description: `Master Dashboard exported as ${type === "xlsx" ? "Excel" : type.toUpperCase()}` });
+      toast({ title: tr("Exported"), description: `Master Dashboard exported as ${type === "xlsx" ? "Excel" : type.toUpperCase()}` });
     } catch (err) {
       console.error(err);
-      toast({ title: "Export failed", description: "Could not create the file.", variant: "destructive" });
+      toast({ title: tr("Export failed"), description: tr("Could not create the file."), variant: "destructive" });
     }
   };
 
@@ -438,22 +439,22 @@ const Reports = () => {
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold">Reports</h1>
-            <p className="text-muted-foreground text-sm">Analytics and insights across all CRM modules · {periodText}</p>
+            <h1 className="text-2xl font-bold">{tr("Reports")}</h1>
+            <p className="text-muted-foreground text-sm">{tr("Analytics and insights across all CRM modules ·")} {periodText}</p>
           </div>
           <div className="flex flex-wrap items-end gap-2">
             <PeriodFilter period={period} setPeriod={setPeriod} from={from} setFrom={setFrom} to={to} setTo={setTo} />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" className="gap-2">
-                  <Download className="h-4 w-4" />Export<ChevronDown className="h-3 w-3 opacity-50" />
+                  <Download className="h-4 w-4" />{tr("Export")}<ChevronDown className="h-3 w-3 opacity-50" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-40">
-                <DropdownMenuItem onClick={() => handleExport("xlsx")} className="gap-3 cursor-pointer"><FileSpreadsheet className="h-4 w-4 text-green-600" /><span>Excel</span></DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handleExport("csv")} className="gap-3 cursor-pointer"><FileJson className="h-4 w-4 text-blue-600" /><span>CSV</span></DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handleExport("pdf")} className="gap-3 cursor-pointer"><FileType className="h-4 w-4 text-red-600" /><span>PDF</span></DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handleExport("print")} className="gap-3 cursor-pointer"><Printer className="h-4 w-4 text-gray-600" /><span>Print</span></DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleExport("xlsx")} className="gap-3 cursor-pointer"><FileSpreadsheet className="h-4 w-4 text-green-600" /><span>{tr("Excel")}</span></DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleExport("csv")} className="gap-3 cursor-pointer"><FileJson className="h-4 w-4 text-blue-600" /><span>{tr("CSV")}</span></DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleExport("pdf")} className="gap-3 cursor-pointer"><FileType className="h-4 w-4 text-red-600" /><span>{tr("PDF")}</span></DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleExport("print")} className="gap-3 cursor-pointer"><Printer className="h-4 w-4 text-gray-600" /><span>{tr("Print")}</span></DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
@@ -461,30 +462,30 @@ const Reports = () => {
 
         {failed > 0 && !isAnyLoading && (
           <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-xs font-medium text-amber-800">
-            {failed} module(s) could not be loaded (server error) — their numbers show as 0.
+            {failed} {tr("module(s) could not be loaded (server error) — their numbers show as 0.")}
           </div>
         )}
         {hiddenCount > 0 && !isAnyLoading && (
           <div className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-xs font-medium text-blue-800">
-            {hiddenCount} module(s) are hidden because your role has no permission for them. Numbers with "own" permission count only your own records.
+            {hiddenCount} {tr("module(s) are hidden because your role has no permission for them. Numbers with \"own\" permission count only your own records.")}
           </div>
         )}
 
         {/* Top KPI Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {allowed(1) && <Card><CardContent className="p-4 flex items-center gap-3"><div className="p-2 rounded-lg bg-primary/10"><IndianRupee className="h-5 w-5 text-primary" /></div><div><p className="text-2xl font-bold">{money(totalRevenue)}</p><p className="text-xs text-muted-foreground">Total Revenue</p></div></CardContent></Card>}
-          {allowed(8) && <Card><CardContent className="p-4 flex items-center gap-3"><div className="p-2 rounded-lg bg-emerald-500/10"><TrendingUp className="h-5 w-5 text-emerald-500" /></div><div><p className="text-2xl font-bold">{projects.length}</p><p className="text-xs text-muted-foreground">Total Projects</p></div></CardContent></Card>}
-          {allowed(1) && <Card><CardContent className="p-4 flex items-center gap-3"><div className="p-2 rounded-lg bg-blue-500/10"><FileText className="h-5 w-5 text-blue-500" /></div><div><p className="text-2xl font-bold">{liveInvoices.length}</p><p className="text-xs text-muted-foreground">Total Invoices</p></div></CardContent></Card>}
-          {allowed(0) && <Card><CardContent className="p-4 flex items-center gap-3"><div className="p-2 rounded-lg bg-violet-500/10"><Users className="h-5 w-5 text-violet-500" /></div><div><p className="text-2xl font-bold">{customers.length}</p><p className="text-xs text-muted-foreground">Customers</p></div></CardContent></Card>}
+          {allowed(1) && <Card><CardContent className="p-4 flex items-center gap-3"><div className="p-2 rounded-lg bg-primary/10"><IndianRupee className="h-5 w-5 text-primary" /></div><div><p className="text-2xl font-bold">{money(totalRevenue)}</p><p className="text-xs text-muted-foreground">{tr("Total Revenue")}</p></div></CardContent></Card>}
+          {allowed(8) && <Card><CardContent className="p-4 flex items-center gap-3"><div className="p-2 rounded-lg bg-emerald-500/10"><TrendingUp className="h-5 w-5 text-emerald-500" /></div><div><p className="text-2xl font-bold">{projects.length}</p><p className="text-xs text-muted-foreground">{tr("Total Projects")}</p></div></CardContent></Card>}
+          {allowed(1) && <Card><CardContent className="p-4 flex items-center gap-3"><div className="p-2 rounded-lg bg-blue-500/10"><FileText className="h-5 w-5 text-blue-500" /></div><div><p className="text-2xl font-bold">{liveInvoices.length}</p><p className="text-xs text-muted-foreground">{tr("Total Invoices")}</p></div></CardContent></Card>}
+          {allowed(0) && <Card><CardContent className="p-4 flex items-center gap-3"><div className="p-2 rounded-lg bg-violet-500/10"><Users className="h-5 w-5 text-violet-500" /></div><div><p className="text-2xl font-bold">{customers.length}</p><p className="text-xs text-muted-foreground">{tr("Customers")}</p></div></CardContent></Card>}
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
           <TabsList className="flex-wrap h-auto gap-1">
-            <TabsTrigger value="work" className="gap-1.5"><Users className="h-3.5 w-3.5" />Work Overview</TabsTrigger>
-            <TabsTrigger value="master" className="gap-1.5"><LayoutDashboard className="h-3.5 w-3.5" />Master Dashboard</TabsTrigger>
-            {canRevenue && <TabsTrigger value="revenue">Revenue</TabsTrigger>}
-            {canProjects && <TabsTrigger value="projects">Projects</TabsTrigger>}
-            {canTeam && <TabsTrigger value="team">Team Performance</TabsTrigger>}
+            <TabsTrigger value="work" className="gap-1.5"><Users className="h-3.5 w-3.5" />{tr("Work Overview")}</TabsTrigger>
+            <TabsTrigger value="master" className="gap-1.5"><LayoutDashboard className="h-3.5 w-3.5" />{tr("Master Dashboard")}</TabsTrigger>
+            {canRevenue && <TabsTrigger value="revenue">{tr("Revenue")}</TabsTrigger>}
+            {canProjects && <TabsTrigger value="projects">{tr("Projects")}</TabsTrigger>}
+            {canTeam && <TabsTrigger value="team">{tr("Team Performance")}</TabsTrigger>}
           </TabsList>
 
           {/* ─── WORK OVERVIEW (customers + staff: work done vs pending) ─── */}
@@ -508,12 +509,12 @@ const Reports = () => {
             <Card className="overflow-hidden">
               <CardHeader className="bg-accent/5 border-b border-border/40 px-6 py-4 flex flex-row items-center justify-between">
                 <div>
-                  <CardTitle className="text-base font-bold">All Modules — Live Summary</CardTitle>
-                  <p className="text-xs text-muted-foreground mt-0.5">Real-time data across all CRM modules · {periodText}</p>
+                  <CardTitle className="text-base font-bold">{tr("All Modules — Live Summary")}</CardTitle>
+                  <p className="text-xs text-muted-foreground mt-0.5">{tr("Real-time data across all CRM modules ·")} {periodText}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   {isAnyLoading && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
-                  <Badge variant="secondary" className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1">{masterTableData.length} Modules</Badge>
+                  <Badge variant="secondary" className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1">{masterTableData.length} {tr("Modules")}</Badge>
                 </div>
               </CardHeader>
               <CardContent className="p-0">
@@ -521,12 +522,12 @@ const Reports = () => {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Module</TableHead>
-                        <TableHead className="text-center">Total</TableHead>
-                        <TableHead>Amount / Value</TableHead>
-                        <TableHead className="text-center">Positive</TableHead>
-                        <TableHead className="text-center">Pending / Other</TableHead>
-                        <TableHead className="text-center">Status</TableHead>
+                        <TableHead>{tr("Module")}</TableHead>
+                        <TableHead className="text-center">{tr("Total")}</TableHead>
+                        <TableHead>{tr("Amount / Value")}</TableHead>
+                        <TableHead className="text-center">{tr("Positive")}</TableHead>
+                        <TableHead className="text-center">{tr("Pending / Other")}</TableHead>
+                        <TableHead className="text-center">{tr("Status")}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -583,7 +584,7 @@ const Reports = () => {
               ))}
             </div>
             <Card>
-              <CardHeader><CardTitle>Revenue by Month</CardTitle></CardHeader>
+              <CardHeader><CardTitle>{tr("Revenue by Month")}</CardTitle></CardHeader>
               <CardContent>
                 {revenueByMonth.length === 0 ? <Empty text="No invoices, payments or expenses in this period." /> : (
                   <ResponsiveContainer width="100%" height={350}>
@@ -627,10 +628,10 @@ const Reports = () => {
               {PROJECT_STATUSES.map((s) => (
                 <Card key={s.id}><CardContent className="p-4"><p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">{s.label}</p><p className="text-xl font-black" style={{ color: s.fill }}>{projectCount(s.id)}</p></CardContent></Card>
               ))}
-              <Card><CardContent className="p-4"><p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">Overdue</p><p className="text-xl font-black text-red-600">{overdueProjects}</p></CardContent></Card>
+              <Card><CardContent className="p-4"><p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">{tr("Overdue")}</p><p className="text-xl font-black text-red-600">{overdueProjects}</p></CardContent></Card>
             </div>
             <Card>
-              <CardHeader><CardTitle>Projects by Status</CardTitle></CardHeader>
+              <CardHeader><CardTitle>{tr("Projects by Status")}</CardTitle></CardHeader>
               <CardContent>
                 {projectsByStatus.length === 0 ? <Empty text="No projects in this period." /> : (
                   <ResponsiveContainer width="100%" height={320}>
@@ -678,10 +679,10 @@ const Reports = () => {
           {canTeam && <TabsContent value="team" className="space-y-4">
             <Card>
               <CardContent className="py-3 text-xs text-muted-foreground space-y-1">
-                <p><b className="text-foreground">Work Time</b> = the work-day timer (Start Work … Stop Work in the top bar), breaks not counted; a day still running counts up to now.</p>
-                <p><b className="text-foreground">Task Time</b> = the task timer (Start Timer on a task) plus time entries typed in by hand.</p>
-                <p><b className="text-foreground">Tasks</b> = tasks assigned to the person that were added or start in {periodText}. <span className="text-red-600 font-semibold">Red</span> = no time logged in this period.</p>
-                {teamHoursQ.isError && <p className="text-red-600">Could not load the time data — hours are shown as "—".</p>}
+                <p><b className="text-foreground">{tr("Work Time")}</b> = the work-day timer (Start Work … Stop Work in the top bar), breaks not counted; a day still running counts up to now.</p>
+                <p><b className="text-foreground">{tr("Task Time")}</b> = the task timer (Start Timer on a task) plus time entries typed in by hand.</p>
+                <p><b className="text-foreground">{tr("Tasks")}</b> = tasks assigned to the person that were added or start in {periodText}. <span className="text-red-600 font-semibold">{tr("Red")}</span> = no time logged in this period.</p>
+                {teamHoursQ.isError && <p className="text-red-600">{tr("Could not load the time data — hours are shown as \"—\".")}</p>}
               </CardContent>
             </Card>
             {teamRows.length === 0 ? (
@@ -699,7 +700,7 @@ const Reports = () => {
               return (
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
                   <Card>
-                    <CardHeader className="pb-2"><CardTitle className="text-base">Time Logged by Staff</CardTitle></CardHeader>
+                    <CardHeader className="pb-2"><CardTitle className="text-base">{tr("Time Logged by Staff")}</CardTitle></CardHeader>
                     <CardContent>
                       <ResponsiveContainer width="100%" height={height}>
                         <BarChart data={teamRows} layout="vertical" margin={{ left: 8, right: 16 }}>
@@ -715,7 +716,7 @@ const Reports = () => {
                     </CardContent>
                   </Card>
                   <Card>
-                    <CardHeader className="pb-2"><CardTitle className="text-base">Tasks by Staff</CardTitle></CardHeader>
+                    <CardHeader className="pb-2"><CardTitle className="text-base">{tr("Tasks by Staff")}</CardTitle></CardHeader>
                     <CardContent>
                       <ResponsiveContainer width="100%" height={height}>
                         <BarChart data={taskBars} layout="vertical" margin={{ left: 8, right: 16 }}>
@@ -743,8 +744,8 @@ const Reports = () => {
                       <TableRow key={r.name} className={r.noTime ? "bg-red-50 dark:bg-red-950/30" : ""}>
                         <TableCell className={`font-semibold ${r.noTime ? "text-red-600" : ""}`}>
                           {r.name}
-                          {r.running && <Badge variant="outline" className="ml-2 text-[10px] border-emerald-500 text-emerald-600">working now</Badge>}
-                          {r.noTime && <Badge variant="outline" className="ml-2 text-[10px] border-red-500 text-red-600">no time logged</Badge>}
+                          {r.running && <Badge variant="outline" className="ml-2 text-[10px] border-emerald-500 text-emerald-600">{tr("working now")}</Badge>}
+                          {r.noTime && <Badge variant="outline" className="ml-2 text-[10px] border-red-500 text-red-600">{tr("no time logged")}</Badge>}
                         </TableCell>
                         <TableCell>{r.assigned}</TableCell>
                         <TableCell className="text-emerald-600 font-bold">{r.completed}</TableCell>

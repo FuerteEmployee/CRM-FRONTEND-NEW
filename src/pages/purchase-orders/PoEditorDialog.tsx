@@ -37,6 +37,7 @@ import { addOrMerge, applyReadLines, readFileError, type ReadLine } from "./auto
 import { customerPoDateError, customerPoNoError, expectedDateError } from "./poValidation";
 import { pickerHint, type FindResult } from "./catalogAdd";
 import { resolveImageUrl } from "@/lib/resolveImageUrl";
+import { tr } from "@/lib/i18nText";
 
 // Round 28 (Brady flow): the editor makes only Purchase POs to Brady (R1).
 // A customer's PO is entered here: customer + customer PO no. / date / file
@@ -174,10 +175,10 @@ const ItemPicker = ({ onPick, disabled, onPoIds }: { onPick: (item: any) => void
         setOpen(false);
         setSearch("");
       } else {
-        toast({ title: "Not added", description: (res.results || [])[0]?.message || "It is already in PO Items." });
+        toast({ title: tr("Not added"), description: (res.results || [])[0]?.message || "It is already in PO Items." });
       }
     } catch (err: any) {
-      toast({ title: "Could not add", description: err.message, variant: "destructive" });
+      toast({ title: tr("Could not add"), description: err.message, variant: "destructive" });
     } finally {
       setAdding(false);
     }
@@ -187,32 +188,32 @@ const ItemPicker = ({ onPick, disabled, onPoIds }: { onPick: (item: any) => void
     <Popover open={open} onOpenChange={(o) => (o ? setOpen(true) : closePicker())}>
       <PopoverTrigger asChild>
         <Button variant="outline" size="sm" className="gap-2" disabled={disabled}>
-          <Plus className="h-4 w-4" /> Add item from PO items
+          <Plus className="h-4 w-4" /> {tr("Add item from PO items")}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[min(460px,92vw)] p-0" align="start">
         <Command shouldFilter={false}>
           <div className="flex items-center gap-2 border-b px-2 py-1.5">
-            <span className="text-xs text-muted-foreground">Series</span>
-            <select aria-label="Item picker series" className="h-7 flex-1 rounded-md border bg-background px-2 text-xs" value={current} onChange={(e) => setSeries(e.target.value)}>
-              <option value="all">All series</option>
+            <span className="text-xs text-muted-foreground">{tr("Series")}</span>
+            <select aria-label={tr("Item picker series")} className="h-7 flex-1 rounded-md border bg-background px-2 text-xs" value={current} onChange={(e) => setSeries(e.target.value)}>
+              <option value="all">{tr("All series")}</option>
               {(seriesData?.series || []).map((s: any) => <option key={s.name} value={s.name}>{s.name} ({s.count})</option>)}
             </select>
           </div>
           <CommandInput placeholder={current === "all" ? "Search catalog no., Y code, description..." : `Search in ${current}...`} value={search} onValueChange={setSearch} />
           <CommandList>
-            {isFetching && <div className="p-3 text-xs text-muted-foreground">Searching...</div>}
+            {isFetching && <div className="p-3 text-xs text-muted-foreground">{tr("Searching...")}</div>}
             {hint ? (
               <div className="p-3 space-y-2 text-xs" data-testid="picker-price-list-hint">
                 <div className="text-amber-800">{hint.text}</div>
                 {refHit?.entry && (
                   <div className="text-muted-foreground">
-                    {refHit.entry.item_code}{refHit.entry.y_code ? ` · ${refHit.entry.y_code}` : ""} · series {refHit.entry.category} · MDP {formatInr(refHit.entry.master_price)} · EP {formatInr(refHit.entry.end_customer_price)}
+                    {refHit.entry.item_code}{refHit.entry.y_code ? ` · ${refHit.entry.y_code}` : ""} {tr("· series")} {refHit.entry.category} {tr("· MDP")} {formatInr(refHit.entry.master_price)} {tr("· EP")} {formatInr(refHit.entry.end_customer_price)}
                   </div>
                 )}
                 {hint.action === "add" && (
                   <Button type="button" size="sm" className="h-7 gap-1" disabled={adding} onClick={addFromPriceList}>
-                    {adding ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />} Add {refHit?.entry?.item_code || refHit?.query} from the price list
+                    {adding ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />} {tr("Add")} {refHit?.entry?.item_code || refHit?.query} {tr("from the price list")}
                   </Button>
                 )}
               </div>
@@ -226,11 +227,11 @@ const ItemPicker = ({ onPick, disabled, onPoIds }: { onPick: (item: any) => void
                     <span className="text-sm font-medium">
                       {it.item_code || it.name}{it.y_code ? ` · ${it.y_code}` : ""}
                       {it.category && <Badge variant="outline" className="ml-2 h-4 px-1 text-[10px] font-normal">{it.category}</Badge>}
-                      {it.replaced_by && <span className="ml-2 text-[10px] text-amber-700">obsolete → {it.replaced_by}</span>}
-                      {onPoIds?.has(String(it._id)) && <span className="ml-2 text-[10px] font-semibold text-emerald-700" data-testid="picker-on-po">✓ on PO</span>}
+                      {it.replaced_by && <span className="ml-2 text-[10px] text-amber-700">{tr("obsolete →")} {it.replaced_by}</span>}
+                      {onPoIds?.has(String(it._id)) && <span className="ml-2 text-[10px] font-semibold text-emerald-700" data-testid="picker-on-po">{tr("✓ on PO")}</span>}
                     </span>
                     <span className="text-[11px] text-muted-foreground">
-                      {it.description ? `${it.description.slice(0, 60)} · ` : ""}MDP {Number(it.master_price) > 0 ? formatInr(it.master_price) : "—"} · EP {formatInr(it.end_customer_price)}
+                      {it.description ? `${it.description.slice(0, 60)} · ` : ""}{tr("MDP")} {Number(it.master_price) > 0 ? formatInr(it.master_price) : "—"} {tr("· EP")} {formatInr(it.end_customer_price)}
                       {(it.replaces || []).length > 0 && ` · replaces ${(it.replaces || []).join(", ")}`}
                     </span>
                   </div>
@@ -240,7 +241,7 @@ const ItemPicker = ({ onPick, disabled, onPoIds }: { onPick: (item: any) => void
           </CommandList>
           <div className="flex items-center justify-between gap-2 border-t px-2 py-1.5">
             <span className="text-[11px] text-muted-foreground">{picked ? `${picked} picked — pick more or press Done` : "Click items to add them — you can pick several"}</span>
-            <Button type="button" size="sm" className="h-7" onClick={closePicker}>Done</Button>
+            <Button type="button" size="sm" className="h-7" onClick={closePicker}>{tr("Done")}</Button>
           </div>
         </Command>
       </PopoverContent>
@@ -388,7 +389,7 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
     const { lines: next, merged } = addOrMerge(lines, lineFromItem(it, level));
     if (merged) {
       const line = next.find((l) => l.item_id === it._id);
-      toast({ title: "Already on this PO — qty added", description: `${it.item_code || it.name}: qty is now ${line?.qty}.` });
+      toast({ title: tr("Already on this PO — qty added"), description: `${it.item_code || it.name}: qty is now ${line?.qty}.` });
     } else if (it.replaced_by) {
       toast({ title: `${it.item_code || it.name} is obsolete`, description: `Brady replaced it with ${it.replaced_by}. Use the button on the line to switch.` });
     }
@@ -411,8 +412,8 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
       if (!customerPoDate && res.customer_po_date) setCustomerPoDate(res.customer_po_date);
       const parts = [`${out.matched} matched`, out.notFound ? `${out.notFound} not in PO Items` : "", out.qtyUnreadable ? `${out.qtyUnreadable} qty unreadable` : "", out.merged ? `${out.merged} merged` : ""].filter(Boolean);
       setReview({ lines: res.lines || [], summary: res.message || parts.join(" · "), source: res.source });
-      if (out.merged) toast({ title: "Same item more than once", description: `${out.merged} line(s) merged — qty added.` });
-      if (out.belowFloor) toast({ title: "Customer rate below floor", description: `${out.belowFloor} line(s) set to the floor price — check them.` });
+      if (out.merged) toast({ title: tr("Same item more than once"), description: `${out.merged} line(s) merged — qty added.` });
+      if (out.belowFloor) toast({ title: tr("Customer rate below floor"), description: `${out.belowFloor} line(s) set to the floor price — check them.` });
     } catch (e: any) {
       setReview({ lines: [], summary: e.message || "The file could not be read — add items by hand" });
     } finally {
@@ -436,7 +437,7 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
       if (!it) throw new Error(`${code} is not in PO Items (upload the latest price list)`);
       setLines((prev) => prev.map((l, idx) => (idx === i ? { ...lineFromItem(it, level), qty: l.qty } : l)));
     } catch (err: any) {
-      toast({ title: "Could not switch", description: err.message, variant: "destructive" });
+      toast({ title: tr("Could not switch"), description: err.message, variant: "destructive" });
     }
   };
 
@@ -455,9 +456,9 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
     mutationFn: (next: PriceLevel) => purchaseOrderService.setPriceLevel(customer, next),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["po-settings"] });
-      toast({ title: "Price level saved", description: "Used for this customer's POs from now on." });
+      toast({ title: tr("Price level saved"), description: tr("Used for this customer's POs from now on.") });
     },
-    onError: (err: any) => toast({ title: "Could not change the price level", description: err.message, variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Could not change the price level"), description: err.message, variant: "destructive" }),
   });
 
   const saveMutation = useMutation({
@@ -489,15 +490,15 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
     onSuccess: (saved: any) => {
       refresh(saved);
       toast({ title: `${saved.po_number}`, description: saved.status === "pending_approval" ? "Sent to an approver — they say Yes or No." : "Saved as draft." });
-      (saved.warnings || []).forEach((w: string) => toast({ title: "Please check", description: w }));
-      if (saved.fileError) toast({ title: "PO saved, but the customer PO file was not attached", description: saved.fileError, variant: "destructive" });
+      (saved.warnings || []).forEach((w: string) => toast({ title: tr("Please check"), description: w }));
+      if (saved.fileError) toast({ title: tr("PO saved, but the customer PO file was not attached"), description: saved.fileError, variant: "destructive" });
       onOpenChange(false);
     },
     onError: (err: any) => {
       const data = err?.response?.data || {};
       setShowErrors(true);
       setServerError({ field: data.field, message: err.message, existing: data.existing });
-      toast({ title: "Could not save", description: err.message, variant: "destructive" });
+      toast({ title: tr("Could not save"), description: err.message, variant: "destructive" });
     },
   });
 
@@ -509,7 +510,7 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
       toast({ title: saved.po_number, description: saved.status === "approved" ? "Approved — the PDF and WhatsApp to Brady are now available." : "Sent back to draft." });
       onOpenChange(false);
     },
-    onError: (err: any) => toast({ title: "Could not save the decision", description: err.message, variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Could not save the decision"), description: err.message, variant: "destructive" }),
   });
 
   const statusMutation = useMutation({
@@ -520,7 +521,7 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
       setRecvOpen(false);
       toast({ title: saved.po_number, description: `Marked ${PO_STATUS_LABEL[saved.status]}.` });
     },
-    onError: (err: any) => toast({ title: "Could not change status", description: err.message, variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Could not change status"), description: err.message, variant: "destructive" }),
   });
 
   // R5: "Create Proforma Invoice" — asks before making a second one.
@@ -537,12 +538,12 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
     },
     onSuccess: (pf: any) => {
       refresh({ _id: poId });
-      toast({ title: `Proforma ${pf.number}`, description: "Made from this PO — check it and send it to the customer." });
+      toast({ title: `Proforma ${pf.number}`, description: tr("Made from this PO — check it and send it to the customer.") });
       onOpenProforma?.(String(pf._id));
     },
     onError: (err: any) => {
       if (err?.response?.data?.code === "proforma_exists") return;
-      toast({ title: "Could not make the proforma", description: err.message, variant: "destructive" });
+      toast({ title: tr("Could not make the proforma"), description: err.message, variant: "destructive" });
     },
   });
 
@@ -556,7 +557,7 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
       const doc = await buildPdf();
       doc.save(poFilename(po));
     } catch (err: any) {
-      toast({ title: "Could not build the PDF", description: err.message, variant: "destructive" });
+      toast({ title: tr("Could not build the PDF"), description: err.message, variant: "destructive" });
     }
   };
 
@@ -568,7 +569,7 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
     onSuccess: (saved: any) => {
       refresh(saved);
       const last = saved.whatsapp_log?.[saved.whatsapp_log.length - 1];
-      toast({ title: "Sent on WhatsApp", description: last?.status === "simulated" ? "Test mode: the number isn't live, nothing was really sent." : `PDF sent to ${last?.to}.` });
+      toast({ title: tr("Sent on WhatsApp"), description: last?.status === "simulated" ? "Test mode: the number isn't live, nothing was really sent." : `PDF sent to ${last?.to}.` });
       setWaOpen(false);
     },
     onError: (err: any) => {
@@ -623,7 +624,7 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
     setServerError(null);
     if (formInvalid || calc.hasErrors || customerPoFileError(customerPoFile)) {
       setShowErrors(true);
-      toast({ title: "Please fix the marked fields", description: Object.values(fieldErrors).filter(Boolean)[0] || "Check the item lines.", variant: "destructive" });
+      toast({ title: tr("Please fix the marked fields"), description: Object.values(fieldErrors).filter(Boolean)[0] || "Check the item lines.", variant: "destructive" });
       return;
     }
     saveMutation.mutate(submit);
@@ -646,17 +647,17 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
               {proformas.map((p) => (
                 <Button key={p._id} type="button" variant="outline" size="sm" className="h-7 text-xs gap-1" aria-label={`Open proforma ${p.number}`}
                   onClick={() => onOpenProforma?.(String(p._id))}>
-                  <FileText className="h-3 w-3" /> Proforma {p.number} · {p.status}
+                  <FileText className="h-3 w-3" /> {tr("Proforma")} {p.number} · {p.status}
                 </Button>
               ))}
               {linkedPurchase && (
                 <Button type="button" variant="outline" size="sm" className="h-7 text-xs gap-1" onClick={() => onOpenPo?.(String(linkedPurchase._id))}>
-                  <Link2 className="h-3 w-3" /> Brady PO {linkedPurchase.po_number}
+                  <Link2 className="h-3 w-3" /> {tr("Brady PO")} {linkedPurchase.po_number}
                 </Button>
               )}
               {sourceSales && (
                 <Button type="button" variant="outline" size="sm" className="h-7 text-xs gap-1" onClick={() => onOpenPo?.(String(sourceSales._id))}>
-                  <Link2 className="h-3 w-3" /> From Sales PO {sourceSales.po_number}
+                  <Link2 className="h-3 w-3" /> {tr("From Sales PO")} {sourceSales.po_number}
                 </Button>
               )}
             </DialogTitle>
@@ -675,9 +676,9 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {isNew && activeDivisions.length > 1 && (
                   <div className="space-y-1.5">
-                    <Label>Division</Label>
+                    <Label>{tr("Division")}</Label>
                     <Select value={division} onValueChange={setDivision}>
-                      <SelectTrigger><SelectValue placeholder="Choose division" /></SelectTrigger>
+                      <SelectTrigger><SelectValue placeholder={tr("Choose division")} /></SelectTrigger>
                       <SelectContent>
                         {activeDivisions.map((d: any) => <SelectItem key={d.key} value={d.key}>{d.name}</SelectItem>)}
                       </SelectContent>
@@ -685,10 +686,10 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
                   </div>
                 )}
                 <div className="space-y-1.5 min-w-0">
-                  <Label>Customer (end user) *</Label>
+                  <Label>{tr("Customer (end user) *")}</Label>
                   {editable ? (
                     <div className="flex gap-2">
-                      <SearchableSelect className="flex-1" options={customerOptions} value={customer} onValueChange={(v) => setCustomer(v)} placeholder="Choose customer" />
+                      <SearchableSelect className="flex-1" options={customerOptions} value={customer} onValueChange={(v) => setCustomer(v)} placeholder={tr("Choose customer")} />
                       {customer && (
                         <Button variant="ghost" size="icon" onClick={() => setCustomer("")} title="Clear customer"><XCircle className="h-4 w-4" /></Button>
                       )}
@@ -699,7 +700,7 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
                   {editable && fieldError("customer") && <p className="text-[11px] text-red-700" data-testid="err-customer">{fieldError("customer")}</p>}
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="po-price-level">Price level (selling-price floor)</Label>
+                  <Label htmlFor="po-price-level">{tr("Price level (selling-price floor)")}</Label>
                   {editable && customer && canSetLevel ? (
                     <Select value={level} onValueChange={(v) => levelMutation.mutate(v as PriceLevel)}>
                       <SelectTrigger id="po-price-level"><SelectValue /></SelectTrigger>
@@ -713,22 +714,22 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
                   )}
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="po-date">PO date *</Label>
+                  <Label htmlFor="po-date">{tr("PO date *")}</Label>
                   <Input id="po-date" type="date" value={poDate} onChange={(e) => setPoDate(e.target.value)} disabled={!editable} />
                   {editable && fieldError("po_date") && <p className="text-[11px] text-red-700">{fieldError("po_date")}</p>}
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="po-expected-date">Expected delivery</Label>
+                  <Label htmlFor="po-expected-date">{tr("Expected delivery")}</Label>
                   <Input id="po-expected-date" type="date" value={expectedDate} min={poDate || undefined} onChange={(e) => setExpectedDate(e.target.value)} disabled={!editable} />
                   {editable && fieldError("expected_date") && <p className="text-[11px] text-red-700">{fieldError("expected_date")}</p>}
                 </div>
                 <div className="space-y-1.5">
-                  <Label>GST</Label>
+                  <Label>{tr("GST")}</Label>
                   <Select value={taxMode} onValueChange={(v) => setTaxMode(v as any)} disabled={!editable}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="intra">CGST + SGST (same state)</SelectItem>
-                      <SelectItem value="inter">IGST (other state)</SelectItem>
+                      <SelectItem value="intra">{tr("CGST + SGST (same state)")}</SelectItem>
+                      <SelectItem value="inter">{tr("IGST (other state)")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -737,9 +738,9 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
               {/* The customer's own PO */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 rounded-md border p-3">
                 <div className="space-y-1.5 min-w-0">
-                  <Label htmlFor="po-customer-po-no">Customer PO No.{fileChosenOrKept ? " *" : ""}</Label>
+                  <Label htmlFor="po-customer-po-no">{tr("Customer PO No.")}{fileChosenOrKept ? " *" : ""}</Label>
                   {editable ? (
-                    <Input id="po-customer-po-no" maxLength={60} placeholder="e.g. their PO number" value={customerPoNo} aria-invalid={!!fieldError("customer_po_number")}
+                    <Input id="po-customer-po-no" maxLength={60} placeholder={tr("e.g. their PO number")} value={customerPoNo} aria-invalid={!!fieldError("customer_po_number")}
                       onChange={(e) => { setCustomerPoNo(e.target.value); if (serverError?.field === "customer_po_number") setServerError(null); }} />
                   ) : (
                     <div className="h-10 flex items-center text-sm font-medium break-all">{po?.customer_po_number || "—"}</div>
@@ -748,11 +749,11 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
                     <p className="text-[11px] text-red-700" data-testid="err-customer-po-number">{fieldError("customer_po_number") || customerPoNoError(customerPoNo)}</p>
                   )}
                   {editable && serverError?.field === "customer_po_number" && (serverError.existing || []).map((x) => (
-                    <button key={x._id} type="button" className="text-[11px] text-primary underline mr-2" onClick={() => onOpenPo?.(x._id)}>Open {x.po_number}</button>
+                    <button key={x._id} type="button" className="text-[11px] text-primary underline mr-2" onClick={() => onOpenPo?.(x._id)}>{tr("Open")} {x.po_number}</button>
                   ))}
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="po-customer-po-date">Customer PO date</Label>
+                  <Label htmlFor="po-customer-po-date">{tr("Customer PO date")}</Label>
                   <Input id="po-customer-po-date" type="date" value={customerPoDate} max={poDate || undefined} disabled={!editable} onChange={(e) => setCustomerPoDate(e.target.value)} />
                   {editable && fieldError("customer_po_date") && <p className="text-[11px] text-red-700">{fieldError("customer_po_date")}</p>}
                 </div>
@@ -765,24 +766,24 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
                   {customerPoFile && /\.xlsx$/i.test(customerPoFile.name) && <p className="text-[11px] text-muted-foreground">Excel files are read for items; only a PDF / JPG / PNG is kept on the PO.</p>}
                   {editable && customerPoFile && (
                     <Button type="button" variant="outline" size="sm" className="gap-2 mt-1" disabled={reading} onClick={() => readCustomerPo()}>
-                      {reading ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSearch className="h-4 w-4" />} Read items from the customer PO
+                      {reading ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSearch className="h-4 w-4" />} {tr("Read items from the customer PO")}
                     </Button>
                   )}
                   {po?.customer_po_file?.url ? (
                     <a href={resolveImageUrl(po.customer_po_file.url)} target="_blank" rel="noopener noreferrer" className="text-xs text-primary underline break-all inline-flex items-center gap-1">
                       <Paperclip className="h-3 w-3 shrink-0" /> {po.customer_po_file.name || "Customer PO"}
                     </a>
-                  ) : (!editable && <div className="text-sm text-muted-foreground">No file attached</div>)}
+                  ) : (!editable && <div className="text-sm text-muted-foreground">{tr("No file attached")}</div>)}
                 </div>
               </div>
 
               {review && (
                 <div className="rounded-md border p-3 space-y-2" data-testid="po-read-review">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="text-sm font-semibold flex items-center gap-2"><FileSearch className="h-4 w-4" /> Read from the customer PO</div>
-                    <button type="button" className="text-xs underline text-muted-foreground" onClick={() => setReview(null)}>Hide</button>
+                    <div className="text-sm font-semibold flex items-center gap-2"><FileSearch className="h-4 w-4" /> {tr("Read from the customer PO")}</div>
+                    <button type="button" className="text-xs underline text-muted-foreground" onClick={() => setReview(null)}>{tr("Hide")}</button>
                   </div>
-                  <p className="text-xs text-muted-foreground">{review.summary}. Nothing is saved until you press Save draft or Submit for approval.</p>
+                  <p className="text-xs text-muted-foreground">{review.summary}{tr(". Nothing is saved until you press Save draft or Submit for approval.")}</p>
                   {review.lines.length > 0 && (
                     <ul className="space-y-1 text-xs">
                       {review.lines.map((l, i) => {
@@ -792,8 +793,8 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
                           <li key={i} className={`rounded border px-2 py-1 ${cls}`} data-status={l.status}>
                             <span className="font-semibold">{label}</span>
                             {l.item_code ? <> · {l.item_code}</> : l.catalog ? <> · {l.catalog}</> : null}
-                            {l.qty ? <> · qty {l.qty}</> : null}
-                            {l.rate !== null && l.rate !== undefined ? <> · rate {formatInr(l.rate)}</> : null}
+                            {l.qty ? <> {tr("· qty")} {l.qty}</> : null}
+                            {l.rate !== null && l.rate !== undefined ? <> {tr("· rate")} {formatInr(l.rate)}</> : null}
                             {l.note ? <> · {l.note}</> : null}
                             <div className="text-[10px] opacity-80 break-all">{l.text}</div>
                           </li>
@@ -805,8 +806,8 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
               )}
 
               <div className="text-sm rounded-md border bg-slate-50 px-3 py-2">
-                Supplier: <span className="font-semibold">{(isNew ? settings?.supplier?.name : po?.supplier?.name) || "—"}</span>
-                <span className="text-muted-foreground"> (fixed — change it in PO Settings)</span>
+                {tr("Supplier:")} <span className="font-semibold">{(isNew ? settings?.supplier?.name : po?.supplier?.name) || "—"}</span>
+                <span className="text-muted-foreground"> {tr("(fixed — change it in PO Settings)")}</span>
               </div>
 
               {/* Lines — margin columns are the LAST columns (R6). The table scrolls sideways on small screens. */}
@@ -814,22 +815,22 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
                 <Table className="min-w-[1080px]">
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="min-w-[200px]">Item</TableHead>
-                      <TableHead className="min-w-[90px] text-right">Qty *</TableHead>
-                      <TableHead className="text-right whitespace-nowrap">Cost (MDP)</TableHead>
+                      <TableHead className="min-w-[200px]">{tr("Item")}</TableHead>
+                      <TableHead className="min-w-[90px] text-right">{tr("Qty *")}</TableHead>
+                      <TableHead className="text-right whitespace-nowrap">{tr("Cost (MDP)")}</TableHead>
                       <TableHead className="text-right whitespace-nowrap">{floorLabel}</TableHead>
-                      <TableHead className="min-w-[130px] text-right whitespace-nowrap">Selling price *</TableHead>
-                      <TableHead className="min-w-[90px] text-right">GST %</TableHead>
-                      <TableHead className="text-right whitespace-nowrap">PO amount</TableHead>
-                      <TableHead className="text-right whitespace-nowrap">Margin %</TableHead>
-                      <TableHead className="text-right whitespace-nowrap">Margin ₹</TableHead>
+                      <TableHead className="min-w-[130px] text-right whitespace-nowrap">{tr("Selling price *")}</TableHead>
+                      <TableHead className="min-w-[90px] text-right">{tr("GST %")}</TableHead>
+                      <TableHead className="text-right whitespace-nowrap">{tr("PO amount")}</TableHead>
+                      <TableHead className="text-right whitespace-nowrap">{tr("Margin %")}</TableHead>
+                      <TableHead className="text-right whitespace-nowrap">{tr("Margin ₹")}</TableHead>
                       {editable && <TableHead className="w-10" />}
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {calc.lines.length === 0 ? (
                       <TableRow>
-                        <TableCell colSpan={10} className="text-center text-sm text-muted-foreground py-8">No items yet. Add items from the PO items.</TableCell>
+                        <TableCell colSpan={10} className="text-center text-sm text-muted-foreground py-8">{tr("No items yet. Add items from the PO items.")}</TableCell>
                       </TableRow>
                     ) : (
                       calc.lines.map((l, i) => (
@@ -837,11 +838,11 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
                           <TableCell>
                             <div className="font-medium text-sm">{l.item_code || l.name}{l.y_code ? <span className="text-muted-foreground font-normal"> · {l.y_code}</span> : null}</div>
                             <div className="text-[11px] text-muted-foreground">{[l.item_code && l.name !== l.item_code ? l.name : "", l.hsn && `HSN ${l.hsn}`].filter(Boolean).join(" · ")}</div>
-                            {showReceived && po?.items?.[i] && <div className="text-[11px] text-indigo-700">Received {po.items[i].qty_received || 0} of {po.items[i].qty}</div>}
+                            {showReceived && po?.items?.[i] && <div className="text-[11px] text-indigo-700">{tr("Received")} {po.items[i].qty_received || 0} of {po.items[i].qty}</div>}
                             {lines[i]?.replaced_by && editable && (
                               <div className="text-[11px] text-amber-700 flex items-center gap-1">
-                                <AlertTriangle className="h-3 w-3" /> Obsolete — replaced by {lines[i].replaced_by}
-                                <button type="button" className="underline" onClick={() => switchToReplacement(i)}>Use {lines[i].replaced_by}</button>
+                                <AlertTriangle className="h-3 w-3" /> {tr("Obsolete — replaced by")} {lines[i].replaced_by}
+                                <button type="button" className="underline" onClick={() => switchToReplacement(i)}>{tr("Use")} {lines[i].replaced_by}</button>
                               </div>
                             )}
                             {lines[i]?.note && <div className="text-[11px] text-amber-700">{lines[i].note}</div>}
@@ -870,7 +871,7 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
                                   aria-label={`Selling price for ${l.item_code || l.name}`} aria-invalid={l.errors.length > 0}
                                   value={lines[i].selling_price} onChange={(e) => updateLine(i, { selling_price: e.target.value as any })} />
                                 {l.list_price > 0 && l.selling_price > l.list_price && (
-                                  <div className="text-[10px] text-amber-700 mt-0.5">raised from {l.list_price}</div>
+                                  <div className="text-[10px] text-amber-700 mt-0.5">{tr("raised from")} {l.list_price}</div>
                                 )}
                               </>
                             ) : (
@@ -907,7 +908,7 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
                   {calc.lines.length > 0 && (
                     <TableFooter>
                       <TableRow>
-                        <TableCell colSpan={6} className="text-right text-sm font-semibold">Total</TableCell>
+                        <TableCell colSpan={6} className="text-right text-sm font-semibold">{tr("Total")}</TableCell>
                         <TableCell className="text-right text-sm font-bold whitespace-nowrap">{formatInr(calc.totals.subtotal)}</TableCell>
                         <TableCell className={`text-right text-sm font-bold ${marginClass(calc.totals.margin_pct, rule?.min_margin_pct)}`} data-testid="po-total-margin-pct">
                           {calc.totals.margin_pct === null ? "—" : `${calc.totals.margin_pct}%`}
@@ -932,41 +933,41 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
                 <div className="space-y-3 min-w-0">
                   {editable && calc.lines.length > 0 && (
                     <div className="rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900 space-y-1">
-                      <div className="flex gap-2"><Info className="h-4 w-4 mt-0.5 shrink-0" /> Every PO goes to an approver, who says Yes or No.</div>
+                      <div className="flex gap-2"><Info className="h-4 w-4 mt-0.5 shrink-0" /> {tr("Every PO goes to an approver, who says Yes or No.")}</div>
                       {attention.length > 0 && (
                         <div className="text-xs text-amber-800">
-                          The approver will see: {attention.map((a) => <div key={a}>• {a}</div>)}
+                          {tr("The approver will see:")} {attention.map((a) => <div key={a}>• {a}</div>)}
                         </div>
                       )}
                     </div>
                   )}
                   {!isNew && po?.approval?.reasons?.length > 0 && status !== "draft" && (
                     <div className="rounded-md border bg-slate-50 p-3 text-xs space-y-1">
-                      <div className="font-semibold">Points for the approver</div>
+                      <div className="font-semibold">{tr("Points for the approver")}</div>
                       {po.approval.reasons.map((r: string) => <div key={r}>• {r}</div>)}
                     </div>
                   )}
                   {!isNew && po?.approval?.decision === "rejected" && status === "draft" && (
                     <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">
-                      Approver said No{po.approval.decided_by ? ` (${personName(po.approval.decided_by)})` : ""}: {po.approval.reason}
+                      {tr("Approver said No")}{po.approval.decided_by ? ` (${personName(po.approval.decided_by)})` : ""}: {po.approval.reason}
                     </div>
                   )}
                   {!isNew && ["approved", "auto_approved"].includes(po?.approval?.decision) && (
                     <div className="text-xs text-muted-foreground">
-                      Approved{po.approval.decided_by ? ` by ${personName(po.approval.decided_by)}` : " automatically (old rule)"}
+                      {tr("Approved")}{po.approval.decided_by ? ` by ${personName(po.approval.decided_by)}` : " automatically (old rule)"}
                       {po.approval.decided_at ? ` on ${new Date(po.approval.decided_at).toLocaleString("en-IN")}` : ""}
                     </div>
                   )}
                   <div className="space-y-1.5">
-                    <Label>Notes (printed in the terms box of the PO)</Label>
+                    <Label>{tr("Notes (printed in the terms box of the PO)")}</Label>
                     <Textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} disabled={!editable} />
                   </div>
                 </div>
                 <div className="rounded-md border p-4 space-y-1.5 text-sm h-fit min-w-0">
-                  <div className="flex justify-between"><span>Taxable subtotal</span><span>{formatInr(calc.totals.subtotal)}</span></div>
-                  <div className="flex justify-between"><span>GST amount</span><span>{formatInr(calc.totals.tax_total)}</span></div>
-                  <div className="flex justify-between font-bold text-base border-t pt-2"><span>Grand total (to Brady)</span><span>{formatInr(calc.totals.grand_total)}</span></div>
-                  <div className="flex justify-between pt-2 border-t text-xs text-muted-foreground"><span>Customer value (selling)</span><span>{formatInr(calc.totals.sell_value)}</span></div>
+                  <div className="flex justify-between"><span>{tr("Taxable subtotal")}</span><span>{formatInr(calc.totals.subtotal)}</span></div>
+                  <div className="flex justify-between"><span>{tr("GST amount")}</span><span>{formatInr(calc.totals.tax_total)}</span></div>
+                  <div className="flex justify-between font-bold text-base border-t pt-2"><span>{tr("Grand total (to Brady)")}</span><span>{formatInr(calc.totals.grand_total)}</span></div>
+                  <div className="flex justify-between pt-2 border-t text-xs text-muted-foreground"><span>{tr("Customer value (selling)")}</span><span>{formatInr(calc.totals.sell_value)}</span></div>
                   {rule && (
                     <div className="text-[11px] text-muted-foreground" data-testid="po-rule-line">
                       {rule.min_margin_pct === null || rule.min_margin_pct === undefined || rule.min_margin_pct === ""
@@ -980,16 +981,16 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
               {/* Approver decision */}
               {!isNew && status === "pending_approval" && canApprove && !isOldSales && (
                 <div className="rounded-md border border-amber-300 p-4 space-y-3">
-                  <div className="font-semibold text-sm">Your decision{String(po?.created_by?._id || po?.created_by) === String(user?._id) ? " (you made this PO)" : ""}</div>
-                  {showReject && <Textarea rows={2} placeholder="Reason for No (the maker sees this)" value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} />}
+                  <div className="font-semibold text-sm">{tr("Your decision")}{String(po?.created_by?._id || po?.created_by) === String(user?._id) ? " (you made this PO)" : ""}</div>
+                  {showReject && <Textarea rows={2} placeholder={tr("Reason for No (the maker sees this)")} value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} />}
                   <div className="flex gap-2">
                     <Button className="bg-emerald-600 hover:bg-emerald-700 gap-2" disabled={decideMutation.isPending} onClick={() => decide(true)}>
-                      <CheckCircle2 className="h-4 w-4" /> Yes, approve
+                      <CheckCircle2 className="h-4 w-4" /> {tr("Yes, approve")}
                     </Button>
                     {showReject ? (
-                      <Button variant="destructive" disabled={!rejectReason.trim() || decideMutation.isPending} onClick={() => decide(false)}>Send back with reason</Button>
+                      <Button variant="destructive" disabled={!rejectReason.trim() || decideMutation.isPending} onClick={() => decide(false)}>{tr("Send back with reason")}</Button>
                     ) : (
-                      <Button variant="outline" className="text-red-600" onClick={() => setShowReject(true)}>No</Button>
+                      <Button variant="outline" className="text-red-600" onClick={() => setShowReject(true)}>{tr("No")}</Button>
                     )}
                   </div>
                 </div>
@@ -999,7 +1000,7 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
               {!isNew && po && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                   <div className="rounded-md border p-3 space-y-1 max-h-48 overflow-y-auto">
-                    <div className="font-semibold text-sm mb-1">History</div>
+                    <div className="font-semibold text-sm mb-1">{tr("History")}</div>
                     {[...(po.history || [])].reverse().map((h: any, i: number) => (
                       <div key={i}>
                         <span className="text-muted-foreground">{new Date(h.at).toLocaleString("en-IN")}</span>{" "}
@@ -1010,8 +1011,8 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
                     ))}
                   </div>
                   <div className="rounded-md border p-3 space-y-1 max-h-48 overflow-y-auto">
-                    <div className="font-semibold text-sm mb-1">WhatsApp sends</div>
-                    {(po.whatsapp_log || []).length === 0 && <div className="text-muted-foreground">Not sent yet.</div>}
+                    <div className="font-semibold text-sm mb-1">{tr("WhatsApp sends")}</div>
+                    {(po.whatsapp_log || []).length === 0 && <div className="text-muted-foreground">{tr("Not sent yet.")}</div>}
                     {[...(po.whatsapp_log || [])].reverse().map((w: any, i: number) => (
                       <div key={i}>
                         <span className="text-muted-foreground">{new Date(w.at).toLocaleString("en-IN")}</span> to {w.to} ({w.method}) —{" "}
@@ -1029,14 +1030,14 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
             <div className="flex gap-2 flex-wrap">
               {/* R4: PDF / WhatsApp / proforma only after the approver's Yes. */}
               {sendable && (
-                <Button variant="outline" className="gap-2" onClick={downloadPdf}><Download className="h-4 w-4" /> Download PDF</Button>
+                <Button variant="outline" className="gap-2" onClick={downloadPdf}><Download className="h-4 w-4" /> {tr("Download PDF")}</Button>
               )}
               {sendable && can(PO_MODULE, "Edit") && (
-                <Button variant="outline" className="gap-2 text-emerald-700" onClick={openWhatsApp}><MessageCircle className="h-4 w-4" /> Send on WhatsApp</Button>
+                <Button variant="outline" className="gap-2 text-emerald-700" onClick={openWhatsApp}><MessageCircle className="h-4 w-4" /> {tr("Send on WhatsApp")}</Button>
               )}
               {canProforma && (
                 <Button variant="outline" className="gap-2" disabled={proformaMutation.isPending} onClick={() => proformaMutation.mutate()}>
-                  {proformaMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />} Create Proforma Invoice
+                  {proformaMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />} {tr("Create Proforma Invoice")}
                 </Button>
               )}
               {!isNew && po && !isOldSales && can(PO_MODULE, "Edit") && (PO_STATUS_MOVES[status] || []).length > 0 && (
@@ -1045,7 +1046,7 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
                   if (v === "partially_received") return openReceived();
                   statusMutation.mutate({ next: v });
                 }}>
-                  <SelectTrigger className="w-[190px]"><SelectValue placeholder="Change status..." /></SelectTrigger>
+                  <SelectTrigger className="w-[190px]"><SelectValue placeholder={tr("Change status...")} /></SelectTrigger>
                   <SelectContent>
                     {PO_STATUS_MOVES[status].map((s) => (
                       <SelectItem key={s} value={s}>{s === "sent" ? "Sent to supplier" : s === status ? "Record another delivery" : PO_STATUS_LABEL[s]}</SelectItem>
@@ -1055,18 +1056,18 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
               )}
             </div>
             <div className="flex gap-2">
-              <Button variant="outline" onClick={requestClose}>Close</Button>
+              <Button variant="outline" onClick={requestClose}>{tr("Close")}</Button>
               {mayEdit && !editable && (
-                <Button variant="outline" className="gap-2" onClick={() => setUnlocked(true)}><Pencil className="h-4 w-4" /> Edit</Button>
+                <Button variant="outline" className="gap-2" onClick={() => setUnlocked(true)}><Pencil className="h-4 w-4" /> {tr("Edit")}</Button>
               )}
               {editable && (
                 <>
                   <Button variant="outline" disabled={saveMutation.isPending} onClick={() => trySave(false)}>
-                    Save draft
+                    {tr("Save draft")}
                   </Button>
                   <Button className="gap-2" disabled={saveMutation.isPending} onClick={() => trySave(true)}>
                     {saveMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-                    Submit for approval
+                    {tr("Submit for approval")}
                   </Button>
                 </>
               )}
@@ -1077,9 +1078,9 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
 
       <Dialog open={recvOpen} onOpenChange={setRecvOpen}>
         <DialogContent className="max-w-lg">
-          <DialogHeader><DialogTitle>Received so far — {po?.po_number}</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{tr("Received so far —")} {po?.po_number}</DialogTitle></DialogHeader>
           <div className="space-y-2 text-sm">
-            <p className="text-xs text-muted-foreground">Enter the total quantity received for each item up to now.</p>
+            <p className="text-xs text-muted-foreground">{tr("Enter the total quantity received for each item up to now.")}</p>
             {(po?.items || []).map((l: any) => (
               <div key={l._id} className="flex items-center justify-between gap-3">
                 <span className="min-w-0 truncate">{l.item_code || l.name}</span>
@@ -1090,13 +1091,13 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
                 </span>
               </div>
             ))}
-            {recvError && <p className="text-xs text-red-700">Each quantity must be from 0 up to the ordered quantity.</p>}
+            {recvError && <p className="text-xs text-red-700">{tr("Each quantity must be from 0 up to the ordered quantity.")}</p>}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setRecvOpen(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setRecvOpen(false)}>{tr("Cancel")}</Button>
             <Button disabled={recvError || statusMutation.isPending}
               onClick={() => statusMutation.mutate({ next: "partially_received", received: Object.entries(recvQty).map(([line_id, qty_received]) => ({ line_id, qty_received })) })}>
-              Save
+              {tr("Save")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -1104,20 +1105,20 @@ export const PoEditorDialog = ({ open, onOpenChange, poId, settings, onOpenPo, o
 
       <Dialog open={waOpen} onOpenChange={(o) => { setWaOpen(o); if (!o) setWaError(""); }}>
         <DialogContent className="max-w-md" onEscapeKeyDown={() => setWaOpen(false)}>
-          <DialogHeader><DialogTitle>Send {po?.po_number} to Brady on WhatsApp</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{tr("Send")} {po?.po_number} {tr("to Brady on WhatsApp")}</DialogTitle></DialogHeader>
           <div className="space-y-3 text-sm">
             <div className="space-y-1.5">
-              <Label>WhatsApp number</Label>
-              <Input value={waTo} onChange={(e) => setWaTo(e.target.value)} placeholder="10-digit mobile or with country code" />
+              <Label>{tr("WhatsApp number")}</Label>
+              <Input value={waTo} onChange={(e) => setWaTo(e.target.value)} placeholder={tr("10-digit mobile or with country code")} />
             </div>
             <p className="text-xs text-muted-foreground">The PO PDF goes directly if this number messaged you in the last 24 hours; otherwise the WhatsApp template set in PO Settings is used.</p>
-            {!settings?.whatsapp?.template_name && <p className="text-xs text-amber-700">No template is set yet, so only numbers that messaged you in the last 24 hours can receive it.</p>}
-            {waError && <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-2 text-xs text-red-800">WhatsApp send failed: {waError}</p>}
+            {!settings?.whatsapp?.template_name && <p className="text-xs text-amber-700">{tr("No template is set yet, so only numbers that messaged you in the last 24 hours can receive it.")}</p>}
+            {waError && <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-2 text-xs text-red-800">{tr("WhatsApp send failed:")} {waError}</p>}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setWaOpen(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setWaOpen(false)}>{tr("Cancel")}</Button>
             <Button className="gap-2" disabled={waMutation.isPending || waTo.replace(/\D/g, "").length < 10} onClick={() => waMutation.mutate()}>
-              {waMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Send PDF
+              {waMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} {tr("Send PDF")}
             </Button>
           </DialogFooter>
         </DialogContent>

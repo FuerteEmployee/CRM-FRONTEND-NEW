@@ -4,6 +4,7 @@ import { useAuth } from "@/hrms/contexts/AuthContext";
 import { Navigate } from "react-router-dom";
 import { ShieldAlert } from "lucide-react";
 import { Button } from "@/hrms/components/ui/button";
+import { tr } from "@/lib/i18nText";
 
 interface PermissionGuardProps {
   requiredPermission?: string;
@@ -54,18 +55,17 @@ export function PermissionGuard({
           <ShieldAlert className="h-10 w-10" />
         </div>
         <div className="space-y-2">
-          <h2 className="text-2xl font-bold tracking-tight">Access Denied</h2>
+          <h2 className="text-2xl font-bold tracking-tight">{tr("Access Denied")}</h2>
           <p className="text-muted-foreground max-w-md mx-auto">
-            You don't have the necessary permissions to access this feature. 
-            Please contact your administrator if you believe this is an error.
+            {tr("You don't have the necessary permissions to access this feature. Please contact your administrator if you believe this is an error.")}
           </p>
         </div>
         <div className="flex gap-4">
           <Button variant="outline" onClick={() => window.history.back()}>
-            Go Back
+            {tr("Go Back")}
           </Button>
           <Button onClick={() => window.location.href = "/"}>
-            Dashboard
+            {tr("Dashboard")}
           </Button>
         </div>
       </div>

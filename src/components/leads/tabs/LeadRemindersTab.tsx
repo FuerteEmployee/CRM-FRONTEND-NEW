@@ -12,6 +12,7 @@ import { useNotificationContext } from "@/context/NotificationContext";
 import { useReminderSettings } from "@/lib/reminderSettings";
 import { toast } from "sonner";
 import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
+import { tr } from "@/lib/i18nText";
 
 const emptyForm: LeadReminderFormData = { date: "", staff: "", description: "", notify_by_email: false };
 
@@ -80,7 +81,7 @@ export function LeadRemindersTab({ lead }: { lead: any }) {
       }),
     onSuccess: () => {
       invalidate();
-      toast.success("Reminder set");
+      toast.success(tr("Reminder set"));
       closeModal();
     },
     onError: (err: any) => toast.error(err.message || "Failed to set reminder"),
@@ -96,7 +97,7 @@ export function LeadRemindersTab({ lead }: { lead: any }) {
       }),
     onSuccess: () => {
       invalidate();
-      toast.success("Reminder updated");
+      toast.success(tr("Reminder updated"));
       closeModal();
     },
     onError: (err: any) => toast.error(err.message || "Failed to update reminder"),
@@ -106,7 +107,7 @@ export function LeadRemindersTab({ lead }: { lead: any }) {
     mutationFn: (id: string) => reminderService.deleteReminder(id),
     onSuccess: () => {
       invalidate();
-      toast.success("Reminder deleted");
+      toast.success(tr("Reminder deleted"));
     },
     onError: (err: any) => toast.error(err.message || "Failed to delete reminder"),
   });
@@ -159,14 +160,14 @@ export function LeadRemindersTab({ lead }: { lead: any }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <p className="text-sm font-bold text-slate-700">{reminders.length} Reminder{reminders.length === 1 ? "" : "s"}</p>
+        <p className="text-sm font-bold text-slate-700">{reminders.length} {tr("Reminder")}{reminders.length === 1 ? "" : "s"}</p>
         <Button
           size="sm"
           onClick={openCreate}
           className="h-9 rounded-xl px-4 font-black uppercase text-[10px] tracking-widest gap-2"
         >
           <Plus className="h-3.5 w-3.5" />
-          Set Lead Reminder
+          {tr("Set Lead Reminder")}
         </Button>
       </div>
 
@@ -177,19 +178,19 @@ export function LeadRemindersTab({ lead }: { lead: any }) {
       ) : reminders.length === 0 ? (
         <div className="py-16 text-center space-y-2">
           <Bell className="h-8 w-8 mx-auto text-slate-300" />
-          <p className="text-sm text-slate-400 font-medium">No reminders set for this lead</p>
+          <p className="text-sm text-slate-400 font-medium">{tr("No reminders set for this lead")}</p>
         </div>
       ) : (
         <TableContainer>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Description</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Remind</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Is notified?</TableHead>
-                <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
+                <TableHead>{tr("Description")}</TableHead>
+                <TableHead>{tr("Date")}</TableHead>
+                <TableHead>{tr("Remind")}</TableHead>
+                <TableHead>{tr("Status")}</TableHead>
+                <TableHead>{tr("Is notified?")}</TableHead>
+                <TableHead className={STICKY_ACTION_HEAD}>{tr("Actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -215,7 +216,7 @@ export function LeadRemindersTab({ lead }: { lead: any }) {
                       {isOpen ? (
                         <>
                           <button
-                            title="Mark done"
+                            title={tr("Mark done")}
                             disabled={busy}
                             onClick={(e) => {
                               e.stopPropagation();
@@ -226,7 +227,7 @@ export function LeadRemindersTab({ lead }: { lead: any }) {
                             <Check className="h-4 w-4" />
                           </button>
                           <button
-                            title="Dismiss"
+                            title={tr("Dismiss")}
                             disabled={busy}
                             onClick={(e) => {
                               e.stopPropagation();
@@ -239,7 +240,7 @@ export function LeadRemindersTab({ lead }: { lead: any }) {
                         </>
                       ) : (
                         <button
-                          title="Reopen"
+                          title={tr("Reopen")}
                           disabled={busy}
                           onClick={(e) => {
                             e.stopPropagation();

@@ -10,6 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { cn } from "@/lib/utils";
 import { leadService } from "@/api/services/lead.service";
 import { useCurrency } from "@/context/CurrencyContext";
+import { tr } from "@/lib/i18nText";
 
 export interface LeadsOverviewData {
   features: string[];
@@ -129,14 +130,14 @@ export function LeadsOverview(props: LeadsOverviewProps) {
     <Popover>
       <PopoverTrigger asChild>
         <Button variant="ghost" size="sm" className="h-7 rounded-lg gap-1.5 text-[11px] font-bold text-slate-500">
-          <Info className="h-3.5 w-3.5" /> By source
+          <Info className="h-3.5 w-3.5" /> {tr("By source")}
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 max-w-[calc(100vw-2rem)] rounded-2xl p-4 space-y-3">
         <div>
-          <p className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2">By lead source</p>
+          <p className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2">{tr("By lead source")}</p>
           {treatment.bySource.length === 0 ? (
-            <p className="text-xs text-slate-400">No conversions recorded yet.</p>
+            <p className="text-xs text-slate-400">{tr("No conversions recorded yet.")}</p>
           ) : (
             <ul className="space-y-2">
               {treatment.bySource.map((s) => (
@@ -150,7 +151,7 @@ export function LeadsOverview(props: LeadsOverviewProps) {
         </div>
         {treatment.byCampaign.length > 0 && (
           <div className="pt-3 border-t border-slate-100">
-            <p className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2">By campaign</p>
+            <p className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2">{tr("By campaign")}</p>
             <ul className="space-y-2">
               {treatment.byCampaign.map((s) => (
                 <li key={s.name} className="flex justify-between gap-2 text-xs">
@@ -170,7 +171,7 @@ export function LeadsOverview(props: LeadsOverviewProps) {
       {pipeline.missing.length > 0 && pipeline.canSetup && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-violet-100 bg-violet-50/60 px-5 py-4">
           <p className="text-xs font-bold text-violet-800">
-            Recommended pipeline statuses missing: {pipeline.missing.join(", ")}. Existing similar statuses are reused, never duplicated.
+            {tr("Recommended pipeline statuses missing:")} {pipeline.missing.join(", ")}{tr(". Existing similar statuses are reused, never duplicated.")}
           </p>
           <Button
             size="sm"
@@ -296,10 +297,10 @@ export function LeadsOverview(props: LeadsOverviewProps) {
                 className="w-full rounded-xl border border-dashed border-orange-200 bg-orange-50/40 p-5 text-left space-y-1.5 hover:bg-orange-50 transition-colors"
               >
                 <p className="flex items-center gap-2 text-sm font-black text-orange-700">
-                  <Flame className="h-4 w-4" /> No ad spend recorded yet
+                  <Flame className="h-4 w-4" /> {tr("No ad spend recorded yet")}
                 </p>
                 <p className="text-[11px] font-semibold text-slate-500">
-                  Add your daily ad spend to see burning amount and cost per lead ({spend.leadsMonth} leads this month).
+                  {tr("Add your daily ad spend to see burning amount and cost per lead (")}{spend.leadsMonth} {tr("leads this month).")}
                 </p>
               </button>
             ) : (

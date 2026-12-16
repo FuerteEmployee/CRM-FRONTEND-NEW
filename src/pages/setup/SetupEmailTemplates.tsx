@@ -19,6 +19,7 @@ import { useToast } from "@/hooks/use-toast";
 import { usePermissions } from "@/hooks/usePermissions";
 import { Loader2, Search, Mail, Plus } from "lucide-react";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { tr } from "@/lib/i18nText";
 
 // Fixed section order matching the reference layout — any template whose
 // module isn't in this list still shows, just appended alphabetically after.
@@ -58,20 +59,20 @@ export default function SetupEmailTemplates() {
     mutationFn: (data: any) => settingsService.createEmailTemplate(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["email-templates"] });
-      toast({ title: "Success", description: "Template created successfully" });
+      toast({ title: tr("Success"), description: tr("Template created successfully") });
       closeModal();
     },
-    onError: (err: any) => toast({ title: "Error", description: err?.response?.data?.message || "Failed to create template", variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Error"), description: err?.response?.data?.message || "Failed to create template", variant: "destructive" }),
   });
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: any }) => settingsService.updateEmailTemplate(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["email-templates"] });
-      toast({ title: "Success", description: "Template updated successfully" });
+      toast({ title: tr("Success"), description: tr("Template updated successfully") });
       closeModal();
     },
-    onError: (err: any) => toast({ title: "Error", description: err?.response?.data?.message || "Failed to update template", variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Error"), description: err?.response?.data?.message || "Failed to update template", variant: "destructive" }),
   });
 
   // Used for both the single per-row toggle and the bulk Enable All/Disable
@@ -79,7 +80,7 @@ export default function SetupEmailTemplates() {
   const toggleMutation = useMutation({
     mutationFn: ({ id, active }: { id: string; active: boolean }) => settingsService.updateEmailTemplate(id, { active }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["email-templates"] }),
-    onError: () => toast({ title: "Error", description: "Failed to update template status", variant: "destructive" }),
+    onError: () => toast({ title: tr("Error"), description: tr("Failed to update template status"), variant: "destructive" }),
   });
 
   const openModal = (template?: any) => {
@@ -105,7 +106,7 @@ export default function SetupEmailTemplates() {
 
   const handleSave = () => {
     if (!formData.name || !formData.subject || !formData.message || !formData.module) {
-      toast({ title: "Error", description: "All fields are required", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("All fields are required"), variant: "destructive" });
       return;
     }
 
@@ -147,9 +148,9 @@ export default function SetupEmailTemplates() {
               <Mail className="h-6 w-6 text-primary" />
             </div>
             <div>
-              <h2 className="text-xl font-black text-slate-900 tracking-tight">Email Templates</h2>
+              <h2 className="text-xl font-black text-slate-900 tracking-tight">{tr("Email Templates")}</h2>
               <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-                Manage transactional emails sent to customers and staff
+                {tr("Manage transactional emails sent to customers and staff")}
               </p>
             </div>
           </div>
@@ -157,7 +158,7 @@ export default function SetupEmailTemplates() {
             <div className="relative w-full md:w-64">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
               <Input
-                placeholder="Search..."
+                placeholder={tr("Search...")}
                 className="pl-9 h-9 bg-background shadow-sm rounded-lg text-xs"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -165,16 +166,16 @@ export default function SetupEmailTemplates() {
             </div>
             {can("Email Templates", "Create") && (
               <Button onClick={() => openModal()} className="rounded-xl font-black gap-2 shadow-lg shadow-primary/20 px-6 h-9 uppercase text-xs tracking-widest">
-                <Plus className="h-4 w-4" /> Add Template
+                <Plus className="h-4 w-4" /> {tr("Add Template")}
               </Button>
             )}
           </div>
         </div>
 
         {isLoading ? (
-          <p className="text-sm text-muted-foreground italic">Loading templates...</p>
+          <p className="text-sm text-muted-foreground italic">{tr("Loading templates...")}</p>
         ) : sections.length === 0 ? (
-          <p className="text-sm text-muted-foreground italic text-center py-12">No email templates found.</p>
+          <p className="text-sm text-muted-foreground italic text-center py-12">{tr("No email templates found.")}</p>
         ) : (
           <div className="space-y-5">
             {sections.map(({ module, items }) => (
@@ -184,11 +185,11 @@ export default function SetupEmailTemplates() {
                   {can("Email Templates", "Edit") && (
                     <div className="flex items-center gap-3 text-xs font-bold">
                       <button className="text-primary hover:underline" onClick={() => bulkToggleSection(items, true)}>
-                        Enable All
+                        {tr("Enable All")}
                       </button>
                       <span className="text-muted-foreground">|</span>
                       <button className="text-primary hover:underline" onClick={() => bulkToggleSection(items, false)}>
-                        Disable All
+                        {tr("Disable All")}
                       </button>
                     </div>
                   )}
@@ -197,7 +198,7 @@ export default function SetupEmailTemplates() {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Template Name</TableHead>
+                        <TableHead>{tr("Template Name")}</TableHead>
                         <TableHead className="w-24" />
                       </TableRow>
                     </TableHeader>
@@ -243,7 +244,7 @@ export default function SetupEmailTemplates() {
           <div className="p-6 space-y-4">
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-foreground">
-                <span className="text-red-500 mr-1">*</span>Section
+                <span className="text-red-500 mr-1">*</span>{tr("Section")}
               </label>
               <Select value={formData.module} onValueChange={(v) => setFormData({ ...formData, module: v })} disabled={!canWrite}>
                 <SelectTrigger className="h-10 border-gray-300">
@@ -258,19 +259,19 @@ export default function SetupEmailTemplates() {
             </div>
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-foreground">
-                <span className="text-red-500 mr-1">*</span>Template Name
+                <span className="text-red-500 mr-1">*</span>{tr("Template Name")}
               </label>
               <Input
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 className="h-10 border-gray-300 focus:ring-1 focus:ring-primary text-gray-800"
-                placeholder="e.g. Invoice Sent"
+                placeholder={tr("e.g. Invoice Sent")}
                 disabled={!canWrite}
               />
             </div>
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-foreground">
-                <span className="text-red-500 mr-1">*</span>Subject
+                <span className="text-red-500 mr-1">*</span>{tr("Subject")}
               </label>
               <Input
                 value={formData.subject}
@@ -282,20 +283,20 @@ export default function SetupEmailTemplates() {
             </div>
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-foreground">
-                <span className="text-red-500 mr-1">*</span>Message Body
+                <span className="text-red-500 mr-1">*</span>{tr("Message Body")}
               </label>
               <Textarea
                 value={formData.message}
                 onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                 className="min-h-[150px] border-gray-300 focus:ring-1 focus:ring-primary text-gray-800"
-                placeholder="Enter email template body..."
+                placeholder={tr("Enter email template body...")}
                 disabled={!canWrite}
               />
             </div>
           </div>
           <DialogFooter className="px-6 py-4 bg-gray-50 flex items-center justify-end gap-3">
             <Button variant="outline" onClick={closeModal} className="bg-white border-gray-300 text-foreground hover:bg-gray-100 px-6 h-10 font-medium">
-              Close
+              {tr("Close")}
             </Button>
             <Button onClick={handleSave} className="px-8 h-10 font-medium text-white" disabled={createMutation.isPending || updateMutation.isPending || !canWrite}>
               {createMutation.isPending || updateMutation.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : "Save"}

@@ -11,6 +11,7 @@ import { shiftService } from "@/hrms/services/shiftService";
 import { toast } from "@/hrms/hooks/use-toast";
 import { cn } from "@/hrms/lib/utils";
 import { clampPhone10, isValidPhone10 } from "@/lib/validation";
+import { tr } from "@/lib/i18nText";
 
 /* Row keys match the backend's import system keys (import_employees_controller.js),
  * so POST /users/bulk-create runs the exact same validation as the Excel import. */
@@ -132,7 +133,7 @@ export default function BulkAddStaffPage() {
             setRows(filledRows.filter((_, i) => failedIdx.has(i)).concat(failedIdx.size ? [] : [emptyRow()]));
             setErrors(res.errors || []);
         } catch (error: any) {
-            toast({ title: "Bulk add failed", description: error.message, variant: "destructive" });
+            toast({ title: tr("Bulk add failed"), description: error.message, variant: "destructive" });
         } finally {
             setIsSaving(false);
         }
@@ -150,30 +151,30 @@ export default function BulkAddStaffPage() {
                     </Button>
                     <div>
                         <h1 className="text-lg font-semibold text-[#1a1a1a] tracking-tight flex items-center gap-2">
-                            <Users className="h-5 w-5 text-primary" /> Bulk Add Staff
+                            <Users className="h-5 w-5 text-primary" /> {tr("Bulk Add Staff")}
                         </h1>
                         <p className="text-[13px] text-slate-500">
-                            Each row creates an employee and their login (email + password, default 12345678). Blank rows are ignored.
+                            {tr("Each row creates an employee and their login (email + password, default 12345678). Blank rows are ignored.")}
                         </p>
                     </div>
                 </div>
                 <div className="flex items-center gap-2">
                     <Button variant="outline" size="sm" className="h-9" onClick={() => addRows(1)}>
-                        <Plus className="h-3.5 w-3.5 mr-1" /> Row
+                        <Plus className="h-3.5 w-3.5 mr-1" /> {tr("Row")}
                     </Button>
                     <Button variant="outline" size="sm" className="h-9" onClick={() => addRows(5)}>
-                        <Plus className="h-3.5 w-3.5 mr-1" /> 5 Rows
+                        <Plus className="h-3.5 w-3.5 mr-1" /> {tr("5 Rows")}
                     </Button>
                     <Button size="sm" className="h-9 gradient-primary text-white border-0" disabled={isSaving || filledRows.length === 0 || hasProblems} onClick={handleSave}>
                         {isSaving ? <RefreshCw className="h-3.5 w-3.5 mr-1 animate-spin" /> : <Save className="h-3.5 w-3.5 mr-1" />}
-                        Save {filledRows.length || ""} Staff
+                        {tr("Save")} {filledRows.length || ""} {tr("Staff")}
                     </Button>
                 </div>
             </div>
 
             {errors.length > 0 && (
                 <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700 space-y-1">
-                    <p className="font-semibold">These rows were not saved — fix and save again (row numbers refer to the list as it was):</p>
+                    <p className="font-semibold">{tr("These rows were not saved — fix and save again (row numbers refer to the list as it was):")}</p>
                     {errors.map((e, i) => <p key={i}>{e}</p>)}
                 </div>
             )}
@@ -183,20 +184,20 @@ export default function BulkAddStaffPage() {
                     <thead className="bg-slate-50 border-b border-slate-200">
                         <tr>
                             <th className={th}>#</th>
-                            <th className={th}><span className="text-red-500 mr-1">*</span>Name</th>
-                            <th className={th}><span className="text-red-500 mr-1">*</span>Email</th>
-                            <th className={th}>Mobile</th>
-                            <th className={th}>Gender</th>
-                            <th className={th}>Department</th>
-                            <th className={th}>Designation</th>
-                            <th className={th}>Branch</th>
-                            <th className={th}>Shift</th>
-                            <th className={th}>Pay Cycle</th>
-                            <th className={th}>Salary ₹</th>
-                            <th className={th}>PF</th>
-                            <th className={th}>PF Mode</th>
-                            <th className={th}>PF ₹/mo</th>
-                            <th className={th}>Password</th>
+                            <th className={th}><span className="text-red-500 mr-1">*</span>{tr("Name")}</th>
+                            <th className={th}><span className="text-red-500 mr-1">*</span>{tr("Email")}</th>
+                            <th className={th}>{tr("Mobile")}</th>
+                            <th className={th}>{tr("Gender")}</th>
+                            <th className={th}>{tr("Department")}</th>
+                            <th className={th}>{tr("Designation")}</th>
+                            <th className={th}>{tr("Branch")}</th>
+                            <th className={th}>{tr("Shift")}</th>
+                            <th className={th}>{tr("Pay Cycle")}</th>
+                            <th className={th}>{tr("Salary ₹")}</th>
+                            <th className={th}>{tr("PF")}</th>
+                            <th className={th}>{tr("PF Mode")}</th>
+                            <th className={th}>{tr("PF ₹/mo")}</th>
+                            <th className={th}>{tr("Password")}</th>
                             <th className={th}></th>
                         </tr>
                     </thead>
@@ -211,15 +212,15 @@ export default function BulkAddStaffPage() {
                                     </td>
                                     <td className="px-1 py-1.5 min-w-[150px]"><input className={cell} value={r.name} onChange={(e) => update(r.key, "name", e.target.value)} /></td>
                                     <td className="px-1 py-1.5 min-w-[190px]"><input type="email" className={cell} value={r.email} onChange={(e) => update(r.key, "email", e.target.value)} /></td>
-                                    <td className="px-1 py-1.5 min-w-[120px]"><input className={cell} inputMode="numeric" maxLength={10} placeholder="10 digits" value={r.mobile} onChange={(e) => update(r.key, "mobile", clampPhone10(e.target.value))} /></td>
+                                    <td className="px-1 py-1.5 min-w-[120px]"><input className={cell} inputMode="numeric" maxLength={10} placeholder={tr("10 digits")} value={r.mobile} onChange={(e) => update(r.key, "mobile", clampPhone10(e.target.value))} /></td>
                                     <td className="px-1 py-1.5 min-w-[90px]">
                                         <select className={cell} value={r.gender} onChange={(e) => update(r.key, "gender", e.target.value)}>
-                                            <option value="">—</option><option>Male</option><option>Female</option><option>Other</option>
+                                            <option value="">—</option><option>{tr("Male")}</option><option>{tr("Female")}</option><option>{tr("Other")}</option>
                                         </select>
                                     </td>
                                     <td className="px-1 py-1.5 min-w-[130px]">
                                         <select className={cell} value={r.department} onChange={(e) => update(r.key, "department", e.target.value)}>
-                                            <option value="">General</option>
+                                            <option value="">{tr("General")}</option>
                                             {departments.map((d) => <option key={idOf(d)} value={idOf(d)}>{d.name}</option>)}
                                         </select>
                                     </td>
@@ -249,16 +250,16 @@ export default function BulkAddStaffPage() {
                                     <td className="px-1 py-1.5 min-w-[100px]"><input type="number" min={0} className={cell} value={r.salaryAmount} onChange={(e) => update(r.key, "salaryAmount", e.target.value)} /></td>
                                     <td className="px-1 py-1.5 min-w-[70px]">
                                         <select className={cell} value={r.pfApplicable} onChange={(e) => update(r.key, "pfApplicable", e.target.value)}>
-                                            <option>No</option><option>Yes</option>
+                                            <option>{tr("No")}</option><option>{tr("Yes")}</option>
                                         </select>
                                     </td>
                                     <td className="px-1 py-1.5 min-w-[120px]">
                                         <select className={cell} value={r.pfMode} disabled={r.pfApplicable !== "Yes"} onChange={(e) => update(r.key, "pfMode", e.target.value)}>
-                                            <option>Fixed monthly</option><option>Per day</option>
+                                            <option>{tr("Fixed monthly")}</option><option>{tr("Per day")}</option>
                                         </select>
                                     </td>
                                     <td className="px-1 py-1.5 min-w-[90px]">
-                                        <input type="number" min={0} placeholder="12% Basic" className={cell} value={r.pfAmount} disabled={r.pfApplicable !== "Yes"} onChange={(e) => update(r.key, "pfAmount", e.target.value)} />
+                                        <input type="number" min={0} placeholder={tr("12% Basic")} className={cell} value={r.pfAmount} disabled={r.pfApplicable !== "Yes"} onChange={(e) => update(r.key, "pfAmount", e.target.value)} />
                                     </td>
                                     <td className="px-1 py-1.5 min-w-[110px]"><input className={cell} placeholder="12345678" value={r.password} onChange={(e) => update(r.key, "password", e.target.value)} /></td>
                                     <td className="px-1 py-1.5 whitespace-nowrap">

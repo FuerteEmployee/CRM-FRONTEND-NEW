@@ -24,6 +24,7 @@ import { itemService } from "@/api/services/item.service";
 import { AlertCircle, Save, ExternalLink, ArrowLeft } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useSettings } from "@/context/SettingsContext";
+import { tr } from "@/lib/i18nText";
 
 const SubscriptionCreate = () => {
   const { id, clientId } = useParams();
@@ -90,11 +91,11 @@ const SubscriptionCreate = () => {
       ? salesService.updateSubscription(id, data) 
       : salesService.createSubscription(data),
     onSuccess: () => {
-      toast({ title: "Success", description: `Subscription ${isEditing ? 'updated' : 'created'} successfully.` });
+      toast({ title: tr("Success"), description: `Subscription ${isEditing ? 'updated' : 'created'} successfully.` });
       navigate("/admin/subscriptions");
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: error.message, variant: "destructive" });
     }
   });
 
@@ -131,7 +132,7 @@ const SubscriptionCreate = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.client || !formData.plan || !formData.name) {
-      toast({ title: "Error", description: "Please fill all required fields.", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Please fill all required fields."), variant: "destructive" });
       return;
     }
     mutation.mutate(formData);
@@ -161,7 +162,7 @@ const SubscriptionCreate = () => {
               {isEditing ? "Edit Subscription" : "New Subscription"}
             </h1>
             <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest mt-0.5 italic">
-              Manage recurring billing
+              {tr("Manage recurring billing")}
             </p>
           </div>
         </div>
@@ -171,13 +172,13 @@ const SubscriptionCreate = () => {
           <Alert variant="destructive" className="bg-destructive/5 border-destructive/20 rounded-2xl shadow-sm py-3">
             <AlertCircle className="h-4 w-4" />
             <AlertDescription className="text-[11px] font-bold ml-2 leading-relaxed">
-              API key not configured, click to configure: 
+              {tr("API key not configured, click to configure:")} 
               <Button 
                 variant="link" 
                 className="p-0 h-auto font-black text-primary underline ml-1 hover:text-primary/80 transition-colors text-[11px]"
                 onClick={() => navigate("/admin/setup/settings?tab=payment-gateways")}
               >
-                Stripe Checkout
+                {tr("Stripe Checkout")}
                 <ExternalLink className="h-3 w-3 ml-1 inline" />
               </Button>
             </AlertDescription>
@@ -190,13 +191,13 @@ const SubscriptionCreate = () => {
               {/* Billing Plan */}
               <div className="space-y-2">
                 <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">
-                  * Billing Plan
+                  {tr("* Billing Plan")}
                 </Label>
                 <SearchableSelect
                   options={items.map((i: any) => ({ value: i._id, label: i.description }))}
                   value={formData.plan}
                   onValueChange={(val) => handleSelectChange("plan", val)}
-                  placeholder="Search for a plan..."
+                  placeholder={tr("Search for a plan...")}
                   className="rounded-xl border-slate-200 h-10 shadow-sm font-medium text-xs transition-all focus:ring-primary/20"
                 />
               </div>
@@ -205,7 +206,7 @@ const SubscriptionCreate = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">
-                    Quantity
+                    {tr("Quantity")}
                   </Label>
                   <Input
                     type="number"
@@ -218,7 +219,7 @@ const SubscriptionCreate = () => {
                 </div>
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">
-                    Amount ({formData.currency})
+                    {tr("Amount (")}{formData.currency})
                   </Label>
                   <Input
                     type="number"
@@ -235,7 +236,7 @@ const SubscriptionCreate = () => {
               {/* First Billing Date */}
               <div className="space-y-2">
                 <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">
-                  First Billing Date
+                  {tr("First Billing Date")}
                 </Label>
                 <Input
                   type="date"
@@ -249,11 +250,11 @@ const SubscriptionCreate = () => {
               {/* Subscription Name */}
               <div className="space-y-2">
                 <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">
-                  * Subscription Name
+                  {tr("* Subscription Name")}
                 </Label>
                 <Input
                   name="name"
-                  placeholder="e.g. Monthly Maintenance"
+                  placeholder={tr("e.g. Monthly Maintenance")}
                   value={formData.name}
                   onChange={handleInputChange}
                   className="rounded-xl border-slate-200 h-10 shadow-sm font-medium text-xs transition-all focus:ring-primary/20"
@@ -263,11 +264,11 @@ const SubscriptionCreate = () => {
               {/* Description */}
               <div className="space-y-2">
                 <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">
-                  Description
+                  {tr("Description")}
                 </Label>
                 <Textarea
                   name="description"
-                  placeholder="Details about this subscription..."
+                  placeholder={tr("Details about this subscription...")}
                   rows={2}
                   value={formData.description}
                   onChange={handleInputChange}
@@ -285,7 +286,7 @@ const SubscriptionCreate = () => {
                     htmlFor="include_description"
                     className="text-[10px] font-bold text-slate-400 cursor-pointer select-none uppercase tracking-wider"
                   >
-                    Include description in invoice item
+                    {tr("Include description in invoice item")}
                   </label>
                 </div>
               </div>
@@ -293,13 +294,13 @@ const SubscriptionCreate = () => {
               {/* Customer */}
               <div className="space-y-2">
                 <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">
-                  * Customer
+                  {tr("* Customer")}
                 </Label>
                 <SearchableSelect
                   options={customers.map((c: any) => ({ value: c._id, label: c.company }))}
                   value={formData.client}
                   onValueChange={(val) => handleSelectChange("client", val)}
-                  placeholder="Search customer..."
+                  placeholder={tr("Search customer...")}
                   className="rounded-xl border-slate-200 h-10 shadow-sm font-medium text-xs transition-all focus:ring-primary/20"
                 />
               </div>
@@ -307,11 +308,11 @@ const SubscriptionCreate = () => {
               {/* Currency */}
               <div className="space-y-2">
                 <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">
-                  * Currency
+                  {tr("* Currency")}
                 </Label>
                 <Select value={formData.currency} onValueChange={(val) => handleSelectChange("currency", val)}>
                   <SelectTrigger className="rounded-xl border-slate-200 h-10 shadow-sm font-medium text-xs transition-all focus:ring-primary/20">
-                    <SelectValue placeholder="Select Currency" />
+                    <SelectValue placeholder={tr("Select Currency")} />
                   </SelectTrigger>
                   <SelectContent className="rounded-xl border-slate-200 shadow-xl">
                     {currencies.map((c: any) => (
@@ -319,7 +320,7 @@ const SubscriptionCreate = () => {
                         {c.name} ({c.symbol})
                       </SelectItem>
                     ))}
-                    {currencies.length === 0 && <SelectItem value="USD" className="font-bold py-2 text-xs rounded-lg">USD ($)</SelectItem>}
+                    {currencies.length === 0 && <SelectItem value="USD" className="font-bold py-2 text-xs rounded-lg">{tr("USD ($)")}</SelectItem>}
                   </SelectContent>
                 </Select>
               </div>
@@ -327,14 +328,14 @@ const SubscriptionCreate = () => {
               {/* Tax 1 */}
               <div className="space-y-2">
                 <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">
-                  Tax 1 (Stripe)
+                  {tr("Tax 1 (Stripe)")}
                 </Label>
                 <Select value={formData.tax} onValueChange={(val) => handleSelectChange("tax", val)}>
                   <SelectTrigger className="rounded-xl border-slate-200 h-10 shadow-sm font-medium text-xs transition-all focus:ring-primary/20">
-                    <SelectValue placeholder="No Tax" />
+                    <SelectValue placeholder={tr("No Tax")} />
                   </SelectTrigger>
                   <SelectContent className="rounded-xl border-slate-200 shadow-xl">
-                    <SelectItem value="none" className="font-bold py-2 text-xs rounded-lg text-slate-400">None</SelectItem>
+                    <SelectItem value="none" className="font-bold py-2 text-xs rounded-lg text-slate-400">{tr("None")}</SelectItem>
                     {taxes.map((t: any) => (
                       <SelectItem key={t._id} value={t._id} className="font-bold py-2 text-xs rounded-lg">
                         {t.name} ({t.taxrate}%)
@@ -347,14 +348,14 @@ const SubscriptionCreate = () => {
               {/* Tax 2 */}
               <div className="space-y-2">
                 <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">
-                  Tax 2 (Stripe)
+                  {tr("Tax 2 (Stripe)")}
                 </Label>
                 <Select value={formData.tax2} onValueChange={(val) => handleSelectChange("tax2", val)}>
                   <SelectTrigger className="rounded-xl border-slate-200 h-10 shadow-sm font-medium text-xs transition-all focus:ring-primary/20">
-                    <SelectValue placeholder="No Tax" />
+                    <SelectValue placeholder={tr("No Tax")} />
                   </SelectTrigger>
                   <SelectContent className="rounded-xl border-slate-200 shadow-xl">
-                    <SelectItem value="none" className="font-bold py-2 text-xs rounded-lg text-slate-400">None</SelectItem>
+                    <SelectItem value="none" className="font-bold py-2 text-xs rounded-lg text-slate-400">{tr("None")}</SelectItem>
                     {taxes.map((t: any) => (
                       <SelectItem key={t._id} value={t._id} className="font-bold py-2 text-xs rounded-lg">
                         {t.name} ({t.taxrate}%)
@@ -367,14 +368,14 @@ const SubscriptionCreate = () => {
               {/* Terms */}
               <div className="space-y-2">
                 <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">
-                  Terms & Conditions
+                  {tr("Terms & Conditions")}
                 </Label>
                 <p className="text-[9px] font-bold text-slate-400 italic -mt-1 ml-1 leading-relaxed">
-                  Required customer confirmation before subscribe.
+                  {tr("Required customer confirmation before subscribe.")}
                 </p>
                 <Textarea
                   name="terms"
-                  placeholder="Standard terms..."
+                  placeholder={tr("Standard terms...")}
                   rows={3}
                   value={formData.terms}
                   onChange={handleInputChange}

@@ -27,6 +27,7 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { tr } from "@/lib/i18nText";
 
 interface Template {
   id: string;
@@ -213,13 +214,13 @@ export function CampaignForm({ open, onOpenChange, campaign }: Props) {
     try {
       const { recipients: parsed, skipped, error } = await parseRecipientSheet(file);
       if (error) {
-        toast({ title: "Could not read the sheet", description: error, variant: "destructive" });
+        toast({ title: tr("Could not read the sheet"), description: error, variant: "destructive" });
         return;
       }
       setRecipients(parsed);
       setSheetInfo(`${file.name}: ${parsed.length} numbers${skipped ? `, ${skipped} skipped (empty, invalid or duplicate)` : ""}`);
     } catch (err: any) {
-      toast({ title: "Could not read the sheet", description: err.message, variant: "destructive" });
+      toast({ title: tr("Could not read the sheet"), description: err.message, variant: "destructive" });
     }
   };
 
@@ -249,7 +250,7 @@ export function CampaignForm({ open, onOpenChange, campaign }: Props) {
       onOpenChange(false);
       queryClient.invalidateQueries({ queryKey: ["whatsapp-campaigns"] });
     },
-    onError: (err: any) => toast({ title: "Save failed", description: err.message, variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Save failed"), description: err.message, variant: "destructive" }),
   });
 
   return (
@@ -261,19 +262,19 @@ export function CampaignForm({ open, onOpenChange, campaign }: Props) {
 
         <div className="space-y-3">
           <div>
-            <Label>Campaign Name</Label>
+            <Label>{tr("Campaign Name")}</Label>
             <Input value={name} onChange={(e) => setName(e.target.value)} />
           </div>
 
           <div>
             <div className="flex items-center justify-between">
-              <Label>Template</Label>
+              <Label>{tr("Template")}</Label>
               <Button type="button" variant="ghost" size="sm" onClick={() => refetch()}>
                 <RefreshCw className={`h-3.5 w-3.5 ${templatesLoading ? "animate-spin" : ""}`} />
               </Button>
             </div>
             <Select value={templateId} onValueChange={setTemplateId}>
-              <SelectTrigger><SelectValue placeholder="Choose an approved template" /></SelectTrigger>
+              <SelectTrigger><SelectValue placeholder={tr("Choose an approved template")} /></SelectTrigger>
               <SelectContent>
                 {templates.map((t) => (
                   <SelectItem key={t.id} value={t.id}>{t.label}</SelectItem>
@@ -287,7 +288,7 @@ export function CampaignForm({ open, onOpenChange, campaign }: Props) {
 
           {selectedTemplate?.requiresImage && (
             <div>
-              <Label>Header Image</Label>
+              <Label>{tr("Header Image")}</Label>
               <div className="flex items-center gap-2">
                 <label className="flex flex-1 items-center gap-2 border rounded-md px-3 py-2 cursor-pointer text-sm text-muted-foreground min-w-0">
                   <Upload className="h-4 w-4 shrink-0" />
@@ -301,7 +302,7 @@ export function CampaignForm({ open, onOpenChange, campaign }: Props) {
                 </label>
                 {imageFile && (
                   <Button type="button" variant="outline" size="sm" onClick={() => setImageFile(null)}>
-                    <X className="h-4 w-4 mr-1" /> Remove
+                    <X className="h-4 w-4 mr-1" /> {tr("Remove")}
                   </Button>
                 )}
               </div>
@@ -310,7 +311,7 @@ export function CampaignForm({ open, onOpenChange, campaign }: Props) {
 
           {selectedTemplate?.variables?.filter((v) => v.source === "campaign").map((v) => (
             <div key={v.index}>
-              <Label>Variable {`{{${v.index}}}`}</Label>
+              <Label>{tr("Variable")} {`{{${v.index}}}`}</Label>
               <Input
                 value={templateParams[String(v.index)] || ""}
                 onChange={(e) => setTemplateParams({ ...templateParams, [String(v.index)]: e.target.value })}
@@ -319,7 +320,7 @@ export function CampaignForm({ open, onOpenChange, campaign }: Props) {
           ))}
 
           <div>
-            <Label>Send to</Label>
+            <Label>{tr("Send to")}</Label>
             <Select value={audienceSource} onValueChange={(v) => setAudienceSource(v as AudienceSource)}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -370,11 +371,11 @@ export function CampaignForm({ open, onOpenChange, campaign }: Props) {
                 </div>
               )}
               <div>
-                <Label className="text-xs">Tag filter (optional)</Label>
+                <Label className="text-xs">{tr("Tag filter (optional)")}</Label>
                 <Input
                   value={targetAudience}
                   onChange={(e) => setTargetAudience(e.target.value)}
-                  placeholder="Matches against a lead's tags"
+                  placeholder={tr("Matches against a lead's tags")}
                 />
               </div>
             </div>
@@ -393,7 +394,7 @@ export function CampaignForm({ open, onOpenChange, campaign }: Props) {
                   variant={customerMode === "all" ? "default" : "outline"}
                   onClick={() => setCustomerMode("all")}
                 >
-                  All active customers
+                  {tr("All active customers")}
                 </Button>
                 <Button
                   type="button"
@@ -401,7 +402,7 @@ export function CampaignForm({ open, onOpenChange, campaign }: Props) {
                   variant={customerMode === "pick" ? "default" : "outline"}
                   onClick={() => setCustomerMode("pick")}
                 >
-                  Pick customers
+                  {tr("Pick customers")}
                 </Button>
               </div>
               {customerMode === "pick" && (
@@ -427,15 +428,15 @@ export function CampaignForm({ open, onOpenChange, campaign }: Props) {
                   />
                 </label>
                 <Button type="button" variant="ghost" size="sm" onClick={downloadSampleSheet}>
-                  <Download className="h-3.5 w-3.5 mr-1" /> Sample sheet
+                  <Download className="h-3.5 w-3.5 mr-1" /> {tr("Sample sheet")}
                 </Button>
               </div>
               <p className="text-xs text-muted-foreground">
-                Columns: <strong>Name</strong>, <strong>Mobile</strong> (10 digits, or with 91 country code).
+                {tr("Columns:")} <strong>{tr("Name")}</strong>, <strong>{tr("Mobile")}</strong> {tr("(10 digits, or with 91 country code).")}
               </p>
               {sheetInfo && <p className="text-xs">{sheetInfo}</p>}
               {!sheetInfo && recipients.length > 0 && (
-                <p className="text-xs">{recipients.length} numbers saved on this campaign</p>
+                <p className="text-xs">{recipients.length} {tr("numbers saved on this campaign")}</p>
               )}
               {recipients.length > 0 && (
                 <div className="max-h-32 overflow-y-auto text-xs border rounded">
@@ -446,7 +447,7 @@ export function CampaignForm({ open, onOpenChange, campaign }: Props) {
                     </div>
                   ))}
                   {recipients.length > 50 && (
-                    <div className="px-2 py-1 text-muted-foreground">…and {recipients.length - 50} more</div>
+                    <div className="px-2 py-1 text-muted-foreground">{tr("…and")} {recipients.length - 50} more</div>
                   )}
                 </div>
               )}
@@ -456,23 +457,23 @@ export function CampaignForm({ open, onOpenChange, campaign }: Props) {
           <div className="flex items-center gap-2 rounded-md bg-muted/50 px-3 py-2 text-sm">
             <Users className="h-4 w-4 text-muted-foreground" />
             {audienceIncomplete ? (
-              <span className="text-muted-foreground">Choose who should receive this campaign</span>
+              <span className="text-muted-foreground">{tr("Choose who should receive this campaign")}</span>
             ) : previewLoading || !preview ? (
               <span className="text-muted-foreground flex items-center gap-1">
-                <Loader2 className="h-3.5 w-3.5 animate-spin" /> Counting recipients…
+                <Loader2 className="h-3.5 w-3.5 animate-spin" /> {tr("Counting recipients…")}
               </span>
             ) : (
               <span>
-                <strong>{preview.count}</strong> {preview.count === 1 ? "person" : "people"} will receive this
-                <span className="text-muted-foreground"> (duplicates and opted-out numbers removed)</span>
+                <strong>{preview.count}</strong> {preview.count === 1 ? "person" : "people"} {tr("will receive this")}
+                <span className="text-muted-foreground"> {tr("(duplicates and opted-out numbers removed)")}</span>
               </span>
             )}
           </div>
 
           <div className="flex items-center justify-between border rounded-md px-3 py-2">
             <div>
-              <Label>Recurring monthly</Label>
-              <p className="text-xs text-muted-foreground">Fires automatically on the 1st of every month</p>
+              <Label>{tr("Recurring monthly")}</Label>
+              <p className="text-xs text-muted-foreground">{tr("Fires automatically on the 1st of every month")}</p>
             </div>
             <Switch checked={recurring} onCheckedChange={setRecurring} />
           </div>

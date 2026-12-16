@@ -26,6 +26,7 @@ import { supportService } from "@/api/services/support.service";
 import { toast } from "sonner";
 import { usePermissions } from "@/hooks/usePermissions";
 import { Loader2, Zap } from "lucide-react";
+import { tr } from "@/lib/i18nText";
 
 export default function SetupSupportDepartments() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -69,40 +70,40 @@ export default function SetupSupportDepartments() {
     mutationFn: (items: string[]) => supportService.bulkCreateDepartment({ items }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["support-departments"] });
-      toast.success("Bulk create successful");
+      toast.success(tr("Bulk create successful"));
       setIsBulkModalOpen(false);
       setBulkNames("");
     },
-    onError: () => toast.error("Failed to bulk create"),
+    onError: () => toast.error(tr("Failed to bulk create")),
   });
 
   const createMutation = useMutation({
     mutationFn: (data: any) => supportService.createDepartment(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["support-departments"] });
-      toast.success("Department created successfully");
+      toast.success(tr("Department created successfully"));
       closeModal();
     },
-    onError: () => toast.error("Failed to create department")
+    onError: () => toast.error(tr("Failed to create department"))
   });
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: any }) =>
       supportService.updateDepartment(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["support-departments"] });
-      toast.success("Department updated successfully");
+      toast.success(tr("Department updated successfully"));
       closeModal();
     },
-    onError: () => toast.error("Failed to update department"),
+    onError: () => toast.error(tr("Failed to update department")),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => supportService.deleteDepartment(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["support-departments"] });
-      toast.success("Department deleted successfully");
+      toast.success(tr("Department deleted successfully"));
     },
-    onError: () => toast.error("Failed to delete department"),
+    onError: () => toast.error(tr("Failed to delete department")),
   });
 
   const bulkDeleteMutation = useMutation({
@@ -111,9 +112,9 @@ export default function SetupSupportDepartments() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["support-departments"] });
-      toast.success("Selected items deleted successfully.");
+      toast.success(tr("Selected items deleted successfully."));
     },
-    onError: () => toast.error("Failed to delete selected items"),
+    onError: () => toast.error(tr("Failed to delete selected items")),
   });
 
   const openModal = (dept?: any) => {
@@ -156,7 +157,7 @@ export default function SetupSupportDepartments() {
 
   const handleSave = () => {
     if (!formData.name) {
-      toast.error("Department name is required");
+      toast.error(tr("Department name is required"));
       return;
     }
     if (editingId) {
@@ -168,7 +169,7 @@ export default function SetupSupportDepartments() {
 
   const handleBulkSave = () => {
     if (!bulkNames.trim()) {
-      toast.error("Please enter at least one item");
+      toast.error(tr("Please enter at least one item"));
       return;
     }
     const names = bulkNames.split(/[\n,]+/).map(n => n.trim()).filter(n => n);
@@ -193,7 +194,7 @@ export default function SetupSupportDepartments() {
               className="flex items-center gap-2 h-11 px-6 rounded-xl border-border hover:border-primary/50 hover:bg-primary/5 text-muted-foreground hover:text-primary transition-all duration-200 font-black text-[10px] uppercase tracking-widest"
             >
               <Zap className="h-4 w-4" />
-              Bulk Actions
+              {tr("Bulk Actions")}
             </Button>
           )
         }
@@ -258,14 +259,14 @@ export default function SetupSupportDepartments() {
             <div className="space-y-4">
               <div className="space-y-2">
                 <Label className="text-[13px] font-bold text-slate-700 flex items-center gap-1">
-                  <span className="text-red-500">*</span> Department Name
+                  <span className="text-red-500">*</span> {tr("Department Name")}
                 </Label>
                 <Input
                   value={formData.name}
                   onChange={(e) =>
                     setFormData({ ...formData, name: e.target.value })
                   }
-                  placeholder="Software Support"
+                  placeholder={tr("Software Support")}
                   className="h-11 border-slate-200 focus:ring-primary/20 transition-all rounded-xl text-base"
                   disabled={
                     editingId
@@ -287,13 +288,13 @@ export default function SetupSupportDepartments() {
                   htmlFor="hide"
                   className="text-sm font-medium text-foreground cursor-pointer"
                 >
-                  Hide from client?
+                  {tr("Hide from client?")}
                 </Label>
               </div>
 
               <div className="space-y-2">
                 <Label className="text-[13px] font-bold text-slate-700">
-                  Department Email
+                  {tr("Department Email")}
                 </Label>
                 <Input
                   value={formData.email}
@@ -310,7 +311,7 @@ export default function SetupSupportDepartments() {
             <div className="pt-2">
               <div className="flex items-center gap-2 mb-4">
                 <h3 className="text-base font-bold text-foreground">
-                  Email to ticket configuration
+                  {tr("Email to ticket configuration")}
                 </h3>
                 <HelpCircle className="h-4 w-4 text-slate-400" />
               </div>
@@ -318,7 +319,7 @@ export default function SetupSupportDepartments() {
               <div className="space-y-5 bg-slate-50/50 p-4 rounded-xl border border-slate-100">
                 <div className="space-y-2">
                   <Label className="text-[13px] font-bold text-slate-700">
-                    IMAP Username
+                    {tr("IMAP Username")}
                   </Label>
                   <Input
                     value={formData.imap_username}
@@ -333,20 +334,20 @@ export default function SetupSupportDepartments() {
                 </div>
                 <div className="space-y-2">
                   <Label className="text-[13px] font-bold text-slate-700">
-                    IMAP Host
+                    {tr("IMAP Host")}
                   </Label>
                   <Input
                     value={formData.imap_host}
                     onChange={(e) =>
                       setFormData({ ...formData, imap_host: e.target.value })
                     }
-                    placeholder="imap.yourserver.com"
+                    placeholder={tr("imap.yourserver.com")}
                     className="h-11 border-slate-200 bg-white focus:ring-primary/20 transition-all rounded-xl"
                   />
                 </div>
                 <div className="space-y-2">
                   <Label className="text-[13px] font-bold text-slate-700">
-                    Password
+                    {tr("Password")}
                   </Label>
                   <Input
                     type="password"
@@ -363,7 +364,7 @@ export default function SetupSupportDepartments() {
 
                 <div className="space-y-3">
                   <Label className="text-[13px] font-bold text-slate-700">
-                    Encryption
+                    {tr("Encryption")}
                   </Label>
                   <RadioGroup
                     value={formData.imap_encryption}
@@ -378,7 +379,7 @@ export default function SetupSupportDepartments() {
                         htmlFor="tls"
                         className="text-sm font-medium cursor-pointer"
                       >
-                        TLS
+                        {tr("TLS")}
                       </Label>
                     </div>
                     <div className="flex items-center space-x-2 bg-white px-3 py-2 rounded-lg border border-slate-100 shadow-sm">
@@ -387,7 +388,7 @@ export default function SetupSupportDepartments() {
                         htmlFor="ssl"
                         className="text-sm font-medium cursor-pointer"
                       >
-                        SSL
+                        {tr("SSL")}
                       </Label>
                     </div>
                     <div className="flex items-center space-x-2 bg-white px-3 py-2 rounded-lg border border-slate-100 shadow-sm">
@@ -396,7 +397,7 @@ export default function SetupSupportDepartments() {
                         htmlFor="none"
                         className="text-sm font-medium cursor-pointer"
                       >
-                        No Encryption
+                        {tr("No Encryption")}
                       </Label>
                     </div>
                   </RadioGroup>
@@ -405,13 +406,13 @@ export default function SetupSupportDepartments() {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <Label className="text-[13px] font-bold text-slate-700">
-                      Folder
+                      {tr("Folder")}
                     </Label>
                     <button
                       type="button"
                       className="text-xs font-bold text-primary hover:underline flex items-center gap-1 pr-1"
                     >
-                      Retrieve Folders
+                      {tr("Retrieve Folders")}
                     </button>
                   </div>
                   <Select
@@ -421,11 +422,11 @@ export default function SetupSupportDepartments() {
                     }
                   >
                     <SelectTrigger className="h-11 border-slate-200 bg-white rounded-xl">
-                      <SelectValue placeholder="Nothing selected" />
+                      <SelectValue placeholder={tr("Nothing selected")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="INBOX">INBOX</SelectItem>
-                      <SelectItem value="Sent">Sent</SelectItem>
+                      <SelectItem value="INBOX">{tr("INBOX")}</SelectItem>
+                      <SelectItem value="Sent">{tr("Sent")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -442,7 +443,7 @@ export default function SetupSupportDepartments() {
                     htmlFor="delete"
                     className="text-sm font-medium text-foreground cursor-pointer"
                   >
-                    Delete mail after import?
+                    {tr("Delete mail after import?")}
                   </Label>
                 </div>
 
@@ -451,7 +452,7 @@ export default function SetupSupportDepartments() {
                   type="button"
                   className="w-full text-xs font-bold border-slate-200 hover:bg-white hover:border-slate-300 rounded-xl py-5 shadow-sm"
                 >
-                  Test IMAP Connection
+                  {tr("Test IMAP Connection")}
                 </Button>
               </div>
             </div>
@@ -459,7 +460,7 @@ export default function SetupSupportDepartments() {
             {/* Google Calendar */}
             <div className="space-y-2">
               <Label className="text-[13px] font-bold text-slate-700">
-                Google Calendar ID
+                {tr("Google Calendar ID")}
               </Label>
               <Input
                 value={formData.google_calendar_id}
@@ -470,7 +471,7 @@ export default function SetupSupportDepartments() {
                   })
                 }
                 className="h-11 border-slate-200 focus:ring-primary/20 transition-all rounded-xl"
-                placeholder="Calendar ID..."
+                placeholder={tr("Calendar ID...")}
               />
             </div>
           </div>
@@ -482,7 +483,7 @@ export default function SetupSupportDepartments() {
               onClick={closeModal}
               className="px-6 h-10 border-slate-200 hover:bg-white hover:border-slate-300 text-foreground font-semibold rounded-xl transition-all shadow-sm"
             >
-              Close
+              {tr("Close")}
             </Button>
             <Button
               onClick={handleSave}
@@ -510,19 +511,19 @@ export default function SetupSupportDepartments() {
         <DialogContent className="sm:max-w-[500px] p-0 overflow-hidden rounded-xl">
           <DialogHeader className="px-6 py-4 border-b">
             <DialogTitle className="text-lg font-semibold text-gray-800">
-              Bulk Create Departments
+              {tr("Bulk Create Departments")}
             </DialogTitle>
           </DialogHeader>
           <div className="p-6 space-y-4">
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-foreground">
-                <span className="text-red-500 mr-1">*</span>Item Names (comma or newline separated)
+                <span className="text-red-500 mr-1">*</span>{tr("Item Names (comma or newline separated)")}
               </label>
               <Textarea
                 value={bulkNames}
                 onChange={(e) => setBulkNames(e.target.value)}
                 className="w-full min-h-[120px] p-3 border border-gray-300 rounded-md focus:ring-1 focus:ring-primary focus:outline-none text-gray-800 pb-12"
-                placeholder="Item A, Item B\nItem C"
+                placeholder={tr("Item A, Item B\\nItem C")}
                 disabled={!can("Support", "Create")}
               />
             </div>
@@ -533,7 +534,7 @@ export default function SetupSupportDepartments() {
               onClick={() => setIsBulkModalOpen(false)}
               className="bg-white border-gray-300 text-foreground hover:bg-gray-100 px-6 h-10 font-medium"
             >
-              Cancel
+              {tr("Cancel")}
             </Button>
             <Button
               onClick={handleBulkSave}

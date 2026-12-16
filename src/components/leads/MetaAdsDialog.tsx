@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { tr } from "@/lib/i18nText";
 
 export const MetaAdsDialog = () => {
   const [open, setOpen] = useState(false);
@@ -35,24 +36,24 @@ export const MetaAdsDialog = () => {
   const connectMutation = useMutation({
     mutationFn: () => metaIntegrationService.connect({ page_id: pageId.trim(), page_access_token: accessToken.trim() }),
     onSuccess: () => {
-      toast({ title: "Meta Page Connected", description: "Lead Ads forms loaded successfully." });
+      toast({ title: tr("Meta Page Connected"), description: tr("Lead Ads forms loaded successfully.") });
       queryClient.invalidateQueries({ queryKey: ["meta-integration"] });
       setPageId("");
       setAccessToken("");
     },
     onError: (error: any) => {
-      toast({ variant: "destructive", title: "Connection Failed", description: error?.message || "Could not connect to Meta." });
+      toast({ variant: "destructive", title: tr("Connection Failed"), description: error?.message || "Could not connect to Meta." });
     },
   });
 
   const syncMutation = useMutation({
     mutationFn: (pageId: string) => metaIntegrationService.sync(pageId),
     onSuccess: () => {
-      toast({ title: "Forms Synced", description: "Lead Ads forms refreshed from Meta." });
+      toast({ title: tr("Forms Synced"), description: tr("Lead Ads forms refreshed from Meta.") });
       queryClient.invalidateQueries({ queryKey: ["meta-integration"] });
     },
     onError: (error: any) => {
-      toast({ variant: "destructive", title: "Sync Failed", description: error?.message || "Could not sync forms." });
+      toast({ variant: "destructive", title: tr("Sync Failed"), description: error?.message || "Could not sync forms." });
     },
   });
 
@@ -69,21 +70,21 @@ export const MetaAdsDialog = () => {
       const parts = [`${data.imported} new lead${data.imported === 1 ? "" : "s"} imported`];
       if (data.skipped_duplicates) parts.push(`${data.skipped_duplicates} already in CRM (skipped)`);
       if (data.truncated) parts.push("form has more leads than one import can pull — run Import again to continue");
-      toast({ title: "Import Complete", description: parts.join(", ") });
+      toast({ title: tr("Import Complete"), description: parts.join(", ") });
     },
     onError: (error: any) => {
-      toast({ variant: "destructive", title: "Import Failed", description: error?.message || "Could not import leads." });
+      toast({ variant: "destructive", title: tr("Import Failed"), description: error?.message || "Could not import leads." });
     },
   });
 
   const disconnectMutation = useMutation({
     mutationFn: (pageId: string) => metaIntegrationService.disconnect(pageId),
     onSuccess: () => {
-      toast({ title: "Disconnected", description: "This Meta Page has been disconnected." });
+      toast({ title: tr("Disconnected"), description: tr("This Meta Page has been disconnected.") });
       queryClient.invalidateQueries({ queryKey: ["meta-integration"] });
     },
     onError: (error: any) => {
-      toast({ variant: "destructive", title: "Failed to disconnect", description: error?.message || "Please try again." });
+      toast({ variant: "destructive", title: tr("Failed to disconnect"), description: error?.message || "Please try again." });
     },
   });
 
@@ -95,19 +96,19 @@ export const MetaAdsDialog = () => {
           className="rounded-xl font-black gap-2 border-slate-200 h-11 px-5 uppercase text-xs tracking-widest"
         >
           <Facebook className="h-4 w-4 text-[#1877F2]" />
-          Meta Ads
+          {tr("Meta Ads")}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-lg rounded-3xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl font-black">
             <Facebook className="h-5 w-5 shrink-0 text-[#1877F2]" />
-            Meta Lead Ads Integration
+            {tr("Meta Lead Ads Integration")}
           </DialogTitle>
         </DialogHeader>
 
         {isLoading ? (
-          <p className="text-sm text-slate-400 py-6 text-center">Loading connection status...</p>
+          <p className="text-sm text-slate-400 py-6 text-center">{tr("Loading connection status...")}</p>
         ) : (
           <div className="space-y-5 py-2">
             {connections.map((integration: any) => {
@@ -124,15 +125,15 @@ export const MetaAdsDialog = () => {
                   <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
                     <div className="flex items-center gap-2 text-emerald-700 font-bold text-sm">
                       <CheckCircle2 className="h-4 w-4" />
-                      Connected to {integration.page_name || "Facebook Page"}
+                      {tr("Connected to")} {integration.page_name || "Facebook Page"}
                     </div>
-                    <p className="text-xs text-emerald-700/80 mt-1">Page ID: {integration.page_id}</p>
+                    <p className="text-xs text-emerald-700/80 mt-1">{tr("Page ID:")} {integration.page_id}</p>
                     <p className="text-xs text-emerald-700/80">
-                      Token: {integration.page_access_token_masked}
+                      {tr("Token:")} {integration.page_access_token_masked}
                     </p>
                     {integration.last_synced && (
                       <p className="text-xs text-emerald-700/60 mt-1">
-                        Last synced: {new Date(integration.last_synced).toLocaleString()}
+                        {tr("Last synced:")} {new Date(integration.last_synced).toLocaleString()}
                       </p>
                     )}
                   </div>
@@ -140,7 +141,7 @@ export const MetaAdsDialog = () => {
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <Label className="text-xs font-black uppercase tracking-wider text-slate-500">
-                        Lead Ads Forms ({integration.forms?.length || 0})
+                        {tr("Lead Ads Forms (")}{integration.forms?.length || 0})
                       </Label>
                       <div className="flex items-center gap-1">
                         <Button
@@ -151,7 +152,7 @@ export const MetaAdsDialog = () => {
                           disabled={syncMutation.isPending}
                         >
                           <RefreshCw className={`h-3.5 w-3.5 ${isSyncingThis ? "animate-spin" : ""}`} />
-                          Sync Forms
+                          {tr("Sync Forms")}
                         </Button>
                         {integration.forms?.length > 0 && (
                           <Button
@@ -170,7 +171,7 @@ export const MetaAdsDialog = () => {
 
                     {!integration.forms || integration.forms.length === 0 ? (
                       <p className="text-sm text-slate-400 border border-dashed rounded-xl p-4 text-center">
-                        No Lead Ads forms found for this Page yet.
+                        {tr("No Lead Ads forms found for this Page yet.")}
                       </p>
                     ) : (
                       <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
@@ -181,7 +182,7 @@ export const MetaAdsDialog = () => {
                           >
                             <div>
                               <p className="text-sm font-bold text-slate-800">{form.name || "Untitled Form"}</p>
-                              <p className="text-xs text-slate-400">ID: {form.form_id}</p>
+                              <p className="text-xs text-slate-400">{tr("ID:")} {form.form_id}</p>
                             </div>
                             <div className="flex items-center gap-2">
                               <Badge
@@ -210,8 +211,7 @@ export const MetaAdsDialog = () => {
                       </div>
                     )}
                     <p className="text-xs text-slate-400 mt-3">
-                      New leads submitted on these forms appear automatically in the Leads table, tagged with source "Meta Ads".
-                      Use <span className="font-bold">Import</span> to pull in leads that were already submitted before this Page was connected.
+                      {tr("New leads submitted on these forms appear automatically in the Leads table, tagged with source \"Meta Ads\". Use")} <span className="font-bold">{tr("Import")}</span> {tr("to pull in leads that were already submitted before this Page was connected.")}
                     </p>
                   </div>
 
@@ -236,7 +236,7 @@ export const MetaAdsDialog = () => {
               </p>
               <div className="space-y-1.5">
                 <Label htmlFor="meta-page-id" className="text-xs font-black uppercase tracking-wider text-slate-500">
-                  Facebook Page ID
+                  {tr("Facebook Page ID")}
                 </Label>
                 <Input
                   id="meta-page-id"
@@ -247,12 +247,12 @@ export const MetaAdsDialog = () => {
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="meta-page-token" className="text-xs font-black uppercase tracking-wider text-slate-500">
-                  Page Access Token
+                  {tr("Page Access Token")}
                 </Label>
                 <Input
                   id="meta-page-token"
                   type="password"
-                  placeholder="Paste the Page Access Token from Meta"
+                  placeholder={tr("Paste the Page Access Token from Meta")}
                   value={accessToken}
                   onChange={(e) => setAccessToken(e.target.value)}
                 />
@@ -262,7 +262,7 @@ export const MetaAdsDialog = () => {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-xs text-primary hover:underline mt-1"
                 >
-                  Where do I find this? <ExternalLink className="h-3 w-3" />
+                  {tr("Where do I find this?")} <ExternalLink className="h-3 w-3" />
                 </a>
               </div>
               <Button

@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { FaceEnrollPanel } from "@/hrms/components/face/FaceEnrollPanel";
 import { faceService, FaceEnrollment, FaceStatus } from "@/hrms/services/faceService";
 import { cn } from "@/hrms/lib/utils";
+import { tr } from "@/lib/i18nText";
 
 /* Face Attendance — enrol staff faces and launch the office kiosk. Enrolled
  * staff are punched in/out by the kiosk camera, and their own "My Attendance"
@@ -71,16 +72,16 @@ export default function FaceAttendancePage() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-slate-800 flex items-center gap-2">
-            <ScanFace className="h-5 w-5 text-indigo-500" /> Face Attendance
+            <ScanFace className="h-5 w-5 text-indigo-500" /> {tr("Face Attendance")}
           </h1>
-          <p className="text-slate-400 text-sm mt-0.5">Enrol staff faces, then run the kiosk on an office device to punch them in and out</p>
+          <p className="text-slate-400 text-sm mt-0.5">{tr("Enrol staff faces, then run the kiosk on an office device to punch them in and out")}</p>
         </div>
         <div className="flex items-center gap-2">
           <Button size="sm" variant="outline" className="h-9 gap-1.5" onClick={load}>
-            <RefreshCw className={cn("h-3.5 w-3.5", isLoading && "animate-spin")} /> Refresh
+            <RefreshCw className={cn("h-3.5 w-3.5", isLoading && "animate-spin")} /> {tr("Refresh")}
           </Button>
           <Button size="sm" className="h-9 gap-1.5" onClick={() => navigate(`${basePath}/staff/face-kiosk`)} disabled={!enrolledCount}>
-            <MonitorPlay className="h-3.5 w-3.5" /> Open Kiosk
+            <MonitorPlay className="h-3.5 w-3.5" /> {tr("Open Kiosk")}
           </Button>
         </div>
       </div>
@@ -89,7 +90,7 @@ export default function FaceAttendancePage() {
         <Tile
           icon={Server}
           label="Face service"
-          value={status ? (status.serviceUp ? <span className="text-emerald-600">Running</span> : <span className="text-red-600">Not running</span>) : "—"}
+          value={status ? (status.serviceUp ? <span className="text-emerald-600">{tr("Running")}</span> : <span className="text-red-600">{tr("Not running")}</span>) : "—"}
           tone={status?.serviceUp === false ? "text-red-600 bg-red-50" : "text-emerald-600 bg-emerald-50"}
         />
         <Tile icon={Users} label="Active staff" value={rows.length} tone="text-slate-600 bg-slate-100" />
@@ -100,7 +101,7 @@ export default function FaceAttendancePage() {
       {status && !status.serviceUp && (
         <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
           <AlertCircle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
-          The face recognition service isn't running, so enrolment and the kiosk won't work. Selfie punches still go through (marked for review).
+          {tr("The face recognition service isn't running, so enrolment and the kiosk won't work. Selfie punches still go through (marked for review).")}
         </div>
       )}
 
@@ -108,7 +109,7 @@ export default function FaceAttendancePage() {
         <div className="flex flex-col sm:flex-row gap-2 p-3 border-b border-slate-100">
           <div className="relative flex-1">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
-            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name, code, mobile or branch" className="pl-8 h-9" />
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tr("Search name, code, mobile or branch")} className="pl-8 h-9" />
           </div>
           <div className="flex gap-1 rounded-lg bg-slate-100 p-1">
             {([["all", "All"], ["enrolled", "Enrolled"], ["pending", "Not enrolled"]] as const).map(([key, label]) => (
@@ -125,18 +126,18 @@ export default function FaceAttendancePage() {
 
         <div className="overflow-x-auto">
           {isLoading ? (
-            <div className="py-12 text-center text-sm text-slate-400 flex items-center justify-center gap-2"><RefreshCw className="h-4 w-4 animate-spin" /> Loading staff...</div>
+            <div className="py-12 text-center text-sm text-slate-400 flex items-center justify-center gap-2"><RefreshCw className="h-4 w-4 animate-spin" /> {tr("Loading staff...")}</div>
           ) : error ? (
             <div className="py-12 text-center text-sm text-red-500">{error}</div>
           ) : visible.length === 0 ? (
-            <div className="py-12 text-center text-sm text-slate-400">No staff match these filters.</div>
+            <div className="py-12 text-center text-sm text-slate-400">{tr("No staff match these filters.")}</div>
           ) : (
             <table className="w-full text-xs min-w-[640px]">
               <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
                 <tr>
-                  <th className="text-left font-semibold px-4 py-2.5">Employee</th>
-                  <th className="text-left font-semibold px-4 py-2.5">Branch</th>
-                  <th className="text-left font-semibold px-4 py-2.5">Face</th>
+                  <th className="text-left font-semibold px-4 py-2.5">{tr("Employee")}</th>
+                  <th className="text-left font-semibold px-4 py-2.5">{tr("Branch")}</th>
+                  <th className="text-left font-semibold px-4 py-2.5">{tr("Face")}</th>
                   <th className="text-right font-semibold px-4 py-2.5"></th>
                 </tr>
               </thead>
@@ -159,9 +160,9 @@ export default function FaceAttendancePage() {
                     <td className="px-4 py-2.5 text-slate-600">{r.branch || "—"}</td>
                     <td className="px-4 py-2.5">
                       {r.enrolled ? (
-                        <Badge className="border-0 bg-emerald-100 text-emerald-700 text-[10px] font-semibold">Enrolled · {r.photoCount} photo{r.photoCount === 1 ? "" : "s"}</Badge>
+                        <Badge className="border-0 bg-emerald-100 text-emerald-700 text-[10px] font-semibold">{tr("Enrolled ·")} {r.photoCount} photo{r.photoCount === 1 ? "" : "s"}</Badge>
                       ) : (
-                        <Badge className="border-0 bg-slate-100 text-slate-500 text-[10px] font-semibold">Not enrolled</Badge>
+                        <Badge className="border-0 bg-slate-100 text-slate-500 text-[10px] font-semibold">{tr("Not enrolled")}</Badge>
                       )}
                     </td>
                     <td className="px-4 py-2.5 text-right">
@@ -181,7 +182,7 @@ export default function FaceAttendancePage() {
         <DialogContent className="max-w-xl rounded-2xl bg-white">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2"><ScanFace className="h-5 w-5 text-indigo-500" /> {enrolling?.name}</DialogTitle>
-            <DialogDescription>Capture the employee's face for the kiosk and selfie checks.</DialogDescription>
+            <DialogDescription>{tr("Capture the employee's face for the kiosk and selfie checks.")}</DialogDescription>
           </DialogHeader>
           {enrolling && (
             <FaceEnrollPanel

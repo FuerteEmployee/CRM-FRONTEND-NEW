@@ -4,6 +4,7 @@ import { Button } from "@/hrms/components/ui/button";
 import { Printer, Loader2 } from "lucide-react";
 import { staffService } from "@/hrms/services/staffService";
 import { employeeApi } from "@/hrms/services/api";
+import { tr } from "@/lib/i18nText";
 
 const MONTHS = [
   "January","February","March","April","May","June",
@@ -489,26 +490,26 @@ export const SalarySlipModal = ({
         {/* Action bar */}
         <div className="flex items-center justify-between px-5 py-3 border-b border-slate-100 bg-white shrink-0">
           <div>
-            <p className="text-sm font-bold text-slate-800">Salary Slip</p>
+            <p className="text-sm font-bold text-slate-800">{tr("Salary Slip")}</p>
             <p className="text-xs text-slate-400">{empName} &middot; {monthName} {record.year}</p>
           </div>
           <Button onClick={handlePrint} disabled={loading} className="gap-2 rounded-xl h-9 px-4 text-sm font-semibold">
             <Printer className="h-4 w-4" />
-            Print / Save PDF
+            {tr("Print / Save PDF")}
           </Button>
         </div>
 
         {loading ? (
           <div className="flex flex-col items-center justify-center h-64 gap-3">
             <Loader2 className="h-8 w-8 animate-spin text-slate-300" />
-            <p className="text-xs text-slate-400">Loading salary slip…</p>
+            <p className="text-xs text-slate-400">{tr("Loading salary slip…")}</p>
           </div>
         ) : (
           <div className="overflow-y-auto" style={{ maxHeight: "calc(95vh - 58px)" }}>
             <iframe
               ref={iframeRef}
               srcDoc={slipHtml}
-              title="Salary Slip Preview"
+              title={tr("Salary Slip Preview")}
               style={{ width: "100%", height: "1090px", border: "none", display: "block" }}
             />
           </div>

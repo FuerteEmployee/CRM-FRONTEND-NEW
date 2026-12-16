@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Loader2, Pipette } from "lucide-react";
 import { useRef } from "react";
 import { usePermissions } from "@/hooks/usePermissions";
+import { tr } from "@/lib/i18nText";
 
 interface EstimateStatus {
   _id: string;
@@ -51,7 +52,7 @@ export default function SetupEstimateStatus() {
     mutationFn: (data: any) => estimateService.createEstimateStatus(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["estimate-statuses"] });
-      toast.success("Estimate status created successfully");
+      toast.success(tr("Estimate status created successfully"));
       setIsOpen(false);
     },
     onError: (error: any) => {
@@ -64,7 +65,7 @@ export default function SetupEstimateStatus() {
       estimateService.updateEstimateStatus(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["estimate-statuses"] });
-      toast.success("Estimate status updated successfully");
+      toast.success(tr("Estimate status updated successfully"));
       setIsOpen(false);
     },
     onError: (error: any) => {
@@ -76,7 +77,7 @@ export default function SetupEstimateStatus() {
     mutationFn: (id: string) => estimateService.deleteEstimateStatus(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["estimate-statuses"] });
-      toast.success("Estimate status deleted successfully");
+      toast.success(tr("Estimate status deleted successfully"));
     },
     onError: (error: any) => {
       toast.error(error.response?.data?.message || "Failed to delete status");
@@ -89,9 +90,9 @@ export default function SetupEstimateStatus() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["estimate-statuses"] });
-      toast.success("Selected items deleted successfully.");
+      toast.success(tr("Selected items deleted successfully."));
     },
-    onError: () => toast.error("Failed to delete selected items"),
+    onError: () => toast.error(tr("Failed to delete selected items")),
   });
 
   const handleAdd = () => {
@@ -124,7 +125,7 @@ export default function SetupEstimateStatus() {
 
   const handleSave = () => {
     if (!formData.name) {
-      toast.error("Status Name is required");
+      toast.error(tr("Status Name is required"));
       return;
     }
 
@@ -162,7 +163,7 @@ export default function SetupEstimateStatus() {
                   {row.name}
                 </div>
                 <div className="text-[11px] text-muted-foreground font-medium mt-0.5">
-                  Total Request: 0
+                  {tr("Total Request: 0")}
                 </div>
               </div>
             ),
@@ -195,14 +196,14 @@ export default function SetupEstimateStatus() {
             <div className="p-6 space-y-6">
               <div className="space-y-2">
                 <Label className="text-[13px] font-bold text-slate-700 flex items-center gap-1">
-                  <span className="text-red-500">*</span> Status Name
+                  <span className="text-red-500">*</span> {tr("Status Name")}
                 </Label>
                 <Input
                   value={formData.name}
                   onChange={(e) =>
                     setFormData({ ...formData, name: e.target.value })
                   }
-                  placeholder="Enter status name..."
+                  placeholder={tr("Enter status name...")}
                   className="h-11 border-slate-200 focus:ring-primary/20 transition-all rounded-xl text-base"
                   disabled={
                     currentStatus
@@ -214,7 +215,7 @@ export default function SetupEstimateStatus() {
 
               <div className="space-y-2">
                 <Label className="text-[13px] font-bold text-slate-700 flex items-center gap-1">
-                  Color
+                  {tr("Color")}
                 </Label>
                 <div className="flex gap-3">
                   <div className="relative flex-1">
@@ -254,7 +255,7 @@ export default function SetupEstimateStatus() {
 
               <div className="space-y-2">
                 <Label className="text-[13px] font-bold text-slate-700 flex items-center gap-1">
-                  Status Order
+                  {tr("Status Order")}
                 </Label>
                 <Input
                   type="number"
@@ -278,7 +279,7 @@ export default function SetupEstimateStatus() {
                 onClick={() => setIsOpen(false)}
                 className="px-6 h-11 border-slate-200 hover:bg-white hover:border-slate-300 text-foreground font-semibold rounded-xl transition-all shadow-sm"
               >
-                Close
+                {tr("Close")}
               </Button>
               <Button
                 type="submit"
@@ -291,7 +292,7 @@ export default function SetupEstimateStatus() {
                 className="px-8 h-11   font-bold rounded-xl shadow-md hover:shadow-lg transition-all active:scale-[0.98] min-w-[100px]"
               >
                 {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Save
+                {tr("Save")}
               </Button>
             </DialogFooter>
           </form>

@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableContainer, TableEmpty, TablePagination } from "@/components/ui/table";
+import { tr } from "@/lib/i18nText";
 
 const STATUS_STYLES: Record<string, string> = {
   Sent: "bg-slate-50 text-slate-600 border-slate-200",
@@ -50,7 +51,7 @@ export function WhatsAppLogs({ initialStatus = "all" }: { initialStatus?: string
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 flex-1">
           <Input
-            placeholder="Search mobile number…"
+            placeholder={tr("Search mobile number…")}
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             className="max-w-xs"
@@ -58,19 +59,19 @@ export function WhatsAppLogs({ initialStatus = "all" }: { initialStatus?: string
           <Select value={status} onValueChange={(v) => { setStatus(v); setPage(1); }}>
             <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All statuses</SelectItem>
-              <SelectItem value="Sent">Sent</SelectItem>
-              <SelectItem value="Delivered">Delivered</SelectItem>
-              <SelectItem value="Read">Read</SelectItem>
-              <SelectItem value="Failed">Failed</SelectItem>
-              <SelectItem value="OptedOut">Opted Out</SelectItem>
+              <SelectItem value="all">{tr("All statuses")}</SelectItem>
+              <SelectItem value="Sent">{tr("Sent")}</SelectItem>
+              <SelectItem value="Delivered">{tr("Delivered")}</SelectItem>
+              <SelectItem value="Read">{tr("Read")}</SelectItem>
+              <SelectItem value="Failed">{tr("Failed")}</SelectItem>
+              <SelectItem value="OptedOut">{tr("Opted Out")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div className="flex items-center gap-2">
           <Badge variant="outline" className="text-xs text-muted-foreground flex items-center gap-1 font-normal">
             <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-            Live auto-refresh
+            {tr("Live auto-refresh")}
           </Badge>
           <Button
             type="button"
@@ -80,7 +81,7 @@ export function WhatsAppLogs({ initialStatus = "all" }: { initialStatus?: string
             title="Refresh logs now"
           >
             <RefreshCw className={`h-3.5 w-3.5 mr-1 ${isFetching ? "animate-spin" : ""}`} />
-            Refresh
+            {tr("Refresh")}
           </Button>
         </div>
       </div>
@@ -89,18 +90,18 @@ export function WhatsAppLogs({ initialStatus = "all" }: { initialStatus?: string
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Mobile</TableHead>
-            <TableHead>Template</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Error</TableHead>
-            <TableHead>Sent At</TableHead>
+            <TableHead>{tr("Mobile")}</TableHead>
+            <TableHead>{tr("Template")}</TableHead>
+            <TableHead>{tr("Status")}</TableHead>
+            <TableHead>{tr("Error")}</TableHead>
+            <TableHead>{tr("Sent At")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {isLoading ? (
-            <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground">Loading…</TableCell></TableRow>
+            <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground">{tr("Loading…")}</TableCell></TableRow>
           ) : logs.length === 0 ? (
-            <TableEmpty colSpan={5}>No messages yet</TableEmpty>
+            <TableEmpty colSpan={5}>{tr("No messages yet")}</TableEmpty>
           ) : (
             logs.map((log: any) => (
               <TableRow key={log._id}>

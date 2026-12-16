@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { salesService } from "@/api/services/sales.service";
 import { estimateService } from "@/api/services/estimate.service";
+import { tr } from "@/lib/i18nText";
 
 const EXPORT_TYPES = [
   { id: "invoices", label: "Invoices" },
@@ -172,7 +173,7 @@ const BulkExport = () => {
       }
 
       if (filteredRows.length === 0) {
-        toast.error("No matching records found for export");
+        toast.error(tr("No matching records found for export"));
         return;
       }
 
@@ -189,7 +190,7 @@ const BulkExport = () => {
       toast.success(`${filteredRows.length} ${exportType} records exported successfully!`);
     } catch (err) {
       console.error(err);
-      toast.error("Failed to export bulk data from API");
+      toast.error(tr("Failed to export bulk data from API"));
     } finally {
       setIsExporting(false);
     }
@@ -206,8 +207,8 @@ const BulkExport = () => {
             <FileDown className="h-6 w-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Bulk PDF Export</h1>
-            <p className="text-muted-foreground text-sm font-medium">Export documents in bulk based on your filters</p>
+            <h1 className="text-2xl font-bold tracking-tight">{tr("Bulk PDF Export")}</h1>
+            <p className="text-muted-foreground text-sm font-medium">{tr("Export documents in bulk based on your filters")}</p>
           </div>
         </div>
 
@@ -218,11 +219,11 @@ const BulkExport = () => {
             {/* 1. Select Type - Full Row */}
             <div className="space-y-3">
               <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                Select Type <span className="text-destructive">*</span>
+                {tr("Select Type")} <span className="text-destructive">*</span>
               </Label>
               <Select value={exportType} onValueChange={handleTypeChange}>
                 <SelectTrigger className="h-12 rounded-xl bg-accent/20 border-border/40">
-                  <SelectValue placeholder="Select type..." />
+                  <SelectValue placeholder={tr("Select type...")} />
                 </SelectTrigger>
                 <SelectContent>
                   {EXPORT_TYPES.map((type) => (
@@ -235,7 +236,7 @@ const BulkExport = () => {
             {/* 2. From Date - Full Row */}
             <div className="space-y-3">
               <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-                <Calendar className="h-3 w-3" /> From Date
+                <Calendar className="h-3 w-3" /> {tr("From Date")}
               </Label>
               <Input 
                 type="date" 
@@ -248,7 +249,7 @@ const BulkExport = () => {
             {/* 3. To Date - Full Row */}
             <div className="space-y-3">
               <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-                <Calendar className="h-3 w-3" /> To Date
+                <Calendar className="h-3 w-3" /> {tr("To Date")}
               </Label>
               <Input 
                 type="date" 
@@ -261,10 +262,10 @@ const BulkExport = () => {
             {/* 4. Include Tag - Full Row */}
             <div className="space-y-3">
               <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-                <Tag className="h-3 w-3" /> Include Tag
+                <Tag className="h-3 w-3" /> {tr("Include Tag")}
               </Label>
               <Input 
-                placeholder="Enter tag..." 
+                placeholder={tr("Enter tag...")} 
                 className="h-12 rounded-xl bg-accent/20 border-border/40 w-full" 
                 value={tag}
                 onChange={(e) => setTag(e.target.value)}
@@ -274,10 +275,10 @@ const BulkExport = () => {
             {/* 5. Payment Mode - Conditional Full Row */}
             {exportType === "payments" && (
               <div className="space-y-3 animate-in fade-in slide-in-from-top-2">
-                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Payment Mode</Label>
+                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{tr("Payment Mode")}</Label>
                 <Select value={paymentMode} onValueChange={setPaymentMode}>
                   <SelectTrigger className="h-12 rounded-xl bg-accent/20 border-border/40 w-full">
-                    <SelectValue placeholder="All Modes" />
+                    <SelectValue placeholder={tr("All Modes")} />
                   </SelectTrigger>
                   <SelectContent>
                     {PAYMENT_MODES.map((mode) => (
@@ -292,7 +293,7 @@ const BulkExport = () => {
             {exportType && (
               <div className="pt-6 border-t border-border/40 space-y-4 animate-in fade-in duration-500">
                 <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground block mb-4">
-                  Select Statuses to Export
+                  {tr("Select Statuses to Export")}
                 </Label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                   {currentStatuses.map((status) => (
@@ -329,7 +330,7 @@ const BulkExport = () => {
             <div className="flex gap-3 p-4 bg-primary/5 rounded-xl border border-primary/10">
                <Info className="h-5 w-5 text-primary shrink-0" />
                <p className="text-[11px] text-muted-foreground leading-normal">
-                 Large exports are processed in the background. You will receive a notification when the archive is ready for download.
+                 {tr("Large exports are processed in the background. You will receive a notification when the archive is ready for download.")}
                </p>
             </div>
 

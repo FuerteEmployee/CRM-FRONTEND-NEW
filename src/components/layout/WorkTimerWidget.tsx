@@ -14,6 +14,7 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { reportAllowed } from "@/lib/reportAccess";
 import { onLogoutWorkRunning, type LogoutWorkRunning } from "@/lib/logoutGuard";
 import { workPromptDone, workPromptShowing } from "@/lib/startupPopups";
+import { tr } from "@/lib/i18nText";
 
 const timeOf = (v?: string | null) => (v ? new Date(v).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true }) : "-");
 const useBase = () => (useLocation().pathname.startsWith("/staff") ? "/staff" : "/admin");
@@ -70,17 +71,17 @@ export function WorkTimerWidget({ compact = false }: { compact?: boolean }) {
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 p-0">
         <div className="p-4 border-b">
-          <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">Work today</p>
+          <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">{tr("Work today")}</p>
           <p className={`text-3xl font-black tabular-nums ${onBreak ? "text-amber-600" : "text-emerald-600"}`}>{clock(worked)}</p>
           <p className="text-xs text-muted-foreground mt-0.5">
-            {onBreak ? <>On a break for <b>{clock(breakNow)}</b></> : <>Working since <b>{timeOf(session.start)}</b></>}
-            {today.breakSeconds > 0 && <> · breaks {clock(today.breakSeconds + (onBreak ? breakNow : 0))}</>}
+            {onBreak ? <>{tr("On a break for")} <b>{clock(breakNow)}</b></> : <>{tr("Working since")} <b>{timeOf(session.start)}</b></>}
+            {today.breakSeconds > 0 && <> {tr("· breaks")} {clock(today.breakSeconds + (onBreak ? breakNow : 0))}</>}
           </p>
         </div>
 
         {task && (
           <div className="p-4 border-b space-y-2">
-            <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">Task timer</p>
+            <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">{tr("Task timer")}</p>
             <div className="flex items-center gap-2">
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold truncate">{task.taskName}</p>
@@ -90,10 +91,10 @@ export function WorkTimerWidget({ compact = false }: { compact?: boolean }) {
             </div>
             <div className="flex gap-2">
               <Button size="sm" variant="outline" className="flex-1 gap-1.5" disabled={w.busy} onClick={() => run(w.stopTask, "Task time saved")}>
-                <Square className="h-3.5 w-3.5" />Stop task
+                <Square className="h-3.5 w-3.5" />{tr("Stop task")}
               </Button>
               <Button size="sm" variant="ghost" asChild className="gap-1.5">
-                <Link to={`${base}/tasks?taskId=${task.taskId}`} onClick={() => setOpen(false)}><ExternalLink className="h-3.5 w-3.5" />Open</Link>
+                <Link to={`${base}/tasks?taskId=${task.taskId}`} onClick={() => setOpen(false)}><ExternalLink className="h-3.5 w-3.5" />{tr("Open")}</Link>
               </Button>
             </div>
           </div>
@@ -101,7 +102,7 @@ export function WorkTimerWidget({ compact = false }: { compact?: boolean }) {
 
         {today.sessions.length > 0 && (
           <div className="px-4 py-3 border-b max-h-40 overflow-y-auto">
-            <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground mb-1">Today</p>
+            <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground mb-1">{tr("Today")}</p>
             {today.sessions.map((s) => (
               <div key={s._id} className="flex justify-between text-xs py-0.5">
                 <span>{timeOf(s.start)} – {s.end ? timeOf(s.end) : "now"}</span>
@@ -116,18 +117,18 @@ export function WorkTimerWidget({ compact = false }: { compact?: boolean }) {
 
         <div className="p-3 flex gap-2">
           {onBreak ? (
-            <Button size="sm" className="flex-1 gap-1.5" disabled={w.busy} onClick={() => run(w.resume, "Back to work")}><Play className="h-3.5 w-3.5" />Resume</Button>
+            <Button size="sm" className="flex-1 gap-1.5" disabled={w.busy} onClick={() => run(w.resume, "Back to work")}><Play className="h-3.5 w-3.5" />{tr("Resume")}</Button>
           ) : (
-            <Button size="sm" variant="outline" className="flex-1 gap-1.5" disabled={w.busy} onClick={() => run(w.pause, "Break started")}><Pause className="h-3.5 w-3.5" />Pause (break)</Button>
+            <Button size="sm" variant="outline" className="flex-1 gap-1.5" disabled={w.busy} onClick={() => run(w.pause, "Break started")}><Pause className="h-3.5 w-3.5" />{tr("Pause (break)")}</Button>
           )}
           <Button size="sm" variant="destructive" className="flex-1 gap-1.5" disabled={w.busy} onClick={() => run(w.stop, "Work stopped").then(() => setOpen(false))}>
-            <Square className="h-3.5 w-3.5" />Stop Work
+            <Square className="h-3.5 w-3.5" />{tr("Stop Work")}
           </Button>
         </div>
         {reportAllowed("staff-work", canView) && (
           <div className="px-3 pb-3">
             <Button size="sm" variant="ghost" asChild className="w-full text-xs">
-              <Link to={`${base}/reports/staff-work?date=${today.date}`} onClick={() => setOpen(false)}>My work report</Link>
+              <Link to={`${base}/reports/staff-work?date=${today.date}`} onClick={() => setOpen(false)}>{tr("My work report")}</Link>
             </Button>
           </div>
         )}
@@ -159,7 +160,7 @@ export function WorkStartPrompt() {
     } catch { /* storage blocked: start anyway */ }
     workPromptShowing();
     w.start()
-      .then(() => toast.success("Work timer started"))
+      .then(() => toast.success(tr("Work timer started")))
       .catch((e) => toast.error(errText(e)))
       .finally(() => workPromptDone());
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -189,15 +190,15 @@ export function WorkLogoutDialog() {
     <Dialog open onOpenChange={(o) => !o && setState(null)}>
       <DialogContent className="sm:max-w-[420px]">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2"><Timer className="h-5 w-5 text-emerald-600" />Stop your work timer?</DialogTitle>
+          <DialogTitle className="flex items-center gap-2"><Timer className="h-5 w-5 text-emerald-600" />{tr("Stop your work timer?")}</DialogTitle>
           <DialogDescription>
-            You worked <b>{clock(w.workedToday())}</b> today{w.status?.taskTimer ? <> — the timer on “{w.status.taskTimer.taskName}” is saved too</> : null}.
+            {tr("You worked")} <b>{clock(w.workedToday())}</b> today{w.status?.taskTimer ? <> {tr("— the timer on “")}{w.status.taskTimer.taskName}{tr("” is saved too")}</> : null}.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={() => setState(null)}>Cancel</Button>
+          <Button variant="outline" onClick={() => setState(null)}>{tr("Cancel")}</Button>
           <Button variant="destructive" className="gap-1.5" disabled={leaving} onClick={stopAndLeave}>
-            <LogOut className="h-4 w-4" />Stop Work & Log out
+            <LogOut className="h-4 w-4" />{tr("Stop Work & Log out")}
           </Button>
         </DialogFooter>
       </DialogContent>

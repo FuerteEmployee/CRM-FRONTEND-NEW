@@ -39,6 +39,7 @@ import { Label } from "@/components/ui/label";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
+import { tr } from "@/lib/i18nText";
 
 const SUBSCRIPTION_SORT_KEYS = new Set(["name", "project", "status", "next_billing", "date_subscribed", "last_sent"]);
 const SUBSCRIPTION_STATUS_LABELS: Record<string, string> = {
@@ -96,7 +97,7 @@ const Subscriptions = () => {
 
   const handleBulkAction = async () => {
     if (selectedItems.length === 0) {
-      toast({ title: "Error", description: "No items selected."});
+      toast({ title: tr("Error"), description: tr("No items selected.")});
       return;
     }
     setIsBulkLoading(true);
@@ -104,14 +105,14 @@ const Subscriptions = () => {
     try {
       if (bulkState.massDelete) {
         await Promise.all(selectedItems.map(id => salesService.deleteSubscription(id)));
-        toast({ title: "Success", description: `Deleted ${selectedItems.length} subscriptions.` });
+        toast({ title: tr("Success"), description: `Deleted ${selectedItems.length} subscriptions.` });
       }
       queryClient.invalidateQueries({ queryKey: ["subscriptions"] });
       setSelectedItems([]);
       setBulkActionOpen(false);
       setBulkState({ massDelete: false });
     } catch (err: any) {
-      toast({ title: "Error", description: "Failed to perform bulk action."});
+      toast({ title: tr("Error"), description: tr("Failed to perform bulk action.")});
     } finally {
       setIsBulkLoading(false);
     }
@@ -130,7 +131,7 @@ const Subscriptions = () => {
 
   const handleExport = (type: "csv" | "pdf" | "print") => {
     if (filtered.length === 0) {
-      toast({ title: "Error", description: "No data to export", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("No data to export"), variant: "destructive" });
       return;
     }
 
@@ -154,11 +155,11 @@ const Subscriptions = () => {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      toast({ title: "Success", description: "Exported successfully as CSV" });
+      toast({ title: tr("Success"), description: tr("Exported successfully as CSV") });
     } else if (type === "print") {
       window.print();
     } else if (type === "pdf") {
-      toast({ title: "Print Mode", description: "Ready to save - choose Save as PDF in print options" });
+      toast({ title: tr("Print Mode"), description: tr("Ready to save - choose Save as PDF in print options") });
       window.print();
     }
   };
@@ -179,10 +180,10 @@ const Subscriptions = () => {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h1 className="text-2xl font-black text-foreground flex items-center gap-2 tracking-tight">
-              Subscriptions
+              {tr("Subscriptions")}
             </h1>
             <p className="text-muted-foreground text-xs font-bold uppercase tracking-widest mt-1">
-              Manage recurring customer billing
+              {tr("Manage recurring customer billing")}
             </p>
           </div>
           <Button 
@@ -190,7 +191,7 @@ const Subscriptions = () => {
             onClick={() => navigate("/admin/subscriptions/create")}
           >
             <Plus className="h-4 w-4" />
-            New Subscription
+            {tr("New Subscription")}
           </Button>
         </div>
 
@@ -208,13 +209,13 @@ const Subscriptions = () => {
                     <SelectItem value="25">25</SelectItem>
                     <SelectItem value="50">50</SelectItem>
                     <SelectItem value="100">100</SelectItem>
-                    <SelectItem value="All">All</SelectItem>
+                    <SelectItem value="All">{tr("All")}</SelectItem>
                   </SelectContent>
                 </Select>
 
                 <Dialog open={bulkActionOpen} onOpenChange={(open) => {
                   if (open && selectedItems.length === 0) {
-                    toast({ title: "Error", description: "Please select at least one item first."});
+                    toast({ title: tr("Error"), description: tr("Please select at least one item first.")});
                     return;
                   }
                   setBulkState({ massDelete: false }); // clear unsaved bulk choices on open/close
@@ -226,12 +227,12 @@ const Subscriptions = () => {
                       className="h-10 px-4 rounded-xl font-black uppercase tracking-widest text-[10px] gap-2 border-slate-200 bg-white shadow-sm hover:bg-slate-50 transition-all"
                     >
                       <Zap className="h-3.5 w-3.5 text-primary" />
-                      Bulk Actions
+                      {tr("Bulk Actions")}
                     </Button>
                   </DialogTrigger>
                   <DialogContent className="max-w-md">
                     <DialogHeader>
-                      <DialogTitle>Bulk Actions</DialogTitle>
+                      <DialogTitle>{tr("Bulk Actions")}</DialogTitle>
                     </DialogHeader>
                     <div className="space-y-5 pt-4">
                       <div className="flex items-center space-x-2">
@@ -241,7 +242,7 @@ const Subscriptions = () => {
                           checked={bulkState.massDelete}
                           onCheckedChange={(checked) => setBulkState({...bulkState, massDelete: checked as boolean})}
                         />
-                        <Label htmlFor="massDelete" className="text-red-600 font-bold">Mass Delete</Label>
+                        <Label htmlFor="massDelete" className="text-red-600 font-bold">{tr("Mass Delete")}</Label>
                       </div>
                       <Button 
                         onClick={handleBulkAction} 
@@ -258,22 +259,22 @@ const Subscriptions = () => {
                   <DropdownMenuTrigger asChild>
                     <Button variant="outline" className="h-10 px-4 rounded-xl font-black uppercase tracking-widest text-[10px] gap-2 border-slate-200 bg-white shadow-sm hover:bg-slate-50 transition-all">
                       <Download className="h-3.5 w-3.5 text-primary" />
-                      Export
+                      {tr("Export")}
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="start" className="w-48 rounded-2xl border-slate-200 shadow-2xl p-2">
                     <DropdownMenuItem onClick={() => handleExport("pdf")} className="gap-3 py-2.5 px-3 cursor-pointer rounded-xl hover:bg-primary/5 transition-colors group">
                       <FileText className="h-4 w-4 text-red-500 group-hover:scale-110 transition-transform" />
-                      <span className="text-xs font-bold uppercase tracking-wider">Export PDF</span>
+                      <span className="text-xs font-bold uppercase tracking-wider">{tr("Export PDF")}</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => handleExport("csv")} className="gap-3 py-2.5 px-3 cursor-pointer rounded-xl hover:bg-primary/5 transition-colors group">
                       <FileSpreadsheet className="h-4 w-4 text-emerald-500 group-hover:scale-110 transition-transform" />
-                      <span className="text-xs font-bold uppercase tracking-wider">Export CSV</span>
+                      <span className="text-xs font-bold uppercase tracking-wider">{tr("Export CSV")}</span>
                     </DropdownMenuItem>
                     <div className="h-px bg-slate-100 my-1 mx-1" />
                     <DropdownMenuItem onClick={() => handleExport("print")} className="gap-3 py-2.5 px-3 cursor-pointer rounded-xl hover:bg-primary/5 transition-colors group">
                       <Printer className="h-4 w-4 text-primary group-hover:scale-110 transition-transform" />
-                      <span className="text-xs font-bold uppercase tracking-wider">Print List</span>
+                      <span className="text-xs font-bold uppercase tracking-wider">{tr("Print List")}</span>
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -282,7 +283,7 @@ const Subscriptions = () => {
               <div className="relative w-full md:w-72 group">
                 <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-primary transition-colors" />
                 <Input
-                  placeholder="Search subscriptions..."
+                  placeholder={tr("Search subscriptions...")}
                   className="pl-10 h-10 rounded-xl bg-white border-slate-200 shadow-sm focus-visible:ring-primary/20 transition-all text-sm font-medium"
                   value={search}
                   onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
@@ -302,13 +303,13 @@ const Subscriptions = () => {
                       />
                     </TableHead>
                     <TableHead className="w-16">#</TableHead>
-                    <TableHead {...tableSort.headProps("name")}>Subscription Name</TableHead>
-                    <TableHead {...tableSort.headProps("project")}>Project</TableHead>
-                    <TableHead {...tableSort.headProps("status")}>Status</TableHead>
-                    <TableHead {...tableSort.headProps("next_billing")}>Next Billing Cycle</TableHead>
-                    <TableHead {...tableSort.headProps("date_subscribed")}>Date Subscribed</TableHead>
-                    <TableHead {...tableSort.headProps("last_sent")}>Last Sent</TableHead>
-                    <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
+                    <TableHead {...tableSort.headProps("name")}>{tr("Subscription Name")}</TableHead>
+                    <TableHead {...tableSort.headProps("project")}>{tr("Project")}</TableHead>
+                    <TableHead {...tableSort.headProps("status")}>{tr("Status")}</TableHead>
+                    <TableHead {...tableSort.headProps("next_billing")}>{tr("Next Billing Cycle")}</TableHead>
+                    <TableHead {...tableSort.headProps("date_subscribed")}>{tr("Date Subscribed")}</TableHead>
+                    <TableHead {...tableSort.headProps("last_sent")}>{tr("Last Sent")}</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>{tr("Actions")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

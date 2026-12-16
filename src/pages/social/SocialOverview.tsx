@@ -22,6 +22,7 @@ import {
   formatDateTime,
   isSocialPlatform,
 } from "@/components/social/SocialShared";
+import { tr } from "@/lib/i18nText";
 
 export default function SocialOverview() {
   const [platform, setPlatform] = useState("all");
@@ -140,8 +141,8 @@ export default function SocialOverview() {
             <div className="grid gap-6 lg:grid-cols-2">
               <Card className="shadow-sm">
                 <CardHeader>
-                  <CardTitle className="text-base">Account Connection Status</CardTitle>
-                  <CardDescription>Live OAuth status and last successful sync per account</CardDescription>
+                  <CardTitle className="text-base">{tr("Account Connection Status")}</CardTitle>
+                  <CardDescription>{tr("Live OAuth status and last successful sync per account")}</CardDescription>
                 </CardHeader>
                 <CardContent>
                   {accounts.length === 0 ? (
@@ -161,7 +162,7 @@ export default function SocialOverview() {
                             <div className="min-w-0">
                               <p className="font-medium text-sm truncate">{acc.accountName}</p>
                               <p className="text-xs text-muted-foreground mt-0.5 truncate">
-                                Last synced: {formatDateTime(acc.lastSyncedAt)}
+                                {tr("Last synced:")} {formatDateTime(acc.lastSyncedAt)}
                               </p>
                             </div>
                           </div>
@@ -175,8 +176,8 @@ export default function SocialOverview() {
 
               <Card className="shadow-sm">
                 <CardHeader>
-                  <CardTitle className="text-base">Recent Social Media Activities</CardTitle>
-                  <CardDescription>Detected posts, comments, syncs, and employee monitoring actions</CardDescription>
+                  <CardTitle className="text-base">{tr("Recent Social Media Activities")}</CardTitle>
+                  <CardDescription>{tr("Detected posts, comments, syncs, and employee monitoring actions")}</CardDescription>
                 </CardHeader>
                 <CardContent>
                   {recentActivities.length === 0 ? (

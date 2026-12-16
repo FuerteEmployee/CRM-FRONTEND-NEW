@@ -31,6 +31,7 @@ import { cn } from "@/lib/utils";
 import { formatHours } from "@/lib/duration";
 import { uploadFileUrl } from "@/lib/uploadUrl";
 import { Linkify } from "@/components/chat/LinkifiedText";
+import { tr } from "@/lib/i18nText";
 
 // ── Shared ────────────────────────────────────────────────────────────────
 
@@ -152,7 +153,7 @@ function TabToolbar({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All {d.label}</SelectItem>
+            <SelectItem value="all">{tr("All")} {d.label}</SelectItem>
             {d.options.map((o) => (
               <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
             ))}
@@ -161,7 +162,7 @@ function TabToolbar({
       ))}
       {f.active && (
         <Button variant="ghost" size="sm" className="h-9 gap-1 text-xs" onClick={f.reset}>
-          <X className="h-3.5 w-3.5" /> Clear
+          <X className="h-3.5 w-3.5" /> {tr("Clear")}
         </Button>
       )}
       <div className="flex items-center gap-2 sm:ml-auto">
@@ -219,9 +220,9 @@ export function ProjectTasksTab({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
       queryClient.invalidateQueries({ queryKey: ["project-activity"] });
-      toast({ title: "Task status updated" });
+      toast({ title: tr("Task status updated") });
     },
-    onError: (err: any) => toast({ title: "Error", description: errText(err), variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Error"), description: errText(err), variant: "destructive" }),
   });
 
   const changeStatus = (task: any, status: number) => {
@@ -274,7 +275,7 @@ export function ProjectTasksTab({
     <div className="space-y-4">
       <TabToolbar
         f={f}
-        placeholder="Search tasks, assignees, tags..."
+        placeholder={tr("Search tasks, assignees, tags...")}
         shown={shown.length}
         total={tasks.length}
         filters={[
@@ -411,7 +412,7 @@ export function ProjectTimesheetsTab({ entries, tasks, staff }: { entries: any[]
     <div className="space-y-4">
       <TabToolbar
         f={f}
-        placeholder="Search member or task..."
+        placeholder={tr("Search member or task...")}
         shown={filtered.length}
         total={entries.length}
         filters={[
@@ -421,8 +422,8 @@ export function ProjectTimesheetsTab({ entries, tasks, staff }: { entries: any[]
         ]}
       />
       <div className="grid grid-cols-2 gap-3 max-w-md">
-        <Card className="rounded-xl"><CardContent className="p-4"><p className="text-lg font-black">{formatHM(total)}</p><p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Total Logged</p></CardContent></Card>
-        <Card className="rounded-xl"><CardContent className="p-4"><p className="text-lg font-black">{formatHM(billable)}</p><p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Billable</p></CardContent></Card>
+        <Card className="rounded-xl"><CardContent className="p-4"><p className="text-lg font-black">{formatHM(total)}</p><p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{tr("Total Logged")}</p></CardContent></Card>
+        <Card className="rounded-xl"><CardContent className="p-4"><p className="text-lg font-black">{formatHM(billable)}</p><p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{tr("Billable")}</p></CardContent></Card>
       </div>
       <TableContainer>
         <Table>
@@ -481,13 +482,13 @@ export function ProjectMilestonesTab({ projectId, readOnly }: { projectId: strin
       return editingId ? apiClient.put(`/milestones/${editingId}`, payload) : apiClient.post("/milestones", payload);
     },
     onSuccess: () => { done(); toast({ title: editingId ? "Milestone updated" : "Milestone created" }); close(); },
-    onError: (err: any) => toast({ title: "Error", description: errText(err), variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Error"), description: errText(err), variant: "destructive" }),
   });
 
   const remove = useMutation({
     mutationFn: (id: string) => apiClient.delete(`/milestones/${id}`),
-    onSuccess: () => { done(); toast({ title: "Milestone deleted" }); },
-    onError: (err: any) => toast({ title: "Error", description: errText(err), variant: "destructive" }),
+    onSuccess: () => { done(); toast({ title: tr("Milestone deleted") }); },
+    onError: (err: any) => toast({ title: tr("Error"), description: errText(err), variant: "destructive" }),
   });
 
   const f = useTabFilters();
@@ -509,7 +510,7 @@ export function ProjectMilestonesTab({ projectId, readOnly }: { projectId: strin
     <div className="space-y-4">
       <TabToolbar
         f={f}
-        placeholder="Search milestones..."
+        placeholder={tr("Search milestones...")}
         shown={shownMilestones.length}
         total={milestones.length}
         filters={[
@@ -527,7 +528,7 @@ export function ProjectMilestonesTab({ projectId, readOnly }: { projectId: strin
       >
         {!readOnly && (
           <Button size="sm" className="rounded-xl gap-2" onClick={() => { setForm(emptyMilestone); setEditingId(null); setShowForm(true); }}>
-            <Plus className="h-4 w-4" /> New Milestone
+            <Plus className="h-4 w-4" /> {tr("New Milestone")}
           </Button>
         )}
       </TabToolbar>
@@ -537,31 +538,31 @@ export function ProjectMilestonesTab({ projectId, readOnly }: { projectId: strin
           <CardContent className="p-5 space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="sm:col-span-2">
-                <Label className="text-xs font-bold">Name *</Label>
+                <Label className="text-xs font-bold">{tr("Name *")}</Label>
                 <Input value={form.name} onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))} />
               </div>
               <div>
-                <Label className="text-xs font-bold">Due Date</Label>
+                <Label className="text-xs font-bold">{tr("Due Date")}</Label>
                 <Input type="date" value={form.due_date} onChange={(e) => setForm((p) => ({ ...p, due_date: e.target.value }))} />
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="sm:col-span-2">
-                <Label className="text-xs font-bold">Description</Label>
+                <Label className="text-xs font-bold">{tr("Description")}</Label>
                 <Textarea value={form.description} onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))} rows={2} />
               </div>
               <div>
-                <Label className="text-xs font-bold">Order</Label>
+                <Label className="text-xs font-bold">{tr("Order")}</Label>
                 <Input type="number" value={form.milestone_order} onChange={(e) => setForm((p) => ({ ...p, milestone_order: e.target.value }))} />
               </div>
             </div>
             <div className="flex justify-end gap-2">
-              <Button variant="outline" size="sm" onClick={close}>Cancel</Button>
+              <Button variant="outline" size="sm" onClick={close}>{tr("Cancel")}</Button>
               <Button
                 size="sm"
                 disabled={save.isPending}
                 onClick={() => {
-                  if (!form.name.trim()) return toast({ title: "Name is required", variant: "destructive" });
+                  if (!form.name.trim()) return toast({ title: tr("Name is required"), variant: "destructive" });
                   save.mutate();
                 }}
               >
@@ -663,15 +664,15 @@ export function ProjectFilesTab({ projectId, readOnly }: { projectId: string; re
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: key });
       queryClient.invalidateQueries({ queryKey: ["project-activity", projectId] });
-      toast({ title: "Files uploaded" });
+      toast({ title: tr("Files uploaded") });
     },
-    onError: (err: any) => toast({ title: "Upload failed", description: errText(err), variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Upload failed"), description: errText(err), variant: "destructive" }),
   });
 
   const remove = useMutation({
     mutationFn: (id: string) => fileService.deleteFile(id),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: key }); toast({ title: "File deleted" }); },
-    onError: (err: any) => toast({ title: "Error", description: errText(err), variant: "destructive" }),
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: key }); toast({ title: tr("File deleted") }); },
+    onError: (err: any) => toast({ title: tr("Error"), description: errText(err), variant: "destructive" }),
   });
 
   const f = useTabFilters();
@@ -688,7 +689,7 @@ export function ProjectFilesTab({ projectId, readOnly }: { projectId: string; re
     <div className="space-y-4">
       <TabToolbar
         f={f}
-        placeholder="Search file name..."
+        placeholder={tr("Search file name...")}
         shown={shownFiles.length}
         total={files.length}
         filters={[
@@ -790,22 +791,22 @@ export function ProjectDiscussionsTab({ projectId, currentUserId, isAdmin }: { p
   const create = useMutation({
     mutationFn: () => apiClient.post("/project-discussions", { ...newForm, project: projectId }),
     onSuccess: (d: any) => { refresh(); setShowNew(false); setNewForm({ subject: "", description: "" }); setOpenId(d?._id || null); },
-    onError: (err: any) => toast({ title: "Error", description: errText(err), variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Error"), description: errText(err), variant: "destructive" }),
   });
   const addComment = useMutation({
     mutationFn: () => apiClient.post(`/project-discussions/${openId}/comments`, { text: comment }),
     onSuccess: () => { refresh(); setComment(""); },
-    onError: (err: any) => toast({ title: "Error", description: errText(err), variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Error"), description: errText(err), variant: "destructive" }),
   });
   const deleteComment = useMutation({
     mutationFn: (commentId: string) => apiClient.delete(`/project-discussions/${openId}/comments/${commentId}`),
     onSuccess: refresh,
-    onError: (err: any) => toast({ title: "Error", description: errText(err), variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Error"), description: errText(err), variant: "destructive" }),
   });
   const remove = useMutation({
     mutationFn: (id: string) => apiClient.delete(`/project-discussions/${id}`),
-    onSuccess: () => { refresh(); setOpenId(null); toast({ title: "Discussion deleted" }); },
-    onError: (err: any) => toast({ title: "Error", description: errText(err), variant: "destructive" }),
+    onSuccess: () => { refresh(); setOpenId(null); toast({ title: tr("Discussion deleted") }); },
+    onError: (err: any) => toast({ title: tr("Error"), description: errText(err), variant: "destructive" }),
   });
 
   const f = useTabFilters();
@@ -828,11 +829,11 @@ export function ProjectDiscussionsTab({ projectId, currentUserId, isAdmin }: { p
           <div className="flex items-start justify-between gap-3">
             <div className="space-y-1">
               <button onClick={() => setOpenId(null)} className="flex items-center gap-1 text-xs font-bold text-primary hover:underline">
-                <ChevronLeft className="h-3.5 w-3.5" /> All discussions
+                <ChevronLeft className="h-3.5 w-3.5" /> {tr("All discussions")}
               </button>
               <h3 className="text-lg font-black">{open.subject}</h3>
               <p className="text-xs text-muted-foreground">
-                Started by {personName(open.created_by) || "Unknown"} · {formatDateTime(open.createdAt)}
+                {tr("Started by")} {personName(open.created_by) || "Unknown"} · {formatDateTime(open.createdAt)}
               </p>
             </div>
             <Button variant="ghost" size="icon" className="text-destructive" onClick={() => { if (window.confirm("Delete this discussion and all its comments?")) remove.mutate(open._id); }}>
@@ -842,7 +843,7 @@ export function ProjectDiscussionsTab({ projectId, currentUserId, isAdmin }: { p
           {open.description && <p className="text-sm whitespace-pre-wrap break-words text-foreground/80"><Linkify text={open.description} /></p>}
 
           <div className="space-y-3 border-t pt-4">
-            {(open.comments || []).length === 0 && <p className="text-sm text-muted-foreground italic">No comments yet.</p>}
+            {(open.comments || []).length === 0 && <p className="text-sm text-muted-foreground italic">{tr("No comments yet.")}</p>}
             {(open.comments || []).map((c: any) => (
               <div key={c._id} className="bg-muted/40 rounded-xl p-3 border border-border/50">
                 <div className="flex items-center justify-between gap-2">
@@ -862,9 +863,9 @@ export function ProjectDiscussionsTab({ projectId, currentUserId, isAdmin }: { p
           </div>
 
           <div className="flex gap-2">
-            <Textarea value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Write a comment..." rows={2} className="resize-none" />
+            <Textarea value={comment} onChange={(e) => setComment(e.target.value)} placeholder={tr("Write a comment...")} rows={2} className="resize-none" />
             <Button className="self-end gap-1" disabled={!comment.trim() || addComment.isPending} onClick={() => addComment.mutate()}>
-              <Send className="h-4 w-4" /> Post
+              <Send className="h-4 w-4" /> {tr("Post")}
             </Button>
           </div>
         </CardContent>
@@ -876,7 +877,7 @@ export function ProjectDiscussionsTab({ projectId, currentUserId, isAdmin }: { p
     <div className="space-y-4">
       <TabToolbar
         f={f}
-        placeholder="Search subject or comments..."
+        placeholder={tr("Search subject or comments...")}
         shown={shownDiscussions.length}
         total={discussions.length}
         filters={[
@@ -885,22 +886,22 @@ export function ProjectDiscussionsTab({ projectId, currentUserId, isAdmin }: { p
         ]}
       >
         <Button size="sm" className="rounded-xl gap-2" onClick={() => setShowNew(true)}>
-          <Plus className="h-4 w-4" /> New Discussion
+          <Plus className="h-4 w-4" /> {tr("New Discussion")}
         </Button>
       </TabToolbar>
       {showNew && (
         <Card className="rounded-2xl">
           <CardContent className="p-5 space-y-3">
             <div>
-              <Label className="text-xs font-bold">Subject *</Label>
+              <Label className="text-xs font-bold">{tr("Subject *")}</Label>
               <Input value={newForm.subject} onChange={(e) => setNewForm((p) => ({ ...p, subject: e.target.value }))} />
             </div>
             <div>
-              <Label className="text-xs font-bold">Description</Label>
+              <Label className="text-xs font-bold">{tr("Description")}</Label>
               <Textarea value={newForm.description} onChange={(e) => setNewForm((p) => ({ ...p, description: e.target.value }))} rows={3} />
             </div>
             <div className="flex justify-end gap-2">
-              <Button variant="outline" size="sm" onClick={() => setShowNew(false)}>Cancel</Button>
+              <Button variant="outline" size="sm" onClick={() => setShowNew(false)}>{tr("Cancel")}</Button>
               <Button size="sm" disabled={!newForm.subject.trim() || create.isPending} onClick={() => create.mutate()}>
                 {create.isPending ? "Saving..." : "Save"}
               </Button>
@@ -953,7 +954,7 @@ export function ProjectGanttTab({ tasks, project }: { tasks: any[]; project: any
   const toolbar = (
     <TabToolbar
       f={f}
-      placeholder="Search tasks on the chart..."
+      placeholder={tr("Search tasks on the chart...")}
       shown={visibleTasks.length}
       total={tasks.length}
       filters={[{ key: "status", label: "Statuses", options: TASK_STATUSES.map((s) => ({ value: String(s.id), label: s.label })) }]}
@@ -1040,7 +1041,7 @@ export function ProjectGanttTab({ tasks, project }: { tasks: any[]; project: any
             );
           })}
         </div>
-        <p className="text-[10px] text-muted-foreground">Bars run from each task's start date to its due date. The red line is today. Faded bars have no due date.</p>
+        <p className="text-[10px] text-muted-foreground">{tr("Bars run from each task's start date to its due date. The red line is today. Faded bars have no due date.")}</p>
       </CardContent>
     </Card>
     </div>
@@ -1070,7 +1071,7 @@ export function ProjectTicketsTab({ projectId }: { projectId: string }) {
     <div className="space-y-4">
     <TabToolbar
       f={f}
-      placeholder="Search ticket subject..."
+      placeholder={tr("Search ticket subject...")}
       shown={shownTickets.length}
       total={tickets.length}
       filters={[
@@ -1136,7 +1137,7 @@ export function ProjectContractsTab({ projectId }: { projectId: string }) {
     <div className="space-y-4">
     <TabToolbar
       f={f}
-      placeholder="Search contract or customer..."
+      placeholder={tr("Search contract or customer...")}
       shown={shownContracts.length}
       total={contracts.length}
       filters={[
@@ -1364,13 +1365,13 @@ export function ProjectNotesTab({ projectId, readOnly }: { projectId: string; re
 
   const create = useMutation({
     mutationFn: () => noteService.create({ description: text.trim(), rel_id: projectId, rel_type: "project" }),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: key }); setText(""); toast({ title: "Note added" }); },
-    onError: (err: any) => toast({ title: "Error", description: errText(err), variant: "destructive" }),
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: key }); setText(""); toast({ title: tr("Note added") }); },
+    onError: (err: any) => toast({ title: tr("Error"), description: errText(err), variant: "destructive" }),
   });
   const remove = useMutation({
     mutationFn: (id: string) => noteService.delete(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: key }),
-    onError: (err: any) => toast({ title: "Error", description: errText(err), variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Error"), description: errText(err), variant: "destructive" }),
   });
 
   const f = useTabFilters();
@@ -1386,7 +1387,7 @@ export function ProjectNotesTab({ projectId, readOnly }: { projectId: string; re
     <div className="space-y-4">
       <TabToolbar
         f={f}
-        placeholder="Search notes..."
+        placeholder={tr("Search notes...")}
         shown={shownNotes.length}
         total={notes.length}
         filters={[{ key: "by", label: "Authors", options: uniqueOpts(notes, (n) => personName(n.addedfrom)) }]}
@@ -1394,7 +1395,7 @@ export function ProjectNotesTab({ projectId, readOnly }: { projectId: string; re
       {!readOnly && (
         <Card className="rounded-2xl">
           <CardContent className="p-5 space-y-3">
-            <Textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="Write a private note about this project..." rows={3} />
+            <Textarea value={text} onChange={(e) => setText(e.target.value)} placeholder={tr("Write a private note about this project...")} rows={3} />
             <div className="flex justify-end">
               <Button size="sm" disabled={!text.trim() || create.isPending} onClick={() => create.mutate()}>
                 {create.isPending ? "Saving..." : "Add Note"}
@@ -1451,7 +1452,7 @@ export function ProjectActivityTab({ projectId }: { projectId: string }) {
   const toolbar = (
     <TabToolbar
       f={f}
-      placeholder="Search activity..."
+      placeholder={tr("Search activity...")}
       shown={shownLogs.length}
       total={logs.length}
       filters={[

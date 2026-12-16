@@ -49,6 +49,7 @@ import { Label } from "@/hrms/components/ui/label";
 import { Checkbox } from "@/hrms/components/ui/checkbox";
 import { RoleDefinition, User } from "@/hrms/types";
 import { useAuth } from "@/hrms/contexts/AuthContext";
+import { tr } from "@/lib/i18nText";
 
 const IconMap: Record<string, React.ElementType> = {
   ShieldCheck,
@@ -507,7 +508,7 @@ function PermissionSummary({ permissions = [] }: { permissions?: string[] }) {
       )}
       {matched.length === 0 && (
         <span className="text-[11px] text-muted-foreground italic">
-          No permissions assigned
+          {tr("No permissions assigned")}
         </span>
       )}
     </div>
@@ -739,7 +740,7 @@ export default function RolesPage() {
         const updated = await roleService.update(editingRole.id, roleData);
         setRoles(roles.map((r) => (r.id === editingRole.id ? updated : r)));
         toast({
-          title: "Role Updated",
+          title: tr("Role Updated"),
           description: `${roleData.label} has been updated.`,
         });
       } else {
@@ -747,7 +748,7 @@ export default function RolesPage() {
         console.log(newRole);
         setRoles([...roles, newRole]);
         toast({
-          title: "Role Created",
+          title: tr("Role Created"),
           description: `${roleData.label} has been added.`,
         });
       }
@@ -758,7 +759,7 @@ export default function RolesPage() {
     } catch (err: any) {
       console.error("Backend Role Save Error:", err);
       toast({
-        title: "Action Failed",
+        title: tr("Action Failed"),
         description: err.message || "Could not save the role.",
         variant: "destructive",
       });
@@ -777,8 +778,8 @@ export default function RolesPage() {
     });
     if (hasUsers) {
       toast({
-        title: "Cannot Delete Role",
-        description: "This role is assigned to staff members.",
+        title: tr("Cannot Delete Role"),
+        description: tr("This role is assigned to staff members."),
         variant: "destructive",
       });
       return;
@@ -791,13 +792,13 @@ export default function RolesPage() {
       await roleService.delete(id);
       setRoles(roles.filter((r) => r.id !== id));
       toast({
-        title: "Role Deleted",
-        description: "The role has been removed.",
+        title: tr("Role Deleted"),
+        description: tr("The role has been removed."),
       });
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } }; message?: string };
       toast({
-        title: "Delete Failed",
+        title: tr("Delete Failed"),
         description:
           e.response?.data?.message || "Could not delete the role.",
         variant: "destructive",
@@ -811,11 +812,10 @@ export default function RolesPage() {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <h1 className="text-xl font-bold text-foreground tracking-tight flex items-center gap-2">
-            Roles & Permission
+            {tr("Roles & Permission")}
           </h1>
           <p className="text-muted-foreground text-sm mt-1 font-medium">
-            Each <strong>Role</strong> is like a job title — it decides what a
-            staff member can see and do in the system.
+            {tr("Each")} <strong>{tr("Role")}</strong> {tr("is like a job title — it decides what a staff member can see and do in the system.")}
           </p>
         </div>
         {hasPermission("manage_roles") && (
@@ -823,7 +823,7 @@ export default function RolesPage() {
             onClick={openCreateDialog}
             className="rounded-md gradient-primary text-white border-0 shadow-sm hover:opacity-95 px-4 h-9 font-medium text-xs flex items-center gap-2 shrink-0"
           >
-            <Plus className="h-4 w-4" /> Create New Role
+            <Plus className="h-4 w-4" /> {tr("Create New Role")}
           </Button>
         )}
       </div>
@@ -832,7 +832,7 @@ export default function RolesPage() {
       <div className="relative max-w-sm">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
-          placeholder="Search roles..."
+          placeholder={tr("Search roles...")}
           value={rolesSearchQuery}
           onChange={(e) => setRolesSearchQuery(e.target.value)}
           className="pl-9 h-11 rounded-xl border-gray-200 bg-white font-medium shadow-sm"
@@ -886,7 +886,7 @@ export default function RolesPage() {
                         <div className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-50/50 rounded-xl border border-gray-100 backdrop-blur-sm">
                           <Lock className="h-3.5 w-3.5 text-gray-400" />
                           <span className="text-[10px] font-black uppercase tracking-wider text-gray-400">
-                            System
+                            {tr("System")}
                           </span>
                         </div>
                       ) : (
@@ -914,7 +914,7 @@ export default function RolesPage() {
                             <div className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-50/50 rounded-xl border border-gray-100 backdrop-blur-sm">
                               <Lock className="h-3.5 w-3.5 text-gray-400" />
                               <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400">
-                                Read Only
+                                {tr("Read Only")}
                               </span>
                             </div>
                           )}
@@ -938,7 +938,7 @@ export default function RolesPage() {
                     <div className="flex flex-col gap-1 p-3 bg-gray-50/50 rounded-xl border border-gray-200/50 transition-all hover:bg-white hover:border-gray-200 hover:shadow-sm">
                       <div className="flex items-center gap-1.5">
                         <Users className="h-3 w-3 text-primary/70" />
-                        <span className="text-[10px] uppercase font-bold tracking-widest text-muted-foreground/70">Team</span>
+                        <span className="text-[10px] uppercase font-bold tracking-widest text-muted-foreground/70">{tr("Team")}</span>
                       </div>
                       <span className="text-xs font-bold text-gray-800">
                         {activeUserCount} {activeUserCount === 1 ? "User" : "Users"}
@@ -947,7 +947,7 @@ export default function RolesPage() {
                     <div className="flex flex-col gap-1 p-3 bg-gray-50/50 rounded-xl border border-gray-200/50 transition-all hover:bg-white hover:border-gray-200 hover:shadow-sm">
                       <div className="flex items-center gap-1.5">
                         <Unlock className="h-3 w-3 text-success/70" />
-                        <span className="text-[10px] uppercase font-bold tracking-widest text-muted-foreground/70">Permissions</span>
+                        <span className="text-[10px] uppercase font-bold tracking-widest text-muted-foreground/70">{tr("Permissions")}</span>
                       </div>
                       <span className="text-xs font-bold text-gray-800">
                         {permGroupCount} {permGroupCount === 1 ? "Area" : "Areas"}
@@ -966,9 +966,9 @@ export default function RolesPage() {
         {!isLoading && filteredRoles.length === 0 && (
           <div className="col-span-3 text-center py-16 text-muted-foreground">
             <span className="text-5xl block mb-3">🔍</span>
-            <p className="font-bold text-base">No roles found</p>
+            <p className="font-bold text-base">{tr("No roles found")}</p>
             <p className="text-sm mt-1">
-              Try a different search or create a new role.
+              {tr("Try a different search or create a new role.")}
             </p>
           </div>
         )}
@@ -1005,12 +1005,12 @@ export default function RolesPage() {
               {/* ─ Basic Info ─ */}
               <section>
                 <h3 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-4">
-                  📝 Role Details
+                  {tr("📝 Role Details")}
                 </h3>
                 <div className="space-y-4">
                   <div className="space-y-1.5">
                     <Label className="text-sm font-bold">
-                      Role Name <span className="text-destructive">*</span>
+                      {tr("Role Name")} <span className="text-destructive">*</span>
                     </Label>
                     <Input
                       value={formLabel}
@@ -1021,24 +1021,24 @@ export default function RolesPage() {
                             e.target.value.toLowerCase().replace(/\s+/g, "_"),
                           );
                       }}
-                      placeholder="e.g. Cashier, Store Manager, Delivery Boy"
+                      placeholder={tr("e.g. Cashier, Store Manager, Delivery Boy")}
                       required
                       className="h-11 rounded-xl bg-gray-50 border-gray-300"
                     />
                     <p className="text-xs text-muted-foreground">
-                      This is the name staff will see for this role.
+                      {tr("This is the name staff will see for this role.")}
                     </p>
                   </div>
 
                   <div className="space-y-1.5">
                     <Label className="text-sm font-bold">
-                      Short Description{" "}
+                      {tr("Short Description")}{" "}
                       <span className="text-destructive">*</span>
                     </Label>
                     <Input
                       value={formDescription}
                       onChange={(e) => setFormDescription(e.target.value)}
-                      placeholder="e.g. Handles billing and invoicing at the counter"
+                      placeholder={tr("e.g. Handles billing and invoicing at the counter")}
                       required
                       className="h-11 rounded-xl bg-gray-50 border-gray-300"
                     />
@@ -1046,7 +1046,7 @@ export default function RolesPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <Label className="text-sm font-bold">Icon</Label>
+                      <Label className="text-sm font-bold">{tr("Icon")}</Label>
                       <Select value={formIcon} onValueChange={setFormIcon}>
                         <SelectTrigger className="h-11 rounded-xl bg-gray-50 border-gray-300">
                           <SelectValue />
@@ -1067,7 +1067,7 @@ export default function RolesPage() {
                       </Select>
                     </div>
                     <div className="space-y-1.5">
-                      <Label className="text-sm font-bold">Color</Label>
+                      <Label className="text-sm font-bold">{tr("Color")}</Label>
                       <Select value={formColor} onValueChange={setFormColor}>
                         <SelectTrigger className="h-11 rounded-xl bg-gray-50 border-gray-300">
                           <SelectValue />
@@ -1094,7 +1094,7 @@ export default function RolesPage() {
               <section>
                 <div className="flex items-center justify-between mb-1">
                   <h3 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                    🔑 What Can This Role Access?
+                    {tr("🔑 What Can This Role Access?")}
                   </h3>
                   <span className="text-xs font-bold text-primary bg-primary/10 rounded-full px-2.5 py-0.5">
                     {formPermissions.length} permission
@@ -1102,8 +1102,7 @@ export default function RolesPage() {
                   </span>
                 </div>
                 <p className="text-xs text-muted-foreground mb-4">
-                  Turn on the areas you want staff with this role to be able to
-                  use. Tap a section to expand it.
+                  {tr("Turn on the areas you want staff with this role to be able to use. Tap a section to expand it.")}
                 </p>
 
                 {/* Quick Actions */}
@@ -1113,14 +1112,14 @@ export default function RolesPage() {
                     onClick={() => setFormPermissions(ALL_PERMISSION_KEYS)}
                     className="text-xs font-bold px-3 py-1.5 rounded-xl bg-green-100 text-green-700 border border-green-200 hover:bg-green-200 transition-colors"
                   >
-                    ✓ Give Full Access
+                    {tr("✓ Give Full Access")}
                   </button>
                   <button
                     type="button"
                     onClick={() => setFormPermissions([])}
                     className="text-xs font-bold px-3 py-1.5 rounded-xl bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200 transition-colors"
                   >
-                    ✕ Remove All Access
+                    {tr("✕ Remove All Access")}
                   </button>
                 </div>
 
@@ -1148,7 +1147,7 @@ export default function RolesPage() {
                 {isSaving ? (
                   <>
                     <Loader2 className="h-5 w-5 mr-2 animate-spin" />
-                    Processing...
+                    {tr("Processing...")}
                   </>
                 ) : editingRole ? (
                   "💾 Save Changes"

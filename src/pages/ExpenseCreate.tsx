@@ -23,6 +23,7 @@ import { financeService } from "@/api/services/finance.service";
 import { projectService } from "@/api/services/project.service";
 import { ArrowLeft, Save, Upload, Image as ImageIcon, X, Plus, Minus, ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { tr } from "@/lib/i18nText";
 
 const ExpenseCreate = () => {
   const { id } = useParams();
@@ -94,11 +95,11 @@ const ExpenseCreate = () => {
       : salesService.createExpense(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["expenses"] });
-      toast({ title: "Success", description: `Expense ${isEditing ? 'updated' : 'recorded'} successfully.` });
+      toast({ title: tr("Success"), description: `Expense ${isEditing ? 'updated' : 'recorded'} successfully.` });
       navigate("/admin/expenses");
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: error.message, variant: "destructive" });
     }
   });
 
@@ -140,7 +141,7 @@ const ExpenseCreate = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.category || !formData.date || !formData.amount) {
-      toast({ title: "Error", description: "Please fill all required fields.", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Please fill all required fields."), variant: "destructive" });
       return;
     }
 
@@ -193,7 +194,7 @@ const ExpenseCreate = () => {
               {isEditing ? "Edit Expense" : "Record Expense"}
             </h1>
             <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest mt-0.5 italic">
-              New row layout with collapsible fields
+              {tr("New row layout with collapsible fields")}
             </p>
           </div>
         </div>
@@ -205,7 +206,7 @@ const ExpenseCreate = () => {
               {/* 1. Attach Receipt */}
               <div className="space-y-2">
                 <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">
-                  Attach Receipt
+                  {tr("Attach Receipt")}
                 </Label>
                 <div className="relative group">
                   <input 
@@ -231,7 +232,7 @@ const ExpenseCreate = () => {
                   ) : (
                     <label htmlFor="receipt-upload" className="flex flex-col items-center justify-center w-full h-24 rounded-2xl border-2 border-dashed border-slate-100 bg-slate-50/50 hover:bg-slate-100/50 hover:border-primary/30 transition-all cursor-pointer group">
                       <ImageIcon className="h-5 w-5 text-slate-300 group-hover:text-primary" />
-                      <span className="mt-2 text-[9px] font-bold text-slate-400 uppercase tracking-widest">Upload Image</span>
+                      <span className="mt-2 text-[9px] font-bold text-slate-400 uppercase tracking-widest">{tr("Upload Image")}</span>
                     </label>
                   )}
                 </div>
@@ -243,13 +244,13 @@ const ExpenseCreate = () => {
                 {showRecurring && (
                   <div className="p-4 rounded-2xl bg-primary/5 border border-primary/10 space-y-4 animate-in slide-in-from-top-2 duration-300">
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase tracking-tight text-slate-500">Repeat Every</Label>
-                      <Input type="number" name="repeat_every" placeholder="Number" value={formData.repeat_every} onChange={handleInputChange} className="rounded-xl h-10 text-xs" />
+                      <Label className="text-[10px] font-black uppercase tracking-tight text-slate-500">{tr("Repeat Every")}</Label>
+                      <Input type="number" name="repeat_every" placeholder={tr("Number")} value={formData.repeat_every} onChange={handleInputChange} className="rounded-xl h-10 text-xs" />
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase tracking-tight text-slate-500">Interval</Label>
+                      <Label className="text-[10px] font-black uppercase tracking-tight text-slate-500">{tr("Interval")}</Label>
                       <Select value={formData.recurring_type} onValueChange={(val) => handleSelectChange("recurring_type", val)}>
-                        <SelectTrigger className="rounded-xl h-10 text-xs"><SelectValue placeholder="Select Interval" /></SelectTrigger>
+                        <SelectTrigger className="rounded-xl h-10 text-xs"><SelectValue placeholder={tr("Select Interval")} /></SelectTrigger>
                         <SelectContent className="rounded-xl">
                           {["Week", "2 weeks", "1 month", "2 months", "3 months", "6 months", "1 Year", "Custom"].map(v => (
                             <SelectItem key={v} value={v.toLowerCase()} className="text-xs">{v}</SelectItem>
@@ -266,7 +267,7 @@ const ExpenseCreate = () => {
                 <ToggleButton label="Name" isOpen={showName} onClick={() => setShowName(!showName)} />
                 {showName && (
                   <div className="space-y-2 animate-in slide-in-from-top-2 duration-300">
-                    <Input name="expense_name" placeholder="e.g. Office Supplies" value={formData.expense_name} onChange={handleInputChange} className="rounded-xl h-10 text-xs" />
+                    <Input name="expense_name" placeholder={tr("e.g. Office Supplies")} value={formData.expense_name} onChange={handleInputChange} className="rounded-xl h-10 text-xs" />
                   </div>
                 )}
               </div>
@@ -276,7 +277,7 @@ const ExpenseCreate = () => {
                 <ToggleButton label="Reference #" isOpen={showReference} onClick={() => setShowReference(!showReference)} />
                 {showReference && (
                   <div className="space-y-2 animate-in slide-in-from-top-2 duration-300">
-                    <Input name="reference_no" placeholder="INV-2024-001" value={formData.reference_no} onChange={handleInputChange} className="rounded-xl h-10 text-xs" />
+                    <Input name="reference_no" placeholder={tr("INV-2024-001")} value={formData.reference_no} onChange={handleInputChange} className="rounded-xl h-10 text-xs" />
                   </div>
                 )}
               </div>
@@ -286,7 +287,7 @@ const ExpenseCreate = () => {
                 <ToggleButton label="Note" isOpen={showNote} onClick={() => setShowNote(!showNote)} />
                 {showNote && (
                   <div className="space-y-2 animate-in slide-in-from-top-2 duration-300">
-                    <Textarea name="note" placeholder="Additional details..." rows={3} value={formData.note} onChange={handleInputChange} className="rounded-xl text-xs p-3 resize-none" />
+                    <Textarea name="note" placeholder={tr("Additional details...")} rows={3} value={formData.note} onChange={handleInputChange} className="rounded-xl text-xs p-3 resize-none" />
                   </div>
                 )}
               </div>
@@ -296,9 +297,9 @@ const ExpenseCreate = () => {
 
               {/* 6. Expense Category */}
               <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">* Expense Category</Label>
+                <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">{tr("* Expense Category")}</Label>
                 <Select value={formData.category} onValueChange={(val) => handleSelectChange("category", val)}>
-                  <SelectTrigger className="rounded-xl h-10 text-xs"><SelectValue placeholder="Select Category" /></SelectTrigger>
+                  <SelectTrigger className="rounded-xl h-10 text-xs"><SelectValue placeholder={tr("Select Category")} /></SelectTrigger>
                   <SelectContent className="rounded-xl">
                     {categories.map((c: any) => (<SelectItem key={c._id} value={c.name} className="text-xs">{c.name}</SelectItem>))}
                   </SelectContent>
@@ -307,13 +308,13 @@ const ExpenseCreate = () => {
 
               {/* 7. Expense Date */}
               <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">* Expense Date</Label>
+                <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">{tr("* Expense Date")}</Label>
                 <Input type="date" name="date" value={formData.date} onChange={handleInputChange} className="rounded-xl h-10 text-xs" />
               </div>
 
               {/* 8. Amount */}
               <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">* Amount</Label>
+                <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">{tr("* Amount")}</Label>
                 <div className="relative">
                   <span className="absolute left-4 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">₹</span>
                   <Input type="number" name="amount" placeholder="0.00" value={formData.amount} onChange={handleInputChange} className="rounded-xl h-10 pl-8 font-bold text-xs" />
@@ -326,21 +327,21 @@ const ExpenseCreate = () => {
                 {showTax && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 animate-in slide-in-from-top-2 duration-300">
                     <div className="space-y-1">
-                      <Label className="text-[9px] font-bold text-slate-400 uppercase">Tax 1</Label>
+                      <Label className="text-[9px] font-bold text-slate-400 uppercase">{tr("Tax 1")}</Label>
                       <Select value={formData.tax} onValueChange={(val) => handleSelectChange("tax", val)}>
-                        <SelectTrigger className="rounded-xl h-10 text-xs"><SelectValue placeholder="No Tax" /></SelectTrigger>
+                        <SelectTrigger className="rounded-xl h-10 text-xs"><SelectValue placeholder={tr("No Tax")} /></SelectTrigger>
                         <SelectContent className="rounded-xl">
-                          <SelectItem value="none" className="text-xs text-slate-400">None</SelectItem>
+                          <SelectItem value="none" className="text-xs text-slate-400">{tr("None")}</SelectItem>
                           {taxes.map((t: any) => (<SelectItem key={t._id} value={t._id} className="text-xs">{t.name} ({t.taxrate}%)</SelectItem>))}
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-[9px] font-bold text-slate-400 uppercase">Tax 2</Label>
+                      <Label className="text-[9px] font-bold text-slate-400 uppercase">{tr("Tax 2")}</Label>
                       <Select value={formData.tax2} onValueChange={(val) => handleSelectChange("tax2", val)}>
-                        <SelectTrigger className="rounded-xl h-10 text-xs"><SelectValue placeholder="No Tax" /></SelectTrigger>
+                        <SelectTrigger className="rounded-xl h-10 text-xs"><SelectValue placeholder={tr("No Tax")} /></SelectTrigger>
                         <SelectContent className="rounded-xl">
-                          <SelectItem value="none" className="text-xs text-slate-400">None</SelectItem>
+                          <SelectItem value="none" className="text-xs text-slate-400">{tr("None")}</SelectItem>
                           {taxes.map((t: any) => (<SelectItem key={t._id} value={t._id} className="text-xs">{t.name} ({t.taxrate}%)</SelectItem>))}
                         </SelectContent>
                       </Select>
@@ -355,7 +356,7 @@ const ExpenseCreate = () => {
                 {showPaymentMode && (
                   <div className="space-y-2 animate-in slide-in-from-top-2 duration-300">
                     <Select value={formData.paymentmode} onValueChange={(val) => handleSelectChange("paymentmode", val)}>
-                      <SelectTrigger className="rounded-xl h-10 text-xs"><SelectValue placeholder="Select Mode" /></SelectTrigger>
+                      <SelectTrigger className="rounded-xl h-10 text-xs"><SelectValue placeholder={tr("Select Mode")} /></SelectTrigger>
                       <SelectContent className="rounded-xl">
                         {paymentModes.map((pm: any) => (<SelectItem key={pm._id} value={pm.name} className="text-xs">{pm.name}</SelectItem>))}
                       </SelectContent>
@@ -369,18 +370,18 @@ const ExpenseCreate = () => {
               {/* 11. Customer */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between ml-1">
-                  <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500">Customer</Label>
+                  <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500">{tr("Customer")}</Label>
                   <div className="flex items-center space-x-2">
                     <Checkbox id="billable" name="billable" checked={formData.billable} onCheckedChange={(checked) => setFormData((prev: any) => ({ ...prev, billable: checked }))} className="rounded border-slate-300 h-3.5 w-3.5" />
-                    <label htmlFor="billable" className="text-[9px] font-black text-slate-400 cursor-pointer uppercase tracking-widest leading-none">Billable</label>
+                    <label htmlFor="billable" className="text-[9px] font-black text-slate-400 cursor-pointer uppercase tracking-widest leading-none">{tr("Billable")}</label>
                   </div>
                 </div>
-                <SearchableSelect options={customers.map((c: any) => ({ value: c._id, label: c.company }))} value={formData.client} onValueChange={(val) => handleSelectChange("client", val)} placeholder="Search customer..." className="rounded-xl h-10 text-xs shadow-none border-slate-200" />
+                <SearchableSelect options={customers.map((c: any) => ({ value: c._id, label: c.company }))} value={formData.client} onValueChange={(val) => handleSelectChange("client", val)} placeholder={tr("Search customer...")} className="rounded-xl h-10 text-xs shadow-none border-slate-200" />
               </div>
 
               {/* 12. Project */}
               <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">Project</Label>
+                <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">{tr("Project")}</Label>
                 <SearchableSelect options={projects.map((p: any) => ({ value: p._id, label: p.name }))} value={formData.project} onValueChange={(val) => handleSelectChange("project", val)} placeholder={formData.client ? "Search project..." : "Select customer first"} disabled={!formData.client} className="rounded-xl h-10 text-xs shadow-none border-slate-200" />
               </div>
 

@@ -53,6 +53,7 @@ import { targetService, TargetProfile } from "@/hrms/services/targetService";
 import { userApi } from "@/hrms/services/api";
 import { User } from "@/hrms/types";
 import { apiClient } from "@/hrms/services/apiClient";
+import { tr } from "@/lib/i18nText";
 
 const TargetsManagementPage = () => {
   const navigate = useNavigate();
@@ -82,8 +83,8 @@ const TargetsManagementPage = () => {
     const timeoutId = setTimeout(() => {
       setLoading(false);
       toast({
-        title: "Request Timed Out",
-        description: "The database query took too long. Please try refreshing.",
+        title: tr("Request Timed Out"),
+        description: tr("The database query took too long. Please try refreshing."),
         variant: "destructive",
       });
     }, 10000);
@@ -135,7 +136,7 @@ const TargetsManagementPage = () => {
       setTargets(enriched);
     } catch (error: any) {
       toast({
-        title: "Error loading targets",
+        title: tr("Error loading targets"),
         description: error.message || "Failed to retrieve target records",
         variant: "destructive",
       });
@@ -231,8 +232,8 @@ const TargetsManagementPage = () => {
         <div className="h-20 w-20 rounded-3xl bg-red-50 flex items-center justify-center">
           <ShieldCheck className="h-10 w-10 text-red-400" />
         </div>
-        <h2 className="text-xl font-bold text-slate-800 mb-2">Access Restricted</h2>
-        <Button variant="outline" onClick={() => navigate("/")}>Go Home</Button>
+        <h2 className="text-xl font-bold text-slate-800 mb-2">{tr("Access Restricted")}</h2>
+        <Button variant="outline" onClick={() => navigate("/")}>{tr("Go Home")}</Button>
       </div>
     );
   }
@@ -270,12 +271,12 @@ const TargetsManagementPage = () => {
       await targetService.deleteTarget(id);
       setTargets((prev) => prev.filter((t) => t._id !== id));
       toast({
-        title: "Target Deleted",
-        description: "Staff target has been successfully removed.",
+        title: tr("Target Deleted"),
+        description: tr("Staff target has been successfully removed."),
       });
     } catch (error: any) {
       toast({
-        title: "Deletion Failed",
+        title: tr("Deletion Failed"),
         description: error.message || "Failed to delete target",
         variant: "destructive",
       });
@@ -286,8 +287,8 @@ const TargetsManagementPage = () => {
     e.preventDefault();
     if (!selectedUser || !revenueTarget || !marginTarget) {
       toast({
-        title: "Validation Error",
-        description: "Please fill out all required fields",
+        title: tr("Validation Error"),
+        description: tr("Please fill out all required fields"),
         variant: "destructive",
       });
       return;
@@ -306,21 +307,21 @@ const TargetsManagementPage = () => {
       if (editingTarget?._id) {
         await targetService.updateTarget(editingTarget._id, payload);
         toast({
-          title: "Target Updated",
-          description: "Staff performance target updated successfully.",
+          title: tr("Target Updated"),
+          description: tr("Staff performance target updated successfully."),
         });
       } else {
         await targetService.createTarget(payload);
         toast({
-          title: "Target Set",
-          description: "New staff performance target allocated successfully.",
+          title: tr("Target Set"),
+          description: tr("New staff performance target allocated successfully."),
         });
       }
       fetchTargets();
       setDialogOpen(false);
     } catch (error: any) {
       toast({
-        title: "Saving Failed",
+        title: tr("Saving Failed"),
         description: error.response?.data?.message || error.message || "Failed to save target record",
         variant: "destructive",
       });
@@ -348,8 +349,8 @@ const TargetsManagementPage = () => {
     <div className="min-h-screen bg-slate-50/50 space-y-6 p-4">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-800">Performance Targets</h1>
-          <p className="text-slate-400 text-sm mt-0.5">Track sales goals, revenue achievements and incentives</p>
+          <h1 className="text-xl font-bold tracking-tight text-slate-800">{tr("Performance Targets")}</h1>
+          <p className="text-slate-400 text-sm mt-0.5">{tr("Track sales goals, revenue achievements and incentives")}</p>
         </div>
       </div>
 
@@ -360,7 +361,7 @@ const TargetsManagementPage = () => {
               <div>
                 <CardTitle className="text-base font-semibold text-slate-700 flex items-center gap-2">
                   <TargetIcon className="h-4 w-4 text-primary" />
-                  Staff Targets
+                  {tr("Staff Targets")}
                 </CardTitle>
               </div>
               <Button
@@ -368,7 +369,7 @@ const TargetsManagementPage = () => {
                 size="sm"
                 className="h-9 px-5 bg-primary text-white hover:bg-primary/90 rounded-lg text-xs font-bold shadow-sm"
               >
-                <Plus className="h-3.5 w-3.5 mr-1" /> Set New Target
+                <Plus className="h-3.5 w-3.5 mr-1" /> {tr("Set New Target")}
               </Button>
             </div>
           </CardHeader>
@@ -506,14 +507,14 @@ const TargetsManagementPage = () => {
             <Card className="border border-slate-200 bg-white shadow-sm overflow-hidden">
               <CardHeader className="bg-primary py-4">
                 <CardTitle className="text-sm font-bold text-white flex items-center gap-2">
-                  <TrendingUp className="h-4 w-4" /> Incentive Slabs
+                  <TrendingUp className="h-4 w-4" /> {tr("Incentive Slabs")}
                 </CardTitle>
               </CardHeader>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Achievement</TableHead>
-                    <TableHead className="text-right">Rate</TableHead>
+                    <TableHead>{tr("Achievement")}</TableHead>
+                    <TableHead className="text-right">{tr("Rate")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -544,7 +545,7 @@ const TargetsManagementPage = () => {
                   </div>
                 ) : (
                   <div>
-                    <p className="text-xs font-bold text-primary/70 uppercase tracking-wider mb-1">Est. Total Payout</p>
+                    <p className="text-xs font-bold text-primary/70 uppercase tracking-wider mb-1">{tr("Est. Total Payout")}</p>
                     <p className="text-3xl font-extrabold text-primary">₹{totalPayout.toLocaleString("en-IN")}</p>
                   </div>
                 )}
@@ -562,21 +563,21 @@ const TargetsManagementPage = () => {
                 {editingTarget ? "Update Target Profile" : "Allocate Performance Target"}
               </DialogTitle>
               <DialogDescription className="text-xs text-slate-400">
-                Define the sales revenue and product margin targets for employees.
+                {tr("Define the sales revenue and product margin targets for employees.")}
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-4">
               {/* Employee Selection */}
               <div className="space-y-1.5">
-                <Label htmlFor="employee" className="text-xs font-bold text-slate-500">Salesperson / Employee</Label>
+                <Label htmlFor="employee" className="text-xs font-bold text-slate-500">{tr("Salesperson / Employee")}</Label>
                 <Select
                   value={selectedUser}
                   onValueChange={setSelectedUser}
                   disabled={!!editingTarget}
                 >
                   <SelectTrigger className="h-10 rounded-xl bg-slate-50 border-slate-200 text-sm font-semibold">
-                    <SelectValue placeholder="Select staff member" />
+                    <SelectValue placeholder={tr("Select staff member")} />
                   </SelectTrigger>
                   <SelectContent className="rounded-xl border-slate-200">
                     {usersList.map((u) => (
@@ -591,14 +592,14 @@ const TargetsManagementPage = () => {
               {/* Month & Year Selection */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor="month" className="text-xs font-bold text-slate-500">Target Month</Label>
+                  <Label htmlFor="month" className="text-xs font-bold text-slate-500">{tr("Target Month")}</Label>
                   <Select
                     value={month.toString()}
                     onValueChange={(val) => setMonth(Number(val))}
                     disabled={!!editingTarget}
                   >
                     <SelectTrigger className="h-10 rounded-xl bg-slate-50 border-slate-200 text-sm font-semibold">
-                      <SelectValue placeholder="Month" />
+                      <SelectValue placeholder={tr("Month")} />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl border-slate-200">
                       {months.map((m) => (
@@ -611,7 +612,7 @@ const TargetsManagementPage = () => {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="year" className="text-xs font-bold text-slate-500">Target Year</Label>
+                  <Label htmlFor="year" className="text-xs font-bold text-slate-500">{tr("Target Year")}</Label>
                   <Input
                     id="year"
                     type="number"
@@ -626,7 +627,7 @@ const TargetsManagementPage = () => {
               {/* Revenue & Margin Targets */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor="revenueTarget" className="text-xs font-bold text-slate-500">Revenue Goal (₹)</Label>
+                  <Label htmlFor="revenueTarget" className="text-xs font-bold text-slate-500">{tr("Revenue Goal (₹)")}</Label>
                   <Input
                     id="revenueTarget"
                     type="number"
@@ -638,7 +639,7 @@ const TargetsManagementPage = () => {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="marginTarget" className="text-xs font-bold text-slate-500">Margin Target (%)</Label>
+                  <Label htmlFor="marginTarget" className="text-xs font-bold text-slate-500">{tr("Margin Target (%)")}</Label>
                   <Input
                     id="marginTarget"
                     type="number"
@@ -660,7 +661,7 @@ const TargetsManagementPage = () => {
                 onClick={() => setDialogOpen(false)}
                 className="h-10 rounded-xl border border-slate-200 text-xs font-bold"
               >
-                Cancel
+                {tr("Cancel")}
               </Button>
               <Button
                 type="submit"

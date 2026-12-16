@@ -14,6 +14,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { tr } from "@/lib/i18nText";
 
 interface WhatsAppQuickChatProps {
   phone?: string | null;
@@ -82,7 +83,7 @@ export function WhatsAppQuickChat({ phone, data, className }: WhatsAppQuickChatP
     return (
       <button
         type="button"
-        title="Chat on WhatsApp"
+        title={tr("Chat on WhatsApp")}
         onClick={(e) => {
           e.stopPropagation();
           openWithTemplate(templates[0].template);
@@ -100,7 +101,7 @@ export function WhatsAppQuickChat({ phone, data, className }: WhatsAppQuickChatP
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          title="Choose a message to send"
+          title={tr("Choose a message to send")}
           onClick={(e) => e.stopPropagation()}
           className={cn(ICON_BUTTON_CLASS, className)}
         >

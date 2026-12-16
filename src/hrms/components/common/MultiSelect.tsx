@@ -5,6 +5,7 @@ import { Checkbox } from "@/hrms/components/ui/checkbox";
 import { Input } from "@/hrms/components/ui/input";
 import { Button } from "@/hrms/components/ui/button";
 import { cn } from "@/hrms/lib/utils";
+import { tr } from "@/lib/i18nText";
 
 export interface MultiSelectOption {
   value: string;
@@ -52,13 +53,13 @@ export function MultiSelect({ options, selected, onChange, placeholder = "Select
           <Input
             value={search}
             onChange={e => setSearch(e.target.value)}
-            placeholder="Search..."
+            placeholder={tr("Search...")}
             className="h-8 pl-8 text-xs"
           />
         </div>
         <div className="max-h-56 overflow-y-auto space-y-0.5">
           {filtered.length === 0 && (
-            <p className="px-2 py-3 text-center text-xs text-slate-400">No options found</p>
+            <p className="px-2 py-3 text-center text-xs text-slate-400">{tr("No options found")}</p>
           )}
           {filtered.map(option => (
             <label
@@ -78,7 +79,7 @@ export function MultiSelect({ options, selected, onChange, placeholder = "Select
             onClick={() => onChange([])}
             className="mt-1 h-7 w-full justify-center gap-1 text-xs text-slate-500"
           >
-            <X className="h-3 w-3" /> Clear selection
+            <X className="h-3 w-3" /> {tr("Clear selection")}
           </Button>
         )}
       </PopoverContent>

@@ -41,6 +41,7 @@ import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { useTableSort, sortRows } from "@/lib/tableSort";
+import { tr } from "@/lib/i18nText";
 
 const MEDIA_SORT_KEYS = new Set(["name", "size", "type"]);
 
@@ -72,16 +73,16 @@ const Media = () => {
     mutationFn: (file: File) => mediaService.uploadFile(file, currentPath),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["media", currentPath] });
-      toast.success("File uploaded");
+      toast.success(tr("File uploaded"));
     },
-    onError: (err: any) => toast.error("Upload failed"),
+    onError: (err: any) => toast.error(tr("Upload failed")),
   });
 
   const createFolderMutation = useMutation({
     mutationFn: (name: string) => mediaService.createFolder(name, currentPath),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["media", currentPath] });
-      toast.success("Folder created");
+      toast.success(tr("Folder created"));
     },
     onError: (err: any) => toast.error(err.message || "Failed to create folder"),
   });
@@ -90,7 +91,7 @@ const Media = () => {
     mutationFn: (name: string) => mediaService.deleteItem(name, currentPath),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["media", currentPath] });
-      toast.success("Item deleted");
+      toast.success(tr("Item deleted"));
     },
     onError: (err: any) => toast.error(err.message || "Failed to delete item"),
   });
@@ -151,19 +152,19 @@ const Media = () => {
               </Button>
             </DialogTrigger>
             <DialogContent>
-              <DialogHeader><DialogTitle>New Folder</DialogTitle></DialogHeader>
-              <Input id="folder-name" placeholder="Folder name..." className="my-4" />
+              <DialogHeader><DialogTitle>{tr("New Folder")}</DialogTitle></DialogHeader>
+              <Input id="folder-name" placeholder={tr("Folder name...")} className="my-4" />
               <DialogFooter>
                 <Button onClick={() => {
                   const name = (document.getElementById("folder-name") as HTMLInputElement).value;
                   if (name) createFolderMutation.mutate(name);
-                }}>Create</Button>
+                }}>{tr("Create")}</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
 
           <label className="cursor-pointer">
-            <div className="flex items-center justify-center h-7 w-7 text-gray-300 hover:bg-white/10 rounded-md transition-colors" title="Upload">
+            <div className="flex items-center justify-center h-7 w-7 text-gray-300 hover:bg-white/10 rounded-md transition-colors" title={tr("Upload")}>
               <Upload className="h-4 w-4" />
             </div>
             <input type="file" className="hidden" onChange={handleFileUpload} />
@@ -195,7 +196,7 @@ const Media = () => {
             <div className="relative">
               <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-500" />
               <Input 
-                placeholder="Search..." 
+                placeholder={tr("Search...")} 
                 className="h-7 w-40 pl-7 pr-7 bg-white text-gray-900 border-none rounded-sm text-xs focus-visible:ring-0"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -260,8 +261,8 @@ const Media = () => {
                 <div className="h-full flex items-center justify-center"><RefreshCw className="h-8 w-8 text-gray-300 animate-spin" /></div>
               ) : filteredItems.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-gray-400 font-medium">
-                  <p className="text-sm">Folder is empty</p>
-                  <p className="text-[11px] mt-1">Drop to add items</p>
+                  <p className="text-sm">{tr("Folder is empty")}</p>
+                  <p className="text-[11px] mt-1">{tr("Drop to add items")}</p>
                 </div>
               ) : viewMode === "grid" ? (
                 <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 xl:grid-cols-8 gap-4">
@@ -281,10 +282,10 @@ const Media = () => {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead {...tableSort.headProps("name")}>Name</TableHead>
-                      <TableHead {...tableSort.headProps("size")}>Size</TableHead>
-                      <TableHead {...tableSort.headProps("type")}>Type</TableHead>
-                      <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
+                      <TableHead {...tableSort.headProps("name")}>{tr("Name")}</TableHead>
+                      <TableHead {...tableSort.headProps("size")}>{tr("Size")}</TableHead>
+                      <TableHead {...tableSort.headProps("type")}>{tr("Type")}</TableHead>
+                      <TableHead className={STICKY_ACTION_HEAD}>{tr("Actions")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -314,12 +315,12 @@ const Media = () => {
         {/* Footer Status Bar */}
         <div className="bg-[#f8f9fa] border-t px-3 py-1 flex items-center justify-between text-[10px] text-gray-500 font-medium">
            <div className="flex items-center gap-4">
-              <span>media/{currentPath}</span>
+              <span>{tr("media/")}{currentPath}</span>
               <span className="h-3 w-[1px] bg-gray-300" />
-              <span>Items: {filteredItems.length}</span>
+              <span>{tr("Items:")} {filteredItems.length}</span>
            </div>
            <div>
-              <span>Sum: {(filteredItems.reduce((acc: number, cur: any) => acc + (cur.size || 0), 0) / 1024).toFixed(1)} KB</span>
+              <span>{tr("Sum:")} {(filteredItems.reduce((acc: number, cur: any) => acc + (cur.size || 0), 0) / 1024).toFixed(1)} {tr("KB")}</span>
            </div>
         </div>
       </div>

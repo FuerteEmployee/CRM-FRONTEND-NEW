@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { assistantService } from "@/api/services/assistant.service";
 import { useSettings } from "@/context/SettingsContext";
+import { tr } from "@/lib/i18nText";
 
 // Event → label, colour and what it tells an admin. Order = summary card order.
 const EVENTS: Record<string, { label: string; badge: string; hint: string }> = {
@@ -89,15 +90,14 @@ const SetupFuerteAILogs = () => {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-foreground">
-              <AudioLines className="h-6 w-6 text-primary" /> {aiAgentName} Logs
+              <AudioLines className="h-6 w-6 text-primary" /> {aiAgentName} {tr("Logs")}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Everything the {aiAgentName} assistant heard and did — use it to check voice is working for your team and to
-              find phrases or errors to fix. Kept for 90 days.
+              {tr("Everything the")} {aiAgentName} {tr("assistant heard and did — use it to check voice is working for your team and to find phrases or errors to fix. Kept for 90 days.")}
             </p>
           </div>
           <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
-            <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? "animate-spin" : ""}`} /> Refresh
+            <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? "animate-spin" : ""}`} /> {tr("Refresh")}
           </Button>
         </div>
 
@@ -135,18 +135,18 @@ const SetupFuerteAILogs = () => {
                 </SelectContent>
               </Select>
               <Select value={event} onValueChange={resetPage(setEvent)}>
-                <SelectTrigger className="w-[160px]"><SelectValue placeholder="All events" /></SelectTrigger>
+                <SelectTrigger className="w-[160px]"><SelectValue placeholder={tr("All events")} /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All events</SelectItem>
+                  <SelectItem value="all">{tr("All events")}</SelectItem>
                   {Object.entries(EVENTS).map(([k, m]) => (
                     <SelectItem key={k} value={k}>{m.label}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
               <Select value={userId} onValueChange={resetPage(setUserId)}>
-                <SelectTrigger className="w-[180px]"><SelectValue placeholder="All users" /></SelectTrigger>
+                <SelectTrigger className="w-[180px]"><SelectValue placeholder={tr("All users")} /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All users</SelectItem>
+                  <SelectItem value="all">{tr("All users")}</SelectItem>
                   {users.map((u) => (
                     <SelectItem key={u._id} value={u._id}>{u.name || "Unknown"}</SelectItem>
                   ))}
@@ -165,12 +165,12 @@ const SetupFuerteAILogs = () => {
                   <Input
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search what was said, errors, users… (Enter)"
+                    placeholder={tr("Search what was said, errors, users… (Enter)")}
                     className="pl-8"
                   />
                 </div>
               </form>
-              <span className="text-xs text-muted-foreground">{totalEvents} events in range</span>
+              <span className="text-xs text-muted-foreground">{totalEvents} {tr("events in range")}</span>
             </div>
 
             {/* Table */}
@@ -178,14 +178,14 @@ const SetupFuerteAILogs = () => {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="whitespace-nowrap">Time</TableHead>
-                    <TableHead>User</TableHead>
-                    <TableHead>Event</TableHead>
-                    <TableHead className="min-w-[200px]">Heard / Asked</TableHead>
-                    <TableHead className="min-w-[200px]">Result</TableHead>
-                    <TableHead className="min-w-[200px]">Problem</TableHead>
-                    <TableHead>Page</TableHead>
-                    <TableHead>Browser</TableHead>
+                    <TableHead className="whitespace-nowrap">{tr("Time")}</TableHead>
+                    <TableHead>{tr("User")}</TableHead>
+                    <TableHead>{tr("Event")}</TableHead>
+                    <TableHead className="min-w-[200px]">{tr("Heard / Asked")}</TableHead>
+                    <TableHead className="min-w-[200px]">{tr("Result")}</TableHead>
+                    <TableHead className="min-w-[200px]">{tr("Problem")}</TableHead>
+                    <TableHead>{tr("Page")}</TableHead>
+                    <TableHead>{tr("Browser")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -204,7 +204,7 @@ const SetupFuerteAILogs = () => {
                   ) : logs.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={8} className="py-10 text-center text-muted-foreground">
-                        No {aiAgentName} activity in this range yet. Say "Hey {aiAgentName}" or ask the assistant something, then refresh.
+                        {tr("No")} {aiAgentName} {tr("activity in this range yet. Say \"Hey")} {aiAgentName}{tr("\" or ask the assistant something, then refresh.")}
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -257,7 +257,7 @@ const SetupFuerteAILogs = () => {
                   <ChevronLeft className="h-4 w-4" />
                 </Button>
                 <span>
-                  Page {data?.page ?? page} of {data?.pages ?? 1}
+                  {tr("Page")} {data?.page ?? page} of {data?.pages ?? 1}
                 </span>
                 <Button
                   variant="outline"

@@ -19,6 +19,7 @@ import {
   SocialPagination,
   formatDateTime,
 } from "@/components/social/SocialShared";
+import { tr } from "@/lib/i18nText";
 
 const initialsOf = (name?: string) =>
   (name || "?")
@@ -69,7 +70,7 @@ export default function SocialComments() {
           searchPlaceholder="Search comment text or author..."
           extra={
             <Input
-              placeholder="Filter by external Post ID..."
+              placeholder={tr("Filter by external Post ID...")}
               value={postId}
               onChange={(e) => {
                 setPostId(e.target.value);
@@ -139,20 +140,20 @@ export default function SocialComments() {
                         <div className="flex flex-wrap items-center gap-2 min-w-0">
                           <span className="font-semibold text-sm">{c.commenter?.name || "Unknown / External"}</span>
                           <PlatformBadge platform={c.platform} />
-                          <span className="text-[11px] text-muted-foreground break-all">ID: {c.externalCommentId}</span>
+                          <span className="text-[11px] text-muted-foreground break-all">{tr("ID:")} {c.externalCommentId}</span>
                         </div>
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
                           <span className="whitespace-nowrap">{formatDateTime(c.commentCreatedAt)}</span>
                           {c.permalink && (
                             <a href={c.permalink} target="_blank" rel="noreferrer" className="text-primary hover:underline inline-flex items-center gap-1">
-                              Open <ExternalLink className="h-3 w-3" />
+                              {tr("Open")} <ExternalLink className="h-3 w-3" />
                             </a>
                           )}
                         </div>
                       </div>
                       <p className="text-sm break-words">{c.text}</p>
                       <div className="text-xs text-muted-foreground truncate">
-                        Post: {c.postId?.accountName || "Account"} · {c.postId?.caption ? c.postId.caption.slice(0, 90) : c.externalPostId}
+                        {tr("Post:")} {c.postId?.accountName || "Account"} · {c.postId?.caption ? c.postId.caption.slice(0, 90) : c.externalPostId}
                       </div>
                       {(c.replies || []).length > 0 && (
                         <div className="mt-2 pl-3 border-l-2 space-y-2">

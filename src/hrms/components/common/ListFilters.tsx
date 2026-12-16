@@ -13,6 +13,7 @@ import { Label } from "@/hrms/components/ui/label";
 import { cn } from "@/hrms/lib/utils";
 import { StateSelect, CitySelect } from "@/hrms/components/common/LocationSelector";
 import { useStore } from "@/hrms/contexts/StoreContext";
+import { tr } from "@/lib/i18nText";
 
 interface ListFiltersProps {
     onSearch?: (filters: any) => void;
@@ -64,13 +65,13 @@ export function ListFilters({ onSearch, onReset, isLoading }: ListFiltersProps) 
             {/* Row 1 */}
             <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
                 <div className="md:col-span-2 space-y-1.5">
-                    <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider px-1">Branch</Label>
+                    <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider px-1">{tr("Branch")}</Label>
                     <Select value={localBranchId} onValueChange={setLocalBranchId}>
                         <SelectTrigger className="h-10 rounded-xl bg-inherit border-slate-200 focus:ring-primary/20 text-xs font-semibold">
-                            <SelectValue placeholder="Select Branch" />
+                            <SelectValue placeholder={tr("Select Branch")} />
                         </SelectTrigger>
                         <SelectContent className="rounded-xl border-slate-200 shadow-xl bg-white">
-                            <SelectItem value="all">All Branches</SelectItem>
+                            <SelectItem value="all">{tr("All Branches")}</SelectItem>
                             {stores.map((s) => (
                                 <SelectItem key={s.id} value={s.id}>
                                     {s.name}
@@ -81,21 +82,21 @@ export function ListFilters({ onSearch, onReset, isLoading }: ListFiltersProps) 
                 </div>
 
                 <div className="space-y-1.5">
-                    <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider px-1">Document Type</Label>
+                    <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider px-1">{tr("Document Type")}</Label>
                     <Select defaultValue="all">
                         <SelectTrigger className="h-10 rounded-xl bg-inherit border-slate-200 focus:ring-primary/20 text-xs font-semibold">
-                            <SelectValue placeholder="Select Type" />
+                            <SelectValue placeholder={tr("Select Type")} />
                         </SelectTrigger>
                         <SelectContent className="rounded-xl border-slate-200 shadow-xl bg-white">
-                            <SelectItem value="all">All Types</SelectItem>
-                            <SelectItem value="order">Sales Order</SelectItem>
-                            <SelectItem value="invoice">Sales Invoice</SelectItem>
+                            <SelectItem value="all">{tr("All Types")}</SelectItem>
+                            <SelectItem value="order">{tr("Sales Order")}</SelectItem>
+                            <SelectItem value="invoice">{tr("Sales Invoice")}</SelectItem>
                         </SelectContent>
                     </Select>
                 </div>
 
                 <div className="space-y-1.5">
-                    <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider px-1">Period From Date</Label>
+                    <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider px-1">{tr("Period From Date")}</Label>
                     <div className="relative">
                         <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                         <Input 
@@ -108,7 +109,7 @@ export function ListFilters({ onSearch, onReset, isLoading }: ListFiltersProps) 
                 </div>
 
                 <div className="space-y-1.5">
-                    <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider px-1">Period To Date</Label>
+                    <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider px-1">{tr("Period To Date")}</Label>
                     <div className="relative">
                         <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                         <Input 
@@ -121,15 +122,15 @@ export function ListFilters({ onSearch, onReset, isLoading }: ListFiltersProps) 
                 </div>
 
                 <div className="space-y-1.5">
-                    <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider px-1">Party Type</Label>
+                    <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider px-1">{tr("Party Type")}</Label>
                     <Select defaultValue="all">
                         <SelectTrigger className="h-10 rounded-xl bg-inherit border-slate-200 focus:ring-primary/20 text-xs font-semibold">
-                            <SelectValue placeholder="Select Party Type" />
+                            <SelectValue placeholder={tr("Select Party Type")} />
                         </SelectTrigger>
                         <SelectContent className="rounded-xl border-slate-200 shadow-xl bg-white">
-                            <SelectItem value="all">All Parties</SelectItem>
-                            <SelectItem value="customer">Customer</SelectItem>
-                            <SelectItem value="dealer">Dealer</SelectItem>
+                            <SelectItem value="all">{tr("All Parties")}</SelectItem>
+                            <SelectItem value="customer">{tr("Customer")}</SelectItem>
+                            <SelectItem value="dealer">{tr("Dealer")}</SelectItem>
                         </SelectContent>
                     </Select>
                 </div>
@@ -138,7 +139,7 @@ export function ListFilters({ onSearch, onReset, isLoading }: ListFiltersProps) 
             {/* Row 2 */}
             <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
                 <div className="space-y-1.5">
-                    <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider px-1">State Selection</Label>
+                    <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider px-1">{tr("State Selection")}</Label>
                     <StateSelect 
                         value={location.state} 
                         onValueChange={(val: string) => setLocation({ state: val, city: "all" })}
@@ -148,7 +149,7 @@ export function ListFilters({ onSearch, onReset, isLoading }: ListFiltersProps) 
                 </div>
 
                 <div className="space-y-1.5">
-                    <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider px-1">City Selection</Label>
+                    <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider px-1">{tr("City Selection")}</Label>
                     <CitySelect 
                         stateName={location.state}
                         value={location.city} 
@@ -159,38 +160,38 @@ export function ListFilters({ onSearch, onReset, isLoading }: ListFiltersProps) 
                 </div>
 
                 <div className="space-y-1.5">
-                    <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider px-1">Status</Label>
+                    <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider px-1">{tr("Status")}</Label>
                     <Select defaultValue="all">
                         <SelectTrigger className="h-10 rounded-xl bg-inherit border-slate-200 focus:ring-primary/20 text-xs font-semibold">
-                            <SelectValue placeholder="Select Status" />
+                            <SelectValue placeholder={tr("Select Status")} />
                         </SelectTrigger>
                         <SelectContent className="rounded-xl border-slate-200 shadow-xl bg-white">
-                            <SelectItem value="all">All</SelectItem>
-                            <SelectItem value="Active">Active</SelectItem>
-                            <SelectItem value="Closed">Closed</SelectItem>
+                            <SelectItem value="all">{tr("All")}</SelectItem>
+                            <SelectItem value="Active">{tr("Active")}</SelectItem>
+                            <SelectItem value="Closed">{tr("Closed")}</SelectItem>
                         </SelectContent>
                     </Select>
                 </div>
 
                 <div className="space-y-1.5">
-                    <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider px-1">Document Number</Label>
+                    <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider px-1">{tr("Document Number")}</Label>
                     <div className="relative">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-                        <Input placeholder="Search Doc No..." className="pl-9 h-10 rounded-xl bg-inherit border-slate-200 focus-visible:ring-primary/20 text-xs font-semibold" />
+                        <Input placeholder={tr("Search Doc No...")} className="pl-9 h-10 rounded-xl bg-inherit border-slate-200 focus-visible:ring-primary/20 text-xs font-semibold" />
                     </div>
                 </div>
 
                 <div className="md:col-span-2 flex items-end gap-2">
                     <div className="space-y-1.5 flex-1">
-                        <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider px-1">Order By</Label>
+                        <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider px-1">{tr("Order By")}</Label>
                         <Select defaultValue="date_desc">
                             <SelectTrigger className="h-10 rounded-xl bg-inherit border-slate-200 focus:ring-primary/20 text-xs font-semibold">
-                                <SelectValue placeholder="Sort By" />
+                                <SelectValue placeholder={tr("Sort By")} />
                             </SelectTrigger>
                             <SelectContent className="rounded-xl border-slate-200 shadow-xl bg-white">
-                                <SelectItem value="date_desc">Date (Newest First)</SelectItem>
-                                <SelectItem value="date_asc">Date (Oldest First)</SelectItem>
-                                <SelectItem value="amount_desc">Amount (Highest First)</SelectItem>
+                                <SelectItem value="date_desc">{tr("Date (Newest First)")}</SelectItem>
+                                <SelectItem value="date_asc">{tr("Date (Oldest First)")}</SelectItem>
+                                <SelectItem value="amount_desc">{tr("Amount (Highest First)")}</SelectItem>
                             </SelectContent>
                         </Select>
                     </div>

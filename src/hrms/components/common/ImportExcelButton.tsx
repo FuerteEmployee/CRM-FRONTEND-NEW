@@ -21,6 +21,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/hrms/components/ui/alert"
 import { API_BASE_URL, getAuthToken } from "@/hrms/services/apiClient";
 import { toast } from "sonner";
 import { cn } from "@/hrms/lib/utils";
+import { tr } from "@/lib/i18nText";
 
 interface ImportExcelButtonProps {
   endpoint: string;
@@ -80,7 +81,7 @@ export function ImportExcelButton({
   const validateAndSetFile = (selectedFile: File) => {
     const ext = selectedFile.name.split(".").pop()?.toLowerCase();
     if (ext !== "xlsx" && ext !== "xls") {
-      toast.error("Please upload only Excel files (.xlsx, .xls)");
+      toast.error(tr("Please upload only Excel files (.xlsx, .xls)"));
       return;
     }
     setFile(selectedFile);
@@ -222,7 +223,7 @@ export function ImportExcelButton({
               <div className="min-w-0">
                 <DialogTitle className="text-xl font-black text-slate-800 truncate">{title}</DialogTitle>
                 <DialogDescription className="text-[13px] text-slate-500 mt-0.5">
-                  Upload Excel sheet to bulk import entries
+                  {tr("Upload Excel sheet to bulk import entries")}
                 </DialogDescription>
               </div>
             </div>
@@ -233,12 +234,11 @@ export function ImportExcelButton({
             <Alert className="bg-slate-50 border-[0.8px] border-slate-200 rounded-2xl p-4">
               <Info className="h-5 w-5 text-indigo-600" />
               <AlertTitle className="text-[13px] font-bold text-slate-800 ml-2">
-                Excel Column Guidelines
+                {tr("Excel Column Guidelines")}
               </AlertTitle>
               <AlertDescription className="text-xs text-slate-600 mt-1 ml-2">
                 <p className="mb-2">
-                  Your Excel sheet should contain columns matching these header names
-                  (case-insensitive):
+                  {tr("Your Excel sheet should contain columns matching these header names (case-insensitive):")}
                 </p>
                 <div className="flex flex-wrap gap-1.5 max-h-[100px] overflow-y-auto pr-1">
                   {templateHeaders.map((header) => (
@@ -304,7 +304,7 @@ export function ImportExcelButton({
             {loading && !progress && (
               <div className="flex items-center gap-3 text-sm text-slate-600 font-medium py-2">
                 <Loader2 className="h-4 w-4 animate-spin text-indigo-500" />
-                Parsing Excel file…
+                {tr("Parsing Excel file…")}
               </div>
             )}
 
@@ -342,7 +342,7 @@ export function ImportExcelButton({
                         {file.name}
                       </p>
                       <p className="text-xs text-slate-500 mt-0.5">
-                        {(file.size / 1024).toFixed(1)} KB
+                        {(file.size / 1024).toFixed(1)} {tr("KB")}
                       </p>
                     </div>
                     <Button
@@ -356,7 +356,7 @@ export function ImportExcelButton({
                       className="rounded-xl h-8 text-rose-600 hover:bg-rose-50 hover:text-rose-700 font-bold px-3 transition-colors mt-2"
                     >
                       <X className="h-4 w-4 mr-1" />
-                      Remove File
+                      {tr("Remove File")}
                     </Button>
                   </div>
                 ) : (
@@ -369,7 +369,7 @@ export function ImportExcelButton({
                         Drag &amp; drop your Excel file here
                       </p>
                       <p className="text-xs text-slate-500 mt-1">
-                        or click to browse from computer (.xlsx, .xls)
+                        {tr("or click to browse from computer (.xlsx, .xls)")}
                       </p>
                     </div>
                   </div>
@@ -390,7 +390,7 @@ export function ImportExcelButton({
                         {result.success.toLocaleString("en-IN")}
                       </p>
                       <p className="text-xs text-slate-500 font-bold uppercase tracking-wider">
-                        Succeeded
+                        {tr("Succeeded")}
                       </p>
                     </div>
                   </div>
@@ -404,7 +404,7 @@ export function ImportExcelButton({
                         {result.failed.toLocaleString("en-IN")}
                       </p>
                       <p className="text-xs text-slate-500 font-bold uppercase tracking-wider">
-                        Failed
+                        {tr("Failed")}
                       </p>
                     </div>
                   </div>
@@ -413,7 +413,7 @@ export function ImportExcelButton({
                 {result.errors.length > 0 && (
                   <div className="border border-slate-200 rounded-2xl p-4 bg-slate-50/50">
                     <p className="text-xs font-black text-slate-700 mb-2 uppercase tracking-wide">
-                      Error Details
+                      {tr("Error Details")}
                     </p>
                     <div className="max-h-[150px] overflow-y-auto space-y-1.5 pr-2">
                       {result.errors.map((err, idx) => (
@@ -441,7 +441,7 @@ export function ImportExcelButton({
                 onClick={resetState}
                 className="w-full rounded-xl bg-indigo-600 text-white font-bold h-12 hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-600/20"
               >
-                Done
+                {tr("Done")}
               </Button>
             ) : (
               <>
@@ -452,7 +452,7 @@ export function ImportExcelButton({
                   onClick={resetState}
                   className="rounded-xl h-12 text-slate-500 hover:bg-slate-100 font-bold flex-1"
                 >
-                  Cancel
+                  {tr("Cancel")}
                 </Button>
                 <Button
                   type="button"

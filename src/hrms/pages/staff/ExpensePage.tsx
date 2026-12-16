@@ -68,6 +68,7 @@ import {
 import { useAuth } from "@/hrms/contexts/AuthContext";
 import type { Expense, Store } from "@/hrms/types";
 import { format } from "date-fns";
+import { tr } from "@/lib/i18nText";
 
 // Fallback categories if database is empty
 const DEFAULT_CATEGORIES = [
@@ -157,7 +158,7 @@ export default function ExpensePage() {
       setStores(storeList?.data || []);
       setDynamicCategories(categoryList || []);
     } catch (error) {
-      toast({ title: "Error", description: "Failed to fetch data.", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Failed to fetch data."), variant: "destructive" });
     } finally {
       setIsLoading(false);
     }
@@ -189,10 +190,10 @@ export default function ExpensePage() {
     try {
       if (editingExpense) {
         await expenseService.update(editingExpense.id, submitData as any);
-        toast({ title: "Expense Updated", description: "Expense has been modified." });
+        toast({ title: tr("Expense Updated"), description: tr("Expense has been modified.") });
       } else {
         await expenseService.create(submitData as any);
-        toast({ title: "Expense Recorded", description: "New expense entry created." });
+        toast({ title: tr("Expense Recorded"), description: tr("New expense entry created.") });
       }
       // Refetch instead of splicing the raw response into state: the create/update
       // response's createdBy is an unpopulated id, so the ownership check above
@@ -203,7 +204,7 @@ export default function ExpensePage() {
       setEditingExpense(null);
       setSelectedFile(null);
     } catch (error) {
-      toast({ title: "Error", description: "Operation failed.", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Operation failed."), variant: "destructive" });
     }
   };
 
@@ -211,9 +212,9 @@ export default function ExpensePage() {
     try {
       await expenseService.delete(id);
       setExpenses(expenses.filter(ex => ex.id !== id));
-      toast({ title: "Expense Deleted", description: "Expense entry removed from system.", variant: "destructive" });
+      toast({ title: tr("Expense Deleted"), description: tr("Expense entry removed from system."), variant: "destructive" });
     } catch (error) {
-      toast({ title: "Error", description: "Delete failed.", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Delete failed."), variant: "destructive" });
     }
   };
   const handleUpdateStatus = async (id: string, status: string) => {
@@ -222,7 +223,7 @@ export default function ExpensePage() {
       setExpenses(expenses.map(ex => ex.id === id ? updated : ex));
       toast({ title: `Expense ${status}`, description: `Expense has been ${status.toLowerCase()}.` });
     } catch (error) {
-      toast({ title: "Error", description: "Update failed.", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Update failed."), variant: "destructive" });
     }
   };
 
@@ -232,9 +233,9 @@ export default function ExpensePage() {
       const created = await expenseCategoryService.create({ name: newCategoryName });
       setDynamicCategories([...dynamicCategories, created]);
       setNewCategoryName("");
-      toast({ title: "Category Added", description: "New expense category created." });
+      toast({ title: tr("Category Added"), description: tr("New expense category created.") });
     } catch (error) {
-      toast({ title: "Error", description: "Failed to add category.", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Failed to add category."), variant: "destructive" });
     }
   };
 
@@ -250,9 +251,9 @@ export default function ExpensePage() {
     try {
       await expenseCategoryService.delete(id);
       setDynamicCategories(dynamicCategories.filter(c => c.id !== id && c._id !== id));
-      toast({ title: "Category Deleted", description: "Category removed." });
+      toast({ title: tr("Category Deleted"), description: tr("Category removed.") });
     } catch (error) {
-      toast({ title: "Error", description: "Failed to delete category.", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Failed to delete category."), variant: "destructive" });
     }
   };
 
@@ -277,26 +278,26 @@ export default function ExpensePage() {
             >
               <DialogTrigger asChild>
                 <Button variant="outline" className="rounded-2xl h-12 border-border/40 bg-background/50 hover:bg-background font-bold px-5">
-                  <Filter className="h-4 w-4 mr-2" /> Categories
+                  <Filter className="h-4 w-4 mr-2" /> {tr("Categories")}
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-[400px] glass-deep border-0 rounded-3xl">
                 <DialogHeader>
-                  <DialogTitle className="text-xl font-black">Manage Categories</DialogTitle>
+                  <DialogTitle className="text-xl font-black">{tr("Manage Categories")}</DialogTitle>
                   <DialogDescription className="font-medium text-muted-foreground text-xs">
-                    Define expenditure types for organization tracking.
+                    {tr("Define expenditure types for organization tracking.")}
                   </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4 pt-4">
                   <div className="flex gap-2">
                     <Input 
-                      placeholder="Category name..." 
+                      placeholder={tr("Category name...")} 
                       value={newCategoryName}
                       onChange={(e) => setNewCategoryName(e.target.value)}
                       className="rounded-xl bg-background/30 border-0 h-11"
                     />
                     <Button onClick={handleAddCategory} className="rounded-xl h-11 gradient-primary">
-                      Add
+                      {tr("Add")}
                     </Button>
                   </div>
                   <div className="max-h-[300px] overflow-y-auto space-y-2 pr-1">
@@ -315,7 +316,7 @@ export default function ExpensePage() {
                     ))}
                     {dynamicCategories.length === 0 && (
                       <p className="text-center py-4 text-xs font-medium text-muted-foreground italic">
-                        No custom categories yet. Using system defaults.
+                        {tr("No custom categories yet. Using system defaults.")}
                       </p>
                     )}
                   </div>
@@ -336,7 +337,7 @@ export default function ExpensePage() {
                 onClick={() => setEditingExpense(null)}
                 className="rounded-2xl h-12 px-6 font-bold gradient-primary text-white shadow-glow hover:scale-[1.02] transition-all"
               >
-                <Plus className="h-5 w-5 mr-2" /> Add Expense
+                <Plus className="h-5 w-5 mr-2" /> {tr("Add Expense")}
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[600px] glass-deep border-0 rounded-3xl">
@@ -345,19 +346,19 @@ export default function ExpensePage() {
                   {editingExpense ? "Edit Expense Entry" : "New Expense Entry"}
                 </DialogTitle>
                 <DialogDescription className="font-medium text-muted-foreground">
-                  Document business spending with proper category and store attribution.
+                  {tr("Document business spending with proper category and store attribution.")}
                 </DialogDescription>
               </DialogHeader>
               <form key={editingExpense?.id || "new"} onSubmit={handleSave} className="space-y-5 pt-4">
                 <div className="space-y-4">
                   <div className="space-y-1.5">
                     <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground ml-1">
-                      Description / Purpose
+                      {tr("Description / Purpose")}
                     </Label>
                     <Input
                       name="description"
                       defaultValue={editingExpense?.description}
-                      placeholder="e.g. Office Stationery, Monthly Rent"
+                      placeholder={tr("e.g. Office Stationery, Monthly Rent")}
                       required
                       className="h-11 rounded-xl bg-background/30 border-0"
                     />
@@ -366,7 +367,7 @@ export default function ExpensePage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
                       <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground ml-1">
-                        Amount (₹)
+                        {tr("Amount (₹)")}
                       </Label>
                       <Input
                         name="amount"
@@ -379,11 +380,11 @@ export default function ExpensePage() {
                     </div>
                     <div className="space-y-1.5">
                       <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground ml-1">
-                        Category
+                        {tr("Category")}
                       </Label>
                       <Select name="category" defaultValue={editingExpense?.category || (categoriesToDisplay[0])}>
                         <SelectTrigger className="h-11 rounded-xl bg-background/30 border-0">
-                          <SelectValue placeholder="Select category" />
+                          <SelectValue placeholder={tr("Select category")} />
                         </SelectTrigger>
                         <SelectContent className="rounded-xl border-border/50">
                           {categoriesToDisplay.map(cat => <SelectItem key={cat} value={cat}>{cat}</SelectItem>)}
@@ -395,7 +396,7 @@ export default function ExpensePage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
                       <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground ml-1">
-                        Associated Store
+                        {tr("Associated Store")}
                       </Label>
                       <Select
                         name="storeId"
@@ -408,21 +409,21 @@ export default function ExpensePage() {
                         }
                       >
                         <SelectTrigger className="h-11 rounded-xl bg-background/30 border-0">
-                          <SelectValue placeholder="Select Store (Optional)" />
+                          <SelectValue placeholder={tr("Select Store (Optional)")} />
                         </SelectTrigger>
                         <SelectContent className="rounded-xl border-border/50">
-                          <SelectItem value="null">None / HQ Internal</SelectItem>
+                          <SelectItem value="null">{tr("None / HQ Internal")}</SelectItem>
                           {stores.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-1.5">
                       <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground ml-1">
-                        Payment Mode
+                        {tr("Payment Mode")}
                       </Label>
                       <Select name="paymentMethod" defaultValue={editingExpense?.paymentMethod || "Cash"}>
                         <SelectTrigger className="h-11 rounded-xl bg-background/30 border-0">
-                          <SelectValue placeholder="Payment Mode" />
+                          <SelectValue placeholder={tr("Payment Mode")} />
                         </SelectTrigger>
                         <SelectContent className="rounded-xl border-border/50">
                           {["Cash", "Card", "UPI", "Net Banking", "Cheque"].map(m => (
@@ -436,7 +437,7 @@ export default function ExpensePage() {
                   {editingExpense && (
                     <div className="space-y-1.5">
                       <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground ml-1">
-                        Status
+                        {tr("Status")}
                       </Label>
                       <div className="h-11 rounded-xl bg-background/30 border-0 flex items-center px-3">
                         <Badge className={`text-[10px] font-black rounded-lg px-2.5 py-1 ${STATUS_COLORS[editingExpense.status] || STATUS_COLORS.Pending}`}>
@@ -444,26 +445,26 @@ export default function ExpensePage() {
                         </Badge>
                       </div>
                       <p className="text-[10px] text-muted-foreground ml-1">
-                        Use Approve / Reject / Process Payment on the list to change status.
+                        {tr("Use Approve / Reject / Process Payment on the list to change status.")}
                       </p>
                     </div>
                   )}
 
                   <div className="space-y-1.5">
                     <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground ml-1">
-                      Notes (Optional)
+                      {tr("Notes (Optional)")}
                     </Label>
                     <Input
                       name="notes"
                       defaultValue={editingExpense?.notes}
-                      placeholder="Additional details..."
+                      placeholder={tr("Additional details...")}
                       className="h-11 rounded-xl bg-background/30 border-0"
                     />
                   </div>
 
                   <div className="space-y-1.5">
                     <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground ml-1">
-                      Receipt / Document (Optional)
+                      {tr("Receipt / Document (Optional)")}
                     </Label>
                     <div className="flex items-center gap-3">
                       <Button
@@ -517,11 +518,11 @@ export default function ExpensePage() {
 
       <div className="flex flex-col md:flex-row gap-4 items-end">
         <div className="relative flex-1">
-          <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground ml-1 mb-1.5 block">Search</Label>
+          <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground ml-1 mb-1.5 block">{tr("Search")}</Label>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Search description, category..."
+              placeholder={tr("Search description, category...")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-10 h-12 rounded-2xl bg-background/50 border-border/40 focus:bg-background transition-all"
@@ -530,26 +531,26 @@ export default function ExpensePage() {
         </div>
 
         <div className="w-full md:w-48">
-          <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground ml-1 mb-1.5 block">Category</Label>
+          <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground ml-1 mb-1.5 block">{tr("Category")}</Label>
           <Select value={categoryFilter} onValueChange={setCategoryFilter}>
             <SelectTrigger className="h-12 rounded-2xl bg-background/50 border-border/40">
-              <SelectValue placeholder="All Categories" />
+              <SelectValue placeholder={tr("All Categories")} />
             </SelectTrigger>
             <SelectContent className="rounded-2xl border-border/50">
-              <SelectItem value="all">All Categories</SelectItem>
+              <SelectItem value="all">{tr("All Categories")}</SelectItem>
               {categoriesToDisplay.map(cat => <SelectItem key={cat} value={cat}>{cat}</SelectItem>)}
             </SelectContent>
           </Select>
         </div>
 
         <div className="w-full md:w-48">
-          <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground ml-1 mb-1.5 block">Status</Label>
+          <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground ml-1 mb-1.5 block">{tr("Status")}</Label>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
             <SelectTrigger className="h-12 rounded-2xl bg-background/50 border-border/40">
-              <SelectValue placeholder="All Status" />
+              <SelectValue placeholder={tr("All Status")} />
             </SelectTrigger>
             <SelectContent className="rounded-2xl border-border/50">
-              <SelectItem value="all">All Status</SelectItem>
+              <SelectItem value="all">{tr("All Status")}</SelectItem>
               {["Pending", "Approved", "Paid", "Rejected"].map(s => (
                 <SelectItem key={s} value={s}>{s}</SelectItem>
               ))}
@@ -562,7 +563,7 @@ export default function ExpensePage() {
           onClick={() => { setSearchQuery(""); setStatusFilter("all"); setCategoryFilter("all"); }}
           className="h-12 rounded-2xl px-5 border-border/40 bg-background/50 hover:bg-background"
         >
-          <RefreshCw className="h-4 w-4 mr-2" /> Reset
+          <RefreshCw className="h-4 w-4 mr-2" /> {tr("Reset")}
         </Button>
       </div>
 
@@ -642,10 +643,10 @@ export default function ExpensePage() {
                     className="h-8 rounded-lg text-primary hover:bg-primary/10 gap-2 font-bold text-[10px]"
                     onClick={() => window.open(ex.receiptUrl, "_blank")}
                   >
-                    <Eye className="h-3.5 w-3.5" /> View
+                    <Eye className="h-3.5 w-3.5" /> {tr("View")}
                   </Button>
                 ) : (
-                  <span className="text-[10px] text-muted-foreground/50 font-bold">No Attachment</span>
+                  <span className="text-[10px] text-muted-foreground/50 font-bold">{tr("No Attachment")}</span>
                 )
               ),
             },
@@ -662,7 +663,7 @@ export default function ExpensePage() {
               },
             },
             {
-              header: <div className="sticky right-0 bg-inherit px-3 z-20 text-right">Actions</div>,
+              header: <div className="sticky right-0 bg-inherit px-3 z-20 text-right">{tr("Actions")}</div>,
               className: "sticky right-0 bg-inherit z-10 text-right border-l border-slate-50 shadow-[-12px_0_15px_-12px_rgba(0,0,0,0.1)]",
               accessorKey: (ex) => (
                 <div className="flex items-center justify-end gap-2 pr-2" onClick={(e) => e.stopPropagation()}>
@@ -696,7 +697,7 @@ export default function ExpensePage() {
                       className="h-8 px-3 text-[10px] font-black border-success/30 text-success hover:bg-success/10 rounded-xl shadow-sm transition-all" 
                       onClick={() => handleUpdateStatus(ex.id, "Paid")}
                     >
-                      Process Payment
+                      {tr("Process Payment")}
                     </Button>
                   )}
 
@@ -727,21 +728,21 @@ export default function ExpensePage() {
                       <AlertDialogContent className="bg-white border-0 rounded-[2rem] max-w-sm shadow-2xl">
                         <AlertDialogHeader>
                           <AlertDialogTitle className="text-xl font-bold">
-                            Delete Expense?
+                            {tr("Delete Expense?")}
                           </AlertDialogTitle>
                           <AlertDialogDescription className="font-medium text-muted-foreground">
-                            This will permanently remove this expense record. This action cannot be undone.
+                            {tr("This will permanently remove this expense record. This action cannot be undone.")}
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter className="gap-3 mt-4">
                           <AlertDialogCancel className="rounded-xl border-gray-200 font-bold h-10">
-                            Cancel
+                            {tr("Cancel")}
                           </AlertDialogCancel>
                           <AlertDialogAction
                             onClick={() => handleDelete(ex.id)}
                             className="rounded-xl bg-destructive text-white font-bold h-10 border-0 hover:bg-destructive/90 shadow-sm"
                           >
-                            Confirm Delete
+                            {tr("Confirm Delete")}
                           </AlertDialogAction>
                         </AlertDialogFooter>
                       </AlertDialogContent>

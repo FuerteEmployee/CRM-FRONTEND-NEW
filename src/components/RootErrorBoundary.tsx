@@ -1,4 +1,5 @@
 import { Component, ReactNode } from "react";
+import { tr } from "@/lib/i18nText";
 
 interface Props {
   children: ReactNode;
@@ -103,9 +104,9 @@ export class RootErrorBoundary extends Component<Props, State> {
           textAlign: "center",
           fontFamily: "system-ui, sans-serif",
         }}>
-          <h1 style={{ fontSize: "1.25rem", fontWeight: 600 }}>Something went wrong</h1>
+          <h1 style={{ fontSize: "1.25rem", fontWeight: 600 }}>{tr("Something went wrong")}</h1>
           <p style={{ color: "#666", maxWidth: 460 }}>
-            This page hit an unexpected error. Reloading usually fixes it, and you stay logged in.
+            {tr("This page hit an unexpected error. Reloading usually fixes it, and you stay logged in.")}
           </p>
           <code
             data-testid="root-error-message"
@@ -125,13 +126,13 @@ export class RootErrorBoundary extends Component<Props, State> {
               cursor: "pointer",
             }}
           >
-            Reload page
+            {tr("Reload page")}
           </button>
           <button
             onClick={this.handleReset}
             style={{ background: "none", border: "none", color: "#2563eb", fontSize: 13, cursor: "pointer", textDecoration: "underline" }}
           >
-            Still broken? Reset saved app data (you stay logged in)
+            {tr("Still broken? Reset saved app data (you stay logged in)")}
           </button>
         </div>
       );

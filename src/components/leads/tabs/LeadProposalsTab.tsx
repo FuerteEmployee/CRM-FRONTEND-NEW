@@ -8,6 +8,7 @@ import { formatDate } from "@/lib/dateFormat";
 import { useCurrency } from "@/context/CurrencyContext";
 import { salesService } from "@/api/services/sales.service";
 import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { tr } from "@/lib/i18nText";
 
 const STATUS_MAP: Record<string, { label: string; className: string }> = {
   "1": { label: "Draft", className: "bg-muted text-muted-foreground" },
@@ -31,14 +32,14 @@ export function LeadProposalsTab({ lead }: { lead: any }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <p className="text-sm font-bold text-slate-700">{proposals.length} Proposal{proposals.length === 1 ? "" : "s"}</p>
+        <p className="text-sm font-bold text-slate-700">{proposals.length} {tr("Proposal")}{proposals.length === 1 ? "" : "s"}</p>
         <Button
           size="sm"
           onClick={() => navigate(`/admin/proposals/create/${lead._id}?relType=lead`)}
           className="h-9 rounded-xl px-4 font-black uppercase text-[10px] tracking-widest gap-2"
         >
           <Plus className="h-3.5 w-3.5" />
-          Create Proposal
+          {tr("Create Proposal")}
         </Button>
       </div>
 
@@ -49,18 +50,18 @@ export function LeadProposalsTab({ lead }: { lead: any }) {
       ) : proposals.length === 0 ? (
         <div className="py-16 text-center space-y-2">
           <FileText className="h-8 w-8 mx-auto text-slate-300" />
-          <p className="text-sm text-slate-400 font-medium">No proposals yet for this lead</p>
+          <p className="text-sm text-slate-400 font-medium">{tr("No proposals yet for this lead")}</p>
         </div>
       ) : (
         <TableContainer>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Subject</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Valid Until</TableHead>
-                <TableHead className="text-right">Total</TableHead>
+                <TableHead>{tr("Subject")}</TableHead>
+                <TableHead>{tr("Status")}</TableHead>
+                <TableHead>{tr("Date")}</TableHead>
+                <TableHead>{tr("Valid Until")}</TableHead>
+                <TableHead className="text-right">{tr("Total")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

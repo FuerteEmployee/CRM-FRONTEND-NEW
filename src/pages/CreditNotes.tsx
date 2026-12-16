@@ -76,6 +76,7 @@ import { financeService } from "@/api/services/finance.service";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 import { Linkify } from "@/components/chat/LinkifiedText";
+import { tr } from "@/lib/i18nText";
 
 const statusMap: Record<number, { label: string; color: string }> = {
   1: { label: "Open", color: "bg-yellow-50 text-yellow-700 border-yellow-200" },
@@ -220,12 +221,12 @@ const CreditNotes = () => {
       const skipped = data?.data?.skipped ?? data?.skipped ?? 0;
       toast({ title: count === 0 ? "No New Credit Notes" : "Import Successful", description: count === 0 ? "All credit notes already exist." : `Imported ${count} credit note(s)${skipped ? `, skipped ${skipped} duplicate(s)` : ""}.`, variant: count === 0 ? "destructive" : "default" });
     },
-    onError: (err: any) => toast({ title: "Import Failed", description: err?.response?.data?.message || err.message, variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Import Failed"), description: err?.response?.data?.message || err.message, variant: "destructive" }),
   });
 
   const handleImportData = (rows: Record<string, any>[]) => {
     const valid = rows.filter(r => r["company"] || r["Company"] || r["number"] || r["Credit Note #"] || r["total"] || r["Total"] || r["Amount"] || r["Customer"]);
-    if (!valid.length) { toast({ title: "No valid rows", description: "Each row needs at least a company or credit note number.", variant: "destructive" }); return; }
+    if (!valid.length) { toast({ title: tr("No valid rows"), description: tr("Each row needs at least a company or credit note number."), variant: "destructive" }); return; }
     importMutation.mutate(valid as any);
   };
 
@@ -234,14 +235,14 @@ const CreditNotes = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["creditNotes"] });
       toast({
-        title: "Deleted",
-        description: "Credit Note deleted successfully.",
+        title: tr("Deleted"),
+        description: tr("Credit Note deleted successfully."),
         className: "bg-emerald-600 text-white border-none",
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message || "Failed to delete credit note.",
         variant: "destructive",
       });
@@ -284,9 +285,9 @@ const CreditNotes = () => {
               <Receipt className="h-6 w-6 text-primary" />
             </div>
             <div>
-              <h2 className="text-xl font-black text-slate-900 tracking-tight">Credit Notes</h2>
+              <h2 className="text-xl font-black text-slate-900 tracking-tight">{tr("Credit Notes")}</h2>
               <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-                Manage customer credit balances & void adjustments
+                {tr("Manage customer credit balances & void adjustments")}
               </p>
             </div>
           </div>
@@ -296,7 +297,7 @@ const CreditNotes = () => {
               onClick={() => navigate("/admin/credit-notes/create")}
             >
               <Plus className="h-4 w-4" />
-              New Credit Note
+              {tr("New Credit Note")}
             </Button>
           )}
         </div>
@@ -309,10 +310,10 @@ const CreditNotes = () => {
             </div>
             <div>
               <p className="text-xl font-black text-foreground">
-                {formatAmount(totalCreditsAvailable)} credits available.
+                {formatAmount(totalCreditsAvailable)} {tr("credits available.")}
               </p>
               <p className="text-[10px] font-bold text-primary uppercase tracking-widest mt-1">
-                Available balance to apply to invoices
+                {tr("Available balance to apply to invoices")}
               </p>
             </div>
           </div>
@@ -337,9 +338,9 @@ const CreditNotes = () => {
               variant="outline"
               size="sm"
               className="h-11 px-6 rounded-xl gap-2 font-black uppercase text-[10px] tracking-widest border-border/50 shadow-sm hover:bg-muted/50"
-              onClick={() => toast({ title: "Bulk Actions", description: "Select items first to apply bulk actions." })}
+              onClick={() => toast({ title: tr("Bulk Actions"), description: tr("Select items first to apply bulk actions.") })}
             >
-              Bulk Actions
+              {tr("Bulk Actions")}
             </Button>
             <ExportButton
               data={loadAllFilteredCreditNotes}
@@ -368,7 +369,7 @@ const CreditNotes = () => {
           <div className="relative w-full md:w-64">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
             <Input
-              placeholder="Search credit notes..."
+              placeholder={tr("Search credit notes...")}
               className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
               value={search}
               onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
@@ -379,7 +380,7 @@ const CreditNotes = () => {
         {/* Error State */}
         {isError && (
           <div className="rounded-2xl border border-rose-200 bg-rose-50 text-rose-700 p-4 text-sm font-bold">
-            Couldn't load credit notes: {(error as any)?.message || "You may not have permission to view this data."}
+            {tr("Couldn't load credit notes:")} {(error as any)?.message || "You may not have permission to view this data."}
           </div>
         )}
 
@@ -399,7 +400,7 @@ const CreditNotes = () => {
               {isLoading ? (
                 <SkeletonTableRows rows={6} colSpan={8} />
               ) : paginatedCreditNotes.length === 0 ? (
-                <TableEmpty colSpan={8}>No credit notes found.</TableEmpty>
+                <TableEmpty colSpan={8}>{tr("No credit notes found.")}</TableEmpty>
               ) : (
                 paginatedCreditNotes
                   .map((note: any) => {
@@ -455,7 +456,7 @@ const CreditNotes = () => {
           className="max-w-5xl h-[85vh] p-0 border-none shadow-2xl bg-white overflow-hidden flex flex-col rounded-xl"
           aria-describedby={undefined}
         >
-          <DialogTitle className="sr-only">Credit Note View</DialogTitle>
+          <DialogTitle className="sr-only">{tr("Credit Note View")}</DialogTitle>
           <CreditNoteViewContent 
             viewItem={viewItem} 
             onClose={() => setViewItem(null)} 
@@ -498,7 +499,7 @@ const CreditNoteViewContent = ({ viewItem, onClose }: { viewItem: any, onClose: 
         .filter((alloc) => alloc.amount > 0);
 
       if (allocations.length === 0) {
-        toast({ title: "No credits applied", description: "Please enter an amount to apply to at least one invoice.", variant: "destructive" });
+        toast({ title: tr("No credits applied"), description: tr("Please enter an amount to apply to at least one invoice."), variant: "destructive" });
         setIsApplying(false);
         return;
       }
@@ -506,7 +507,7 @@ const CreditNoteViewContent = ({ viewItem, onClose }: { viewItem: any, onClose: 
       const totalToApply = allocations.reduce((sum, a) => sum + a.amount, 0);
       const remainingCredits = item.remaining_amount ?? item.total;
       if (totalToApply > remainingCredits) {
-        toast({ title: "Insufficient Credits", description: `You are attempting to apply ${formatAmount(totalToApply)} but only have ${formatAmount(remainingCredits)} available.`, variant: "destructive" });
+        toast({ title: tr("Insufficient Credits"), description: `You are attempting to apply ${formatAmount(totalToApply)} but only have ${formatAmount(remainingCredits)} available.`, variant: "destructive" });
         setIsApplying(false);
         return;
       }
@@ -519,8 +520,8 @@ const CreditNoteViewContent = ({ viewItem, onClose }: { viewItem: any, onClose: 
       }
 
       toast({
-        title: "Credits Applied",
-        description: "Your credits have been successfully applied to the selected invoice(s).",
+        title: tr("Credits Applied"),
+        description: tr("Your credits have been successfully applied to the selected invoice(s)."),
         className: "bg-emerald-600 text-white border-none",
       });
 
@@ -533,7 +534,7 @@ const CreditNoteViewContent = ({ viewItem, onClose }: { viewItem: any, onClose: 
     } catch (error: any) {
       console.error("Apply credits error:", error);
       toast({
-        title: "Error Applying Credits",
+        title: tr("Error Applying Credits"),
         description: error?.response?.data?.message || "Failed to apply credits to invoice.",
         variant: "destructive",
       });
@@ -582,11 +583,11 @@ const CreditNoteViewContent = ({ viewItem, onClose }: { viewItem: any, onClose: 
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["credit-note-reminders", viewItem?._id] });
-      toast({ title: "Reminder Set", description: "Your reminder has been saved successfully.", className: "bg-emerald-600 text-white border-none" });
+      toast({ title: tr("Reminder Set"), description: tr("Your reminder has been saved successfully."), className: "bg-emerald-600 text-white border-none" });
       setIsReminderModalOpen(false);
       setReminderForm(emptyReminderForm);
     },
-    onError: (err: any) => toast({ title: "Error", description: err?.message || "Failed to set reminder", variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Error"), description: err?.message || "Failed to set reminder", variant: "destructive" }),
   });
   const shownReminders = (() => {
     const q = reminderSearch.trim().toLowerCase();
@@ -712,7 +713,7 @@ const CreditNoteViewContent = ({ viewItem, onClose }: { viewItem: any, onClose: 
       a.href = url;
       a.download = `Credit_Note_${item.number || item._id}.html`;
       a.click();
-      toast({ title: "Download Started", description: "Your document is downloading." });
+      toast({ title: tr("Download Started"), description: tr("Your document is downloading.") });
     } else {
       window.open(url, action === 'view' ? 'PDF_Viewer' : '_blank', action === 'view' ? 'width=800,height=900' : '');
     }
@@ -762,7 +763,7 @@ const CreditNoteViewContent = ({ viewItem, onClose }: { viewItem: any, onClose: 
                   
                   <div className="flex items-center gap-2">
                     <Button className="bg-slate-800 hover:bg-slate-900 text-white font-bold h-9 px-4 rounded-lg text-xs shadow-md" onClick={() => setIsApplyInvoiceModalOpen(true)}>
-                      Apply to invoice
+                      {tr("Apply to invoice")}
                     </Button>
                     <Button variant="outline" size="icon" className="h-9 w-9 rounded-lg border-slate-200 hover:bg-slate-50" onClick={() => {
                       onClose();
@@ -774,15 +775,15 @@ const CreditNoteViewContent = ({ viewItem, onClose }: { viewItem: any, onClose: 
                       <DropdownMenuTrigger asChild>
                         <Button variant="outline" className="h-9 gap-2 rounded-lg border-slate-200 hover:bg-slate-50 px-3">
                           <FileText className="h-4 w-4 text-slate-600" />
-                          <span className="text-xs font-bold text-slate-700">PDF</span>
+                          <span className="text-xs font-bold text-slate-700">{tr("PDF")}</span>
                           <ChevronDown className="h-3 w-3 text-slate-400 ml-1" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-48 rounded-xl border border-slate-200 shadow-xl">
-                        <DropdownMenuItem className="text-xs font-bold cursor-pointer py-2" onClick={() => handlePdfAction('view')}>View PDF</DropdownMenuItem>
-                        <DropdownMenuItem className="text-xs font-bold cursor-pointer py-2" onClick={() => handlePdfAction('new_tab')}>View PDF in new TAB</DropdownMenuItem>
-                        <DropdownMenuItem className="text-xs font-bold cursor-pointer py-2" onClick={() => handlePdfAction('download')}>Download</DropdownMenuItem>
-                        <DropdownMenuItem className="text-xs font-bold cursor-pointer py-2" onClick={() => handlePdfAction('print')}>Print</DropdownMenuItem>
+                        <DropdownMenuItem className="text-xs font-bold cursor-pointer py-2" onClick={() => handlePdfAction('view')}>{tr("View PDF")}</DropdownMenuItem>
+                        <DropdownMenuItem className="text-xs font-bold cursor-pointer py-2" onClick={() => handlePdfAction('new_tab')}>{tr("View PDF in new TAB")}</DropdownMenuItem>
+                        <DropdownMenuItem className="text-xs font-bold cursor-pointer py-2" onClick={() => handlePdfAction('download')}>{tr("Download")}</DropdownMenuItem>
+                        <DropdownMenuItem className="text-xs font-bold cursor-pointer py-2" onClick={() => handlePdfAction('print')}>{tr("Print")}</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
 
@@ -793,15 +794,15 @@ const CreditNoteViewContent = ({ viewItem, onClose }: { viewItem: any, onClose: 
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button variant="outline" className="h-9 gap-2 rounded-lg border-slate-200 hover:bg-slate-50 px-3">
-                          <span className="text-xs font-bold text-slate-700">More</span>
+                          <span className="text-xs font-bold text-slate-700">{tr("More")}</span>
                           <ChevronDown className="h-3 w-3 text-slate-400 ml-1" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-40 rounded-xl border border-slate-200 shadow-xl">
-                        <DropdownMenuItem className="text-xs font-bold cursor-pointer py-2">Refund</DropdownMenuItem>
-                        <DropdownMenuItem className="text-xs font-bold cursor-pointer py-2">Void</DropdownMenuItem>
-                        <DropdownMenuItem className="text-xs font-bold cursor-pointer py-2">Attach File</DropdownMenuItem>
-                        <DropdownMenuItem className="text-xs font-bold cursor-pointer py-2 text-red-600 focus:text-red-600">Delete</DropdownMenuItem>
+                        <DropdownMenuItem className="text-xs font-bold cursor-pointer py-2">{tr("Refund")}</DropdownMenuItem>
+                        <DropdownMenuItem className="text-xs font-bold cursor-pointer py-2">{tr("Void")}</DropdownMenuItem>
+                        <DropdownMenuItem className="text-xs font-bold cursor-pointer py-2">{tr("Attach File")}</DropdownMenuItem>
+                        <DropdownMenuItem className="text-xs font-bold cursor-pointer py-2 text-red-600 focus:text-red-600">{tr("Delete")}</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </div>
@@ -819,7 +820,7 @@ const CreditNoteViewContent = ({ viewItem, onClose }: { viewItem: any, onClose: 
                   </div>
 
                   <div className="text-right space-y-1">
-                    <p className="text-[13px] text-slate-500 font-semibold mb-1">Bill To</p>
+                    <p className="text-[13px] text-slate-500 font-semibold mb-1">{tr("Bill To")}</p>
                     <button 
                       className="text-blue-600 font-bold text-[15px] hover:underline uppercase block mb-6 ml-auto"
                       onClick={() => {
@@ -831,14 +832,14 @@ const CreditNoteViewContent = ({ viewItem, onClose }: { viewItem: any, onClose: 
                     </button>
 
                     <p className="text-[13px] font-semibold text-slate-800">
-                      Credit Note Date: <span className="font-normal text-slate-600">{item.date ? formatDate(item.date) : "-"}</span>
+                      {tr("Credit Note Date:")} <span className="font-normal text-slate-600">{item.date ? formatDate(item.date) : "-"}</span>
                     </p>
                     <p className="text-[13px] font-semibold text-slate-800">
-                      Reference: <span className="font-normal text-slate-600">{item.reference || "-"}</span>
+                      {tr("Reference:")} <span className="font-normal text-slate-600">{item.reference || "-"}</span>
                     </p>
                     {cnProjectName && (
                       <p className="text-[13px] font-semibold text-slate-800">
-                        Project: <span className="font-normal text-slate-600">{cnProjectName}</span>
+                        {tr("Project:")} <span className="font-normal text-slate-600">{cnProjectName}</span>
                       </p>
                     )}
                   </div>
@@ -850,11 +851,11 @@ const CreditNoteViewContent = ({ viewItem, onClose }: { viewItem: any, onClose: 
                     <thead className="bg-[#ff0000] text-white">
                       <tr>
                         <th className="py-3.5 px-4 text-left font-bold w-12">#</th>
-                        <th className="py-3.5 px-4 text-left font-bold">Item</th>
-                        <th className="py-3.5 px-4 text-left font-bold w-24">Qty</th>
-                        <th className="py-3.5 px-4 text-left font-bold w-32">Rate</th>
-                        <th className="py-3.5 px-4 text-left font-bold w-32">Tax</th>
-                        <th className="py-3.5 px-4 text-right font-bold w-32">Amount</th>
+                        <th className="py-3.5 px-4 text-left font-bold">{tr("Item")}</th>
+                        <th className="py-3.5 px-4 text-left font-bold w-24">{tr("Qty")}</th>
+                        <th className="py-3.5 px-4 text-left font-bold w-32">{tr("Rate")}</th>
+                        <th className="py-3.5 px-4 text-left font-bold w-32">{tr("Tax")}</th>
+                        <th className="py-3.5 px-4 text-right font-bold w-32">{tr("Amount")}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 bg-white">
@@ -879,7 +880,7 @@ const CreditNoteViewContent = ({ viewItem, onClose }: { viewItem: any, onClose: 
                       ) : (
                         <tr>
                           <td colSpan={6} className="py-8 text-center text-slate-400 italic font-medium">
-                            No items found
+                            {tr("No items found")}
                           </td>
                         </tr>
                       )}
@@ -891,25 +892,25 @@ const CreditNoteViewContent = ({ viewItem, onClose }: { viewItem: any, onClose: 
                 <div className="flex justify-end mt-8">
                   <div className="w-72 space-y-3">
                     <div className="flex justify-between items-center text-[13px]">
-                      <span className="font-bold text-slate-600">Sub Total:</span>
+                      <span className="font-bold text-slate-600">{tr("Sub Total:")}</span>
                       <span className="font-semibold text-slate-800">{formatAmount(item.subtotal || 0)}</span>
                     </div>
                     <div className="flex justify-between items-center text-[13px]">
-                      <span className="font-bold text-slate-600">Total Tax:</span>
+                      <span className="font-bold text-slate-600">{tr("Total Tax:")}</span>
                       <span className="font-semibold text-slate-800">{formatAmount(item.total_tax || 0)}</span>
                     </div>
                     <div className="flex justify-between items-center pt-3 border-t border-slate-200">
-                      <span className="font-black text-slate-900">Total:</span>
+                      <span className="font-black text-slate-900">{tr("Total:")}</span>
                       <span className="font-black text-blue-600 text-lg">{formatAmount(item.total || 0)}</span>
                     </div>
                     <div className="flex justify-between items-center pt-3 border-t border-slate-200">
-                      <span className="font-bold text-slate-600">Credits Used:</span>
+                      <span className="font-bold text-slate-600">{tr("Credits Used:")}</span>
                       <span className="font-semibold text-slate-800">
                         {formatAmount((item.total || 0) - (item.remaining_amount ?? item.total ?? 0))}
                       </span>
                     </div>
                     <div className="flex justify-between items-center pt-3 border-t border-slate-200 bg-green-50 p-3 rounded-lg">
-                      <span className="font-black text-green-700">Credits Remaining:</span>
+                      <span className="font-black text-green-700">{tr("Credits Remaining:")}</span>
                       <span className="font-black text-green-700 text-lg">
                         {formatAmount(item.remaining_amount ?? item.total ?? 0)}
                       </span>
@@ -920,7 +921,7 @@ const CreditNoteViewContent = ({ viewItem, onClose }: { viewItem: any, onClose: 
                 {/* Client Note (if any) */}
                 {item.client_note && (
                   <div className="mt-12">
-                    <p className="text-[11px] font-black uppercase tracking-widest text-slate-400 mb-2">Client Note</p>
+                    <p className="text-[11px] font-black uppercase tracking-widest text-slate-400 mb-2">{tr("Client Note")}</p>
                     <div className="bg-slate-50 rounded-xl p-4 border border-slate-100">
                       <p className="text-[13px] text-slate-600 leading-relaxed whitespace-pre-wrap break-words"><Linkify text={item.client_note} /></p>
                     </div>
@@ -946,9 +947,9 @@ const CreditNoteViewContent = ({ viewItem, onClose }: { viewItem: any, onClose: 
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead className="text-left">Invoice #</TableHead>
-                          <TableHead className="text-left">Amount Credited</TableHead>
-                          <TableHead className="text-left">Date</TableHead>
+                          <TableHead className="text-left">{tr("Invoice #")}</TableHead>
+                          <TableHead className="text-left">{tr("Amount Credited")}</TableHead>
+                          <TableHead className="text-left">{tr("Date")}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -964,7 +965,7 @@ const CreditNoteViewContent = ({ viewItem, onClose }: { viewItem: any, onClose: 
                   </TableContainer>
                 ) : (
                   <div className="p-12 text-center bg-slate-50 rounded-xl border border-slate-200">
-                    <p className="text-slate-500 font-medium">Credited Invoices Not Found</p>
+                    <p className="text-slate-500 font-medium">{tr("Credited Invoices Not Found")}</p>
                   </div>
                 )}
               </div>
@@ -977,9 +978,9 @@ const CreditNoteViewContent = ({ viewItem, onClose }: { viewItem: any, onClose: 
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead className="text-left">Date</TableHead>
-                          <TableHead className="text-left">Amount</TableHead>
-                          <TableHead className="text-left">Payment Mode</TableHead>
+                          <TableHead className="text-left">{tr("Date")}</TableHead>
+                          <TableHead className="text-left">{tr("Amount")}</TableHead>
+                          <TableHead className="text-left">{tr("Payment Mode")}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -995,7 +996,7 @@ const CreditNoteViewContent = ({ viewItem, onClose }: { viewItem: any, onClose: 
                   </TableContainer>
                 ) : (
                   <div className="p-12 text-center bg-slate-50 rounded-xl border border-slate-200">
-                    <p className="text-slate-500 font-medium">No refunds found</p>
+                    <p className="text-slate-500 font-medium">{tr("No refunds found")}</p>
                   </div>
                 )}
               </div>
@@ -1012,7 +1013,7 @@ const CreditNoteViewContent = ({ viewItem, onClose }: { viewItem: any, onClose: 
                     }}
                   >
                     <Plus className="h-3.5 w-3.5" />
-                    Set Credit Note Reminder
+                    {tr("Set Credit Note Reminder")}
                   </Button>
                 </div>
 
@@ -1030,13 +1031,13 @@ const CreditNoteViewContent = ({ viewItem, onClose }: { viewItem: any, onClose: 
                     </Select>
                     <Button variant="outline" size="sm" className="h-9 px-4 rounded-lg font-bold text-xs gap-2 border-slate-200">
                       <Download className="h-3.5 w-3.5" />
-                      Export
+                      {tr("Export")}
                     </Button>
                   </div>
                   <div className="relative w-full md:w-64">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                     <Input
-                      placeholder="Search..."
+                      placeholder={tr("Search...")}
                       className="pl-9 h-9 bg-white border-slate-200 shadow-sm rounded-lg text-xs"
                       value={reminderSearch}
                       onChange={(e) => { setReminderSearch(e.target.value); setReminderPage(1); }}
@@ -1048,10 +1049,10 @@ const CreditNoteViewContent = ({ viewItem, onClose }: { viewItem: any, onClose: 
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead className="text-left">Description</TableHead>
-                        <TableHead className="text-left">Date</TableHead>
-                        <TableHead className="text-left">Remind</TableHead>
-                        <TableHead className="text-left">Is notified?</TableHead>
+                        <TableHead className="text-left">{tr("Description")}</TableHead>
+                        <TableHead className="text-left">{tr("Date")}</TableHead>
+                        <TableHead className="text-left">{tr("Remind")}</TableHead>
+                        <TableHead className="text-left">{tr("Is notified?")}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -1069,7 +1070,7 @@ const CreditNoteViewContent = ({ viewItem, onClose }: { viewItem: any, onClose: 
                           </TableRow>
                         ))
                       ) : (
-                        <TableEmpty colSpan={4}>No entries found</TableEmpty>
+                        <TableEmpty colSpan={4}>{tr("No entries found")}</TableEmpty>
                       )}
                     </TableBody>
                   </Table>
@@ -1102,12 +1103,12 @@ const CreditNoteViewContent = ({ viewItem, onClose }: { viewItem: any, onClose: 
       <Dialog open={isApplyInvoiceModalOpen} onOpenChange={(open) => { setIsApplyInvoiceModalOpen(open); if (!open) setApplyAmounts({}); }}>
         <DialogContent className="max-w-xl rounded-2xl p-6 border-none shadow-2xl bg-white">
           <DialogHeader className="mb-4">
-            <DialogTitle className="text-xl font-black text-slate-900 tracking-tight">Apply to Invoice</DialogTitle>
+            <DialogTitle className="text-xl font-black text-slate-900 tracking-tight">{tr("Apply to Invoice")}</DialogTitle>
           </DialogHeader>
           
           <div className="space-y-4">
             <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 mb-2 flex justify-between items-center text-xs">
-              <span className="font-bold text-slate-600">Available Credits:</span>
+              <span className="font-bold text-slate-600">{tr("Available Credits:")}</span>
               <span className="font-black text-green-700 text-sm">{formatAmount(item.remaining_amount ?? item.total ?? 0)}</span>
             </div>
             
@@ -1116,12 +1117,12 @@ const CreditNoteViewContent = ({ viewItem, onClose }: { viewItem: any, onClose: 
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="text-left">Invoice #</TableHead>
-                      <TableHead className="text-left">Date</TableHead>
-                      <TableHead className="text-left">Total</TableHead>
-                      <TableHead className="text-left">Paid</TableHead>
-                      <TableHead className="text-left">Balance</TableHead>
-                      <TableHead className="text-left">Apply</TableHead>
+                      <TableHead className="text-left">{tr("Invoice #")}</TableHead>
+                      <TableHead className="text-left">{tr("Date")}</TableHead>
+                      <TableHead className="text-left">{tr("Total")}</TableHead>
+                      <TableHead className="text-left">{tr("Paid")}</TableHead>
+                      <TableHead className="text-left">{tr("Balance")}</TableHead>
+                      <TableHead className="text-left">{tr("Apply")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -1150,14 +1151,14 @@ const CreditNoteViewContent = ({ viewItem, onClose }: { viewItem: any, onClose: 
               </TableContainer>
             ) : (
               <div className="p-8 text-center bg-slate-50 rounded-xl border border-slate-200">
-                <p className="text-slate-500 font-medium text-sm">There are no available invoices for this customer.</p>
+                <p className="text-slate-500 font-medium text-sm">{tr("There are no available invoices for this customer.")}</p>
               </div>
             )}
           </div>
 
           <div className="flex justify-end gap-3 mt-8 pt-4 border-t border-slate-100">
             <Button variant="outline" className="rounded-xl font-bold px-6 h-10 text-slate-500" onClick={() => { setApplyAmounts({}); setIsApplyInvoiceModalOpen(false); }} disabled={isApplying}>
-              Close
+              {tr("Close")}
             </Button>
             {item.available_invoices && item.available_invoices.length > 0 && (
               <Button 
@@ -1176,12 +1177,12 @@ const CreditNoteViewContent = ({ viewItem, onClose }: { viewItem: any, onClose: 
       <Dialog open={isEmailModalOpen} onOpenChange={(open) => { setIsEmailModalOpen(open); if (!open) setEmailForm({ to: "", cc: "", subject: "", body: "", attachPdf: true }); }}>
         <DialogContent className="max-w-3xl rounded-2xl p-0 border-none shadow-2xl bg-white overflow-hidden flex flex-col h-[80vh]">
           <DialogHeader className="p-6 pb-4 border-b border-slate-100">
-            <DialogTitle className="text-xl font-black text-slate-900 tracking-tight">Send Email</DialogTitle>
+            <DialogTitle className="text-xl font-black text-slate-900 tracking-tight">{tr("Send Email")}</DialogTitle>
           </DialogHeader>
           
           <div className="flex-1 overflow-y-auto p-6 space-y-5">
             <div className="grid grid-cols-[80px_1fr] items-center gap-4">
-              <label className="text-[13px] font-bold text-slate-700 text-right">To</label>
+              <label className="text-[13px] font-bold text-slate-700 text-right">{tr("To")}</label>
               <Input 
                 value={emailForm.to}
                 onChange={(e) => setEmailForm({ ...emailForm, to: e.target.value })}
@@ -1191,7 +1192,7 @@ const CreditNoteViewContent = ({ viewItem, onClose }: { viewItem: any, onClose: 
             </div>
             
             <div className="grid grid-cols-[80px_1fr] items-center gap-4">
-              <label className="text-[13px] font-bold text-slate-700 text-right">CC</label>
+              <label className="text-[13px] font-bold text-slate-700 text-right">{tr("CC")}</label>
               <Input 
                 value={emailForm.cc}
                 onChange={(e) => setEmailForm({ ...emailForm, cc: e.target.value })}
@@ -1200,7 +1201,7 @@ const CreditNoteViewContent = ({ viewItem, onClose }: { viewItem: any, onClose: 
             </div>
             
             <div className="grid grid-cols-[80px_1fr] items-center gap-4">
-              <label className="text-[13px] font-bold text-slate-700 text-right">Subject</label>
+              <label className="text-[13px] font-bold text-slate-700 text-right">{tr("Subject")}</label>
               <Input 
                 value={emailForm.subject}
                 onChange={(e) => setEmailForm({ ...emailForm, subject: e.target.value })}
@@ -1219,10 +1220,10 @@ const CreditNoteViewContent = ({ viewItem, onClose }: { viewItem: any, onClose: 
                     onChange={(e) => setEmailForm({ ...emailForm, attachPdf: e.target.checked })}
                     className="rounded text-primary focus:ring-primary/20 w-4 h-4 cursor-pointer"
                   />
-                  Attach Invoice PDF
+                  {tr("Attach Invoice PDF")}
                 </label>
                 <Button variant="link" className="h-auto p-0 text-[13px] font-bold text-blue-600">
-                  Preview Email Template
+                  {tr("Preview Email Template")}
                 </Button>
               </div>
             </div>
@@ -1231,24 +1232,24 @@ const CreditNoteViewContent = ({ viewItem, onClose }: { viewItem: any, onClose: 
               <RichTextEditor
                 value={emailForm.body}
                 onChange={(html) => setEmailForm((prev) => ({ ...prev, body: html }))}
-                placeholder="Type your email content here..."
+                placeholder={tr("Type your email content here...")}
               />
             </div>
           </div>
 
           <div className="flex justify-end gap-3 p-6 border-t border-slate-100 bg-slate-50">
             <Button variant="outline" className="rounded-xl font-bold px-6 h-10 text-slate-500" onClick={() => { setIsEmailModalOpen(false); setEmailForm({ to: "", cc: "", subject: "", body: "", attachPdf: true }); }}>
-              Close
+              {tr("Close")}
             </Button>
             <Button 
               className="rounded-xl font-bold shadow-lg shadow-primary/20 px-8 h-10 bg-slate-900 hover:bg-slate-800 text-white" 
               onClick={() => {
-                toast({ title: "Email Sent", description: "Your email has been sent successfully.", className: "bg-emerald-600 text-white border-none" });
+                toast({ title: tr("Email Sent"), description: tr("Your email has been sent successfully."), className: "bg-emerald-600 text-white border-none" });
                 setIsEmailModalOpen(false);
                 setEmailForm({ to: "", cc: "", subject: "", body: "", attachPdf: true });
               }}
             >
-              Send Email
+              {tr("Send Email")}
             </Button>
           </div>
         </DialogContent>

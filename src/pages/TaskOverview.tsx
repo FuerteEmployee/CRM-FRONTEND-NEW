@@ -24,6 +24,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmp
 import { ExportButton } from "@/components/ui/export-button";
 import { TaskViewModal } from "@/components/tasks/TaskViewModal";
 import { defaultPageSize } from "@/lib/tablePageSize";
+import { tr } from "@/lib/i18nText";
 
 // Page size meaning "All" (every row).
 const ALL_ROWS = Number.MAX_SAFE_INTEGER;
@@ -126,9 +127,9 @@ const TaskOverview = () => {
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex flex-col">
-            <h1 className="text-2xl font-bold">Tasks Overview</h1>
+            <h1 className="text-2xl font-bold">{tr("Tasks Overview")}</h1>
             <Link to="/admin/tasks" className="text-sm text-primary hover:underline font-medium inline-flex items-center gap-1 mt-1">
-              <ArrowLeft className="h-3.5 w-3.5" /> Back to tasks list
+              <ArrowLeft className="h-3.5 w-3.5" /> {tr("Back to tasks list")}
             </Link>
           </div>
         </div>
@@ -138,13 +139,13 @@ const TaskOverview = () => {
           <CardContent className="p-6">
             <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
               <div className="space-y-2">
-                <Label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Staff Member</Label>
+                <Label className="text-xs font-bold text-slate-500 uppercase tracking-wider">{tr("Staff Member")}</Label>
                 <Select value={filterStaff} onValueChange={setFilterStaff}>
                   <SelectTrigger className="h-10 bg-white border-slate-200 rounded-lg">
-                    <SelectValue placeholder="Select Staff" />
+                    <SelectValue placeholder={tr("Select Staff")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Staff</SelectItem>
+                    <SelectItem value="all">{tr("All Staff")}</SelectItem>
                     {staffMembers.map((m: any) => (
                       <SelectItem key={m._id} value={m._id}>{m.firstname} {m.lastname}</SelectItem>
                     ))}
@@ -153,13 +154,13 @@ const TaskOverview = () => {
               </div>
 
               <div className="space-y-2">
-                <Label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Month</Label>
+                <Label className="text-xs font-bold text-slate-500 uppercase tracking-wider">{tr("Month")}</Label>
                 <Select value={filterMonth} onValueChange={setFilterMonth}>
                   <SelectTrigger className="h-10 bg-white border-slate-200 rounded-lg">
-                    <SelectValue placeholder="Select Month" />
+                    <SelectValue placeholder={tr("Select Month")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Months</SelectItem>
+                    <SelectItem value="all">{tr("All Months")}</SelectItem>
                     {months.map(m => (
                       <SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>
                     ))}
@@ -168,13 +169,13 @@ const TaskOverview = () => {
               </div>
 
               <div className="space-y-2">
-                <Label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Status</Label>
+                <Label className="text-xs font-bold text-slate-500 uppercase tracking-wider">{tr("Status")}</Label>
                 <Select value={filterStatus} onValueChange={setFilterStatus}>
                   <SelectTrigger className="h-10 bg-white border-slate-200 rounded-lg">
-                    <SelectValue placeholder="Select Status" />
+                    <SelectValue placeholder={tr("Select Status")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Statuses</SelectItem>
+                    <SelectItem value="all">{tr("All Statuses")}</SelectItem>
                     {taskStatusConfig.map(s => (
                       <SelectItem key={s.id} value={s.id.toString()}>{s.label}</SelectItem>
                     ))}
@@ -183,13 +184,13 @@ const TaskOverview = () => {
               </div>
 
               <div className="space-y-2">
-                <Label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Year</Label>
+                <Label className="text-xs font-bold text-slate-500 uppercase tracking-wider">{tr("Year")}</Label>
                 <Select value={filterYear} onValueChange={setFilterYear}>
                   <SelectTrigger className="h-10 bg-white border-slate-200 rounded-lg">
-                    <SelectValue placeholder="Select Year" />
+                    <SelectValue placeholder={tr("Select Year")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Years</SelectItem>
+                    <SelectItem value="all">{tr("All Years")}</SelectItem>
                     {years.map(y => (
                       <SelectItem key={y} value={y}>{y}</SelectItem>
                     ))}
@@ -199,7 +200,7 @@ const TaskOverview = () => {
 
               <Button onClick={handleApplyFilters} className="h-10 font-bold uppercase tracking-widest text-[10px]">
                 <Filter className="mr-2 h-3.5 w-3.5" />
-                Apply
+                {tr("Apply")}
               </Button>
             </div>
           </CardContent>
@@ -220,7 +221,7 @@ const TaskOverview = () => {
                     <SelectItem value="25">25</SelectItem>
                     <SelectItem value="50">50</SelectItem>
                     <SelectItem value="100">100</SelectItem>
-                    <SelectItem value="all">All</SelectItem>
+                    <SelectItem value="all">{tr("All")}</SelectItem>
                   </SelectContent>
                 </Select>
                 
@@ -240,7 +241,7 @@ const TaskOverview = () => {
               <div className="relative w-full md:w-64">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                 <Input 
-                  placeholder="Search tasks..." 
+                  placeholder={tr("Search tasks...")} 
                   className="pl-9 h-9 bg-white border-slate-200 rounded-lg text-xs"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
@@ -252,16 +253,16 @@ const TaskOverview = () => {
               <Table className="min-w-[1200px]">
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="min-w-[220px]">Name</TableHead>
-                    <TableHead>Created By</TableHead>
-                    <TableHead>Created At</TableHead>
-                    <TableHead>Start Date</TableHead>
-                    <TableHead>Due Date</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Comments</TableHead>
-                    <TableHead>Checklist</TableHead>
-                    <TableHead>On Time?</TableHead>
-                    <TableHead>Assigned to</TableHead>
+                    <TableHead className="min-w-[220px]">{tr("Name")}</TableHead>
+                    <TableHead>{tr("Created By")}</TableHead>
+                    <TableHead>{tr("Created At")}</TableHead>
+                    <TableHead>{tr("Start Date")}</TableHead>
+                    <TableHead>{tr("Due Date")}</TableHead>
+                    <TableHead>{tr("Status")}</TableHead>
+                    <TableHead>{tr("Comments")}</TableHead>
+                    <TableHead>{tr("Checklist")}</TableHead>
+                    <TableHead>{tr("On Time?")}</TableHead>
+                    <TableHead>{tr("Assigned to")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -274,7 +275,7 @@ const TaskOverview = () => {
                       </TableRow>
                     ))
                   ) : paginatedTasks.length === 0 ? (
-                    <TableEmpty colSpan={10}>No tasks found matching current filters</TableEmpty>
+                    <TableEmpty colSpan={10}>{tr("No tasks found matching current filters")}</TableEmpty>
                   ) : (
                     paginatedTasks.map((task) => {
                       const status = taskStatusConfig.find(s => s.id === task.status) || taskStatusConfig[0];
@@ -288,7 +289,7 @@ const TaskOverview = () => {
                             <span
                               onClick={() => setSelectedTask(task)}
                               className="font-semibold text-primary hover:underline cursor-pointer"
-                              title="Click to view task details"
+                              title={tr("Click to view task details")}
                             >
                               {task.name}
                             </span>

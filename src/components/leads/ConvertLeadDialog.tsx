@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { leadService } from "@/api/services/lead.service";
 import { itemService } from "@/api/services/item.service";
 import { useCurrency } from "@/context/CurrencyContext";
+import { tr } from "@/lib/i18nText";
 
 const CUSTOM = "__custom__";
 
@@ -113,12 +114,11 @@ export function ConvertLeadDialog({ lead, open, onOpenChange, onConverted }: Con
                 <div className="p-2 bg-emerald-100 rounded-xl">
                   <UserCheck className="h-4 w-4 text-emerald-700" />
                 </div>
-                Convert to Patient
+                {tr("Convert to Patient")}
               </DialogTitle>
               <DialogDescription className="text-xs font-medium text-slate-500">
                 {lead.name}
-                {lead.phonenumber ? ` · ${lead.phonenumber}` : ""} — creates (or links) the patient record and logs the
-                treatment business.
+                {lead.phonenumber ? ` · ${lead.phonenumber}` : ""} {tr("— creates (or links) the patient record and logs the treatment business.")}
               </DialogDescription>
             </DialogHeader>
           </div>
@@ -126,13 +126,13 @@ export function ConvertLeadDialog({ lead, open, onOpenChange, onConverted }: Con
           <div className="flex-1 min-h-0 overflow-y-auto p-8 space-y-5">
             {items.length > 0 && (
               <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Treatment</Label>
+                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">{tr("Treatment")}</Label>
                 <Select value={itemId} onValueChange={onPickItem}>
                   <SelectTrigger className="h-11 rounded-xl bg-slate-50/50 border-slate-300">
-                    <SelectValue placeholder="Select treatment" />
+                    <SelectValue placeholder={tr("Select treatment")} />
                   </SelectTrigger>
                   <SelectContent className="max-h-72">
-                    <SelectItem value={CUSTOM}>Other (type below)</SelectItem>
+                    <SelectItem value={CUSTOM}>{tr("Other (type below)")}</SelectItem>
                     {items.map((i: any) => (
                       <SelectItem key={i._id} value={i._id}>
                         {i.name}
@@ -145,11 +145,11 @@ export function ConvertLeadDialog({ lead, open, onOpenChange, onConverted }: Con
             )}
 
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Treatment name *</Label>
+              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">{tr("Treatment name *")}</Label>
               <Input
                 value={treatmentName}
                 onChange={(e) => setTreatmentName(e.target.value)}
-                placeholder="e.g. Root canal, Braces, Implant"
+                placeholder={tr("e.g. Root canal, Braces, Implant")}
                 maxLength={200}
                 className="h-11 rounded-xl bg-slate-50/50 border-slate-300"
               />
@@ -158,7 +158,7 @@ export function ConvertLeadDialog({ lead, open, onOpenChange, onConverted }: Con
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">
-                  Treatment amount ({symbol}) *
+                  {tr("Treatment amount (")}{symbol}) *
                 </Label>
                 <Input
                   type="number"
@@ -171,7 +171,7 @@ export function ConvertLeadDialog({ lead, open, onOpenChange, onConverted }: Con
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Converted on *</Label>
+                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">{tr("Converted on *")}</Label>
                 <Input
                   type="date"
                   max={todayLocal()}
@@ -183,7 +183,7 @@ export function ConvertLeadDialog({ lead, open, onOpenChange, onConverted }: Con
             </div>
 
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Notes</Label>
+              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">{tr("Notes")}</Label>
               <Textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
@@ -194,20 +194,20 @@ export function ConvertLeadDialog({ lead, open, onOpenChange, onConverted }: Con
 
             <div className="rounded-2xl bg-slate-50 border border-slate-100 p-4 text-[11px] font-medium text-slate-500 space-y-1">
               <p>
-                Source: <span className="font-bold text-slate-700">{lead.source?.name || "—"}</span>
+                {tr("Source:")} <span className="font-bold text-slate-700">{lead.source?.name || "—"}</span>
                 {lead.campaign ? (
                   <>
-                    {" "}· Campaign: <span className="font-bold text-slate-700">{lead.campaign}</span>
+                    {" "}{tr("· Campaign:")} <span className="font-bold text-slate-700">{lead.campaign}</span>
                   </>
                 ) : null}
               </p>
-              <p>An existing patient with the same phone number is reused instead of creating a duplicate.</p>
+              <p>{tr("An existing patient with the same phone number is reused instead of creating a duplicate.")}</p>
             </div>
           </div>
 
           <div className="shrink-0 p-6 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-3">
             <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={mutation.isPending} className="rounded-xl font-bold h-10 px-6">
-              Cancel
+              {tr("Cancel")}
             </Button>
             <Button
               onClick={() => mutation.mutate()}

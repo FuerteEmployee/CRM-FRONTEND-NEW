@@ -5,6 +5,7 @@ import { Input } from "@/hrms/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/hrms/components/ui/dialog";
 import { toast } from "@/hrms/components/ui/use-toast";
 import { apiClient } from "@/hrms/services/apiClient";
+import { tr } from "@/lib/i18nText";
 
 /* Loan Limits — admin-editable salary slabs, e.g. ₹20,000–35,000 monthly
  * salary → max ₹3,00,000 loan. Enforced by the backend on loan requests and
@@ -80,7 +81,7 @@ export function LoanLimitsDialog() {
           maxLoan: Number(r.maxLoan),
         })),
       });
-      toast({ title: "Loan limits saved", description: filled.length ? `${filled.length} salary slab(s) active.` : "No slabs — every employee gets the default 10× salary limit." });
+      toast({ title: tr("Loan limits saved"), description: filled.length ? `${filled.length} salary slab(s) active.` : "No slabs — every employee gets the default 10× salary limit." });
       setOpen(false);
     } catch (err: any) {
       setError(err?.message || "Couldn't save loan limits.");
@@ -97,35 +98,35 @@ export function LoanLimitsDialog() {
         className="h-9 px-4 font-medium border-slate-200 bg-white shadow-sm hover:bg-slate-50 rounded-lg flex items-center gap-2"
         onClick={() => setOpen(true)}
       >
-        <Scale className="h-3.5 w-3.5 text-violet-500" /> Loan Limits
+        <Scale className="h-3.5 w-3.5 text-violet-500" /> {tr("Loan Limits")}
       </Button>
 
       <Dialog open={open} onOpenChange={(o) => !saving && setOpen(o)}>
         <DialogContent className="max-w-lg rounded-2xl border border-slate-200 shadow-2xl bg-white p-0 overflow-hidden">
           <DialogHeader className="px-6 pt-6 pb-4 border-b border-slate-100">
             <DialogTitle className="text-lg font-semibold flex items-center gap-2 text-slate-800">
-              <Scale className="h-5 w-5 text-violet-500" /> Loan Limits by Salary
+              <Scale className="h-5 w-5 text-violet-500" /> {tr("Loan Limits by Salary")}
             </DialogTitle>
-            <p className="text-sm text-slate-500 mt-0.5">Maximum loan an employee can take, based on their monthly salary.</p>
+            <p className="text-sm text-slate-500 mt-0.5">{tr("Maximum loan an employee can take, based on their monthly salary.")}</p>
           </DialogHeader>
 
           <div className="px-6 py-5 space-y-3 max-h-[60vh] overflow-y-auto">
             {loading ? (
               <div className="py-8 text-center text-sm text-slate-400 flex items-center justify-center gap-2">
-                <RefreshCw className="h-4 w-4 animate-spin" /> Loading...
+                <RefreshCw className="h-4 w-4 animate-spin" /> {tr("Loading...")}
               </div>
             ) : (
               <>
                 <div className="grid grid-cols-[1fr_1fr_1.2fr_28px] gap-2 text-[10px] font-semibold uppercase tracking-wide text-slate-400 px-0.5">
-                  <span>Salary from (₹)</span>
-                  <span>Salary to (₹)</span>
-                  <span>Max loan (₹)</span>
+                  <span>{tr("Salary from (₹)")}</span>
+                  <span>{tr("Salary to (₹)")}</span>
+                  <span>{tr("Max loan (₹)")}</span>
                   <span />
                 </div>
                 {rows.map((r, i) => (
                   <div key={i} className="grid grid-cols-[1fr_1fr_1.2fr_28px] gap-2 items-center">
                     <Input type="number" min={0} placeholder="20000" value={r.minSalary} onChange={(e) => update(i, "minSalary", e.target.value)} className="h-9 text-sm" />
-                    <Input type="number" min={0} placeholder="and above" value={r.maxSalary} onChange={(e) => update(i, "maxSalary", e.target.value)} className="h-9 text-sm" />
+                    <Input type="number" min={0} placeholder={tr("and above")} value={r.maxSalary} onChange={(e) => update(i, "maxSalary", e.target.value)} className="h-9 text-sm" />
                     <Input type="number" min={1} placeholder="300000" value={r.maxLoan} onChange={(e) => update(i, "maxLoan", e.target.value)} className="h-9 text-sm font-semibold" />
                     <button type="button" onClick={() => setRows((p) => p.filter((_, idx) => idx !== i))} className="h-7 w-7 flex items-center justify-center rounded-md text-slate-400 hover:text-red-500 hover:bg-red-50">
                       <Trash2 className="h-3.5 w-3.5" />
@@ -136,22 +137,22 @@ export function LoanLimitsDialog() {
                   <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[12px] font-semibold text-red-600">{error}</div>
                 )}
                 <Button type="button" variant="outline" size="sm" className="w-full h-8 text-xs gap-1.5 border-dashed" onClick={addRow}>
-                  <Plus className="h-3.5 w-3.5" /> Add salary slab
+                  <Plus className="h-3.5 w-3.5" /> {tr("Add salary slab")}
                 </Button>
                 <ul className="text-[11px] text-slate-500 space-y-0.5 list-disc pl-4 pt-1">
-                  <li>Leave "Salary to" blank for "and above".</li>
-                  <li>The limit counts loans still outstanding — a ₹3,00,000 limit with ₹1,00,000 unpaid leaves ₹2,00,000 available.</li>
-                  <li>A salary not covered by any slab gets the default limit: 10× monthly salary (e.g. ₹25,000 → ₹2,50,000).</li>
+                  <li>{tr("Leave \"Salary to\" blank for \"and above\".")}</li>
+                  <li>{tr("The limit counts loans still outstanding — a ₹3,00,000 limit with ₹1,00,000 unpaid leaves ₹2,00,000 available.")}</li>
+                  <li>{tr("A salary not covered by any slab gets the default limit: 10× monthly salary (e.g. ₹25,000 → ₹2,50,000).")}</li>
                 </ul>
               </>
             )}
           </div>
 
           <div className="flex justify-end gap-3 px-6 py-4 border-t border-slate-100 bg-slate-50/50">
-            <Button variant="ghost" onClick={() => setOpen(false)} disabled={saving} className="rounded-lg font-semibold text-sm">Cancel</Button>
+            <Button variant="ghost" onClick={() => setOpen(false)} disabled={saving} className="rounded-lg font-semibold text-sm">{tr("Cancel")}</Button>
             <Button onClick={save} disabled={saving || loading} className="rounded-lg text-white border-0 font-semibold shadow-sm px-6 text-sm bg-violet-500 hover:bg-violet-600">
               {saving ? <RefreshCw className="h-4 w-4 animate-spin mr-1" /> : <CheckCircle2 className="h-4 w-4 mr-1" />}
-              Save Limits
+              {tr("Save Limits")}
             </Button>
           </div>
         </DialogContent>

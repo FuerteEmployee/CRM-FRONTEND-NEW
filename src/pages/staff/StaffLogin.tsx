@@ -29,6 +29,7 @@ import { getLandingPath } from "@/lib/landingPath";
 import { AlreadyLoggedInBanner } from "@/components/auth/AlreadyLoggedInBanner";
 import { TwoFactorCodeForm } from "@/components/auth/TwoFactorCodeForm";
 import { getDeviceInfo, getLoginLocation } from "@/hrms/utils/deviceId";
+import { tr } from "@/lib/i18nText";
 
 const features = [
   { icon: BarChart3, label: "Real-time Analytics" },
@@ -50,7 +51,7 @@ const StaffLogin = () => {
   const [stage, setStage] = useState<"credentials" | "otp">("credentials");
 
   const completeLogin = (response: any) => {
-    toast.success("Welcome back!");
+    toast.success(tr("Welcome back!"));
     setFromLoginResponse(response.user, response.permissions, response.plan_modules);
     // Reload settings with the new auth token so this tenant's own
     // branding (logo, favicon, company name) applies immediately
@@ -140,16 +141,15 @@ const StaffLogin = () => {
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-medium backdrop-blur-sm">
               <Zap className="h-3 w-3" />
-              Powered by AI-driven insights
+              {tr("Powered by AI-driven insights")}
             </div>
             <h1 className="text-4xl font-extrabold leading-tight tracking-tight">
-              Manage your team
+              {tr("Manage your team")}
               <br />
-              <span className="text-white/80">like never before.</span>
+              <span className="text-white/80">{tr("like never before.")}</span>
             </h1>
             <p className="text-base text-white/70 max-w-sm leading-relaxed">
-              The all-in-one CRM platform that helps you close more deals,
-              retain customers, and grow your revenue.
+              {tr("The all-in-one CRM platform that helps you close more deals, retain customers, and grow your revenue.")}
             </p>
           </div>
 
@@ -171,10 +171,10 @@ const StaffLogin = () => {
         {/* Footer quote */}
         <div className="relative z-10 border-t border-white/20 pt-6">
           <p className="text-sm italic text-white/60">
-            "CRMPro transformed the way our team collaborates and closes deals."
+            {tr("\"CRMPro transformed the way our team collaborates and closes deals.\"")}
           </p>
           <p className="mt-2 text-xs text-white/40 font-medium">
-            — Sarah K., VP of Sales at TechCorp
+            {tr("— Sarah K., VP of Sales at TechCorp")}
           </p>
         </div>
       </div>
@@ -211,10 +211,10 @@ const StaffLogin = () => {
               {/* Header */}
               <div className="space-y-1">
                 <h2 className="text-2xl font-bold tracking-tight text-foreground">
-                  Staff Portal Login
+                  {tr("Staff Portal Login")}
                 </h2>
                 <p className="text-sm text-muted-foreground">
-                  Sign in to access your staff dashboard
+                  {tr("Sign in to access your staff dashboard")}
                 </p>
               </div>
 
@@ -225,12 +225,12 @@ const StaffLogin = () => {
                 {/* Email */}
                 <div className="space-y-1.5">
                   <Label htmlFor="email" className="text-sm font-medium">
-                    Email address
+                    {tr("Email address")}
                   </Label>
                   <Input
                     id="email"
                     type="email"
-                    placeholder="Enter Your Email"
+                    placeholder={tr("Enter Your Email")}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="h-10 bg-muted/40 border-border/60 focus-visible:bg-background transition-colors"
@@ -241,13 +241,13 @@ const StaffLogin = () => {
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
                     <Label htmlFor="password" className="text-sm font-medium">
-                      Password
+                      {tr("Password")}
                     </Label>
                     <Link
                       to="/staff/forgot-password"
                       className="text-xs text-primary hover:text-primary/80 font-medium transition-colors"
                     >
-                      Forgot password?
+                      {tr("Forgot password?")}
                     </Link>
                   </div>
                   <div className="relative">
@@ -255,7 +255,7 @@ const StaffLogin = () => {
                       id="password"
                       type={showPassword ? "text" : "password"}
                       disableVoice
-                      placeholder="Enter Your Password"
+                      placeholder={tr("Enter Your Password")}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       className="h-10 pr-10 bg-muted/40 border-border/60 focus-visible:bg-background transition-colors"
@@ -301,11 +301,11 @@ const StaffLogin = () => {
                           d="M4 12a8 8 0 018-8v8H4z"
                         />
                       </svg>
-                      Signing in...
+                      {tr("Signing in...")}
                     </span>
                   ) : (
                     <>
-                      Sign In
+                      {tr("Sign In")}
                       <ArrowRight className="h-4 w-4" />
                     </>
                   )}

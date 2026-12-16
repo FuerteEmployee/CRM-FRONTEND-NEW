@@ -49,6 +49,7 @@ import {
 } from "@/hrms/components/ui/dropdown-menu";
 import { Tabs, TabsList, TabsTrigger } from "@/hrms/components/ui/tabs";
 import { LoanLimitsDialog } from "@/hrms/components/staff/LoanLimitsDialog";
+import { tr } from "@/lib/i18nText";
 
 /* ─── Types ─── */
 type RequestType = "Advance Salary" | "Loan";
@@ -318,11 +319,11 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
   /* ─── Actions ─── */
   const handleSubmit = async () => {
     if (!form.employeeId || !form.amount || !form.reason) {
-      toast({ title: "Fill all required fields", variant: "destructive" });
+      toast({ title: tr("Fill all required fields"), variant: "destructive" });
       return;
     }
     if (!(Number(form.amount) > 0)) {
-      toast({ title: "Amount must be greater than ₹0", variant: "destructive" });
+      toast({ title: tr("Amount must be greater than ₹0"), variant: "destructive" });
       return;
     }
     setIsSaving(true);
@@ -342,7 +343,7 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
       setIsDialogOpen(false);
       resetForm();
     } catch (err: any) {
-      toast({ title: "Submission failed", description: err.message, variant: "destructive" });
+      toast({ title: tr("Submission failed"), description: err.message, variant: "destructive" });
     } finally {
       setIsSaving(false);
     }
@@ -355,7 +356,7 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
       setRecords((p) => p.map((r) => (r._id === id ? { ...r, ...updated } : r)));
       toast({ title: `Marked as ${status}` });
     } catch (err: any) {
-      toast({ title: "Update failed", description: err.message, variant: "destructive" });
+      toast({ title: tr("Update failed"), description: err.message, variant: "destructive" });
     }
   };
 
@@ -390,7 +391,7 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
       });
       setEmiTarget(null);
     } catch (err: any) {
-      toast({ title: "Update failed", description: err.message, variant: "destructive" });
+      toast({ title: tr("Update failed"), description: err.message, variant: "destructive" });
     } finally {
       setIsSavingEmi(false);
     }
@@ -416,10 +417,10 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
       const res: any = await apiClient.post(`/advance-salary/${repayTarget._id}/repay`, { amount: repayValue, note: repayNote });
       const updated = res?.data;
       if (updated) setRecords((p) => p.map((r) => (r._id === repayTarget._id ? { ...r, ...updated } : r)));
-      toast({ title: "Repayment recorded", description: res?.message });
+      toast({ title: tr("Repayment recorded"), description: res?.message });
       setRepayTarget(null);
     } catch (err: any) {
-      toast({ title: "Repayment failed", description: err.message, variant: "destructive" });
+      toast({ title: tr("Repayment failed"), description: err.message, variant: "destructive" });
     } finally {
       setIsRepaying(false);
     }
@@ -429,9 +430,9 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
     try {
       await apiClient.delete(`/advance-salary/${id}`);
       setRecords((p) => p.filter((r) => r._id !== id));
-      toast({ title: "Record deleted" });
+      toast({ title: tr("Record deleted") });
     } catch (err: any) {
-      toast({ title: "Delete failed", description: err.message, variant: "destructive" });
+      toast({ title: tr("Delete failed"), description: err.message, variant: "destructive" });
     }
   };
 
@@ -465,12 +466,12 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
           {/* Admin role badge */}
           {isSuperAdmin && (
             <Badge className="bg-indigo-100 text-indigo-700 border-0 text-[11px] font-semibold px-3 py-1 flex items-center gap-1">
-              <ShieldCheck className="h-3 w-3" /> Super Admin
+              <ShieldCheck className="h-3 w-3" /> {tr("Super Admin")}
             </Badge>
           )}
           {!isSuperAdmin && isAdmin && (
             <Badge className="bg-emerald-100 text-emerald-700 border-0 text-[11px] font-semibold px-3 py-1 flex items-center gap-1">
-              <ShieldCheck className="h-3 w-3" /> Admin
+              <ShieldCheck className="h-3 w-3" /> {tr("Admin")}
             </Badge>
           )}
           {/* Salary-slab loan limits — tenant admins only (not branch supervisors) */}
@@ -527,7 +528,7 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
                 <div className="relative">
                   <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
                   <Input
-                    placeholder="Search employee..."
+                    placeholder={tr("Search employee...")}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="pl-8 h-8 w-36 text-xs bg-slate-50 border-slate-200 rounded-lg"
@@ -574,11 +575,11 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
 
         <CardContent className="p-4 space-y-3">
           {isLoading ? (
-            <div className="py-10 text-center text-sm text-slate-400">Loading...</div>
+            <div className="py-10 text-center text-sm text-slate-400">{tr("Loading...")}</div>
           ) : visibleRecords.length === 0 ? (
             <div className="py-12 text-center">
               <HandCoins className="h-10 w-10 text-slate-200 mx-auto mb-3" />
-              <p className="text-sm text-slate-400">No records found.</p>
+              <p className="text-sm text-slate-400">{tr("No records found.")}</p>
               {!canManage && (
                 <Button
                   variant="outline"
@@ -586,7 +587,7 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
                   className="mt-3 rounded-lg text-xs"
                   onClick={() => { resetForm(); setIsDialogOpen(true); }}
                 >
-                  <Plus className="h-3.5 w-3.5 mr-1" /> Create Request
+                  <Plus className="h-3.5 w-3.5 mr-1" /> {tr("Create Request")}
                 </Button>
               )}
             </div>
@@ -670,11 +671,11 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
                       {Number(r.monthlyInstallmentAmount) > 0 && (
                         <>
                           <span className="text-violet-400">·</span>
-                          <span>₹{Number(r.monthlyInstallmentAmount).toLocaleString("en-IN")}/month</span>
+                          <span>₹{Number(r.monthlyInstallmentAmount).toLocaleString("en-IN")}{tr("/month")}</span>
                         </>
                       )}
                       <span className="text-violet-400">·</span>
-                      <span>{r.installments?.length || 0} repayment(s)</span>
+                      <span>{r.installments?.length || 0} {tr("repayment(s)")}</span>
                       {!!r.installments?.length && (
                         <button
                           type="button"
@@ -693,10 +694,10 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
                       <table className="w-full text-[11px]">
                         <thead className="bg-violet-50/60 text-slate-500">
                           <tr>
-                            <th className="text-left font-semibold px-3 py-1.5">Date</th>
-                            <th className="text-left font-semibold px-3 py-1.5">How</th>
-                            <th className="text-right font-semibold px-3 py-1.5">Repaid</th>
-                            <th className="text-right font-semibold px-3 py-1.5">Balance after</th>
+                            <th className="text-left font-semibold px-3 py-1.5">{tr("Date")}</th>
+                            <th className="text-left font-semibold px-3 py-1.5">{tr("How")}</th>
+                            <th className="text-right font-semibold px-3 py-1.5">{tr("Repaid")}</th>
+                            <th className="text-right font-semibold px-3 py-1.5">{tr("Balance after")}</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -747,7 +748,7 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
                               className="h-7 px-3 text-[11px] bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg"
                               onClick={() => (isLoan ? openEmi(r, true) : handleStatusChange(r._id, "Approved"))}
                             >
-                              <CheckCircle2 className="h-3 w-3 mr-1" /> Approve
+                              <CheckCircle2 className="h-3 w-3 mr-1" /> {tr("Approve")}
                             </Button>
                             <Button
                               size="sm"
@@ -755,7 +756,7 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
                               className="h-7 px-3 text-[11px] text-red-500 border-red-200 hover:bg-red-50 rounded-lg"
                               onClick={() => handleStatusChange(r._id, "Rejected")}
                             >
-                              <XCircle className="h-3 w-3 mr-1" /> Reject
+                              <XCircle className="h-3 w-3 mr-1" /> {tr("Reject")}
                             </Button>
                           </>
                         )}
@@ -776,7 +777,7 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
                             className="h-7 px-3 text-[11px] text-slate-600 border-slate-200 hover:bg-slate-50 rounded-lg"
                             onClick={() => openRepay(r)}
                           >
-                            <Wallet className="h-3 w-3 mr-1" /> Record Repayment
+                            <Wallet className="h-3 w-3 mr-1" /> {tr("Record Repayment")}
                           </Button>
                         )}
                         {/* Only super_admin can delete */}
@@ -812,17 +813,17 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
           <DialogHeader className="px-6 pt-6 pb-4 border-b border-slate-100 bg-gradient-to-r from-indigo-50/60 to-white shrink-0">
             <DialogTitle className="text-lg font-semibold flex items-center gap-2 text-slate-800">
               <HandCoins className="h-5 w-5 shrink-0 text-indigo-500" />
-              New Request
+              {tr("New Request")}
             </DialogTitle>
             <p className="text-sm text-slate-400 mt-0.5">
-              Submit an advance salary or loan request.
+              {tr("Submit an advance salary or loan request.")}
             </p>
           </DialogHeader>
 
           <div className="px-6 py-5 space-y-4 overflow-y-auto flex-1">
             {/* Request type toggle (fixed on the single-type screens) */}
             <div className={cn("space-y-1.5", only && "hidden")}>
-              <Label className="text-xs font-semibold text-slate-600">Request Type *</Label>
+              <Label className="text-xs font-semibold text-slate-600">{tr("Request Type *")}</Label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {(["Advance Salary", "Loan"] as RequestType[]).map((t) => (
                   <button
@@ -852,16 +853,16 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
             {/* Employee selector — super admin & admin only */}
             {canManage && (
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-slate-600">Employee *</Label>
+                <Label className="text-xs font-semibold text-slate-600">{tr("Employee *")}</Label>
                 <Select
                   value={form.employeeId}
                   onValueChange={(v) => setForm((f) => ({ ...f, employeeId: v }))}
                 >
                   <SelectTrigger className="h-9 rounded-lg bg-slate-50 border-slate-200 text-sm">
-                    <SelectValue placeholder="Select employee" />
+                    <SelectValue placeholder={tr("Select employee")} />
                   </SelectTrigger>
                   <SelectContent className="max-h-56 bg-white">
-                    {isSupervisor && <SelectItem value={SELF}>Myself</SelectItem>}
+                    {isSupervisor && <SelectItem value={SELF}>{tr("Myself")}</SelectItem>}
                     {employees
                       .filter((u) => {
                         const r =
@@ -880,7 +881,7 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
 
             {/* Amount */}
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-slate-600">Amount (₹) *</Label>
+              <Label className="text-xs font-semibold text-slate-600">{tr("Amount (₹) *")}</Label>
               <div className="relative">
                 <IndianRupee className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
                 <Input
@@ -893,14 +894,14 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
                 />
               </div>
               {form.amount !== "" && !(Number(form.amount) > 0) && (
-                <p className="text-[11px] text-red-600 font-semibold">Amount must be greater than ₹0</p>
+                <p className="text-[11px] text-red-600 font-semibold">{tr("Amount must be greater than ₹0")}</p>
               )}
               {form.type === "Advance Salary" && advanceLimit && (
                 <p className={cn("text-[11px]", overLimit ? "text-red-600 font-semibold" : "text-slate-500")}>
                   {advanceLimit.fixedSalary > 0 ? (
                     <>
-                      Available: ₹{advanceLimit.available.toLocaleString("en-IN")} of ₹
-                      {advanceLimit.maxAllowed.toLocaleString("en-IN")} ({advanceLimit.capPercent}% of fixed salary
+                      {tr("Available: ₹")}{advanceLimit.available.toLocaleString("en-IN")} {tr("of ₹")}
+                      {advanceLimit.maxAllowed.toLocaleString("en-IN")} ({advanceLimit.capPercent}{tr("% of fixed salary")}
                       {advanceLimit.outstanding > 0 && `, ₹${advanceLimit.outstanding.toLocaleString("en-IN")} already outstanding`})
                     </>
                   ) : (
@@ -913,10 +914,10 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
                   {loanLimit.fixedSalary <= 0
                     ? "No fixed salary is set for this employee, so a loan can't be requested yet."
                     : <>
-                        Max loan ₹{(loanLimit.maxAllowed || 0).toLocaleString("en-IN")} for a salary of ₹{loanLimit.fixedSalary.toLocaleString("en-IN")}
+                        {tr("Max loan ₹")}{(loanLimit.maxAllowed || 0).toLocaleString("en-IN")} {tr("for a salary of ₹")}{loanLimit.fixedSalary.toLocaleString("en-IN")}
                         {loanLimit.multiple ? ` (${loanLimit.multiple}× salary)` : ""}
                         {loanLimit.outstanding > 0 && ` · ₹${loanLimit.outstanding.toLocaleString("en-IN")} already outstanding`}
-                        {" "}· Available: ₹{(loanLimit.available || 0).toLocaleString("en-IN")}
+                        {" "}{tr("· Available: ₹")}{(loanLimit.available || 0).toLocaleString("en-IN")}
                       </>}
                 </p>
               )}
@@ -925,7 +926,7 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
 
             {/* Reason */}
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-slate-600">Reason *</Label>
+              <Label className="text-xs font-semibold text-slate-600">{tr("Reason *")}</Label>
               <Textarea
                 placeholder={
                   form.type === "Loan"
@@ -941,9 +942,9 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
 
             {/* Notes */}
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-slate-600">Notes (optional)</Label>
+              <Label className="text-xs font-semibold text-slate-600">{tr("Notes (optional)")}</Label>
               <Input
-                placeholder="Additional notes..."
+                placeholder={tr("Additional notes...")}
                 value={form.notes}
                 onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
                 className="h-9 rounded-lg bg-slate-50 border-slate-200 text-sm"
@@ -958,7 +959,7 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
               disabled={isSaving}
               className="rounded-lg font-semibold text-sm"
             >
-              Cancel
+              {tr("Cancel")}
             </Button>
             <Button
               onClick={handleSubmit}
@@ -973,7 +974,7 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
               ) : (
                 <Plus className="h-4 w-4" />
               )}
-              Submit Request
+              {tr("Submit Request")}
             </Button>
           </div>
         </DialogContent>
@@ -988,7 +989,7 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
             </DialogTitle>
             {emiTarget && (
               <p className="text-sm text-slate-500 mt-0.5">
-                {getEmployeeName(emiTarget.record.employeeId)} · Loan of ₹{emiLoanAmount.toLocaleString("en-IN")}
+                {getEmployeeName(emiTarget.record.employeeId)} {tr("· Loan of ₹")}{emiLoanAmount.toLocaleString("en-IN")}
               </p>
             )}
           </DialogHeader>
@@ -999,7 +1000,7 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
                 <span className="text-base font-bold text-slate-800">₹{emiBalance.toLocaleString("en-IN")}</span>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-slate-600">Fixed deduction from salary every month (₹) *</Label>
+                <Label className="text-xs font-semibold text-slate-600">{tr("Fixed deduction from salary every month (₹) *")}</Label>
                 <div className="relative">
                   <IndianRupee className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
                   <Input
@@ -1022,7 +1023,7 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
                         onClick={() => setEmiAmount(String(v))}
                         className="px-2.5 py-1 rounded-md border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-50"
                       >
-                        {m} months (₹{v.toLocaleString("en-IN")})
+                        {m} {tr("months (₹")}{v.toLocaleString("en-IN")})
                       </button>
                     );
                   })}
@@ -1036,13 +1037,13 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
                 </p>
               </div>
               <p className="text-[11px] text-slate-400 leading-relaxed">
-                Deducted when salary is generated and shown on the salary slip. If a month's salary is too low, only what's available is deducted and the rest carries forward.
+                {tr("Deducted when salary is generated and shown on the salary slip. If a month's salary is too low, only what's available is deducted and the rest carries forward.")}
               </p>
             </div>
           )}
           <div className="flex justify-end gap-3 px-6 py-4 border-t border-slate-100 bg-slate-50/50">
             <Button variant="ghost" onClick={() => setEmiTarget(null)} disabled={isSavingEmi} className="rounded-lg font-semibold text-sm">
-              Cancel
+              {tr("Cancel")}
             </Button>
             <Button onClick={handleSaveEmi} disabled={isSavingEmi || emiInvalid} className="rounded-lg text-white border-0 font-semibold shadow-sm px-6 text-sm bg-violet-500 hover:bg-violet-600">
               {isSavingEmi ? <RefreshCw className="h-4 w-4 animate-spin mr-1" /> : <CheckCircle2 className="h-4 w-4 mr-1" />}
@@ -1057,22 +1058,22 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
         <DialogContent className="max-w-sm rounded-2xl border border-slate-200 shadow-2xl bg-white p-0 overflow-hidden">
           <DialogHeader className="px-6 pt-6 pb-4 border-b border-slate-100">
             <DialogTitle className="text-lg font-semibold flex items-center gap-2 text-slate-800">
-              <Wallet className="h-5 w-5 text-emerald-500" /> Record Repayment
+              <Wallet className="h-5 w-5 text-emerald-500" /> {tr("Record Repayment")}
             </DialogTitle>
             {repayTarget && (
               <p className="text-sm text-slate-500 mt-0.5">
-                {getEmployeeName(repayTarget.employeeId)} · {repayTarget.type} of ₹{(repayTarget.amount || 0).toLocaleString("en-IN")}
+                {getEmployeeName(repayTarget.employeeId)} · {repayTarget.type} {tr("of ₹")}{(repayTarget.amount || 0).toLocaleString("en-IN")}
               </p>
             )}
           </DialogHeader>
           {repayTarget && (
             <div className="px-6 py-5 space-y-4">
               <div className="flex items-center justify-between rounded-lg bg-slate-50 border border-slate-100 px-3 py-2">
-                <span className="text-xs text-slate-500">Outstanding balance</span>
+                <span className="text-xs text-slate-500">{tr("Outstanding balance")}</span>
                 <span className="text-base font-bold text-slate-800">₹{outstandingOf(repayTarget).toLocaleString("en-IN")}</span>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-slate-600">Amount repaid (₹) *</Label>
+                <Label className="text-xs font-semibold text-slate-600">{tr("Amount repaid (₹) *")}</Label>
                 <div className="relative">
                   <IndianRupee className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
                   <Input
@@ -1107,9 +1108,9 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
                 </p>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-slate-600">Note (optional)</Label>
+                <Label className="text-xs font-semibold text-slate-600">{tr("Note (optional)")}</Label>
                 <Input
-                  placeholder="e.g. Paid in cash, bank transfer ref..."
+                  placeholder={tr("e.g. Paid in cash, bank transfer ref...")}
                   value={repayNote}
                   onChange={(e) => setRepayNote(e.target.value)}
                   className="h-9 rounded-lg bg-slate-50 border-slate-200 text-sm"
@@ -1119,11 +1120,11 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
           )}
           <div className="flex justify-end gap-3 px-6 py-4 border-t border-slate-100 bg-slate-50/50">
             <Button variant="ghost" onClick={() => setRepayTarget(null)} disabled={isRepaying} className="rounded-lg font-semibold text-sm">
-              Cancel
+              {tr("Cancel")}
             </Button>
             <Button onClick={handleRepay} disabled={isRepaying || repayInvalid} className="rounded-lg text-white border-0 font-semibold shadow-sm px-6 text-sm bg-emerald-500 hover:bg-emerald-600">
               {isRepaying ? <RefreshCw className="h-4 w-4 animate-spin mr-1" /> : <CheckCircle2 className="h-4 w-4 mr-1" />}
-              Save Repayment
+              {tr("Save Repayment")}
             </Button>
           </div>
         </DialogContent>

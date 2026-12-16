@@ -19,6 +19,7 @@ import {
   DialogFooter,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { tr } from "@/lib/i18nText";
 
 interface Connection {
   _id: string;
@@ -53,22 +54,22 @@ export function ConnectAccountPanel() {
     onSuccess: (result: Connection) => {
       if (result.app_id) {
         if (result.webhook_registered) {
-          toast({ title: "WhatsApp number connected", description: "Webhook registered automatically." });
+          toast({ title: tr("WhatsApp number connected"), description: tr("Webhook registered automatically.") });
         } else {
           toast({
-            title: "Number connected, but webhook registration failed",
+            title: tr("Number connected, but webhook registration failed"),
             description: result.webhook_registration_error || "Register it manually in Meta's dashboard instead.",
             variant: "destructive",
           });
         }
       } else {
-        toast({ title: "WhatsApp number connected" });
+        toast({ title: tr("WhatsApp number connected") });
       }
       setOpen(false);
       setForm({ phone_number_id: "", waba_id: "", access_token: "", app_secret: "", app_id: "" });
       queryClient.invalidateQueries({ queryKey: ["whatsapp-integrations"] });
     },
-    onError: (err: any) => toast({ title: "Connection failed", description: err.message, variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Connection failed"), description: err.message, variant: "destructive" }),
   });
 
   const updateTokenMutation = useMutation({
@@ -86,13 +87,13 @@ export function ConnectAccountPanel() {
             : { title: "Credentials updated, but webhook registration failed", description: result.webhook_registration_error, variant: "destructive" }
         );
       } else {
-        toast({ title: "Credentials updated" });
+        toast({ title: tr("Credentials updated") });
       }
       setTokenDialogFor(null);
       setTokenForm({ access_token: "", app_secret: "", app_id: "" });
       queryClient.invalidateQueries({ queryKey: ["whatsapp-integrations"] });
     },
-    onError: (err: any) => toast({ title: "Update failed", description: err.message, variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Update failed"), description: err.message, variant: "destructive" }),
   });
 
   const recheckMutation = useMutation({
@@ -105,7 +106,7 @@ export function ConnectAccountPanel() {
       );
       queryClient.invalidateQueries({ queryKey: ["whatsapp-integrations"] });
     },
-    onError: (err: any) => toast({ title: "Recheck failed", description: err.message, variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Recheck failed"), description: err.message, variant: "destructive" }),
   });
 
   const liveModeMutation = useMutation({
@@ -113,13 +114,13 @@ export function ConnectAccountPanel() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["whatsapp-integrations"] });
     },
-    onError: (err: any) => toast({ title: "Failed to update", description: err.message, variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Failed to update"), description: err.message, variant: "destructive" }),
   });
 
   const disconnectMutation = useMutation({
     mutationFn: (id: string) => whatsappService.disconnect(id),
     onSuccess: () => {
-      toast({ title: "Number disconnected" });
+      toast({ title: tr("Number disconnected") });
       queryClient.invalidateQueries({ queryKey: ["whatsapp-integrations"] });
     },
   });
@@ -128,7 +129,7 @@ export function ConnectAccountPanel() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <p className="text-sm text-muted-foreground">
-          Connect a WhatsApp Business Cloud API number to send and receive messages for this account.
+          {tr("Connect a WhatsApp Business Cloud API number to send and receive messages for this account.")}
         </p>
         <Dialog
           open={open}
@@ -138,56 +139,56 @@ export function ConnectAccountPanel() {
           }}
         >
           <DialogTrigger asChild>
-            <Button size="sm"><Plus className="h-4 w-4 mr-1" /> Connect Number</Button>
+            <Button size="sm"><Plus className="h-4 w-4 mr-1" /> {tr("Connect Number")}</Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Connect WhatsApp Number</DialogTitle>
+              <DialogTitle>{tr("Connect WhatsApp Number")}</DialogTitle>
             </DialogHeader>
             <div className="space-y-3">
               <div>
-                <Label>Phone Number ID</Label>
+                <Label>{tr("Phone Number ID")}</Label>
                 <Input
                   value={form.phone_number_id}
                   onChange={(e) => setForm({ ...form, phone_number_id: e.target.value })}
-                  placeholder="From Meta Business Manager"
+                  placeholder={tr("From Meta Business Manager")}
                 />
               </div>
               <div>
-                <Label>WhatsApp Business Account ID (WABA)</Label>
+                <Label>{tr("WhatsApp Business Account ID (WABA)")}</Label>
                 <Input value={form.waba_id} onChange={(e) => setForm({ ...form, waba_id: e.target.value })} />
               </div>
               <div>
-                <Label>Access Token</Label>
+                <Label>{tr("Access Token")}</Label>
                 <Input
                   type="password"
                   autoComplete="new-password"
                   value={form.access_token}
                   onChange={(e) => setForm({ ...form, access_token: e.target.value })}
-                  placeholder="Permanent system-user token"
+                  placeholder={tr("Permanent system-user token")}
                 />
               </div>
               <div>
-                <Label>App ID (optional)</Label>
+                <Label>{tr("App ID (optional)")}</Label>
                 <Input
                   value={form.app_id}
                   onChange={(e) => setForm({ ...form, app_id: e.target.value })}
-                  placeholder="Enables automatic webhook registration"
+                  placeholder={tr("Enables automatic webhook registration")}
                 />
               </div>
               <div>
-                <Label>App Secret {form.app_id ? "" : "(optional)"}</Label>
+                <Label>{tr("App Secret")} {form.app_id ? "" : "(optional)"}</Label>
                 <Input
                   type="password"
                   autoComplete="new-password"
                   value={form.app_secret}
                   onChange={(e) => setForm({ ...form, app_secret: e.target.value })}
-                  placeholder="Enables webhook signature verification + auto-registration"
+                  placeholder={tr("Enables webhook signature verification + auto-registration")}
                 />
               </div>
               {form.app_id && form.app_secret && (
                 <p className="text-xs text-muted-foreground">
-                  With both filled in, the webhook will be registered with Meta automatically — no need to set it up by hand in Meta's dashboard.
+                  {tr("With both filled in, the webhook will be registered with Meta automatically — no need to set it up by hand in Meta's dashboard.")}
                 </p>
               )}
             </div>
@@ -197,7 +198,7 @@ export function ConnectAccountPanel() {
                 disabled={connectMutation.isPending || !form.phone_number_id || !form.waba_id || !form.access_token}
               >
                 {connectMutation.isPending && <Loader2 className="h-4 w-4 mr-1 animate-spin" />}
-                Connect
+                {tr("Connect")}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -205,11 +206,11 @@ export function ConnectAccountPanel() {
       </div>
 
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">Loading…</p>
+        <p className="text-sm text-muted-foreground">{tr("Loading…")}</p>
       ) : connections.length === 0 ? (
         <Card>
           <CardContent className="py-8 text-center text-sm text-muted-foreground">
-            No WhatsApp number connected yet.
+            {tr("No WhatsApp number connected yet.")}
           </CardContent>
         </Card>
       ) : (
@@ -220,16 +221,16 @@ export function ConnectAccountPanel() {
                 <div>
                   <div className="font-medium">{c.display_phone_number || c.phone_number_id}</div>
                   <div className="text-xs text-muted-foreground">
-                    Token {c.access_token_masked} · WABA {c.waba_id}
+                    {tr("Token")} {c.access_token_masked} {tr("· WABA")} {c.waba_id}
                     {c.app_secret_configured && " · App Secret set"}
                   </div>
                   {c.app_id && (
                     <div className="text-xs mt-0.5">
                       {c.webhook_registered ? (
-                        <span className="text-green-600">Webhook registered automatically</span>
+                        <span className="text-green-600">{tr("Webhook registered automatically")}</span>
                       ) : (
                         <span className="text-destructive" title={c.webhook_registration_error}>
-                          Auto webhook registration failed — set it up manually in Meta's dashboard
+                          {tr("Auto webhook registration failed — set it up manually in Meta's dashboard")}
                         </span>
                       )}
                     </div>
@@ -240,7 +241,7 @@ export function ConnectAccountPanel() {
                     {c.is_live ? "Live" : "Safe mode"}
                   </Badge>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs text-muted-foreground">Live sends</span>
+                    <span className="text-xs text-muted-foreground">{tr("Live sends")}</span>
                     <Switch
                       checked={c.is_live}
                       onCheckedChange={(checked) => liveModeMutation.mutate({ id: c._id, isLive: checked })}
@@ -254,7 +255,7 @@ export function ConnectAccountPanel() {
                       onClick={() => recheckMutation.mutate(c._id)}
                     >
                       {recheckMutation.isPending && <Loader2 className="h-4 w-4 mr-1 animate-spin" />}
-                      Recheck Webhook
+                      {tr("Recheck Webhook")}
                     </Button>
                   )}
                   <Button
@@ -265,7 +266,7 @@ export function ConnectAccountPanel() {
                       setTokenDialogFor(c);
                     }}
                   >
-                    Update Token
+                    {tr("Update Token")}
                   </Button>
                   <Button variant="ghost" size="icon" onClick={() => disconnectMutation.mutate(c._id)}>
                     <Trash2 className="h-4 w-4 text-destructive" />
@@ -281,39 +282,39 @@ export function ConnectAccountPanel() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              Update Credentials — {tokenDialogFor?.display_phone_number || tokenDialogFor?.phone_number_id}
+              {tr("Update Credentials —")} {tokenDialogFor?.display_phone_number || tokenDialogFor?.phone_number_id}
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">
-              Fill in only what you want to change — leave a field blank to keep its current value.
+              {tr("Fill in only what you want to change — leave a field blank to keep its current value.")}
             </p>
             <div>
-              <Label>New Access Token</Label>
+              <Label>{tr("New Access Token")}</Label>
               <Input
                 type="password"
                 autoComplete="new-password"
                 value={tokenForm.access_token}
                 onChange={(e) => setTokenForm({ ...tokenForm, access_token: e.target.value })}
-                placeholder="e.g. replacing a temporary token with a permanent one"
+                placeholder={tr("e.g. replacing a temporary token with a permanent one")}
               />
             </div>
             <div>
-              <Label>New App Secret</Label>
+              <Label>{tr("New App Secret")}</Label>
               <Input
                 type="password"
                 autoComplete="new-password"
                 value={tokenForm.app_secret}
                 onChange={(e) => setTokenForm({ ...tokenForm, app_secret: e.target.value })}
-                placeholder="Enables webhook signature verification"
+                placeholder={tr("Enables webhook signature verification")}
               />
             </div>
             <div>
-              <Label>New App ID</Label>
+              <Label>{tr("New App ID")}</Label>
               <Input
                 value={tokenForm.app_id}
                 onChange={(e) => setTokenForm({ ...tokenForm, app_id: e.target.value })}
-                placeholder="Add this (with App Secret) to enable auto webhook registration"
+                placeholder={tr("Add this (with App Secret) to enable auto webhook registration")}
               />
             </div>
           </div>
@@ -323,7 +324,7 @@ export function ConnectAccountPanel() {
               disabled={updateTokenMutation.isPending || (!tokenForm.access_token && !tokenForm.app_secret && !tokenForm.app_id)}
             >
               {updateTokenMutation.isPending && <Loader2 className="h-4 w-4 mr-1 animate-spin" />}
-              Update
+              {tr("Update")}
             </Button>
           </DialogFooter>
         </DialogContent>

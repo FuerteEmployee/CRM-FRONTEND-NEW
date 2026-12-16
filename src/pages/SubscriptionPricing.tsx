@@ -11,6 +11,7 @@ import { useState, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import { publicService } from "@/api/services/public.service";
+import { tr } from "@/lib/i18nText";
 
 interface ChatMessage {
   from: "user" | "bot";
@@ -126,13 +127,13 @@ const SubscriptionPricing = () => {
         {/* Header */}
         <div className="text-center space-y-6 pt-8">
           <Badge className="bg-primary/10 text-primary hover:bg-primary/20 border-none px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest">
-            Flexible Pricing
+            {tr("Flexible Pricing")}
           </Badge>
           <h1 className="text-4xl md:text-5xl font-black text-foreground tracking-tight">
-            Subscription <span className="text-primary">Details</span>
+            {tr("Subscription")} <span className="text-primary">{tr("Details")}</span>
           </h1>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto font-medium">
-            Choose the perfect plan. Start free — upgrade when you're ready.
+            {tr("Choose the perfect plan. Start free — upgrade when you're ready.")}
           </p>
 
           {/* Billing Toggle */}
@@ -142,12 +143,12 @@ const SubscriptionPricing = () => {
                 className={cn("px-8 py-3 rounded-xl text-sm font-black transition-all duration-300 relative z-10",
                   billingCycle === "monthly" ? "text-foreground shadow-lg shadow-black/5" : "text-muted-foreground hover:text-foreground")}
                 onClick={() => setBillingCycle("monthly")}
-              >Monthly</button>
+              >{tr("Monthly")}</button>
               <button
                 className={cn("px-8 py-3 rounded-xl text-sm font-black transition-all duration-300 relative z-10",
                   billingCycle === "annually" ? "text-foreground shadow-lg shadow-black/5" : "text-muted-foreground hover:text-foreground")}
                 onClick={() => setBillingCycle("annually")}
-              >Annually</button>
+              >{tr("Annually")}</button>
               <div className={cn(
                 "absolute top-1.5 bottom-1.5 w-[50%] bg-background rounded-xl transition-transform duration-300 ease-out shadow-sm border border-border/50",
                 billingCycle === "annually" ? "translate-x-[calc(100%-12px)]" : "translate-x-0"
@@ -155,14 +156,14 @@ const SubscriptionPricing = () => {
             </div>
           </div>
           {billingCycle === "annually" && (
-            <p className="text-emerald-500 font-bold text-sm animate-in slide-in-from-top-2">Save up to 16% with annual billing!</p>
+            <p className="text-emerald-500 font-bold text-sm animate-in slide-in-from-top-2">{tr("Save up to 16% with annual billing!")}</p>
           )}
 
           {/* Search Bar */}
           <div className="relative max-w-md mx-auto mt-4">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Search plans or features..."
+              placeholder={tr("Search plans or features...")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-10 bg-background rounded-xl h-11 text-sm"
@@ -172,12 +173,12 @@ const SubscriptionPricing = () => {
 
         {/* Pricing Cards */}
         {isLoading ? (
-          <div className="text-center text-muted-foreground font-bold py-12 animate-pulse">Loading plans...</div>
+          <div className="text-center text-muted-foreground font-bold py-12 animate-pulse">{tr("Loading plans...")}</div>
         ) : filteredPlans.length === 0 ? (
           <div className="text-center text-muted-foreground py-16">
             <Search className="h-10 w-10 mx-auto mb-4 opacity-30" />
-            <p className="font-semibold">No plans match your search.</p>
-            <Button variant="ghost" className="mt-2 text-sm" onClick={() => setSearchQuery("")}>Clear Search</Button>
+            <p className="font-semibold">{tr("No plans match your search.")}</p>
+            <Button variant="ghost" className="mt-2 text-sm" onClick={() => setSearchQuery("")}>{tr("Clear Search")}</Button>
           </div>
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 pt-8 items-stretch">
@@ -213,7 +214,7 @@ const SubscriptionPricing = () => {
                     <div>
                       <h3 className="text-lg font-black leading-tight">{tier.name}</h3>
                       {selectedPlan === tier.name && (
-                        <span className="text-[10px] font-bold text-primary uppercase tracking-wider">✓ Selected</span>
+                        <span className="text-[10px] font-bold text-primary uppercase tracking-wider">{tr("✓ Selected")}</span>
                       )}
                     </div>
                   </div>
@@ -242,11 +243,11 @@ const SubscriptionPricing = () => {
                     onClick={(e) => { e.stopPropagation(); setSelectedPlan(tier.name); }}
                   >
                     {selectedPlan === tier.name ? (
-                      <><CheckCircle2 className="h-4 w-4" /> Selected Plan</>
+                      <><CheckCircle2 className="h-4 w-4" /> {tr("Selected Plan")}</>
                     ) : tier.price === 0 ? (
-                      <>Get Started Free <ArrowRight className="h-4 w-4" /></>
+                      <>{tr("Get Started Free")} <ArrowRight className="h-4 w-4" /></>
                     ) : (
-                      <>Select Plan <ArrowRight className="h-4 w-4" /></>
+                      <>{tr("Select Plan")} <ArrowRight className="h-4 w-4" /></>
                     )}
                   </Button>
 
@@ -256,7 +257,7 @@ const SubscriptionPricing = () => {
                   {/* Features — grows to fill remaining card height */}
                   <div className="flex-1">
                     <p className="text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground mb-3">
-                      What's included:
+                      {tr("What's included:")}
                     </p>
                     <ul className="space-y-2.5">
                       {tier.features.map((feature: string, fIndex: number) => (
@@ -283,8 +284,8 @@ const SubscriptionPricing = () => {
               <div className="flex items-center gap-2">
                 <Bot className="h-5 w-5" />
                 <div>
-                  <p className="text-sm font-bold">CRM Support</p>
-                  <p className="text-[10px] opacity-80">Typically replies instantly</p>
+                  <p className="text-sm font-bold">{tr("CRM Support")}</p>
+                  <p className="text-[10px] opacity-80">{tr("Typically replies instantly")}</p>
                 </div>
               </div>
               <button onClick={() => setChatOpen(false)} className="opacity-80 hover:opacity-100 transition-opacity">
@@ -313,7 +314,7 @@ const SubscriptionPricing = () => {
             <div className="px-3 py-3 border-t border-border bg-background flex items-center gap-2">
               <Input
                 className="text-xs h-9 rounded-xl flex-1"
-                placeholder="Type a message..."
+                placeholder={tr("Type a message...")}
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && sendMessage()}

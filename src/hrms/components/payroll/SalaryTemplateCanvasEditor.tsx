@@ -27,6 +27,7 @@ import {
   salaryTemplateService, SalaryTemplate, CanvasElement,
   ElementStyle, CanvasElementType,
 } from "@/hrms/services/salaryTemplateService";
+import { tr } from "@/lib/i18nText";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -616,8 +617,8 @@ function ElemPreview({ el, editingId, editingRef, onTextBlur }: {
         </div>
         <div style={{ textAlign: "right", flexShrink: 0 }}>
           <div style={{ fontSize: sf(el, 10, 20), opacity: 0.7, textTransform: "uppercase", letterSpacing: 1.5, fontWeight: 700, color: el.style.color || "#fff" }}>{titleLabel}</div>
-          <div style={{ fontSize: sf(el, 16, 20), fontWeight: "bold", marginTop: 2, color: el.style.color || "#fff" }}>June 2025</div>
-          <div style={{ fontSize: sf(el, 10, 20), opacity: 0.7, marginTop: 1, color: el.style.color || "#fff" }}>Pay Date: 30 Jun 2025</div>
+          <div style={{ fontSize: sf(el, 16, 20), fontWeight: "bold", marginTop: 2, color: el.style.color || "#fff" }}>{tr("June 2025")}</div>
+          <div style={{ fontSize: sf(el, 10, 20), opacity: 0.7, marginTop: 1, color: el.style.color || "#fff" }}>{tr("Pay Date: 30 Jun 2025")}</div>
         </div>
       </div>
     );
@@ -765,7 +766,7 @@ function ElemPreview({ el, editingId, editingRef, onTextBlur }: {
           <div style={{ fontSize: sf(el, 10.5), color: "#475569", fontWeight: 500 }}>{subtitle}</div>
         </div>
         <div style={{ textAlign: "right" }}>
-          <div style={{ fontSize: sf(el, 8), textTransform: "uppercase", color: nc, opacity: 0.7, letterSpacing: 1, fontWeight: 600 }}>Net Pay</div>
+          <div style={{ fontSize: sf(el, 8), textTransform: "uppercase", color: nc, opacity: 0.7, letterSpacing: 1, fontWeight: 600 }}>{tr("Net Pay")}</div>
           <div style={{ fontSize: sf(el, 28), fontWeight: 900, color: nc, lineHeight: 1.1 }}>{INR(SD.netPay)}</div>
         </div>
       </div>
@@ -978,7 +979,7 @@ function ElemPreview({ el, editingId, editingRef, onTextBlur }: {
     ? <img src={el.src} style={{ width: "100%", height: "100%", objectFit: "contain", borderRadius: el.style.borderRadius || 0 }} alt="" />
     : <div style={{ width: "100%", height: "100%", background: "#f1f5f9", border: "2px dashed #cbd5e1", borderRadius: el.style.borderRadius || 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, color: "#94a3b8", flexDirection: "column", gap: 4, userSelect: "none" }}>
         <span style={{ fontSize: 18 }}>🖼️</span>
-        <span>Upload or paste URL</span>
+        <span>{tr("Upload or paste URL")}</span>
       </div>;
   if (el.type === "rect") return <div style={{ ...cs, userSelect: "none" }} />;
   return null;
@@ -1082,7 +1083,7 @@ function RowsEditor({ el, onRowsChange }: {
   return (
     <Section label={isEarnings ? "Earning Rows" : "Deduction Rows"}>
       <p className="text-[10px] text-slate-400 mb-2">
-        <span className="text-red-500 font-bold">*</span> Required fields always show on payslip · Optional fields can be skipped
+        <span className="text-red-500 font-bold">*</span> {tr("Required fields always show on payslip · Optional fields can be skipped")}
       </p>
       <div className="space-y-1.5">
         {rows.map((row, idx) => (
@@ -1134,7 +1135,7 @@ function RowsEditor({ el, onRowsChange }: {
         className="mt-2 w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg border border-dashed border-slate-300 hover:border-green-400 hover:bg-green-50 text-slate-500 hover:text-green-700 text-xs font-medium transition-colors"
         onClick={addRow}
       >
-        <Plus className="h-3.5 w-3.5" /> Add Row
+        <Plus className="h-3.5 w-3.5" /> {tr("Add Row")}
       </button>
     </Section>
   );
@@ -1385,7 +1386,7 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
         if (cloudUrl) updateEl(id, { src: cloudUrl });
       } catch {
         // Cloudinary unavailable — keep the preview but warn
-        toast({ title: "Image stored locally — Cloudinary upload failed", variant: "destructive" });
+        toast({ title: tr("Image stored locally — Cloudinary upload failed"), variant: "destructive" });
       }
     };
     reader.readAsDataURL(file);
@@ -1401,7 +1402,7 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
   };
 
   const handleSave = async () => {
-    if (!templateName.trim()) { toast({ title: "Template name is required", variant: "destructive" }); return; }
+    if (!templateName.trim()) { toast({ title: tr("Template name is required"), variant: "destructive" }); return; }
     setIsSaving(true);
     try {
       const htmlTemplate = serializeElementsToHtml(elements, canvasBg, canvasW, canvasH);
@@ -1437,7 +1438,7 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
           className="text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg h-8 gap-1.5 text-xs font-medium flex-shrink-0"
           onClick={onBack}
         >
-          <ChevronLeft className="h-4 w-4" /> Back
+          <ChevronLeft className="h-4 w-4" /> {tr("Back")}
         </Button>
         <div className="w-px h-5 bg-slate-200" />
 
@@ -1446,17 +1447,17 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
           className="border border-slate-300 rounded-lg px-3 h-8 text-sm font-semibold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-green-500 bg-white w-40"
           value={templateName}
           onChange={e => setTemplateName(e.target.value)}
-          placeholder="Template Name"
+          placeholder={tr("Template Name")}
         />
         <div className="flex items-center gap-1.5">
-          <span className="text-xs text-slate-500 font-medium">Default</span>
+          <span className="text-xs text-slate-500 font-medium">{tr("Default")}</span>
           <Switch checked={isDefault} onCheckedChange={setIsDefault} />
         </div>
         <div className="w-px h-5 bg-slate-200" />
 
         {/* Paper Size */}
         <div className="flex items-center gap-1">
-          <span className="text-xs text-slate-500 font-medium">Page</span>
+          <span className="text-xs text-slate-500 font-medium">{tr("Page")}</span>
           <Select value={paperSize} onValueChange={handlePaperSizeChange}>
             <SelectTrigger className="h-7 text-xs rounded-lg border-slate-200 bg-white w-20">
               <SelectValue />
@@ -1486,7 +1487,7 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
         {/* Undo / Redo */}
         <div className="flex items-center gap-0.5">
           <button
-            title="Undo (Ctrl+Z)"
+            title={tr("Undo (Ctrl+Z)")}
             disabled={!canUndo}
             className="h-7 w-7 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             onClick={undo}
@@ -1494,7 +1495,7 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
             <Undo2 className="h-3.5 w-3.5" />
           </button>
           <button
-            title="Redo (Ctrl+Y)"
+            title={tr("Redo (Ctrl+Y)")}
             disabled={!canRedo}
             className="h-7 w-7 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             onClick={redo}
@@ -1507,7 +1508,7 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
         {/* Zoom */}
         <div className="flex items-center gap-0.5">
           <button
-            title="Zoom out"
+            title={tr("Zoom out")}
             className="h-7 w-7 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 transition-colors"
             onClick={() => setScale(s => Math.max(0.25, s - 0.1))}
           >
@@ -1515,7 +1516,7 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
           </button>
           <span className="text-[10px] text-slate-500 font-mono w-9 text-center">{Math.round(scale * 100)}%</span>
           <button
-            title="Zoom in"
+            title={tr("Zoom in")}
             className="h-7 w-7 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 transition-colors"
             onClick={() => setScale(s => Math.min(2, s + 0.1))}
           >
@@ -1527,25 +1528,25 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
         {/* Grid */}
         <div className="flex items-center gap-1">
           <button
-            title="Toggle grid"
+            title={tr("Toggle grid")}
             className={`h-7 px-2 flex items-center gap-1 rounded-lg text-xs font-medium transition-colors ${showGrid ? "bg-indigo-100 text-indigo-700" : "hover:bg-slate-100 text-slate-500"}`}
             onClick={() => setShowGrid(g => !g)}
           >
-            <Grid3x3 className="h-3.5 w-3.5" /> Grid
+            <Grid3x3 className="h-3.5 w-3.5" /> {tr("Grid")}
           </button>
           <button
-            title="Snap to grid"
+            title={tr("Snap to grid")}
             className={`h-7 px-2 flex items-center gap-1 rounded-lg text-xs font-medium transition-colors ${snapGrid ? "bg-green-100 text-green-700" : "hover:bg-slate-100 text-slate-500"}`}
             onClick={() => setSnapGrid(s => !s)}
           >
-            Snap
+            {tr("Snap")}
           </button>
         </div>
 
         {/* Right side */}
         <div className="ml-auto flex items-center gap-2">
           <div className="flex items-center gap-1.5 text-xs text-slate-500">
-            <span className="font-medium">BG</span>
+            <span className="font-medium">{tr("BG")}</span>
             <input type="color" value={canvasBg} onChange={e => setCanvasBg(e.target.value)}
               className="h-7 w-7 rounded-md cursor-pointer border border-slate-300 p-0.5 bg-white"
             />
@@ -1562,7 +1563,7 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
             }} />
           </label>
           {bgImage && (
-            <button onClick={() => setBgImage("")} className="text-red-400 hover:text-red-600 text-xs font-bold" title="Remove BG image">✕</button>
+            <button onClick={() => setBgImage("")} className="text-red-400 hover:text-red-600 text-xs font-bold" title={tr("Remove BG image")}>✕</button>
           )}
           <div className="w-px h-5 bg-slate-200" />
           <Button size="sm" className="gradient-primary text-white rounded-lg h-8 gap-1.5 text-xs px-4 font-semibold flex-shrink-0" onClick={handleSave} disabled={isSaving}>
@@ -1599,8 +1600,8 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
           ))}
           <div className="px-3 mt-1">
             <div className="border-t border-slate-100 pt-3">
-              <p className="text-[10px] text-slate-400 leading-relaxed">Click to add · Drag to move · Corner handles to resize</p>
-              <p className="text-[10px] text-slate-400 mt-1">Double-click text to edit · Del to delete</p>
+              <p className="text-[10px] text-slate-400 leading-relaxed">{tr("Click to add · Drag to move · Corner handles to resize")}</p>
+              <p className="text-[10px] text-slate-400 mt-1">{tr("Double-click text to edit · Del to delete")}</p>
             </div>
           </div>
         </div>
@@ -1624,19 +1625,16 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
               <div className="flex-1 min-w-0">
                 {initialElements?.length ? (
                   <>
-                    <p className="font-bold text-sm mb-0.5">Template elements generated from your salary slip!</p>
+                    <p className="font-bold text-sm mb-0.5">{tr("Template elements generated from your salary slip!")}</p>
                     <p className="text-white/80 leading-relaxed">
-                      All standard salary sections have been created as <strong className="text-white">real editable elements</strong>.
-                      Drag to reposition, resize, or click any element to customise its style, color, and content.
-                      Add or remove sections from the left palette as needed, then save.
+                      {tr("All standard salary sections have been created as")} <strong className="text-white">{tr("real editable elements")}</strong>{tr(". Drag to reposition, resize, or click any element to customise its style, color, and content. Add or remove sections from the left palette as needed, then save.")}
                     </p>
                   </>
                 ) : (
                   <>
-                    <p className="font-bold text-sm mb-0.5">Your salary slip is loaded as the background</p>
+                    <p className="font-bold text-sm mb-0.5">{tr("Your salary slip is loaded as the background")}</p>
                     <p className="text-white/80 leading-relaxed">
-                      Now <strong className="text-white">add Dynamic Field elements</strong> from the left panel and
-                      position them over the correct spots. Use the <strong className="text-white">opacity slider</strong> to dim the image while you work.
+                      {tr("Now")} <strong className="text-white">{tr("add Dynamic Field elements")}</strong> {tr("from the left panel and position them over the correct spots. Use the")} <strong className="text-white">{tr("opacity slider")}</strong> {tr("to dim the image while you work.")}
                     </p>
                   </>
                 )}
@@ -1651,7 +1649,7 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
                 <button
                   className="text-white/60 hover:text-white text-lg leading-none px-1"
                   onClick={() => setShowImportHelper(false)}
-                  title="Dismiss"
+                  title={tr("Dismiss")}
                 >×</button>
               </div>
             </div>
@@ -1762,8 +1760,8 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
                 <div className="h-10 w-10 rounded-xl bg-slate-100 flex items-center justify-center mb-3">
                   <LayoutTemplate className="h-5 w-5 text-slate-400" />
                 </div>
-                <p className="text-xs font-semibold text-slate-500">No element selected</p>
-                <p className="text-[11px] text-slate-400 mt-1">Click an element to edit its properties</p>
+                <p className="text-xs font-semibold text-slate-500">{tr("No element selected")}</p>
+                <p className="text-[11px] text-slate-400 mt-1">{tr("Click an element to edit its properties")}</p>
               </div>
 
               <Section label="Canvas Background Image">
@@ -1797,7 +1795,7 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
                     </div>
                     <div>
                       <Label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block mb-1">
-                        Opacity — {Math.round(bgOpacity * 100)}%
+                        {tr("Opacity —")} {Math.round(bgOpacity * 100)}%
                       </Label>
                       <Slider min={0.05} max={1} step={0.05} value={[bgOpacity]}
                         onValueChange={([v]) => setBgOpacity(v)} className="mt-1" />
@@ -1817,9 +1815,9 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
                     onClick={() => updateEl(selectedEl.elId, { locked: !selectedEl.locked })}>
                     {selectedEl.locked ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
                   </button>
-                  <button title="Duplicate" className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                  <button title={tr("Duplicate")} className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600"
                     onClick={() => duplicateEl(selectedEl.elId)}><Copy className="h-3.5 w-3.5" /></button>
-                  <button title="Delete" className="p-1.5 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-500"
+                  <button title={tr("Delete")} className="p-1.5 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-500"
                     onClick={() => { setElements(prev => prev.filter(e => e.elId !== selectedEl.elId)); setSelectedId(null); }}>
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -1837,11 +1835,11 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
                 <div className="mt-2 flex gap-1.5">
                   <button className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs text-slate-600 font-medium"
                     onClick={() => setElements(prev => prev.map(e => e.elId === selectedEl.elId ? { ...e, zIndex: Math.max(0, e.zIndex - 1) } : e))}>
-                    <ArrowDown className="h-3 w-3" /> Back
+                    <ArrowDown className="h-3 w-3" /> {tr("Back")}
                   </button>
                   <button className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs text-slate-600 font-medium"
                     onClick={() => setElements(prev => prev.map(e => e.elId === selectedEl.elId ? { ...e, zIndex: e.zIndex + 1 } : e))}>
-                    <ArrowUp className="h-3 w-3" /> Front
+                    <ArrowUp className="h-3 w-3" /> {tr("Front")}
                   </button>
                 </div>
               </Section>
@@ -1878,7 +1876,7 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
                     placeholder={SECTION_DEFAULTS[selectedEl.type] || "Section title…"}
                     onChange={e => updateEl(selectedEl.elId, { content: e.target.value })}
                   />
-                  <p className="text-[10px] text-slate-400 mt-1">Leave empty to use default</p>
+                  <p className="text-[10px] text-slate-400 mt-1">{tr("Leave empty to use default")}</p>
                 </Section>
               )}
 
@@ -1903,12 +1901,12 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
                   {selectedEl.src && (
                     <div className="flex items-center justify-between mb-2 p-1.5 rounded-lg bg-slate-50 border border-slate-200">
                       <img src={selectedEl.src} className="h-8 max-w-[80px] object-contain" alt="logo" />
-                      <button className="text-slate-400 hover:text-red-400 text-xs" onClick={() => updateEl(selectedEl.elId, { src: undefined })}>✕ Remove</button>
+                      <button className="text-slate-400 hover:text-red-400 text-xs" onClick={() => updateEl(selectedEl.elId, { src: undefined })}>{tr("✕ Remove")}</button>
                     </div>
                   )}
                   <div className="space-y-1.5">
-                    <EdField label="Company Name" value={getED(selectedEl, "companyName", "")} onChange={v => updateED(selectedEl.elId, "companyName", v)} placeholder="Company Name" />
-                    <EdField label="Address / Tagline" value={getED(selectedEl, "companyAddress", "")} onChange={v => updateED(selectedEl.elId, "companyAddress", v)} placeholder="Street, City · email" />
+                    <EdField label="Company Name" value={getED(selectedEl, "companyName", "")} onChange={v => updateED(selectedEl.elId, "companyName", v)} placeholder={tr("Company Name")} />
+                    <EdField label="Address / Tagline" value={getED(selectedEl, "companyAddress", "")} onChange={v => updateED(selectedEl.elId, "companyAddress", v)} placeholder={tr("Street, City · email")} />
                   </div>
                 </Section>
               )}
@@ -1927,8 +1925,8 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
                 <>
                   <Section label="Column Labels">
                     <div className="space-y-1.5">
-                      <EdField label="Column 1 (Component)" value={getED(selectedEl, "col1", "")} onChange={v => updateED(selectedEl.elId, "col1", v)} placeholder="Component" />
-                      <EdField label="Column 2 (Amount)" value={getED(selectedEl, "col2", "")} onChange={v => updateED(selectedEl.elId, "col2", v)} placeholder="Amount" />
+                      <EdField label="Column 1 (Component)" value={getED(selectedEl, "col1", "")} onChange={v => updateED(selectedEl.elId, "col1", v)} placeholder={tr("Component")} />
+                      <EdField label="Column 2 (Amount)" value={getED(selectedEl, "col2", "")} onChange={v => updateED(selectedEl.elId, "col2", v)} placeholder={tr("Amount")} />
                       <EdField
                         label="Total Row Label"
                         value={getED(selectedEl, "total", "")}
@@ -1947,7 +1945,7 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
               {selectedEl.type === "netPayBar" && (
                 <Section label="Subtitle Text">
                   <EdField label="Subtitle" value={getED(selectedEl, "subtitle", "")} onChange={v => updateED(selectedEl.elId, "subtitle", v)} placeholder="Gross {{grossSalary}} − Deductions {{totalDeductions}}" />
-                  <p className="text-[10px] text-slate-400 mt-1">Use {`{{grossSalary}}`} and {`{{totalDeductions}}`} for values</p>
+                  <p className="text-[10px] text-slate-400 mt-1">{tr("Use")} {`{{grossSalary}}`} and {`{{totalDeductions}}`} {tr("for values")}</p>
                 </Section>
               )}
 
@@ -1964,10 +1962,10 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
               {selectedEl.type === "leaveTable" && (
                 <Section label="Column Headers">
                   <div className="grid grid-cols-2 gap-1.5">
-                    <EdField label="Column 1" value={getED(selectedEl, "col1", "")} onChange={v => updateED(selectedEl.elId, "col1", v)} placeholder="Leave Type" />
-                    <EdField label="Column 2" value={getED(selectedEl, "col2", "")} onChange={v => updateED(selectedEl.elId, "col2", v)} placeholder="Entitled" />
-                    <EdField label="Column 3" value={getED(selectedEl, "col3", "")} onChange={v => updateED(selectedEl.elId, "col3", v)} placeholder="Taken" />
-                    <EdField label="Column 4" value={getED(selectedEl, "col4", "")} onChange={v => updateED(selectedEl.elId, "col4", v)} placeholder="Balance" />
+                    <EdField label="Column 1" value={getED(selectedEl, "col1", "")} onChange={v => updateED(selectedEl.elId, "col1", v)} placeholder={tr("Leave Type")} />
+                    <EdField label="Column 2" value={getED(selectedEl, "col2", "")} onChange={v => updateED(selectedEl.elId, "col2", v)} placeholder={tr("Entitled")} />
+                    <EdField label="Column 3" value={getED(selectedEl, "col3", "")} onChange={v => updateED(selectedEl.elId, "col3", v)} placeholder={tr("Taken")} />
+                    <EdField label="Column 4" value={getED(selectedEl, "col4", "")} onChange={v => updateED(selectedEl.elId, "col4", v)} placeholder={tr("Balance")} />
                   </div>
                 </Section>
               )}
@@ -1975,10 +1973,10 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
               {selectedEl.type === "bankGrid" && (
                 <Section label="Field Labels">
                   <div className="grid grid-cols-2 gap-1.5">
-                    <EdField label="Field 1" value={getED(selectedEl, "f1", "")} onChange={v => updateED(selectedEl.elId, "f1", v)} placeholder="Bank Name" />
-                    <EdField label="Field 2" value={getED(selectedEl, "f2", "")} onChange={v => updateED(selectedEl.elId, "f2", v)} placeholder="Account Number" />
-                    <EdField label="Field 3" value={getED(selectedEl, "f3", "")} onChange={v => updateED(selectedEl.elId, "f3", v)} placeholder="IFSC Code" />
-                    <EdField label="Field 4" value={getED(selectedEl, "f4", "")} onChange={v => updateED(selectedEl.elId, "f4", v)} placeholder="Payment Mode" />
+                    <EdField label="Field 1" value={getED(selectedEl, "f1", "")} onChange={v => updateED(selectedEl.elId, "f1", v)} placeholder={tr("Bank Name")} />
+                    <EdField label="Field 2" value={getED(selectedEl, "f2", "")} onChange={v => updateED(selectedEl.elId, "f2", v)} placeholder={tr("Account Number")} />
+                    <EdField label="Field 3" value={getED(selectedEl, "f3", "")} onChange={v => updateED(selectedEl.elId, "f3", v)} placeholder={tr("IFSC Code")} />
+                    <EdField label="Field 4" value={getED(selectedEl, "f4", "")} onChange={v => updateED(selectedEl.elId, "f4", v)} placeholder={tr("Payment Mode")} />
                   </div>
                 </Section>
               )}
@@ -1988,20 +1986,20 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
                 <Section label="Typography">
                   {/* Font family */}
                   <div className="mb-2">
-                    <Label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block mb-1">Font Family</Label>
+                    <Label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block mb-1">{tr("Font Family")}</Label>
                     <Select value={selectedEl.style.fontFamily || "_default"} onValueChange={v => updateStyle(selectedEl.elId, { fontFamily: v === "_default" ? undefined : v })}>
                       <SelectTrigger className="h-7 text-xs rounded-lg border-slate-200 bg-white text-slate-800"><SelectValue /></SelectTrigger>
                       <SelectContent className="rounded-xl z-[200]">
-                        <SelectItem value="_default" className="text-xs">Default (System Sans)</SelectItem>
-                        <SelectItem value="Arial, sans-serif" className="text-xs">Arial</SelectItem>
-                        <SelectItem value="'Times New Roman', serif" className="text-xs font-serif">Times New Roman</SelectItem>
-                        <SelectItem value="Georgia, serif" className="text-xs font-serif">Georgia</SelectItem>
-                        <SelectItem value="'Courier New', monospace" className="text-xs font-mono">Courier New</SelectItem>
-                        <SelectItem value="Verdana, sans-serif" className="text-xs">Verdana</SelectItem>
-                        <SelectItem value="Trebuchet MS, sans-serif" className="text-xs">Trebuchet MS</SelectItem>
-                        <SelectItem value="Tahoma, sans-serif" className="text-xs">Tahoma</SelectItem>
-                        <SelectItem value="serif" className="text-xs font-serif">Serif</SelectItem>
-                        <SelectItem value="monospace" className="text-xs font-mono">Monospace</SelectItem>
+                        <SelectItem value="_default" className="text-xs">{tr("Default (System Sans)")}</SelectItem>
+                        <SelectItem value="Arial, sans-serif" className="text-xs">{tr("Arial")}</SelectItem>
+                        <SelectItem value="'Times New Roman', serif" className="text-xs font-serif">{tr("Times New Roman")}</SelectItem>
+                        <SelectItem value="Georgia, serif" className="text-xs font-serif">{tr("Georgia")}</SelectItem>
+                        <SelectItem value="'Courier New', monospace" className="text-xs font-mono">{tr("Courier New")}</SelectItem>
+                        <SelectItem value="Verdana, sans-serif" className="text-xs">{tr("Verdana")}</SelectItem>
+                        <SelectItem value="Trebuchet MS, sans-serif" className="text-xs">{tr("Trebuchet MS")}</SelectItem>
+                        <SelectItem value="Tahoma, sans-serif" className="text-xs">{tr("Tahoma")}</SelectItem>
+                        <SelectItem value="serif" className="text-xs font-serif">{tr("Serif")}</SelectItem>
+                        <SelectItem value="monospace" className="text-xs font-mono">{tr("Monospace")}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -2010,25 +2008,25 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
                   <NumInput label="Font Size (px)" value={selectedEl.style.fontSize} onChange={v => updateStyle(selectedEl.elId, { fontSize: v })} min={6} max={240} />
                   <div className="mt-2 flex gap-1">
                     <button
-                      title="Bold"
+                      title={tr("Bold")}
                       className={`flex-1 h-7 rounded-lg text-xs flex items-center justify-center font-bold transition-colors ${(selectedEl.style.fontWeight === "bold" || selectedEl.style.fontWeight === "700") ? "bg-green-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
                       onClick={() => updateStyle(selectedEl.elId, { fontWeight: (selectedEl.style.fontWeight === "bold" || selectedEl.style.fontWeight === "700") ? "normal" : "bold" })}>
                       <Bold className="h-3 w-3" />
                     </button>
                     <button
-                      title="Italic"
+                      title={tr("Italic")}
                       className={`flex-1 h-7 rounded-lg text-xs flex items-center justify-center italic transition-colors ${selectedEl.style.fontStyle === "italic" ? "bg-green-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
                       onClick={() => updateStyle(selectedEl.elId, { fontStyle: selectedEl.style.fontStyle === "italic" ? "normal" : "italic" })}>
                       <Italic className="h-3 w-3" />
                     </button>
                     <button
-                      title="Underline"
+                      title={tr("Underline")}
                       className={`flex-1 h-7 rounded-lg text-xs flex items-center justify-center underline transition-colors ${selectedEl.style.textDecoration === "underline" ? "bg-green-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
                       onClick={() => updateStyle(selectedEl.elId, { textDecoration: selectedEl.style.textDecoration === "underline" ? "none" : "underline" })}>
                       <Underline className="h-3 w-3" />
                     </button>
                     <button
-                      title="Strikethrough"
+                      title={tr("Strikethrough")}
                       className={`flex-1 h-7 rounded-lg text-xs flex items-center justify-center line-through transition-colors ${selectedEl.style.textDecoration === "line-through" ? "bg-green-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
                       onClick={() => updateStyle(selectedEl.elId, { textDecoration: selectedEl.style.textDecoration === "line-through" ? "none" : "line-through" })}>
                       <Strikethrough className="h-3 w-3" />
@@ -2051,7 +2049,7 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
 
                   {/* Text transform */}
                   <div className="mt-1.5">
-                    <Label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block mb-1">Transform</Label>
+                    <Label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block mb-1">{tr("Transform")}</Label>
                     <div className="flex gap-1">
                       {([
                         { v: "none",       label: "aA" },
@@ -2069,7 +2067,7 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
 
                   {/* Text color */}
                   <div className="mt-2">
-                    <Label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block mb-1">Text Color</Label>
+                    <Label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block mb-1">{tr("Text Color")}</Label>
                     <div className="flex items-center gap-2">
                       <input type="color" value={selectedEl.style.color || "#000000"} onChange={e => updateStyle(selectedEl.elId, { color: e.target.value })}
                         className="h-7 w-7 rounded-md cursor-pointer border border-slate-300 p-0.5 bg-white flex-shrink-0" />
@@ -2081,13 +2079,13 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
                   {/* Letter spacing + Line height */}
                   <div className="mt-2 grid grid-cols-2 gap-2">
                     <div>
-                      <Label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block mb-1">Letter Spacing</Label>
+                      <Label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block mb-1">{tr("Letter Spacing")}</Label>
                       <Input type="number" step="0.5" min={-2} max={20} value={selectedEl.style.letterSpacing ?? 0}
                         className="h-7 text-xs rounded-lg border-slate-200 bg-white text-slate-800 font-mono"
                         onChange={e => updateStyle(selectedEl.elId, { letterSpacing: Number(e.target.value) })} />
                     </div>
                     <div>
-                      <Label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block mb-1">Line Height</Label>
+                      <Label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block mb-1">{tr("Line Height")}</Label>
                       <Input type="number" step="0.1" min={0.8} max={4} value={selectedEl.style.lineHeight ?? 1.4}
                         className="h-7 text-xs rounded-lg border-slate-200 bg-white text-slate-800 font-mono"
                         onChange={e => updateStyle(selectedEl.elId, { lineHeight: Number(e.target.value) })} />
@@ -2113,12 +2111,12 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
                   </div>
                   <div className="mt-2">
                     <Label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block mb-1">
-                      Opacity — {Math.round((selectedEl.style.opacity ?? 1) * 100)}%
+                      {tr("Opacity —")} {Math.round((selectedEl.style.opacity ?? 1) * 100)}%
                     </Label>
                     <Slider min={0} max={1} step={0.01} value={[selectedEl.style.opacity ?? 1]}
                       onValueChange={([v]) => updateStyle(selectedEl.elId, { opacity: v })} className="mt-1" />
                   </div>
-                  <p className="text-[10px] text-slate-400 mt-2">Tip: hold Shift while resizing to keep a square</p>
+                  <p className="text-[10px] text-slate-400 mt-2">{tr("Tip: hold Shift while resizing to keep a square")}</p>
                 </Section>
               )}
 
@@ -2147,7 +2145,7 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
                     ))}
                   </div>
                   <Label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block mt-2 mb-1">
-                    Opacity — {Math.round((selectedEl.style.opacity ?? 1) * 100)}%
+                    {tr("Opacity —")} {Math.round((selectedEl.style.opacity ?? 1) * 100)}%
                   </Label>
                   <Slider min={0} max={1} step={0.01} value={[selectedEl.style.opacity ?? 1]}
                     onValueChange={([v]) => updateStyle(selectedEl.elId, { opacity: v })} className="mt-1" />
@@ -2157,9 +2155,9 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
               {/* Signature Line */}
               {selectedEl.type === "signatureLine" && (
                 <Section label="Signature Line">
-                  <EdField label="Label Text" value={getED(selectedEl, "label", "")} onChange={v => updateED(selectedEl.elId, "label", v)} placeholder="Authorized Signature" />
+                  <EdField label="Label Text" value={getED(selectedEl, "label", "")} onChange={v => updateED(selectedEl.elId, "label", v)} placeholder={tr("Authorized Signature")} />
                   <div className="mt-2">
-                    <Label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block mb-1">Line Color</Label>
+                    <Label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block mb-1">{tr("Line Color")}</Label>
                     <div className="flex items-center gap-2">
                       <input type="color"
                         value={selectedEl.style.borderColor || "#94a3b8"}
@@ -2182,11 +2180,11 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
                   <Input
                     className="h-7 text-xs rounded-lg border-slate-200 bg-white text-slate-800"
                     value={selectedEl.content || ""}
-                    placeholder="CONFIDENTIAL"
+                    placeholder={tr("CONFIDENTIAL")}
                     onChange={e => { pushUndo(); setElements(prev => prev.map(el => el.elId === selectedEl.elId ? { ...el, content: e.target.value } : el)); }}
                   />
                   <div className="mt-2">
-                    <Label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block mb-1">Color</Label>
+                    <Label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block mb-1">{tr("Color")}</Label>
                     <div className="flex items-center gap-2">
                       <input type="color" value={selectedEl.style.color || "#e2e8f0"}
                         onChange={e => updateStyle(selectedEl.elId, { color: e.target.value })}
@@ -2197,7 +2195,7 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
                     </div>
                   </div>
                   <Label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block mt-2 mb-1">
-                    Opacity — {Math.round((selectedEl.style.opacity ?? 0.18) * 100)}%
+                    {tr("Opacity —")} {Math.round((selectedEl.style.opacity ?? 0.18) * 100)}%
                   </Label>
                   <Slider min={0.02} max={1} step={0.02} value={[selectedEl.style.opacity ?? 0.18]}
                     onValueChange={([v]) => updateStyle(selectedEl.elId, { opacity: v })} />
@@ -2207,9 +2205,9 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
               {/* QR Placeholder */}
               {selectedEl.type === "qrPlaceholder" && (
                 <Section label="QR Code Label">
-                  <EdField label="Label" value={getED(selectedEl, "label", "")} onChange={v => updateED(selectedEl.elId, "label", v)} placeholder="QR Code" />
+                  <EdField label="Label" value={getED(selectedEl, "label", "")} onChange={v => updateED(selectedEl.elId, "label", v)} placeholder={tr("QR Code")} />
                   <div className="mt-2">
-                    <Label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block mb-1">Color</Label>
+                    <Label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block mb-1">{tr("Color")}</Label>
                     <div className="flex items-center gap-2">
                       <input type="color" value={selectedEl.style.borderColor || "#94a3b8"}
                         onChange={e => updateStyle(selectedEl.elId, { borderColor: e.target.value })}
@@ -2225,7 +2223,7 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
               {/* Divider — color + rotate */}
               {selectedEl.type === "divider" && (
                 <Section label="Divider">
-                  <Label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block mb-1">Color</Label>
+                  <Label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block mb-1">{tr("Color")}</Label>
                   <div className="flex items-center gap-2 mb-2">
                     <input type="color"
                       value={selectedEl.style.backgroundColor || "#e2e8f0"}
@@ -2243,7 +2241,7 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
                     onClick={() => updateEl(selectedEl.elId, { width: selectedEl.height, height: selectedEl.width })}
                   >
                     <RotateCw className="h-3.5 w-3.5" />
-                    Rotate 90° {selectedEl.width < selectedEl.height ? "(→ Horizontal)" : "(→ Vertical)"}
+                    {tr("Rotate 90°")} {selectedEl.width < selectedEl.height ? "(→ Horizontal)" : "(→ Vertical)"}
                   </button>
                 </Section>
               )}
@@ -2257,11 +2255,11 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
                     <Input className="h-7 text-xs rounded-lg border-slate-200 bg-white text-slate-800 font-mono flex-1" value={selectedEl.style.backgroundColor || ""}
                       placeholder="transparent" onChange={e => updateStyle(selectedEl.elId, { backgroundColor: e.target.value || undefined })} />
                     <button className="text-slate-400 hover:text-red-400 text-xs w-5 h-7 flex items-center justify-center flex-shrink-0"
-                      title="Clear" onClick={() => updateStyle(selectedEl.elId, { backgroundColor: undefined })}>✕</button>
+                      title={tr("Clear")} onClick={() => updateStyle(selectedEl.elId, { backgroundColor: undefined })}>✕</button>
                   </div>
                   <div className="mt-2">
                     <Label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block mb-1">
-                      Opacity — {Math.round((selectedEl.style.opacity ?? 1) * 100)}%
+                      {tr("Opacity —")} {Math.round((selectedEl.style.opacity ?? 1) * 100)}%
                     </Label>
                     <Slider min={0} max={1} step={0.01} value={[selectedEl.style.opacity ?? 1]}
                       onValueChange={([v]) => updateStyle(selectedEl.elId, { opacity: v })} className="mt-1" />
@@ -2277,7 +2275,7 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
                 </div>
                 {selectedEl.type !== "circle" && (
                   <div className="mt-2">
-                    <Label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block mb-1.5">Radius Presets</Label>
+                    <Label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block mb-1.5">{tr("Radius Presets")}</Label>
                     <div className="flex flex-wrap gap-1">
                       {([
                         { label: "None", value: 0, preview: "□" },
@@ -2308,7 +2306,7 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
                   </div>
                 )}
                 <div className="mt-2">
-                  <Label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block mb-1">Border Color</Label>
+                  <Label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block mb-1">{tr("Border Color")}</Label>
                   <div className="flex items-center gap-2">
                     <input type="color" value={selectedEl.style.borderColor || "#e2e8f0"} onChange={e => updateStyle(selectedEl.elId, { borderColor: e.target.value })}
                       className="h-7 w-7 rounded-md cursor-pointer border border-slate-300 p-0.5 bg-white flex-shrink-0" />
@@ -2317,7 +2315,7 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
                   </div>
                 </div>
                 <div className="mt-2">
-                  <Label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block mb-1">Border Style</Label>
+                  <Label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block mb-1">{tr("Border Style")}</Label>
                   <Select value={selectedEl.style.borderStyle || "solid"} onValueChange={v => updateStyle(selectedEl.elId, { borderStyle: v })}>
                     <SelectTrigger className="h-7 text-xs rounded-lg border-slate-200 bg-white text-slate-800"><SelectValue /></SelectTrigger>
                     <SelectContent className="rounded-xl z-[200]">
@@ -2350,7 +2348,7 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
                   <Input
                     className="h-7 text-xs rounded-lg border-slate-200 bg-white text-slate-800 font-mono"
                     value={selectedEl.style.boxShadow || ""}
-                    placeholder="0 4px 12px rgba(0,0,0,0.1)"
+                    placeholder={tr("0 4px 12px rgba(0,0,0,0.1)")}
                     onChange={e => updateStyle(selectedEl.elId, { boxShadow: e.target.value || undefined })}
                   />
                 </Section>
@@ -2377,7 +2375,7 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
                   />
                   {selectedEl.type !== "badge" && (
                     <div className="mt-2">
-                      <Label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block mb-1">Available Variables</Label>
+                      <Label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block mb-1">{tr("Available Variables")}</Label>
                       <div className="flex flex-wrap gap-1 max-h-48 overflow-y-auto p-1.5 border border-slate-200 rounded-lg bg-slate-50">
                         {DATA_KEYS.map(([k, l]) => (
                           <button
@@ -2402,7 +2400,7 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
               {selectedEl.type === "dynamicField" && (
                 <Section label="Data Binding">
                   <Select value={selectedEl.dataKey || ""} onValueChange={v => updateEl(selectedEl.elId, { dataKey: v, content: `{ ${v} }` })}>
-                    <SelectTrigger className="h-8 text-xs rounded-lg border-slate-200 bg-white text-slate-800"><SelectValue placeholder="Select field…" /></SelectTrigger>
+                    <SelectTrigger className="h-8 text-xs rounded-lg border-slate-200 bg-white text-slate-800"><SelectValue placeholder={tr("Select field…")} /></SelectTrigger>
                     <SelectContent className="rounded-xl z-[200] max-h-64 overflow-y-auto">
                       {DATA_KEYS.map(([k, l]) => <SelectItem key={k} value={k} className="text-xs">{l}</SelectItem>)}
                     </SelectContent>
@@ -2424,10 +2422,10 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
                     />
                     <div className="flex items-center justify-center gap-2 w-full py-2.5 rounded-lg border-2 border-dashed border-slate-300 hover:border-green-400 hover:bg-green-50 text-slate-500 hover:text-green-700 transition-colors text-xs font-medium">
                       <Upload className="h-3.5 w-3.5" />
-                      Upload Image
+                      {tr("Upload Image")}
                     </div>
                   </label>
-                  <Label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block mb-1">Or paste URL</Label>
+                  <Label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block mb-1">{tr("Or paste URL")}</Label>
                   <Input
                     className="h-7 text-xs rounded-lg border-slate-200 bg-white text-slate-800"
                     value={selectedEl.src || ""}
@@ -2449,11 +2447,11 @@ export default function SalaryTemplateCanvasEditor({ template, initialBgImage, i
       {/* ── Status bar ── */}
       <div className="flex-shrink-0 h-6 flex items-center justify-between px-4 bg-white border-t border-slate-200">
         <p className="text-[10px] text-slate-400">
-          {elements.length} element{elements.length !== 1 ? "s" : ""} · {paperSize} {canvasW}×{canvasH}px · {Math.round(scale * 100)}%
+          {elements.length} element{elements.length !== 1 ? "s" : ""} · {paperSize} {canvasW}×{canvasH}{tr("px ·")} {Math.round(scale * 100)}%
           {showGrid && " · Grid"}{snapGrid && " · Snap"}
           {selectedEl ? ` · ${selectedEl.type} (${Math.round(selectedEl.x)}, ${Math.round(selectedEl.y)})` : " · Click to select"}
         </p>
-        <p className="text-[10px] text-slate-300">Ctrl+Z undo · Ctrl+Y redo · Del to delete · ↑↓←→ nudge</p>
+        <p className="text-[10px] text-slate-300">{tr("Ctrl+Z undo · Ctrl+Y redo · Del to delete · ↑↓←→ nudge")}</p>
       </div>
     </div>
   );

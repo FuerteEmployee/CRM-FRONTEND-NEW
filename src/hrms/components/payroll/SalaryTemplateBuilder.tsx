@@ -14,6 +14,7 @@ import {
   salaryTemplateService, SalaryTemplate, CanvasElement,
 } from "@/hrms/services/salaryTemplateService";
 import SalaryTemplateCanvasEditor from "./SalaryTemplateCanvasEditor";
+import { tr } from "@/lib/i18nText";
 
 // ─── Image-to-Template Helpers ────────────────────────────────────────────────
 
@@ -191,7 +192,7 @@ export default function SalaryTemplateBuilder() {
       const data = await salaryTemplateService.getAll();
       setTemplates(data);
     } catch {
-      toast({ title: "Failed to load templates", variant: "destructive" });
+      toast({ title: tr("Failed to load templates"), variant: "destructive" });
     } finally {
       setIsLoading(false);
     }
@@ -221,7 +222,7 @@ export default function SalaryTemplateBuilder() {
       } catch (aiErr: any) {
         // Fall back to local color-based generation
         toast({
-          title: "AI unavailable — using smart layout",
+          title: tr("AI unavailable — using smart layout"),
           description: aiErr?.response?.data?.message || "Add GEMINI_API_KEY to backend .env for AI-powered import",
         });
         const elements = await buildElementsFromImage(src);
@@ -232,7 +233,7 @@ export default function SalaryTemplateBuilder() {
       setCanvasTarget(null);
       setShowCanvas(true);
     } catch {
-      toast({ title: "Failed to read image", variant: "destructive" });
+      toast({ title: tr("Failed to read image"), variant: "destructive" });
     } finally {
       setIsImporting(false);
     }
@@ -262,7 +263,7 @@ export default function SalaryTemplateBuilder() {
     try {
       await salaryTemplateService.remove(deleteTarget._id);
       setTemplates(prev => prev.filter(t => t._id !== deleteTarget._id));
-      toast({ title: "Template deleted" });
+      toast({ title: tr("Template deleted") });
     } catch (err: any) {
       toast({ title: err.message || "Delete failed", variant: "destructive" });
     } finally {
@@ -297,8 +298,8 @@ export default function SalaryTemplateBuilder() {
               <LayoutTemplate className="h-5 w-5 text-white" />
             </div>
             <div>
-              <h1 className="text-lg font-bold leading-tight">Salary Slip Templates</h1>
-              <p className="text-xs text-white/70">Drag-and-drop canvas designer · {templates.length} template{templates.length !== 1 ? "s" : ""}{canvasCount > 0 ? ` · ${canvasCount} canvas` : ""}</p>
+              <h1 className="text-lg font-bold leading-tight">{tr("Salary Slip Templates")}</h1>
+              <p className="text-xs text-white/70">{tr("Drag-and-drop canvas designer ·")} {templates.length} template{templates.length !== 1 ? "s" : ""}{canvasCount > 0 ? ` · ${canvasCount} canvas` : ""}</p>
             </div>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
@@ -324,7 +325,7 @@ export default function SalaryTemplateBuilder() {
               className="bg-white text-primary hover:bg-white/90 font-bold shadow rounded-lg px-4 h-9 text-sm"
             >
               <PlusCircle className="h-3.5 w-3.5 mr-1.5" />
-              New Template
+              {tr("New Template")}
             </Button>
           </div>
         </div>
@@ -336,10 +337,10 @@ export default function SalaryTemplateBuilder() {
           <TableHeader>
             <TableRow>
               <TableHead className="text-left w-8">#</TableHead>
-              <TableHead className="text-left">Template Name</TableHead>
-              <TableHead className="text-left hidden md:table-cell">Sections</TableHead>
-              <TableHead className="text-left hidden sm:table-cell">Status</TableHead>
-              <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
+              <TableHead className="text-left">{tr("Template Name")}</TableHead>
+              <TableHead className="text-left hidden md:table-cell">{tr("Sections")}</TableHead>
+              <TableHead className="text-left hidden sm:table-cell">{tr("Status")}</TableHead>
+              <TableHead className={STICKY_ACTION_HEAD}>{tr("Actions")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -347,7 +348,7 @@ export default function SalaryTemplateBuilder() {
               <TableEmpty colSpan={5} className="not-italic">
                   <div className="flex items-center justify-center gap-2">
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    <span className="text-sm">Loading templates…</span>
+                    <span className="text-sm">{tr("Loading templates…")}</span>
                   </div>
               </TableEmpty>
             ) : templates.length === 0 ? (
@@ -357,11 +358,11 @@ export default function SalaryTemplateBuilder() {
                       <LayoutTemplate className="h-5 w-5 text-slate-400" />
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-slate-600">No templates yet</p>
-                      <p className="text-xs text-slate-400 mt-0.5">Create your first salary slip template or import an existing one</p>
+                      <p className="text-sm font-semibold text-slate-600">{tr("No templates yet")}</p>
+                      <p className="text-xs text-slate-400 mt-0.5">{tr("Create your first salary slip template or import an existing one")}</p>
                     </div>
                     <Button className="gradient-primary text-white rounded-lg font-semibold px-5 h-8 text-xs shadow mt-1" onClick={openNew}>
-                      <PlusCircle className="h-3 w-3 mr-1.5" /> Create Template
+                      <PlusCircle className="h-3 w-3 mr-1.5" /> {tr("Create Template")}
                     </Button>
                   </div>
               </TableEmpty>
@@ -421,12 +422,12 @@ export default function SalaryTemplateBuilder() {
                     <div className="flex items-center gap-1.5">
                       {t.isDefault && (
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-amber-50 text-amber-600 border border-amber-200 px-2 py-0.5 rounded-full">
-                          <Star className="h-2.5 w-2.5 fill-amber-500 text-amber-500" /> Default
+                          <Star className="h-2.5 w-2.5 fill-amber-500 text-amber-500" /> {tr("Default")}
                         </span>
                       )}
                       {isCanvas && (
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-primary/5 text-primary border border-primary/20 px-2 py-0.5 rounded-full">
-                          <Palette className="h-2.5 w-2.5" /> Canvas
+                          <Palette className="h-2.5 w-2.5" /> {tr("Canvas")}
                         </span>
                       )}
                       {!t.isDefault && !isCanvas && (
@@ -443,7 +444,7 @@ export default function SalaryTemplateBuilder() {
                         className="gradient-primary text-white h-7 px-3 rounded-lg text-xs font-semibold shadow-none"
                         onClick={() => openEdit(t)}
                       >
-                        <Pencil className="h-3 w-3 mr-1" /> Edit
+                        <Pencil className="h-3 w-3 mr-1" /> {tr("Edit")}
                       </Button>
                       {!t.isDefault && (
                         <Button
@@ -480,25 +481,24 @@ export default function SalaryTemplateBuilder() {
             <div className="h-16 w-16 rounded-2xl bg-red-50 flex items-center justify-center mb-4 border border-red-100">
               <Trash2 className="h-7 w-7 text-red-500" />
             </div>
-            <h3 className="text-base font-bold text-slate-800 mb-1">Delete Template?</h3>
+            <h3 className="text-base font-bold text-slate-800 mb-1">{tr("Delete Template?")}</h3>
             <p className="text-xs text-slate-400 px-2 mb-1 leading-relaxed">
-              <strong className="text-slate-700">"{deleteTarget?.name}"</strong> will be permanently
-              deleted and all its canvas elements will be lost.
+              <strong className="text-slate-700">"{deleteTarget?.name}"</strong> {tr("will be permanently deleted and all its canvas elements will be lost.")}
             </p>
-            <p className="text-xs text-red-400 font-medium mb-5">This action cannot be undone.</p>
+            <p className="text-xs text-red-400 font-medium mb-5">{tr("This action cannot be undone.")}</p>
             <div className="flex gap-3 w-full">
               <Button
                 variant="outline"
                 className="flex-1 rounded-xl text-slate-600 text-sm h-10 border-slate-200 font-medium"
                 onClick={() => setDeleteTarget(null)}
               >
-                Cancel
+                {tr("Cancel")}
               </Button>
               <Button
                 className="flex-1 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm h-10 border-0 font-semibold shadow-md"
                 onClick={handleDelete}
               >
-                Delete Template
+                {tr("Delete Template")}
               </Button>
             </div>
           </div>

@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { AlertTriangle, Bell } from "lucide-react";
 import { ReminderQuickTimes, ReminderReadyText } from "@/components/reminders/ReminderQuickFill";
 import { useReminderSettings, type ReminderRelType } from "@/lib/reminderSettings";
+import { tr } from "@/lib/i18nText";
 
 export interface LeadReminderFormData {
   date: string;
@@ -65,7 +66,7 @@ export function LeadReminderModal({
             )}
             <div className="space-y-2">
               <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">
-                Date to be notified *
+                {tr("Date to be notified *")}
               </Label>
               <ReminderQuickTimes onPick={(v) => setFormData((p) => ({ ...p, date: v }))} />
               <Input
@@ -78,11 +79,11 @@ export function LeadReminderModal({
 
             <div className="space-y-2">
               <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">
-                Set reminder to *
+                {tr("Set reminder to *")}
               </Label>
               <Select value={formData.staff} onValueChange={(v) => setFormData((p) => ({ ...p, staff: v }))}>
                 <SelectTrigger className="h-11 rounded-xl bg-slate-50/50 border-slate-300">
-                  <SelectValue placeholder="Select staff member" />
+                  <SelectValue placeholder={tr("Select staff member")} />
                 </SelectTrigger>
                 <SelectContent>
                   {staffOptions.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
@@ -93,7 +94,7 @@ export function LeadReminderModal({
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">
-                  Description *
+                  {tr("Description *")}
                 </Label>
                 <ReminderReadyText onPick={(t) => setFormData((p) => ({ ...p, description: t }))} />
               </div>
@@ -111,14 +112,14 @@ export function LeadReminderModal({
                 onCheckedChange={(v) => setFormData((p) => ({ ...p, notify_by_email: !!v }))}
               />
               <Label htmlFor="lead-reminder-email" className="text-xs font-black text-slate-700 cursor-pointer">
-                Send also an email for this reminder
+                {tr("Send also an email for this reminder")}
               </Label>
             </div>
           </div>
 
           <div className="shrink-0 p-6 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-3">
             <Button variant="ghost" onClick={() => onOpenChange(false)} className="rounded-xl font-bold h-10 px-6">
-              Cancel
+              {tr("Cancel")}
             </Button>
             <Button
               onClick={onSave}

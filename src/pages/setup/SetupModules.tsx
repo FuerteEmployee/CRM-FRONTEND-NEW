@@ -20,6 +20,7 @@ import { ExportButton } from "@/components/ui/export-button";
 import { useToast } from "@/hooks/use-toast";
 import { usePermissions } from "@/hooks/usePermissions";
 import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
+import { tr } from "@/lib/i18nText";
 
 export default function SetupModules() {
   const { toast } = useToast();
@@ -40,12 +41,12 @@ export default function SetupModules() {
     mutationFn: (file: File) => moduleService.installModule(file),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["modules"] });
-      toast({ title: "Module Installed", description: "The module has been installed successfully.", className: "bg-green-600 text-white font-bold rounded-2xl" });
+      toast({ title: tr("Module Installed"), description: tr("The module has been installed successfully."), className: "bg-green-600 text-white font-bold rounded-2xl" });
       setSelectedFile(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
     },
     onError: (err: any) => {
-      toast({ title: "Install Failed", description: err?.response?.data?.message || err.message || "Failed to install module.", variant: "destructive" });
+      toast({ title: tr("Install Failed"), description: err?.response?.data?.message || err.message || "Failed to install module.", variant: "destructive" });
     },
   });
 
@@ -54,23 +55,23 @@ export default function SetupModules() {
       moduleService.toggleModule(slug, active, core),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["modules"] });
-      toast({ title: "Updated", description: "Module status updated.", className: "bg-green-600 text-white font-bold rounded-2xl" });
+      toast({ title: tr("Updated"), description: tr("Module status updated."), className: "bg-green-600 text-white font-bold rounded-2xl" });
     },
-    onError: (err: any) => toast({ title: "Error", description: err.message || "Failed to update module.", variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Error"), description: err.message || "Failed to update module.", variant: "destructive" }),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => moduleService.deleteModule(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["modules"] });
-      toast({ title: "Uninstalled", description: "Module removed successfully.", className: "bg-green-600 text-white font-bold rounded-2xl" });
+      toast({ title: tr("Uninstalled"), description: tr("Module removed successfully."), className: "bg-green-600 text-white font-bold rounded-2xl" });
     },
-    onError: (err: any) => toast({ title: "Error", description: err.message || "Failed to uninstall module.", variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Error"), description: err.message || "Failed to uninstall module.", variant: "destructive" }),
   });
 
   const handleInstall = () => {
     if (!selectedFile) {
-      toast({ title: "No File Selected", description: "Choose a .zip module file first.", variant: "destructive" });
+      toast({ title: tr("No File Selected"), description: tr("Choose a .zip module file first."), variant: "destructive" });
       return;
     }
     installMutation.mutate(selectedFile);
@@ -97,9 +98,9 @@ export default function SetupModules() {
             <Package className="h-6 w-6 text-primary" />
           </div>
           <div>
-            <h2 className="text-xl font-black text-slate-900 tracking-tight">Modules</h2>
+            <h2 className="text-xl font-black text-slate-900 tracking-tight">{tr("Modules")}</h2>
             <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-              Enable, disable, and install feature modules
+              {tr("Enable, disable, and install feature modules")}
             </p>
           </div>
         </div>
@@ -108,9 +109,9 @@ export default function SetupModules() {
         <Card className="rounded-2xl border-border/50 shadow-sm">
           <CardContent className="p-6 space-y-4">
             <div>
-              <h3 className="text-sm font-black text-foreground">Upload Module</h3>
+              <h3 className="text-sm font-black text-foreground">{tr("Upload Module")}</h3>
               <p className="text-xs text-muted-foreground mt-1">
-                If you have a module in a .zip format, you may install it by uploading it here.
+                {tr("If you have a module in a .zip format, you may install it by uploading it here.")}
               </p>
             </div>
             <div className="flex items-center gap-3">
@@ -163,7 +164,7 @@ export default function SetupModules() {
           <div className="relative w-full md:w-64">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
             <Input
-              placeholder="Search..."
+              placeholder={tr("Search...")}
               className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
               value={search}
               onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
@@ -187,7 +188,7 @@ export default function SetupModules() {
                   <TableRow key={i}><TableCell colSpan={4}><Skeleton className="h-10 w-full" /></TableCell></TableRow>
                 ))
               ) : pageData.length === 0 ? (
-                <TableEmpty colSpan={4}>No modules found.</TableEmpty>
+                <TableEmpty colSpan={4}>{tr("No modules found.")}</TableEmpty>
               ) : (
                 pageData.map((m: any) => (
                   <TableRow key={m._id}>
@@ -195,7 +196,7 @@ export default function SetupModules() {
                       <div className="flex items-center gap-2">
                         <span className="font-bold text-foreground">{m.name}</span>
                         {m.core && (
-                          <Badge variant="outline" className="text-[9px] font-black uppercase">Core</Badge>
+                          <Badge variant="outline" className="text-[9px] font-black uppercase">{tr("Core")}</Badge>
                         )}
                       </div>
                     </TableCell>

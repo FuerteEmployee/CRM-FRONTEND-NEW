@@ -9,6 +9,7 @@ import { formatDateTime } from "@/lib/dateFormat";
 import { noteService } from "@/api/services/note.service";
 import { toast } from "sonner";
 import { Linkify } from "@/components/chat/LinkifiedText";
+import { tr } from "@/lib/i18nText";
 
 const TYPE_BADGE: Record<string, { label: string; className: string }> = {
   contacted: { label: "Contacted", className: "bg-emerald-500/10 text-emerald-600 border-emerald-200" },
@@ -32,7 +33,7 @@ export function LeadNotesTab({ lead }: { lead: any }) {
       queryClient.invalidateQueries({ queryKey: ["lead-notes", lead._id] });
       queryClient.invalidateQueries({ queryKey: ["lead-note-indicator"] });
       setNewNote("");
-      toast.success("Note added");
+      toast.success(tr("Note added"));
     },
     onError: (err: any) => toast.error(err.message || "Failed to add note"),
   });
@@ -42,7 +43,7 @@ export function LeadNotesTab({ lead }: { lead: any }) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["lead-notes", lead._id] });
       queryClient.invalidateQueries({ queryKey: ["lead-note-indicator"] });
-      toast.success("Note deleted");
+      toast.success(tr("Note deleted"));
     },
     onError: (err: any) => toast.error(err.message || "Failed to delete note"),
   });
@@ -58,7 +59,7 @@ export function LeadNotesTab({ lead }: { lead: any }) {
           className="h-9 rounded-xl px-4 font-bold text-xs gap-2 border-emerald-200 text-emerald-700 hover:bg-emerald-50"
         >
           <PhoneCall className="h-3.5 w-3.5" />
-          I got in touch with this lead
+          {tr("I got in touch with this lead")}
         </Button>
         <Button
           size="sm"
@@ -68,13 +69,13 @@ export function LeadNotesTab({ lead }: { lead: any }) {
           className="h-9 rounded-xl px-4 font-bold text-xs gap-2 border-amber-200 text-amber-700 hover:bg-amber-50"
         >
           <PhoneOff className="h-3.5 w-3.5" />
-          I have not contacted this lead
+          {tr("I have not contacted this lead")}
         </Button>
       </div>
 
       <div className="space-y-2">
         <Textarea
-          placeholder="Write a note..."
+          placeholder={tr("Write a note...")}
           value={newNote}
           onChange={(e) => setNewNote(e.target.value)}
           className="min-h-[80px] rounded-xl bg-slate-50/50 border-slate-300"
@@ -99,7 +100,7 @@ export function LeadNotesTab({ lead }: { lead: any }) {
         ) : notes.length === 0 ? (
           <div className="py-12 text-center space-y-2">
             <StickyNote className="h-8 w-8 mx-auto text-slate-300" />
-            <p className="text-sm text-slate-400 font-medium">No notes yet for this lead</p>
+            <p className="text-sm text-slate-400 font-medium">{tr("No notes yet for this lead")}</p>
           </div>
         ) : (
           notes.map((note: any) => {
@@ -115,7 +116,7 @@ export function LeadNotesTab({ lead }: { lead: any }) {
                     <span className="text-[10px] font-bold text-slate-400">{formatDateTime(note.dateadded)}</span>
                     <button
                       type="button"
-                      title="Delete note"
+                      title={tr("Delete note")}
                       onClick={() => {
                         if (window.confirm("Delete this note?")) deleteNoteMutation.mutate(note._id);
                       }}

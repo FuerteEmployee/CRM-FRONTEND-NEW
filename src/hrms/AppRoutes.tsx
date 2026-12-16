@@ -12,7 +12,7 @@ const UnderConstruction = ({ title }: { title: string }) => (
     </div>
     <h2 className="text-3xl font-bold tracking-tight mb-2">{title}</h2>
     <p className="text-muted-foreground max-w-md mx-auto text-lg">
-      This feature is currently under construction and being integrated into the CRM.
+      {tr("This feature is currently under construction and being integrated into the CRM.")}
     </p>
   </div>
 );
@@ -218,6 +218,7 @@ const StockAlertsPage = () => <UnderConstruction title="StockAlertsPage" />;
 // Misc
 // (Removed Stub for NotFound since we use a real component below)
 import CRMNotFound from "@/pages/NotFound";
+import { tr } from "@/lib/i18nText";
 
 
 export function AppRoutes() {

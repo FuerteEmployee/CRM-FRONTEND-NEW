@@ -26,6 +26,7 @@ import { AdvanceLoanSummary } from "@/hrms/components/staff/AdvanceLoanSummary";
 import { phone10Error } from "@/lib/validation";
 import { useSettings } from "@/context/SettingsContext";
 import { APP_LANGUAGES, MAIN_LANGUAGES, applyAppLanguage, currentAppLanguage } from "@/lib/appLanguage";
+import { tr } from "@/lib/i18nText";
 
 // English / ગુજરાતી / हिंदी first, then the other languages of the top bar menu.
 const PROFILE_LANGUAGES = [
@@ -52,7 +53,7 @@ const Profile = () => {
   const changeLanguage = (code: string) => {
     setLanguage(code);
     applyAppLanguage(code, { userPicked: true });
-    toast.success("Language changed");
+    toast.success(tr("Language changed"));
   };
   const { data: projects = [], isLoading: isLoadingProjects } = useQuery<any>({
     queryKey: ["projects"],
@@ -87,7 +88,7 @@ const Profile = () => {
   const updateProfileMutation = useMutation({
     mutationFn: (data: any) => staffService.update(user?._id, data),
     onSuccess: () => {
-      toast.success("Profile updated successfully!");
+      toast.success(tr("Profile updated successfully!"));
       refreshPermissions();
       // Clear password fields after successful update
       setFormData(prev => ({ ...prev, password: "", confirmPassword: "" }));
@@ -115,11 +116,11 @@ const Profile = () => {
 
     if (formData.password) {
       if (formData.password.length < 8) {
-        toast.error("Password must be at least 8 characters long");
+        toast.error(tr("Password must be at least 8 characters long"));
         return;
       }
       if (formData.password !== formData.confirmPassword) {
-        toast.error("Passwords do not match");
+        toast.error(tr("Passwords do not match"));
         return;
       }
     }
@@ -151,8 +152,8 @@ const Profile = () => {
     <DashboardLayout>
       <div className="space-y-6 max-w-4xl mx-auto">
         <div>
-          <h1 className="text-2xl font-bold">My Profile</h1>
-          <p className="text-muted-foreground">Manage your account settings and view your projects</p>
+          <h1 className="text-2xl font-bold">{tr("My Profile")}</h1>
+          <p className="text-muted-foreground">{tr("Manage your account settings and view your projects")}</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -182,7 +183,7 @@ const Profile = () => {
                   </div>
                   <div className="flex items-center gap-3 text-muted-foreground">
                     <Calendar className="h-4 w-4 text-primary/70" />
-                    <span>Joined {(user as any)?.datecreated ? formatDate((user as any).datecreated) : "Unknown"}</span>
+                    <span>{tr("Joined")} {(user as any)?.datecreated ? formatDate((user as any).datecreated) : "Unknown"}</span>
                   </div>
                 </div>
               </CardContent>
@@ -192,56 +193,56 @@ const Profile = () => {
           <div className="md:col-span-2 space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle>Personal Information</CardTitle>
+                <CardTitle>{tr("Personal Information")}</CardTitle>
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleSubmit} className="grid gap-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="firstname">First Name</Label>
+                      <Label htmlFor="firstname">{tr("First Name")}</Label>
                       <Input id="firstname" name="firstname" value={formData.firstname} onChange={handleChange} required />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="lastname">Last Name</Label>
+                      <Label htmlFor="lastname">{tr("Last Name")}</Label>
                       <Input id="lastname" name="lastname" value={formData.lastname} onChange={handleChange} required />
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="email">Email</Label>
+                    <Label htmlFor="email">{tr("Email")}</Label>
                     <Input id="email" name="email" type="email" value={formData.email} onChange={handleChange} required />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="phonenumber">Phone Number</Label>
+                    <Label htmlFor="phonenumber">{tr("Phone Number")}</Label>
                     <Input id="phonenumber" name="phonenumber" type="tel" value={formData.phonenumber} onChange={(e) => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 10); handleChange(e); }} maxLength={10} inputMode="numeric" />
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="password">New Password (leave blank to keep current)</Label>
+                      <Label htmlFor="password">{tr("New Password (leave blank to keep current)")}</Label>
                       <Input
                         id="password"
                         name="password"
                         type="password"
                         value={formData.password}
                         onChange={handleChange}
-                        placeholder="Min. 8 characters"
+                        placeholder={tr("Min. 8 characters")}
                         autoComplete="new-password"
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="confirmPassword">Confirm New Password</Label>
+                      <Label htmlFor="confirmPassword">{tr("Confirm New Password")}</Label>
                       <Input
                         id="confirmPassword"
                         name="confirmPassword"
                         type="password"
                         value={formData.confirmPassword}
                         onChange={handleChange}
-                        placeholder="Re-enter new password"
+                        placeholder={tr("Re-enter new password")}
                         autoComplete="new-password"
                       />
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label>Notification Sound</Label>
+                    <Label>{tr("Notification Sound")}</Label>
                     <div className="flex gap-2 items-center">
                       <Select 
                         value={formData.notification_sound} 
@@ -251,7 +252,7 @@ const Profile = () => {
                         }}
                       >
                         <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Select a sound" />
+                          <SelectValue placeholder={tr("Select a sound")} />
                         </SelectTrigger>
                         <SelectContent>
                           {SOUND_OPTIONS.map(sound => (
@@ -271,14 +272,14 @@ const Profile = () => {
                         <Volume2 className="h-4 w-4" />
                       </Button>
                     </div>
-                    <p className="text-xs text-muted-foreground mt-1">Select the sound you want to hear for new notifications.</p>
+                    <p className="text-xs text-muted-foreground mt-1">{tr("Select the sound you want to hear for new notifications.")}</p>
                   </div>
                   {!languagesDisabled && (
                     <div className="space-y-2">
-                      <Label htmlFor="profile-language">Language</Label>
+                      <Label htmlFor="profile-language">{tr("Language")}</Label>
                       <Select value={language} onValueChange={changeLanguage}>
-                        <SelectTrigger id="profile-language" className="w-full" aria-label="Language">
-                          <SelectValue placeholder="Select a language" />
+                        <SelectTrigger id="profile-language" className="w-full" aria-label={tr("Language")}>
+                          <SelectValue placeholder={tr("Select a language")} />
                         </SelectTrigger>
                         <SelectContent>
                           {PROFILE_LANGUAGES.map((l) => (
@@ -288,7 +289,7 @@ const Profile = () => {
                           ))}
                         </SelectContent>
                       </Select>
-                      <p className="text-xs text-muted-foreground mt-1">The CRM screens use this language on every device you log in from.</p>
+                      <p className="text-xs text-muted-foreground mt-1">{tr("The CRM screens use this language on every device you log in from.")}</p>
                     </div>
                   )}
                   <div className="flex justify-end pt-4">
@@ -298,7 +299,7 @@ const Profile = () => {
                       ) : (
                         <Save className="h-4 w-4" />
                       )}
-                      Save Changes
+                      {tr("Save Changes")}
                     </Button>
                   </div>
                 </form>
@@ -310,15 +311,15 @@ const Profile = () => {
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                   <CardTitle className="text-lg flex items-center gap-2">
                     <Briefcase className="h-5 w-5 text-primary" />
-                    My Projects
+                    {tr("My Projects")}
                   </CardTitle>
-                  <Badge variant="outline">{userProjects.length} Total</Badge>
+                  <Badge variant="outline">{userProjects.length} {tr("Total")}</Badge>
                 </CardHeader>
                 <CardContent>
                   {isLoadingProjects ? (
-                    <p className="text-sm text-muted-foreground py-4 text-center">Loading projects...</p>
+                    <p className="text-sm text-muted-foreground py-4 text-center">{tr("Loading projects...")}</p>
                   ) : userProjects.length === 0 ? (
-                    <p className="text-sm text-muted-foreground py-4 text-center">No projects assigned.</p>
+                    <p className="text-sm text-muted-foreground py-4 text-center">{tr("No projects assigned.")}</p>
                   ) : (
                     <div className="space-y-4 mt-4">
                       {userProjects.slice(0, 5).map((project: any) => (
@@ -326,7 +327,7 @@ const Profile = () => {
                           <div>
                             <p className="font-semibold text-sm">{project.name}</p>
                             <p className="text-xs text-muted-foreground mt-1">
-                              Deadline: {project.deadline ? formatDate(project.deadline) : "None"}
+                              {tr("Deadline:")} {project.deadline ? formatDate(project.deadline) : "None"}
                             </p>
                           </div>
                           <Badge className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-tighter ${statusConfig.find((s: any) => s.id === project.status)?.color || statusConfig[0].color}`}>
@@ -336,7 +337,7 @@ const Profile = () => {
                       ))}
                       {userProjects.length > 5 && (
                         <p className="text-xs text-center text-muted-foreground pt-2">
-                          + {userProjects.length - 5} more projects
+                          + {userProjects.length - 5} {tr("more projects")}
                         </p>
                       )}
                     </div>

@@ -3,6 +3,7 @@ import * as THREE from "three";
 import gsap from "gsap";
 import { RotateCcw } from "lucide-react";
 import { LANDING_THEMES, CRM_PILLARS, UI_COPY, type CrmPillar, type Lang, type ThemeId } from "@/data/crmModulesCatalog";
+import { tr } from "@/lib/i18nText";
 
 type ProjectedLabel = {
   id: string;
@@ -425,7 +426,7 @@ export function CrmThreeUniverse({
           style={{ backgroundColor: theme.coreHex }}
           className="h-24 w-24 rounded-3xl flex items-center justify-center text-white font-extrabold text-xl shadow-2xl mb-6"
         >
-          CRM 3D
+          {tr("CRM 3D")}
         </div>
         <div className="flex flex-wrap justify-center gap-3 max-w-2xl">
           {CRM_PILLARS.map((p) => (
@@ -520,7 +521,7 @@ export function CrmThreeUniverse({
           }`}
         >
           <RotateCcw className="h-3.5 w-3.5" />
-          Reset View
+          {tr("Reset View")}
         </button>
       </div>
     </div>

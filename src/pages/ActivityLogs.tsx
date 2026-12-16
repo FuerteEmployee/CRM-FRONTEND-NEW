@@ -43,6 +43,7 @@ import { utilityService } from "@/api/services/utility.service";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { useTableSort, sortRows } from "@/lib/tableSort";
+import { tr } from "@/lib/i18nText";
 
 const LOG_SORT_KEYS = new Set(["description", "date", "staff"]);
 
@@ -140,12 +141,12 @@ const ActivityLogs = () => {
   const clearDate = () => {
     setFilterDate("");
     setCurrentPage(1);
-    toast.success("Date filter cleared");
+    toast.success(tr("Date filter cleared"));
   };
 
   const handleBulkAction = async () => {
     if (selectedItems.length === 0) {
-      toast.error("No logs selected.");
+      toast.error(tr("No logs selected."));
       return;
     }
     setIsBulkLoading(true);
@@ -160,7 +161,7 @@ const ActivityLogs = () => {
       setBulkActionOpen(false);
       setBulkState({ massDelete: false });
     } catch (err: any) {
-      toast.error("Failed to perform bulk action.");
+      toast.error(tr("Failed to perform bulk action."));
     } finally {
       setIsBulkLoading(false);
     }
@@ -181,8 +182,8 @@ const ActivityLogs = () => {
         {/* Header Title Section */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Activity Log</h1>
-            <p className="text-muted-foreground text-sm font-medium">Complete history of system actions</p>
+            <h1 className="text-2xl font-bold tracking-tight">{tr("Activity Log")}</h1>
+            <p className="text-muted-foreground text-sm font-medium">{tr("Complete history of system actions")}</p>
           </div>
         </div>
 
@@ -193,7 +194,7 @@ const ActivityLogs = () => {
             {/* Filter by Date controls */}
             <div className="flex flex-wrap items-center gap-4">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">Filter by date:</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">{tr("Filter by date:")}</span>
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 <div className="relative">
@@ -217,7 +218,7 @@ const ActivityLogs = () => {
                     className="h-9 gap-1 text-xs text-destructive hover:bg-destructive/10 rounded-lg"
                   >
                     <X className="h-3.5 w-3.5" />
-                    Clear
+                    {tr("Clear")}
                   </Button>
                 )}
               </div>
@@ -254,7 +255,7 @@ const ActivityLogs = () => {
 
                 <Dialog open={bulkActionOpen} onOpenChange={(open) => {
                   if (open && selectedItems.length === 0) {
-                    toast.error("Please select at least one log first.");
+                    toast.error(tr("Please select at least one log first."));
                     return;
                   }
                   setBulkState({ massDelete: false }); // clear unsaved bulk choices on open/close
@@ -263,12 +264,12 @@ const ActivityLogs = () => {
                   <DialogTrigger asChild>
                     <Button variant="outline" className="h-9 px-4 gap-2 rounded-lg font-bold text-xs uppercase tracking-wider hover:bg-transparent border-border/40">
                       <Zap className="h-3.5 w-3.5 text-primary" />
-                      Bulk Actions
+                      {tr("Bulk Actions")}
                     </Button>
                   </DialogTrigger>
                   <DialogContent className="max-w-md">
                     <DialogHeader>
-                      <DialogTitle>Bulk Actions</DialogTitle>
+                      <DialogTitle>{tr("Bulk Actions")}</DialogTitle>
                     </DialogHeader>
                     <div className="space-y-5 pt-4">
                       <div className="flex items-center space-x-2">
@@ -278,7 +279,7 @@ const ActivityLogs = () => {
                           checked={bulkState.massDelete}
                           onCheckedChange={(checked) => setBulkState({...bulkState, massDelete: checked as boolean})}
                         />
-                        <Label htmlFor="massDelete" className="text-red-600 font-bold">Mass Delete</Label>
+                        <Label htmlFor="massDelete" className="text-red-600 font-bold">{tr("Mass Delete")}</Label>
                       </div>
                       <Button 
                         onClick={handleBulkAction} 
@@ -296,7 +297,7 @@ const ActivityLogs = () => {
               <div className="flex-1 max-w-sm relative group">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                 <Input 
-                  placeholder="Search logs..." 
+                  placeholder={tr("Search logs...")} 
                   className="pl-10 h-9 rounded-lg border-border/40 bg-background text-xs focus-visible:ring-primary/20"
                   value={searchTerm}
                   onChange={(e) => {
@@ -321,9 +322,9 @@ const ActivityLogs = () => {
                         className="border-muted-foreground/30"
                       />
                     </TableHead>
-                    <TableHead {...tableSort.headProps("description")}>Description</TableHead>
-                    <TableHead {...tableSort.headProps("date")}>Date</TableHead>
-                    <TableHead {...tableSort.headProps("staff")}>Staff</TableHead>
+                    <TableHead {...tableSort.headProps("description")}>{tr("Description")}</TableHead>
+                    <TableHead {...tableSort.headProps("date")}>{tr("Date")}</TableHead>
+                    <TableHead {...tableSort.headProps("staff")}>{tr("Staff")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -365,7 +366,7 @@ const ActivityLogs = () => {
                       </TableRow>
                     ))
                   ) : (
-                    <TableEmpty colSpan={4}>No activity logs found</TableEmpty>
+                    <TableEmpty colSpan={4}>{tr("No activity logs found")}</TableEmpty>
                   )}
                 </TableBody>
               </Table>

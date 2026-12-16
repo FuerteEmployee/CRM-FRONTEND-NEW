@@ -5,6 +5,7 @@ import { Edit } from "lucide-react";
 import { formatDate } from "@/lib/dateFormat";
 import { useCurrency } from "@/context/CurrencyContext";
 import { Linkify } from "@/components/chat/LinkifiedText";
+import { tr } from "@/lib/i18nText";
 
 const Field = ({ label, value }: { label: string; value?: React.ReactNode }) => (
   <div className="space-y-1">
@@ -32,12 +33,12 @@ export function LeadProfileTab({ lead, customFieldDefs, onEditClick }: LeadProfi
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 flex-wrap">
           {lead.status?.name && <Badge className="rounded-lg font-bold">{lead.status.name}</Badge>}
-          {lead.is_public && <Badge variant="outline" className="rounded-lg font-bold">Public</Badge>}
-          {lead.contacted_today && <Badge variant="outline" className="rounded-lg font-bold text-emerald-600 border-emerald-200">Contacted Today</Badge>}
+          {lead.is_public && <Badge variant="outline" className="rounded-lg font-bold">{tr("Public")}</Badge>}
+          {lead.contacted_today && <Badge variant="outline" className="rounded-lg font-bold text-emerald-600 border-emerald-200">{tr("Contacted Today")}</Badge>}
         </div>
         <Button onClick={onEditClick} size="sm" className="h-9 rounded-xl px-4 font-black uppercase text-[10px] tracking-widest gap-2">
           <Edit className="h-3.5 w-3.5" />
-          Edit
+          {tr("Edit")}
         </Button>
       </div>
 
@@ -72,14 +73,14 @@ export function LeadProfileTab({ lead, customFieldDefs, onEditClick }: LeadProfi
 
       {lead.description && (
         <div className="pt-6 border-t border-slate-100 space-y-1">
-          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Description</p>
+          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">{tr("Description")}</p>
           <p className="text-sm font-medium text-slate-700 whitespace-pre-wrap break-words"><Linkify text={lead.description} /></p>
         </div>
       )}
 
       {customFieldDefs.length > 0 && (
         <div className="pt-6 border-t border-slate-100 space-y-2">
-          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Custom Fields</p>
+          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">{tr("Custom Fields")}</p>
           <div className="grid grid-cols-2 gap-3">
             {customFieldDefs.map((cf: any) => (
               <div key={cf._id} className="p-3 bg-slate-50 rounded-xl border border-slate-200">

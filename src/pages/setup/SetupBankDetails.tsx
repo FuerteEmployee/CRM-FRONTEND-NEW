@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/select";
 import { usePermissions } from "@/hooks/usePermissions";
 import { canAccessBankDetails } from "@/lib/bankDetailsAccess";
+import { tr } from "@/lib/i18nText";
 
 interface BankDetail {
   _id: string;
@@ -63,9 +64,9 @@ export default function SetupBankDetails() {
   if (!isPilot) {
     return (
       <div className="flex flex-col items-center justify-center p-12 text-center bg-background rounded-3xl border border-border/50 my-8">
-        <h2 className="text-xl font-bold text-slate-800 mb-2">Feature Not Available</h2>
+        <h2 className="text-xl font-bold text-slate-800 mb-2">{tr("Feature Not Available")}</h2>
         <p className="text-sm text-slate-500 max-w-md">
-          Bank Details setup is not available for this account.
+          {tr("Bank Details setup is not available for this account.")}
         </p>
       </div>
     );
@@ -88,11 +89,11 @@ export default function SetupBankDetails() {
     mutationFn: (data: any) => financeService.createBankDetail(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["bank-details"] });
-      toast({ title: "Success", description: "Bank detail created successfully" });
+      toast({ title: tr("Success"), description: tr("Bank detail created successfully") });
       setIsOpen(false);
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message || "Failed to create", variant: "destructive" });
+      toast({ title: tr("Error"), description: error.message || "Failed to create", variant: "destructive" });
     },
   });
 
@@ -100,11 +101,11 @@ export default function SetupBankDetails() {
     mutationFn: ({ id, data }: { id: string; data: any }) => financeService.updateBankDetail(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["bank-details"] });
-      toast({ title: "Success", description: "Bank detail updated successfully" });
+      toast({ title: tr("Success"), description: tr("Bank detail updated successfully") });
       setIsOpen(false);
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message || "Failed to update", variant: "destructive" });
+      toast({ title: tr("Error"), description: error.message || "Failed to update", variant: "destructive" });
     },
   });
 
@@ -112,10 +113,10 @@ export default function SetupBankDetails() {
     mutationFn: (id: string) => financeService.deleteBankDetail(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["bank-details"] });
-      toast({ title: "Success", description: "Bank detail removed successfully" });
+      toast({ title: tr("Success"), description: tr("Bank detail removed successfully") });
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message || "Failed to remove", variant: "destructive" });
+      toast({ title: tr("Error"), description: error.message || "Failed to remove", variant: "destructive" });
     },
   });
 
@@ -227,9 +228,9 @@ export default function SetupBankDetails() {
 
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label className="text-xs font-bold uppercase tracking-wider text-slate-600">Bank Name</Label>
+              <Label className="text-xs font-bold uppercase tracking-wider text-slate-600">{tr("Bank Name")}</Label>
               <Input
-                placeholder="e.g. HDFC Bank"
+                placeholder={tr("e.g. HDFC Bank")}
                 value={formData.bankName}
                 onChange={(e) => setFormData({ ...formData, bankName: e.target.value })}
                 className="h-11 rounded-xl"
@@ -237,9 +238,9 @@ export default function SetupBankDetails() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-xs font-bold uppercase tracking-wider text-slate-600">Account Holder Name</Label>
+              <Label className="text-xs font-bold uppercase tracking-wider text-slate-600">{tr("Account Holder Name")}</Label>
               <Input
-                placeholder="e.g. Acme Corporation Pvt Ltd"
+                placeholder={tr("e.g. Acme Corporation Pvt Ltd")}
                 value={formData.accountHolderName}
                 onChange={(e) => setFormData({ ...formData, accountHolderName: e.target.value })}
                 className="h-11 rounded-xl"
@@ -247,7 +248,7 @@ export default function SetupBankDetails() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-xs font-bold uppercase tracking-wider text-slate-600">Account Number</Label>
+              <Label className="text-xs font-bold uppercase tracking-wider text-slate-600">{tr("Account Number")}</Label>
               <Input
                 placeholder="e.g. 50200012345678"
                 value={formData.accountNumber}
@@ -257,9 +258,9 @@ export default function SetupBankDetails() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-xs font-bold uppercase tracking-wider text-slate-600">IFSC Code</Label>
+              <Label className="text-xs font-bold uppercase tracking-wider text-slate-600">{tr("IFSC Code")}</Label>
               <Input
-                placeholder="e.g. HDFC0001234"
+                placeholder={tr("e.g. HDFC0001234")}
                 value={formData.ifscCode}
                 onChange={(e) => setFormData({ ...formData, ifscCode: e.target.value.toUpperCase() })}
                 className="h-11 rounded-xl"
@@ -267,13 +268,13 @@ export default function SetupBankDetails() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-xs font-bold uppercase tracking-wider text-slate-600">Branch</Label>
+              <Label className="text-xs font-bold uppercase tracking-wider text-slate-600">{tr("Branch")}</Label>
               <Select
                 value={formData.branch}
                 onValueChange={(value) => setFormData({ ...formData, branch: value })}
               >
                 <SelectTrigger className="h-11 rounded-xl">
-                  <SelectValue placeholder="Select HRMS Branch..." />
+                  <SelectValue placeholder={tr("Select HRMS Branch...")} />
                 </SelectTrigger>
                 <SelectContent className="rounded-xl">
                   {hrmsBranches.map((b: any) => (
@@ -286,7 +287,7 @@ export default function SetupBankDetails() {
             </div>
 
             <div className="flex items-center justify-between pt-2">
-              <Label className="text-xs font-bold uppercase tracking-wider text-slate-600">Active</Label>
+              <Label className="text-xs font-bold uppercase tracking-wider text-slate-600">{tr("Active")}</Label>
               <Switch
                 checked={formData.active}
                 onCheckedChange={(checked) => setFormData({ ...formData, active: checked })}
@@ -296,7 +297,7 @@ export default function SetupBankDetails() {
 
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setIsOpen(false)} className="rounded-xl">
-              Cancel
+              {tr("Cancel")}
             </Button>
             <Button
               onClick={handleSave}

@@ -2,6 +2,7 @@ import { Phone, PhoneOff, Users, Video } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useCall } from "@/context/CallContext";
+import { tr } from "@/lib/i18nText";
 
 const initials = (f = "", l = "") => `${f[0] || ""}${l[0] || ""}`.toUpperCase() || "?";
 
@@ -39,10 +40,10 @@ export const IncomingCallDialog = () => {
       </div>
       <div className="mt-4 grid grid-cols-2 gap-2">
         <Button variant="destructive" onClick={reject} className="gap-2">
-          <PhoneOff className="h-4 w-4" /> Decline
+          <PhoneOff className="h-4 w-4" /> {tr("Decline")}
         </Button>
         <Button onClick={accept} className="gap-2 bg-success text-white hover:bg-success/90">
-          {isVideo ? <Video className="h-4 w-4" /> : <Phone className="h-4 w-4" />} Accept
+          {isVideo ? <Video className="h-4 w-4" /> : <Phone className="h-4 w-4" />} {tr("Accept")}
         </Button>
       </div>
     </div>

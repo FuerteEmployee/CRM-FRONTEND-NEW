@@ -17,6 +17,7 @@ import { hrmsbranchService } from "@/hrms/services/hrmsbranchService";
 import { departmentService } from "@/hrms/services/departmentService";
 import { shiftService, Shift } from "@/hrms/services/shiftService";
 import { toast } from "@/hrms/hooks/use-toast";
+import { tr } from "@/lib/i18nText";
 
 const idOf = (v: any): string => (v && typeof v === "object" ? String(v._id || v.id || "") : String(v || ""));
 
@@ -102,11 +103,11 @@ export function AssignShiftDialog({ shift, allShifts, onClose, onAssigned }: Pro
         setIsSaving(true);
         try {
             const res = await shiftService.assign(shift._id, [...selected]);
-            toast({ title: "Shift allocated", description: res?.message || `${selected.size} employee(s) assigned to ${shift.name}` });
+            toast({ title: tr("Shift allocated"), description: res?.message || `${selected.size} employee(s) assigned to ${shift.name}` });
             onAssigned();
             onClose();
         } catch (error: any) {
-            toast({ title: "Error", description: error.message || "Failed to assign shift", variant: "destructive" });
+            toast({ title: tr("Error"), description: error.message || "Failed to assign shift", variant: "destructive" });
         } finally {
             setIsSaving(false);
         }
@@ -119,10 +120,10 @@ export function AssignShiftDialog({ shift, allShifts, onClose, onAssigned }: Pro
             <DialogContent className="max-w-2xl rounded-2xl bg-white p-0 overflow-hidden flex flex-col max-h-[90vh]">
                 <DialogHeader className="px-6 pt-6 pb-3 border-b border-slate-100 shrink-0">
                     <DialogTitle className="flex items-center gap-2 text-lg">
-                        <Users className="h-5 w-5 text-primary" /> Assign Staff to "{shift?.name}"
+                        <Users className="h-5 w-5 text-primary" /> {tr("Assign Staff to \"")}{shift?.name}"
                     </DialogTitle>
                     <DialogDescription>
-                        {shift?.startTime} – {shift?.endTime}. Selected employees are moved to this shift, replacing their current one.
+                        {shift?.startTime} – {shift?.endTime}{tr(". Selected employees are moved to this shift, replacing their current one.")}
                     </DialogDescription>
                 </DialogHeader>
 
@@ -131,20 +132,20 @@ export function AssignShiftDialog({ shift, allShifts, onClose, onAssigned }: Pro
                         <div className="relative flex-1 min-w-[180px]">
                             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
                             <Input
-                                placeholder="Search name, code, email..."
+                                placeholder={tr("Search name, code, email...")}
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 className="pl-8 h-9 rounded-lg bg-slate-50 border-slate-200 text-sm"
                             />
                         </div>
                         <select value={branchFilter} onChange={(e) => setBranchFilter(e.target.value)} className={selectClass}>
-                            <option value="all">All branches</option>
+                            <option value="all">{tr("All branches")}</option>
                             {branches.map((b) => (
                                 <option key={idOf(b)} value={idOf(b)}>{b.name}</option>
                             ))}
                         </select>
                         <select value={deptFilter} onChange={(e) => setDeptFilter(e.target.value)} className={selectClass}>
-                            <option value="all">All departments</option>
+                            <option value="all">{tr("All departments")}</option>
                             {departments.map((d) => (
                                 <option key={idOf(d)} value={idOf(d)}>{d.name}</option>
                             ))}
@@ -153,11 +154,11 @@ export function AssignShiftDialog({ shift, allShifts, onClose, onAssigned }: Pro
                     <div className="flex items-center justify-between text-xs text-slate-500">
                         <label className="flex items-center gap-2 cursor-pointer">
                             <Checkbox checked={allVisibleSelected} onCheckedChange={toggleAllVisible} disabled={visible.length === 0} />
-                            Select all shown ({visible.length})
+                            {tr("Select all shown (")}{visible.length})
                         </label>
                         <label className="flex items-center gap-2 cursor-pointer">
                             <Checkbox checked={hideAlreadyOnShift} onCheckedChange={(v) => setHideAlreadyOnShift(!!v)} />
-                            Hide staff already on this shift
+                            {tr("Hide staff already on this shift")}
                         </label>
                     </div>
                 </div>
@@ -165,10 +166,10 @@ export function AssignShiftDialog({ shift, allShifts, onClose, onAssigned }: Pro
                 <div className="flex-1 overflow-y-auto px-3 py-2">
                     {isLoading ? (
                         <div className="py-10 text-center text-sm text-slate-400 flex items-center justify-center gap-2">
-                            <RefreshCw className="h-4 w-4 animate-spin" /> Loading staff...
+                            <RefreshCw className="h-4 w-4 animate-spin" /> {tr("Loading staff...")}
                         </div>
                     ) : visible.length === 0 ? (
-                        <div className="py-10 text-center text-sm text-slate-400">No staff match these filters.</div>
+                        <div className="py-10 text-center text-sm text-slate-400">{tr("No staff match these filters.")}</div>
                     ) : (
                         visible.map((e) => {
                             const id = idOf(e);
@@ -198,10 +199,10 @@ export function AssignShiftDialog({ shift, allShifts, onClose, onAssigned }: Pro
                 </div>
 
                 <DialogFooter className="px-6 py-4 border-t border-slate-100 bg-slate-50/50 shrink-0">
-                    <Button variant="ghost" onClick={onClose} disabled={isSaving}>Cancel</Button>
+                    <Button variant="ghost" onClick={onClose} disabled={isSaving}>{tr("Cancel")}</Button>
                     <Button onClick={handleAssign} disabled={isSaving || selected.size === 0} className="gradient-primary text-white border-0">
                         {isSaving && <RefreshCw className="h-4 w-4 mr-2 animate-spin" />}
-                        Assign {selected.size > 0 ? `${selected.size} ` : ""}employee(s)
+                        {tr("Assign")} {selected.size > 0 ? `${selected.size} ` : ""}{tr("employee(s)")}
                     </Button>
                 </DialogFooter>
             </DialogContent>

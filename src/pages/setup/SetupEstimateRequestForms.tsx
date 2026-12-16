@@ -20,6 +20,7 @@ import { useToast } from "@/hooks/use-toast";
 import { formatDate } from "@/lib/dateFormat";
 import { usePermissions } from "@/hooks/usePermissions";
 import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
+import { tr } from "@/lib/i18nText";
 
 export default function SetupEstimateRequestForms() {
   const navigate = useNavigate();
@@ -39,9 +40,9 @@ export default function SetupEstimateRequestForms() {
     mutationFn: (id: string) => estimateService.deleteEstimateRequestForm(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["estimate-request-forms"] });
-      toast({ title: "Deleted", description: "Form deleted successfully.", className: "bg-green-600 text-white font-bold rounded-2xl" });
+      toast({ title: tr("Deleted"), description: tr("Form deleted successfully."), className: "bg-green-600 text-white font-bold rounded-2xl" });
     },
-    onError: (err: any) => toast({ title: "Error", description: err.message || "Failed to delete form.", variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Error"), description: err.message || "Failed to delete form.", variant: "destructive" }),
   });
 
   const filtered = useMemo(() => {
@@ -62,9 +63,9 @@ export default function SetupEstimateRequestForms() {
               <FileText className="h-6 w-6 text-primary" />
             </div>
             <div>
-              <h2 className="text-xl font-black text-slate-900 tracking-tight">Estimate Request Forms</h2>
+              <h2 className="text-xl font-black text-slate-900 tracking-tight">{tr("Estimate Request Forms")}</h2>
               <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-                Build and manage customer-facing estimate request forms
+                {tr("Build and manage customer-facing estimate request forms")}
               </p>
             </div>
           </div>
@@ -74,7 +75,7 @@ export default function SetupEstimateRequestForms() {
               onClick={() => navigate("/admin/setup/estimate-request/form-fields/new")}
             >
               <Plus className="h-4 w-4" />
-              New Form
+              {tr("New Form")}
             </Button>
           )}
         </div>
@@ -105,7 +106,7 @@ export default function SetupEstimateRequestForms() {
           <div className="relative w-full md:w-64">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
             <Input
-              placeholder="Search..."
+              placeholder={tr("Search...")}
               className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
               value={search}
               onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
@@ -130,7 +131,7 @@ export default function SetupEstimateRequestForms() {
                   </TableRow>
                 ))
               ) : pageData.length === 0 ? (
-                <TableEmpty colSpan={5}>No estimate request forms found.</TableEmpty>
+                <TableEmpty colSpan={5}>{tr("No estimate request forms found.")}</TableEmpty>
               ) : (
                 pageData.map((form: any, index: number) => (
                   <TableRow key={form._id}>

@@ -72,6 +72,7 @@ import {
 import { Badge } from "@/hrms/components/ui/badge";
 import { Attendance } from "@/hrms/types/hr";
 import { cn } from "@/hrms/lib/utils";
+import { tr } from "@/lib/i18nText";
 
 const ATT_CAL_CELL: Record<string, { bg: string; border: string; label: string; labelColor: string; dot: string }> = {
   "Full Day": { bg: "bg-emerald-100", border: "border-emerald-200", label: "FULL", labelColor: "text-emerald-600", dot: "bg-emerald-500" },
@@ -277,8 +278,8 @@ const AttendancePage = () => {
     const isDevOn = await checkDeveloperOptions();
     if (isDevOn) {
       toast({
-        title: "Action Denied",
-        description: "Please turn off Developer Options in your phone settings to register attendance.",
+        title: tr("Action Denied"),
+        description: tr("Please turn off Developer Options in your phone settings to register attendance."),
         variant: "destructive",
         duration: 8000,
       });
@@ -455,14 +456,14 @@ const AttendancePage = () => {
       await locationService.stopTracking();
       await fetchData();
       toast({
-        title: "Auto Punch-Out",
+        title: tr("Auto Punch-Out"),
         description: data?.reason || "You have been automatically punched out because you left the permitted branch area.",
         variant: "destructive",
         duration: 12000,
         // One-tap self-service: clock back in (refused automatically if you really are outside).
         action: (
           <ToastAction altText="Re-punch in" onClick={() => handleDirectPunch("punch-in")}>
-            Re-punch in
+            {tr("Re-punch in")}
           </ToastAction>
         ),
       });
@@ -542,8 +543,8 @@ const AttendancePage = () => {
           await locationService.stopTracking();
           await fetchData();
           toast({
-            title: "Auto Punch-Out",
-            description: "You have been automatically punched out because you left the permitted branch area.",
+            title: tr("Auto Punch-Out"),
+            description: tr("You have been automatically punched out because you left the permitted branch area."),
             variant: "destructive",
             duration: 8000,
           });
@@ -777,13 +778,13 @@ const AttendancePage = () => {
     } catch (error: any) {
       console.warn("[AttendancePage] Could not acquire location for punch:", error);
       toast({
-        title: "Location Required",
+        title: tr("Location Required"),
         description: error?.message || "Could not get your location.",
         variant: "destructive",
         duration: 8000,
         action: (
           <ToastAction altText="Retry" onClick={onRetry}>
-            Retry
+            {tr("Retry")}
           </ToastAction>
         ),
       });
@@ -800,8 +801,8 @@ const AttendancePage = () => {
     const isDevOn = await checkDeveloperOptions();
     if (isDevOn) {
       toast({
-        title: "Action Denied",
-        description: "Please turn off Developer Options in your phone settings to register attendance.",
+        title: tr("Action Denied"),
+        description: tr("Please turn off Developer Options in your phone settings to register attendance."),
         variant: "destructive",
         duration: 8000,
       });
@@ -814,12 +815,12 @@ const AttendancePage = () => {
       const location = { lat: pos.lat, lng: pos.lng, accuracy: pos.accuracy, fixAt: pos.fixAt };
       if (action === "punch-in") {
         await attendanceService.punchIn(selfieBlob, location);
-        toast({ title: "Punched In", description: "Punched in successfully." });
+        toast({ title: tr("Punched In"), description: tr("Punched in successfully.") });
         if (user) locationService.startTracking(user);
         gateTrackingSetup();
       } else {
         await attendanceService.punchOut(selfieBlob, location);
-        toast({ title: "Punched Out", description: "Punched out successfully." });
+        toast({ title: tr("Punched Out"), description: tr("Punched out successfully.") });
         locationService.stopTracking();
       }
       await fetchToday();
@@ -843,7 +844,7 @@ const AttendancePage = () => {
         });
       } else {
         toast({
-          title: "Action Failed",
+          title: tr("Action Failed"),
           description: responseData?.message || error.message || "Something went wrong.",
           variant: "destructive",
           duration: 5000,
@@ -858,8 +859,8 @@ const AttendancePage = () => {
     const isDevOn = await checkDeveloperOptions();
     if (isDevOn) {
       toast({
-        title: "Action Denied",
-        description: "Please turn off Developer Options in your phone settings to register attendance.",
+        title: tr("Action Denied"),
+        description: tr("Please turn off Developer Options in your phone settings to register attendance."),
         variant: "destructive",
         duration: 8000,
       });
@@ -872,10 +873,10 @@ const AttendancePage = () => {
 
       if (action === "lunch-in") {
         await attendanceService.lunchIn(location);
-        toast({ title: "Success", description: "Lunch break started." });
+        toast({ title: tr("Success"), description: tr("Lunch break started.") });
       } else if (action === "lunch-out") {
         await attendanceService.lunchOut(location);
-        toast({ title: "Success", description: "Lunch break ended." });
+        toast({ title: tr("Success"), description: tr("Lunch break ended.") });
       }
       await fetchToday();
     } catch (error: any) {
@@ -899,19 +900,19 @@ const AttendancePage = () => {
         <div>
           <div className="flex items-center gap-2 text-muted-foreground mb-1">
             <LayoutDashboard className="h-4 w-4" />
-            <span className="text-xs font-semibold uppercase tracking-wider">Staff Portal</span>
+            <span className="text-xs font-semibold uppercase tracking-wider">{tr("Staff Portal")}</span>
             <span className="text-xs">/</span>
-            <span className="text-xs font-semibold uppercase tracking-wider text-foreground">Attendance</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-foreground">{tr("Attendance")}</span>
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            Hi, {staffName}
+            {tr("Hi,")} {staffName}
           </h1>
-          <p className="text-muted-foreground text-xs mt-0.5">Manage your shifts and track your working hours.</p>
+          <p className="text-muted-foreground text-xs mt-0.5">{tr("Manage your shifts and track your working hours.")}</p>
         </div>
 
         <div className="flex items-center gap-3 p-2 pl-3 bg-muted/30 rounded-xl border border-border/50">
           <div className="text-right">
-            <p className="text-[10px] font-bold text-muted-foreground uppercase leading-none mb-1">Signed In As</p>
+            <p className="text-[10px] font-bold text-muted-foreground uppercase leading-none mb-1">{tr("Signed In As")}</p>
             <p className="text-xs font-bold">{staffName}</p>
           </div>
           <div className="h-8 w-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center text-xs font-bold border border-primary/20">
@@ -929,10 +930,10 @@ const AttendancePage = () => {
             </div>
             <div className="min-w-0">
               <p className="text-sm font-bold text-purple-800 leading-tight">
-                Today is a holiday — {todayHoliday.name}
+                {tr("Today is a holiday —")} {todayHoliday.name}
               </p>
               <p className="text-xs text-purple-500 mt-0.5">
-                Punch-in is not required and your salary won't be deducted for today.
+                {tr("Punch-in is not required and your salary won't be deducted for today.")}
                 {todayHoliday.description ? ` ${todayHoliday.description}` : ""}
               </p>
             </div>
@@ -950,7 +951,7 @@ const AttendancePage = () => {
                 <AlarmClock className="h-4 w-4 text-primary" />
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Your Shift</p>
+                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{tr("Your Shift")}</p>
                 <p className="text-sm font-bold text-foreground leading-tight">{shift.name}</p>
               </div>
             </div>
@@ -959,14 +960,14 @@ const AttendancePage = () => {
               <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-100 flex-1 sm:flex-none">
                 <Sunrise className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
                 <div>
-                  <p className="text-[9px] font-bold text-emerald-400 uppercase tracking-wider leading-none mb-0.5">Start</p>
+                  <p className="text-[9px] font-bold text-emerald-400 uppercase tracking-wider leading-none mb-0.5">{tr("Start")}</p>
                   <p className="text-xs font-bold text-emerald-700">{fmtShiftTime(shift.startTime)}</p>
                 </div>
               </div>
               <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 border border-blue-100 flex-1 sm:flex-none">
                 <Sunset className="h-3.5 w-3.5 text-blue-500 shrink-0" />
                 <div>
-                  <p className="text-[9px] font-bold text-blue-400 uppercase tracking-wider leading-none mb-0.5">End</p>
+                  <p className="text-[9px] font-bold text-blue-400 uppercase tracking-wider leading-none mb-0.5">{tr("End")}</p>
                   <p className="text-xs font-bold text-blue-700">{fmtShiftTime(shift.endTime)}</p>
                 </div>
               </div>
@@ -981,7 +982,7 @@ const AttendancePage = () => {
                   <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 border border-amber-100 flex-1 sm:flex-none">
                     <Coffee className="h-3.5 w-3.5 text-amber-500 shrink-0" />
                     <div>
-                      <p className="text-[9px] font-bold text-amber-400 uppercase tracking-wider leading-none mb-0.5">Lunch</p>
+                      <p className="text-[9px] font-bold text-amber-400 uppercase tracking-wider leading-none mb-0.5">{tr("Lunch")}</p>
                       <p className="text-xs font-bold text-amber-700">{label}</p>
                     </div>
                   </div>
@@ -993,7 +994,7 @@ const AttendancePage = () => {
       ) : (
         <div className="flex items-center gap-3 p-4 rounded-2xl border border-dashed border-border/50 bg-muted/10">
           <AlarmClock className="h-4 w-4 text-muted-foreground/40" />
-          <p className="text-xs text-muted-foreground/50 font-semibold">No shift assigned — contact your manager</p>
+          <p className="text-xs text-muted-foreground/50 font-semibold">{tr("No shift assigned — contact your manager")}</p>
         </div>
       )}
 
@@ -1120,7 +1121,7 @@ const AttendancePage = () => {
                     <div className="flex justify-between mt-1">
                       <span className="text-[10px] text-muted-foreground/50 font-semibold">0h</span>
                       <span className="text-[10px] text-muted-foreground/50 font-semibold">{Math.floor(shiftDurationMins / 2 / 60)}h</span>
-                      <span className="text-[10px] text-muted-foreground/50 font-semibold">{Math.floor(shiftDurationMins / 60)}h target</span>
+                      <span className="text-[10px] text-muted-foreground/50 font-semibold">{Math.floor(shiftDurationMins / 60)}{tr("h target")}</span>
                     </div>
                   </div>
                 );
@@ -1139,7 +1140,7 @@ const AttendancePage = () => {
                     <div className="flex justify-between mt-1">
                       <span className="text-[10px] text-muted-foreground/50 font-semibold">0h</span>
                       <span className="text-[10px] text-muted-foreground/50 font-semibold">{Math.floor(shiftDurationMins / 2 / 60)}h</span>
-                      <span className="text-[10px] text-muted-foreground/50 font-semibold">{Math.floor(shiftDurationMins / 60)}h target</span>
+                      <span className="text-[10px] text-muted-foreground/50 font-semibold">{Math.floor(shiftDurationMins / 60)}{tr("h target")}</span>
                     </div>
                   </div>
                 );
@@ -1154,7 +1155,7 @@ const AttendancePage = () => {
                   <div className="flex justify-between mt-1">
                     <span className="text-[10px] text-muted-foreground/50 font-semibold">0h</span>
                     <span className="text-[10px] text-muted-foreground/50 font-semibold">{Math.floor(shiftDurationMins / 2 / 60)}h</span>
-                    <span className="text-[10px] text-muted-foreground/50 font-semibold">{Math.floor(shiftDurationMins / 60)}h target</span>
+                    <span className="text-[10px] text-muted-foreground/50 font-semibold">{Math.floor(shiftDurationMins / 60)}{tr("h target")}</span>
                   </div>
                 </div>
               );
@@ -1193,15 +1194,15 @@ const AttendancePage = () => {
                           : "border-orange-400 text-orange-600 bg-orange-50"
                 )}>
                   {geoStatus === null ? (
-                    <><ShieldOff className="h-3 w-3" /> Checking zone...</>
+                    <><ShieldOff className="h-3 w-3" /> {tr("Checking zone...")}</>
                   ) : !geoStatus.enabled ? (
-                    <><ShieldOff className="h-3 w-3" /> Geo-fence off</>
+                    <><ShieldOff className="h-3 w-3" /> {tr("Geo-fence off")}</>
                   ) : geoStatus.inside ? (
-                    <><ShieldCheck className="h-3 w-3" /> Inside Zone</>
+                    <><ShieldCheck className="h-3 w-3" /> {tr("Inside Zone")}</>
                   ) : geoStatus.outsideCount >= 2 ? (
-                    <><ShieldAlert className="h-3 w-3" /> Auto Punch-Out…</>
+                    <><ShieldAlert className="h-3 w-3" /> {tr("Auto Punch-Out…")}</>
                   ) : (
-                    <><ShieldAlert className="h-3 w-3" /> Outside Zone (1/2)</>
+                    <><ShieldAlert className="h-3 w-3" /> {tr("Outside Zone (1/2)")}</>
                   )}
                 </div>
               )}
@@ -1251,12 +1252,12 @@ const AttendancePage = () => {
                         )}
                       >
                         <LogIn className="h-4 w-4 shrink-0" />
-                        <span className="font-bold">Session {session.sessionNumber}</span>
+                        <span className="font-bold">{tr("Session")} {session.sessionNumber}</span>
                         <span className="tabular-nums">{safeTimeFormat(session.punchIn?.time)}</span>
                         <ArrowRight className="h-3 w-3 shrink-0" />
                         <span className="tabular-nums">
                           {session.punchOut?.time ? safeTimeFormat(session.punchOut.time) : (
-                            <span className="text-emerald-600 animate-pulse font-bold">Live</span>
+                            <span className="text-emerald-600 animate-pulse font-bold">{tr("Live")}</span>
                           )}
                         </span>
                         {session.durationMins != null && (
@@ -1288,7 +1289,7 @@ const AttendancePage = () => {
                           {isProcessing ? (
                             <><Loader2 className="animate-spin h-5 w-5 mr-2" />{fetchingLocation ? "Fetching location…" : ""}</>
                           ) : (
-                            <><Camera className="mr-2 h-5 w-5" />Start Shift <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" /></>
+                            <><Camera className="mr-2 h-5 w-5" />{tr("Start Shift")} <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" /></>
                           )}
                         </Button>
                       );
@@ -1303,15 +1304,15 @@ const AttendancePage = () => {
                           {isProcessing ? (
                             <><Loader2 className="animate-spin h-5 w-5 mr-2" />{fetchingLocation ? "Fetching location…" : ""}</>
                           ) : (
-                            <><LogIn className="mr-2 h-5 w-5" />Punch In Again</>
+                            <><LogIn className="mr-2 h-5 w-5" />{tr("Punch In Again")}</>
                           )}
                         </Button>
                       );
                     }
                     return (
                       <div className="flex-1 p-4 bg-muted/30 rounded-xl border-2 border-dashed border-muted-foreground/20 text-center">
-                        <p className="text-sm font-bold text-muted-foreground">Today's Shift Completed</p>
-                        <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60 mt-1">See you tomorrow!</p>
+                        <p className="text-sm font-bold text-muted-foreground">{tr("Today's Shift Completed")}</p>
+                        <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60 mt-1">{tr("See you tomorrow!")}</p>
                       </div>
                     );
                   })()
@@ -1330,7 +1331,7 @@ const AttendancePage = () => {
                       >
                         {isProcessing ? (
                           <><Loader2 className="animate-spin h-5 w-5 mr-2" />{fetchingLocation ? "Fetching location…" : ""}</>
-                        ) : <><Camera className="mr-2 h-5 w-5" />End Shift</>}
+                        ) : <><Camera className="mr-2 h-5 w-5" />{tr("End Shift")}</>}
                       </Button>
                     )}
                     {/* Lunch Break — only for main session (Session 1), and only before any punch-out.
@@ -1367,7 +1368,7 @@ const AttendancePage = () => {
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-bold flex items-center gap-2">
                   <HistoryIcon className="h-4 w-4 text-primary" />
-                  Today's Activity
+                  {tr("Today's Activity")}
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-0 divide-y divide-border/60">
@@ -1435,7 +1436,7 @@ const AttendancePage = () => {
         <Card className="border-0 bg-muted/20 flex flex-col overflow-hidden">
           <CardHeader className="border-b border-border/50 bg-background sticky top-0 z-10 py-4 rounded-t-2xl">
             <div className="flex items-center justify-between gap-2 mb-1">
-              <CardTitle className="text-base font-bold truncate">Monthly Records</CardTitle>
+              <CardTitle className="text-base font-bold truncate">{tr("Monthly Records")}</CardTitle>
               {/* View toggle */}
               <div className="flex items-center gap-0.5 bg-muted/60 rounded-lg p-0.5 shrink-0">
                 <Button
@@ -1444,7 +1445,7 @@ const AttendancePage = () => {
                   className="h-6 px-2 rounded-md text-[10px] gap-1"
                   onClick={() => setAttView("list")}
                 >
-                  <List className={cn("h-3 w-3", attView === "list" ? "text-white" : "")} /> List
+                  <List className={cn("h-3 w-3", attView === "list" ? "text-white" : "")} /> {tr("List")}
                 </Button>
                 <Button
                   variant={attView === "calendar" ? "default" : "ghost"}
@@ -1452,7 +1453,7 @@ const AttendancePage = () => {
                   className="h-6 px-2 rounded-md text-[10px] gap-1"
                   onClick={() => setAttView("calendar")}
                 >
-                  <LayoutGrid className={cn("h-3 w-3", attView === "calendar" ? "text-white" : "")} /> Cal
+                  <LayoutGrid className={cn("h-3 w-3", attView === "calendar" ? "text-white" : "")} /> {tr("Cal")}
                 </Button>
               </div>
             </div>
@@ -1578,7 +1579,7 @@ const AttendancePage = () => {
                 {fullHistory.filter((h: any) => h.status !== "Upcoming").length === 0 && (
                   <div className="p-12 text-center text-muted-foreground">
                     <HistoryIcon className="h-12 w-12 mx-auto mb-4 opacity-10" />
-                    <p className="text-sm font-medium">No activity recorded yet.</p>
+                    <p className="text-sm font-medium">{tr("No activity recorded yet.")}</p>
                   </div>
                 )}
               </div>
@@ -1617,7 +1618,7 @@ const AttendancePage = () => {
             {!cameraReady && !cameraError && !capturedSelfie && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white/70">
                 <Loader2 className="h-8 w-8 animate-spin" />
-                <span className="text-xs font-medium">Starting camera…</span>
+                <span className="text-xs font-medium">{tr("Starting camera…")}</span>
               </div>
             )}
 
@@ -1666,7 +1667,7 @@ const AttendancePage = () => {
                 onClick={() => { setCapturedSelfie(null); setCapturedBlob(null); }}
                 className="absolute bottom-3 right-3 bg-black/60 text-white text-xs px-2 py-1 rounded-lg flex items-center gap-1 hover:bg-black/80 transition"
               >
-                <Camera className="h-3 w-3" /> Retake
+                <Camera className="h-3 w-3" /> {tr("Retake")}
               </button>
             )}
           </div>
@@ -1686,7 +1687,7 @@ const AttendancePage = () => {
                 className="h-12 rounded-xl bg-white/10 border border-white/20 text-foreground font-bold text-base backdrop-blur"
                 variant="outline"
               >
-                <Camera className="mr-2 h-5 w-5" />Take Selfie
+                <Camera className="mr-2 h-5 w-5" />{tr("Take Selfie")}
               </Button>
             )}
 
@@ -1714,8 +1715,8 @@ const AttendancePage = () => {
                 <><Loader2 className="animate-spin h-5 w-5 mr-2" />{fetchingLocation ? "Fetching location…" : "Processing…"}</>
               ) : (
                 cameraPunchAction === "punch-in"
-                  ? <><LogIn className="mr-2 h-5 w-5" />Punch In</>
-                  : <><LogOut className="mr-2 h-5 w-5" />Punch Out</>
+                  ? <><LogIn className="mr-2 h-5 w-5" />{tr("Punch In")}</>
+                  : <><LogOut className="mr-2 h-5 w-5" />{tr("Punch Out")}</>
               )}
             </Button>
             <Button
@@ -1727,7 +1728,7 @@ const AttendancePage = () => {
               disabled={isProcessing}
               className="h-12 rounded-xl font-bold text-base"
             >
-              Cancel
+              {tr("Cancel")}
             </Button>
           </div>
         </DialogContent>
@@ -1737,11 +1738,11 @@ const AttendancePage = () => {
       <Dialog open={showRePunchConfirm} onOpenChange={setShowRePunchConfirm}>
         <DialogContent className="rounded-3xl max-w-sm mx-auto">
           <DialogHeader>
-            <DialogTitle className="text-lg font-black text-center">Start New Session?</DialogTitle>
+            <DialogTitle className="text-lg font-black text-center">{tr("Start New Session?")}</DialogTitle>
             <DialogDescription className="text-center text-sm text-muted-foreground mt-1">
-              This will begin a new punch-in session for today.
+              {tr("This will begin a new punch-in session for today.")}
               <br />
-              <span className="font-semibold text-foreground">Make sure you are at your workplace.</span>
+              <span className="font-semibold text-foreground">{tr("Make sure you are at your workplace.")}</span>
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-3 mt-2">
@@ -1754,7 +1755,7 @@ const AttendancePage = () => {
               className="h-12 rounded-xl bg-primary text-white font-bold text-base"
             >
               {isProcessing ? <Loader2 className="animate-spin h-5 w-5" /> : (
-                <><LogIn className="mr-2 h-5 w-5" />Yes, Punch In</>
+                <><LogIn className="mr-2 h-5 w-5" />{tr("Yes, Punch In")}</>
               )}
             </Button>
             <Button
@@ -1762,7 +1763,7 @@ const AttendancePage = () => {
               onClick={() => setShowRePunchConfirm(false)}
               className="h-12 rounded-xl font-bold text-base"
             >
-              Cancel
+              {tr("Cancel")}
             </Button>
           </div>
         </DialogContent>
@@ -1913,14 +1914,14 @@ const ActivityRow = ({ entry }: { entry: any }) => {
         </div>
 
         {status === "Absent" ? (
-          <p className="text-[10px] font-bold text-destructive/60 uppercase tracking-widest">No record found</p>
+          <p className="text-[10px] font-bold text-destructive/60 uppercase tracking-widest">{tr("No record found")}</p>
         ) : status === "Upcoming" ? (
-          <p className="text-[10px] font-bold text-muted-foreground/40 uppercase tracking-widest">Future date</p>
+          <p className="text-[10px] font-bold text-muted-foreground/40 uppercase tracking-widest">{tr("Future date")}</p>
         ) : (
           <div className="flex items-center gap-2 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
-            <span>IN <span className="text-foreground">{safeTimeFormat(punchInTime)}</span></span>
+            <span>{tr("IN")} <span className="text-foreground">{safeTimeFormat(punchInTime)}</span></span>
             <ArrowRight className="h-3 w-3 opacity-20" />
-            <span>OUT <span className="text-foreground">{safeTimeFormat(punchOutTime)}</span></span>
+            <span>{tr("OUT")} <span className="text-foreground">{safeTimeFormat(punchOutTime)}</span></span>
           </div>
         )}
       </div>

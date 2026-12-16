@@ -103,6 +103,7 @@ import { Calendar } from "@/hrms/components/ui/calendar";
 import { realtimeService } from "@/hrms/services/RealtimeService";
 import { toast } from "@/hrms/components/ui/use-toast";
 import { formatHours } from "@/lib/duration";
+import { tr } from "@/lib/i18nText";
 
 // ─── Tiny helpers ────────────────────────────────────────────────────────────
 
@@ -245,7 +246,7 @@ const PersonnelCard = ({ emp, loc, isActive, isLive, onClick, isPathLoading }: P
             {emp.name}
           </p>
           {isSales && (
-            <span className="shrink-0 text-[9px] font-bold uppercase tracking-wider bg-indigo-100 text-indigo-600 px-1.5 py-0.5 rounded-md">Sales</span>
+            <span className="shrink-0 text-[9px] font-bold uppercase tracking-wider bg-indigo-100 text-indigo-600 px-1.5 py-0.5 rounded-md">{tr("Sales")}</span>
           )}
         </div>
         <p className={cn("text-[11px] font-medium truncate", isActive ? "text-indigo-500" : "text-slate-400")}>
@@ -503,7 +504,7 @@ const EmployeePage = () => {
         setTodayAttendance(Array.isArray(todayAtt) ? todayAtt : []);
         fetchLocations();
       } catch {
-        toast({ title: "Sync Failed", description: "Could not load all data. Showing cached results.", variant: "destructive" });
+        toast({ title: tr("Sync Failed"), description: tr("Could not load all data. Showing cached results."), variant: "destructive" });
       } finally {
         setIsLoading(false);
       }
@@ -668,14 +669,14 @@ const EmployeePage = () => {
           <ShieldCheck className="h-10 w-10 text-red-400" />
         </div>
         <div>
-          <h2 className="text-xl font-bold text-slate-800 mb-2">Access Restricted</h2>
-          <p className="text-slate-500 text-sm max-w-sm">You don't have permission to view this dashboard. Contact your administrator for access.</p>
+          <h2 className="text-xl font-bold text-slate-800 mb-2">{tr("Access Restricted")}</h2>
+          <p className="text-slate-500 text-sm max-w-sm">{tr("You don't have permission to view this dashboard. Contact your administrator for access.")}</p>
         </div>
         <Button variant="outline" onClick={() => {
           const basePath = location.pathname.includes("/staff/hrms") ? "/staff/hrms" : "/admin/hrms";
           navigate(`${basePath}/staff/attendance`);
         }}>
-          <Clock className="mr-2 h-4 w-4" /> My Attendance
+          <Clock className="mr-2 h-4 w-4" /> {tr("My Attendance")}
         </Button>
       </div>
     );
@@ -689,8 +690,8 @@ const EmployeePage = () => {
       {/* ── Header ── */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-800">User & Attendance</h1>
-          <p className="text-slate-400 text-sm mt-0.5">Manage field personnel, attendance, and organizational workflows</p>
+          <h1 className="text-xl font-bold tracking-tight text-slate-800">{tr("User & Attendance")}</h1>
+          <p className="text-slate-400 text-sm mt-0.5">{tr("Manage field personnel, attendance, and organizational workflows")}</p>
         </div>
         {(() => {
           const role = String(typeof user?.role === "string" ? user.role : user?.role?.role || "").toLowerCase();
@@ -700,7 +701,7 @@ const EmployeePage = () => {
               const basePath = location.pathname.includes("/staff/hrms") ? "/staff/hrms" : "/admin/hrms";
               navigate(`${basePath}/staff/attendance`);
             }} className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-semibold h-9 px-4 text-sm shadow-sm">
-              <Clock className="mr-2 h-4 w-4" /> My Attendance
+              <Clock className="mr-2 h-4 w-4" /> {tr("My Attendance")}
             </Button>
           );
         })()}
@@ -760,12 +761,12 @@ const EmployeePage = () => {
             <Card className="border border-slate-200 bg-white shadow-sm overflow-hidden [&>.space-y-4>div]:rounded-none [&>.space-y-4>div]:border-0 [&>.space-y-4>div]:shadow-none">
               <CardHeader className="bg-slate-50 border-b border-slate-100 py-4">
                 <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
-                  <CardTitle className="text-base font-semibold text-slate-700">Daily Attendance Record</CardTitle>
+                  <CardTitle className="text-base font-semibold text-slate-700">{tr("Daily Attendance Record")}</CardTitle>
                   <div className="flex flex-wrap items-center gap-2">
                     <div className="relative">
                       <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
                       <Input
-                        placeholder="Search employee..."
+                        placeholder={tr("Search employee...")}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className="pl-8 w-48 h-8 text-xs bg-white border-slate-200 rounded-lg"
@@ -796,7 +797,7 @@ const EmployeePage = () => {
                       onChange={(e) => setSelectedStore(e.target.value)}
                       className="h-8 px-2.5 text-xs border border-slate-200 rounded-lg bg-white text-slate-600 focus:outline-none focus:ring-1 focus:ring-indigo-300"
                     >
-                      <option value="all">All Stores</option>
+                      <option value="all">{tr("All Stores")}</option>
                       {stores.map((s) => <option key={s._id || s.id} value={s._id || s.id}>{s.name}</option>)}
                     </select>
                   </div>
@@ -869,7 +870,7 @@ const EmployeePage = () => {
                           {att.autoPunchOut && (
                             <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-red-50 border border-red-100">
                               <MapPinOff className="h-3 w-3 text-red-500 shrink-0" />
-                              <span className="text-[9px] font-bold text-red-600 uppercase tracking-wide">Auto Punch-Out</span>
+                              <span className="text-[9px] font-bold text-red-600 uppercase tracking-wide">{tr("Auto Punch-Out")}</span>
                               {att.calculatedDistance && (
                                 <span className="text-[9px] text-red-400 ml-auto">{(att.calculatedDistance / 1000).toFixed(1)} km</span>
                               )}
@@ -926,11 +927,11 @@ const EmployeePage = () => {
                                   onError={(e) => (e.currentTarget.src = `https://ui-avatars.com/api/?name=OUT&background=3b82f6&color=fff`)}
                                 />
                               </button>
-                              <span className="absolute -top-1.5 -right-1 px-1 rounded bg-rose-500 text-white font-black text-[7px] uppercase shadow-sm pointer-events-none">OUT</span>
+                              <span className="absolute -top-1.5 -right-1 px-1 rounded bg-rose-500 text-white font-black text-[7px] uppercase shadow-sm pointer-events-none">{tr("OUT")}</span>
                             </div>
                           ) : (
                             <div className="h-8 w-8 rounded-lg border border-dashed border-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-300 select-none shrink-0">
-                              OUT
+                              {tr("OUT")}
                             </div>
                           )}
                         </div>
@@ -948,12 +949,12 @@ const EmployeePage = () => {
                           </Badge>
                           {att.autoPunchOut && (
                             <Badge className="text-[9px] font-bold border-0 bg-red-100 text-red-600 gap-0.5">
-                              <MapPinOff className="h-2.5 w-2.5" /> Geo Exit
+                              <MapPinOff className="h-2.5 w-2.5" /> {tr("Geo Exit")}
                             </Badge>
                           )}
                           {att.geoFenceViolation && !att.autoPunchOut && (
                             <Badge className="text-[9px] font-bold border-0 bg-orange-100 text-orange-600">
-                              ⚠ Geo Violation
+                              {tr("⚠ Geo Violation")}
                             </Badge>
                           )}
                         </div>
@@ -971,9 +972,9 @@ const EmployeePage = () => {
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="rounded-xl shadow-lg border-slate-100">
-                          <DropdownMenuItem className="text-xs font-medium" onClick={() => setViewingAttendance(att)}>View Details</DropdownMenuItem>
-                          <DropdownMenuItem className="text-xs font-medium">Approve Correction</DropdownMenuItem>
-                          <DropdownMenuItem className="text-xs font-medium text-red-500">Mark Absent</DropdownMenuItem>
+                          <DropdownMenuItem className="text-xs font-medium" onClick={() => setViewingAttendance(att)}>{tr("View Details")}</DropdownMenuItem>
+                          <DropdownMenuItem className="text-xs font-medium">{tr("Approve Correction")}</DropdownMenuItem>
+                          <DropdownMenuItem className="text-xs font-medium text-red-500">{tr("Mark Absent")}</DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     ),
@@ -988,7 +989,7 @@ const EmployeePage = () => {
                 <CardHeader className="py-4 border-b border-slate-100">
                   <CardTitle className="text-sm font-semibold text-slate-700 flex items-center gap-2">
                     <Clock className="w-4 h-4 text-amber-500" />
-                    Pending Regularizations
+                    {tr("Pending Regularizations")}
                     {pendingRegularizations.length > 0 && (
                       <Badge className="ml-auto bg-amber-100 text-amber-700 border-0 text-[10px] font-bold">{pendingRegularizations.length}</Badge>
                     )}
@@ -1008,7 +1009,7 @@ const EmployeePage = () => {
                         </div>
                       ))
                     ) : pendingRegularizations.length === 0 ? (
-                      <div className="p-8 text-center text-slate-400 text-xs">No pending requests</div>
+                      <div className="p-8 text-center text-slate-400 text-xs">{tr("No pending requests")}</div>
                     ) : pendingRegularizations.map((reg: any) => (
                       <div key={reg._id} className="p-4">
                         <div className="flex items-start justify-between mb-2">
@@ -1016,23 +1017,23 @@ const EmployeePage = () => {
                             <p className="text-sm font-semibold text-slate-700">{reg.userId?.name || "Staff"}</p>
                             <p className="text-[11px] text-slate-400">{safeFormat(reg.date, "dd MMM yyyy")}</p>
                           </div>
-                          <Badge className="bg-amber-50 text-amber-600 border-0 text-[10px]">Correction</Badge>
+                          <Badge className="bg-amber-50 text-amber-600 border-0 text-[10px]">{tr("Correction")}</Badge>
                         </div>
                         <p className="text-[11px] text-slate-500 italic mb-3 bg-slate-50 p-2 rounded-lg">"{reg.regularizationReason || "No reason provided"}"</p>
                         <div className="flex gap-2">
                           <Button size="sm" className="flex-1 h-8 text-[11px] bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg"
                             onClick={() => employeeApi.approveRegularization(reg._id).then(() => {
                               setPendingRegularizations((p) => p.filter((r) => r._id !== reg._id));
-                              toast({ title: "Approved", description: "Attendance regularized." });
+                              toast({ title: tr("Approved"), description: tr("Attendance regularized.") });
                             })}>
-                            Approve
+                            {tr("Approve")}
                           </Button>
                           <Button size="sm" variant="outline" className="flex-1 h-8 text-[11px] text-red-500 border-red-200 hover:bg-red-50 rounded-lg"
                             onClick={() => employeeApi.rejectRegularization(reg._id).then(() => {
                               setPendingRegularizations((p) => p.filter((r) => r._id !== reg._id));
-                              toast({ title: "Rejected" });
+                              toast({ title: tr("Rejected") });
                             })}>
-                            Reject
+                            {tr("Reject")}
                           </Button>
                         </div>
                       </div>
@@ -1064,7 +1065,7 @@ const EmployeePage = () => {
                       </div>
                     ))
                   ) : absentEmployees.length === 0 ? (
-                    <div className="p-8 text-center text-slate-400 text-xs">All staff present today</div>
+                    <div className="p-8 text-center text-slate-400 text-xs">{tr("All staff present today")}</div>
                   ) : absentEmployees.map((emp: any) => (
                     <div key={emp._id || emp.id} className="flex items-center justify-between px-4 py-3 border-b border-slate-50 last:border-0">
                       <div className="flex items-center gap-3">
@@ -1085,7 +1086,7 @@ const EmployeePage = () => {
                           {emp.mobile ? (
                             <WhatsAppQuickChat phone={emp.mobile} data={{ customer_name: emp.name }} />
                           ) : (
-                            <p className="text-[10px] text-slate-400">No contact</p>
+                            <p className="text-[10px] text-slate-400">{tr("No contact")}</p>
                           )}
                         </div>
                       </div>
@@ -1139,7 +1140,7 @@ const EmployeePage = () => {
                       <div className="flex items-center justify-between mb-3">
                         <h3 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
                           <Users className="h-4 w-4 text-indigo-500" />
-                          Field Personnel
+                          {tr("Field Personnel")}
                         </h3>
                         <Button
                           size="sm"
@@ -1154,7 +1155,7 @@ const EmployeePage = () => {
                       <div className="relative">
                         <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
                         <Input
-                          placeholder="Search personnel..."
+                          placeholder={tr("Search personnel...")}
                           className="pl-8 h-8 text-xs bg-slate-50 border-slate-200 rounded-xl"
                           value={trackingSearchQuery}
                           onChange={(e) => setTrackingSearchQuery(e.target.value)}
@@ -1234,8 +1235,8 @@ const EmployeePage = () => {
                               <Crosshair className="h-4 w-4 text-slate-400" />
                             </div>
                             <div>
-                              <p className="text-sm font-semibold text-slate-600">Live Tracking Console</p>
-                              <p className="text-[11px] text-slate-400">Select a personnel to track</p>
+                              <p className="text-sm font-semibold text-slate-600">{tr("Live Tracking Console")}</p>
+                              <p className="text-[11px] text-slate-400">{tr("Select a personnel to track")}</p>
                             </div>
                           </>
                         )}
@@ -1300,9 +1301,9 @@ const EmployeePage = () => {
                             <div className="h-16 w-16 rounded-2xl bg-indigo-50 flex items-center justify-center mx-auto mb-4">
                               <RadioTower className="h-8 w-8 text-indigo-400" />
                             </div>
-                            <h3 className="text-base font-bold text-slate-700 mb-1">Live Tracking Console</h3>
+                            <h3 className="text-base font-bold text-slate-700 mb-1">{tr("Live Tracking Console")}</h3>
                             <p className="text-[12px] text-slate-400 leading-relaxed">
-                              Select a personnel from the directory to begin real-time GPS tracking.
+                              {tr("Select a personnel from the directory to begin real-time GPS tracking.")}
                             </p>
                           </div>
                         </div>
@@ -1315,9 +1316,9 @@ const EmployeePage = () => {
                             <div className="h-16 w-16 rounded-2xl bg-red-50 flex items-center justify-center mx-auto mb-4">
                               <MapPinOff className="h-8 w-8 text-red-400" />
                             </div>
-                            <h3 className="text-base font-bold text-slate-700 mb-1">Signal Unavailable</h3>
+                            <h3 className="text-base font-bold text-slate-700 mb-1">{tr("Signal Unavailable")}</h3>
                             <p className="text-[12px] text-slate-400 leading-relaxed">
-                              GPS signal for <span className="font-semibold text-slate-600">{selectedStaff.name}</span> is offline or location tracking is disabled.
+                              {tr("GPS signal for")} <span className="font-semibold text-slate-600">{selectedStaff.name}</span> {tr("is offline or location tracking is disabled.")}
                             </p>
                           </div>
                         </div>
@@ -1331,12 +1332,12 @@ const EmployeePage = () => {
                             <div className="flex items-center justify-between mb-3">
                               <div className="flex items-center gap-2">
                                 <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                                <span className="text-[11px] font-bold text-emerald-600 uppercase tracking-wider">Live Signal</span>
+                                <span className="text-[11px] font-bold text-emerald-600 uppercase tracking-wider">{tr("Live Signal")}</span>
                               </div>
                               <div className="flex items-center gap-2">
                                 {showPath && (
                                   <Badge className="bg-indigo-50 text-indigo-600 border-0 text-[9px] font-bold">
-                                    Path Mode
+                                    {tr("Path Mode")}
                                   </Badge>
                                 )}
                                 <Badge className={cn("border-0 text-[9px] font-bold",
@@ -1361,10 +1362,10 @@ const EmployeePage = () => {
                             <div className="pt-3 border-t border-slate-50 flex items-center justify-between">
                               <div className="flex items-center gap-1.5">
                                 <Clock className="h-3 w-3 text-slate-300" />
-                                <span className="text-[10px] text-slate-400">Updated {safeFormat(selectedLocation?.trackedAt, "HH:mm:ss")}</span>
+                                <span className="text-[10px] text-slate-400">{tr("Updated")} {safeFormat(selectedLocation?.trackedAt, "HH:mm:ss")}</span>
                               </div>
                               {pathPoints.length > 0 && (
-                                <span className="text-[10px] font-semibold text-indigo-500">{pathPoints.length} path pts</span>
+                                <span className="text-[10px] font-semibold text-indigo-500">{pathPoints.length} {tr("path pts")}</span>
                               )}
                             </div>
                           </div>
@@ -1376,7 +1377,7 @@ const EmployeePage = () => {
                         <div className="absolute top-4 left-1/2 -translate-x-1/2">
                           <div className="bg-white/90 backdrop-blur-sm rounded-full px-4 py-2 shadow-lg border border-slate-100 flex items-center gap-2">
                             <RefreshCw className="h-3.5 w-3.5 text-indigo-500 animate-spin" />
-                            <span className="text-[11px] font-semibold text-slate-600">Loading route...</span>
+                            <span className="text-[11px] font-semibold text-slate-600">{tr("Loading route...")}</span>
                           </div>
                         </div>
                       )}
@@ -1398,13 +1399,13 @@ const EmployeePage = () => {
                 <CardHeader className="py-4 border-b border-slate-100">
                   <div className="flex items-center justify-between gap-3 flex-wrap">
                     <div className="flex items-center gap-3">
-                      <CardTitle className="text-base font-semibold text-slate-700">Leave Requests</CardTitle>
-                      <Badge className="bg-amber-100 text-amber-700 border-0 text-[10px]">{leaves.filter((l) => l.status === "Pending").length} Pending</Badge>
+                      <CardTitle className="text-base font-semibold text-slate-700">{tr("Leave Requests")}</CardTitle>
+                      <Badge className="bg-amber-100 text-amber-700 border-0 text-[10px]">{leaves.filter((l) => l.status === "Pending").length} {tr("Pending")}</Badge>
                     </div>
                     <div className="flex gap-2">
                       <div className="relative">
                         <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
-                        <Input placeholder="Search..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="pl-8 h-8 w-40 text-xs bg-slate-50 border-slate-200 rounded-lg" />
+                        <Input placeholder={tr("Search...")} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="pl-8 h-8 w-40 text-xs bg-slate-50 border-slate-200 rounded-lg" />
                       </div>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
@@ -1449,7 +1450,7 @@ const EmployeePage = () => {
                             <div>
                               <p className="text-sm font-semibold text-slate-700">{lv.employeeId?.name || getEmployeeName(lv.employeeId)}</p>
                               <p className="text-[11px] text-slate-400 mt-0.5">
-                                <span className="text-indigo-500 font-medium">{lv.leaveTypeId?.name || lv.type} Leave</span>
+                                <span className="text-indigo-500 font-medium">{lv.leaveTypeId?.name || lv.type} {tr("Leave")}</span>
                                 {" · "}
                                 {lv.fromDate || lv.startDate ? format(new Date(lv.fromDate || lv.startDate), "dd MMM") : "—"} → {lv.toDate || lv.endDate ? format(new Date(lv.toDate || lv.endDate), "dd MMM yyyy") : "—"}
                               </p>
@@ -1466,16 +1467,16 @@ const EmployeePage = () => {
                               <Button size="sm" className="flex-1 h-8 text-[11px] bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg"
                                 onClick={() => employeeApi.approveLeave(lv._id || lv.id).then(() => {
                                   setLeaves((p) => p.map((l) => ((l._id === lv._id || l.id === lv.id) ? { ...l, status: "Approved" } : l)));
-                                  toast({ title: "Approved" });
+                                  toast({ title: tr("Approved") });
                                 })}>
-                                <CheckCircle2 className="h-3.5 w-3.5 mr-1" /> Approve
+                                <CheckCircle2 className="h-3.5 w-3.5 mr-1" /> {tr("Approve")}
                               </Button>
                               <Button size="sm" variant="outline" className="flex-1 h-8 text-[11px] text-red-500 border-red-200 hover:bg-red-50 rounded-lg"
                                 onClick={() => employeeApi.rejectLeave(lv._id || lv.id).then(() => {
                                   setLeaves((p) => p.map((l) => ((l._id === lv._id || l.id === lv.id) ? { ...l, status: "Rejected" } : l)));
-                                  toast({ title: "Rejected" });
+                                  toast({ title: tr("Rejected") });
                                 })}>
-                                <XCircle className="h-3.5 w-3.5 mr-1" /> Reject
+                                <XCircle className="h-3.5 w-3.5 mr-1" /> {tr("Reject")}
                               </Button>
                             </div>
                           )}
@@ -1487,7 +1488,7 @@ const EmployeePage = () => {
 
               <Card className="border border-slate-200 bg-white shadow-sm overflow-hidden h-fit">
                 <CardHeader className="py-4 border-b border-slate-100">
-                  <CardTitle className="text-base font-semibold text-slate-700">Leave Balances</CardTitle>
+                  <CardTitle className="text-base font-semibold text-slate-700">{tr("Leave Balances")}</CardTitle>
                 </CardHeader>
                 <CardContent className="p-4 space-y-3">
                   {leaveBalances.length > 0 ? leaveBalances.map((bal: any, idx: number) => {
@@ -1502,11 +1503,11 @@ const EmployeePage = () => {
                           </Badge>
                         </div>
                         <Progress value={pct} className="h-1.5 bg-slate-200" />
-                        <p className="text-[10px] text-slate-400 mt-1.5">Used {bal.used} of {bal.totalAllocated} days</p>
+                        <p className="text-[10px] text-slate-400 mt-1.5">{tr("Used")} {bal.used} of {bal.totalAllocated} days</p>
                       </div>
                     );
                   }) : (
-                    <p className="text-sm text-slate-400 text-center py-6">No balances configured.</p>
+                    <p className="text-sm text-slate-400 text-center py-6">{tr("No balances configured.")}</p>
                   )}
                 </CardContent>
               </Card>
@@ -1522,11 +1523,11 @@ const EmployeePage = () => {
             <Card className="border border-slate-200 bg-white shadow-sm overflow-hidden">
               <CardHeader className="py-4 border-b border-slate-100">
                 <div className="flex items-center justify-between gap-3 flex-wrap">
-                  <CardTitle className="text-base font-semibold text-slate-700">Expense Claims</CardTitle>
+                  <CardTitle className="text-base font-semibold text-slate-700">{tr("Expense Claims")}</CardTitle>
                   <div className="flex gap-2">
                     <div className="relative">
                       <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
-                      <Input placeholder="Search..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="pl-8 h-8 w-44 text-xs bg-slate-50 border-slate-200 rounded-lg" />
+                      <Input placeholder={tr("Search...")} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="pl-8 h-8 w-44 text-xs bg-slate-50 border-slate-200 rounded-lg" />
                     </div>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
@@ -1586,15 +1587,15 @@ const EmployeePage = () => {
                               <Button variant="ghost" className="h-8 w-8 p-0 rounded-lg"><MoreVertical className="h-3.5 w-3.5" /></Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="rounded-xl shadow-lg">
-                              <DropdownMenuItem className="text-xs font-medium" onClick={() => exp.receiptUrl && window.open(exp.receiptUrl, "_blank")} disabled={!exp.receiptUrl}>View Receipt</DropdownMenuItem>
+                              <DropdownMenuItem className="text-xs font-medium" onClick={() => exp.receiptUrl && window.open(exp.receiptUrl, "_blank")} disabled={!exp.receiptUrl}>{tr("View Receipt")}</DropdownMenuItem>
                               {hasPermission("manage_expenses") && exp.status === "Pending" && (
                                 <>
-                                  <DropdownMenuItem className="text-xs font-medium text-emerald-600" onClick={() => employeeApi.approveExpense(exp._id || exp.id).then(() => { setExpenses((p) => p.map((e) => ((e._id === exp._id || e.id === exp.id) ? { ...e, status: "Approved" } : e))); toast({ title: "Approved" }); })}>Approve</DropdownMenuItem>
-                                  <DropdownMenuItem className="text-xs font-medium text-red-500" onClick={() => employeeApi.rejectExpense(exp._id || exp.id).then(() => { setExpenses((p) => p.map((e) => ((e._id === exp._id || e.id === exp.id) ? { ...e, status: "Rejected" } : e))); toast({ title: "Rejected" }); })}>Reject</DropdownMenuItem>
+                                  <DropdownMenuItem className="text-xs font-medium text-emerald-600" onClick={() => employeeApi.approveExpense(exp._id || exp.id).then(() => { setExpenses((p) => p.map((e) => ((e._id === exp._id || e.id === exp.id) ? { ...e, status: "Approved" } : e))); toast({ title: tr("Approved") }); })}>{tr("Approve")}</DropdownMenuItem>
+                                  <DropdownMenuItem className="text-xs font-medium text-red-500" onClick={() => employeeApi.rejectExpense(exp._id || exp.id).then(() => { setExpenses((p) => p.map((e) => ((e._id === exp._id || e.id === exp.id) ? { ...e, status: "Rejected" } : e))); toast({ title: tr("Rejected") }); })}>{tr("Reject")}</DropdownMenuItem>
                                 </>
                               )}
                               {hasPermission("manage_expenses") && exp.status.toLowerCase() === "approved" && (
-                                <DropdownMenuItem className="text-xs font-medium text-blue-600" onClick={() => employeeApi.payExpense(exp._id || exp.id).then(() => { setExpenses((p) => p.map((e) => ((e._id === exp._id || e.id === exp.id) ? { ...e, status: "Paid" } : e))); toast({ title: "Paid" }); })}>Mark as Paid</DropdownMenuItem>
+                                <DropdownMenuItem className="text-xs font-medium text-blue-600" onClick={() => employeeApi.payExpense(exp._id || exp.id).then(() => { setExpenses((p) => p.map((e) => ((e._id === exp._id || e.id === exp.id) ? { ...e, status: "Paid" } : e))); toast({ title: tr("Paid") }); })}>{tr("Mark as Paid")}</DropdownMenuItem>
                               )}
                             </DropdownMenuContent>
                           </DropdownMenu>
@@ -1620,13 +1621,13 @@ const EmployeePage = () => {
                       <div>
                         <CardTitle className="text-base font-semibold text-slate-700 flex items-center gap-2">
                           <Target className="h-4 w-4 text-indigo-500" />
-                          Sales Target Tracking
+                          {tr("Sales Target Tracking")}
                         </CardTitle>
-                        <CardDescription className="text-[11px] text-slate-400 mt-0.5">Monthly performance against revenue & product targets</CardDescription>
+                        <CardDescription className="text-[11px] text-slate-400 mt-0.5">{tr("Monthly performance against revenue & product targets")}</CardDescription>
                       </div>
                       {hasPermission("manage_targets") && (
                         <Button size="sm" className="h-9 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-semibold text-xs shadow-sm">
-                          Set Target
+                          {tr("Set Target")}
                         </Button>
                       )}
                     </div>
@@ -1654,7 +1655,7 @@ const EmployeePage = () => {
                                 <span className={pct >= 100 ? "text-emerald-500" : "text-indigo-500"}>{pct.toFixed(0)}%</span>
                               </div>
                               <Progress value={pct} className="h-2 bg-slate-100" />
-                              <p className="text-[10px] text-slate-400">Target ₹{(t.revenueTarget / 1000).toFixed(0)}k</p>
+                              <p className="text-[10px] text-slate-400">{tr("Target ₹")}{(t.revenueTarget / 1000).toFixed(0)}k</p>
                             </div>
                           );
                         },
@@ -1695,17 +1696,17 @@ const EmployeePage = () => {
                 <Card className="border border-slate-200 bg-white shadow-sm overflow-hidden">
                   <CardHeader className="bg-indigo-600 py-5">
                     <CardTitle className="text-sm font-bold text-white flex items-center gap-2">
-                      <TrendingUp className="h-4 w-4" /> Incentive Slabs
+                      <TrendingUp className="h-4 w-4" /> {tr("Incentive Slabs")}
                     </CardTitle>
-                    <CardDescription className="text-indigo-200 text-[11px] mt-0.5">Performance reward structure</CardDescription>
+                    <CardDescription className="text-indigo-200 text-[11px] mt-0.5">{tr("Performance reward structure")}</CardDescription>
                   </CardHeader>
                   <div>
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead>Achievement</TableHead>
-                          <TableHead className="text-center">Rate</TableHead>
-                          <TableHead className="text-right">Est. Bonus</TableHead>
+                          <TableHead>{tr("Achievement")}</TableHead>
+                          <TableHead className="text-center">{tr("Rate")}</TableHead>
+                          <TableHead className="text-right">{tr("Est. Bonus")}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -1727,7 +1728,7 @@ const EmployeePage = () => {
                     </Table>
                     <div className="p-4 bg-slate-50 border-t border-slate-100 flex gap-2">
                       <Award className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
-                      <p className="text-[10px] text-slate-400 leading-relaxed">Calculated on ₹1,00,000 target. Applied once threshold is exceeded.</p>
+                      <p className="text-[10px] text-slate-400 leading-relaxed">{tr("Calculated on ₹1,00,000 target. Applied once threshold is exceeded.")}</p>
                     </div>
                   </div>
                 </Card>
@@ -1738,9 +1739,9 @@ const EmployeePage = () => {
                       <IndianRupee className="h-6 w-6 text-white" />
                     </div>
                     <div>
-                      <p className="text-[11px] font-semibold text-indigo-400 uppercase tracking-wider mb-0.5">Total Pending Payouts</p>
+                      <p className="text-[11px] font-semibold text-indigo-400 uppercase tracking-wider mb-0.5">{tr("Total Pending Payouts")}</p>
                       <p className="text-2xl font-bold text-indigo-700">₹12,450</p>
-                      <p className="text-[10px] text-indigo-300 mt-0.5">March 2026</p>
+                      <p className="text-[10px] text-indigo-300 mt-0.5">{tr("March 2026")}</p>
                     </div>
                   </CardContent>
                 </Card>
@@ -1758,8 +1759,8 @@ const EmployeePage = () => {
               <CardHeader className="py-4 border-b border-slate-100">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <CardTitle className="text-base font-semibold text-slate-700">Monthly Payroll Management</CardTitle>
-                    <CardDescription className="text-[11px] text-slate-400 mt-0.5">Review and process monthly salaries</CardDescription>
+                    <CardTitle className="text-base font-semibold text-slate-700">{tr("Monthly Payroll Management")}</CardTitle>
+                    <CardDescription className="text-[11px] text-slate-400 mt-0.5">{tr("Review and process monthly salaries")}</CardDescription>
                   </div>
                   {hasPermission("manage_payroll") && (
                     <Button size="sm" className="h-9 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-semibold text-xs shadow-sm"
@@ -1769,13 +1770,13 @@ const EmployeePage = () => {
                         const storeId = (employees.find((e) => (e as any).storeId) as any)?.storeId;
                         if (storeId) {
                           employeeApi.generatePayroll({ month, year, storeId }).then((res: any) => {
-                            if (res?.success) { setPayroll(res.data); toast({ title: "Payroll generated", description: `${res.count} employees processed.` }); }
+                            if (res?.success) { setPayroll(res.data); toast({ title: tr("Payroll generated"), description: `${res.count} employees processed.` }); }
                           });
                         } else {
-                          toast({ title: "No store found", variant: "destructive" });
+                          toast({ title: tr("No store found"), variant: "destructive" });
                         }
                       }}>
-                      Generate Payroll
+                      {tr("Generate Payroll")}
                     </Button>
                   )}
                 </div>
@@ -1802,7 +1803,7 @@ const EmployeePage = () => {
                     accessorKey: (row: any) => (
                       <div className="text-center">
                         <p className="text-sm font-semibold text-slate-700">{row?.payableDays}</p>
-                        <p className="text-[10px] text-slate-400">Present: {row?.presentDays}</p>
+                        <p className="text-[10px] text-slate-400">{tr("Present:")} {row?.presentDays}</p>
                       </div>
                     ),
                   },
@@ -1811,7 +1812,7 @@ const EmployeePage = () => {
                     accessorKey: (row: any) => (
                       <div className="text-right">
                         <p className="text-sm font-bold text-indigo-600">₹{row?.grossSalary?.toLocaleString("en-IN")}</p>
-                        <p className="text-[10px] text-slate-400">Net: ₹{row?.netSalary?.toLocaleString("en-IN")}</p>
+                        <p className="text-[10px] text-slate-400">{tr("Net: ₹")}{row?.netSalary?.toLocaleString("en-IN")}</p>
                       </div>
                     ),
                   },
@@ -1886,11 +1887,11 @@ const EmployeePage = () => {
                           </div>
                         <div className="space-y-2">
                           <div>
-                            <p className="text-[9px] uppercase font-bold text-slate-400">Time</p>
+                            <p className="text-[9px] uppercase font-bold text-slate-400">{tr("Time")}</p>
                             <p className={`text-sm font-bold text-${color}-600`}>{fmtTime(viewingAttendance[key]?.time || viewingAttendance[key]) || "--:--"}</p>
                           </div>
                           <div>
-                            <p className="text-[9px] uppercase font-bold text-slate-400">Location</p>
+                            <p className="text-[9px] uppercase font-bold text-slate-400">{tr("Location")}</p>
                             <p className="text-[11px] text-slate-600 leading-tight">
                               {viewingAttendance[key]?.location?.lat
                                 ? resolvedAddresses[`${Number(viewingAttendance[key].location.lat).toFixed(5)},${Number(viewingAttendance[key].location.lng).toFixed(5)}`] || "Fetching address..."
@@ -1935,7 +1936,7 @@ const EmployeePage = () => {
                     viewingAttendance.lunchOverLimit ? "bg-red-100 text-red-700" : "text-slate-500"
                   )}>
                     {viewingAttendance.lunchOverLimit && <AlertTriangle className="h-3.5 w-3.5" />}
-                    Break taken: {Math.floor(viewingAttendance.lunchMinutes / 60)}h {viewingAttendance.lunchMinutes % 60}m
+                    {tr("Break taken:")} {Math.floor(viewingAttendance.lunchMinutes / 60)}h {viewingAttendance.lunchMinutes % 60}m
                     {viewingAttendance.lunchOverLimit && " — over allowed limit (deducted in full)"}
                   </div>
                 )}
@@ -1943,25 +1944,25 @@ const EmployeePage = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-100">
                 <div className="text-center">
-                  <p className="text-[9px] uppercase font-bold text-slate-400 mb-1.5">Status</p>
+                  <p className="text-[9px] uppercase font-bold text-slate-400 mb-1.5">{tr("Status")}</p>
                   <Badge className={cn("text-[10px] border-0", statusColor(viewingAttendance.status) === "emerald" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700")}>{viewingAttendance.status}</Badge>
                 </div>
                 <div className="text-center">
-                  <p className="text-[9px] uppercase font-bold text-slate-400 mb-1.5">Geo Status</p>
+                  <p className="text-[9px] uppercase font-bold text-slate-400 mb-1.5">{tr("Geo Status")}</p>
                   {viewingAttendance.autoPunchOut ? (
                     <Badge className="text-[10px] border-0 bg-red-100 text-red-700 gap-1">
-                      <MapPinOff className="h-3 w-3" /> Auto Punched Out
+                      <MapPinOff className="h-3 w-3" /> {tr("Auto Punched Out")}
                     </Badge>
                   ) : viewingAttendance.geoFenceViolation ? (
-                    <Badge className="text-[10px] border-0 bg-orange-100 text-orange-700">⚠ Geo Violation</Badge>
+                    <Badge className="text-[10px] border-0 bg-orange-100 text-orange-700">{tr("⚠ Geo Violation")}</Badge>
                   ) : viewingAttendance.geoStatus === "inside_geofence" ? (
-                    <Badge className="text-[10px] border-0 bg-emerald-100 text-emerald-700">✓ Inside Zone</Badge>
+                    <Badge className="text-[10px] border-0 bg-emerald-100 text-emerald-700">{tr("✓ Inside Zone")}</Badge>
                   ) : (
                     <p className="text-xs font-semibold text-slate-500">—</p>
                   )}
                 </div>
                 <div className="text-center">
-                  <p className="text-[9px] uppercase font-bold text-slate-400 mb-1.5">Total Hours</p>
+                  <p className="text-[9px] uppercase font-bold text-slate-400 mb-1.5">{tr("Total Hours")}</p>
                   <p className="text-xs font-semibold text-slate-700">{formatHours(viewingAttendance.totalHours)}</p>
                 </div>
               </div>
@@ -1973,13 +1974,13 @@ const EmployeePage = () => {
                     <MapPinOff className="h-4 w-4 text-red-500" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-red-700 mb-0.5">Auto Punch-Out — Geofence Exit</p>
+                    <p className="text-xs font-bold text-red-700 mb-0.5">{tr("Auto Punch-Out — Geofence Exit")}</p>
                     <p className="text-[11px] text-red-500 leading-relaxed">
                       {viewingAttendance.autoPunchOutReason || "Employee left the assigned branch geo-fence area."}
                     </p>
                     {viewingAttendance.calculatedDistance && (
                       <p className="text-[10px] font-semibold text-red-400 mt-1">
-                        Distance from branch: {(viewingAttendance.calculatedDistance / 1000).toFixed(2)} km
+                        {tr("Distance from branch:")} {(viewingAttendance.calculatedDistance / 1000).toFixed(2)} km
                       </p>
                     )}
                   </div>

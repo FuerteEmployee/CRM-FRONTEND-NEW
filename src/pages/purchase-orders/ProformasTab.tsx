@@ -15,6 +15,7 @@ import { PO_MODULE } from "@/lib/purchaseOrders";
 import { formatInr } from "./poCalc";
 import { ActionIcon } from "./ActionIcon";
 import { proformaActions } from "./poActions";
+import { tr } from "@/lib/i18nText";
 
 // R5: Proforma invoices of the PO module (each one made from an approved PO).
 const PAGE_SIZE = 25;
@@ -53,7 +54,7 @@ export const ProformasTab = ({ onOpen, onOpenPo }: { onOpen: (id: string, mode?:
       queryClient.invalidateQueries({ queryKey: ["po-proforma", String(pf?._id)] });
       toast({ title: `Proforma ${pf?.number || ""} cancelled` });
     },
-    onError: (err: any) => toast({ title: "Could not cancel", description: err.message, variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Could not cancel"), description: err.message, variant: "destructive" }),
   });
   return (
     <Card className="rounded-lg shadow-sm overflow-hidden">
@@ -61,15 +62,15 @@ export const ProformasTab = ({ onOpen, onOpenPo }: { onOpen: (id: string, mode?:
         <div className="flex flex-col sm:flex-row gap-2 p-4 border-b">
           <div className="relative flex-1 min-w-0 sm:max-w-[360px]">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-            <Input className="pl-9 h-9" placeholder="Search proforma no., PO no., customer..." aria-label="Search proforma invoices" value={search} onChange={(e) => setSearch(e.target.value)} />
+            <Input className="pl-9 h-9" placeholder={tr("Search proforma no., PO no., customer...")} aria-label={tr("Search proforma invoices")} value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
           <Select value={status} onValueChange={(v) => { setStatus(v); setPage(1); }}>
-            <SelectTrigger className="w-full sm:w-[160px] h-9" aria-label="Proforma status"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-full sm:w-[160px] h-9" aria-label={tr("Proforma status")}><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All statuses</SelectItem>
-              <SelectItem value="draft">Draft</SelectItem>
-              <SelectItem value="sent">Sent</SelectItem>
-              <SelectItem value="cancelled">Cancelled</SelectItem>
+              <SelectItem value="all">{tr("All statuses")}</SelectItem>
+              <SelectItem value="draft">{tr("Draft")}</SelectItem>
+              <SelectItem value="sent">{tr("Sent")}</SelectItem>
+              <SelectItem value="cancelled">{tr("Cancelled")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -77,15 +78,15 @@ export const ProformasTab = ({ onOpen, onOpenPo }: { onOpen: (id: string, mode?:
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Proforma No.</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>PO No.</TableHead>
-                <TableHead>Customer</TableHead>
-                <TableHead>Customer PO</TableHead>
-                <TableHead className="text-right">Grand total</TableHead>
-                <TableHead className="text-right">Balance</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
+                <TableHead>{tr("Proforma No.")}</TableHead>
+                <TableHead>{tr("Date")}</TableHead>
+                <TableHead>{tr("PO No.")}</TableHead>
+                <TableHead>{tr("Customer")}</TableHead>
+                <TableHead>{tr("Customer PO")}</TableHead>
+                <TableHead className="text-right">{tr("Grand total")}</TableHead>
+                <TableHead className="text-right">{tr("Balance")}</TableHead>
+                <TableHead>{tr("Status")}</TableHead>
+                <TableHead className={STICKY_ACTION_HEAD}>{tr("Actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

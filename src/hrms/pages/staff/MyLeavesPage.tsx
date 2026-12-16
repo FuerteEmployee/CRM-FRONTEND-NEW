@@ -51,6 +51,7 @@ import {
   SelectValue,
 } from "@/hrms/components/ui/select";
 import { cn } from "@/hrms/lib/utils";
+import { tr } from "@/lib/i18nText";
 
 /* ── Week-day helpers for swap dialog ── */
 const WEEK_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -140,12 +141,12 @@ const MyLeavesPage = () => {
       await staffService.update(emp1.id || emp1._id, { weeklyHolidays: [emp2OffDay] });
       await staffService.update(emp2.id || emp2._id, { weeklyHolidays: [emp1OffDay] });
       toast({
-        title: "Weekly Off Days Swapped",
+        title: tr("Weekly Off Days Swapped"),
         description: `${emp1.name} is now off on ${emp2OffDay}. ${emp2.name} is now off on ${emp1OffDay}.`,
       });
       closeSwap();
     } catch (err: any) {
-      toast({ title: "Swap Failed", description: err.message, variant: "destructive" });
+      toast({ title: tr("Swap Failed"), description: err.message, variant: "destructive" });
     } finally {
       setIsSwapping(false);
     }
@@ -208,7 +209,7 @@ const MyLeavesPage = () => {
       setBalances(balancesData);
     } catch (error) {
       console.error("Error fetching leave data:", error);
-      toast({ title: "Error", description: "Failed to load leave information.", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Failed to load leave information."), variant: "destructive" });
     } finally {
       setIsLoading(false);
     }
@@ -227,16 +228,16 @@ const MyLeavesPage = () => {
 
   const handleApply = async () => {
     if (!newLeave.leaveTypeId || !newLeave.fromDate || !newLeave.reason) {
-      toast({ title: "Missing Fields", description: "Please fill all required fields.", variant: "destructive" });
+      toast({ title: tr("Missing Fields"), description: tr("Please fill all required fields."), variant: "destructive" });
       return;
     }
 
     if (newLeave.leaveOption === "multiple_days" && !newLeave.toDate) {
-      toast({ title: "Missing Date", description: "Please select an end date."});
+      toast({ title: tr("Missing Date"), description: tr("Please select an end date.")});
       return;
     }
     if (newLeave.leaveOption === "multiple_days" && newLeave.toDate < newLeave.fromDate) {
-      toast({ title: "Invalid Dates", description: "To date cannot be before From date.", variant: "destructive" });
+      toast({ title: tr("Invalid Dates"), description: tr("To date cannot be before From date."), variant: "destructive" });
       return;
     }
 
@@ -250,7 +251,7 @@ const MyLeavesPage = () => {
     setIsSubmitting(true);
     try {
       await employeeService.applyLeave(payload);
-      toast({ title: "Success", description: "Leave request submitted successfully." });
+      toast({ title: tr("Success"), description: tr("Leave request submitted successfully.") });
       setIsApplyOpen(false);
       setNewLeave({
         leaveTypeId: "",
@@ -264,7 +265,7 @@ const MyLeavesPage = () => {
       fetchData();
     } catch (error: any) {
       toast({ 
-        title: "Application Failed", 
+        title: tr("Application Failed"), 
         description: error.message || "Failed to submit request.", 
         variant: "destructive" 
       });
@@ -287,14 +288,14 @@ const MyLeavesPage = () => {
         <div>
           <div className="flex items-center gap-2 text-muted-foreground mb-1">
             <LayoutDashboard className="h-4 w-4" />
-            <span className="text-xs font-semibold uppercase tracking-wider">Staff Portal</span>
+            <span className="text-xs font-semibold uppercase tracking-wider">{tr("Staff Portal")}</span>
             <span className="text-xs">/</span>
-            <span className="text-xs font-semibold uppercase tracking-wider text-foreground">My Leaves</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-foreground">{tr("My Leaves")}</span>
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            Leave <span className="text-primary">Management</span>
+            {tr("Leave")} <span className="text-primary">{tr("Management")}</span>
           </h1>
-          <p className="text-muted-foreground text-xs mt-0.5">Apply for time off and track your leave status.</p>
+          <p className="text-muted-foreground text-xs mt-0.5">{tr("Apply for time off and track your leave status.")}</p>
         </div>
         
         <div className="flex gap-3">
@@ -303,13 +304,13 @@ const MyLeavesPage = () => {
             onClick={openSwap}
             className="h-12 rounded-xl px-5 font-bold border-border/40 flex items-center gap-2"
           >
-            <ArrowLeftRight className="h-4 w-4 text-primary" /> Swap Weekly Leaves
+            <ArrowLeftRight className="h-4 w-4 text-primary" /> {tr("Swap Weekly Leaves")}
           </Button>
           <Button
             onClick={() => setIsApplyOpen(true)}
             className="gradient-primary text-white border-0 shadow-lg shadow-primary/20 hover:opacity-90 transition-all active:scale-95 h-12 rounded-xl px-6 font-bold"
           >
-            <Plus className="mr-2 h-5 w-5" /> Apply for Leave
+            <Plus className="mr-2 h-5 w-5" /> {tr("Apply for Leave")}
           </Button>
         </div>
       </div>
@@ -335,20 +336,20 @@ const MyLeavesPage = () => {
                   <p className="text-2xl font-black text-foreground">
                     {(bal.totalAllocated || 0) + (bal.carriedForward || 0) - (bal.used || 0) - (bal.pending || 0)}
                   </p>
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase">Days Left</p>
+                  <p className="text-[10px] font-bold text-muted-foreground uppercase">{tr("Days Left")}</p>
                 </div>
               </div>
               <div className="mt-4 pt-4 border-t border-border/20 flex justify-between text-[10px] font-bold">
-                <span className="text-muted-foreground">USED: {bal.used}</span>
-                <span className="text-warning">PENDING: {bal.pending}</span>
+                <span className="text-muted-foreground">{tr("USED:")} {bal.used}</span>
+                <span className="text-warning">{tr("PENDING:")} {bal.pending}</span>
               </div>
             </CardContent>
           </Card>
         )) : (
           <Card className="glass-deep border-0 col-span-full py-10 flex flex-col items-center justify-center text-center">
             <AlertCircle className="h-10 w-10 text-muted-foreground/30 mb-3" />
-            <p className="text-sm font-bold text-muted-foreground">No leave balances assigned to your profile yet.</p>
-            <p className="text-xs text-muted-foreground/60">Please contact HR to configure your leave quota.</p>
+            <p className="text-sm font-bold text-muted-foreground">{tr("No leave balances assigned to your profile yet.")}</p>
+            <p className="text-xs text-muted-foreground/60">{tr("Please contact HR to configure your leave quota.")}</p>
           </Card>
         )}
       </div>
@@ -360,11 +361,11 @@ const MyLeavesPage = () => {
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
                 <div>
-                  <CardTitle className="text-lg font-bold">My Leave History</CardTitle>
-                  <CardDescription className="text-xs">Tracking your recent time-off requests</CardDescription>
+                  <CardTitle className="text-lg font-bold">{tr("My Leave History")}</CardTitle>
+                  <CardDescription className="text-xs">{tr("Tracking your recent time-off requests")}</CardDescription>
                 </div>
                 <div className="flex gap-2">
-                  <Badge variant="secondary" className="bg-muted/50 text-[10px] font-bold">{stats.total} TOTAL</Badge>
+                  <Badge variant="secondary" className="bg-muted/50 text-[10px] font-bold">{stats.total} {tr("TOTAL")}</Badge>
                 </div>
               </div>
             </CardHeader>
@@ -399,7 +400,7 @@ const MyLeavesPage = () => {
                         </div>
                         <div>
                           <p className="text-sm font-bold text-foreground/90">
-                            {lv.leaveTypeId?.name || "Leave"} • {lv.totalDays} Days
+                            {lv.leaveTypeId?.name || "Leave"} • {lv.totalDays} {tr("Days")}
                           </p>
                           <p className="text-xs text-muted-foreground font-medium">
                             {format(new Date(lv.fromDate), "dd MMM")} to {format(new Date(lv.toDate), "dd MMM yyyy")}
@@ -417,7 +418,7 @@ const MyLeavesPage = () => {
                           {lv.status}
                         </Badge>
                         <p className="text-[9px] text-muted-foreground mt-2 font-bold uppercase tracking-tighter">
-                          SUBMITTED {format(new Date(lv.createdAt), "dd/MM/yy")}
+                          {tr("SUBMITTED")} {format(new Date(lv.createdAt), "dd/MM/yy")}
                         </p>
                       </div>
                     </div>
@@ -425,8 +426,8 @@ const MyLeavesPage = () => {
                 ) : (
                   <div className="p-20 text-center text-muted-foreground">
                     <Briefcase className="h-16 w-16 mx-auto mb-4 opacity-5" />
-                    <p className="text-sm font-bold">No leave requests found.</p>
-                    <p className="text-xs mt-1">Start by clicking 'Apply for Leave' button.</p>
+                    <p className="text-sm font-bold">{tr("No leave requests found.")}</p>
+                    <p className="text-xs mt-1">{tr("Start by clicking 'Apply for Leave' button.")}</p>
                   </div>
                 )}
               </div>
@@ -441,8 +442,8 @@ const MyLeavesPage = () => {
                 <Info className="h-24 w-24 text-primary" />
              </div>
              <CardHeader className="pb-2">
-                <CardTitle className="text-lg font-bold">Leave Policy</CardTitle>
-                <CardDescription className="text-xs font-medium">Quick rules to remember</CardDescription>
+                <CardTitle className="text-lg font-bold">{tr("Leave Policy")}</CardTitle>
+                <CardDescription className="text-xs font-medium">{tr("Quick rules to remember")}</CardDescription>
              </CardHeader>
              <CardContent className="space-y-4 pt-4">
                 {[
@@ -464,27 +465,27 @@ const MyLeavesPage = () => {
                    <div className="h-8 w-8 rounded-full bg-success/20 flex items-center justify-center text-success">
                       <CheckCircle2 className="h-4 w-4" />
                    </div>
-                   <p className="text-[10px] font-bold text-foreground/70 uppercase leading-tight">Your attendance is at 98% this month!</p>
+                   <p className="text-[10px] font-bold text-foreground/70 uppercase leading-tight">{tr("Your attendance is at 98% this month!")}</p>
                 </div>
              </CardFooter>
           </Card>
 
           <Card className="glass-deep border-0">
              <CardHeader>
-                <CardTitle className="text-lg font-bold">Pending Approval</CardTitle>
+                <CardTitle className="text-lg font-bold">{tr("Pending Approval")}</CardTitle>
              </CardHeader>
              <CardContent className="space-y-3">
                 {leaves.filter(l => l.status === "pending").map((l, i) => (
                   <div key={i} className="p-3 bg-muted/20 rounded-xl border border-border/30">
                     <div className="flex justify-between items-center mb-1">
                       <p className="text-xs font-bold">{l.leaveTypeId?.name}</p>
-                      <Badge variant="secondary" className="text-[9px] h-4">{l.totalDays} Days</Badge>
+                      <Badge variant="secondary" className="text-[9px] h-4">{l.totalDays} {tr("Days")}</Badge>
                     </div>
                     <p className="text-[10px] text-muted-foreground">{format(new Date(l.fromDate), "dd MMM")} - {format(new Date(l.toDate), "dd MMM")}</p>
                   </div>
                 ))}
                 {stats.pending === 0 && (
-                  <p className="text-xs text-muted-foreground text-center py-4 italic">No pending requests.</p>
+                  <p className="text-xs text-muted-foreground text-center py-4 italic">{tr("No pending requests.")}</p>
                 )}
              </CardContent>
           </Card>
@@ -494,10 +495,10 @@ const MyLeavesPage = () => {
         <DialogContent className="max-w-2xl rounded-2xl border border-border/40 shadow-2xl bg-background p-0 overflow-hidden flex flex-col max-h-[90vh]">
           <DialogHeader className="px-6 pt-6 pb-4 border-b border-border/20 bg-gradient-to-r from-primary/5 to-transparent shrink-0">
             <DialogTitle className="text-lg font-bold flex items-center gap-2">
-              <ArrowLeftRight className="h-5 w-5 shrink-0 text-primary" /> Swap Weekly Off Days
+              <ArrowLeftRight className="h-5 w-5 shrink-0 text-primary" /> {tr("Swap Weekly Off Days")}
             </DialogTitle>
             <DialogDescription className="text-xs">
-              Select an employee to swap your weekly off day with.
+              {tr("Select an employee to swap your weekly off day with.")}
             </DialogDescription>
           </DialogHeader>
 
@@ -505,31 +506,31 @@ const MyLeavesPage = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* You (Employee A — read-only, pre-filled) */}
               <div className="space-y-3">
-                <Label className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground block">You</Label>
+                <Label className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground block">{tr("You")}</Label>
                 <div className="h-9 rounded-xl border border-border/40 bg-muted/30 text-sm font-semibold flex items-center px-3 text-foreground">
                   {user?.name || "You"}
                 </div>
                 {swapEmp1Id && (
                   <div className="p-3 rounded-xl border border-border/20 bg-muted/10 space-y-2">
-                    <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wide">Tap to select your off day</p>
+                    <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wide">{tr("Tap to select your off day")}</p>
                     <WeekGrid
                       holidays={emp1?.weeklyHolidays || []}
                       selectedDay={emp1OffDay}
                       onSelect={(d) => setEmp1OffDay(d === emp1OffDay ? "" : d)}
                     />
                     {emp1OffDay
-                      ? <p className="text-[11px] text-primary font-semibold flex items-center gap-1"><MoonStar className="h-3 w-3" /> Off on <b>{emp1OffDay}</b></p>
-                      : <p className="text-[11px] text-muted-foreground">No day selected</p>}
+                      ? <p className="text-[11px] text-primary font-semibold flex items-center gap-1"><MoonStar className="h-3 w-3" /> {tr("Off on")} <b>{emp1OffDay}</b></p>
+                      : <p className="text-[11px] text-muted-foreground">{tr("No day selected")}</p>}
                   </div>
                 )}
               </div>
 
               {/* Swap With (Employee B) */}
               <div className="space-y-3">
-                <Label className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground block">Swap With</Label>
+                <Label className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground block">{tr("Swap With")}</Label>
                 <Select value={swapEmp2Id} onValueChange={(v) => { setSwapEmp2Id(v); setEmp2OffDay(""); }}>
                   <SelectTrigger className="h-9 rounded-xl border-border/40 bg-muted/20 text-sm">
-                    <SelectValue placeholder="Select employee" />
+                    <SelectValue placeholder={tr("Select employee")} />
                   </SelectTrigger>
                   <SelectContent className="max-h-56 rounded-xl">
                     {nonAdminEmployees.filter((u) => (u.id || u._id) !== swapEmp1Id).map((u) => {
@@ -540,15 +541,15 @@ const MyLeavesPage = () => {
                 </Select>
                 {swapEmp2Id && (
                   <div className="p-3 rounded-xl border border-border/20 bg-muted/10 space-y-2">
-                    <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wide">Tap to select off day</p>
+                    <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wide">{tr("Tap to select off day")}</p>
                     <WeekGrid
                       holidays={emp2?.weeklyHolidays || []}
                       selectedDay={emp2OffDay}
                       onSelect={(d) => setEmp2OffDay(d === emp2OffDay ? "" : d)}
                     />
                     {emp2OffDay
-                      ? <p className="text-[11px] text-primary font-semibold flex items-center gap-1"><MoonStar className="h-3 w-3" /> Off on <b>{emp2OffDay}</b></p>
-                      : <p className="text-[11px] text-muted-foreground">No day selected</p>}
+                      ? <p className="text-[11px] text-primary font-semibold flex items-center gap-1"><MoonStar className="h-3 w-3" /> {tr("Off on")} <b>{emp2OffDay}</b></p>
+                      : <p className="text-[11px] text-muted-foreground">{tr("No day selected")}</p>}
                   </div>
                 )}
               </div>
@@ -557,31 +558,31 @@ const MyLeavesPage = () => {
             {/* Preview */}
             {emp1OffDay && emp2OffDay && (
               emp1OffDay === emp2OffDay
-                ? <div className="p-3 rounded-xl bg-warning/10 border border-warning/20 text-xs text-warning font-medium text-center">Both employees selected the same day — please choose different days.</div>
+                ? <div className="p-3 rounded-xl bg-warning/10 border border-warning/20 text-xs text-warning font-medium text-center">{tr("Both employees selected the same day — please choose different days.")}</div>
                 : <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="p-3 rounded-xl border border-primary/10 bg-primary/5 space-y-1">
                       <p className="text-xs font-semibold">{emp1?.name}</p>
-                      <p className="text-[11px] text-red-500 font-semibold flex items-center gap-1"><MoonStar className="h-3 w-3" /> Off on <b>{emp2OffDay}</b></p>
-                      <p className="text-[11px] text-emerald-600 font-semibold flex items-center gap-1"><Briefcase className="h-3 w-3" /> Works on <b>{emp1OffDay}</b></p>
+                      <p className="text-[11px] text-red-500 font-semibold flex items-center gap-1"><MoonStar className="h-3 w-3" /> {tr("Off on")} <b>{emp2OffDay}</b></p>
+                      <p className="text-[11px] text-emerald-600 font-semibold flex items-center gap-1"><Briefcase className="h-3 w-3" /> {tr("Works on")} <b>{emp1OffDay}</b></p>
                     </div>
                     <div className="p-3 rounded-xl border border-primary/10 bg-primary/5 space-y-1">
                       <p className="text-xs font-semibold">{emp2?.name}</p>
-                      <p className="text-[11px] text-red-500 font-semibold flex items-center gap-1"><MoonStar className="h-3 w-3" /> Off on <b>{emp1OffDay}</b></p>
-                      <p className="text-[11px] text-emerald-600 font-semibold flex items-center gap-1"><Briefcase className="h-3 w-3" /> Works on <b>{emp2OffDay}</b></p>
+                      <p className="text-[11px] text-red-500 font-semibold flex items-center gap-1"><MoonStar className="h-3 w-3" /> {tr("Off on")} <b>{emp1OffDay}</b></p>
+                      <p className="text-[11px] text-emerald-600 font-semibold flex items-center gap-1"><Briefcase className="h-3 w-3" /> {tr("Works on")} <b>{emp2OffDay}</b></p>
                     </div>
                   </div>
             )}
           </div>
 
           <div className="flex justify-end gap-3 px-6 py-4 border-t border-border/20 bg-muted/10 shrink-0">
-            <Button variant="ghost" onClick={closeSwap} disabled={isSwapping} className="rounded-xl font-bold text-sm">Cancel</Button>
+            <Button variant="ghost" onClick={closeSwap} disabled={isSwapping} className="rounded-xl font-bold text-sm">{tr("Cancel")}</Button>
             <Button
               onClick={handleSwap}
               disabled={isSwapping || !canConfirmSwap}
               className="rounded-xl gradient-primary text-white border-0 font-bold shadow-sm px-6 text-sm flex items-center gap-2"
             >
               {isSwapping ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-              Confirm Swap
+              {tr("Confirm Swap")}
             </Button>
           </div>
         </DialogContent>
@@ -598,12 +599,12 @@ const MyLeavesPage = () => {
                   <Briefcase className="h-5 w-5 shrink-0" />
                 </div>
                 <div className="min-w-0">
-                  <DialogTitle className="text-xl font-bold tracking-tight truncate">Apply for Leave</DialogTitle>
-                  <DialogDescription className="text-[10px]">New time-off request</DialogDescription>
+                  <DialogTitle className="text-xl font-bold tracking-tight truncate">{tr("Apply for Leave")}</DialogTitle>
+                  <DialogDescription className="text-[10px]">{tr("New time-off request")}</DialogDescription>
                 </div>
               </div>
               <Badge className="shrink-0 bg-primary/10 text-primary border-primary/20 px-3 py-1 rounded-lg font-bold text-xs">
-                {calculateDays()} Days
+                {calculateDays()} {tr("Days")}
               </Badge>
             </div>
           </DialogHeader>
@@ -611,13 +612,13 @@ const MyLeavesPage = () => {
           <div className="px-6 py-5 space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Category</Label>
+                <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{tr("Category")}</Label>
                 <Select 
                   value={newLeave.leaveTypeId} 
                   onValueChange={(val) => setNewLeave({ ...newLeave, leaveTypeId: val })}
                 >
                   <SelectTrigger className="rounded-xl border-border/40 h-10 bg-background/50 text-sm">
-                    <SelectValue placeholder="Select type" />
+                    <SelectValue placeholder={tr("Select type")} />
                   </SelectTrigger>
                   <SelectContent className="rounded-xl border-border/40">
                     {leaveTypes.map((type) => (
@@ -628,18 +629,18 @@ const MyLeavesPage = () => {
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Leave Option</Label>
+                <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{tr("Leave Option")}</Label>
                 <Select 
                   value={newLeave.leaveOption} 
                   onValueChange={(val) => setNewLeave({ ...newLeave, leaveOption: val })}
                 >
                   <SelectTrigger className="rounded-xl border-border/40 h-10 bg-background/50 text-sm">
-                    <SelectValue placeholder="Select option" />
+                    <SelectValue placeholder={tr("Select option")} />
                   </SelectTrigger>
                   <SelectContent className="rounded-xl border-border/40">
-                    <SelectItem value="full_day">Full Day</SelectItem>
-                    <SelectItem value="multiple_days">Multiple Days</SelectItem>
-                    <SelectItem value="half_day">Half Day</SelectItem>
+                    <SelectItem value="full_day">{tr("Full Day")}</SelectItem>
+                    <SelectItem value="multiple_days">{tr("Multiple Days")}</SelectItem>
+                    <SelectItem value="half_day">{tr("Half Day")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -659,7 +660,7 @@ const MyLeavesPage = () => {
               </div>
               {newLeave.leaveOption === "multiple_days" && (
                 <div className="space-y-1.5 animate-in fade-in slide-in-from-left-2 duration-300">
-                  <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">To Date</Label>
+                  <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{tr("To Date")}</Label>
                   <Input 
                     type="date" 
                     value={newLeave.toDate}
@@ -672,7 +673,7 @@ const MyLeavesPage = () => {
 
             {newLeave.leaveOption === "half_day" && (
               <div className="space-y-1.5 animate-in slide-in-from-top-2 duration-300">
-                <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Select Half</Label>
+                <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{tr("Select Half")}</Label>
                 <div className="flex gap-2">
                   {["first_half", "second_half"].map((period) => (
                     <Button
@@ -693,9 +694,9 @@ const MyLeavesPage = () => {
             )}
 
             <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Reason</Label>
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{tr("Reason")}</Label>
               <Textarea 
-                placeholder="Reason for leave..."
+                placeholder={tr("Reason for leave...")}
                 value={newLeave.reason}
                 onChange={(e) => setNewLeave({ ...newLeave, reason: e.target.value })}
                 className="rounded-xl border-border/40 bg-background/50 min-h-[70px] max-h-[120px] text-sm resize-none p-3"
@@ -710,7 +711,7 @@ const MyLeavesPage = () => {
                 onClick={closeApply}
                 className="flex-1 rounded-xl font-bold h-11 text-xs"
               >
-                Cancel
+                {tr("Cancel")}
               </Button>
               <Button 
                 onClick={handleApply}

@@ -9,6 +9,7 @@ import { realtimeService } from "@/hrms/services/RealtimeService";
 import { attendanceService } from "@/hrms/services/attendanceService";
 import { apiClient } from "@/hrms/services/apiClient";
 import { PushNotifications } from "@capacitor/push-notifications";
+import { tr } from "@/lib/i18nText";
 
 // Background tracking is orchestrated via LocationService
 
@@ -153,8 +154,8 @@ export const LiveTracker = () => {
             if (result?.skipped) return;
             await locationService.stopTracking();
             toast({
-              title: "Auto Punch-Out",
-              description: "You have been automatically punched out because you left the permitted branch area.",
+              title: tr("Auto Punch-Out"),
+              description: tr("You have been automatically punched out because you left the permitted branch area."),
               variant: "destructive",
               duration: 8000,
             });

@@ -4,6 +4,7 @@ import { ContactShadows, Float, Html, RoundedBox, Sparkles } from "@react-three/
 import * as THREE from "three";
 import { ShieldCheck, TrendingUp, UserCheck, Sparkles as SparkleIcon } from "lucide-react";
 import { LANDING_THEMES, type Lang, type ThemeId } from "@/data/crmModulesCatalog";
+import { tr } from "@/lib/i18nText";
 
 class WebGLErrorBoundary extends Component<
   { fallback: React.ReactNode; children: React.ReactNode },
@@ -152,7 +153,7 @@ function DashboardStageMesh({
                     <TrendingUp className="h-3.5 w-3.5" />
                   </div>
                   <div className="text-base font-extrabold mt-0.5">+38.4%</div>
-                  <div className="text-[10px] text-emerald-600 font-semibold">₹16.8L · Live</div>
+                  <div className="text-[10px] text-emerald-600 font-semibold">{tr("₹16.8L · Live")}</div>
                 </div>
               </Html>
             </group>
@@ -174,13 +175,13 @@ function DashboardStageMesh({
                 >
                   <div className="flex items-center gap-2">
                     <div className="h-7 w-7 rounded-full bg-gradient-to-br from-[#6938EF] to-[#8B5CF6] text-white flex items-center justify-center text-[11px] font-bold">
-                      AK
+                      {tr("AK")}
                     </div>
                     <div>
                       <div className="text-xs font-bold leading-tight">
                         {lang === "gu" ? "અરવિંદ કોર્પ" : "Arvind Corp"}
                       </div>
-                      <div className="text-[10px] text-slate-500">Enterprise · Paid</div>
+                      <div className="text-[10px] text-slate-500">{tr("Enterprise · Paid")}</div>
                     </div>
                   </div>
                   <div className="mt-1.5 flex items-center gap-1 text-[10px] font-semibold text-emerald-600">
@@ -211,7 +212,7 @@ function DashboardStageMesh({
                     <span>{lang === "gu" ? "વોલ્ટ 2FA લાઇવ" : "Vault 2FA Active"}</span>
                   </div>
                   <div className="text-xs font-mono font-extrabold tracking-widest mt-0.5">
-                    482 910 · AES-256
+                    {tr("482 910 · AES-256")}
                   </div>
                 </div>
               </Html>

@@ -8,6 +8,7 @@ import {
   SelectValue,
 } from "@/hrms/components/ui/select";
 import { Camera, FlipHorizontal, Video, Loader2 } from "lucide-react";
+import { tr } from "@/lib/i18nText";
 
 interface CameraCaptureProps {
   onCapture: (blob: Blob, faceDetected: boolean) => void;
@@ -338,11 +339,11 @@ export const CameraCapture: React.FC<CameraCaptureProps> = ({ onCapture, onCance
       {!error && devices.length > 1 && (
         <div className="w-full max-w-sm space-y-1">
           <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-            <Video className="h-3 w-3" /> Camera source
+            <Video className="h-3 w-3" /> {tr("Camera source")}
           </label>
           <Select value={selectedDeviceId || undefined} onValueChange={handleDeviceChange}>
             <SelectTrigger className="h-9 rounded-xl text-sm">
-              <SelectValue placeholder="Select camera" />
+              <SelectValue placeholder={tr("Select camera")} />
             </SelectTrigger>
             <SelectContent>
               {devices.map((d, i) => (
@@ -358,7 +359,7 @@ export const CameraCapture: React.FC<CameraCaptureProps> = ({ onCapture, onCance
 
       <div className="flex gap-4 w-full max-w-sm">
         <Button variant="outline" className="flex-1 rounded-2xl h-12" onClick={onCancel}>
-          Cancel
+          {tr("Cancel")}
         </Button>
         <Button
           className={`flex-1 rounded-2xl h-12 gradient-primary text-white font-bold transition-all ${
@@ -368,9 +369,9 @@ export const CameraCapture: React.FC<CameraCaptureProps> = ({ onCapture, onCance
           disabled={!!error || !isReady || modelLoading}
         >
           {modelLoading ? (
-            <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading AI...</>
+            <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> {tr("Loading AI...")}</>
           ) : (
-            <><Camera className="mr-2 h-5 w-5" /> Capture</>
+            <><Camera className="mr-2 h-5 w-5" /> {tr("Capture")}</>
           )}
         </Button>
       </div>

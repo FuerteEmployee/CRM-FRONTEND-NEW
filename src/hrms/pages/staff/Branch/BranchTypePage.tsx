@@ -18,6 +18,7 @@ import { branchTypeService, type BranchType } from "@/hrms/services/branchTypeSe
 import { useConfirm } from "@/hrms/contexts/ConfirmContext";
 import { toast } from "sonner";
 import { Card, CardContent } from "@/hrms/components/ui/card";
+import { tr } from "@/lib/i18nText";
 
 export default function BranchTypePage() {
   const confirm = useConfirm();
@@ -38,7 +39,7 @@ export default function BranchTypePage() {
       const data = await branchTypeService.getAll();
       setTypes(data);
     } catch {
-      toast.error("Failed to load branch types");
+      toast.error(tr("Failed to load branch types"));
     } finally {
       setLoading(false);
     }
@@ -65,22 +66,22 @@ export default function BranchTypePage() {
   };
 
   const handleSave = async () => {
-    if (!formName.trim()) return toast.error("Type name is required");
+    if (!formName.trim()) return toast.error(tr("Type name is required"));
     setSubmitting(true);
     try {
       const payload = { name: formName.trim(), description: formDescription.trim(), isActive: formIsActive };
       if (editing) {
         const updated = await branchTypeService.update(editing._id || editing.id!, payload);
         setTypes(prev => prev.map(t => (t._id || t.id) === (editing._id || editing.id) ? updated : t));
-        toast.success("Branch type updated");
+        toast.success(tr("Branch type updated"));
       } else {
         const created = await branchTypeService.create(payload);
         setTypes(prev => [...prev, created]);
-        toast.success("Branch type created");
+        toast.success(tr("Branch type created"));
       }
       setIsDialogOpen(false);
     } catch {
-      toast.error("Failed to save branch type");
+      toast.error(tr("Failed to save branch type"));
     } finally {
       setSubmitting(false);
     }
@@ -97,9 +98,9 @@ export default function BranchTypePage() {
     try {
       await branchTypeService.delete(bt._id || bt.id!);
       setTypes(prev => prev.filter(t => (t._id || t.id) !== (bt._id || bt.id)));
-      toast.success("Branch type deleted");
+      toast.success(tr("Branch type deleted"));
     } catch {
-      toast.error("Failed to delete branch type");
+      toast.error(tr("Failed to delete branch type"));
     }
   };
 
@@ -160,7 +161,7 @@ export default function BranchTypePage() {
             onClick={openAdd}
             className="rounded-md gradient-primary text-white border-0 shadow-sm hover:opacity-95 px-4 h-9 font-medium text-xs flex items-center gap-2"
           >
-            <Plus className="h-4 w-4" /> New Branch Type
+            <Plus className="h-4 w-4" /> {tr("New Branch Type")}
           </Button>
         }
       />
@@ -193,7 +194,7 @@ export default function BranchTypePage() {
             <Input
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Search branch types..."
+              placeholder={tr("Search branch types...")}
               className="pl-9 h-10 rounded-xl border-slate-200 bg-inherit text-sm"
             />
           </div>
@@ -224,28 +225,28 @@ export default function BranchTypePage() {
 
           <div className="space-y-5 py-2">
             <div className="space-y-1">
-              <Label className={labelClass}>Type Name <span className="text-destructive">*</span></Label>
+              <Label className={labelClass}>{tr("Type Name")} <span className="text-destructive">*</span></Label>
               <Input
                 value={formName}
                 onChange={e => setFormName(e.target.value)}
-                placeholder="e.g. Retail, Warehouse, Distribution"
+                placeholder={tr("e.g. Retail, Warehouse, Distribution")}
                 className={inputClass}
                 autoFocus
               />
             </div>
             <div className="space-y-1">
-              <Label className={labelClass}>Description</Label>
+              <Label className={labelClass}>{tr("Description")}</Label>
               <Input
                 value={formDescription}
                 onChange={e => setFormDescription(e.target.value)}
-                placeholder="Brief description (optional)"
+                placeholder={tr("Brief description (optional)")}
                 className={inputClass}
               />
             </div>
             <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
               <div>
-                <p className="text-sm font-semibold text-[#1a1a1a]">Active Status</p>
-                <p className="text-[11px] text-muted-foreground">Inactive types won't appear in branch forms</p>
+                <p className="text-sm font-semibold text-[#1a1a1a]">{tr("Active Status")}</p>
+                <p className="text-[11px] text-muted-foreground">{tr("Inactive types won't appear in branch forms")}</p>
               </div>
               <Switch checked={formIsActive} onCheckedChange={setFormIsActive} />
             </div>
@@ -253,7 +254,7 @@ export default function BranchTypePage() {
 
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setIsDialogOpen(false)} className="rounded-xl h-9">
-              Cancel
+              {tr("Cancel")}
             </Button>
             <Button
               onClick={handleSave}

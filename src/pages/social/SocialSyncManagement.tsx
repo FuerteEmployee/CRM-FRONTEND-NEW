@@ -22,6 +22,7 @@ import {
   SocialPagination,
   formatDateTime,
 } from "@/components/social/SocialShared";
+import { tr } from "@/lib/i18nText";
 
 const STATUS_STYLE: Record<string, { className: string; Icon: ElementType }> = {
   success: { className: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300", Icon: CheckCircle2 },
@@ -49,11 +50,11 @@ export default function SocialSyncManagement() {
     mutationFn: (payload: { accountId?: string; platform?: string; syncType?: string }) =>
       socialService.triggerManualSync(payload),
     onSuccess: () => {
-      toast({ title: "Synchronization completed" });
+      toast({ title: tr("Synchronization completed") });
       queryClient.invalidateQueries({ queryKey: ["social-sync-status"] });
       queryClient.invalidateQueries({ queryKey: ["social-overview"] });
     },
-    onError: (err: any) => toast({ title: "Sync failed", description: err.message, variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Sync failed"), description: err.message, variant: "destructive" }),
   });
 
   const accounts = statusQuery.data?.accounts || [];
@@ -72,14 +73,14 @@ export default function SocialSyncManagement() {
             canSync && (
             <>
               <Select value={syncType} onValueChange={setSyncType}>
-                <SelectTrigger className="w-[150px]" aria-label="Sync type">
+                <SelectTrigger className="w-[150px]" aria-label={tr("Sync type")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="full">Full Sync</SelectItem>
-                  <SelectItem value="posts">Posts Only</SelectItem>
-                  <SelectItem value="comments">Comments Only</SelectItem>
-                  <SelectItem value="analytics">Analytics Only</SelectItem>
+                  <SelectItem value="full">{tr("Full Sync")}</SelectItem>
+                  <SelectItem value="posts">{tr("Posts Only")}</SelectItem>
+                  <SelectItem value="comments">{tr("Comments Only")}</SelectItem>
+                  <SelectItem value="analytics">{tr("Analytics Only")}</SelectItem>
                 </SelectContent>
               </Select>
               <Button
@@ -91,7 +92,7 @@ export default function SocialSyncManagement() {
                 ) : (
                   <RefreshCw className="h-4 w-4 mr-1" />
                 )}
-                Run Manual Sync
+                {tr("Run Manual Sync")}
               </Button>
             </>
             )
@@ -108,8 +109,8 @@ export default function SocialSyncManagement() {
 
         <Card className="shadow-sm">
           <CardHeader>
-            <CardTitle className="text-base">Per-Account Sync Health</CardTitle>
-            <CardDescription>Trigger targeted manual syncs for individual connected accounts</CardDescription>
+            <CardTitle className="text-base">{tr("Per-Account Sync Health")}</CardTitle>
+            <CardDescription>{tr("Trigger targeted manual syncs for individual connected accounts")}</CardDescription>
           </CardHeader>
           <CardContent>
             {statusQuery.isLoading ? (
@@ -149,7 +150,7 @@ export default function SocialSyncManagement() {
                           <ConnectionStatusBadge status={acc.connectionStatus} />
                         </div>
                         <p className="text-xs text-muted-foreground mt-0.5 inline-flex items-center gap-1">
-                          <Clock className="h-3 w-3" /> Last synced: {formatDateTime(acc.lastSyncedAt)}
+                          <Clock className="h-3 w-3" /> {tr("Last synced:")} {formatDateTime(acc.lastSyncedAt)}
                         </p>
                       </div>
                     </div>
@@ -166,7 +167,7 @@ export default function SocialSyncManagement() {
                       ) : (
                         <RefreshCw className="h-3.5 w-3.5 mr-1" />
                       )}
-                      Sync Now
+                      {tr("Sync Now")}
                     </Button>
                     )}
                   </div>
@@ -179,8 +180,8 @@ export default function SocialSyncManagement() {
         <Card className="shadow-sm">
           <CardHeader className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between space-y-0">
             <div>
-              <CardTitle className="text-base">Synchronization Logs</CardTitle>
-              <CardDescription>Execution history, fetched/upserted counts, rate-limits, and error details</CardDescription>
+              <CardTitle className="text-base">{tr("Synchronization Logs")}</CardTitle>
+              <CardDescription>{tr("Execution history, fetched/upserted counts, rate-limits, and error details")}</CardDescription>
             </div>
             <div className="flex flex-wrap gap-2">
               <PlatformSelect
@@ -199,14 +200,14 @@ export default function SocialSyncManagement() {
                   setPage(1);
                 }}
               >
-                <SelectTrigger className="w-full sm:w-[140px]" aria-label="Status">
+                <SelectTrigger className="w-full sm:w-[140px]" aria-label={tr("Status")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="success">Success</SelectItem>
-                  <SelectItem value="failed">Failed</SelectItem>
-                  <SelectItem value="running">Running</SelectItem>
+                  <SelectItem value="all">{tr("All Status")}</SelectItem>
+                  <SelectItem value="success">{tr("Success")}</SelectItem>
+                  <SelectItem value="failed">{tr("Failed")}</SelectItem>
+                  <SelectItem value="running">{tr("Running")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -225,14 +226,14 @@ export default function SocialSyncManagement() {
                 <table className="w-full min-w-[880px] text-sm">
                   <thead className="bg-muted/40">
                     <tr className="border-b text-left text-xs text-muted-foreground">
-                      <th className="p-3 font-medium">Started</th>
-                      <th className="p-3 font-medium">Account</th>
-                      <th className="p-3 font-medium">Platform</th>
-                      <th className="p-3 font-medium">Type</th>
-                      <th className="p-3 font-medium">Trigger</th>
-                      <th className="p-3 font-medium">Status</th>
-                      <th className="p-3 font-medium">Records</th>
-                      <th className="p-3 font-medium">Error</th>
+                      <th className="p-3 font-medium">{tr("Started")}</th>
+                      <th className="p-3 font-medium">{tr("Account")}</th>
+                      <th className="p-3 font-medium">{tr("Platform")}</th>
+                      <th className="p-3 font-medium">{tr("Type")}</th>
+                      <th className="p-3 font-medium">{tr("Trigger")}</th>
+                      <th className="p-3 font-medium">{tr("Status")}</th>
+                      <th className="p-3 font-medium">{tr("Records")}</th>
+                      <th className="p-3 font-medium">{tr("Error")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -253,7 +254,7 @@ export default function SocialSyncManagement() {
                             </Badge>
                           </td>
                           <td className="p-3 text-xs whitespace-nowrap tabular-nums">
-                            {Number(log.recordsFetched || 0).toLocaleString()} fetched / {Number(log.recordsUpserted || 0).toLocaleString()} saved
+                            {Number(log.recordsFetched || 0).toLocaleString()} {tr("fetched /")} {Number(log.recordsUpserted || 0).toLocaleString()} saved
                           </td>
                           <td className="p-3 text-xs text-destructive max-w-[260px] truncate" title={log.errorMessage}>
                             {log.errorMessage || (log.rateLimited ? "Rate limited" : <span className="text-muted-foreground">—</span>)}

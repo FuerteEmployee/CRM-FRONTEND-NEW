@@ -21,6 +21,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Loader2, CheckCircle2, AlertCircle, ChevronLeft, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { formatDate } from "@/lib/dateFormat";
+import { tr } from "@/lib/i18nText";
 
 export default function EstimateRequestFormPreview() {
   const { id } = useParams();
@@ -43,7 +44,7 @@ export default function EstimateRequestFormPreview() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["estimate-request-forms"] });
       queryClient.invalidateQueries({ queryKey: ["estimate-requests"] });
-      toast.success("Submission recorded — it now shows up in Estimate Requests.");
+      toast.success(tr("Submission recorded — it now shows up in Estimate Requests."));
     },
     onError: (err: any) => {
       toast.error(err?.response?.data?.message || err?.message || "Submission failed. Please try again.");
@@ -118,7 +119,7 @@ export default function EstimateRequestFormPreview() {
                   </Badge>
                 )}
                 <span className="text-xs text-muted-foreground">
-                  Created {form.createdAt ? formatDate(form.createdAt) : "-"}
+                  {tr("Created")} {form.createdAt ? formatDate(form.createdAt) : "-"}
                 </span>
               </div>
             </div>
@@ -128,14 +129,13 @@ export default function EstimateRequestFormPreview() {
             className="gap-2"
             onClick={() => navigate(`/admin/setup/estimate-request/form-fields/${id}`)}
           >
-            <Pencil className="h-4 w-4" /> Edit Form
+            <Pencil className="h-4 w-4" /> {tr("Edit Form")}
           </Button>
         </div>
 
         <Card className="p-8 rounded-2xl border-slate-200">
           <p className="text-sm text-muted-foreground mb-6">
-            This is exactly what customers see on the public form. Fill it in and submit to test it —
-            the submission will show up in the main Estimate Requests list.
+            {tr("This is exactly what customers see on the public form. Fill it in and submit to test it — the submission will show up in the main Estimate Requests list.")}
           </p>
 
           {submitMutation.isSuccess ? (
@@ -143,12 +143,12 @@ export default function EstimateRequestFormPreview() {
               <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-6 shadow-sm">
                 <CheckCircle2 className="h-10 w-10" />
               </div>
-              <h2 className="text-2xl font-bold text-foreground mb-2">Thank you!</h2>
+              <h2 className="text-2xl font-bold text-foreground mb-2">{tr("Thank you!")}</h2>
               <p className="text-foreground max-w-md whitespace-pre-wrap">
                 {form.submission?.message || "Your estimate request has been submitted successfully."}
               </p>
               <Button className="mt-8 rounded-xl px-8" variant="outline" onClick={() => window.location.reload()}>
-                Submit Another Test
+                {tr("Submit Another Test")}
               </Button>
             </div>
           ) : (
@@ -264,7 +264,7 @@ export default function EstimateRequestFormPreview() {
 
               {(!form.fields || form.fields.length === 0) && (
                 <p className="text-sm text-muted-foreground italic text-center py-10">
-                  This form has no fields yet. Add fields in the Form Builder first.
+                  {tr("This form has no fields yet. Add fields in the Form Builder first.")}
                 </p>
               )}
 

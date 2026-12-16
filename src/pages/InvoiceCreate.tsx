@@ -64,6 +64,7 @@ import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, Tab
 import { useCurrency } from "@/context/CurrencyContext";
 import { useSettings } from "@/context/SettingsContext";
 import { hrmsbranchService } from "@/hrms/services/hrmsbranchService";
+import { tr } from "@/lib/i18nText";
 
 export default function InvoiceCreate() {
   const { clientId, id } = useParams();
@@ -354,7 +355,7 @@ export default function InvoiceCreate() {
     // id 404s but still lands here as a truthy empty array, not undefined.
     // Guard on a real invoice object (has an _id) rather than just truthiness.
     if (isEdit && invoice && !(invoice as any)._id) {
-      toast({ title: "Invoice not found", description: "This invoice may have been deleted.", variant: "destructive" });
+      toast({ title: tr("Invoice not found"), description: tr("This invoice may have been deleted."), variant: "destructive" });
       navigate("/admin/invoices");
       return;
     }
@@ -489,11 +490,11 @@ export default function InvoiceCreate() {
 
   const addItem = () => {
     if (!String(newItem.description || "").trim()) {
-      toast({ title: "Validation Error", description: "Enter an item description first.", variant: "destructive" });
+      toast({ title: tr("Validation Error"), description: tr("Enter an item description first."), variant: "destructive" });
       return;
     }
     if ([newItem.qty, newItem.rate, newItem.freight_percent, newItem.gstPercentage].some((v) => Number(v) < 0)) {
-      toast({ title: "Validation Error", description: "Quantity, rate, freight and GST cannot be negative.", variant: "destructive" });
+      toast({ title: tr("Validation Error"), description: tr("Quantity, rate, freight and GST cannot be negative."), variant: "destructive" });
       return;
     }
     const amount = newItem.amount || Number(newItem.qty) * Number(newItem.rate);
@@ -537,7 +538,7 @@ export default function InvoiceCreate() {
         } catch (paymentErr: any) {
           console.error("Failed to record initial payment:", paymentErr);
           toast({
-            title: "Warning",
+            title: tr("Warning"),
             description: `Invoice created, but failed to record the initial payment.${paymentErr?.response?.data?.message ? ` ${paymentErr.response.data.message}` : ""}`,
             variant: "destructive"
           });
@@ -576,42 +577,42 @@ export default function InvoiceCreate() {
     if (mutation.isPending || savingRef.current) return;
     if (canUseBranch && !formData.branch) {
       toast({
-        title: "Validation Error",
-        description: "Please select a branch."
+        title: tr("Validation Error"),
+        description: tr("Please select a branch.")
       });
       return;
     }
 
     if (!formData.client) {
       toast({ 
-        title: "Validation Error", 
-        description: "Please select a customer."});
+        title: tr("Validation Error"), 
+        description: tr("Please select a customer.")});
       return;
     }
 
     if (items.length === 0) {
       toast({ 
-        title: "Validation Error", 
-        description: "Enter at least one item.", 
+        title: tr("Validation Error"), 
+        description: tr("Enter at least one item."), 
         variant: "destructive" 
       });
       return;
     }
     
     if (discountType === "percent" && (Number(discountValue) < 0 || Number(discountValue) > 100)) {
-      toast({ title: "Validation Error", description: "Discount must be between 0 and 100%.", variant: "destructive" });
+      toast({ title: tr("Validation Error"), description: tr("Discount must be between 0 and 100%."), variant: "destructive" });
       return;
     }
     if (discountType === "fixed" && (Number(discountValue) < 0 || Number(discountValue) > calculations.subTotal)) {
-      toast({ title: "Validation Error", description: "Discount cannot be negative or more than the subtotal.", variant: "destructive" });
+      toast({ title: tr("Validation Error"), description: tr("Discount cannot be negative or more than the subtotal."), variant: "destructive" });
       return;
     }
     if (calculations.total < 0) {
-      toast({ title: "Validation Error", description: "Invoice total cannot be negative.", variant: "destructive" });
+      toast({ title: tr("Validation Error"), description: tr("Invoice total cannot be negative."), variant: "destructive" });
       return;
     }
     if (formData.date && formData.duedate && formData.duedate < formData.date) {
-      toast({ title: "Validation Error", description: "Due date cannot be before the invoice date.", variant: "destructive" });
+      toast({ title: tr("Validation Error"), description: tr("Due date cannot be before the invoice date."), variant: "destructive" });
       return;
     }
 
@@ -629,7 +630,7 @@ export default function InvoiceCreate() {
       if (initialPayment <= 0) initialPayment = calculations.total;
     }
     if (!isEdit && initialPayment > calculations.total + 0.005) {
-      toast({ title: "Validation Error", description: "Amount paid cannot be more than the invoice total.", variant: "destructive" });
+      toast({ title: tr("Validation Error"), description: tr("Amount paid cannot be more than the invoice total."), variant: "destructive" });
       return;
     }
     // Paid / Partially Paid come from payments: a new invoice is saved unpaid
@@ -706,7 +707,7 @@ export default function InvoiceCreate() {
           </Button>
           <div>
             <h1 className="text-2xl font-black tracking-tight text-foreground">{isEdit ? 'Edit Invoice' : 'Create New Invoice'}</h1>
-            <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mt-1">Invoice Details & Configuration</p>
+            <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mt-1">{tr("Invoice Details & Configuration")}</p>
           </div>
         </div>
 
@@ -718,7 +719,7 @@ export default function InvoiceCreate() {
               {canUseBranch && (
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <Label className="text-sm font-medium text-foreground">Branch *</Label>
+                    <Label className="text-sm font-medium text-foreground">{tr("Branch *")}</Label>
                   </div>
                   <Select
                     value={formData.branch || "none"}
@@ -734,10 +735,10 @@ export default function InvoiceCreate() {
                     }}
                   >
                     <SelectTrigger className="h-10 rounded-lg bg-background border-border/50 shadow-sm font-medium">
-                      <SelectValue placeholder="Select Branch" />
+                      <SelectValue placeholder={tr("Select Branch")} />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl border-border/50 shadow-xl">
-                      <SelectItem value="none">Select Branch</SelectItem>
+                      <SelectItem value="none">{tr("Select Branch")}</SelectItem>
                       {branches.map((b) => (
                         <SelectItem key={b._id} value={b.name}>{b.name}</SelectItem>
                       ))}
@@ -749,7 +750,7 @@ export default function InvoiceCreate() {
               {/* Customer Selection */}
               <div className="space-y-2.5">
                 <div className="flex items-center gap-2">
-                  <Label className="text-sm font-medium text-foreground">Customer *</Label>
+                  <Label className="text-sm font-medium text-foreground">{tr("Customer *")}</Label>
                 </div>
                 <SearchableSelect
                   placeholder={canUseBranch && !formData.branch ? "Please select a branch first..." : "Select Customer"}
@@ -761,10 +762,10 @@ export default function InvoiceCreate() {
 
               {/* Project Selection */}
               <div className="space-y-2.5">
-                <Label className="text-sm font-medium text-foreground">Project</Label>
+                <Label className="text-sm font-medium text-foreground">{tr("Project")}</Label>
                 <Select value={formData.project} onValueChange={(v) => setFormData(p => ({ ...p, project: v }))}>
                   <SelectTrigger className="h-10 rounded-lg bg-background border-border/50 shadow-sm font-medium">
-                    <SelectValue placeholder="Select and begin typing" />
+                    <SelectValue placeholder={tr("Select and begin typing")} />
                   </SelectTrigger>
                   <SelectContent className="rounded-xl border-border/50 shadow-xl">
                     {projects.map((proj: any) => (
@@ -772,7 +773,7 @@ export default function InvoiceCreate() {
                         {proj.name}
                       </SelectItem>
                     ))}
-                    {projects.length === 0 && <p className="p-3 text-xs text-muted-foreground italic text-center">No projects found</p>}
+                    {projects.length === 0 && <p className="p-3 text-xs text-muted-foreground italic text-center">{tr("No projects found")}</p>}
                   </SelectContent>
                 </Select>
               </div>
@@ -782,7 +783,7 @@ export default function InvoiceCreate() {
                 <div className="space-y-3">
                   <div className="flex items-center gap-2 text-primary">
                     <Edit2 className="h-3.5 w-3.5" />
-                    <span className="text-[11px] font-black uppercase tracking-widest">Bill To</span>
+                    <span className="text-[11px] font-black uppercase tracking-widest">{tr("Bill To")}</span>
                   </div>
                   <div className="text-xs text-muted-foreground leading-relaxed space-y-0.5 italic">
                     {customer ? (
@@ -799,7 +800,7 @@ export default function InvoiceCreate() {
                 </div>
                 <div className="space-y-3 border-l border-border/30 pl-8">
                   <div className="flex items-center gap-2 text-muted-foreground">
-                    <span className="text-[11px] font-black uppercase tracking-widest">Ship To</span>
+                    <span className="text-[11px] font-black uppercase tracking-widest">{tr("Ship To")}</span>
                   </div>
                   <div className="text-xs text-muted-foreground leading-relaxed space-y-0.5 italic">
                     <p>-- <br /> --, -- <br /> --, --</p>
@@ -810,7 +811,7 @@ export default function InvoiceCreate() {
               {/* Invoice Number */}
               <div className="space-y-2.5">
                 <div className="flex items-center gap-2">
-                  <Label className="text-sm font-medium text-foreground">Invoice Number *</Label>
+                  <Label className="text-sm font-medium text-foreground">{tr("Invoice Number *")}</Label>
                   <HelpCircle className="h-3.5 w-3.5 text-muted-foreground/50 cursor-help" />
                 </div>
                 <Input
@@ -835,7 +836,7 @@ export default function InvoiceCreate() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <Label className="text-sm font-medium text-foreground">Invoice Date *</Label>
+                    <Label className="text-sm font-medium text-foreground">{tr("Invoice Date *")}</Label>
                   </div>
                   <Input 
                     type="date" 
@@ -846,7 +847,7 @@ export default function InvoiceCreate() {
                 </div>
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <Label className="text-sm font-medium text-foreground">Due Date</Label>
+                    <Label className="text-sm font-medium text-foreground">{tr("Due Date")}</Label>
                   </div>
                   <Input 
                     type="date" 
@@ -864,7 +865,7 @@ export default function InvoiceCreate() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-border/30 border-dashed">
                 {isEkagraUser(user?.email) && (
                   <div className="space-y-2.5 sm:col-span-2">
-                    <Label className="text-sm font-medium text-foreground">Document Type (Letterhead PDF)</Label>
+                    <Label className="text-sm font-medium text-foreground">{tr("Document Type (Letterhead PDF)")}</Label>
                     <Select
                       value={formData.document_type || "auto"}
                       onValueChange={(v) => setFormData(p => ({ ...p, document_type: v === "auto" ? "" : v }))}
@@ -873,26 +874,26 @@ export default function InvoiceCreate() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="auto">As per Settings</SelectItem>
-                        <SelectItem value="invoice">Invoice</SelectItem>
-                        <SelectItem value="proforma">Proforma Invoice</SelectItem>
+                        <SelectItem value="auto">{tr("As per Settings")}</SelectItem>
+                        <SelectItem value="invoice">{tr("Invoice")}</SelectItem>
+                        <SelectItem value="proforma">{tr("Proforma Invoice")}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                 )}
                 <div className="space-y-2.5">
-                  <Label className="text-sm font-medium text-foreground">Voucher Type</Label>
+                  <Label className="text-sm font-medium text-foreground">{tr("Voucher Type")}</Label>
                   <Input
-                    placeholder="e.g. Sales"
+                    placeholder={tr("e.g. Sales")}
                     className="h-10 rounded-lg border-border/50 bg-background shadow-sm font-medium"
                     value={formData.voucherType}
                     onChange={(e) => setFormData(p => ({ ...p, voucherType: e.target.value }))}
                   />
                 </div>
                 <div className="space-y-2.5">
-                  <Label className="text-sm font-medium text-foreground">GSTIN/UIN</Label>
+                  <Label className="text-sm font-medium text-foreground">{tr("GSTIN/UIN")}</Label>
                   <Input
-                    placeholder="Party GSTIN"
+                    placeholder={tr("Party GSTIN")}
                     className="h-10 rounded-lg border-border/50 bg-background shadow-sm font-medium"
                     value={formData.gstin}
                     onChange={(e) => setFormData(p => ({ ...p, gstin: e.target.value.toUpperCase() }))}
@@ -901,9 +902,9 @@ export default function InvoiceCreate() {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="space-y-2.5">
-                  <Label className="text-sm font-medium text-foreground">VAT Number</Label>
+                  <Label className="text-sm font-medium text-foreground">{tr("VAT Number")}</Label>
                   <Input
-                    placeholder="Party VAT number"
+                    placeholder={tr("Party VAT number")}
                     className="h-10 rounded-lg border-border/50 bg-background shadow-sm font-medium"
                     value={formData.vat}
                     onChange={(e) => setFormData(p => ({ ...p, vat: e.target.value }))}
@@ -911,33 +912,33 @@ export default function InvoiceCreate() {
                 </div>
                 {customer && (
                   <p className="self-end pb-3 text-[11px] text-muted-foreground">
-                    GSTIN, VAT, address, currency and sales person are filled from the customer — you can change them.
+                    {tr("GSTIN, VAT, address, currency and sales person are filled from the customer — you can change them.")}
                   </p>
                 )}
               </div>
               <div className="space-y-2.5">
-                <Label className="text-sm font-medium text-foreground">Party Address</Label>
+                <Label className="text-sm font-medium text-foreground">{tr("Party Address")}</Label>
                 <Textarea
                   className="min-h-[80px] rounded-2xl border-border/50 bg-background shadow-sm p-4 text-xs font-medium resize-none"
-                  placeholder="Party address..."
+                  placeholder={tr("Party address...")}
                   value={formData.partyAddress}
                   onChange={(e) => setFormData(p => ({ ...p, partyAddress: e.target.value }))}
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="space-y-2.5">
-                  <Label className="text-sm font-medium text-foreground">Party Group</Label>
+                  <Label className="text-sm font-medium text-foreground">{tr("Party Group")}</Label>
                   <Input
-                    placeholder="Party Group"
+                    placeholder={tr("Party Group")}
                     className="h-10 rounded-lg border-border/50 bg-background shadow-sm font-medium"
                     value={formData.partyGroup}
                     onChange={(e) => setFormData(p => ({ ...p, partyGroup: e.target.value }))}
                   />
                 </div>
                 <div className="space-y-2.5">
-                  <Label className="text-sm font-medium text-foreground">Terms of Payment</Label>
+                  <Label className="text-sm font-medium text-foreground">{tr("Terms of Payment")}</Label>
                   <Input
-                    placeholder="e.g. Net 30"
+                    placeholder={tr("e.g. Net 30")}
                     className="h-10 rounded-lg border-border/50 bg-background shadow-sm font-medium"
                     value={formData.termsOfPayment}
                     onChange={(e) => setFormData(p => ({ ...p, termsOfPayment: e.target.value }))}
@@ -954,7 +955,7 @@ export default function InvoiceCreate() {
               <div className="space-y-2.5">
                 <div className="flex items-center gap-2">
                   <TagIcon className="h-3.5 w-3.5 text-primary" />
-                  <Label className="text-sm font-medium text-foreground">Tags</Label>
+                  <Label className="text-sm font-medium text-foreground">{tr("Tags")}</Label>
                 </div>
                 <TagInput
                   value={formData.tags}
@@ -965,13 +966,13 @@ export default function InvoiceCreate() {
 
               {/* Payment Modes */}
               <div className="space-y-2.5">
-                <Label className="text-sm font-medium text-foreground">Payment mode (for the amount paid now)</Label>
+                <Label className="text-sm font-medium text-foreground">{tr("Payment mode (for the amount paid now)")}</Label>
                 <Select 
                   value={formData.allowed_payment_modes[0]} 
                   onValueChange={(v) => setFormData(p => ({ ...p, allowed_payment_modes: [v] }))}
                 >
                   <SelectTrigger className="h-10 rounded-lg bg-background border-border/50 shadow-sm font-medium">
-                    <SelectValue placeholder="Bank" />
+                    <SelectValue placeholder={tr("Bank")} />
                   </SelectTrigger>
                   <SelectContent className="rounded-xl border-border/50 shadow-xl">
                     {paymentModes.map((m: any) => (
@@ -985,7 +986,7 @@ export default function InvoiceCreate() {
                 {/* Currency */}
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <Label className="text-sm font-medium text-foreground">Currency *</Label>
+                    <Label className="text-sm font-medium text-foreground">{tr("Currency *")}</Label>
                   </div>
                   <Select 
                     value={formData.currency || currencies.find((c: any) => c.isdefault)?.name}
@@ -1003,13 +1004,13 @@ export default function InvoiceCreate() {
                 </div>
                 {/* Sale Agent */}
                 <div className="space-y-2.5">
-                  <Label className="text-sm font-medium text-foreground">Sale Agent</Label>
+                  <Label className="text-sm font-medium text-foreground">{tr("Sale Agent")}</Label>
                   <Select 
                     value={formData.sale_agent} 
                     onValueChange={(v) => setFormData(p => ({ ...p, sale_agent: v }))}
                   >
                     <SelectTrigger className="h-10 rounded-lg bg-background border-border/50 shadow-sm font-medium">
-                      <SelectValue placeholder="Select Agent" />
+                      <SelectValue placeholder={tr("Select Agent")} />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl border-border/50 shadow-xl">
                       {staff.map((s: any) => (
@@ -1023,16 +1024,16 @@ export default function InvoiceCreate() {
               {/* Sales Person */}
               {isPilot && (
                 <div className="space-y-2.5">
-                  <Label className="text-sm font-medium text-foreground">Sales Person</Label>
+                  <Label className="text-sm font-medium text-foreground">{tr("Sales Person")}</Label>
                   <Select 
                     value={formData.salesPerson || "none"} 
                     onValueChange={(v) => setFormData(p => ({ ...p, salesPerson: v === "none" ? "" : v }))}
                   >
                     <SelectTrigger className="h-10 rounded-lg bg-background border-border/50 shadow-sm font-medium">
-                      <SelectValue placeholder="Select Sales Person" />
+                      <SelectValue placeholder={tr("Select Sales Person")} />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl border-border/50 shadow-xl">
-                      <SelectItem value="none">None</SelectItem>
+                      <SelectItem value="none">{tr("None")}</SelectItem>
                       {staff.map((s: any) => {
                         const name = `${s.firstname || ""} ${s.lastname || ""}`.trim() || s.name || s.email;
                         return (
@@ -1047,16 +1048,16 @@ export default function InvoiceCreate() {
               {/* Bank Details */}
               {canUseBankDetails && (
                 <div className="space-y-2.5">
-                  <Label className="text-sm font-medium text-foreground">Bank Details</Label>
+                  <Label className="text-sm font-medium text-foreground">{tr("Bank Details")}</Label>
                   <Select
                     value={formData.bank_detail || "none"}
                     onValueChange={(v) => setFormData(p => ({ ...p, bank_detail: v === "none" ? "" : v }))}
                   >
                     <SelectTrigger className="h-10 rounded-lg bg-background border-border/50 shadow-sm font-medium">
-                      <SelectValue placeholder="Select Bank Account" />
+                      <SelectValue placeholder={tr("Select Bank Account")} />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl border-border/50 shadow-xl">
-                      <SelectItem value="none">None</SelectItem>
+                      <SelectItem value="none">{tr("None")}</SelectItem>
                       {activeBankDetailsList.map((bd: any) => (
                         <SelectItem key={bd._id} value={bd._id}>
                           {bd.bankName} — {bd.accountNumber}
@@ -1071,7 +1072,7 @@ export default function InvoiceCreate() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-border/30 border-dashed">
                 {/* Status Selection */}
                 <div className="space-y-2.5">
-                  <Label className="text-sm font-medium text-foreground">Status</Label>
+                  <Label className="text-sm font-medium text-foreground">{tr("Status")}</Label>
                   <Select 
                     value={status} 
                     onValueChange={(val) => {
@@ -1085,26 +1086,26 @@ export default function InvoiceCreate() {
                     disabled={isEdit}
                   >
                     <SelectTrigger className="h-10 rounded-lg bg-background border-border/50 shadow-sm font-medium">
-                      <SelectValue placeholder="Select Status" />
+                      <SelectValue placeholder={tr("Select Status")} />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl border-border/50 shadow-xl">
-                      <SelectItem value="unpaid">Unpaid</SelectItem>
-                      <SelectItem value="partially_paid">Partially Paid</SelectItem>
-                      <SelectItem value="paid">Paid</SelectItem>
-                      <SelectItem value="draft">Draft</SelectItem>
+                      <SelectItem value="unpaid">{tr("Unpaid")}</SelectItem>
+                      <SelectItem value="partially_paid">{tr("Partially Paid")}</SelectItem>
+                      <SelectItem value="paid">{tr("Paid")}</SelectItem>
+                      <SelectItem value="draft">{tr("Draft")}</SelectItem>
                       
-                      <SelectItem value="cancelled">Cancelled</SelectItem>
+                      <SelectItem value="cancelled">{tr("Cancelled")}</SelectItem>
                     </SelectContent>
                   </Select>
-                  {isEdit && <p className="text-[9px] text-muted-foreground italic">Manage status via Payments</p>}
+                  {isEdit && <p className="text-[9px] text-muted-foreground italic">{tr("Manage status via Payments")}</p>}
                 </div>
 
                 {/* Amount Paid */}
                 <div className="space-y-2.5">
-                  <Label className="text-sm font-medium text-foreground">Amount Paid</Label>
+                  <Label className="text-sm font-medium text-foreground">{tr("Amount Paid")}</Label>
                   <Input 
                     type="number"
-                    placeholder="e.g. 50% of total"
+                    placeholder={tr("e.g. 50% of total")}
                     className="h-10 rounded-lg border-border/50 bg-background shadow-sm font-bold"
                     value={amountPaid}
                     onChange={(e) => {
@@ -1127,10 +1128,10 @@ export default function InvoiceCreate() {
 
               {/* Admin Note */}
               <div className="space-y-2.5 pt-4">
-                <Label className="text-sm font-medium text-foreground">Admin Note</Label>
+                <Label className="text-sm font-medium text-foreground">{tr("Admin Note")}</Label>
                 <Textarea 
                   className="min-h-[100px] rounded-lg border-border/50 bg-background p-3 text-sm resize-y"
-                  placeholder="Private note for administration..."
+                  placeholder={tr("Private note for administration...")}
                   value={formData.adminnote}
                   onChange={(e) => setFormData(p => ({ ...p, adminnote: e.target.value }))}
                 />
@@ -1146,7 +1147,7 @@ export default function InvoiceCreate() {
               <div className="flex items-center gap-4 flex-1 w-full md:w-auto">
                 <div className="flex-1 max-w-sm">
                   <ItemSelect
-                    placeholder="Select item to add..."
+                    placeholder={tr("Select item to add...")}
                     onChange={(item: ItemRecord) => {
                       const taxId = typeof item.tax === "object" && item.tax ? item.tax._id : (typeof item.tax === "string" ? item.tax : "");
                       const gstPct = gstRateFromItem(item);
@@ -1184,22 +1185,22 @@ export default function InvoiceCreate() {
                     <TableHead className="text-left">
                       <span className="flex items-center gap-2">
                         <AlertCircle className="h-3.5 w-3.5" />
-                        Item
+                        {tr("Item")}
                       </span>
                     </TableHead>
-                    <TableHead className="text-left">Description</TableHead>
-                    <TableHead className="text-left">Item Group</TableHead>
-                    <TableHead className="text-left">HSN</TableHead>
-                    <TableHead className="text-left">Batch</TableHead>
-                    <TableHead className="text-left">Qty</TableHead>
-                    <TableHead className="text-left">Unit</TableHead>
-                    <TableHead className="text-left">Rate</TableHead>
-                    <TableHead className="text-left">Sub Total</TableHead>
-                    <TableHead className="text-left">Freight %</TableHead>
-                    <TableHead className="text-left">GST %</TableHead>
-                    <TableHead className="text-left">Tax</TableHead>
-                    <TableHead className="text-left">Tax Amount</TableHead>
-                    <TableHead className="text-left">Amount</TableHead>
+                    <TableHead className="text-left">{tr("Description")}</TableHead>
+                    <TableHead className="text-left">{tr("Item Group")}</TableHead>
+                    <TableHead className="text-left">{tr("HSN")}</TableHead>
+                    <TableHead className="text-left">{tr("Batch")}</TableHead>
+                    <TableHead className="text-left">{tr("Qty")}</TableHead>
+                    <TableHead className="text-left">{tr("Unit")}</TableHead>
+                    <TableHead className="text-left">{tr("Rate")}</TableHead>
+                    <TableHead className="text-left">{tr("Sub Total")}</TableHead>
+                    <TableHead className="text-left">{tr("Freight %")}</TableHead>
+                    <TableHead className="text-left">{tr("GST %")}</TableHead>
+                    <TableHead className="text-left">{tr("Tax")}</TableHead>
+                    <TableHead className="text-left">{tr("Tax Amount")}</TableHead>
+                    <TableHead className="text-left">{tr("Amount")}</TableHead>
                     <TableHead className="text-right">
                       <Settings className="h-4 w-4 ml-auto opacity-50" />
                     </TableHead>
@@ -1210,7 +1211,7 @@ export default function InvoiceCreate() {
                   <TableRow className="bg-primary/5 group">
                     <TableCell className="align-top w-[250px]">
                       <Textarea 
-                        placeholder="Description" 
+                        placeholder={tr("Description")} 
                         className="min-h-[80px] rounded-xl border-border/50 bg-background shadow-sm text-xs font-medium resize-none"
                         value={newItem.description}
                         onChange={(e) => setNewItem(p => ({ ...p, description: e.target.value }))}
@@ -1219,7 +1220,7 @@ export default function InvoiceCreate() {
                     </TableCell>
                     <TableCell className="align-top">
                       <Textarea
-                        placeholder="Long description"
+                        placeholder={tr("Long description")}
                         className="min-h-[80px] rounded-xl border-border/50 bg-background shadow-sm text-xs font-medium resize-none"
                         value={newItem.long_description}
                         onChange={(e) => setNewItem(p => ({ ...p, long_description: e.target.value }))}
@@ -1228,7 +1229,7 @@ export default function InvoiceCreate() {
                     </TableCell>
                     <TableCell className="align-top w-[130px]">
                       <Input
-                        placeholder="Item Group"
+                        placeholder={tr("Item Group")}
                         value={newItem.itemGroup}
                         onChange={(e) => setNewItem(p => ({ ...p, itemGroup: e.target.value }))}
                         className="h-10 rounded-xl border-border/50 bg-background shadow-sm text-xs font-bold"
@@ -1237,7 +1238,7 @@ export default function InvoiceCreate() {
                     </TableCell>
                     <TableCell className="align-top w-[110px]">
                       <Input
-                        placeholder="HSN"
+                        placeholder={tr("HSN")}
                         value={newItem.itemHSN}
                         onChange={(e) => setNewItem(p => ({ ...p, itemHSN: e.target.value }))}
                         className="h-10 rounded-xl border-border/50 bg-background shadow-sm text-xs font-bold"
@@ -1246,7 +1247,7 @@ export default function InvoiceCreate() {
                     </TableCell>
                     <TableCell className="align-top w-[110px]">
                       <Input
-                        placeholder="Batch"
+                        placeholder={tr("Batch")}
                         value={newItem.itemBatch}
                         onChange={(e) => setNewItem(p => ({ ...p, itemBatch: e.target.value }))}
                         className="h-10 rounded-xl border-border/50 bg-background shadow-sm text-xs font-bold"
@@ -1264,7 +1265,7 @@ export default function InvoiceCreate() {
                     </TableCell>
                     <TableCell className="align-top w-[100px]">
                       <Input
-                        placeholder="Unit"
+                        placeholder={tr("Unit")}
                         value={newItem.unit}
                         onChange={(e) => setNewItem(p => ({ ...p, unit: e.target.value }))}
                         className="h-10 rounded-xl border-border/50 bg-background shadow-sm text-xs font-bold"
@@ -1273,7 +1274,7 @@ export default function InvoiceCreate() {
                     </TableCell>
                     <TableCell className="align-top w-[150px]">
                       <Input
-                        placeholder="Rate"
+                        placeholder={tr("Rate")}
                         type="number"
                         value={newItem.rate}
                         onChange={(e) => setNewItem(p => ({ ...p, rate: Number(e.target.value) }))}
@@ -1286,7 +1287,7 @@ export default function InvoiceCreate() {
                     </TableCell>
                     <TableCell className="align-top w-[130px]">
                       <Input
-                        placeholder="Freight %"
+                        placeholder={tr("Freight %")}
                         type="number"
                         value={newItem.freight_percent}
                         onChange={(e) => setNewItem(p => ({ ...p, freight_percent: Number(e.target.value) }))}
@@ -1298,7 +1299,7 @@ export default function InvoiceCreate() {
                     <TableCell className="align-top w-[100px]">
                       <Input
                         type="number"
-                        placeholder="GST %"
+                        placeholder={tr("GST %")}
                         value={newItem.gstPercentage}
                         onChange={(e) => setNewItem(p => ({ ...p, gstPercentage: Number(e.target.value) }))}
                         className="h-10 rounded-xl border-border/50 bg-background shadow-sm text-xs font-bold"
@@ -1308,10 +1309,10 @@ export default function InvoiceCreate() {
                     <TableCell className="align-top w-[180px]">
                       <Select value={newItem.tax} onValueChange={(v) => setNewItem(p => ({ ...p, tax: v }))}>
                         <SelectTrigger className="h-10 rounded-xl bg-background border-border/50 shadow-sm text-xs font-bold">
-                          <SelectValue placeholder="No Tax" />
+                          <SelectValue placeholder={tr("No Tax")} />
                         </SelectTrigger>
                         <SelectContent className="rounded-xl border-border/50">
-                          <SelectItem value="none">No Tax</SelectItem>
+                          <SelectItem value="none">{tr("No Tax")}</SelectItem>
                           {taxes.map((t: any) => (
                             <SelectItem key={t._id} value={t._id}>{t.name} ({t.taxrate}%)</SelectItem>
                           ))}
@@ -1381,19 +1382,19 @@ export default function InvoiceCreate() {
               {/* Additional Notes */}
               <div className="space-y-8">
                 <div className="space-y-3">
-                  <Label className="text-sm font-medium text-foreground">Client Note</Label>
+                  <Label className="text-sm font-medium text-foreground">{tr("Client Note")}</Label>
                   <Textarea 
                     className="min-h-[100px] rounded-lg border-border/50 bg-background p-3 text-sm resize-y"
-                    placeholder="Note for the client..."
+                    placeholder={tr("Note for the client...")}
                     value={formData.client_note}
                     onChange={(e) => setFormData(p => ({ ...p, client_note: e.target.value }))}
                   />
                 </div>
                 <div className="space-y-3">
-                  <Label className="text-sm font-medium text-foreground">Terms & Conditions</Label>
+                  <Label className="text-sm font-medium text-foreground">{tr("Terms & Conditions")}</Label>
                   <Textarea 
                     className="min-h-[100px] rounded-lg border-border/50 bg-background p-3 text-sm resize-y"
-                    placeholder="Invoice terms and conditions..."
+                    placeholder={tr("Invoice terms and conditions...")}
                     value={formData.terms}
                     onChange={(e) => setFormData(p => ({ ...p, terms: e.target.value }))}
                   />
@@ -1403,19 +1404,19 @@ export default function InvoiceCreate() {
               {/* Totals Box */}
               <div className="space-y-3 bg-muted/20 p-4 sm:p-6 rounded-xl border border-border/50 h-fit self-end w-full">
                 <div className="flex justify-between items-center text-sm font-bold text-muted-foreground border-b border-border/30 pb-4">
-                  <span>Sub Total :</span>
+                  <span>{tr("Sub Total :")}</span>
                   <span className="text-foreground">{formatDocAmount(calculations.subTotal)}</span>
                 </div>
 
                 {calculations.totalFreight > 0 && (
                   <div className="flex justify-between items-center py-2">
-                    <span className="text-sm font-bold text-muted-foreground">Freight</span>
+                    <span className="text-sm font-bold text-muted-foreground">{tr("Freight")}</span>
                     <span className="text-sm font-bold text-foreground">{formatDocAmount(calculations.totalFreight)}</span>
                   </div>
                 )}
 
                 <div className="flex justify-between items-center py-2">
-                  <span className="text-sm font-bold text-muted-foreground">Discount</span>
+                  <span className="text-sm font-bold text-muted-foreground">{tr("Discount")}</span>
                   <div className="flex items-center gap-3">
                     <Input 
                       type="number" 
@@ -1428,8 +1429,8 @@ export default function InvoiceCreate() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent className="rounded-xl border-border/50">
-                        <SelectItem value="percent">% (Percentage)</SelectItem>
-                        <SelectItem value="fixed">Fixed Rate</SelectItem>
+                        <SelectItem value="percent">{tr("% (Percentage)")}</SelectItem>
+                        <SelectItem value="fixed">{tr("Fixed Rate")}</SelectItem>
                       </SelectContent>
                     </Select>
                     <span className="text-sm font-bold text-destructive min-w-[60px] text-right">
@@ -1440,7 +1441,7 @@ export default function InvoiceCreate() {
 
                 {(!customer || calculations.totalTax === 0) ? (
                   <div className="flex justify-between items-center py-2">
-                    <span className="text-sm font-bold text-muted-foreground">Total Tax</span>
+                    <span className="text-sm font-bold text-muted-foreground">{tr("Total Tax")}</span>
                     <span className="text-sm font-bold text-foreground min-w-[60px] text-right">
                       {formatDocAmount(calculations.totalTax)}
                     </span>
@@ -1451,13 +1452,13 @@ export default function InvoiceCreate() {
                     return isIntra ? (
                       <>
                         <div className="flex justify-between items-center py-1">
-                          <span className="text-sm font-bold text-muted-foreground">CGST</span>
+                          <span className="text-sm font-bold text-muted-foreground">{tr("CGST")}</span>
                           <span className="text-sm font-bold text-foreground min-w-[60px] text-right">
                             {formatDocAmount(calculations.totalTax / 2)}
                           </span>
                         </div>
                         <div className="flex justify-between items-center py-1">
-                          <span className="text-sm font-bold text-muted-foreground">SGST</span>
+                          <span className="text-sm font-bold text-muted-foreground">{tr("SGST")}</span>
                           <span className="text-sm font-bold text-foreground min-w-[60px] text-right">
                             {formatDocAmount(calculations.totalTax / 2)}
                           </span>
@@ -1465,7 +1466,7 @@ export default function InvoiceCreate() {
                       </>
                     ) : (
                       <div className="flex justify-between items-center py-2">
-                        <span className="text-sm font-bold text-muted-foreground">IGST</span>
+                        <span className="text-sm font-bold text-muted-foreground">{tr("IGST")}</span>
                         <span className="text-sm font-bold text-foreground min-w-[60px] text-right">
                           {formatDocAmount(calculations.totalTax)}
                         </span>
@@ -1475,7 +1476,7 @@ export default function InvoiceCreate() {
                 )}
 
                 <div className="flex justify-between items-center py-2">
-                  <span className="text-sm font-bold text-muted-foreground">Adjustment</span>
+                  <span className="text-sm font-bold text-muted-foreground">{tr("Adjustment")}</span>
                   <div className="flex items-center gap-3">
                     <Input 
                       type="number" 
@@ -1490,7 +1491,7 @@ export default function InvoiceCreate() {
                 </div>
 
                 <div className="flex justify-between items-center pt-6 border-t-2 border-primary/20">
-                  <span className="text-base font-semibold">Total</span>
+                  <span className="text-base font-semibold">{tr("Total")}</span>
                   <span className="text-xl font-bold">{formatDocAmount(calculations.total)}</span>
                 </div>
 
@@ -1499,11 +1500,11 @@ export default function InvoiceCreate() {
                   return (
                     <>
                       <div className="flex justify-between items-center py-2 text-sm font-bold text-emerald-600">
-                        <span>Amount Paid :</span>
+                        <span>{tr("Amount Paid :")}</span>
                         <span>{formatDocAmount(amountPaid)}</span>
                       </div>
                       <div className="flex justify-between items-center pt-4 border-t border-dashed border-border/40">
-                        <span className="text-sm font-black uppercase tracking-widest text-muted-foreground">Amount Due :</span>
+                        <span className="text-sm font-black uppercase tracking-widest text-muted-foreground">{tr("Amount Due :")}</span>
                         <span className={cn("text-lg font-black", amountDue > 0 ? "text-rose-600" : "text-emerald-600")}>
                           {formatDocAmount(amountDue)}
                         </span>
@@ -1522,7 +1523,7 @@ export default function InvoiceCreate() {
                 disabled={mutation.isPending}
                 onClick={() => navigate(-1)}
               >
-                Cancel
+                {tr("Cancel")}
               </Button>
               <Button
                 variant="outline"
@@ -1530,7 +1531,7 @@ export default function InvoiceCreate() {
                 disabled={mutation.isPending}
                 onClick={() => handleSave('draft')}
               >
-                Save as Draft
+                {tr("Save as Draft")}
               </Button>
               <div className="flex items-center -space-x-px">
                 <Button
@@ -1542,14 +1543,14 @@ export default function InvoiceCreate() {
                 </Button>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button className="h-10 px-3 rounded-l-none rounded-r-lg" disabled={mutation.isPending} aria-label="More save options">
+                    <Button className="h-10 px-3 rounded-l-none rounded-r-lg" disabled={mutation.isPending} aria-label={tr("More save options")}>
                       <ChevronDown className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-56">
-                    <DropdownMenuItem onClick={() => handleSave('sent')}>Save & Send</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleSave('sent_later')}>Save & Send Later</DropdownMenuItem>
-                    {!isEdit && <DropdownMenuItem onClick={() => handleSave('recorded')}>Save & Record Payment</DropdownMenuItem>}
+                    <DropdownMenuItem onClick={() => handleSave('sent')}>{tr("Save & Send")}</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleSave('sent_later')}>{tr("Save & Send Later")}</DropdownMenuItem>
+                    {!isEdit && <DropdownMenuItem onClick={() => handleSave('recorded')}>{tr("Save & Record Payment")}</DropdownMenuItem>}
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
@@ -1579,25 +1580,25 @@ function AddItemModal({ open, onOpenChange, newItem, setNewItem, onAdd, taxes }:
               <div className="p-2.5 shrink-0 bg-primary/10 rounded-2xl">
                 <Plus className="h-6 w-6 shrink-0 text-primary" />
               </div>
-              Add New Item
+              {tr("Add New Item")}
             </DialogTitle>
           </DialogHeader>
         </div>
 
         <div className="p-8 space-y-6 overflow-y-auto bg-white dark:bg-slate-900 flex-1">
           <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Description</Label>
+            <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">{tr("Description")}</Label>
             <Input 
-              placeholder="Item name" 
+              placeholder={tr("Item name")} 
               value={newItem.description}
               onChange={(e) => setNewItem((p: any) => ({ ...p, description: e.target.value }))}
               className="h-12 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl font-bold focus-visible:ring-1 focus-visible:ring-primary/30"
             />
           </div>
           <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Long Description</Label>
+            <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">{tr("Long Description")}</Label>
             <Textarea 
-              placeholder="Details..." 
+              placeholder={tr("Details...")} 
               value={newItem.long_description}
               onChange={(e) => setNewItem((p: any) => ({ ...p, long_description: e.target.value }))}
               className="min-h-[100px] bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl font-medium resize-none p-4 focus-visible:ring-1 focus-visible:ring-primary/30"
@@ -1605,7 +1606,7 @@ function AddItemModal({ open, onOpenChange, newItem, setNewItem, onAdd, taxes }:
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Item Group</Label>
+              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">{tr("Item Group")}</Label>
               <Input
                 value={newItem.itemGroup}
                 onChange={(e) => setNewItem((p: any) => ({ ...p, itemGroup: e.target.value }))}
@@ -1613,7 +1614,7 @@ function AddItemModal({ open, onOpenChange, newItem, setNewItem, onAdd, taxes }:
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Item HSN</Label>
+              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">{tr("Item HSN")}</Label>
               <Input
                 value={newItem.itemHSN}
                 onChange={(e) => setNewItem((p: any) => ({ ...p, itemHSN: e.target.value }))}
@@ -1623,7 +1624,7 @@ function AddItemModal({ open, onOpenChange, newItem, setNewItem, onAdd, taxes }:
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Item Batch</Label>
+              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">{tr("Item Batch")}</Label>
               <Input
                 value={newItem.itemBatch}
                 onChange={(e) => setNewItem((p: any) => ({ ...p, itemBatch: e.target.value }))}
@@ -1631,7 +1632,7 @@ function AddItemModal({ open, onOpenChange, newItem, setNewItem, onAdd, taxes }:
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Unit</Label>
+              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">{tr("Unit")}</Label>
               <Input
                 value={newItem.unit}
                 onChange={(e) => setNewItem((p: any) => ({ ...p, unit: e.target.value }))}
@@ -1641,7 +1642,7 @@ function AddItemModal({ open, onOpenChange, newItem, setNewItem, onAdd, taxes }:
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Qty</Label>
+              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">{tr("Qty")}</Label>
               <Input
                 type="number"
                 value={newItem.qty}
@@ -1650,7 +1651,7 @@ function AddItemModal({ open, onOpenChange, newItem, setNewItem, onAdd, taxes }:
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Rate</Label>
+              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">{tr("Rate")}</Label>
               <Input
                 type="number"
                 value={newItem.rate}
@@ -1660,7 +1661,7 @@ function AddItemModal({ open, onOpenChange, newItem, setNewItem, onAdd, taxes }:
             </div>
           </div>
           <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">GST Percentage</Label>
+            <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">{tr("GST Percentage")}</Label>
             <Input
               type="number"
               value={newItem.gstPercentage}
@@ -1669,13 +1670,13 @@ function AddItemModal({ open, onOpenChange, newItem, setNewItem, onAdd, taxes }:
             />
           </div>
           <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Tax</Label>
+            <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">{tr("Tax")}</Label>
             <Select value={newItem.tax} onValueChange={(v) => setNewItem((p: any) => ({ ...p, tax: v }))}>
               <SelectTrigger className="h-12 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl font-bold focus:ring-1 focus:ring-primary/30">
-                <SelectValue placeholder="No Tax" />
+                <SelectValue placeholder={tr("No Tax")} />
               </SelectTrigger>
               <SelectContent className="rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl">
-                <SelectItem value="none">No Tax</SelectItem>
+                <SelectItem value="none">{tr("No Tax")}</SelectItem>
                 {taxes.map((t: any) => (
                   <SelectItem key={t._id} value={t._id}>{t.name} ({t.taxrate}%)</SelectItem>
                 ))}
@@ -1685,8 +1686,8 @@ function AddItemModal({ open, onOpenChange, newItem, setNewItem, onAdd, taxes }:
         </div>
 
         <div className="p-8 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-4">
-          <Button variant="ghost" onClick={() => onOpenChange(false)} className="rounded-2xl font-bold h-12 px-8 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100">Cancel</Button>
-          <Button className="rounded-2xl px-12 h-12 shadow-lg shadow-primary/20 font-black tracking-widest uppercase text-xs text-white" onClick={onAdd}>Save</Button>
+          <Button variant="ghost" onClick={() => onOpenChange(false)} className="rounded-2xl font-bold h-12 px-8 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100">{tr("Cancel")}</Button>
+          <Button className="rounded-2xl px-12 h-12 shadow-lg shadow-primary/20 font-black tracking-widest uppercase text-xs text-white" onClick={onAdd}>{tr("Save")}</Button>
         </div>
       </DialogContent>
     </Dialog>

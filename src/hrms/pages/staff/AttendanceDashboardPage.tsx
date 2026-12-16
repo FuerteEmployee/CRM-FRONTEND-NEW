@@ -67,6 +67,7 @@ import { realtimeService } from "@/hrms/services/RealtimeService";
 import { holidayService, type Holiday } from "@/hrms/services/holidayService";
 import { ImportAttendanceDialog } from "@/hrms/components/staff/ImportAttendanceDialog";
 import { formatHours } from "@/lib/duration";
+import { tr } from "@/lib/i18nText";
 
 const fmtTime = (time?: string) => {
   if (!time) return null;
@@ -156,7 +157,7 @@ const AttendanceDashboardPage: React.FC = () => {
       setDeviceApprovals(deviceReqs);
       setShifts(shiftsData);
     } catch {
-      toast({ title: "Load Error", variant: "destructive" });
+      toast({ title: tr("Load Error"), variant: "destructive" });
     } finally {
       setIsLoading(false);
     }
@@ -257,7 +258,7 @@ const AttendanceDashboardPage: React.FC = () => {
         setAttendanceTotal(filtered.total);
       }
     } catch {
-      toast({ title: "Failed to load attendance", variant: "destructive" });
+      toast({ title: tr("Failed to load attendance"), variant: "destructive" });
     } finally {
       setAttLoading(false);
     }
@@ -362,11 +363,11 @@ const AttendanceDashboardPage: React.FC = () => {
         ...(overrideStatus && { statusOverride: overrideStatus }),
         note: overrideNote.trim(),
       });
-      toast({ title: "Attendance Corrected", description: `${overrideTarget.name} — ${overrideStatus || correctionCalc?.label || "updated"}.` });
+      toast({ title: tr("Attendance Corrected"), description: `${overrideTarget.name} — ${overrideStatus || correctionCalc?.label || "updated"}.` });
       setOverrideTarget(null);
       await fetchAtt();
     } catch {
-      toast({ title: "Error", description: "Failed to correct attendance", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Failed to correct attendance"), variant: "destructive" });
     } finally {
       setOverrideSaving(false);
     }
@@ -414,7 +415,7 @@ const AttendanceDashboardPage: React.FC = () => {
   // status filter currently selected (e.g. "Full Day" only exports Full Day rows).
   const handleExportExcel = () => {
     if (!displayData.length) {
-      toast({ title: "Nothing to export", description: "No records match the current filter.", variant: "destructive" });
+      toast({ title: tr("Nothing to export"), description: tr("No records match the current filter."), variant: "destructive" });
       return;
     }
     try {
@@ -455,7 +456,7 @@ const AttendanceDashboardPage: React.FC = () => {
       const filterLabel = statusFilter === "all" ? "All" : statusFilter.replace(/\s+/g, "");
       XLSX.writeFile(wb, `Attendance_${selectedDateStr}_${filterLabel}.xlsx`);
     } catch {
-      toast({ title: "Export failed", variant: "destructive" });
+      toast({ title: tr("Export failed"), variant: "destructive" });
     }
   };
 
@@ -463,8 +464,8 @@ const AttendanceDashboardPage: React.FC = () => {
     <div className="min-h-screen bg-slate-50/50 space-y-6 p-4">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-xl font-bold text-slate-800">Attendance Dashboard</h1>
-          <p className="text-sm text-slate-400">Daily presence tracking and regularizations</p>
+          <h1 className="text-xl font-bold text-slate-800">{tr("Attendance Dashboard")}</h1>
+          <p className="text-sm text-slate-400">{tr("Daily presence tracking and regularizations")}</p>
         </div>
       </div>
 
@@ -477,10 +478,10 @@ const AttendanceDashboardPage: React.FC = () => {
             </div>
             <div className="min-w-0">
               <p className="text-sm font-bold text-purple-800 leading-tight">
-                {selectedDateStr} is a holiday — {selectedDateHoliday.name}
+                {selectedDateStr} {tr("is a holiday —")} {selectedDateHoliday.name}
               </p>
               <p className="text-xs text-purple-500 mt-0.5">
-                Unpunched staff below are not counted as absent today.
+                {tr("Unpunched staff below are not counted as absent today.")}
               </p>
             </div>
           </div>
@@ -497,10 +498,10 @@ const AttendanceDashboardPage: React.FC = () => {
         <CardHeader className="bg-slate-50 py-4 border-b border-slate-100">
           <div className="flex flex-col gap-3">
             <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
-              <CardTitle className="text-base font-semibold text-slate-700">Records</CardTitle>
+              <CardTitle className="text-base font-semibold text-slate-700">{tr("Records")}</CardTitle>
               <div className="flex flex-wrap items-center gap-2">
                 <Input
-                  placeholder="Search..."
+                  placeholder={tr("Search...")}
                   value={searchQuery}
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
                   className="w-48 h-8 text-xs"
@@ -508,10 +509,10 @@ const AttendanceDashboardPage: React.FC = () => {
                 {branches.length > 0 && (
                   <Select value={selectedBranch} onValueChange={setSelectedBranch}>
                     <SelectTrigger className="h-8 text-xs w-36 bg-white">
-                      <SelectValue placeholder="All Branches" />
+                      <SelectValue placeholder={tr("All Branches")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All Branches</SelectItem>
+                      <SelectItem value="all">{tr("All Branches")}</SelectItem>
                       {branches.map((b: any) => (
                         <SelectItem key={b._id || b.id} value={b._id || b.id}>
                           {b.name}
@@ -523,10 +524,10 @@ const AttendanceDashboardPage: React.FC = () => {
                 {shifts.length > 0 && (
                   <Select value={shiftFilter} onValueChange={setShiftFilter}>
                     <SelectTrigger className="h-8 text-xs w-36 bg-white">
-                      <SelectValue placeholder="All Shifts" />
+                      <SelectValue placeholder={tr("All Shifts")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All Shifts</SelectItem>
+                      <SelectItem value="all">{tr("All Shifts")}</SelectItem>
                       {shifts.map((sh) => (
                         <SelectItem key={sh._id} value={sh._id}>
                           {sh.name}
@@ -559,7 +560,7 @@ const AttendanceDashboardPage: React.FC = () => {
                     className="h-8 gap-1.5 text-xs font-semibold bg-white"
                     onClick={handleExportExcel}
                   >
-                    <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-600" /> Export Excel
+                    <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-600" /> {tr("Export Excel")}
                   </Button>
                   <ImportAttendanceDialog onImported={fetchAtt} />
                 </div>
@@ -630,7 +631,7 @@ const AttendanceDashboardPage: React.FC = () => {
               {
                 header: "Status",
                 accessorKey: () => (
-                  <Badge className="bg-red-100 text-red-700 border-0 font-bold">Absent</Badge>
+                  <Badge className="bg-red-100 text-red-700 border-0 font-bold">{tr("Absent")}</Badge>
                 ),
               },
               {
@@ -716,7 +717,7 @@ const AttendanceDashboardPage: React.FC = () => {
                       {att.autoPunchOut && (
                         <div className="flex items-center gap-1">
                           <MapPinOff className="h-3 w-3 text-red-500" />
-                          <span className="text-[9px] font-bold text-red-500 uppercase tracking-wide">Auto</span>
+                          <span className="text-[9px] font-bold text-red-500 uppercase tracking-wide">{tr("Auto")}</span>
                         </div>
                       )}
                     </div>
@@ -771,11 +772,11 @@ const AttendanceDashboardPage: React.FC = () => {
                               onError={(e) => (e.currentTarget.src = `https://ui-avatars.com/api/?name=OUT&background=3b82f6&color=fff`)}
                             />
                           </button>
-                          <span className="absolute -top-1.5 -right-1 px-1 rounded bg-rose-500 text-white font-black text-[7px] uppercase shadow-sm pointer-events-none">OUT</span>
+                          <span className="absolute -top-1.5 -right-1 px-1 rounded bg-rose-500 text-white font-black text-[7px] uppercase shadow-sm pointer-events-none">{tr("OUT")}</span>
                         </div>
                       ) : (
                         <div className="h-8 w-8 rounded-lg border border-dashed border-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-300 select-none shrink-0">
-                          OUT
+                          {tr("OUT")}
                         </div>
                       )}
                     </div>
@@ -853,17 +854,17 @@ const AttendanceDashboardPage: React.FC = () => {
                       )}
                       {att.source === "admin" && (
                         <span className="flex items-center gap-0.5 text-[9px] font-bold text-violet-600 uppercase tracking-wide">
-                          <ShieldCheck className="h-2.5 w-2.5" /> Admin Entry
+                          <ShieldCheck className="h-2.5 w-2.5" /> {tr("Admin Entry")}
                         </span>
                       )}
                       {att.source === "face" && (
                         <span className="flex items-center gap-0.5 text-[9px] font-bold text-indigo-600 uppercase tracking-wide">
-                          <ScanFace className="h-2.5 w-2.5" /> Face Kiosk
+                          <ScanFace className="h-2.5 w-2.5" /> {tr("Face Kiosk")}
                         </span>
                       )}
                       {att.autoPunchOut && (
                         <Badge className="bg-red-100 text-red-600 border-0 text-[9px] font-bold gap-0.5">
-                          <MapPinOff className="h-2.5 w-2.5" /> Geo Exit
+                          <MapPinOff className="h-2.5 w-2.5" /> {tr("Geo Exit")}
                         </Badge>
                       )}
                     </div>
@@ -913,7 +914,7 @@ const AttendanceDashboardPage: React.FC = () => {
               <UserX className="w-4 h-4" /> {isViewingToday ? "Absent Today" : `Absent — ${format(selectedMonth, "MMM d, yyyy")}`}
             </CardTitle>
             <Input
-              placeholder="Search absent employee..."
+              placeholder={tr("Search absent employee...")}
               value={absentSearchQuery}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAbsentSearchQuery(e.target.value)}
               className="w-full sm:w-64 h-8 text-xs"
@@ -934,7 +935,7 @@ const AttendanceDashboardPage: React.FC = () => {
                       className="h-7 gap-1 text-[11px] font-bold text-violet-600 hover:bg-violet-50 px-2"
                       onClick={() => openOverride(String(emp._id || emp.id), emp.name, selectedDateStr)}
                     >
-                      <Edit2 className="h-3 w-3" /> Mark
+                      <Edit2 className="h-3 w-3" /> {tr("Mark")}
                     </Button>
                   )}
                   <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={() => window.open(`tel:${emp.mobile}`, "_self")}><Phone className="h-3.5 w-3.5" /></Button>
@@ -948,11 +949,10 @@ const AttendanceDashboardPage: React.FC = () => {
       {deviceApprovalsFailed && (
         <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
           <p className="text-xs font-semibold text-amber-800">
-            Could not load pending device-login requests.
+            {tr("Could not load pending device-login requests.")}
           </p>
           <p className="text-[11px] text-amber-700 mt-0.5">
-            This is not the same as having none — reload, or check that your role
-            has permission to manage device approvals.
+            {tr("This is not the same as having none — reload, or check that your role has permission to manage device approvals.")}
           </p>
         </div>
       )}
@@ -961,7 +961,7 @@ const AttendanceDashboardPage: React.FC = () => {
         <Card className="border border-amber-200 bg-amber-50/40 shadow-sm overflow-hidden">
           <CardHeader className="py-4 border-b border-amber-100">
             <CardTitle className="text-sm font-semibold flex items-center gap-2 text-amber-700">
-              <Smartphone className="w-4 h-4" /> New Device Login Requests ({deviceApprovals.length})
+              <Smartphone className="w-4 h-4" /> {tr("New Device Login Requests (")}{deviceApprovals.length})
             </CardTitle>
           </CardHeader>
           <div className="divide-y divide-amber-100 max-h-64 overflow-auto">
@@ -971,7 +971,7 @@ const AttendanceDashboardPage: React.FC = () => {
                   <p className="text-sm font-bold text-slate-800 truncate">{req.userId?.name || "Unknown"}</p>
                   <p className="text-[10px] text-slate-400 truncate">{req.userId?.email}</p>
                   <p className="text-[10px] text-amber-600 font-semibold mt-0.5 truncate">
-                    Device: {req.requestedDeviceId?.slice(0, 12)}…
+                    {tr("Device:")} {req.requestedDeviceId?.slice(0, 12)}…
                   </p>
                   <p className="text-[9px] text-slate-400 truncate">{req.deviceInfo?.userAgent?.slice(0, 40)}…</p>
                 </div>
@@ -982,10 +982,10 @@ const AttendanceDashboardPage: React.FC = () => {
                     onClick={async () => {
                       await apiClient.patch(`/users/device-approvals/${req._id}/approve`, {});
                       setDeviceApprovals((prev) => prev.filter((r) => r._id !== req._id));
-                      toast({ title: "Device Approved", description: `${req.userId?.name} can now log in from this device.` });
+                      toast({ title: tr("Device Approved"), description: `${req.userId?.name} can now log in from this device.` });
                     }}
                   >
-                    <CheckCircle2 className="h-3 w-3" /> Approve
+                    <CheckCircle2 className="h-3 w-3" /> {tr("Approve")}
                   </Button>
                   <Button
                     size="sm"
@@ -994,10 +994,10 @@ const AttendanceDashboardPage: React.FC = () => {
                     onClick={async () => {
                       await apiClient.patch(`/users/device-approvals/${req._id}/reject`, {});
                       setDeviceApprovals((prev) => prev.filter((r) => r._id !== req._id));
-                      toast({ title: "Device Rejected", description: "Request has been rejected.", variant: "destructive" });
+                      toast({ title: tr("Device Rejected"), description: tr("Request has been rejected."), variant: "destructive" });
                     }}
                   >
-                    <XCircle className="h-3 w-3" /> Reject
+                    <XCircle className="h-3 w-3" /> {tr("Reject")}
                   </Button>
                 </div>
               </div>
@@ -1011,12 +1011,12 @@ const AttendanceDashboardPage: React.FC = () => {
         <DialogContent className="rounded-3xl max-w-sm">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 shrink-0 text-violet-500" /> Correct Attendance
+              <ShieldCheck className="h-5 w-5 shrink-0 text-violet-500" /> {tr("Correct Attendance")}
             </DialogTitle>
             <DialogDescription>
               <span className="font-semibold text-slate-700">{overrideTarget?.name}</span>
               <span className="text-slate-400 mx-1">·</span>
-              For{" "}
+              {tr("For")}{" "}
               <span className="font-bold text-violet-600">
                 {overrideTarget?.date && safeFormat(overrideTarget.date, "dd MMM yyyy")}
               </span>
@@ -1027,7 +1027,7 @@ const AttendanceDashboardPage: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <p className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">
-                  Punch In <span className="text-slate-300 normal-case font-normal">(optional)</span>
+                  {tr("Punch In")} <span className="text-slate-300 normal-case font-normal">{tr("(optional)")}</span>
                 </p>
                 <Input
                   type="time"
@@ -1041,7 +1041,7 @@ const AttendanceDashboardPage: React.FC = () => {
               </div>
               <div>
                 <p className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">
-                  Punch Out <span className="text-slate-300 normal-case font-normal">(optional)</span>
+                  {tr("Punch Out")} <span className="text-slate-300 normal-case font-normal">{tr("(optional)")}</span>
                 </p>
                 <Input
                   type="time"
@@ -1062,16 +1062,16 @@ const AttendanceDashboardPage: React.FC = () => {
                   : correctionCalc.label === "Half Day" ? "bg-amber-50 border-amber-300 text-amber-700"
                     : "bg-orange-50 border-orange-300 text-orange-700"
               )}>
-                <span>{correctionCalc.h}h {correctionCalc.m}m worked</span>
+                <span>{correctionCalc.h}h {correctionCalc.m}{tr("m worked")}</span>
                 <span className="uppercase tracking-widest text-[11px]">{correctionCalc.label}</span>
               </div>
             ) : overridePunchIn && overridePunchOut ? (
-              <p className="text-xs text-red-500 font-semibold px-1">Punch-out must be after punch-in</p>
+              <p className="text-xs text-red-500 font-semibold px-1">{tr("Punch-out must be after punch-in")}</p>
             ) : null}
             {/* Direct status override — skips the hours-based calculation entirely */}
             <div>
               <p className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">
-                Set Status Directly <span className="text-slate-300 normal-case font-normal">(optional — overrides the calculation above)</span>
+                {tr("Set Status Directly")} <span className="text-slate-300 normal-case font-normal">{tr("(optional — overrides the calculation above)")}</span>
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {(["Full Day", "Half Day"] as const).map((s) => (
@@ -1094,10 +1094,10 @@ const AttendanceDashboardPage: React.FC = () => {
             </div>
             {/* Reason */}
             <div>
-              <p className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">Reason <span className="text-slate-300 normal-case font-normal">(optional)</span></p>
+              <p className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">{tr("Reason")} <span className="text-slate-300 normal-case font-normal">{tr("(optional)")}</span></p>
               <Textarea
                 className="w-full rounded-xl border border-slate-200 text-sm px-3 py-2 resize-none h-20 focus:outline-none focus:ring-2 focus:ring-violet-300 bg-slate-50 pb-12"
-                placeholder="e.g. Employee had prior permission to leave early..."
+                placeholder={tr("e.g. Employee had prior permission to leave early...")}
                 value={overrideNote}
                 onChange={e => setOverrideNote(e.target.value)}
               />
@@ -1105,7 +1105,7 @@ const AttendanceDashboardPage: React.FC = () => {
             {/* Actions */}
             <div className="flex gap-2">
               <Button variant="outline" className="flex-1 rounded-xl" onClick={() => setOverrideTarget(null)}>
-                Cancel
+                {tr("Cancel")}
               </Button>
               <Button
                 className="flex-1 rounded-xl bg-violet-600 hover:bg-violet-700 text-white gap-1.5"
@@ -1122,7 +1122,7 @@ const AttendanceDashboardPage: React.FC = () => {
 
       <Dialog open={!!viewingAttendance} onOpenChange={() => setViewingAttendance(null)}>
         <DialogContent className="rounded-3xl max-h-[85vh] overflow-y-auto">
-          <DialogHeader><DialogTitle>Attendance Detail</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{tr("Attendance Detail")}</DialogTitle></DialogHeader>
           {viewingAttendance && (
             <div className="space-y-4">
               {/* Punch In / Punch Out selfies */}
@@ -1208,7 +1208,7 @@ const AttendanceDashboardPage: React.FC = () => {
                       viewingAttendance.lunchOverLimit ? "bg-red-100 text-red-700" : "text-slate-500"
                     )}>
                       {viewingAttendance.lunchOverLimit && <AlertTriangle className="h-3.5 w-3.5" />}
-                      Break taken: {Math.floor(viewingAttendance.lunchMinutes / 60)}h {viewingAttendance.lunchMinutes % 60}m
+                      {tr("Break taken:")} {Math.floor(viewingAttendance.lunchMinutes / 60)}h {viewingAttendance.lunchMinutes % 60}m
                       {viewingAttendance.lunchOverLimit && " — over allowed limit (deducted in full)"}
                     </div>
                   )}
@@ -1218,7 +1218,7 @@ const AttendanceDashboardPage: React.FC = () => {
               {/* Additional Sessions (Session 2+) */}
               {(viewingAttendance.sessions || []).length > 0 && (
                 <div className="space-y-2">
-                  <p className="text-[9px] uppercase font-bold text-slate-400 tracking-widest">Additional Sessions</p>
+                  <p className="text-[9px] uppercase font-bold text-slate-400 tracking-widest">{tr("Additional Sessions")}</p>
                   {(viewingAttendance.sessions as any[]).map((s: any) => (
                     <div key={s.sessionNumber} className={cn(
                       "px-3 py-2 rounded-xl border text-[11px] font-semibold space-y-1",
@@ -1231,19 +1231,19 @@ const AttendanceDashboardPage: React.FC = () => {
                         <span className="font-bold">S{s.sessionNumber}</span>
                         <span>{fmtTime(s.punchIn?.time) || "--:--"}</span>
                         <ArrowRight className="h-3 w-3 opacity-40 shrink-0" />
-                        <span>{s.punchOut?.time ? fmtTime(s.punchOut.time) : <span className="text-emerald-500 font-bold">Live</span>}</span>
+                        <span>{s.punchOut?.time ? fmtTime(s.punchOut.time) : <span className="text-emerald-500 font-bold">{tr("Live")}</span>}</span>
                         {s.durationMins != null && (
                           <span className="ml-auto text-slate-400">
                             {Math.floor(s.durationMins / 60)}h {s.durationMins % 60}m
                           </span>
                         )}
                         {s.closeReason === "auto_geofence" && (
-                          <span className="ml-1 px-1.5 py-0.5 rounded-md bg-red-100 text-red-600 text-[9px] font-bold uppercase">Auto Exit</span>
+                          <span className="ml-1 px-1.5 py-0.5 rounded-md bg-red-100 text-red-600 text-[9px] font-bold uppercase">{tr("Auto Exit")}</span>
                         )}
                       </div>
                       {s.punchIn?.location && (
                         <p className="text-[10px] text-slate-400 font-normal leading-tight pl-5">
-                          In: {s.punchIn.location.address
+                          {tr("In:")} {s.punchIn.location.address
                             ? s.punchIn.location.address
                             : s.punchIn.location.lat
                               ? resolvedAddresses[`${Number(s.punchIn.location.lat).toFixed(5)},${Number(s.punchIn.location.lng).toFixed(5)}`] || "Fetching address..."
@@ -1252,7 +1252,7 @@ const AttendanceDashboardPage: React.FC = () => {
                       )}
                       {s.punchOut?.location && (
                         <p className="text-[10px] text-slate-400 font-normal leading-tight pl-5">
-                          Out: {s.punchOut.location.address
+                          {tr("Out:")} {s.punchOut.location.address
                             ? s.punchOut.location.address
                             : s.punchOut.location.lat
                               ? resolvedAddresses[`${Number(s.punchOut.location.lat).toFixed(5)},${Number(s.punchOut.location.lng).toFixed(5)}`] || "Fetching address..."
@@ -1267,21 +1267,21 @@ const AttendanceDashboardPage: React.FC = () => {
               {/* Stats row */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-100 text-center">
                 <div>
-                  <p className="text-[9px] uppercase font-bold text-slate-400 mb-1">Total Hours</p>
+                  <p className="text-[9px] uppercase font-bold text-slate-400 mb-1">{tr("Total Hours")}</p>
                   <p className="text-sm font-bold text-slate-700">{formatHours(viewingAttendance.totalHours)}</p>
                 </div>
                 <div>
-                  <p className="text-[9px] uppercase font-bold text-slate-400 mb-1">Geo Status</p>
+                  <p className="text-[9px] uppercase font-bold text-slate-400 mb-1">{tr("Geo Status")}</p>
                   {viewingAttendance.autoPunchOut ? (
-                    <Badge className="text-[9px] border-0 bg-red-100 text-red-700">Auto Exit</Badge>
+                    <Badge className="text-[9px] border-0 bg-red-100 text-red-700">{tr("Auto Exit")}</Badge>
                   ) : viewingAttendance.geoStatus === "inside_geofence" ? (
-                    <Badge className="text-[9px] border-0 bg-emerald-100 text-emerald-700">✓ Inside</Badge>
+                    <Badge className="text-[9px] border-0 bg-emerald-100 text-emerald-700">{tr("✓ Inside")}</Badge>
                   ) : (
                     <p className="text-sm font-semibold text-slate-400">—</p>
                   )}
                 </div>
                 <div>
-                  <p className="text-[9px] uppercase font-bold text-slate-400 mb-1">Status</p>
+                  <p className="text-[9px] uppercase font-bold text-slate-400 mb-1">{tr("Status")}</p>
                   {(() => {
                     const eff = getEffectiveStatus(viewingAttendance);
                     const c = statusColor(eff);
@@ -1297,13 +1297,13 @@ const AttendanceDashboardPage: React.FC = () => {
                     <MapPinOff className="h-4 w-4 text-red-500" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-red-700 mb-0.5">Auto Punch-Out — Geofence Exit</p>
+                    <p className="text-xs font-bold text-red-700 mb-0.5">{tr("Auto Punch-Out — Geofence Exit")}</p>
                     <p className="text-[11px] text-red-500 leading-relaxed">
                       {viewingAttendance.autoPunchOutReason || "Employee left the assigned branch geo-fence area."}
                     </p>
                     {viewingAttendance.calculatedDistance && (
                       <p className="text-[10px] font-semibold text-red-400 mt-1">
-                        Distance from branch: {(viewingAttendance.calculatedDistance / 1000).toFixed(2)} km
+                        {tr("Distance from branch:")} {(viewingAttendance.calculatedDistance / 1000).toFixed(2)} km
                       </p>
                     )}
                   </div>

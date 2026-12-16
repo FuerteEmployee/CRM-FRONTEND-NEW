@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, CheckCircle2, Sparkles, ArrowRight } from "lucide-react";
 import { UI_COPY, type CrmModuleSpec, type Lang } from "@/data/crmModulesCatalog";
+import { tr } from "@/lib/i18nText";
 
 const TONE_DARK: Record<string, string> = {
   blue: "bg-blue-500/15 text-blue-300 border-blue-500/30",
@@ -76,7 +77,7 @@ export function ModuleDetailModal({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={tr("Close")}
           className={`absolute top-5 right-5 rounded-full p-2 transition-colors ${
             isLight
               ? "text-slate-500 hover:bg-slate-100 hover:text-slate-900"

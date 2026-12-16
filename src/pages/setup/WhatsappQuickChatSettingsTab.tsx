@@ -15,6 +15,7 @@ import {
   type WhatsappQcTemplateEntry,
 } from "@/lib/whatsappQuickChat";
 import { settingsService } from "@/api/services/settings.service";
+import { tr } from "@/lib/i18nText";
 
 interface Props {
   enabled: boolean;
@@ -74,12 +75,12 @@ export function WhatsappQuickChatSettingsTab({ enabled, setEnabled, templates, s
 
   const handleDelete = async (id: string) => {
     if (templates.length <= 1) {
-      toast.error("At least one message template is required.");
+      toast.error(tr("At least one message template is required."));
       return;
     }
     if (!window.confirm("Delete this template?")) return;
     if (await persistTemplates(templates.filter((t) => t.id !== id))) {
-      toast.success("Template removed");
+      toast.success(tr("Template removed"));
     }
   };
 
@@ -105,7 +106,7 @@ export function WhatsappQuickChatSettingsTab({ enabled, setEnabled, templates, s
 
   const handleSaveDraft = async () => {
     if (!draft.name.trim() || !draft.template.trim()) {
-      toast.error("Template name and message are both required");
+      toast.error(tr("Template name and message are both required"));
       return;
     }
     const next = editingId
@@ -133,23 +134,23 @@ export function WhatsappQuickChatSettingsTab({ enabled, setEnabled, templates, s
         <CardHeader className="border-b bg-muted/30">
           <div className="flex items-center gap-2">
             <MessageCircle className="h-5 w-5 text-green-600" />
-            <CardTitle className="text-lg">WhatsApp Quick Chat</CardTitle>
+            <CardTitle className="text-lg">{tr("WhatsApp Quick Chat")}</CardTitle>
           </div>
           <p className="text-xs text-muted-foreground mt-2">
-            Shows a WhatsApp icon next to every phone number CRM-wide (Leads, Customers, Sales, Staff Directory, etc.). Clicking it opens WhatsApp with the number and a chosen message pre-filled.
+            {tr("Shows a WhatsApp icon next to every phone number CRM-wide (Leads, Customers, Sales, Staff Directory, etc.). Clicking it opens WhatsApp with the number and a chosen message pre-filled.")}
           </p>
         </CardHeader>
         <CardContent className="p-6 space-y-8">
           <div className="flex flex-col gap-2">
-            <Label className="text-sm font-semibold">Enable WhatsApp Icon</Label>
+            <Label className="text-sm font-semibold">{tr("Enable WhatsApp Icon")}</Label>
             <div className="flex items-center space-x-6 pt-1">
               <div className="flex items-center space-x-2">
                 <Checkbox id="wa-qc-yes" checked={enabled === true} onCheckedChange={() => setEnabled(true)} />
-                <label htmlFor="wa-qc-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                <label htmlFor="wa-qc-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
               </div>
               <div className="flex items-center space-x-2">
                 <Checkbox id="wa-qc-no" checked={enabled === false} onCheckedChange={() => setEnabled(false)} />
-                <label htmlFor="wa-qc-no" className="text-sm cursor-pointer select-none">No</label>
+                <label htmlFor="wa-qc-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
               </div>
             </div>
           </div>
@@ -157,13 +158,13 @@ export function WhatsappQuickChatSettingsTab({ enabled, setEnabled, templates, s
           <div className="space-y-3 pt-6 border-t">
             <div className="flex items-center justify-between">
               <div>
-                <Label className="text-sm font-bold">Message Templates</Label>
+                <Label className="text-sm font-bold">{tr("Message Templates")}</Label>
                 <p className="text-[11px] text-muted-foreground mt-0.5">
-                  Give each template a name. If there's more than one, whoever clicks the WhatsApp icon picks which one to send.
+                  {tr("Give each template a name. If there's more than one, whoever clicks the WhatsApp icon picks which one to send.")}
                 </p>
               </div>
               <Button size="sm" className="gap-2" onClick={openAdd}>
-                <Plus className="h-4 w-4" /> Add Template
+                <Plus className="h-4 w-4" /> {tr("Add Template")}
               </Button>
             </div>
 
@@ -171,9 +172,9 @@ export function WhatsappQuickChatSettingsTab({ enabled, setEnabled, templates, s
               <Table>
                 <TableHeader>
                   <TableRow className="hover:bg-transparent">
-                    <TableHead>Name</TableHead>
-                    <TableHead>Message</TableHead>
-                    <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
+                    <TableHead>{tr("Name")}</TableHead>
+                    <TableHead>{tr("Message")}</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>{tr("Actions")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -197,7 +198,7 @@ export function WhatsappQuickChatSettingsTab({ enabled, setEnabled, templates, s
               </Table>
             </TableContainer>
             <p className="text-[11px] text-muted-foreground">
-              Templates save immediately — no need to click the page's Save Changes button for these.
+              {tr("Templates save immediately — no need to click the page's Save Changes button for these.")}
             </p>
           </div>
         </CardContent>
@@ -210,17 +211,17 @@ export function WhatsappQuickChatSettingsTab({ enabled, setEnabled, templates, s
           </DialogHeader>
           <div className="p-6 space-y-5 max-h-[65vh] overflow-y-auto">
             <div className="space-y-2">
-              <Label className="text-sm font-bold"><span className="text-red-500">*</span> Template Name</Label>
+              <Label className="text-sm font-bold"><span className="text-red-500">*</span> {tr("Template Name")}</Label>
               <Input
                 value={draft.name}
                 onChange={(e) => setDraft((p) => ({ ...p, name: e.target.value }))}
-                placeholder="e.g. Payment Reminder"
+                placeholder={tr("e.g. Payment Reminder")}
                 className="h-11"
               />
             </div>
 
             <div className="space-y-2">
-              <Label className="text-sm font-bold"><span className="text-red-500">*</span> Message</Label>
+              <Label className="text-sm font-bold"><span className="text-red-500">*</span> {tr("Message")}</Label>
               <Textarea
                 ref={textareaRef}
                 value={draft.template}
@@ -241,22 +242,22 @@ export function WhatsappQuickChatSettingsTab({ enabled, setEnabled, templates, s
                 ))}
               </div>
               <p className="text-[11px] text-muted-foreground">
-                Click a placeholder to insert it at the cursor. Any placeholder not available on a given page resolves to blank.
+                {tr("Click a placeholder to insert it at the cursor. Any placeholder not available on a given page resolves to blank.")}
               </p>
             </div>
 
             <div className="space-y-2">
-              <Label className="text-sm font-semibold">Preview</Label>
+              <Label className="text-sm font-semibold">{tr("Preview")}</Label>
               <div className="rounded-lg border bg-muted/30 p-3 text-sm">
                 {resolveWhatsappTemplate(draft.template, previewData)}
               </div>
             </div>
           </div>
           <DialogFooter className="px-6 py-4 border-t bg-muted/30">
-            <Button variant="outline" onClick={() => setIsDialogOpen(false)} disabled={isSavingTemplates}>Cancel</Button>
+            <Button variant="outline" onClick={() => setIsDialogOpen(false)} disabled={isSavingTemplates}>{tr("Cancel")}</Button>
             <Button onClick={handleSaveDraft} disabled={isSavingTemplates}>
               {isSavingTemplates && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Save Template
+              {tr("Save Template")}
             </Button>
           </DialogFooter>
         </DialogContent>

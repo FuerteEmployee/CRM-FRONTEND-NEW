@@ -49,6 +49,7 @@ import { fileService } from "@/api/services/file.service";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { Linkify } from "@/components/chat/LinkifiedText";
+import { tr } from "@/lib/i18nText";
 
 const LEFT_TABS = [
   { id: "reply", label: "Add Reply", icon: Reply },
@@ -168,9 +169,9 @@ export default function TicketView() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ticket", id] });
       queryClient.invalidateQueries({ queryKey: ["tickets"] });
-      toast({ title: "Saved", description: "Ticket information updated.", className: "bg-green-600 text-white font-bold rounded-2xl" });
+      toast({ title: tr("Saved"), description: tr("Ticket information updated."), className: "bg-green-600 text-white font-bold rounded-2xl" });
     },
-    onError: (err: any) => toast({ title: "Error", description: err.message || "Failed to save ticket.", variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Error"), description: err.message || "Failed to save ticket.", variant: "destructive" }),
   });
 
   const replyMutation = useMutation({
@@ -180,7 +181,7 @@ export default function TicketView() {
         try {
           await fileService.uploadFiles(id!, "ticket", attachments);
         } catch (uploadErr: any) {
-          toast({ title: "Attachment Error", description: `Reply saved, but attachments failed to upload: ${uploadErr?.message || "unknown error"}`, variant: "destructive" });
+          toast({ title: tr("Attachment Error"), description: `Reply saved, but attachments failed to upload: ${uploadErr?.message || "unknown error"}`, variant: "destructive" });
         }
       }
       queryClient.invalidateQueries({ queryKey: ["ticket", id] });
@@ -188,26 +189,26 @@ export default function TicketView() {
       setReplyMessage("");
       setNoteMessage("");
       setAttachments([]);
-      toast({ title: "Success", description: activeTab === "note" ? "Note added." : "Response added.", className: "bg-green-600 text-white font-bold rounded-2xl" });
+      toast({ title: tr("Success"), description: activeTab === "note" ? "Note added." : "Response added.", className: "bg-green-600 text-white font-bold rounded-2xl" });
       if (activeTab === "reply" && returnToList) navigate("/admin/support");
     },
-    onError: (err: any) => toast({ title: "Error", description: err.message || "Failed to save.", variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Error"), description: err.message || "Failed to save.", variant: "destructive" }),
   });
 
   const deleteMutation = useMutation({
     mutationFn: () => supportService.deleteTicket(id!),
     onSuccess: () => {
-      toast({ title: "Deleted", description: "Ticket deleted successfully.", className: "bg-green-600 text-white font-bold rounded-2xl" });
+      toast({ title: tr("Deleted"), description: tr("Ticket deleted successfully."), className: "bg-green-600 text-white font-bold rounded-2xl" });
       navigate("/admin/support");
     },
-    onError: (err: any) => toast({ title: "Error", description: err.message || "Failed to delete ticket.", variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Error"), description: err.message || "Failed to delete ticket.", variant: "destructive" }),
   });
 
   const handleAddResponse = () => {
     const isNote = activeTab === "note";
     const message = isNote ? noteMessage : replyMessage;
     if (!message.trim()) {
-      toast({ title: "Validation Error", description: "Message cannot be empty.", variant: "destructive" });
+      toast({ title: tr("Validation Error"), description: tr("Message cannot be empty."), variant: "destructive" });
       return;
     }
     // "Default status selected when replying to ticket" unless the status was changed by hand.
@@ -265,7 +266,7 @@ export default function TicketView() {
             <h1 className="text-lg font-black text-foreground">#{ticketNumber} - {ticket.subject?.toUpperCase()}</h1>
             <Select value={statusValue} onValueChange={(v) => { setStatusTouched(true); setStatusValue(v); }}>
               <SelectTrigger className="h-7 w-32 rounded-full bg-primary/5 border-primary/20 text-xs font-bold text-primary">
-                <SelectValue placeholder="Status" />
+                <SelectValue placeholder={tr("Status")} />
               </SelectTrigger>
               <SelectContent>
                 {ticketStatuses.map((s: any) => (
@@ -273,10 +274,10 @@ export default function TicketView() {
                 ))}
                 {ticketStatuses.length === 0 && (
                   <>
-                    <SelectItem value="open">Open</SelectItem>
-                    <SelectItem value="answered">Answered</SelectItem>
-                    <SelectItem value="on hold">On Hold</SelectItem>
-                    <SelectItem value="closed">Closed</SelectItem>
+                    <SelectItem value="open">{tr("Open")}</SelectItem>
+                    <SelectItem value="answered">{tr("Answered")}</SelectItem>
+                    <SelectItem value="on hold">{tr("On Hold")}</SelectItem>
+                    <SelectItem value="closed">{tr("Closed")}</SelectItem>
                   </>
                 )}
               </SelectContent>
@@ -320,7 +321,7 @@ export default function TicketView() {
                         if (r) setReplyMessage(p => (p ? `${p}\n${r.message}` : r.message));
                       }}>
                         <SelectTrigger className="h-9 rounded-lg text-xs">
-                          <SelectValue placeholder="Insert predefined reply" />
+                          <SelectValue placeholder={tr("Insert predefined reply")} />
                         </SelectTrigger>
                         <SelectContent>
                           {predefinedReplies.map((r: any) => (
@@ -333,7 +334,7 @@ export default function TicketView() {
                         if (a) setReplyMessage(p => (p ? `${p}\n${a.subject}` : a.subject));
                       }}>
                         <SelectTrigger className="h-9 rounded-lg text-xs">
-                          <SelectValue placeholder="Insert knowledge base link" />
+                          <SelectValue placeholder={tr("Insert knowledge base link")} />
                         </SelectTrigger>
                         <SelectContent>
                           {kbArticles.map((a: any) => (
@@ -352,10 +353,10 @@ export default function TicketView() {
                   />
 
                   <div className="space-y-2">
-                    <Label className="text-xs font-bold">Attachments</Label>
+                    <Label className="text-xs font-bold">{tr("Attachments")}</Label>
                     <div className="flex items-center gap-2">
                       <label className="flex items-center gap-2 text-xs font-medium border border-border/60 rounded-lg px-3 py-2 cursor-pointer hover:bg-muted/30">
-                        <Paperclip className="h-3.5 w-3.5" /> Choose file
+                        <Paperclip className="h-3.5 w-3.5" /> {tr("Choose file")}
                         <input type="file" multiple className="hidden" onChange={handleFileChange} />
                       </label>
                       <span className="text-xs text-muted-foreground">{attachments.length ? `${attachments.length} file(s) selected` : "No file chosen"}</span>
@@ -374,7 +375,7 @@ export default function TicketView() {
 
                   {activeTab === "reply" && (
                     <div className="space-y-2">
-                      <Label className="text-xs font-bold">CC</Label>
+                      <Label className="text-xs font-bold">{tr("CC")}</Label>
                       <Input value={ccInput} onChange={(e) => setCcInput(e.target.value)} placeholder="email@example.com" className="h-9 rounded-lg" />
                     </div>
                   )}
@@ -382,13 +383,13 @@ export default function TicketView() {
                   {activeTab === "reply" && (
                     <div className="flex items-center gap-2">
                       <Checkbox id="return-to-list" checked={returnToList} onCheckedChange={(c) => setReturnToList(!!c)} />
-                      <Label htmlFor="return-to-list" className="text-xs font-medium cursor-pointer">Return to ticket list after response is submitted</Label>
+                      <Label htmlFor="return-to-list" className="text-xs font-medium cursor-pointer">{tr("Return to ticket list after response is submitted")}</Label>
                     </div>
                   )}
 
                   <div className="flex items-center justify-between pt-3 border-t border-border/40">
                     <span className="text-xs text-muted-foreground font-medium">
-                      Last Reply: {ticket.lastreply ? formatDistanceToNow(new Date(ticket.lastreply), { addSuffix: true }) : "never"}
+                      {tr("Last Reply:")} {ticket.lastreply ? formatDistanceToNow(new Date(ticket.lastreply), { addSuffix: true }) : "never"}
                     </span>
                     <Button onClick={handleAddResponse} disabled={replyMutation.isPending} className="rounded-lg font-bold">
                       {replyMutation.isPending ? "Saving..." : activeTab === "note" ? "Add Note" : "Add Response"}
@@ -401,7 +402,7 @@ export default function TicketView() {
                         <div key={i} className={cn("rounded-xl p-4 border", r.is_note ? "bg-amber-50 border-amber-200" : "bg-muted/20 border-border/40")}>
                           <div className="flex items-center justify-between mb-1.5">
                             <span className="text-xs font-bold text-foreground">
-                              {r.staff ? `${r.staff.firstname} ${r.staff.lastname}` : "Staff"} {r.is_note && <Badge variant="outline" className="ml-1 text-[9px]">Note</Badge>}
+                              {r.staff ? `${r.staff.firstname} ${r.staff.lastname}` : "Staff"} {r.is_note && <Badge variant="outline" className="ml-1 text-[9px]">{tr("Note")}</Badge>}
                             </span>
                             <span className="text-[10px] text-muted-foreground">{formatDistanceToNow(new Date(r.date), { addSuffix: true })}</span>
                           </div>
@@ -413,7 +414,7 @@ export default function TicketView() {
                 </div>
               ) : (
                 <p className="text-sm text-muted-foreground italic text-center py-10">
-                  {LEFT_TABS.find(t => t.id === activeTab)?.label} — coming soon.
+                  {LEFT_TABS.find(t => t.id === activeTab)?.label} {tr("— coming soon.")}
                 </p>
               )}
             </CardContent>
@@ -423,14 +424,14 @@ export default function TicketView() {
           <Card className="rounded-2xl border-border/50 shadow-sm h-fit">
             <CardContent className="p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-black">Ticket Information</h3>
+                <h3 className="text-sm font-black">{tr("Ticket Information")}</h3>
                 <Button size="sm" onClick={handleSaveInfo} disabled={saveInfoMutation.isPending} className="rounded-lg font-bold h-8">
                   {saveInfoMutation.isPending ? "Saving..." : "Save"}
                 </Button>
               </div>
 
               <div className="space-y-2">
-                <Label className="text-xs font-bold">Tags</Label>
+                <Label className="text-xs font-bold">{tr("Tags")}</Label>
                 <TagInput
                   value={infoForm.tags}
                   onChange={(tags) => setInfoForm(p => ({ ...p, tags }))}
@@ -439,15 +440,15 @@ export default function TicketView() {
               </div>
 
               <div className="space-y-2">
-                <Label className="text-xs font-bold">Subject</Label>
+                <Label className="text-xs font-bold">{tr("Subject")}</Label>
                 <Input value={infoForm.subject} onChange={(e) => setInfoForm(p => ({ ...p, subject: e.target.value }))} className="h-9 rounded-lg" />
               </div>
 
               <div className="space-y-2">
-                <Label className="text-xs font-bold">Contact</Label>
+                <Label className="text-xs font-bold">{tr("Contact")}</Label>
                 <Select value={infoForm.contact} onValueChange={(v) => setInfoForm(p => ({ ...p, contact: v }))}>
                   <SelectTrigger className="h-9 rounded-lg">
-                    <SelectValue placeholder="Nothing selected" />
+                    <SelectValue placeholder={tr("Nothing selected")} />
                   </SelectTrigger>
                   <SelectContent>
                     {allContacts.map((c: any) => (
@@ -459,20 +460,20 @@ export default function TicketView() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-2">
-                  <Label className="text-xs font-bold">Name</Label>
+                  <Label className="text-xs font-bold">{tr("Name")}</Label>
                   <Input value={selectedContact ? `${selectedContact.firstname} ${selectedContact.lastname}` : ""} disabled className="h-9 rounded-lg bg-muted/30" />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-xs font-bold">Email address</Label>
+                  <Label className="text-xs font-bold">{tr("Email address")}</Label>
                   <Input value={selectedContact?.email || ""} disabled className="h-9 rounded-lg bg-muted/30" />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label className="text-xs font-bold">Department</Label>
+                <Label className="text-xs font-bold">{tr("Department")}</Label>
                 <Select value={infoForm.department} onValueChange={(v) => setInfoForm(p => ({ ...p, department: v }))}>
                   <SelectTrigger className="h-9 rounded-lg">
-                    <SelectValue placeholder="Select department" />
+                    <SelectValue placeholder={tr("Select department")} />
                   </SelectTrigger>
                   <SelectContent>
                     {departments.map((d: any) => (
@@ -483,10 +484,10 @@ export default function TicketView() {
               </div>
 
               <div className="space-y-2">
-                <Label className="text-xs font-bold">Assign ticket (default is current user)</Label>
+                <Label className="text-xs font-bold">{tr("Assign ticket (default is current user)")}</Label>
                 <Select value={infoForm.assigned} onValueChange={(v) => setInfoForm(p => ({ ...p, assigned: v }))}>
                   <SelectTrigger className="h-9 rounded-lg">
-                    <SelectValue placeholder="Select staff" />
+                    <SelectValue placeholder={tr("Select staff")} />
                   </SelectTrigger>
                   <SelectContent>
                     {staffMembers.map((s: any) => (
@@ -498,10 +499,10 @@ export default function TicketView() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-2">
-                  <Label className="text-xs font-bold">Priority</Label>
+                  <Label className="text-xs font-bold">{tr("Priority")}</Label>
                   <Select value={infoForm.priority} onValueChange={(v) => setInfoForm(p => ({ ...p, priority: v }))}>
                     <SelectTrigger className="h-9 rounded-lg">
-                      <SelectValue placeholder="Priority" />
+                      <SelectValue placeholder={tr("Priority")} />
                     </SelectTrigger>
                     <SelectContent>
                       {priorities.map((p: any) => (
@@ -511,11 +512,11 @@ export default function TicketView() {
                   </Select>
                 </div>
                 <div className="space-y-2" style={useServices ? undefined : { display: "none" }}>
-                  <Label className="text-xs font-bold">Service</Label>
+                  <Label className="text-xs font-bold">{tr("Service")}</Label>
                   <div className="flex gap-1.5">
                     <Select value={infoForm.service} onValueChange={(v) => setInfoForm(p => ({ ...p, service: v }))}>
                       <SelectTrigger className="h-9 rounded-lg flex-1">
-                        <SelectValue placeholder="Select" />
+                        <SelectValue placeholder={tr("Select")} />
                       </SelectTrigger>
                       <SelectContent>
                         {services.map((s: any) => (
@@ -531,11 +532,11 @@ export default function TicketView() {
               </div>
 
               <div className="space-y-2">
-                <Label className="text-xs font-bold">Merge Ticket #</Label>
+                <Label className="text-xs font-bold">{tr("Merge Ticket #")}</Label>
                 <Input
                   value={infoForm.merge_ticket_no}
                   onChange={(e) => setInfoForm(p => ({ ...p, merge_ticket_no: e.target.value }))}
-                  placeholder="example: 5 or 5,6"
+                  placeholder={tr("example: 5 or 5,6")}
                   className="h-9 rounded-lg"
                 />
               </div>
@@ -547,13 +548,13 @@ export default function TicketView() {
       <AlertDialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete this ticket?</AlertDialogTitle>
-            <AlertDialogDescription>This will permanently delete "{ticket.subject}". This action cannot be undone.</AlertDialogDescription>
+            <AlertDialogTitle>{tr("Delete this ticket?")}</AlertDialogTitle>
+            <AlertDialogDescription>{tr("This will permanently delete \"")}{ticket.subject}{tr("\". This action cannot be undone.")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{tr("Cancel")}</AlertDialogCancel>
             <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={() => deleteMutation.mutate()}>
-              Delete
+              {tr("Delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -473,7 +473,7 @@ const MainApp = () => {
                 ))}
               </div>
               <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-primary/60 animate-pulse">
-                System Initializing
+                {tr("System Initializing")}
               </span>
               <div className="flex gap-1">
                 {[0, 1, 2].map((i) => (
@@ -496,7 +496,7 @@ const MainApp = () => {
         {/* Footer Branding */}
         <div className="absolute bottom-12 left-0 right-0 flex justify-center animate-in fade-in slide-in-from-bottom-4 duration-1000 delay-500">
           <p className="text-[10px] uppercase tracking-[0.5em] text-muted-foreground/40 font-semibold">
-            Enterprise Management v2.0
+            {tr("Enterprise Management v2.0")}
           </p>
         </div>
       </div>
@@ -526,7 +526,7 @@ const MainApp = () => {
             <Suspense
               fallback={
                 <div className="min-h-screen bg-slate-950 flex items-center justify-center text-slate-300 text-sm">
-                  Loading 3D Modules...
+                  {tr("Loading 3D Modules...")}
                 </div>
               }
             >
@@ -611,6 +611,7 @@ import { NotificationProvider } from "@/context/NotificationContext";
 import { CallProvider } from "@/context/CallContext";
 import { CurrencyProvider } from "@/context/CurrencyContext";
 import { LanguageRoot } from "@/i18n/LanguageRoot";
+import { tr } from "@/lib/i18nText";
 
 const App = () => (
   <QueryClientProvider client={queryClient}>

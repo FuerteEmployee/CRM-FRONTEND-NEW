@@ -28,6 +28,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { tr } from "@/lib/i18nText";
 
 interface EstimateRequestRecord {
   _id: string;
@@ -84,7 +85,7 @@ export default function EstimateRequest() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["estimate-requests"] });
-      toast.success("Request rejected");
+      toast.success(tr("Request rejected"));
       setIsDetailOpen(false);
     },
     onError: (error: any) => {
@@ -97,7 +98,7 @@ export default function EstimateRequest() {
     mutationFn: (id: string) => estimateService.deleteRequest(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["estimate-requests"] });
-      toast.success("Request deleted successfully");
+      toast.success(tr("Request deleted successfully"));
     },
     onError: (error: any) => {
       toast.error(error.message || "Failed to delete request");
@@ -120,7 +121,7 @@ export default function EstimateRequest() {
       queryClient.invalidateQueries({ queryKey: ["estimate-requests"] });
       toast.success(`Deleted requests successfully`);
     } catch (error: any) {
-      toast.error("Failed to delete some requests");
+      toast.error(tr("Failed to delete some requests"));
     }
   };
 
@@ -298,10 +299,10 @@ export default function EstimateRequest() {
           <div>
             <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
               <ClipboardList className="h-6 w-6 text-primary" />
-              Estimate Requests
+              {tr("Estimate Requests")}
             </h1>
             <p className="text-muted-foreground text-sm">
-              Incoming leads and structured form submissions from your estimate request forms.
+              {tr("Incoming leads and structured form submissions from your estimate request forms.")}
             </p>
           </div>
         </div>
@@ -394,10 +395,10 @@ export default function EstimateRequest() {
               </div>
               <div className="min-w-0">
                 <DialogTitle className="text-xl truncate">
-                  Request Submission Details
+                  {tr("Request Submission Details")}
                 </DialogTitle>
                 <DialogDescription className="truncate">
-                  Review professional data submitted via{" "}
+                  {tr("Review professional data submitted via")}{" "}
                   {selectedRequest?.form_name || "Public Form"}
                 </DialogDescription>
               </div>
@@ -409,7 +410,7 @@ export default function EstimateRequest() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 bg-slate-50 p-4 rounded-xl border border-slate-100">
               <div className="space-y-1">
                 <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                  Contact Email
+                  {tr("Contact Email")}
                 </p>
                 <div className="flex items-center gap-2 text-slate-700">
                   <Mail className="h-4 w-4 text-slate-400" />
@@ -420,7 +421,7 @@ export default function EstimateRequest() {
               </div>
               <div className="space-y-1">
                 <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                  Submission Date
+                  {tr("Submission Date")}
                 </p>
                 <div className="flex items-center gap-2 text-slate-700">
                   <Calendar className="h-4 w-4 text-slate-400" />
@@ -437,7 +438,7 @@ export default function EstimateRequest() {
             <div className="space-y-4">
               <h3 className="text-sm font-bold text-slate-900 border-l-4 border-primary pl-3 flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-primary" />
-                Form Responses
+                {tr("Form Responses")}
               </h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6 bg-white border border-slate-100 rounded-xl p-6 shadow-sm">
@@ -476,7 +477,7 @@ export default function EstimateRequest() {
                   )
                 ) : (
                   <div className="col-span-2 py-10 text-center text-slate-400 italic">
-                    No structured form data found for this submission.
+                    {tr("No structured form data found for this submission.")}
                   </div>
                 )}
               </div>
@@ -486,25 +487,25 @@ export default function EstimateRequest() {
               <div className="space-y-4 border-t pt-6">
                 <h3 className="text-sm font-bold text-slate-900 border-l-4 border-primary pl-3 flex items-center gap-2">
                   <ClipboardList className="h-4 w-4 text-primary" />
-                  Rudraverse Specific Information
+                  {tr("Rudraverse Specific Information")}
                 </h3>
                 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Connect Person</label>
+                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{tr("Connect Person")}</label>
                     <Input 
                       value={editingConnectPerson} 
                       onChange={(e) => setEditingConnectPerson(e.target.value)} 
-                      placeholder="Connect Person Name"
+                      placeholder={tr("Connect Person Name")}
                       className="h-10 rounded-xl border-slate-200 text-xs font-bold"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Sales Person</label>
+                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{tr("Sales Person")}</label>
                     <Input 
                       value={editingSalesPerson} 
                       onChange={(e) => setEditingSalesPerson(e.target.value)} 
-                      placeholder="Sales Person Name"
+                      placeholder={tr("Sales Person Name")}
                       className="h-10 rounded-xl border-slate-200 text-xs font-bold"
                     />
                   </div>
@@ -512,20 +513,20 @@ export default function EstimateRequest() {
 
                 <div className="space-y-2">
                   <div className="flex justify-between items-center">
-                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Items</label>
+                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{tr("Items")}</label>
                     <Button 
                       onClick={() => setEditingItems([...editingItems, { description: "", qty: 1, rate: 0, amount: 0 }])}
                       size="sm"
                       variant="outline"
                       className="h-8 rounded-lg text-xs"
                     >
-                      + Add Item
+                      {tr("+ Add Item")}
                     </Button>
                   </div>
                   
                   {editingItems.length === 0 ? (
                     <div className="text-xs text-slate-400 italic text-center py-4 bg-slate-50 rounded-xl border border-dashed">
-                      No items added yet. Click "+ Add Item" above.
+                      {tr("No items added yet. Click \"+ Add Item\" above.")}
                     </div>
                   ) : (
                     <div className="space-y-2 max-h-[200px] overflow-y-auto pr-1">
@@ -538,7 +539,7 @@ export default function EstimateRequest() {
                               newItems[idx].description = e.target.value;
                               setEditingItems(newItems);
                             }} 
-                            placeholder="Item description"
+                            placeholder={tr("Item description")}
                             className="h-8 text-xs flex-1"
                           />
                           <Input 
@@ -551,7 +552,7 @@ export default function EstimateRequest() {
                               newItems[idx].amount = qty * (newItems[idx].rate || 0);
                               setEditingItems(newItems);
                             }} 
-                            placeholder="Qty"
+                            placeholder={tr("Qty")}
                             className="h-8 text-xs w-16 text-center"
                           />
                           <Input 
@@ -564,7 +565,7 @@ export default function EstimateRequest() {
                               newItems[idx].amount = (newItems[idx].qty || 0) * rate;
                               setEditingItems(newItems);
                             }} 
-                            placeholder="Rate"
+                            placeholder={tr("Rate")}
                             className="h-8 text-xs w-20 text-center"
                           />
                           <div className="text-xs font-bold text-slate-600 w-24 text-right pr-2">
@@ -600,7 +601,7 @@ export default function EstimateRequest() {
                           }))
                         });
                         queryClient.invalidateQueries({ queryKey: ["estimate-requests"] });
-                        toast.success("Request updated successfully");
+                        toast.success(tr("Request updated successfully"));
                         setIsDetailOpen(false);
                       } catch (error: any) {
                         toast.error(error.response?.data?.message || "Failed to update request");
@@ -608,7 +609,7 @@ export default function EstimateRequest() {
                     }}
                     className="bg-primary text-white text-xs h-9 rounded-xl font-bold px-4"
                   >
-                    Save Changes
+                    {tr("Save Changes")}
                   </Button>
                 </div>
               </div>
@@ -617,7 +618,7 @@ export default function EstimateRequest() {
 
           <div className="flex justify-between items-center pt-4 border-t mt-4">
             <Button variant="outline" onClick={() => setIsDetailOpen(false)}>
-              Close
+              {tr("Close")}
             </Button>
             <div className="flex gap-2">
               <Button
@@ -648,7 +649,7 @@ export default function EstimateRequest() {
                   });
                 }}
               >
-                Convert to Estimate
+                {tr("Convert to Estimate")}
               </Button>
             </div>
           </div>

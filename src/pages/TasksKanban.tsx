@@ -21,6 +21,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useSettings } from "@/context/SettingsContext";
 import { taskStatusConfig } from "@/pages/Tasks";
 import { TaskCard } from "@/pages/TaskCard";
+import { tr } from "@/lib/i18nText";
 
 export interface KanbanStaff {
   _id: string;
@@ -98,7 +99,7 @@ function KanbanColumn({
         <SortableContext items={tasks.map((t) => t._id)} strategy={verticalListSortingStrategy}>
           {tasks.length === 0 ? (
             <div className="flex items-center justify-center h-24 text-[10px] font-bold text-slate-300 uppercase tracking-widest">
-              No tasks
+              {tr("No tasks")}
             </div>
           ) : (
             visibleTasks.map((task) => (
@@ -111,7 +112,7 @@ function KanbanColumn({
               onClick={() => setShown((n) => n + pageSize)}
               className="w-full py-2 text-[10px] font-bold uppercase tracking-widest text-primary hover:bg-primary/5 rounded-lg"
             >
-              Show more ({tasks.length - visibleTasks.length})
+              {tr("Show more (")}{tasks.length - visibleTasks.length})
             </button>
           )}
         </SortableContext>
@@ -200,7 +201,7 @@ export function TasksKanban({ tasks, staff, isLoading, onOpenTask, onStatusChang
         <div className="flex flex-col items-center gap-3">
           <ListTodo className="h-12 w-12 text-slate-100" />
           <p className="text-slate-400 font-black uppercase tracking-widest text-xs">
-            No tasks found
+            {tr("No tasks found")}
           </p>
         </div>
       </div>

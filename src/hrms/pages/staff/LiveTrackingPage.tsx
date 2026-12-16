@@ -40,6 +40,7 @@ import { TrackingMap } from "@/hrms/components/staff/TrackingMap";
 import { realtimeService } from "@/hrms/services/RealtimeService";
 import { toast } from "@/hrms/components/ui/use-toast";
 import { PersonnelCard, InfoPill, safeFormat } from "@/hrms/components/staff/HRMSShared";
+import { tr } from "@/lib/i18nText";
 
 const LiveTrackingPage = () => {
   const navigate = useNavigate();
@@ -162,7 +163,7 @@ const LiveTrackingPage = () => {
 
       if (loc.isPingResponse) {
         toast({
-          title: "Ping Successful!",
+          title: tr("Ping Successful!"),
           description: `Received fresh GPS location for ${loc.employee?.name || "personnel"}.`,
           variant: "default",
         });
@@ -171,13 +172,13 @@ const LiveTrackingPage = () => {
 
     realtimeService.on("ping_status", (res: any) => {
       if (res.status === "sent_via_socket") {
-        toast({ title: "Ping Sent (WebSocket)", description: "Device is active. Waiting for GPS response..." });
+        toast({ title: tr("Ping Sent (WebSocket)"), description: tr("Device is active. Waiting for GPS response...") });
       } else if (res.status === "sent_via_fcm") {
-        toast({ title: "Ping Sent (FCM Push)", description: "App is in background. Waking up device via push notification..." });
+        toast({ title: tr("Ping Sent (FCM Push)"), description: tr("App is in background. Waking up device via push notification...") });
       } else if (res.status === "no_token") {
-        toast({ title: "Device Unreachable", description: "Device is offline and has no push token registered.", variant: "destructive" });
+        toast({ title: tr("Device Unreachable"), description: tr("Device is offline and has no push token registered."), variant: "destructive" });
       } else if (res.status === "error") {
-        toast({ title: "Ping Failed", description: res.message || "Failed to relay ping request.", variant: "destructive" });
+        toast({ title: tr("Ping Failed"), description: res.message || "Failed to relay ping request.", variant: "destructive" });
       }
     });
 
@@ -196,7 +197,7 @@ const LiveTrackingPage = () => {
         setEmployees(all);
         fetchLocations();
       } catch {
-        toast({ title: "Sync Failed", description: "Could not load staff data.", variant: "destructive" });
+        toast({ title: tr("Sync Failed"), description: tr("Could not load staff data."), variant: "destructive" });
       } finally {
         setIsLoading(false);
       }
@@ -227,7 +228,7 @@ const LiveTrackingPage = () => {
         setPathPoints([]);
         setSelectedRoute(null);
         setShowPath(false);
-        toast({ title: "No Route Data", description: `No tracking data found for this date.`, variant: "destructive" });
+        toast({ title: tr("No Route Data"), description: `No tracking data found for this date.`, variant: "destructive" });
       }
     } catch {
       setPathPoints([]);
@@ -352,8 +353,8 @@ const LiveTrackingPage = () => {
         <div className="h-20 w-20 rounded-3xl bg-red-50 flex items-center justify-center">
           <ShieldCheck className="h-10 w-10 text-red-400" />
         </div>
-        <h2 className="text-xl font-bold text-slate-800 mb-2">Access Restricted</h2>
-        <Button variant="outline" onClick={() => navigate("/")}>Go Home</Button>
+        <h2 className="text-xl font-bold text-slate-800 mb-2">{tr("Access Restricted")}</h2>
+        <Button variant="outline" onClick={() => navigate("/")}>{tr("Go Home")}</Button>
       </div>
     );
   }
@@ -362,8 +363,8 @@ const LiveTrackingPage = () => {
     <div className="min-h-screen bg-slate-50/50 space-y-6 p-4">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-800">Live Field Tracking</h1>
-          <p className="text-slate-400 text-sm mt-0.5">Real-time GPS monitoring and route history for field personnel</p>
+          <h1 className="text-xl font-bold tracking-tight text-slate-800">{tr("Live Field Tracking")}</h1>
+          <p className="text-slate-400 text-sm mt-0.5">{tr("Real-time GPS monitoring and route history for field personnel")}</p>
         </div>
         <div className="flex items-center gap-2">
           {/* Date Navigation */}
@@ -401,7 +402,7 @@ const LiveTrackingPage = () => {
             </button>
           </div>
           <Button onClick={() => fetchLocations(true)} variant="outline" className="h-9 rounded-xl border-slate-200">
-            <RefreshCw className={cn("mr-2 h-4 w-4", isRefreshing && "animate-spin")} /> Refresh
+            <RefreshCw className={cn("mr-2 h-4 w-4", isRefreshing && "animate-spin")} /> {tr("Refresh")}
           </Button>
         </div>
       </div>
@@ -432,7 +433,7 @@ const LiveTrackingPage = () => {
               <div className="relative">
                 <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
                 <Input
-                  placeholder="Search personnel..."
+                  placeholder={tr("Search personnel...")}
                   className="pl-8 h-8 text-xs bg-slate-50 border-slate-200 rounded-xl"
                   value={trackingSearchQuery}
                   onChange={(e) => setTrackingSearchQuery(e.target.value)}
@@ -496,8 +497,8 @@ const LiveTrackingPage = () => {
                       <Crosshair className="h-4 w-4 text-slate-400" />
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-slate-600">Tracking Console</p>
-                      <p className="text-[11px] text-slate-400">Select a personnel to track</p>
+                      <p className="text-sm font-semibold text-slate-600">{tr("Tracking Console")}</p>
+                      <p className="text-[11px] text-slate-400">{tr("Select a personnel to track")}</p>
                     </div>
                   </div>
                 )}
@@ -518,7 +519,7 @@ const LiveTrackingPage = () => {
                       title="Force Location Refresh"
                     >
                       <RadioTower className="h-3.5 w-3.5" />
-                      <span className="hidden sm:inline font-bold text-[11px]">Ping Device</span>
+                      <span className="hidden sm:inline font-bold text-[11px]">{tr("Ping Device")}</span>
                     </Button>
                     <Button
                       size="sm"
@@ -596,8 +597,8 @@ const LiveTrackingPage = () => {
                 <div className="absolute inset-0 flex items-center justify-center bg-white/40 backdrop-blur-[2px] pointer-events-none">
                   <div className="bg-white rounded-3xl shadow-xl p-8 text-center max-w-xs pointer-events-auto border">
                     <RadioTower className="h-12 w-12 text-indigo-400 mx-auto mb-4" />
-                    <h3 className="font-bold text-slate-700">Select Personnel</h3>
-                    <p className="text-xs text-slate-400 mt-2">Select a member from the sidebar to view their live location and movement history.</p>
+                    <h3 className="font-bold text-slate-700">{tr("Select Personnel")}</h3>
+                    <p className="text-xs text-slate-400 mt-2">{tr("Select a member from the sidebar to view their live location and movement history.")}</p>
                   </div>
                 </div>
               )}

@@ -17,6 +17,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { itemService } from "@/api/services/item.service";
+import { tr } from "@/lib/i18nText";
 
 export interface ItemRecord {
   _id: string;
@@ -70,7 +71,7 @@ export function ItemSelect({ value, onChange, disabled, placeholder = "Select it
 
   const handleCreateItem = async () => {
     if (!newItem.name.trim()) {
-      toast({ title: "Error", description: "Item name is required", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Item name is required"), variant: "destructive" });
       return;
     }
     setCreating(true);
@@ -85,9 +86,9 @@ export function ItemSelect({ value, onChange, disabled, placeholder = "Select it
       onChange(created);
       setIsAddOpen(false);
       setNewItem(emptyNewItem);
-      toast({ title: "Success", description: "Item created and selected" });
+      toast({ title: tr("Success"), description: tr("Item created and selected") });
     } catch (err: any) {
-      toast({ title: "Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message, variant: "destructive" });
     } finally {
       setCreating(false);
     }
@@ -109,9 +110,9 @@ export function ItemSelect({ value, onChange, disabled, placeholder = "Select it
         </PopoverTrigger>
         <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
           <Command shouldFilter={true}>
-            <CommandInput placeholder="Search by name, code, HSN/SAC..." />
+            <CommandInput placeholder={tr("Search by name, code, HSN/SAC...")} />
             <CommandList>
-              <CommandEmpty>No item found — you can still type this line as free text.</CommandEmpty>
+              <CommandEmpty>{tr("No item found — you can still type this line as free text.")}</CommandEmpty>
               <CommandGroup>
                 {items.map((it) => (
                   <CommandItem
@@ -141,7 +142,7 @@ export function ItemSelect({ value, onChange, disabled, placeholder = "Select it
                 className="w-full justify-start gap-2 text-xs font-bold text-primary"
                 onClick={() => { setOpen(false); setIsAddOpen(true); }}
               >
-                <Plus className="h-3.5 w-3.5" /> Create item
+                <Plus className="h-3.5 w-3.5" /> {tr("Create item")}
               </Button>
             </div>
           </Command>
@@ -151,28 +152,28 @@ export function ItemSelect({ value, onChange, disabled, placeholder = "Select it
       <Dialog open={isAddOpen} onOpenChange={(o) => { setIsAddOpen(o); if (!o) setNewItem(emptyNewItem); }}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Create Item</DialogTitle>
+            <DialogTitle>{tr("Create Item")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-3 py-2">
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold">* Name</Label>
+              <Label className="text-xs font-bold">{tr("* Name")}</Label>
               <Input value={newItem.name} onChange={(e) => setNewItem((p) => ({ ...p, name: e.target.value }))} className="h-10" />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold">Rate</Label>
+              <Label className="text-xs font-bold">{tr("Rate")}</Label>
               <Input type="number" value={newItem.rate} onChange={(e) => setNewItem((p) => ({ ...p, rate: e.target.value }))} className="h-10" />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold">Unit</Label>
-              <Input value={newItem.unit} onChange={(e) => setNewItem((p) => ({ ...p, unit: e.target.value }))} className="h-10" placeholder="e.g. pcs, hr, kg" />
+              <Label className="text-xs font-bold">{tr("Unit")}</Label>
+              <Input value={newItem.unit} onChange={(e) => setNewItem((p) => ({ ...p, unit: e.target.value }))} className="h-10" placeholder={tr("e.g. pcs, hr, kg")} />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold">HSN/SAC Code</Label>
+              <Label className="text-xs font-bold">{tr("HSN/SAC Code")}</Label>
               <Input value={newItem.hsn_sac_code} onChange={(e) => setNewItem((p) => ({ ...p, hsn_sac_code: e.target.value }))} className="h-10" />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => { setIsAddOpen(false); setNewItem(emptyNewItem); }}>Cancel</Button>
+            <Button variant="ghost" onClick={() => { setIsAddOpen(false); setNewItem(emptyNewItem); }}>{tr("Cancel")}</Button>
             <Button onClick={handleCreateItem} disabled={creating}>{creating ? "Creating..." : "Create & Select"}</Button>
           </DialogFooter>
         </DialogContent>

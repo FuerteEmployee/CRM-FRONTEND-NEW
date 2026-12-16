@@ -7,6 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useSettings } from "@/context/SettingsContext";
 import { resolveImageUrl } from "@/lib/resolveImageUrl";
 import { APP_LANGUAGES, appLanguageFromSetting, applyAppLanguage, currentAppLanguage } from "@/lib/appLanguage";
+import { tr } from "@/lib/i18nText";
 
 const ClientLogin = () => {
   const [email, setEmail] = useState("");
@@ -33,8 +34,8 @@ const ClientLogin = () => {
       setIsLoading(false);
       localStorage.setItem("crm_client", JSON.stringify({ email }));
       toast({
-        title: "Login Successful",
-        description: "Welcome back to your project portal.",
+        title: tr("Login Successful"),
+        description: tr("Welcome back to your project portal."),
       });
       navigate("/dashboard");
     }, 1000);
@@ -62,7 +63,7 @@ const ClientLogin = () => {
         </div>
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="sm" className="text-muted-foreground font-medium text-xs hover:bg-muted/50 transition-colors h-8" asChild>
-            <Link to="/knowledge-base">Knowledge Base</Link>
+            <Link to="/knowledge-base">{tr("Knowledge Base")}</Link>
           </Button>
           <Button size="sm" className="bg-[#2563EB] hover:bg-[#1D4ED8] gap-1.5 font-medium text-xs shadow-sm h-8 active:scale-95 transition-all">
              <svg
@@ -77,7 +78,7 @@ const ClientLogin = () => {
               <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
               <circle cx="12" cy="7" r="4" />
             </svg>
-            Login
+            {tr("Login")}
           </Button>
         </div>
       </header>
@@ -86,14 +87,14 @@ const ClientLogin = () => {
       <main className="flex-1 flex items-center justify-center p-6 bg-gradient-to-b from-white to-[#F8FAFC]">
         <div className="w-full max-w-[380px] animate-fade-in">
           <div className="text-center mb-8">
-            <h1 className="text-2xl font-bold tracking-tight text-[#1E293B] mb-1.5">Please login</h1>
-            <p className="text-[#64748B] text-xs font-medium uppercase tracking-wide opacity-80">Enter your credentials to access your dashboard</p>
+            <h1 className="text-2xl font-bold tracking-tight text-[#1E293B] mb-1.5">{tr("Please login")}</h1>
+            <p className="text-[#64748B] text-xs font-medium uppercase tracking-wide opacity-80">{tr("Enter your credentials to access your dashboard")}</p>
           </div>
 
           <div className="bg-white rounded-xl shadow-[0_4px_20px_rgb(0,0,0,0.03)] border border-[#E2E8F0] p-6 md:p-8 transition-all">
             <form onSubmit={handleLogin} className="space-y-5">
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] ml-0.5">Language</label>
+                <label className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] ml-0.5">{tr("Language")}</label>
                 <select
                   className="flex h-10 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm ring-offset-background transition-colors focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/5"
                   value={languagesDisabled ? defaultLanguage : selectedLanguage}
@@ -110,7 +111,7 @@ const ClientLogin = () => {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] ml-0.5">Email Address</label>
+                <label className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] ml-0.5">{tr("Email Address")}</label>
                 <Input
                   type="email"
                   placeholder="bhaveshfuerte@gmail.com"
@@ -122,7 +123,7 @@ const ClientLogin = () => {
               </div>
 
               <div className="space-y-1.5 relative">
-                <label className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] ml-0.5">Password</label>
+                <label className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] ml-0.5">{tr("Password")}</label>
                 <Input
                   type="password"
                   placeholder="**********"
@@ -139,7 +140,7 @@ const ClientLogin = () => {
                   htmlFor="remember"
                   className="text-xs font-medium text-[#64748B] cursor-pointer"
                 >
-                  Remember me
+                  {tr("Remember me")}
                 </label>
               </div>
 
@@ -156,7 +157,7 @@ const ClientLogin = () => {
                   to="/forgot-password"
                   className="text-xs font-semibold text-[#64748B] hover:text-[#2563EB] transition-colors"
                 >
-                  Forgot Password?
+                  {tr("Forgot Password?")}
                 </Link>
               </div>
             </form>
@@ -176,7 +177,7 @@ const ClientLogin = () => {
                 <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
                 <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                 </svg>
-                <span>Secure Client Portal</span>
+                <span>{tr("Secure Client Portal")}</span>
             </div>
           </div>
         </div>

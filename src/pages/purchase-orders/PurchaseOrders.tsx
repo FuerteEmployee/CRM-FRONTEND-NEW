@@ -25,6 +25,7 @@ import { ProformaEditorDialog } from "./ProformaEditorDialog";
 import { ActionIcon } from "./ActionIcon";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 import { deleteConfirmText, rowActions } from "./poActions";
+import { tr } from "@/lib/i18nText";
 
 const PAGE_SIZE = 25;
 // Header arrows: the Orders tab is sorted by the server, the Approvals tab
@@ -126,9 +127,9 @@ const PurchaseOrders = () => {
     mutationFn: (id: string) => purchaseOrderService.delete(id),
     onSuccess: () => {
       refreshLists();
-      toast({ title: "Deleted" });
+      toast({ title: tr("Deleted") });
     },
-    onError: (err: any) => toast({ title: "Could not delete", description: err.message, variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Could not delete"), description: err.message, variant: "destructive" }),
   });
   // S2: the approver's quick Yes / No on the Approvals tab (No asks for the reason).
   const quickDecision = useMutation({
@@ -138,13 +139,13 @@ const PurchaseOrders = () => {
       refreshLists();
       toast({ title: saved.po_number, description: saved.status === "approved" ? "Approved — the PDF and WhatsApp to Brady are now available." : "Sent back to draft." });
     },
-    onError: (err: any) => toast({ title: "Could not save the decision", description: err.message, variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Could not save the decision"), description: err.message, variant: "destructive" }),
   });
   const sayNo = (p: any) => {
     const reason = window.prompt(`Reason for No on ${p.po_number} (the maker sees this)`);
     if (reason === null) return;
     if (!reason.trim()) {
-      toast({ title: "Please give a reason for saying No", variant: "destructive" });
+      toast({ title: tr("Please give a reason for saying No"), variant: "destructive" });
       return;
     }
     quickDecision.mutate({ id: p._id, yes: false, reason: reason.trim() });
@@ -187,15 +188,15 @@ const PurchaseOrders = () => {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead {...tableSort.headProps("po_number")}>PO No.</TableHead>
-            <TableHead {...tableSort.headProps("division")}>Division</TableHead>
-            <TableHead {...tableSort.headProps("date")}>Date</TableHead>
-            <TableHead {...tableSort.headProps("customer")}>Customer</TableHead>
-            <TableHead {...tableSort.headProps("total")} className="text-right">Total</TableHead>
-            <TableHead {...tableSort.headProps("margin")} className="text-right">Margin %</TableHead>
-            <TableHead {...tableSort.headProps("status")}>Status</TableHead>
-            <TableHead {...tableSort.headProps("created_by")}>Created by</TableHead>
-            <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
+            <TableHead {...tableSort.headProps("po_number")}>{tr("PO No.")}</TableHead>
+            <TableHead {...tableSort.headProps("division")}>{tr("Division")}</TableHead>
+            <TableHead {...tableSort.headProps("date")}>{tr("Date")}</TableHead>
+            <TableHead {...tableSort.headProps("customer")}>{tr("Customer")}</TableHead>
+            <TableHead {...tableSort.headProps("total")} className="text-right">{tr("Total")}</TableHead>
+            <TableHead {...tableSort.headProps("margin")} className="text-right">{tr("Margin %")}</TableHead>
+            <TableHead {...tableSort.headProps("status")}>{tr("Status")}</TableHead>
+            <TableHead {...tableSort.headProps("created_by")}>{tr("Created by")}</TableHead>
+            <TableHead className={STICKY_ACTION_HEAD}>{tr("Actions")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -210,17 +211,17 @@ const PurchaseOrders = () => {
               <TableRow key={p._id} className="cursor-pointer h-[60px]" onClick={() => setEditor({ open: true, id: p._id, mode: "view" })}>
                 <TableCell className="font-semibold whitespace-nowrap">
                   {p.po_number}
-                  {p.type === "sales" && <Badge variant="outline" className="ml-2 text-[10px]">old Sales PO</Badge>}
+                  {p.type === "sales" && <Badge variant="outline" className="ml-2 text-[10px]">{tr("old Sales PO")}</Badge>}
                 </TableCell>
                 <TableCell className="whitespace-nowrap">{divisionName(p.division)}</TableCell>
                 <TableCell className="whitespace-nowrap">{fmtDate(p.po_date)}</TableCell>
                 <TableCell className="max-w-[240px]">
                   <div className="truncate" title={p.customer_snapshot?.name || undefined}>
-                    {p.customer_snapshot?.name || (p.type === "purchase" ? <span className="text-muted-foreground">Stock</span> : "-")}
+                    {p.customer_snapshot?.name || (p.type === "purchase" ? <span className="text-muted-foreground">{tr("Stock")}</span> : "-")}
                   </div>
                   {p.customer_po_number && (
                     <div className="text-[11px] leading-4 text-muted-foreground truncate" title={"Cust. PO " + p.customer_po_number} data-testid="cust-po-line">
-                      Cust. PO {p.customer_po_number}
+                      {tr("Cust. PO")} {p.customer_po_number}
                     </div>
                   )}
                 </TableCell>
@@ -248,11 +249,11 @@ const PurchaseOrders = () => {
                           <>
                             <Button type="button" size="sm" className="h-7 px-2 gap-1 bg-emerald-600 hover:bg-emerald-700" aria-label={`Approve ${p.po_number}`}
                               disabled={quickDecision.isPending} onClick={() => quickDecision.mutate({ id: p._id, yes: true })}>
-                              <CheckCircle2 className="h-3.5 w-3.5" /> Yes
+                              <CheckCircle2 className="h-3.5 w-3.5" /> {tr("Yes")}
                             </Button>
                             <Button type="button" size="sm" variant="outline" className="h-7 px-2 gap-1 text-red-600" aria-label={`Say No to ${p.po_number}`}
                               disabled={quickDecision.isPending} onClick={() => sayNo(p)}>
-                              <XCircle className="h-3.5 w-3.5" /> No
+                              <XCircle className="h-3.5 w-3.5" /> {tr("No")}
                             </Button>
                           </>
                         )}
@@ -279,12 +280,12 @@ const PurchaseOrders = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <ClipboardList className="h-6 w-6 text-primary" />
-            <h1 className="text-2xl font-bold">Purchase Orders</h1>
+            <h1 className="text-2xl font-bold">{tr("Purchase Orders")}</h1>
           </div>
           {can(PO_MODULE, "Create") && (
             <div className="flex gap-2">
               <Button className="gap-2" onClick={() => setEditor({ open: true, id: null, mode: "edit" })}>
-                <Plus className="h-4 w-4" /> New Purchase PO
+                <Plus className="h-4 w-4" /> {tr("New Purchase PO")}
               </Button>
             </div>
           )}
@@ -304,15 +305,15 @@ const PurchaseOrders = () => {
 
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList>
-            <TabsTrigger value="orders">Orders</TabsTrigger>
+            <TabsTrigger value="orders">{tr("Orders")}</TabsTrigger>
             {canApprove && (
               <TabsTrigger value="approvals">
-                Approvals {(pending as any[]).length > 0 && <Badge className="ml-2 h-5 px-1.5">{(pending as any[]).length}</Badge>}
+                {tr("Approvals")} {(pending as any[]).length > 0 && <Badge className="ml-2 h-5 px-1.5">{(pending as any[]).length}</Badge>}
               </TabsTrigger>
             )}
-            <TabsTrigger value="proformas">Proforma Invoices</TabsTrigger>
-            <TabsTrigger value="prices">PO Items</TabsTrigger>
-            <TabsTrigger value="settings">PO Settings</TabsTrigger>
+            <TabsTrigger value="proformas">{tr("Proforma Invoices")}</TabsTrigger>
+            <TabsTrigger value="prices">{tr("PO Items")}</TabsTrigger>
+            <TabsTrigger value="settings">{tr("PO Settings")}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="orders">
@@ -322,26 +323,26 @@ const PurchaseOrders = () => {
                   <Select value={division} onValueChange={(v) => { setDivision(v); setPage(1); }}>
                     <SelectTrigger className="w-[150px] h-9"><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All divisions</SelectItem>
+                      <SelectItem value="all">{tr("All divisions")}</SelectItem>
                       {(settings?.divisions || []).map((d: any) => <SelectItem key={d.key} value={d.key}>{d.name}</SelectItem>)}
                     </SelectContent>
                   </Select>
                   <Select value={status} onValueChange={(v) => { setStatus(v); setPage(1); }}>
                     <SelectTrigger className="w-[170px] h-9"><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All statuses</SelectItem>
+                      <SelectItem value="all">{tr("All statuses")}</SelectItem>
                       {Object.entries(PO_STATUS_LABEL).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
                     </SelectContent>
                   </Select>
-                  <Input type="date" className="h-9 w-[150px]" value={from} max={to || undefined} onChange={(e) => { setFrom(e.target.value); setPage(1); }} title="From" aria-label="From date" />
-                  <Input type="date" className="h-9 w-[150px]" value={to} min={from || undefined} onChange={(e) => { setTo(e.target.value); setPage(1); }} title="To" aria-label="To date" />
+                  <Input type="date" className="h-9 w-[150px]" value={from} max={to || undefined} onChange={(e) => { setFrom(e.target.value); setPage(1); }} title="From" aria-label={tr("From date")} />
+                  <Input type="date" className="h-9 w-[150px]" value={to} min={from || undefined} onChange={(e) => { setTo(e.target.value); setPage(1); }} title="To" aria-label={tr("To date")} />
                   <div className="relative flex-1 min-w-[200px]">
                     <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-                    <Input className="pl-9 h-9" placeholder="Search PO no., customer PO no., customer, item..." aria-label="Search purchase orders" value={search} onChange={(e) => setSearch(e.target.value)} />
+                    <Input className="pl-9 h-9" placeholder={tr("Search PO no., customer PO no., customer, item...")} aria-label={tr("Search purchase orders")} value={search} onChange={(e) => setSearch(e.target.value)} />
                   </div>
                   {filtersOn && (
                     <Button variant="ghost" size="sm" className="h-9 gap-1" onClick={clearFilters}>
-                      <XCircle className="h-4 w-4" /> Clear filters
+                      <XCircle className="h-4 w-4" /> {tr("Clear filters")}
                     </Button>
                   )}
                   <ExportButton
@@ -360,7 +361,7 @@ const PurchaseOrders = () => {
                   />
                 </div>
                 {datesBackwards && (
-                  <p className="px-4 pt-3 text-xs text-red-700" role="alert">The From date is after the To date — change one of them.</p>
+                  <p className="px-4 pt-3 text-xs text-red-700" role="alert">{tr("The From date is after the To date — change one of them.")}</p>
                 )}
                 {renderTable(rows, isLoading, filtersOn ? "No purchase orders match these filters." : "No purchase orders yet. Press New Purchase PO to make one.")}
                 <TablePagination page={page} pageSize={PAGE_SIZE} total={(list as any)?.total || 0} onPageChange={setPage} />

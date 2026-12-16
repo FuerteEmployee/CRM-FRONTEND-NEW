@@ -5,6 +5,7 @@
 
 import type { ReactNode } from "react";
 import { Linkify } from "@/components/chat/LinkifiedText";
+import { tr } from "@/lib/i18nText";
 
 const text = (v: unknown) => (typeof v === "string" ? v.trim() : v == null ? "" : String(v));
 const pick = (obj: any, key: string) => text(obj?.[key] ?? obj?.[`${key}_hi`]);
@@ -34,7 +35,7 @@ export function MeetingSummaryView({ meeting }: { meeting: any }) {
 
   return (
     <div className="space-y-3 p-3 bg-emerald-50/50 border border-emerald-200 rounded-xl text-sm" data-testid="meeting-summary">
-      <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-800">Meeting Summary</h3>
+      <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-800">{tr("Meeting Summary")}</h3>
       {summary && (
         <Section title="Summary">
           <p className="whitespace-pre-wrap break-words text-slate-800"><Linkify text={summary} /></p>
@@ -68,7 +69,7 @@ export function MeetingSummaryView({ meeting }: { meeting: any }) {
             {decisions.map((d: any, i: number) => (
               <li key={i}>
                 {typeof d === "string" ? d : pick(d, "decision")}
-                {list(d?.agreed_by).length > 0 && <span className="text-xs text-slate-500"> — agreed by {list(d.agreed_by).join(", ")}</span>}
+                {list(d?.agreed_by).length > 0 && <span className="text-xs text-slate-500"> {tr("— agreed by")} {list(d.agreed_by).join(", ")}</span>}
               </li>
             ))}
           </ul>

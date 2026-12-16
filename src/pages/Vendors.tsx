@@ -38,6 +38,7 @@ import { ImportDialog, type ImportColumn } from "@/components/ui/import-dialog";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
+import { tr } from "@/lib/i18nText";
 
 // Header sort arrow column → vendor field (backend: vendor_controller
 // VENDOR_SORT_COLUMNS). Used for "All" mode and export too.
@@ -174,11 +175,11 @@ const Vendors = () => {
     mutationFn: vendorService.create,
     onSuccess: () => {
       invalidate();
-      toast({ title: "Success", description: "Vendor saved successfully" });
+      toast({ title: tr("Success"), description: tr("Vendor saved successfully") });
       handleCloseModal();
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message, variant: "destructive" });
     },
   });
 
@@ -186,11 +187,11 @@ const Vendors = () => {
     mutationFn: ({ id, data }: { id: string; data: any }) => vendorService.update(id, data),
     onSuccess: () => {
       invalidate();
-      toast({ title: "Success", description: "Vendor updated successfully" });
+      toast({ title: tr("Success"), description: tr("Vendor updated successfully") });
       handleCloseModal();
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message, variant: "destructive" });
     },
   });
 
@@ -198,10 +199,10 @@ const Vendors = () => {
     mutationFn: vendorService.delete,
     onSuccess: () => {
       invalidate();
-      toast({ title: "Success", description: "Vendor deleted" });
+      toast({ title: tr("Success"), description: tr("Vendor deleted") });
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message, variant: "destructive" });
     },
   });
 
@@ -216,7 +217,7 @@ const Vendors = () => {
       });
     },
     onError: (err: any) => {
-      toast({ title: "Import Failed", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Import Failed"), description: err.response?.data?.message || err.message, variant: "destructive" });
     },
   });
 
@@ -252,8 +253,8 @@ const Vendors = () => {
     const valid = vendorsData.filter((v) => v.company_name && String(v.company_name).trim().length > 0);
     if (valid.length === 0) {
       toast({
-        title: "Error",
-        description: "No valid rows found. The file needs a 'Company Name' column.",
+        title: tr("Error"),
+        description: tr("No valid rows found. The file needs a 'Company Name' column."),
         variant: "destructive",
       });
       return;
@@ -322,7 +323,7 @@ const Vendors = () => {
     if (savingRef.current) return;
     const error = validateVendor(formData);
     if (error) {
-      toast({ title: "Error", description: error, variant: "destructive" });
+      toast({ title: tr("Error"), description: error, variant: "destructive" });
       return;
     }
     const data: any = Object.fromEntries(
@@ -382,7 +383,7 @@ const Vendors = () => {
 
   const handleBulkAction = async () => {
     if (selectedIds.length === 0) {
-      toast({ title: "Error", description: "No vendors selected." });
+      toast({ title: tr("Error"), description: tr("No vendors selected.") });
       return;
     }
     setIsBulkLoading(true);
@@ -401,7 +402,7 @@ const Vendors = () => {
         const salesPerson = bulkState.sales_person.trim();
         if (!can("Vendors", "Edit")) throw new Error("You do not have permission to edit vendors.");
         if (!salesPerson) {
-          toast({ title: "Error", description: "Choose Mass Delete or enter a Sales Person to update." });
+          toast({ title: tr("Error"), description: tr("Choose Mass Delete or enter a Sales Person to update.") });
           setIsBulkLoading(false);
           return;
         }
@@ -411,14 +412,14 @@ const Vendors = () => {
           invalidate();
           throw new Error(`Updated ${results.length - failed.length} of ${results.length} vendors. ${failed[0].reason?.response?.data?.message || failed[0].reason?.message || ""}`);
         }
-        toast({ title: "Success", description: `Updated ${selectedIds.length} vendors.` });
+        toast({ title: tr("Success"), description: `Updated ${selectedIds.length} vendors.` });
       }
       setSelectedIds([]);
       setBulkActionOpen(false);
       setBulkState({ massDelete: false, sales_person: "" });
       invalidate();
     } catch (err: any) {
-      toast({ title: "Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message, variant: "destructive" });
     } finally {
       setIsBulkLoading(false);
     }
@@ -448,7 +449,7 @@ const Vendors = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Truck className="h-6 w-6 text-primary" />
-            <h1 className="text-2xl font-bold">Vendors</h1>
+            <h1 className="text-2xl font-bold">{tr("Vendors")}</h1>
           </div>
           <div className="flex flex-wrap gap-2 items-center">
             {can("Vendors", "Create") && (
@@ -470,7 +471,7 @@ const Vendors = () => {
                 className="rounded-xl font-black gap-2 shadow-lg shadow-primary/20 px-6 h-11 uppercase text-xs tracking-widest gradient-primary text-white hover:opacity-95"
               >
                 <Plus className="h-4 w-4" />
-                New Vendor
+                {tr("New Vendor")}
               </Button>
             )}
           </div>
@@ -494,15 +495,15 @@ const Vendors = () => {
                     <SelectItem value="25">25</SelectItem>
                     <SelectItem value="50">50</SelectItem>
                     <SelectItem value="100">100</SelectItem>
-                    <SelectItem value="all">All</SelectItem>
+                    <SelectItem value="all">{tr("All")}</SelectItem>
                   </SelectContent>
                 </Select>
-                <span className="text-xs font-medium text-slate-400">per page</span>
+                <span className="text-xs font-medium text-slate-400">{tr("per page")}</span>
 
                 {(can("Vendors", "Edit") || can("Vendors", "Delete")) && (
                   <Dialog open={bulkActionOpen} onOpenChange={(open) => {
                     if (open && selectedIds.length === 0) {
-                      toast({ title: "Error", description: "Please select at least one vendor first." });
+                      toast({ title: tr("Error"), description: tr("Please select at least one vendor first.") });
                       return;
                     }
                     setBulkState({ massDelete: false, sales_person: "" }); // clear unsaved bulk choices on open/close
@@ -510,12 +511,12 @@ const Vendors = () => {
                   }}>
                     <DialogTrigger asChild>
                       <Button variant="outline" size="sm" className="h-9 px-4 rounded-lg gap-2 font-black uppercase text-[10px] tracking-widest bg-slate-50 border-slate-200 text-slate-700 hover:bg-primary/5 hover:border-primary/40 hover:text-primary transition-all">
-                        Bulk Actions{selectedIds.length > 0 ? ` (${selectedIds.length})` : ""}
+                        {tr("Bulk Actions")}{selectedIds.length > 0 ? ` (${selectedIds.length})` : ""}
                       </Button>
                     </DialogTrigger>
                     <DialogContent className="max-w-md">
                       <DialogHeader>
-                        <DialogTitle>Bulk Actions — {selectedIds.length} selected</DialogTitle>
+                        <DialogTitle>{tr("Bulk Actions —")} {selectedIds.length} selected</DialogTitle>
                       </DialogHeader>
                       <div className="space-y-5 pt-4">
                         {can("Vendors", "Delete") && (
@@ -526,15 +527,15 @@ const Vendors = () => {
                               checked={bulkState.massDelete}
                               onCheckedChange={(checked) => setBulkState({ ...bulkState, massDelete: checked as boolean })}
                             />
-                            <Label htmlFor="massDelete" className="text-red-600 font-bold">Mass Delete</Label>
+                            <Label htmlFor="massDelete" className="text-red-600 font-bold">{tr("Mass Delete")}</Label>
                           </div>
                         )}
                         {can("Vendors", "Edit") && (
                           <div className="grid grid-cols-1 gap-5 pt-5 border-t">
                             <div className="space-y-2">
-                              <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">Sales Person</Label>
+                              <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">{tr("Sales Person")}</Label>
                               <Input
-                                placeholder="Assign sales person"
+                                placeholder={tr("Assign sales person")}
                                 className="h-10"
                                 value={bulkState.sales_person}
                                 onChange={(e) => setBulkState({ ...bulkState, sales_person: e.target.value })}
@@ -546,7 +547,7 @@ const Vendors = () => {
                       </div>
                       <DialogFooter className="mt-6 border-t pt-4">
                         <DialogClose asChild>
-                          <Button variant="outline" className="font-bold uppercase tracking-wider text-xs">Close</Button>
+                          <Button variant="outline" className="font-bold uppercase tracking-wider text-xs">{tr("Close")}</Button>
                         </DialogClose>
                         <Button
                           className={`font-bold uppercase tracking-wider text-xs ${bulkState.massDelete ? "bg-red-600 hover:bg-red-700" : "bg-slate-900 hover:bg-slate-800"} text-white`}
@@ -565,10 +566,10 @@ const Vendors = () => {
                 {canUseBranch && (
                   <Select value={branchFilter} onValueChange={(v) => { setBranchFilter(v); setCurrentPage(1); }}>
                     <SelectTrigger className="h-9 w-full sm:w-[180px] text-sm bg-slate-50 border-slate-200">
-                      <SelectValue placeholder="All Branches" />
+                      <SelectValue placeholder={tr("All Branches")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All Branches</SelectItem>
+                      <SelectItem value="all">{tr("All Branches")}</SelectItem>
                       {branches.map((b: any) => (
                         <SelectItem key={b._id || b.id} value={b.name}>{b.name}</SelectItem>
                       ))}
@@ -578,7 +579,7 @@ const Vendors = () => {
                 <div className="relative w-full sm:w-auto">
                   <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                   <Input
-                    placeholder="Search company, contact, phone, GSTIN, PAN..."
+                    placeholder={tr("Search company, contact, phone, GSTIN, PAN...")}
                     className="pl-9 h-9 w-full sm:w-[280px] text-sm bg-slate-50 border-slate-200 focus-visible:ring-primary/20"
                     value={search}
                     onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
@@ -594,25 +595,25 @@ const Vendors = () => {
                     <TableHead className="w-12">
                       <Checkbox className="border-slate-300" checked={allPageSelected} onCheckedChange={toggleSelectAll} />
                     </TableHead>
-                    <TableHead {...tableSort.headProps("company")}>Company Name</TableHead>
-                    <TableHead {...tableSort.headProps("reference")}>Vendor Reference</TableHead>
-                    <TableHead {...tableSort.headProps("connectPerson")}>Connect Person</TableHead>
-                    <TableHead {...tableSort.headProps("phone")}>Phone Number</TableHead>
-                    <TableHead {...tableSort.headProps("address")}>Address with State</TableHead>
-                    <TableHead {...tableSort.headProps("email")}>Email</TableHead>
-                    <TableHead {...tableSort.headProps("pan")}>PAN</TableHead>
-                    <TableHead {...tableSort.headProps("gst")}>GST Number</TableHead>
-                    <TableHead {...tableSort.headProps("accountDetails")}>Account Details</TableHead>
-                    <TableHead {...tableSort.headProps("salesPerson")}>Sales Person</TableHead>
-                    {canUseBranch && <TableHead {...tableSort.headProps("branch")}>Branch</TableHead>}
-                    <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
+                    <TableHead {...tableSort.headProps("company")}>{tr("Company Name")}</TableHead>
+                    <TableHead {...tableSort.headProps("reference")}>{tr("Vendor Reference")}</TableHead>
+                    <TableHead {...tableSort.headProps("connectPerson")}>{tr("Connect Person")}</TableHead>
+                    <TableHead {...tableSort.headProps("phone")}>{tr("Phone Number")}</TableHead>
+                    <TableHead {...tableSort.headProps("address")}>{tr("Address with State")}</TableHead>
+                    <TableHead {...tableSort.headProps("email")}>{tr("Email")}</TableHead>
+                    <TableHead {...tableSort.headProps("pan")}>{tr("PAN")}</TableHead>
+                    <TableHead {...tableSort.headProps("gst")}>{tr("GST Number")}</TableHead>
+                    <TableHead {...tableSort.headProps("accountDetails")}>{tr("Account Details")}</TableHead>
+                    <TableHead {...tableSort.headProps("salesPerson")}>{tr("Sales Person")}</TableHead>
+                    {canUseBranch && <TableHead {...tableSort.headProps("branch")}>{tr("Branch")}</TableHead>}
+                    <TableHead className={STICKY_ACTION_HEAD}>{tr("Actions")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {isLoading ? (
                     <SkeletonTableRows rows={6} colSpan={12 + (canUseBranch ? 1 : 0)} />
                   ) : paginatedVendors.length === 0 ? (
-                    <TableEmpty colSpan={12 + (canUseBranch ? 1 : 0)}>No vendors found. Create one or import from Excel.</TableEmpty>
+                    <TableEmpty colSpan={12 + (canUseBranch ? 1 : 0)}>{tr("No vendors found. Create one or import from Excel.")}</TableEmpty>
                   ) : (
                     paginatedVendors.map((v: any) => (
                       <TableRow key={v._id} className={`${selectedIds.includes(v._id) ? "bg-primary/5" : ""}`}>
@@ -679,54 +680,54 @@ const Vendors = () => {
             <div className="space-y-6 py-2">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <Label className={labelCls}>Company Name <span className="text-red-500 font-bold ml-0.5">*</span></Label>
-                  <Input value={formData.company_name} onChange={(e) => setField("company_name", e.target.value)} placeholder="Vendor / company name" className={inputCls} />
+                  <Label className={labelCls}>{tr("Company Name")} <span className="text-red-500 font-bold ml-0.5">*</span></Label>
+                  <Input value={formData.company_name} onChange={(e) => setField("company_name", e.target.value)} placeholder={tr("Vendor / company name")} className={inputCls} />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className={labelCls}>Vendor Reference</Label>
-                  <Input value={formData.vendor_reference} onChange={(e) => setField("vendor_reference", e.target.value)} placeholder="e.g. VEN-1024" className={inputCls} />
+                  <Label className={labelCls}>{tr("Vendor Reference")}</Label>
+                  <Input value={formData.vendor_reference} onChange={(e) => setField("vendor_reference", e.target.value)} placeholder={tr("e.g. VEN-1024")} className={inputCls} />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className={labelCls}>Connect Person</Label>
-                  <Input value={formData.connect_person} onChange={(e) => setField("connect_person", e.target.value)} placeholder="Point of contact" className={inputCls} />
+                  <Label className={labelCls}>{tr("Connect Person")}</Label>
+                  <Input value={formData.connect_person} onChange={(e) => setField("connect_person", e.target.value)} placeholder={tr("Point of contact")} className={inputCls} />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className={labelCls}>Phone Number</Label>
-                  <Input value={formData.phone_number} onChange={(e) => setField("phone_number", e.target.value.replace(/[^\d+\s()-]/g, "").slice(0, 20))} maxLength={20} placeholder="e.g. 9876543210 or +91 9876543210" className={inputCls} />
+                  <Label className={labelCls}>{tr("Phone Number")}</Label>
+                  <Input value={formData.phone_number} onChange={(e) => setField("phone_number", e.target.value.replace(/[^\d+\s()-]/g, "").slice(0, 20))} maxLength={20} placeholder={tr("e.g. 9876543210 or +91 9876543210")} className={inputCls} />
                 </div>
                 <div className="space-y-1.5 md:col-span-2">
-                  <Label className={labelCls}>Address with State</Label>
-                  <Input value={formData.address} onChange={(e) => setField("address", e.target.value)} placeholder="Full address including state" className={inputCls} />
+                  <Label className={labelCls}>{tr("Address with State")}</Label>
+                  <Input value={formData.address} onChange={(e) => setField("address", e.target.value)} placeholder={tr("Full address including state")} className={inputCls} />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className={labelCls}>Email</Label>
+                  <Label className={labelCls}>{tr("Email")}</Label>
                   <Input type="email" value={formData.email} onChange={(e) => setField("email", e.target.value)} placeholder="vendor@example.com" className={inputCls} />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className={labelCls}>Sales Person</Label>
-                  <Input value={formData.sales_person} onChange={(e) => setField("sales_person", e.target.value)} placeholder="Assigned sales person" className={inputCls} />
+                  <Label className={labelCls}>{tr("Sales Person")}</Label>
+                  <Input value={formData.sales_person} onChange={(e) => setField("sales_person", e.target.value)} placeholder={tr("Assigned sales person")} className={inputCls} />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className={labelCls}>PAN Number</Label>
-                  <Input value={formData.pan_number} onChange={(e) => setField("pan_number", e.target.value.toUpperCase())} placeholder="e.g. ABCDE1234F" className={`${inputCls} uppercase`} />
+                  <Label className={labelCls}>{tr("PAN Number")}</Label>
+                  <Input value={formData.pan_number} onChange={(e) => setField("pan_number", e.target.value.toUpperCase())} placeholder={tr("e.g. ABCDE1234F")} className={`${inputCls} uppercase`} />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className={labelCls}>GST Number</Label>
-                  <Input value={formData.gst_number} onChange={(e) => setField("gst_number", e.target.value.toUpperCase())} placeholder="e.g. 24ABCDE1234F1Z5" className={`${inputCls} uppercase`} />
+                  <Label className={labelCls}>{tr("GST Number")}</Label>
+                  <Input value={formData.gst_number} onChange={(e) => setField("gst_number", e.target.value.toUpperCase())} placeholder={tr("e.g. 24ABCDE1234F1Z5")} className={`${inputCls} uppercase`} />
                 </div>
                 <div className="space-y-1.5 md:col-span-2">
-                  <Label className={labelCls}>Account Details</Label>
-                  <Input value={formData.account_details} onChange={(e) => setField("account_details", e.target.value)} placeholder="Bank name / account number / IFSC" className={inputCls} />
+                  <Label className={labelCls}>{tr("Account Details")}</Label>
+                  <Input value={formData.account_details} onChange={(e) => setField("account_details", e.target.value)} placeholder={tr("Bank name / account number / IFSC")} className={inputCls} />
                 </div>
                 {canUseBranch ? (
                   <div className="space-y-1.5">
-                    <Label className={labelCls}>Branch</Label>
+                    <Label className={labelCls}>{tr("Branch")}</Label>
                     <Select value={formData.branch || "none"} onValueChange={(val) => setField("branch", val === "none" ? "" : val)}>
                       <SelectTrigger className={inputCls}>
-                        <SelectValue placeholder="Select branch..." />
+                        <SelectValue placeholder={tr("Select branch...")} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="none">Select Branch</SelectItem>
+                        <SelectItem value="none">{tr("Select Branch")}</SelectItem>
                         {branches.map((b: any) => (
                           <SelectItem key={b._id || b.id} value={b.name}>{b.name}</SelectItem>
                         ))}
@@ -735,14 +736,14 @@ const Vendors = () => {
                   </div>
                 ) : (
                   <div className="space-y-1.5">
-                    <Label className={labelCls}>Branch</Label>
-                    <Input value={formData.branch} onChange={(e) => setField("branch", e.target.value)} placeholder="e.g. Sparkling Techo Tools" className={inputCls} />
+                    <Label className={labelCls}>{tr("Branch")}</Label>
+                    <Input value={formData.branch} onChange={(e) => setField("branch", e.target.value)} placeholder={tr("e.g. Sparkling Techo Tools")} className={inputCls} />
                   </div>
                 )}
               </div>
             </div>
             <DialogFooter>
-              <Button variant="ghost" onClick={handleCloseModal} className="font-bold">Cancel</Button>
+              <Button variant="ghost" onClick={handleCloseModal} className="font-bold">{tr("Cancel")}</Button>
               <Button
                 onClick={handleSave}
                 disabled={createMutation.isPending || updateMutation.isPending}

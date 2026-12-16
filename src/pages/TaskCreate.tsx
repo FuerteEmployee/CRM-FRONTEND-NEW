@@ -37,6 +37,7 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { useCurrency } from "@/context/CurrencyContext";
+import { tr } from "@/lib/i18nText";
 
 const TaskCreate = () => {
   const { id } = useParams();
@@ -135,18 +136,18 @@ const TaskCreate = () => {
           await fileService.uploadFiles(taskId, "task", files);
         } catch (uploadErr: any) {
           console.error("Failed to upload attached files:", uploadErr);
-          toast({ title: "Task saved, attachments not uploaded", description: uploadErr?.message || "Failed to upload files.", variant: "destructive" });
+          toast({ title: tr("Task saved, attachments not uploaded"), description: uploadErr?.message || "Failed to upload files.", variant: "destructive" });
         }
       }
       return res;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
-      toast({ title: "Success", description: `Task ${isEditing ? 'updated' : 'created'} successfully.` });
+      toast({ title: tr("Success"), description: `Task ${isEditing ? 'updated' : 'created'} successfully.` });
       navigate(-1);
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: error.message, variant: "destructive" });
     }
   });
 
@@ -177,11 +178,11 @@ const TaskCreate = () => {
     // Double click / Enter while saving must not create the task twice.
     if (saveInFlight.current || mutation.isPending) return;
     if (!formData.name?.trim() || !formData.startdate || !formData.rel_id) {
-      toast({ title: "Error", description: "Please fill all required fields.", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Please fill all required fields."), variant: "destructive" });
       return;
     }
     if (formData.category === "Inquiry" && formData.status === 5 && !formData.inquiry_outcome) {
-      toast({ title: "Error", description: "Please select Won or Lost for the closed inquiry." });
+      toast({ title: tr("Error"), description: tr("Please select Won or Lost for the closed inquiry.") });
       return;
     }
     saveInFlight.current = true;
@@ -209,7 +210,7 @@ const TaskCreate = () => {
               {isEditing ? "Edit Task" : "New Task"}
             </h1>
             <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest mt-0.5 italic">
-              Task initialization & assignment
+              {tr("Task initialization & assignment")}
             </p>
           </div>
         </div>
@@ -227,7 +228,7 @@ const TaskCreate = () => {
                     onCheckedChange={(checked) => handleSelectChange("visible_to_client", checked)}
                     className="h-5 w-5 rounded-md"
                   />
-                  <Label htmlFor="visible_to_client" className="text-[10px] font-black uppercase tracking-widest text-slate-600 cursor-pointer">Public</Label>
+                  <Label htmlFor="visible_to_client" className="text-[10px] font-black uppercase tracking-widest text-slate-600 cursor-pointer">{tr("Public")}</Label>
                 </div>
                 <div className="flex items-center space-x-3">
                   <Checkbox
@@ -236,18 +237,18 @@ const TaskCreate = () => {
                     onCheckedChange={(checked) => handleSelectChange("billable", checked)}
                     className="h-5 w-5 rounded-md"
                   />
-                  <Label htmlFor="billable" className="text-[10px] font-black uppercase tracking-widest text-slate-600 cursor-pointer">Billable</Label>
+                  <Label htmlFor="billable" className="text-[10px] font-black uppercase tracking-widest text-slate-600 cursor-pointer">{tr("Billable")}</Label>
                 </div>
               </div>
 
               {/* Attach Files & Voice Notes */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Attach Files & Voice Notes</Label>
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Attach Files & Voice Notes")}</Label>
                   <InlineVoiceRecorder
                     onRecorded={(voiceFile) => {
                       setFiles((prev) => [...prev, voiceFile]);
-                      toast({ title: "Voice Note Recorded", description: "Voice note attached to this task." });
+                      toast({ title: tr("Voice Note Recorded"), description: tr("Voice note attached to this task.") });
                     }}
                   />
                 </div>
@@ -255,7 +256,7 @@ const TaskCreate = () => {
                   <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-slate-200 rounded-2xl cursor-pointer hover:bg-slate-50 transition-all group">
                     <div className="flex flex-col items-center justify-center pt-5 pb-6">
                       <Paperclip className="h-6 w-6 text-slate-400 group-hover:text-primary transition-colors mb-2" />
-                      <p className="text-xs font-bold text-slate-500">Click to upload files or drag and drop</p>
+                      <p className="text-xs font-bold text-slate-500">{tr("Click to upload files or drag and drop")}</p>
                     </div>
                     <input type="file" multiple className="hidden" onChange={handleFileChange} />
                   </label>
@@ -292,18 +293,18 @@ const TaskCreate = () => {
               {/* Form Grid */}
               <div className="grid grid-cols-1 gap-8">
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">* Subject</Label>
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">{tr("* Subject")}</Label>
                   <Input
                     name="name"
                     value={formData.name}
                     onChange={handleInputChange}
                     className="rounded-xl h-12 text-sm font-bold border-slate-200 shadow-none"
-                    placeholder="Enter task subject..."
+                    placeholder={tr("Enter task subject...")}
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Hourly Rate</Label>
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Hourly Rate")}</Label>
                   <div className="relative">
                     <span className="absolute left-4 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">{symbol}</span>
                     <Input
@@ -318,7 +319,7 @@ const TaskCreate = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">* Start Date</Label>
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">{tr("* Start Date")}</Label>
                   <Input
                     type="date"
                     name="startdate"
@@ -329,7 +330,7 @@ const TaskCreate = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Due Date</Label>
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Due Date")}</Label>
                   <Input
                     type="date"
                     name="duedate"
@@ -340,108 +341,108 @@ const TaskCreate = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">* Category</Label>
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">{tr("* Category")}</Label>
                   <Select value={formData.category || "To-Do"} onValueChange={(val) => handleSelectChange("category", val)}>
                     <SelectTrigger className="rounded-xl h-12 text-sm font-bold border-slate-200 bg-white">
-                      <SelectValue placeholder="Select category" />
+                      <SelectValue placeholder={tr("Select category")} />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl">
-                      <SelectItem value="Visit">Visit</SelectItem>
-                      <SelectItem value="Unique Visit">Unique Visits</SelectItem>
-                      <SelectItem value="Trial">Trial</SelectItem>
-                      <SelectItem value="Query">Query</SelectItem>
-                      <SelectItem value="Inquiry">Inquiry</SelectItem>
-                      <SelectItem value="To-Do">To-Do</SelectItem>
+                      <SelectItem value="Visit">{tr("Visit")}</SelectItem>
+                      <SelectItem value="Unique Visit">{tr("Unique Visits")}</SelectItem>
+                      <SelectItem value="Trial">{tr("Trial")}</SelectItem>
+                      <SelectItem value="Query">{tr("Query")}</SelectItem>
+                      <SelectItem value="Inquiry">{tr("Inquiry")}</SelectItem>
+                      <SelectItem value="To-Do">{tr("To-Do")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 {formData.category === "Inquiry" && formData.status === 5 && (
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">* Inquiry Outcome</Label>
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">{tr("* Inquiry Outcome")}</Label>
                     <Select value={formData.inquiry_outcome || ""} onValueChange={(val) => handleSelectChange("inquiry_outcome", val)}>
                       <SelectTrigger className="rounded-xl h-12 text-sm font-bold border-slate-200 bg-white">
-                        <SelectValue placeholder="Won or Lost?" />
+                        <SelectValue placeholder={tr("Won or Lost?")} />
                       </SelectTrigger>
                       <SelectContent className="rounded-xl">
-                        <SelectItem value="Won">Won</SelectItem>
-                        <SelectItem value="Lost">Lost</SelectItem>
+                        <SelectItem value="Won">{tr("Won")}</SelectItem>
+                        <SelectItem value="Lost">{tr("Lost")}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                 )}
 
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Priority</Label>
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Priority")}</Label>
                   <Select value={formData.priority.toString()} onValueChange={(val) => handleSelectChange("priority", parseInt(val))}>
                     <SelectTrigger className="rounded-xl h-12 text-sm font-bold border-slate-200 bg-white">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl">
-                      <SelectItem value="1">Low</SelectItem>
-                      <SelectItem value="2">Medium</SelectItem>
-                      <SelectItem value="3">High</SelectItem>
-                      <SelectItem value="4">Urgent</SelectItem>
+                      <SelectItem value="1">{tr("Low")}</SelectItem>
+                      <SelectItem value="2">{tr("Medium")}</SelectItem>
+                      <SelectItem value="3">{tr("High")}</SelectItem>
+                      <SelectItem value="4">{tr("Urgent")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Repeat every</Label>
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Repeat every")}</Label>
                   <Select value={formData.repeat_every} onValueChange={(val) => handleSelectChange("repeat_every", val)}>
                     <SelectTrigger className="rounded-xl h-12 text-sm font-bold border-slate-200 bg-white">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl">
-                      <SelectItem value="0">No Repeat</SelectItem>
-                      <SelectItem value="1w">1 Week</SelectItem>
-                      <SelectItem value="2w">2 Weeks</SelectItem>
-                      <SelectItem value="1m">1 Month</SelectItem>
-                      <SelectItem value="3m">3 Months</SelectItem>
-                      <SelectItem value="6m">6 Months</SelectItem>
-                      <SelectItem value="1y">1 Year</SelectItem>
-                      <SelectItem value="custom">Custom</SelectItem>
+                      <SelectItem value="0">{tr("No Repeat")}</SelectItem>
+                      <SelectItem value="1w">{tr("1 Week")}</SelectItem>
+                      <SelectItem value="2w">{tr("2 Weeks")}</SelectItem>
+                      <SelectItem value="1m">{tr("1 Month")}</SelectItem>
+                      <SelectItem value="3m">{tr("3 Months")}</SelectItem>
+                      <SelectItem value="6m">{tr("6 Months")}</SelectItem>
+                      <SelectItem value="1y">{tr("1 Year")}</SelectItem>
+                      <SelectItem value="custom">{tr("Custom")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Related To</Label>
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Related To")}</Label>
                   <SearchableSelect
                     options={customers.map((c: any) => ({ value: c._id, label: c.company }))}
                     value={formData.rel_id}
                     onValueChange={(val) => handleSelectChange("rel_id", val)}
-                    placeholder="Search for customer..."
+                    placeholder={tr("Search for customer...")}
                     className="rounded-xl h-12 text-sm font-bold border-slate-200 shadow-none bg-white"
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Assignees</Label>
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Assignees")}</Label>
                   <SearchableSelect
                     options={staffOptions}
                     value={formData.assignees}
                     onValueChange={(val) => handleSelectChange("assignees", val)}
-                    placeholder="Select assignees..."
+                    placeholder={tr("Select assignees...")}
                     multiple
                     className="rounded-xl h-12 text-sm font-bold border-slate-200 shadow-none bg-white"
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Followers</Label>
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Followers")}</Label>
                   <SearchableSelect
                     options={staffOptions}
                     value={formData.followers}
                     onValueChange={(val) => handleSelectChange("followers", val)}
-                    placeholder="Select followers..."
+                    placeholder={tr("Select followers...")}
                     multiple
                     className="rounded-xl h-12 text-sm font-bold border-slate-200 shadow-none bg-white"
                   />
                 </div>
 
                 <div className="space-y-4">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Tags</Label>
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Tags")}</Label>
                   <TagInput
                     value={formData.tags}
                     onChange={(tags) => handleSelectChange("tags", tags)}
@@ -450,11 +451,11 @@ const TaskCreate = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Task Description</Label>
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Task Description")}</Label>
                   <RichTextEditor
                     value={formData.description}
                     onChange={(html) => setFormData((prev: any) => ({ ...prev, description: html }))}
-                    placeholder="Describe the task in detail..."
+                    placeholder={tr("Describe the task in detail...")}
                     minHeight={150}
                   />
                 </div>
@@ -471,7 +472,7 @@ const TaskCreate = () => {
               onClick={() => navigate(-1)}
               className="h-10 px-8 rounded-xl font-black uppercase tracking-widest text-[10px] text-slate-500 hover:bg-slate-100 transition-all"
             >
-              Cancel
+              {tr("Cancel")}
             </Button>
             <Button
               type="submit"

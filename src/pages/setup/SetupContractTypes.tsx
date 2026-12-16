@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Loader2 } from "lucide-react";
 import { usePermissions } from "@/hooks/usePermissions";
+import { tr } from "@/lib/i18nText";
 
 interface ContractType {
   _id: string;
@@ -40,14 +41,14 @@ export default function SetupContractTypes() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["contract-types"] });
       toast({
-        title: "Success",
-        description: "Contract type created successfully",
+        title: tr("Success"),
+        description: tr("Contract type created successfully"),
       });
       setIsOpen(false);
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -60,14 +61,14 @@ export default function SetupContractTypes() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["contract-types"] });
       toast({
-        title: "Success",
-        description: "Contract type updated successfully",
+        title: tr("Success"),
+        description: tr("Contract type updated successfully"),
       });
       setIsOpen(false);
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -79,13 +80,13 @@ export default function SetupContractTypes() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["contract-types"] });
       toast({
-        title: "Success",
-        description: "Contract type removed successfully",
+        title: tr("Success"),
+        description: tr("Contract type removed successfully"),
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -98,10 +99,10 @@ export default function SetupContractTypes() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["contract-types"] });
-      toast({ title: "Deleted", description: "Selected items deleted successfully." });
+      toast({ title: tr("Deleted"), description: tr("Selected items deleted successfully.") });
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: error.message, variant: "destructive" });
     },
   });
 
@@ -126,8 +127,8 @@ export default function SetupContractTypes() {
   const handleSave = () => {
     if (!formData.name) {
       toast({
-        title: "Error",
-        description: "Name is required",
+        title: tr("Error"),
+        description: tr("Name is required"),
         variant: "destructive",
       });
       return;
@@ -174,12 +175,12 @@ export default function SetupContractTypes() {
             <div className="p-6 space-y-6">
               <div className="space-y-2">
                 <Label className="text-[13px] font-bold text-slate-700 flex items-center gap-1">
-                  <span className="text-red-500">*</span> Name
+                  <span className="text-red-500">*</span> {tr("Name")}
                 </Label>
                 <Input
                   value={formData.name}
                   onChange={(e) => setFormData({ name: e.target.value })}
-                  placeholder="Contract Type Name"
+                  placeholder={tr("Contract Type Name")}
                   className="h-11 border-slate-200 focus:ring-primary/20 transition-all rounded-lg"
                   disabled={
                     currentType
@@ -197,7 +198,7 @@ export default function SetupContractTypes() {
                 onClick={() => setIsOpen(false)}
                 className="px-6 h-10 border-slate-200 hover:bg-slate-100 text-foreground font-semibold rounded-lg transition-all"
               >
-                Close
+                {tr("Close")}
               </Button>
               <Button
                 type="submit"

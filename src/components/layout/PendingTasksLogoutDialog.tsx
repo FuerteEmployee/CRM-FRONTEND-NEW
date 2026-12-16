@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { utilityService } from "@/api/services/utility.service";
 import { formatDate } from "@/lib/dateFormat";
 import { guardedLogout, onLogoutBlocked, type LogoutBlocked } from "@/lib/logoutGuard";
+import { tr } from "@/lib/i18nText";
 
 /**
  * Shown when a staff member presses Logout while tasks assigned to them are
@@ -33,7 +34,7 @@ export function PendingTasksLogoutDialog() {
     try {
       await utilityService.completeMyTask(id);
       setState((s) => (s ? { ...s, pending: s.pending.filter((t) => t._id !== id) } : s));
-      toast.success("Task marked Complete");
+      toast.success(tr("Task marked Complete"));
     } catch (e: any) {
       toast.error(e?.response?.data?.message || e?.message || "Could not complete the task");
     } finally {
@@ -77,10 +78,10 @@ export function PendingTasksLogoutDialog() {
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold truncate">{t.name}</p>
                   <p className="text-xs text-muted-foreground truncate">
-                    {t.project ? `${t.project} · ` : ""}Due {formatDate(t.duedate)} · {t.statusLabel}
+                    {t.project ? `${t.project} · ` : ""}{tr("Due")} {formatDate(t.duedate)} · {t.statusLabel}
                   </p>
                 </div>
-                {t.overdue && <Badge variant="outline" className="text-[10px] rounded-full bg-red-50 text-red-700 border-red-200 shrink-0">Overdue</Badge>}
+                {t.overdue && <Badge variant="outline" className="text-[10px] rounded-full bg-red-50 text-red-700 border-red-200 shrink-0">{tr("Overdue")}</Badge>}
                 <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" title="Open task" onClick={() => open(t._id)}>
                   <ExternalLink className="h-4 w-4" />
                 </Button>
@@ -93,9 +94,9 @@ export function PendingTasksLogoutDialog() {
         )}
 
         <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={() => setState(null)}>Stay logged in</Button>
+          <Button variant="outline" onClick={() => setState(null)}>{tr("Stay logged in")}</Button>
           <Button onClick={logoutNow} disabled={pending.length > 0 || leaving} className="gap-2">
-            <LogOut className="h-4 w-4" />Log out now
+            <LogOut className="h-4 w-4" />{tr("Log out now")}
           </Button>
         </DialogFooter>
       </DialogContent>

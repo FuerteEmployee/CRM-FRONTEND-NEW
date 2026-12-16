@@ -46,6 +46,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
+import { tr } from "@/lib/i18nText";
 
 interface EstimateStatus {
   _id: string;
@@ -249,7 +250,7 @@ export default function EstimateRequestFormBuilder() {
 
   const handleSave = () => {
     if (!formData.name) {
-      toast.error("Form Name is required");
+      toast.error(tr("Form Name is required"));
       return;
     }
 
@@ -311,7 +312,7 @@ export default function EstimateRequestFormBuilder() {
 
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
-    toast.success("Copied to clipboard");
+    toast.success(tr("Copied to clipboard"));
   };
 
   if (isEdit && isLoadingForm) {
@@ -360,19 +361,19 @@ export default function EstimateRequestFormBuilder() {
                       value="builder"
                       className="rounded-md px-4 text-xs font-semibold data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm transition-all h-6"
                     >
-                      Builder
+                      {tr("Builder")}
                     </TabsTrigger>
                     <TabsTrigger
                       value="setup"
                       className="rounded-md px-4 text-xs font-semibold data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm transition-all h-6"
                     >
-                      Setup
+                      {tr("Setup")}
                     </TabsTrigger>
                     <TabsTrigger
                       value="integration"
                       className="rounded-md px-4 text-xs font-semibold data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm transition-all h-6"
                     >
-                      Integration
+                      {tr("Integration")}
                     </TabsTrigger>
                   </TabsList>
                 </div>
@@ -388,7 +389,7 @@ export default function EstimateRequestFormBuilder() {
                   <div className="p-3 bg-slate-50 border-b border-slate-200">
                     <h3 className="font-semibold text-slate-700 text-xs uppercase tracking-wider flex items-center gap-2">
                       <Plus className="h-3.5 w-3.5" />
-                      Add Fields
+                      {tr("Add Fields")}
                     </h3>
                   </div>
                   <div className="p-2 space-y-4">
@@ -429,10 +430,10 @@ export default function EstimateRequestFormBuilder() {
                         <Plus className="h-8 w-8 text-slate-400" />
                       </div>
                       <p className="text-lg font-semibold text-foreground">
-                        Drop a field here to start building
+                        {tr("Drop a field here to start building")}
                       </p>
                       <p className="text-sm text-slate-400">
-                        Click on a field type from the left sidebar
+                        {tr("Click on a field type from the left sidebar")}
                       </p>
                     </div>
                   ) : (
@@ -468,7 +469,7 @@ export default function EstimateRequestFormBuilder() {
                                       ? "bg-slate-50 text-slate-900"
                                       : "text-slate-400",
                                   )}
-                                  title="Edit"
+                                  title={tr("Edit")}
                                 >
                                   <Pencil className="h-4 w-4" />
                                 </button>
@@ -486,14 +487,14 @@ export default function EstimateRequestFormBuilder() {
                                     setEditingIndex(index + 1);
                                   }}
                                   className="p-1.5 border-r text-slate-400 hover:bg-slate-50 transition-colors"
-                                  title="Duplicate"
+                                  title={tr("Duplicate")}
                                 >
                                   <Copy className="h-4 w-4" />
                                 </button>
                                 <button
                                   onClick={() => removeField(index)}
                                   className="p-1.5 text-slate-400 hover:bg-slate-50 hover:text-red-500 transition-colors"
-                                  title="Delete"
+                                  title={tr("Delete")}
                                 >
                                   <X className="h-4 w-4" />
                                 </button>
@@ -541,12 +542,12 @@ export default function EstimateRequestFormBuilder() {
                                       ) && (
                                         <>
                                           <Label className="text-sm text-muted-foreground text-right pr-6 self-center">
-                                            Required
+                                            {tr("Required")}
                                           </Label>
                                           <div className="flex items-center h-9">
                                             {field.type === "email" ? (
                                               <span className="text-xs font-bold text-primary uppercase">
-                                                Always Required
+                                                {tr("Always Required")}
                                               </span>
                                             ) : (
                                               <Checkbox
@@ -595,7 +596,7 @@ export default function EstimateRequestFormBuilder() {
                                       ) && (
                                         <>
                                           <Label className="text-sm text-muted-foreground text-right pr-6 self-center">
-                                            Help Text
+                                            {tr("Help Text")}
                                           </Label>
                                           <Input
                                             value={field.helpText}
@@ -618,7 +619,7 @@ export default function EstimateRequestFormBuilder() {
                                       ].includes(field.type) && (
                                         <>
                                           <Label className="text-sm text-muted-foreground text-right pr-6 self-center">
-                                            Placeholder
+                                            {tr("Placeholder")}
                                           </Label>
                                           <Input
                                             value={field.placeholder}
@@ -633,7 +634,7 @@ export default function EstimateRequestFormBuilder() {
                                       )}
 
                                       <Label className="text-sm text-muted-foreground text-right pr-6 self-center">
-                                        Class
+                                        {tr("Class")}
                                       </Label>
                                       <Input
                                         value={
@@ -645,7 +646,7 @@ export default function EstimateRequestFormBuilder() {
                                           })
                                         }
                                         className="h-9 bg-white border-slate-200"
-                                        placeholder="space separated classes"
+                                        placeholder={tr("space separated classes")}
                                       />
 
                                       {!["header", "paragraph"].includes(
@@ -653,7 +654,7 @@ export default function EstimateRequestFormBuilder() {
                                       ) && (
                                         <>
                                           <Label className="text-sm text-muted-foreground text-right pr-6 self-center">
-                                            Name
+                                            {tr("Name")}
                                           </Label>
                                           <Input
                                             value={field.name}
@@ -674,7 +675,7 @@ export default function EstimateRequestFormBuilder() {
                                       ].includes(field.type) && (
                                         <>
                                           <Label className="text-sm text-muted-foreground text-right pr-6 self-center">
-                                            Value
+                                            {tr("Value")}
                                           </Label>
                                           <Input
                                             value={field.defaultValue}
@@ -684,7 +685,7 @@ export default function EstimateRequestFormBuilder() {
                                               })
                                             }
                                             className="h-9 bg-white border-slate-200"
-                                            placeholder="Value"
+                                            placeholder={tr("Value")}
                                           />
                                         </>
                                       )}
@@ -708,14 +709,14 @@ export default function EstimateRequestFormBuilder() {
                                               </div>
                                             )}
                                             <Label className="text-sm text-muted-foreground text-right pr-6 self-start mt-2">
-                                              Options
+                                              {tr("Options")}
                                             </Label>
                                           </div>
 
                                           <div className="col-start-2 space-y-4">
                                             {field.type === "select" && (
                                               <Label className="text-sm text-slate-700 font-medium h-9 flex items-center mt-4">
-                                                Allow Multiple Selections
+                                                {tr("Allow Multiple Selections")}
                                               </Label>
                                             )}
                                             <div className="space-y-2">
@@ -757,7 +758,7 @@ export default function EstimateRequestFormBuilder() {
                                                         });
                                                       }}
                                                       className="h-9 bg-white border-slate-200"
-                                                      placeholder="Label"
+                                                      placeholder={tr("Label")}
                                                     />
                                                     <Input
                                                       value={opt
@@ -765,7 +766,7 @@ export default function EstimateRequestFormBuilder() {
                                                         .replace(/\s+/g, "-")}
                                                       readOnly
                                                       className="h-9 bg-[#eef0f2] border-slate-200 text-xs"
-                                                      placeholder="Value"
+                                                      placeholder={tr("Value")}
                                                     />
                                                     <button
                                                       onClick={() => {
@@ -800,7 +801,7 @@ export default function EstimateRequestFormBuilder() {
                                                   }}
                                                   className="px-4 py-1.5 border border-slate-200 rounded text-xs font-medium text-foreground hover:bg-white transition-all bg-slate-50"
                                                 >
-                                                  Add Option +
+                                                  {tr("Add Option +")}
                                                 </button>
                                               </div>
                                             </div>
@@ -811,14 +812,14 @@ export default function EstimateRequestFormBuilder() {
                                       {field.type === "branch" && (
                                         <>
                                           <Label className="text-sm text-muted-foreground text-right pr-6 self-center">
-                                            Options
+                                            {tr("Options")}
                                           </Label>
                                           <p className="text-sm text-muted-foreground italic">
-                                            Automatically populated from your{" "}
+                                            {tr("Automatically populated from your")}{" "}
                                             <span className="font-medium text-foreground">
-                                              Branches
+                                              {tr("Branches")}
                                             </span>{" "}
-                                            list — no manual setup needed.
+                                            {tr("list — no manual setup needed.")}
                                           </p>
                                         </>
                                       )}
@@ -828,7 +829,7 @@ export default function EstimateRequestFormBuilder() {
                                       ) && (
                                         <>
                                           <Label className="text-sm text-muted-foreground text-right pr-6 self-center">
-                                            Max Length
+                                            {tr("Max Length")}
                                           </Label>
                                           <Input
                                             type="number"
@@ -850,7 +851,7 @@ export default function EstimateRequestFormBuilder() {
                                       onClick={() => setEditingIndex(null)}
                                       className="px-6 py-1 bg-white border border-slate-200 rounded text-sm text-foreground hover:bg-slate-50 transition-all"
                                     >
-                                      Close
+                                      {tr("Close")}
                                     </button>
                                   </div>
                                 </div>
@@ -866,7 +867,7 @@ export default function EstimateRequestFormBuilder() {
                       onClick={handleSave}
                       className="  px-8 rounded-xl font-bold"
                     >
-                      Save
+                      {tr("Save")}
                     </Button>
                   </div>
                 </Card>
@@ -879,7 +880,7 @@ export default function EstimateRequestFormBuilder() {
               {!isEdit && (
                 <div className="bg-[#eef6ff] border-l-[3px] border-[#3b82f6] p-4 flex items-center gap-3">
                   <p className="text-[#1e40af] text-[13px] font-medium">
-                    Create form first to be able to use the form builder.
+                    {tr("Create form first to be able to use the form builder.")}
                   </p>
                 </div>
               )}
@@ -900,25 +901,25 @@ export default function EstimateRequestFormBuilder() {
                         value="general"
                         className="px-6 text-xs font-semibold data-[state=active]:bg-white data-[state=active]:text-slate-900 transition-all h-8 rounded-md"
                       >
-                        General
+                        {tr("General")}
                       </TabsTrigger>
                       <TabsTrigger
                         value="branding"
                         className="px-6 text-xs font-semibold data-[state=active]:bg-white data-[state=active]:text-slate-900 transition-all h-8 rounded-md"
                       >
-                        Branding
+                        {tr("Branding")}
                       </TabsTrigger>
                       <TabsTrigger
                         value="submission"
                         className="px-6 text-xs font-semibold data-[state=active]:bg-white data-[state=active]:text-slate-900 transition-all h-8 rounded-md"
                       >
-                        Submission
+                        {tr("Submission")}
                       </TabsTrigger>
                       <TabsTrigger
                         value="notifications"
                         className="px-6 text-xs font-semibold data-[state=active]:bg-white data-[state=active]:text-slate-900 transition-all h-8 rounded-md"
                       >
-                        Notifications
+                        {tr("Notifications")}
                       </TabsTrigger>
                     </TabsList>
                   </div>
@@ -927,7 +928,7 @@ export default function EstimateRequestFormBuilder() {
                     <TabsContent value="general" className="mt-0 space-y-6">
                       <div className="space-y-2">
                         <Label className="text-sm font-semibold text-slate-700 flex items-center gap-1">
-                          <span className="text-red-500">*</span> Form Name
+                          <span className="text-red-500">*</span> {tr("Form Name")}
                         </Label>
                         <Input
                           value={formData.name}
@@ -940,7 +941,7 @@ export default function EstimateRequestFormBuilder() {
 
                       <div className="space-y-2">
                         <Label className="text-sm font-semibold text-slate-700 flex items-center gap-1">
-                          <span className="text-red-500">*</span> Language
+                          <span className="text-red-500">*</span> {tr("Language")}
                         </Label>
                         <Select
                           value={formData.language}
@@ -949,7 +950,7 @@ export default function EstimateRequestFormBuilder() {
                           }
                         >
                           <SelectTrigger className="h-10 border-slate-200 rounded-lg shadow-sm">
-                            <SelectValue placeholder="Select Language" />
+                            <SelectValue placeholder={tr("Select Language")} />
                           </SelectTrigger>
                           <SelectContent className="max-h-[300px]">
                             {LANGUAGES.map((lang) => (
@@ -961,7 +962,7 @@ export default function EstimateRequestFormBuilder() {
 
                       <div className="space-y-2">
                         <Label className="text-sm font-semibold text-slate-700 flex items-center gap-1">
-                          <span className="text-red-500">*</span> Status
+                          <span className="text-red-500">*</span> {tr("Status")}
                         </Label>
                         <Select
                           value={formData.status}
@@ -970,7 +971,7 @@ export default function EstimateRequestFormBuilder() {
                           }
                         >
                           <SelectTrigger className="h-10 border-slate-200 rounded-lg shadow-sm">
-                            <SelectValue placeholder="Select Status" />
+                            <SelectValue placeholder={tr("Select Status")} />
                           </SelectTrigger>
                           <SelectContent>
                             {statuses.map((s: any) => (
@@ -984,7 +985,7 @@ export default function EstimateRequestFormBuilder() {
 
                       <div className="space-y-2">
                         <Label className="text-sm font-semibold text-muted-foreground">
-                          Responsible (Assignee)
+                          {tr("Responsible (Assignee)")}
                         </Label>
                         <Select
                           value={formData.responsible}
@@ -993,11 +994,11 @@ export default function EstimateRequestFormBuilder() {
                           }
                         >
                           <SelectTrigger className="h-10 border-slate-200 rounded-lg shadow-sm text-slate-400">
-                            <SelectValue placeholder="Nothing selected" />
+                            <SelectValue placeholder={tr("Nothing selected")} />
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="none">
-                              Nothing selected
+                              {tr("Nothing selected")}
                             </SelectItem>
                             {staffList.map((s: any) => (
                               <SelectItem key={s._id} value={s._id}>
@@ -1012,8 +1013,7 @@ export default function EstimateRequestFormBuilder() {
                     <TabsContent value="branding" className="mt-0 space-y-6">
                       <div className="space-y-2">
                         <Label className="text-sm font-semibold text-slate-700 flex items-center gap-1">
-                          <span className="text-red-500">*</span> Submit button
-                          text
+                          <span className="text-red-500">*</span> {tr("Submit button text")}
                         </Label>
                         <Input
                           value={formData.branding.submit_btn_text}
@@ -1033,7 +1033,7 @@ export default function EstimateRequestFormBuilder() {
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                         <div className="space-y-2">
                           <Label className="text-sm font-semibold text-muted-foreground">
-                            Submit button background color
+                            {tr("Submit button background color")}
                           </Label>
                           <div className="flex gap-2">
                             <Input
@@ -1076,7 +1076,7 @@ export default function EstimateRequestFormBuilder() {
                         </div>
                         <div className="space-y-2">
                           <Label className="text-sm font-semibold text-muted-foreground">
-                            Submit button background text
+                            {tr("Submit button background text")}
                           </Label>
                           <div className="flex gap-2">
                             <Input
@@ -1133,17 +1133,17 @@ export default function EstimateRequestFormBuilder() {
                       >
                         <div className="flex items-center space-x-2">
                           <RadioGroupItem value="message" id="msg" />
-                          <Label htmlFor="msg">Display thank you message</Label>
+                          <Label htmlFor="msg">{tr("Display thank you message")}</Label>
                         </div>
                         <div className="flex items-center space-x-2">
                           <RadioGroupItem value="redirect" id="redir" />
-                          <Label htmlFor="redir">Redirect to another website</Label>
+                          <Label htmlFor="redir">{tr("Redirect to another website")}</Label>
                         </div>
                       </RadioGroup>
 
                       {formData.submission.type === "message" ? (
                         <div className="space-y-2">
-                          <Label className="text-sm font-semibold">Message</Label>
+                          <Label className="text-sm font-semibold">{tr("Message")}</Label>
                           <Textarea
                             value={formData.submission.message}
                             onChange={(e) =>
@@ -1159,7 +1159,7 @@ export default function EstimateRequestFormBuilder() {
                         </div>
                       ) : (
                         <div className="space-y-2">
-                          <Label className="text-sm font-semibold">Redirect Link</Label>
+                          <Label className="text-sm font-semibold">{tr("Redirect Link")}</Label>
                           <Input
                             value={formData.submission.redirect_url}
                             onChange={(e) =>
@@ -1191,13 +1191,13 @@ export default function EstimateRequestFormBuilder() {
                               })
                             }
                           />
-                          <Label htmlFor="enable-notify">Notify when estimate request submitted</Label>
+                          <Label htmlFor="enable-notify">{tr("Notify when estimate request submitted")}</Label>
                         </div>
                     </TabsContent>
                   </div>
 
                   <div className="absolute bottom-6 right-8">
-                    <Button onClick={handleSave}>Save</Button>
+                    <Button onClick={handleSave}>{tr("Save")}</Button>
                   </div>
                 </Tabs>
               </div>
@@ -1206,7 +1206,7 @@ export default function EstimateRequestFormBuilder() {
 
           <TabsContent value="integration" className="mt-0 outline-none max-w-4xl">
             <div className="space-y-6">
-              <h2 className="text-lg font-semibold text-slate-800 ml-1">Integration Code</h2>
+              <h2 className="text-lg font-semibold text-slate-800 ml-1">{tr("Integration Code")}</h2>
 
               <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-8 space-y-8">
                 <div className="space-y-3">
@@ -1216,7 +1216,7 @@ export default function EstimateRequestFormBuilder() {
                   </p>
                   <div className="flex items-center gap-4">
                     <div className="space-y-1">
-                      <Label className="text-xs font-semibold text-slate-500">Width (px)</Label>
+                      <Label className="text-xs font-semibold text-slate-500">{tr("Width (px)")}</Label>
                       <Input
                         type="number"
                         value={iframeWidth}
@@ -1225,7 +1225,7 @@ export default function EstimateRequestFormBuilder() {
                       />
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs font-semibold text-slate-500">Height (px)</Label>
+                      <Label className="text-xs font-semibold text-slate-500">{tr("Height (px)")}</Label>
                       <Input
                         type="number"
                         value={iframeHeight}
@@ -1246,13 +1246,13 @@ export default function EstimateRequestFormBuilder() {
                       className="absolute top-2 right-2 h-8 gap-1.5 text-xs"
                       onClick={() => copyToClipboard(iframeCode)}
                     >
-                      <Copy className="h-3.5 w-3.5" /> Copy
+                      <Copy className="h-3.5 w-3.5" /> {tr("Copy")}
                     </Button>
                   </div>
                 </div>
 
                 <div className="space-y-3 pt-6 border-t border-slate-100">
-                  <Label className="text-sm font-semibold text-slate-700">Share direct link</Label>
+                  <Label className="text-sm font-semibold text-slate-700">{tr("Share direct link")}</Label>
                   <div className="relative">
                     <Input
                       readOnly
@@ -1265,23 +1265,23 @@ export default function EstimateRequestFormBuilder() {
                       className="absolute top-1 right-1 h-8 gap-1.5 text-xs"
                       onClick={() => copyToClipboard(publicUrl)}
                     >
-                      <Copy className="h-3.5 w-3.5" /> Copy
+                      <Copy className="h-3.5 w-3.5" /> {tr("Copy")}
                     </Button>
                   </div>
                 </div>
 
                 <div className="bg-amber-50 border border-amber-200 rounded-xl p-5 space-y-2">
                   <p className="text-sm font-semibold text-amber-900">
-                    When placing the iframe snippet code consider the following:
+                    {tr("When placing the iframe snippet code consider the following:")}
                   </p>
                   <p className="text-sm text-amber-800">
-                    1. If the protocol of your installation is http use a http page inside the iframe.
+                    {tr("1. If the protocol of your installation is http use a http page inside the iframe.")}
                   </p>
                   <p className="text-sm text-amber-800">
-                    2. If the protocol of your installation is https use a https page inside the iframe.
+                    {tr("2. If the protocol of your installation is https use a https page inside the iframe.")}
                   </p>
                   <p className="text-sm text-amber-800">
-                    None SSL installation will need to place the link in non ssl eq. landing page and backwards.
+                    {tr("None SSL installation will need to place the link in non ssl eq. landing page and backwards.")}
                   </p>
                 </div>
               </div>

@@ -4,6 +4,7 @@ import { Search, FileText, Filter, Signature, Calendar } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { tr } from "@/lib/i18nText";
 
 const contracts = [
   {
@@ -30,10 +31,10 @@ export default function ClientContracts() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div className="space-y-1">
           <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
-            Contracts
+            {tr("Contracts")}
           </h1>
           <p className="text-muted-foreground text-sm font-medium">
-            Review and manage your active agreements.
+            {tr("Review and manage your active agreements.")}
           </p>
         </div>
       </div>
@@ -66,16 +67,16 @@ export default function ClientContracts() {
             <div className="absolute flex flex-col items-center">
               <span className="text-2xl font-black text-slate-800">75%</span>
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                Active
+                {tr("Active")}
               </span>
             </div>
           </div>
           <div className="text-center space-y-1">
             <p className="text-sm font-black text-slate-800">
-              Contracts by Type
+              {tr("Contracts by Type")}
             </p>
             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-              General Service Agreements
+              {tr("General Service Agreements")}
             </p>
           </div>
         </Card>
@@ -86,7 +87,7 @@ export default function ClientContracts() {
               <div className="relative w-full group">
                 <Search className="absolute left-3.5 top-3 h-4 w-4 text-slate-400 group-focus-within:text-primary transition-colors" />
                 <Input
-                  placeholder="Search contracts..."
+                  placeholder={tr("Search contracts...")}
                   className="pl-10 h-10 border-slate-100 rounded-xl bg-slate-50/50 focus:bg-white focus:ring-4 focus:ring-primary/5 transition-all"
                 />
               </div>
@@ -96,7 +97,7 @@ export default function ClientContracts() {
                 className="h-10 rounded-xl border-slate-100 text-muted-foreground gap-2 font-bold whitespace-nowrap"
               >
                 <Filter className="h-3.5 w-3.5" />
-                Filter
+                {tr("Filter")}
               </Button>
             </div>
 
@@ -104,11 +105,11 @@ export default function ClientContracts() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Subject</TableHead>
-                    <TableHead>Type</TableHead>
-                    <TableHead>Signature</TableHead>
-                    <TableHead>Start Date</TableHead>
-                    <TableHead className="text-right">End Date</TableHead>
+                    <TableHead>{tr("Subject")}</TableHead>
+                    <TableHead>{tr("Type")}</TableHead>
+                    <TableHead>{tr("Signature")}</TableHead>
+                    <TableHead>{tr("Start Date")}</TableHead>
+                    <TableHead className="text-right">{tr("End Date")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

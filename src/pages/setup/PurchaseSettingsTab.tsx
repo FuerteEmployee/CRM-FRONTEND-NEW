@@ -32,6 +32,7 @@ import {
   Sparkles,
   Search,
 } from "lucide-react";
+import { tr } from "@/lib/i18nText";
 
 export const PurchaseSettingsTab: React.FC = () => {
   const { toast } = useToast();
@@ -57,9 +58,9 @@ export const PurchaseSettingsTab: React.FC = () => {
         purchase_terms_conditions: purchaseTerms,
       });
       await refreshSettings();
-      toast({ title: "Settings Saved", description: "Purchase module settings updated successfully." });
+      toast({ title: tr("Settings Saved"), description: tr("Purchase module settings updated successfully.") });
     } catch (err: any) {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.message, variant: "destructive" });
     } finally {
       setSavingSettings(false);
     }
@@ -117,14 +118,14 @@ export const PurchaseSettingsTab: React.FC = () => {
     mutationFn: (data: any) => procurementService.createCategory(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["purchase-categories"] });
-      toast({ title: "Success", description: "Category created successfully." });
+      toast({ title: tr("Success"), description: tr("Category created successfully.") });
       setIsAddCatModalOpen(false);
       setNewCatName("");
       setNewCatCode("");
       setParentCat(null);
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message, variant: "destructive" });
     },
   });
 
@@ -132,11 +133,11 @@ export const PurchaseSettingsTab: React.FC = () => {
     mutationFn: ({ id, data }: { id: string; data: any }) => procurementService.updateCategory(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["purchase-categories"] });
-      toast({ title: "Success", description: "Category updated successfully." });
+      toast({ title: tr("Success"), description: tr("Category updated successfully.") });
       setEditingCat(null);
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message, variant: "destructive" });
     },
   });
 
@@ -144,10 +145,10 @@ export const PurchaseSettingsTab: React.FC = () => {
     mutationFn: (id: string) => procurementService.archiveCategory(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["purchase-categories"] });
-      toast({ title: "Success", description: "Category archived successfully." });
+      toast({ title: tr("Success"), description: tr("Category archived successfully.") });
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message, variant: "destructive" });
     },
   });
 
@@ -155,7 +156,7 @@ export const PurchaseSettingsTab: React.FC = () => {
     mutationFn: (data: any) => procurementService.createLocation(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["factory-locations"] });
-      toast({ title: "Success", description: "Factory location added successfully." });
+      toast({ title: tr("Success"), description: tr("Factory location added successfully.") });
       setIsAddLocModalOpen(false);
       setNewLocName("");
       setNewLocCode("");
@@ -163,7 +164,7 @@ export const PurchaseSettingsTab: React.FC = () => {
       setNewLocIsDefault(false);
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message, variant: "destructive" });
     },
   });
 
@@ -171,21 +172,21 @@ export const PurchaseSettingsTab: React.FC = () => {
     mutationFn: (id: string) => procurementService.deleteLocation(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["factory-locations"] });
-      toast({ title: "Success", description: "Location deleted successfully." });
+      toast({ title: tr("Success"), description: tr("Location deleted successfully.") });
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message, variant: "destructive" });
     },
   });
   const updateLocMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: any }) => procurementService.updateLocation(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["factory-locations"] });
-      toast({ title: "Success", description: "Factory location updated successfully." });
+      toast({ title: tr("Success"), description: tr("Factory location updated successfully.") });
       setEditingLoc(null);
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message, variant: "destructive" });
     },
   });
 
@@ -207,7 +208,7 @@ export const PurchaseSettingsTab: React.FC = () => {
             <div>
               <CardTitle className="text-xl font-bold">Purchases &amp; Procurement Settings</CardTitle>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Configure default options, prefixes, and register preferences for purchase bills.
+                {tr("Configure default options, prefixes, and register preferences for purchase bills.")}
               </p>
             </div>
           </div>
@@ -215,18 +216,18 @@ export const PurchaseSettingsTab: React.FC = () => {
         <CardContent className="p-6 space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <Label className="text-xs font-bold text-slate-700">Purchase Bill Prefix</Label>
+              <Label className="text-xs font-bold text-slate-700">{tr("Purchase Bill Prefix")}</Label>
               <Input
                 value={purchasePrefix}
                 onChange={(e) => setPurchasePrefix(e.target.value)}
-                placeholder="e.g. PUR-"
+                placeholder={tr("e.g. PUR-")}
                 className="h-10 rounded-xl max-w-sm"
               />
-              <p className="text-[11px] text-muted-foreground">Default prefix used when generating purchase bill numbers.</p>
+              <p className="text-[11px] text-muted-foreground">{tr("Default prefix used when generating purchase bill numbers.")}</p>
             </div>
 
             <div className="space-y-2">
-              <Label className="text-xs font-bold text-slate-700">Default Payment Due (Days)</Label>
+              <Label className="text-xs font-bold text-slate-700">{tr("Default Payment Due (Days)")}</Label>
               <Input
                 type="number"
                 value={defaultDueDays}
@@ -234,16 +235,16 @@ export const PurchaseSettingsTab: React.FC = () => {
                 placeholder="30"
                 className="h-10 rounded-xl max-w-sm"
               />
-              <p className="text-[11px] text-muted-foreground">Default due date calculation in days from bill issue date.</p>
+              <p className="text-[11px] text-muted-foreground">{tr("Default due date calculation in days from bill issue date.")}</p>
             </div>
           </div>
 
           <div className="border-t pt-5 space-y-4">
             <div className="flex items-center justify-between p-3.5 rounded-xl border bg-slate-50/60">
               <div className="space-y-0.5">
-                <Label className="text-sm font-semibold text-slate-800">Require Vendor Linkage</Label>
+                <Label className="text-sm font-semibold text-slate-800">{tr("Require Vendor Linkage")}</Label>
                 <p className="text-xs text-muted-foreground">
-                  Enforces that each purchase line item must be matched to a registered vendor in your CRM.
+                  {tr("Enforces that each purchase line item must be matched to a registered vendor in your CRM.")}
                 </p>
               </div>
               <Switch checked={vendorLinked} onCheckedChange={setVendorLinked} />
@@ -251,9 +252,9 @@ export const PurchaseSettingsTab: React.FC = () => {
 
             <div className="flex items-center justify-between p-3.5 rounded-xl border bg-slate-50/60">
               <div className="space-y-0.5">
-                <Label className="text-sm font-semibold text-slate-800">Simplified Purchase Register</Label>
+                <Label className="text-sm font-semibold text-slate-800">{tr("Simplified Purchase Register")}</Label>
                 <p className="text-xs text-muted-foreground">
-                  Enables simplified fast-entry mode for incoming supplier cash memos and small bills.
+                  {tr("Enables simplified fast-entry mode for incoming supplier cash memos and small bills.")}
                 </p>
               </div>
               <Switch checked={simplifiedRegister} onCheckedChange={setSimplifiedRegister} />
@@ -265,7 +266,7 @@ export const PurchaseSettingsTab: React.FC = () => {
             <Textarea
               value={purchaseTerms}
               onChange={(e) => setPurchaseTerms(e.target.value)}
-              placeholder="e.g. Goods received subject to inspection and quality approval..."
+              placeholder={tr("e.g. Goods received subject to inspection and quality approval...")}
               rows={4}
               className="rounded-xl border-slate-200 text-xs"
             />
@@ -294,9 +295,9 @@ export const PurchaseSettingsTab: React.FC = () => {
               <Layers className="h-5 w-5" />
             </div>
             <div>
-              <CardTitle className="text-xl font-bold">Purchases & Procurement Setup</CardTitle>
+              <CardTitle className="text-xl font-bold">{tr("Purchases & Procurement Setup")}</CardTitle>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Configure 4-level category hierarchy and factory locations for Kiran Engineering.
+                {tr("Configure 4-level category hierarchy and factory locations for Kiran Engineering.")}
               </p>
             </div>
           </div>
@@ -312,7 +313,7 @@ export const PurchaseSettingsTab: React.FC = () => {
               }`}
             >
               <FolderTree className="h-3.5 w-3.5" />
-              Category Tree
+              {tr("Category Tree")}
             </button>
             <button
               type="button"
@@ -324,7 +325,7 @@ export const PurchaseSettingsTab: React.FC = () => {
               }`}
             >
               <Building2 className="h-3.5 w-3.5" />
-              Factory Locations ({locations.length})
+              {tr("Factory Locations (")}{locations.length})
             </button>
           </div>
         </div>
@@ -362,7 +363,7 @@ export const PurchaseSettingsTab: React.FC = () => {
                 <div className="relative w-48 sm:w-64">
                   <Search className="h-3.5 w-3.5 absolute left-3 top-3 text-muted-foreground" />
                   <Input
-                    placeholder="Search category or code..."
+                    placeholder={tr("Search category or code...")}
                     value={categorySearch}
                     onChange={(e) => setCategorySearch(e.target.value)}
                     className="pl-8 h-9 text-xs"
@@ -380,7 +381,7 @@ export const PurchaseSettingsTab: React.FC = () => {
                   className="h-9 gap-1.5 text-xs font-bold rounded-lg"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  Add Root Category
+                  {tr("Add Root Category")}
                 </Button>
               </div>
             </div>
@@ -388,13 +389,13 @@ export const PurchaseSettingsTab: React.FC = () => {
             {/* Category List / Tree View */}
             <div className="border border-border/70 rounded-xl overflow-hidden bg-white">
               {isCatLoading ? (
-                <div className="p-12 text-center text-xs text-muted-foreground">Loading categories...</div>
+                <div className="p-12 text-center text-xs text-muted-foreground">{tr("Loading categories...")}</div>
               ) : filteredCategories.length === 0 ? (
                 <div className="p-12 text-center space-y-2">
                   <FolderTree className="h-8 w-8 text-muted-foreground/40 mx-auto" />
-                  <div className="text-sm font-semibold text-foreground">No categories defined yet for {selectedType}</div>
+                  <div className="text-sm font-semibold text-foreground">{tr("No categories defined yet for")} {selectedType}</div>
                   <p className="text-xs text-muted-foreground">
-                    Click "Add Root Category" to create your first category level (e.g. Hydraulics, Engine, Tanks).
+                    {tr("Click \"Add Root Category\" to create your first category level (e.g. Hydraulics, Engine, Tanks).")}
                   </p>
                 </div>
               ) : (
@@ -438,7 +439,7 @@ export const PurchaseSettingsTab: React.FC = () => {
                               className="h-8 px-2.5 text-xs font-semibold gap-1 text-primary hover:text-primary"
                             >
                               <Plus className="h-3 w-3" />
-                              Add Subcategory
+                              {tr("Add Subcategory")}
                             </Button>
                           )}
                           <Button
@@ -481,9 +482,7 @@ export const PurchaseSettingsTab: React.FC = () => {
               <div className="flex items-start gap-3">
                 <Sparkles className="h-5 w-5 text-blue-600 mt-0.5 shrink-0" />
                 <div className="text-xs text-blue-900 leading-relaxed">
-                  <span className="font-bold">Multi-Location Inventory:</span> Kiran Engineering operates across multiple factory units/locations.
-                  Shortage calculation for drilling rigs combines stock from all factories. When goods arrive on a purchase bill,
-                  they are received into the specific factory chosen. You can rename, add, or set default receiving locations below.
+                  <span className="font-bold">{tr("Multi-Location Inventory:")}</span> {tr("Kiran Engineering operates across multiple factory units/locations. Shortage calculation for drilling rigs combines stock from all factories. When goods arrive on a purchase bill, they are received into the specific factory chosen. You can rename, add, or set default receiving locations below.")}
                 </div>
               </div>
               <Button
@@ -498,7 +497,7 @@ export const PurchaseSettingsTab: React.FC = () => {
                 className="h-9 gap-1.5 text-xs font-bold shrink-0 rounded-lg shadow-sm"
               >
                 <Plus className="h-3.5 w-3.5" />
-                Add Factory Location
+                {tr("Add Factory Location")}
               </Button>
             </div>
 
@@ -507,7 +506,7 @@ export const PurchaseSettingsTab: React.FC = () => {
                 <Card key={loc._id} className="border border-border/80 shadow-sm relative overflow-hidden">
                   {loc.isDefault && (
                     <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-[10px] font-bold px-2.5 py-0.5 rounded-bl-lg">
-                      Default Receiving
+                      {tr("Default Receiving")}
                     </div>
                   )}
                   <CardHeader className="pb-3 pt-5">
@@ -517,11 +516,11 @@ export const PurchaseSettingsTab: React.FC = () => {
                     </div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-mono text-xs text-muted-foreground font-semibold">
-                        Code: {loc.code}
+                        {tr("Code:")} {loc.code}
                       </span>
                       {loc.hrmsBranchId && (
                         <Badge variant="outline" className="bg-blue-50/80 text-blue-700 border-blue-200 text-[10px] font-bold">
-                          HRMS: {typeof loc.hrmsBranchId === "object" ? loc.hrmsBranchId.name : "Linked"}
+                          {tr("HRMS:")} {typeof loc.hrmsBranchId === "object" ? loc.hrmsBranchId.name : "Linked"}
                         </Badge>
                       )}
                     </div>
@@ -532,7 +531,7 @@ export const PurchaseSettingsTab: React.FC = () => {
                     </div>
                     <div className="pt-2 border-t flex items-center justify-between">
                       <span className="text-xs font-semibold text-emerald-600 flex items-center gap-1">
-                        <CheckCircle2 className="h-3.5 w-3.5" /> Active
+                        <CheckCircle2 className="h-3.5 w-3.5" /> {tr("Active")}
                       </span>
                       <div className="flex items-center gap-1.5">
                         <Button
@@ -546,7 +545,7 @@ export const PurchaseSettingsTab: React.FC = () => {
                           className="h-8 text-xs font-bold gap-1.5"
                         >
                           <Edit2 className="h-3 w-3" />
-                          Edit
+                          {tr("Edit")}
                         </Button>
                         <Button
                           size="sm"
@@ -582,41 +581,41 @@ export const PurchaseSettingsTab: React.FC = () => {
           <div className="space-y-4 py-2">
             {parentCat ? (
               <div className="p-3 bg-slate-50 rounded-lg text-xs space-y-1 font-mono text-slate-600">
-                <div>Parent Path: <span className="font-bold">{parentCat.path}</span></div>
-                <div>Child Level: <span className="font-bold">Level {parentCat.level + 1} of 4</span></div>
-                <div>Procurement Type: <span className="font-bold">{parentCat.procurementType}</span></div>
+                <div>{tr("Parent Path:")} <span className="font-bold">{parentCat.path}</span></div>
+                <div>{tr("Child Level:")} <span className="font-bold">{tr("Level")} {parentCat.level + 1} {tr("of 4")}</span></div>
+                <div>{tr("Procurement Type:")} <span className="font-bold">{parentCat.procurementType}</span></div>
               </div>
             ) : (
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold">* Procurement Type</Label>
+                <Label className="text-xs font-bold">{tr("* Procurement Type")}</Label>
                 <Select
                   value={newCatType}
                   onValueChange={(val: any) => setNewCatType(val)}
                 >
                   <SelectTrigger className="h-9 text-xs bg-white">
-                    <SelectValue placeholder="Select procurement type..." />
+                    <SelectValue placeholder={tr("Select procurement type...")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="READY">Ready to Use (Outside supplier, finished parts)</SelectItem>
-                    <SelectItem value="JOBWORK">Job Work (Outside fabricator from Kiran material)</SelectItem>
-                    <SelectItem value="MANUFACTURE">Manufacturing by Self (In-house rig assembly)</SelectItem>
+                    <SelectItem value="READY">{tr("Ready to Use (Outside supplier, finished parts)")}</SelectItem>
+                    <SelectItem value="JOBWORK">{tr("Job Work (Outside fabricator from Kiran material)")}</SelectItem>
+                    <SelectItem value="MANUFACTURE">{tr("Manufacturing by Self (In-house rig assembly)")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
             )}
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold">* Category Name</Label>
+              <Label className="text-xs font-bold">{tr("* Category Name")}</Label>
               <Input
-                placeholder="e.g. Hydraulics, Valves, Tanks"
+                placeholder={tr("e.g. Hydraulics, Valves, Tanks")}
                 value={newCatName}
                 onChange={(e) => setNewCatName(e.target.value)}
                 className="h-9 text-xs"
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold">* Short Code (UPPERCASE, unique)</Label>
+              <Label className="text-xs font-bold">{tr("* Short Code (UPPERCASE, unique)")}</Label>
               <Input
-                placeholder="e.g. HYD, VLV, TNK"
+                placeholder={tr("e.g. HYD, VLV, TNK")}
                 value={newCatCode}
                 onChange={(e) => setNewCatCode(e.target.value.toUpperCase())}
                 className="h-9 text-xs font-mono uppercase"
@@ -625,7 +624,7 @@ export const PurchaseSettingsTab: React.FC = () => {
           </div>
           <DialogFooter>
             <Button variant="outline" size="sm" onClick={() => setIsAddCatModalOpen(false)}>
-              Cancel
+              {tr("Cancel")}
             </Button>
             <Button
               size="sm"
@@ -649,13 +648,13 @@ export const PurchaseSettingsTab: React.FC = () => {
       <Dialog open={isAddLocModalOpen} onOpenChange={setIsAddLocModalOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Add Factory Location</DialogTitle>
+            <DialogTitle>{tr("Add Factory Location")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
             {hrmsBranches.length > 0 && (
               <div className="space-y-1.5 bg-blue-50/70 p-3 rounded-xl border border-blue-200/60">
                 <Label className="text-xs font-bold text-blue-900">
-                  Import / Link from HRMS Branch (Optional)
+                  {tr("Import / Link from HRMS Branch (Optional)")}
                 </Label>
                 <Select
                   value={newLocHrmsBranchId || "none"}
@@ -676,10 +675,10 @@ export const PurchaseSettingsTab: React.FC = () => {
                   }}
                 >
                   <SelectTrigger className="h-9 text-xs bg-white">
-                    <SelectValue placeholder="Select existing HRMS branch..." />
+                    <SelectValue placeholder={tr("Select existing HRMS branch...")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="none">None (Create Standalone Location)</SelectItem>
+                    <SelectItem value="none">{tr("None (Create Standalone Location)")}</SelectItem>
                     {hrmsBranches.map((b: any) => (
                       <SelectItem key={b._id} value={b._id}>
                         {b.name} {b.city ? `(${b.city})` : ""}
@@ -688,32 +687,32 @@ export const PurchaseSettingsTab: React.FC = () => {
                   </SelectContent>
                 </Select>
                 <p className="text-[10px] text-blue-700 leading-tight">
-                  Pulls name, code, and address from your HRMS Branch Management (/admin/hrms/staff/branches).
+                  {tr("Pulls name, code, and address from your HRMS Branch Management (/admin/hrms/staff/branches).")}
                 </p>
               </div>
             )}
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold">* Location / Unit Name</Label>
+              <Label className="text-xs font-bold">{tr("* Location / Unit Name")}</Label>
               <Input
-                placeholder="e.g. Factory Unit 4, Assembly Shed"
+                placeholder={tr("e.g. Factory Unit 4, Assembly Shed")}
                 value={newLocName}
                 onChange={(e) => setNewLocName(e.target.value)}
                 className="h-9 text-xs"
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold">* Location Code (e.g. LOC-4)</Label>
+              <Label className="text-xs font-bold">{tr("* Location Code (e.g. LOC-4)")}</Label>
               <Input
-                placeholder="e.g. LOC-4, SHED-2"
+                placeholder={tr("e.g. LOC-4, SHED-2")}
                 value={newLocCode}
                 onChange={(e) => setNewLocCode(e.target.value.toUpperCase())}
                 className="h-9 text-xs font-mono uppercase"
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold">Address / Plot Description</Label>
+              <Label className="text-xs font-bold">{tr("Address / Plot Description")}</Label>
               <Input
-                placeholder="e.g. Plot 42, GIDC Phase II, Metoda"
+                placeholder={tr("e.g. Plot 42, GIDC Phase II, Metoda")}
                 value={newLocAddress}
                 onChange={(e) => setNewLocAddress(e.target.value)}
                 className="h-9 text-xs"
@@ -729,7 +728,7 @@ export const PurchaseSettingsTab: React.FC = () => {
                 htmlFor="defaultReceiving"
                 className="text-xs font-medium leading-none cursor-pointer text-slate-700"
               >
-                Set as Default Receiving Location
+                {tr("Set as Default Receiving Location")}
               </label>
             </div>
             {!newLocHrmsBranchId && (
@@ -743,14 +742,14 @@ export const PurchaseSettingsTab: React.FC = () => {
                   htmlFor="createHrmsBranch"
                   className="text-xs font-medium leading-none cursor-pointer text-slate-700"
                 >
-                  Also add as a new branch in HRMS Branch Management
+                  {tr("Also add as a new branch in HRMS Branch Management")}
                 </label>
               </div>
             )}
           </div>
           <DialogFooter>
             <Button variant="outline" size="sm" onClick={() => setIsAddLocModalOpen(false)}>
-              Cancel
+              {tr("Cancel")}
             </Button>
             <Button
               size="sm"
@@ -774,11 +773,11 @@ export const PurchaseSettingsTab: React.FC = () => {
       <Dialog open={!!editingCat} onOpenChange={(open) => { if (!open) setEditingCat(null); }}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Edit Category: {editingCat?.code}</DialogTitle>
+            <DialogTitle>{tr("Edit Category:")} {editingCat?.code}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold">Category Name</Label>
+              <Label className="text-xs font-bold">{tr("Category Name")}</Label>
               <Input
                 value={editCatName}
                 onChange={(e) => setEditCatName(e.target.value)}
@@ -788,7 +787,7 @@ export const PurchaseSettingsTab: React.FC = () => {
           </div>
           <DialogFooter>
             <Button variant="outline" size="sm" onClick={() => setEditingCat(null)}>
-              Cancel
+              {tr("Cancel")}
             </Button>
             <Button
               size="sm"
@@ -810,31 +809,31 @@ export const PurchaseSettingsTab: React.FC = () => {
       <Dialog open={!!editingLoc} onOpenChange={(open) => { if (!open) setEditingLoc(null); }}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Edit Factory Location: {editingLoc?.code}</DialogTitle>
+            <DialogTitle>{tr("Edit Factory Location:")} {editingLoc?.code}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold">Factory Name</Label>
+              <Label className="text-xs font-bold">{tr("Factory Name")}</Label>
               <Input
                 value={locName}
                 onChange={(e) => setLocName(e.target.value)}
-                placeholder="e.g. Main Plant, Metoda Unit 2"
+                placeholder={tr("e.g. Main Plant, Metoda Unit 2")}
                 className="h-9 text-xs"
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold">Address / Description</Label>
+              <Label className="text-xs font-bold">{tr("Address / Description")}</Label>
               <Input
                 value={locAddress}
                 onChange={(e) => setLocAddress(e.target.value)}
-                placeholder="e.g. Plot No. 12, GIDC Shapar"
+                placeholder={tr("e.g. Plot No. 12, GIDC Shapar")}
                 className="h-9 text-xs"
               />
             </div>
           </div>
           <DialogFooter>
             <Button variant="outline" size="sm" onClick={() => setEditingLoc(null)}>
-              Cancel
+              {tr("Cancel")}
             </Button>
             <Button
               size="sm"

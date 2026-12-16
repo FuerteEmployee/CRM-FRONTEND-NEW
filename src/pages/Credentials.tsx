@@ -11,6 +11,7 @@ import { CredentialsPanel, CREDENTIAL_ACTION_LABEL } from "@/components/credenti
 import { credentialService } from "@/api/services/credential.service";
 import { usePermissions } from "@/hooks/usePermissions";
 import { cn } from "@/lib/utils";
+import { tr } from "@/lib/i18nText";
 
 function CredentialActivity() {
   const { data: logs = [], isLoading } = useQuery<any[]>({
@@ -22,18 +23,18 @@ function CredentialActivity() {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>When</TableHead>
-            <TableHead>Who</TableHead>
-            <TableHead>What</TableHead>
-            <TableHead>Credential</TableHead>
-            <TableHead>Details</TableHead>
+            <TableHead>{tr("When")}</TableHead>
+            <TableHead>{tr("Who")}</TableHead>
+            <TableHead>{tr("What")}</TableHead>
+            <TableHead>{tr("Credential")}</TableHead>
+            <TableHead>{tr("Details")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {isLoading ? (
-            <TableEmpty colSpan={5}>Loading...</TableEmpty>
+            <TableEmpty colSpan={5}>{tr("Loading...")}</TableEmpty>
           ) : logs.length === 0 ? (
-            <TableEmpty colSpan={5}>No activity yet.</TableEmpty>
+            <TableEmpty colSpan={5}>{tr("No activity yet.")}</TableEmpty>
           ) : (
             logs.map((l) => (
               <TableRow key={l._id}>
@@ -61,10 +62,10 @@ export default function Credentials() {
       <div className="space-y-6 animate-fade-in pb-10">
         <div>
           <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-            <KeyRound className="h-6 w-6 text-primary" /> Credentials
+            <KeyRound className="h-6 w-6 text-primary" /> {tr("Credentials")}
           </h1>
           <p className="text-muted-foreground text-sm font-medium">
-            Logins and passwords for our company, customers and projects. Passwords are encrypted and every open / copy is logged.
+            {tr("Logins and passwords for our company, customers and projects. Passwords are encrypted and every open / copy is logged.")}
           </p>
         </div>
 

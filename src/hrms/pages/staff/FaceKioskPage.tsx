@@ -5,6 +5,7 @@ import { ScanFace, Maximize, Minimize, ArrowLeft, LogIn, LogOut, AlertCircle, Ca
 import { Button } from "@/hrms/components/ui/button";
 import { cn } from "@/hrms/lib/utils";
 import { faceService, captureFrame, KioskFace, KioskPunchResult } from "@/hrms/services/faceService";
+import { tr } from "@/lib/i18nText";
 
 /* Face Attendance kiosk — runs on an office device (tablet / laptop / webcam).
  * Every ~0.8s a frame goes to /face/kiosk/recognize; a face recognised in 2
@@ -175,8 +176,8 @@ export default function FaceKioskPage() {
           )}
           <ScanFace className="h-5 w-5 text-indigo-400" />
           <div>
-            <p className="text-sm font-bold">Face Attendance</p>
-            <p className="text-[11px] text-white/50">Look at the camera to punch in or out</p>
+            <p className="text-sm font-bold">{tr("Face Attendance")}</p>
+            <p className="text-[11px] text-white/50">{tr("Look at the camera to punch in or out")}</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
@@ -239,9 +240,9 @@ export default function FaceKioskPage() {
         </div>
 
         <div className="rounded-2xl bg-white/5 border border-white/10 p-3 flex flex-col min-h-0">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-white/50 px-1 pb-2">Recent punches</p>
+          <p className="text-[11px] font-bold uppercase tracking-widest text-white/50 px-1 pb-2">{tr("Recent punches")}</p>
           {recent.length === 0 ? (
-            <p className="text-xs text-white/40 px-1">Nobody yet. Recognised staff appear here.</p>
+            <p className="text-xs text-white/40 px-1">{tr("Nobody yet. Recognised staff appear here.")}</p>
           ) : (
             <div className="space-y-1.5 overflow-y-auto">
               {recent.map((r) => (

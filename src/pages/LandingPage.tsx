@@ -13,6 +13,7 @@ import { publicService } from "@/api/services/public.service";
 import { useSettings } from "@/context/SettingsContext";
 import { resolveImageUrl } from "@/lib/resolveImageUrl";
 import { motion, AnimatePresence } from "framer-motion";
+import { tr } from "@/lib/i18nText";
 
 const features = [
   { icon: BarChart3, label: "Real-time Analytics" },
@@ -115,7 +116,7 @@ const LandingPage = () => {
         confirm_password: confirmPassword,
         plan_id: selectedPlanId,
       });
-      toast.success("Account created! Your 7-day free trial has started.");
+      toast.success(tr("Account created! Your 7-day free trial has started."));
       navigate("/admin/login");
     } catch (error: any) {
       toast.error(error.message || "Could not create your account. Please try again.");
@@ -140,10 +141,10 @@ const LandingPage = () => {
         </div>
         <div className="flex items-center gap-2">
           <Link to="/modules">
-            <Button variant="ghost">3D Modules Tour</Button>
+            <Button variant="ghost">{tr("3D Modules Tour")}</Button>
           </Link>
           <Link to="/admin/login">
-            <Button variant="outline">Log In</Button>
+            <Button variant="outline">{tr("Log In")}</Button>
           </Link>
         </div>
       </header>
@@ -152,13 +153,13 @@ const LandingPage = () => {
       <section className="px-6 py-16 text-center max-w-3xl mx-auto">
         <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 text-primary px-3 py-1 text-xs font-medium mb-4">
           <Zap className="h-3 w-3" />
-          Powered by AI-driven insights
+          {tr("Powered by AI-driven insights")}
         </div>
         <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-4">
-          Manage your team <span className="text-primary">like never before.</span>
+          {tr("Manage your team")} <span className="text-primary">{tr("like never before.")}</span>
         </h1>
         <p className="text-muted-foreground text-lg max-w-xl mx-auto mb-8">
-          The all-in-one CRM platform that helps you close more deals, retain customers, and grow your revenue.
+          {tr("The all-in-one CRM platform that helps you close more deals, retain customers, and grow your revenue.")}
         </p>
         <div className="flex flex-wrap justify-center gap-6 mb-8">
           {features.map(({ icon: Icon, label }) => (
@@ -170,7 +171,7 @@ const LandingPage = () => {
         </div>
         <Link to="/modules">
           <Button size="lg" variant="outline" className="gap-2">
-            Explore All Modules in 3D
+            {tr("Explore All Modules in 3D")}
             <ArrowRight className="h-4 w-4" />
           </Button>
         </Link>
@@ -180,9 +181,9 @@ const LandingPage = () => {
       <section className="px-6 pb-20 max-w-6xl mx-auto grid lg:grid-cols-[1.2fr_1fr] gap-10 items-start">
         {/* Plan cards */}
         <div>
-          <h2 className="text-2xl font-bold mb-1">Choose your plan</h2>
+          <h2 className="text-2xl font-bold mb-1">{tr("Choose your plan")}</h2>
           <p className="text-sm text-muted-foreground mb-6">
-            Every plan starts with a 7-day free trial — no credit card required.
+            {tr("Every plan starts with a 7-day free trial — no credit card required.")}
           </p>
 
           {plansLoading ? (
@@ -191,10 +192,10 @@ const LandingPage = () => {
             </div>
           ) : isError ? (
              <div className="p-4 bg-destructive/10 text-destructive rounded-lg text-sm text-center">
-               Failed to load plans. Please try refreshing the page.
+               {tr("Failed to load plans. Please try refreshing the page.")}
              </div>
           ) : plans.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No plans are available right now.</p>
+            <p className="text-sm text-muted-foreground">{tr("No plans are available right now.")}</p>
           ) : (
             <div className="grid sm:grid-cols-2 gap-4">
               {plans.map((plan) => {
@@ -228,7 +229,7 @@ const LandingPage = () => {
                   >
                     {plan.is_popular && (
                       <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full shadow-sm whitespace-nowrap">
-                        Most Popular
+                        {tr("Most Popular")}
                       </div>
                     )}
                     <div className="flex items-start justify-between mb-1.5 mt-0 shrink-0">
@@ -236,13 +237,13 @@ const LandingPage = () => {
                         {plan.name}
                         {plan.trial_days != null && plan.trial_days > 0 && (
                           <Badge variant="outline" className="text-[9px] px-1.5 h-4 bg-violet-50 text-violet-600 border-violet-200 dark:bg-violet-950 dark:text-violet-400 dark:border-violet-800 shrink-0">
-                            {plan.trial_days}-Day Trial
+                            {plan.trial_days}{tr("-Day Trial")}
                           </Badge>
                         )}
                       </h3>
                       {selected && (
                         <Badge className="gap-1 bg-primary text-primary-foreground shrink-0 text-[10px] px-1.5 py-0">
-                          <Check className="h-3 w-3" /> Selected
+                          <Check className="h-3 w-3" /> {tr("Selected")}
                         </Badge>
                       )}
                     </div>
@@ -259,7 +260,7 @@ const LandingPage = () => {
                     </div>
                     
                     <div className="mt-3 pt-3 border-t border-border/50 flex flex-col flex-1 min-h-0">
-                      <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider mb-1.5 shrink-0">Includes</p>
+                      <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider mb-1.5 shrink-0">{tr("Includes")}</p>
                       <div className="relative flex-1 min-h-0">
                         <ul className="space-y-1.5 text-xs text-foreground/80 overflow-y-auto h-full pr-2 pb-6 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:bg-border/60 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-border/80">
                           {dynamicFeatures.length > 0 ? dynamicFeatures.map((f, i) => (
@@ -270,7 +271,7 @@ const LandingPage = () => {
                           )) : (
                             <li className="flex items-start gap-1.5">
                               <CheckCircle2 className="h-3 w-3 text-primary shrink-0 mt-0.5" />
-                              <span className="leading-tight">Standard CRM features</span>
+                              <span className="leading-tight">{tr("Standard CRM features")}</span>
                             </li>
                           )}
                         </ul>
@@ -288,15 +289,15 @@ const LandingPage = () => {
         {/* Signup form */}
         <Card className="p-6 relative overflow-hidden flex flex-col min-h-[480px]">
           <div className="mb-5">
-            <h2 className="text-xl font-bold">Create your account</h2>
-            <p className="text-sm text-muted-foreground">Start your 7-day free trial today.</p>
+            <h2 className="text-xl font-bold">{tr("Create your account")}</h2>
+            <p className="text-sm text-muted-foreground">{tr("Start your 7-day free trial today.")}</p>
           </div>
 
           {/* Step Indicator */}
           <div className="flex flex-col gap-2 mb-6">
             <div className="flex justify-between items-center text-xs font-bold text-muted-foreground uppercase tracking-wider">
-              <span>Step {step} of 3</span>
-              {step === 1 ? <span>Details</span> : step === 2 ? <span>Contact</span> : <span>Security</span>}
+              <span>{tr("Step")} {step} {tr("of 3")}</span>
+              {step === 1 ? <span>{tr("Details")}</span> : step === 2 ? <span>{tr("Contact")}</span> : <span>{tr("Security")}</span>}
             </div>
             <div className="flex gap-1.5 h-1.5">
               {[1, 2, 3].map((i) => (
@@ -318,10 +319,10 @@ const LandingPage = () => {
                     className="space-y-4 absolute inset-0"
                   >
                     <div className="space-y-1.5">
-                      <Label htmlFor="companyName">Company / Full Name</Label>
+                      <Label htmlFor="companyName">{tr("Company / Full Name")}</Label>
                       <Input
                         id="companyName"
-                        placeholder="Acme Inc."
+                        placeholder={tr("Acme Inc.")}
                         value={companyName}
                         onChange={(e) => { setCompanyName(e.target.value); if(errors.companyName) setErrors({...errors, companyName: ""}); }}
                         className={errors.companyName ? "border-destructive focus-visible:ring-destructive" : ""}
@@ -330,7 +331,7 @@ const LandingPage = () => {
                     </div>
 
                     <div className="space-y-1.5">
-                      <Label htmlFor="email">Email address</Label>
+                      <Label htmlFor="email">{tr("Email address")}</Label>
                       <Input
                         id="email"
                         type="email"
@@ -354,7 +355,7 @@ const LandingPage = () => {
                     className="space-y-4 absolute inset-0"
                   >
                     <div className="space-y-1.5">
-                      <Label htmlFor="contactNo">Contact Number</Label>
+                      <Label htmlFor="contactNo">{tr("Contact Number")}</Label>
                       <Input
                         id="contactNo"
                         type="tel"
@@ -380,13 +381,13 @@ const LandingPage = () => {
                     className="space-y-4 absolute inset-0"
                   >
                     <div className="space-y-1.5">
-                      <Label htmlFor="password">Password</Label>
+                      <Label htmlFor="password">{tr("Password")}</Label>
                       <div className="relative">
                         <Input
                           id="password"
                           type={showPassword ? "text" : "password"}
                           disableVoice
-                          placeholder="At least 6 characters"
+                          placeholder={tr("At least 6 characters")}
                           value={password}
                           onChange={(e) => { setPassword(e.target.value); if(errors.password) setErrors({...errors, password: ""}); }}
                           className={`pr-10 ${errors.password ? "border-destructive focus-visible:ring-destructive" : ""}`}
@@ -403,13 +404,13 @@ const LandingPage = () => {
                     </div>
 
                     <div className="space-y-1.5">
-                      <Label htmlFor="confirmPassword">Confirm Password</Label>
+                      <Label htmlFor="confirmPassword">{tr("Confirm Password")}</Label>
                       <div className="relative">
                         <Input
                           id="confirmPassword"
                           type={showConfirmPassword ? "text" : "password"}
                           disableVoice
-                          placeholder="Re-enter your password"
+                          placeholder={tr("Re-enter your password")}
                           value={confirmPassword}
                           onChange={(e) => { setConfirmPassword(e.target.value); if(errors.confirmPassword) setErrors({...errors, confirmPassword: ""}); }}
                           className={`pr-10 ${errors.confirmPassword ? "border-destructive focus-visible:ring-destructive" : ""}`}
@@ -433,26 +434,26 @@ const LandingPage = () => {
               <div className="flex gap-3">
                 {step > 1 && (
                   <Button type="button" variant="outline" className="h-10 px-4" onClick={handleBack} disabled={submitting}>
-                    <ChevronLeft className="h-4 w-4 mr-1" /> Back
+                    <ChevronLeft className="h-4 w-4 mr-1" /> {tr("Back")}
                   </Button>
                 )}
                 {step < 3 ? (
                   <Button type="button" className="flex-1 h-10 font-semibold gap-2" onClick={handleNext}>
-                    Next <ArrowRight className="h-4 w-4" />
+                    {tr("Next")} <ArrowRight className="h-4 w-4" />
                   </Button>
                 ) : (
                   <Button type="submit" className="flex-1 h-10 font-semibold gap-2" disabled={submitting}>
                     {submitting ? "Creating account…" : (
-                      <>Start Free Trial <ArrowRight className="h-4 w-4" /></>
+                      <>{tr("Start Free Trial")} <ArrowRight className="h-4 w-4" /></>
                     )}
                   </Button>
                 )}
               </div>
               {step === 1 && (
                 <p className="text-xs text-center text-muted-foreground">
-                  Already have an account?{" "}
+                  {tr("Already have an account?")}{" "}
                   <Link to="/admin/login" className="text-primary font-medium hover:underline">
-                    Log in
+                    {tr("Log in")}
                   </Link>
                 </p>
               )}

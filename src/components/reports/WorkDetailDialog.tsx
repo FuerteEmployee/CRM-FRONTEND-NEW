@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { utilityService } from "@/api/services/utility.service";
 import type { ExportKind } from "@/lib/reportExport";
 import { ExportMenu, runExport, LoadError, Loading, useCompanyName, fmtDate, hm, clockTime, periodLabel, OwnRecordsNote } from "@/pages/ReportPages";
+import { tr } from "@/lib/i18nText";
 
 export type WorkDetailKind = "pending" | "overdue" | "dueToday" | "done" | "projects" | "customers" | "staff" | "work";
 
@@ -119,14 +120,14 @@ export function WorkDetailDialog({ kind, period, from = "", to = "", onClose }: 
         {r.priority === "High" || r.priority === "Urgent" ? <Badge variant="outline" className="rounded-full text-[10px] bg-red-50 text-red-700 border-red-200">{r.priority}</Badge> : null}
         {r.overdueDays > 0 && <Badge variant="outline" className="rounded-full text-[10px] bg-red-50 text-red-700 border-red-200">{r.overdueDays} day{r.overdueDays > 1 ? "s" : ""} late</Badge>}
         <span className="ml-auto text-[11px] text-muted-foreground whitespace-nowrap">
-          {kind === "done" ? <>Done {fmtDate(r.datefinished)} {clockTime(r.datefinished)}</> : r.duedate ? <>Due {fmtDate(r.duedate)}</> : "No due date"}
+          {kind === "done" ? <>{tr("Done")} {fmtDate(r.datefinished)} {clockTime(r.datefinished)}</> : r.duedate ? <>{tr("Due")} {fmtDate(r.duedate)}</> : "No due date"}
         </span>
       </div>
       {r.description && <p className="text-xs text-muted-foreground line-clamp-2">{r.description}</p>}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
         {r.project && <Link to={`${base}/projects/view/${r.project._id}`} className="inline-flex items-center gap-1 hover:underline"><FolderKanban className="h-3 w-3" />{r.project.name}</Link>}
         {r.customer && <Link to={`${base}/customers/${r.customer._id}`} className="inline-flex items-center gap-1 hover:underline"><Building2 className="h-3 w-3" />{r.customer.name}</Link>}
-        {r.lead && <span className="inline-flex items-center gap-1"><Target className="h-3 w-3" />Lead: {r.lead.name}</span>}
+        {r.lead && <span className="inline-flex items-center gap-1"><Target className="h-3 w-3" />{tr("Lead:")} {r.lead.name}</span>}
         <span className="inline-flex items-center gap-1"><User className="h-3 w-3" />{r.assignees.map((a: any) => a.name).join(", ") || "Not assigned"}</span>
         {r.checklist.total > 0 && <span className="inline-flex items-center gap-1"><CheckSquare className="h-3 w-3" />{r.checklist.done}/{r.checklist.total}</span>}
         {r.hours > 0 && <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" />{hm(r.hours)}</span>}
@@ -136,9 +137,9 @@ export function WorkDetailDialog({ kind, period, from = "", to = "", onClose }: 
 
   const staffChips = (list: any[]) => (
     <div className="flex flex-wrap gap-1.5">
-      {list.length === 0 ? <span className="text-[11px] text-muted-foreground">No one assigned yet</span> : list.map((s: any) => (
+      {list.length === 0 ? <span className="text-[11px] text-muted-foreground">{tr("No one assigned yet")}</span> : list.map((s: any) => (
         <span key={s._id} className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] ${s.open ? "bg-blue-50 border-blue-200 text-blue-800" : "bg-muted/40"}`}>
-          <User className="h-3 w-3" />{s.name}<span className="text-muted-foreground"> · {s.open} open · {s.done} done</span>
+          <User className="h-3 w-3" />{s.name}<span className="text-muted-foreground"> · {s.open} {tr("open ·")} {s.done} done</span>
         </span>
       ))}
     </div>
@@ -153,16 +154,16 @@ export function WorkDetailDialog({ kind, period, from = "", to = "", onClose }: 
           <div className="flex flex-wrap items-center gap-2 pt-2">
             <div className="relative flex-1 min-w-[200px]">
               <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none z-10" />
-              <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search task, staff, project, customer…" aria-label="Search" className="h-9 pl-9 text-xs rounded-lg" />
+              <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tr("Search task, staff, project, customer…")} aria-label={tr("Search")} className="h-9 pl-9 text-xs rounded-lg" />
             </div>
             {isTasks && (
               <Select value={groupBy} onValueChange={(v) => setGroupBy(v as any)}>
-                <SelectTrigger className="w-[170px] h-9 rounded-lg text-xs font-bold" aria-label="Group by"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-[170px] h-9 rounded-lg text-xs font-bold" aria-label={tr("Group by")}><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="staff" className="text-xs">Group by staff</SelectItem>
-                  <SelectItem value="project" className="text-xs">Group by project</SelectItem>
-                  <SelectItem value="customer" className="text-xs">Group by customer</SelectItem>
-                  <SelectItem value="none" className="text-xs">No grouping</SelectItem>
+                  <SelectItem value="staff" className="text-xs">{tr("Group by staff")}</SelectItem>
+                  <SelectItem value="project" className="text-xs">{tr("Group by project")}</SelectItem>
+                  <SelectItem value="customer" className="text-xs">{tr("Group by customer")}</SelectItem>
+                  <SelectItem value="none" className="text-xs">{tr("No grouping")}</SelectItem>
                 </SelectContent>
               </Select>
             )}
@@ -198,9 +199,9 @@ export function WorkDetailDialog({ kind, period, from = "", to = "", onClose }: 
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="flex-1"><Bar value={r.progress} /></div>
-                  <span className="text-[11px] whitespace-nowrap"><b>{r.done}/{r.total}</b> done · {r.progress}% · <span className={r.overdue ? "text-red-600 font-bold" : ""}>{r.overdue} overdue</span> · {hm(r.hours)}</span>
+                  <span className="text-[11px] whitespace-nowrap"><b>{r.done}/{r.total}</b> {tr("done ·")} {r.progress}% · <span className={r.overdue ? "text-red-600 font-bold" : ""}>{r.overdue} overdue</span> · {hm(r.hours)}</span>
                 </div>
-                <div><p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground mb-1">Working on it</p>{staffChips(r.staff)}</div>
+                <div><p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground mb-1">{tr("Working on it")}</p>{staffChips(r.staff)}</div>
               </div>
             ))
           ) : kind === "customers" ? (
@@ -213,7 +214,7 @@ export function WorkDetailDialog({ kind, period, from = "", to = "", onClose }: 
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="flex-1"><Bar value={r.progress} /></div>
-                  <span className="text-[11px] whitespace-nowrap"><b>{r.done}/{r.total}</b> done · <b>{r.open}</b> pending · <span className={r.overdue ? "text-red-600 font-bold" : ""}>{r.overdue} overdue</span></span>
+                  <span className="text-[11px] whitespace-nowrap"><b>{r.done}/{r.total}</b> {tr("done ·")} <b>{r.open}</b> {tr("pending ·")} <span className={r.overdue ? "text-red-600 font-bold" : ""}>{r.overdue} overdue</span></span>
                 </div>
                 {staffChips(r.staff)}
               </div>
@@ -227,12 +228,12 @@ export function WorkDetailDialog({ kind, period, from = "", to = "", onClose }: 
                     <span className="font-semibold text-sm">{r.name}</span>
                   </span>
                   <span className="text-xs text-muted-foreground min-w-[220px]">
-                    {r.currentTask ? <span className="inline-flex items-center gap-1 text-emerald-700"><Timer className="h-3.5 w-3.5" />{r.currentTask.name} · since {clockTime(r.currentTask.since)}</span>
-                      : r.now === "paused" ? <span className="inline-flex items-center gap-1 text-amber-700"><Coffee className="h-3.5 w-3.5" />On a break</span>
+                    {r.currentTask ? <span className="inline-flex items-center gap-1 text-emerald-700"><Timer className="h-3.5 w-3.5" />{r.currentTask.name} {tr("· since")} {clockTime(r.currentTask.since)}</span>
+                      : r.now === "paused" ? <span className="inline-flex items-center gap-1 text-amber-700"><Coffee className="h-3.5 w-3.5" />{tr("On a break")}</span>
                       : nowLabel(r.now)}
                   </span>
-                  <span className="text-xs"><b>{r.open}</b> open · <span className={r.overdue ? "text-red-600 font-bold" : ""}>{r.overdue} overdue</span> · {r.dueToday} due today · <b>{r.doneInPeriod}</b> done · work {secHm(r.workedSeconds)}</span>
-                  <Link to={`${base}/reports/staff-work?staff=${r._id}`} className="ml-auto text-xs text-primary hover:underline" onClick={onClose}>Day report →</Link>
+                  <span className="text-xs"><b>{r.open}</b> {tr("open ·")} <span className={r.overdue ? "text-red-600 font-bold" : ""}>{r.overdue} overdue</span> · {r.dueToday} {tr("due today ·")} <b>{r.doneInPeriod}</b> {tr("done · work")} {secHm(r.workedSeconds)}</span>
+                  <Link to={`${base}/reports/staff-work?staff=${r._id}`} className="ml-auto text-xs text-primary hover:underline" onClick={onClose}>{tr("Day report →")}</Link>
                 </div>
               ))}
             </div>
@@ -248,10 +249,10 @@ export function WorkDetailDialog({ kind, period, from = "", to = "", onClose }: 
                     {r.sessions.length ? (
                       <span className="text-xs">
                         {fmtDate(r.firstStart)} {clockTime(r.firstStart)} – {r.now !== "off" ? <b className="text-emerald-700">now</b> : r.lastEnd ? `${clockTime(r.lastEnd)}` : "-"}
-                        <span className="text-muted-foreground"> · worked </span><b>{secHm(r.workedSeconds)}</b>
-                        {r.breakSeconds > 0 && <span className="text-muted-foreground"> · break {secHm(r.breakSeconds)}</span>}
+                        <span className="text-muted-foreground"> {tr("· worked")} </span><b>{secHm(r.workedSeconds)}</b>
+                        {r.breakSeconds > 0 && <span className="text-muted-foreground"> {tr("· break")} {secHm(r.breakSeconds)}</span>}
                       </span>
-                    ) : <span className="text-xs font-bold text-red-600">Work not started</span>}
+                    ) : <span className="text-xs font-bold text-red-600">{tr("Work not started")}</span>}
                   </div>
                   {r.sessions.length > 1 && (
                     <p className="text-[11px] text-muted-foreground pl-[18px]">

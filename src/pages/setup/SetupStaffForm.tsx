@@ -65,6 +65,7 @@ import { shiftService as hrmsShiftService } from "@/hrms/services/shiftService";
 import { salespersonService } from "@/hrms/services/salespersonService";
 import { getFileUrl } from "@/hrms/utils/fileUrl";
 import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { tr } from "@/lib/i18nText";
 
 interface Role {
   _id: string;
@@ -554,15 +555,15 @@ export default function SetupStaffForm() {
       queryClient.invalidateQueries({ queryKey: ["staff"] });
       queryClient.invalidateQueries({ queryKey: ["clients"] });
       if (res?.hrmsSyncWarning) {
-        toast({ title: "Staff created", description: res.hrmsSyncWarning, variant: "destructive" });
+        toast({ title: tr("Staff created"), description: res.hrmsSyncWarning, variant: "destructive" });
       } else {
-        toast({ title: "Success", description: "Staff member created and customer assignments saved" });
+        toast({ title: tr("Success"), description: tr("Staff member created and customer assignments saved") });
       }
       navigate(`${basePath}/setup/staff`);
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message || "Failed to create staff",
         variant: "destructive",
       });
@@ -584,15 +585,15 @@ export default function SetupStaffForm() {
       queryClient.invalidateQueries({ queryKey: ["staff"] });
       queryClient.invalidateQueries({ queryKey: ["clients"] });
       if (res?.hrmsSyncWarning) {
-        toast({ title: "Staff updated", description: res.hrmsSyncWarning, variant: "destructive" });
+        toast({ title: tr("Staff updated"), description: res.hrmsSyncWarning, variant: "destructive" });
       } else {
-        toast({ title: "Success", description: "Staff member and customer assignments updated" });
+        toast({ title: tr("Success"), description: tr("Staff member and customer assignments updated") });
       }
       navigate(`${basePath}/setup/staff`);
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message || "Failed to update staff",
         variant: "destructive",
       });
@@ -661,7 +662,7 @@ export default function SetupStaffForm() {
     const errors = validateForm();
     if (errors.length > 0) {
       toast({
-        title: "Please fix the following before saving",
+        title: tr("Please fix the following before saving"),
         description: errors.join(" • "),
         variant: "destructive",
       });
@@ -831,7 +832,7 @@ export default function SetupStaffForm() {
     return (
       <DashboardLayout>
         <div className="p-6 text-center text-muted-foreground">
-          You don't have permission to {isCreatePage ? "add staff members" : "edit this staff member"}.
+          {tr("You don't have permission to")} {isCreatePage ? "add staff members" : "edit this staff member"}.
         </div>
       </DashboardLayout>
     );
@@ -862,7 +863,7 @@ export default function SetupStaffForm() {
               onClick={() => navigate(`${basePath}/setup/staff`)}
               className="h-9 px-5 text-slate-600 font-medium"
             >
-              Cancel
+              {tr("Cancel")}
             </Button>
             <Button
               onClick={handleSave}
@@ -885,7 +886,7 @@ export default function SetupStaffForm() {
               value="profile"
               className="h-10 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary font-semibold text-xs tracking-wider px-1 transition-all whitespace-nowrap"
             >
-              Identity & Personal
+              {tr("Identity & Personal")}
             </TabsTrigger>
             {hrmsEnabled && (
               <>
@@ -893,26 +894,26 @@ export default function SetupStaffForm() {
                   value="employment"
                   className="h-10 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary font-semibold text-xs tracking-wider px-1 transition-all whitespace-nowrap"
                 >
-                  Employment Details
+                  {tr("Employment Details")}
                 </TabsTrigger>
                 <TabsTrigger
                   value="salary"
                   className="h-10 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary font-semibold text-xs tracking-wider px-1 transition-all whitespace-nowrap"
                 >
-                  Salary & Banking
+                  {tr("Salary & Banking")}
                 </TabsTrigger>
                 <TabsTrigger
                   value="documents"
                   className="h-10 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary font-semibold text-xs tracking-wider px-1 transition-all whitespace-nowrap"
                 >
-                  Legal Documents
+                  {tr("Legal Documents")}
                 </TabsTrigger>
                 {formData.isSalesperson && (
                   <TabsTrigger
                     value="salesperson"
                     className="h-10 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary font-semibold text-xs tracking-wider px-1 transition-all whitespace-nowrap"
                   >
-                    Salesperson Profile
+                    {tr("Salesperson Profile")}
                   </TabsTrigger>
                 )}
               </>
@@ -921,14 +922,14 @@ export default function SetupStaffForm() {
               value="permissions"
               className="h-10 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary font-semibold text-xs tracking-wider px-1 transition-all whitespace-nowrap"
             >
-              Permissions
+              {tr("Permissions")}
             </TabsTrigger>
             <TabsTrigger
               value="assigned-customers"
               className="h-10 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary font-semibold text-xs tracking-wider px-1 transition-all whitespace-nowrap flex items-center gap-1.5"
             >
               <Users className="h-4 w-4" />
-              Assigned Customers {selectedClientIds.length > 0 && `(${selectedClientIds.length})`}
+              {tr("Assigned Customers")} {selectedClientIds.length > 0 && `(${selectedClientIds.length})`}
             </TabsTrigger>
           </TabsList>
 
@@ -949,7 +950,7 @@ export default function SetupStaffForm() {
                     ) : (
                       <div className="flex flex-col items-center gap-2 text-slate-300">
                         <User className="h-16 w-16" />
-                        <span className="text-[10px] font-semibold uppercase tracking-widest">No Photo</span>
+                        <span className="text-[10px] font-semibold uppercase tracking-widest">{tr("No Photo")}</span>
                       </div>
                     )}
                     <div
@@ -957,7 +958,7 @@ export default function SetupStaffForm() {
                       onClick={() => !fieldsDisabled && document.getElementById("setup-staff-avatar-upload")?.click()}
                     >
                       <Camera className="h-6 w-6 text-white mb-1" />
-                      <span className="text-[9px] font-semibold text-white uppercase tracking-widest">Update</span>
+                      <span className="text-[9px] font-semibold text-white uppercase tracking-widest">{tr("Update")}</span>
                     </div>
                   </div>
                   <input
@@ -970,15 +971,15 @@ export default function SetupStaffForm() {
                   />
                 </div>
                 <div className="text-center space-y-1">
-                  <h3 className="text-base font-semibold text-[#1a1a1a]">Profile Picture</h3>
-                  <p className="text-[11px] text-slate-500 font-medium">JPG or PNG.</p>
+                  <h3 className="text-base font-semibold text-[#1a1a1a]">{tr("Profile Picture")}</h3>
+                  <p className="text-[11px] text-slate-500 font-medium">{tr("JPG or PNG.")}</p>
                 </div>
               </div>
 
               <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">
-                    <span className="text-red-500 mr-1">*</span>First Name
+                    <span className="text-red-500 mr-1">*</span>{tr("First Name")}
                   </label>
                   <Input
                     value={formData.firstname}
@@ -991,7 +992,7 @@ export default function SetupStaffForm() {
                 </div>
                 <div className="space-y-2">
                   <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">
-                    <span className="text-red-500 mr-1">*</span>Last Name
+                    <span className="text-red-500 mr-1">*</span>{tr("Last Name")}
                   </label>
                   <Input
                     value={formData.lastname}
@@ -1004,7 +1005,7 @@ export default function SetupStaffForm() {
                 </div>
                 <div className="space-y-2">
                   <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">
-                    <span className="text-red-500 mr-1">*</span>Email
+                    <span className="text-red-500 mr-1">*</span>{tr("Email")}
                   </label>
                   <Input
                     type="email"
@@ -1018,7 +1019,7 @@ export default function SetupStaffForm() {
                 </div>
                 <div className="space-y-2">
                   <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">
-                    <span className="text-red-500 mr-1">*</span>Mobile Number
+                    <span className="text-red-500 mr-1">*</span>{tr("Mobile Number")}
                   </label>
                   <Input
                     value={formData.phonenumber}
@@ -1033,24 +1034,24 @@ export default function SetupStaffForm() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Gender</label>
+                  <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Gender")}</label>
                   <Select
                     value={formData.gender || "none"}
                     onValueChange={(v) => setFormData({ ...formData, gender: v === "none" ? "" : v })}
                   >
                     <SelectTrigger className="h-10 rounded-md border-slate-300 bg-white text-[#333333] focus:ring-0 placeholder:text-slate-400 text-sm">
-                      <SelectValue placeholder="Select gender" />
+                      <SelectValue placeholder={tr("Select gender")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="none">Not specified</SelectItem>
-                      <SelectItem value="Male">Male</SelectItem>
-                      <SelectItem value="Female">Female</SelectItem>
-                      <SelectItem value="Other">Other</SelectItem>
+                      <SelectItem value="none">{tr("Not specified")}</SelectItem>
+                      <SelectItem value="Male">{tr("Male")}</SelectItem>
+                      <SelectItem value="Female">{tr("Female")}</SelectItem>
+                      <SelectItem value="Other">{tr("Other")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Date of Birth</label>
+                  <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Date of Birth")}</label>
                   <Input
                     type="date"
                     value={formData.dob}
@@ -1063,7 +1064,7 @@ export default function SetupStaffForm() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="space-y-2">
-                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Blood Group</label>
+                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Blood Group")}</label>
                 <Input
                   value={formData.bloodGroup}
                   onChange={(e) => setFormData({ ...formData, bloodGroup: e.target.value })}
@@ -1072,31 +1073,31 @@ export default function SetupStaffForm() {
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Education</label>
+                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Education")}</label>
                 <Input
                   value={formData.education}
                   onChange={(e) => setFormData({ ...formData, education: e.target.value })}
-                  placeholder="e.g. MBA, B.Tech"
+                  placeholder={tr("e.g. MBA, B.Tech")}
                   className="h-10 rounded-md border-slate-300 bg-white text-[#333333] focus:ring-0 placeholder:text-slate-400 text-sm"
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Experience</label>
+                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Experience")}</label>
                 <Input
                   value={formData.totalExperience}
                   onChange={(e) => setFormData({ ...formData, totalExperience: e.target.value })}
-                  placeholder="e.g. 5 Years"
+                  placeholder={tr("e.g. 5 Years")}
                   className="h-10 rounded-md border-slate-300 bg-white text-[#333333] focus:ring-0 placeholder:text-slate-400 text-sm"
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Residential Phone</label>
+                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Residential Phone")}</label>
                 <Input
                   value={formData.residentialPhone}
                   onChange={(e) => setFormData({ ...formData, residentialPhone: digitsOnly(e.target.value, 10) })}
                   inputMode="numeric"
                   maxLength={10}
-                  placeholder="10 digit number"
+                  placeholder={tr("10 digit number")}
                   className="h-10 rounded-md border-slate-300 bg-white text-[#333333] focus:ring-0 placeholder:text-slate-400 text-sm"
                 />
               </div>
@@ -1104,22 +1105,22 @@ export default function SetupStaffForm() {
 
             <div className="space-y-4">
               <h3 className="text-sm font-semibold text-[#1a1a1a] flex items-center gap-2">
-                <AlertCircle className="h-4 w-4 text-orange-500" /> Emergency Contact
+                <AlertCircle className="h-4 w-4 text-orange-500" /> {tr("Emergency Contact")}
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="space-y-2">
-                  <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Contact Name</label>
+                  <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Contact Name")}</label>
                   <Input
-                    placeholder="Full Name"
+                    placeholder={tr("Full Name")}
                     value={formData.emergencyContact.name}
                     onChange={(e) => setFormData({ ...formData, emergencyContact: { ...formData.emergencyContact, name: e.target.value } })}
                     className="h-10 rounded-md border-slate-300 bg-white text-[#333333] focus:ring-0 placeholder:text-slate-400 text-sm"
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Contact Phone</label>
+                  <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Contact Phone")}</label>
                   <Input
-                    placeholder="10 digit number"
+                    placeholder={tr("10 digit number")}
                     value={formData.emergencyContact.phone}
                     onChange={(e) => setFormData({ ...formData, emergencyContact: { ...formData.emergencyContact, phone: digitsOnly(e.target.value, 10) } })}
                     inputMode="numeric"
@@ -1128,9 +1129,9 @@ export default function SetupStaffForm() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Relation</label>
+                  <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Relation")}</label>
                   <Input
-                    placeholder="e.g. Spouse"
+                    placeholder={tr("e.g. Spouse")}
                     value={formData.emergencyContact.relation}
                     onChange={(e) => setFormData({ ...formData, emergencyContact: { ...formData.emergencyContact, relation: e.target.value } })}
                     className="h-10 rounded-md border-slate-300 bg-white text-[#333333] focus:ring-0 placeholder:text-slate-400 text-sm"
@@ -1141,11 +1142,11 @@ export default function SetupStaffForm() {
 
             <div className="space-y-4">
               <h3 className="text-sm font-semibold text-[#1a1a1a] flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-primary" /> Residential Address
+                <MapPin className="h-4 w-4 text-primary" /> {tr("Residential Address")}
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                  <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Current Address</label>
+                  <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Current Address")}</label>
                   <Textarea
                     value={formData.address.current}
                     onChange={(e) => setFormData({ ...formData, address: { ...formData.address, current: e.target.value } })}
@@ -1153,7 +1154,7 @@ export default function SetupStaffForm() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Permanent Address</label>
+                  <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Permanent Address")}</label>
                   <Textarea
                     value={formData.address.permanent}
                     onChange={(e) => setFormData({ ...formData, address: { ...formData.address, permanent: e.target.value } })}
@@ -1165,11 +1166,11 @@ export default function SetupStaffForm() {
 
             {/* CRM-only fields — no HRMS equivalent to match, kept as their own section */}
             <div className="pt-8 border-t space-y-4">
-              <p className="text-sm font-bold text-slate-800">CRM Profile & Preferences</p>
+              <p className="text-sm font-bold text-slate-800">{tr("CRM Profile & Preferences")}</p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
                 <div className="space-y-2">
                   <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1 flex items-center gap-2">
-                    <MessageSquare className="h-4 w-4 text-slate-400" /> Skype
+                    <MessageSquare className="h-4 w-4 text-slate-400" /> {tr("Skype")}
                   </label>
                   <Input
                     value={formData.skype}
@@ -1181,7 +1182,7 @@ export default function SetupStaffForm() {
                 </div>
                 <div className="space-y-2">
                   <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1 flex items-center gap-2">
-                    <Facebook className="h-4 w-4 text-slate-400" /> Facebook
+                    <Facebook className="h-4 w-4 text-slate-400" /> {tr("Facebook")}
                   </label>
                   <Input
                     value={formData.facebook}
@@ -1193,7 +1194,7 @@ export default function SetupStaffForm() {
                 </div>
                 <div className="space-y-2">
                   <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1 flex items-center gap-2">
-                    <Linkedin className="h-4 w-4 text-slate-400" /> LinkedIn
+                    <Linkedin className="h-4 w-4 text-slate-400" /> {tr("LinkedIn")}
                   </label>
                   <Input
                     value={formData.linkedin}
@@ -1205,8 +1206,7 @@ export default function SetupStaffForm() {
                 </div>
                 <div className="space-y-2">
                   <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1 flex items-center gap-2">
-                    <Globe className="h-4 w-4 text-slate-400" /> Default
-                    Language
+                    <Globe className="h-4 w-4 text-slate-400" /> {tr("Default Language")}
                   </label>
                   <Select
                     value={formData.default_language}
@@ -1215,7 +1215,7 @@ export default function SetupStaffForm() {
                     }
                   >
                     <SelectTrigger className="h-10 rounded-md border-slate-300 bg-white text-[#333333] focus:ring-0 placeholder:text-slate-400 text-sm">
-                      <SelectValue placeholder="System Default" />
+                      <SelectValue placeholder={tr("System Default")} />
                     </SelectTrigger>
                     <SelectContent className="max-h-[300px]">
                       {LANGUAGES_WITH_SYSTEM_DEFAULT.map((lang) => (
@@ -1226,7 +1226,7 @@ export default function SetupStaffForm() {
                 </div>
                 <div className="space-y-2">
                   <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1 flex items-center gap-2">
-                    <Type className="h-4 w-4 text-slate-400" /> Direction
+                    <Type className="h-4 w-4 text-slate-400" /> {tr("Direction")}
                   </label>
                   <Select
                     value={formData.direction}
@@ -1235,20 +1235,20 @@ export default function SetupStaffForm() {
                     }
                   >
                     <SelectTrigger className="h-10 rounded-md border-slate-300 bg-white text-[#333333] focus:ring-0 placeholder:text-slate-400 text-sm">
-                      <SelectValue placeholder="System Default" />
+                      <SelectValue placeholder={tr("System Default")} />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="System Default">
-                        System Default
+                        {tr("System Default")}
                       </SelectItem>
-                      <SelectItem value="LTR">LTR</SelectItem>
-                      <SelectItem value="RTL">RTL</SelectItem>
+                      <SelectItem value="LTR">{tr("LTR")}</SelectItem>
+                      <SelectItem value="RTL">{tr("RTL")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2 md:col-span-2">
                   <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1 flex items-center gap-2">
-                    <Mail className="h-4 w-4 text-slate-400" /> Email Signature
+                    <Mail className="h-4 w-4 text-slate-400" /> {tr("Email Signature")}
                   </label>
                   <Textarea
                     value={formData.email_signature}
@@ -1269,7 +1269,7 @@ export default function SetupStaffForm() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-4">
                   <p className="text-sm font-bold text-slate-800">
-                    Member departments
+                    {tr("Member departments")}
                   </p>
                   <div className="space-y-3 bg-slate-50 p-4 rounded-lg border border-slate-200 border-dashed">
                     {departments.map((dept: any) => (
@@ -1308,7 +1308,7 @@ export default function SetupStaffForm() {
                     ))}
                     {departments.length === 0 && (
                       <p className="text-xs text-muted-foreground italic">
-                        No departments found. Create them in Setup.
+                        {tr("No departments found. Create them in Setup.")}
                       </p>
                     )}
                   </div>
@@ -1319,10 +1319,10 @@ export default function SetupStaffForm() {
                     <div className="space-y-1">
                       <p className="text-sm font-bold text-slate-800 flex items-center gap-2">
                         <Shield className="h-4 w-4 text-primary" />{" "}
-                        Administrator
+                        {tr("Administrator")}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        Full access to all modules and settings.
+                        {tr("Full access to all modules and settings.")}
                       </p>
                     </div>
                     <Switch
@@ -1338,10 +1338,10 @@ export default function SetupStaffForm() {
                   <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg border border-slate-200 hover:border-primary/20 transition-colors">
                     <div className="space-y-1">
                       <p className="text-sm font-bold text-slate-800">
-                        Send welcome email
+                        {tr("Send welcome email")}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        Send login details via email.
+                        {tr("Send login details via email.")}
                       </p>
                     </div>
                     <Checkbox
@@ -1358,7 +1358,7 @@ export default function SetupStaffForm() {
               {/* Password Section - Matches the bottom placement in reference */}
               <div className="space-y-2 pt-4 border-t">
                 <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">
-                  <span className="text-red-500 mr-1">*</span>Password
+                  <span className="text-red-500 mr-1">*</span>{tr("Password")}
                 </label>
                 <div className="relative group max-w-md">
                   <Input
@@ -1407,16 +1407,16 @@ export default function SetupStaffForm() {
           >
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               <div className="space-y-2">
-                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Branch</label>
+                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Branch")}</label>
                 <Select
                   value={formData.hrmsBranchId}
                   onValueChange={(v) => setFormData({ ...formData, hrmsBranchId: v })}
                 >
                   <SelectTrigger className="h-10 rounded-md border-slate-300 bg-white text-[#333333] focus:ring-0 placeholder:text-slate-400 text-sm">
-                    <SelectValue placeholder="Select branch" />
+                    <SelectValue placeholder={tr("Select branch")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="none">Not assigned</SelectItem>
+                    <SelectItem value="none">{tr("Not assigned")}</SelectItem>
                     {hrmsBranches.map((b: any) => (
                       <SelectItem key={b._id || b.id} value={b._id || b.id}>{b.name}</SelectItem>
                     ))}
@@ -1424,16 +1424,16 @@ export default function SetupStaffForm() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Department</label>
+                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Department")}</label>
                 <Select
                   value={formData.department}
                   onValueChange={(v) => setFormData({ ...formData, department: v })}
                 >
                   <SelectTrigger className="h-10 rounded-md border-slate-300 bg-white text-[#333333] focus:ring-0 placeholder:text-slate-400 text-sm">
-                    <SelectValue placeholder="Select department" />
+                    <SelectValue placeholder={tr("Select department")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="none">Not assigned</SelectItem>
+                    <SelectItem value="none">{tr("Not assigned")}</SelectItem>
                     {hrmsDepartments.map((d: any) => (
                       <SelectItem key={d._id || d.id} value={d._id || d.id}>{d.name}</SelectItem>
                     ))}
@@ -1441,16 +1441,16 @@ export default function SetupStaffForm() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Designation</label>
+                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Designation")}</label>
                 <Select
                   value={formData.designation}
                   onValueChange={(v) => setFormData({ ...formData, designation: v })}
                 >
                   <SelectTrigger className="h-10 rounded-md border-slate-300 bg-white text-[#333333] focus:ring-0 placeholder:text-slate-400 text-sm">
-                    <SelectValue placeholder="Select designation" />
+                    <SelectValue placeholder={tr("Select designation")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="none">Not assigned</SelectItem>
+                    <SelectItem value="none">{tr("Not assigned")}</SelectItem>
                     {hrmsDesignations.map((d: any) => (
                       <SelectItem key={d._id || d.id} value={d._id || d.id}>{d.name}</SelectItem>
                     ))}
@@ -1458,16 +1458,16 @@ export default function SetupStaffForm() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Work Shift</label>
+                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Work Shift")}</label>
                 <Select
                   value={formData.shiftId}
                   onValueChange={(v) => setFormData({ ...formData, shiftId: v })}
                 >
                   <SelectTrigger className="h-10 rounded-md border-slate-300 bg-white text-[#333333] focus:ring-0 placeholder:text-slate-400 text-sm">
-                    <SelectValue placeholder="Select shift" />
+                    <SelectValue placeholder={tr("Select shift")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="none">Not assigned</SelectItem>
+                    <SelectItem value="none">{tr("Not assigned")}</SelectItem>
                     {hrmsShifts.map((s: any) => (
                       <SelectItem key={s._id} value={s._id}>{s.name} ({s.startTime}-{s.endTime})</SelectItem>
                     ))}
@@ -1475,7 +1475,7 @@ export default function SetupStaffForm() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Joining Date</label>
+                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Joining Date")}</label>
                 <Input
                   type="date"
                   value={formData.joiningDate}
@@ -1490,31 +1490,31 @@ export default function SetupStaffForm() {
                 <div className="h-8 w-8 rounded-lg bg-primary text-white flex items-center justify-center shadow-sm">
                   <Zap className="h-5 w-5" />
                 </div>
-                <h3 className="text-sm font-semibold text-[#1a1a1a]">Employment Options</h3>
+                <h3 className="text-sm font-semibold text-[#1a1a1a]">{tr("Employment Options")}</h3>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                  <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Employment Type</label>
+                  <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Employment Type")}</label>
                   <Select
                     value={formData.employmentType || "none"}
                     onValueChange={(v) => setFormData({ ...formData, employmentType: v === "none" ? "" : v })}
                   >
                     <SelectTrigger className="h-10 rounded-md border-slate-300 bg-white text-[#333333] focus:ring-0 placeholder:text-slate-400 text-sm">
-                      <SelectValue placeholder="Select type" />
+                      <SelectValue placeholder={tr("Select type")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="none">Not specified</SelectItem>
-                      <SelectItem value="permanent">Permanent</SelectItem>
-                      <SelectItem value="contract">Contract</SelectItem>
-                      <SelectItem value="intern">Intern</SelectItem>
-                      <SelectItem value="probation">Probation</SelectItem>
+                      <SelectItem value="none">{tr("Not specified")}</SelectItem>
+                      <SelectItem value="permanent">{tr("Permanent")}</SelectItem>
+                      <SelectItem value="contract">{tr("Contract")}</SelectItem>
+                      <SelectItem value="intern">{tr("Intern")}</SelectItem>
+                      <SelectItem value="probation">{tr("Probation")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="flex flex-row items-center justify-between p-3 rounded-lg bg-white border border-slate-200 mt-5">
                   <div className="space-y-0.5">
-                    <label className="text-[13px] font-semibold text-[#333333]">Attendance Tracking</label>
-                    <p className="text-[10px] text-slate-500">Require biometrics/check-in</p>
+                    <label className="text-[13px] font-semibold text-[#333333]">{tr("Attendance Tracking")}</label>
+                    <p className="text-[10px] text-slate-500">{tr("Require biometrics/check-in")}</p>
                   </div>
                   <Checkbox
                     checked={formData.attendanceRequired}
@@ -1524,8 +1524,8 @@ export default function SetupStaffForm() {
                 </div>
                 <div className="flex flex-row items-center justify-between p-3 rounded-lg bg-white border border-slate-200">
                   <div className="space-y-0.5">
-                    <label className="text-[13px] font-semibold text-[#333333]">Is Salesperson</label>
-                    <p className="text-[10px] text-slate-500">Can be assigned to sales vouchers & invoices</p>
+                    <label className="text-[13px] font-semibold text-[#333333]">{tr("Is Salesperson")}</label>
+                    <p className="text-[10px] text-slate-500">{tr("Can be assigned to sales vouchers & invoices")}</p>
                   </div>
                   <Checkbox
                     checked={formData.isSalesperson}
@@ -1536,7 +1536,7 @@ export default function SetupStaffForm() {
               </div>
 
               <div className="space-y-3">
-                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Weekly Holidays</label>
+                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Weekly Holidays")}</label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-3">
                   {WEEKDAYS.map((day) => (
                     <div key={day} className="flex items-center gap-2 p-2 rounded-md border border-slate-100 bg-white">
@@ -1562,22 +1562,22 @@ export default function SetupStaffForm() {
                   <div className="h-8 w-8 rounded-lg gradient-primary text-white flex items-center justify-center shadow-sm">
                     <CreditCard className="h-5 w-5" />
                   </div>
-                  <h3 className="text-base font-semibold text-[#1a1a1a]">Bank Account Information</h3>
+                  <h3 className="text-base font-semibold text-[#1a1a1a]">{tr("Bank Account Information")}</h3>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Bank Name</label>
+                    <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Bank Name")}</label>
                     <Input
-                      placeholder="e.g. HDFC Bank"
+                      placeholder={tr("e.g. HDFC Bank")}
                       value={formData.bankInfo.bankName}
                       onChange={(e) => setFormData({ ...formData, bankInfo: { ...formData.bankInfo, bankName: e.target.value } })}
                       className="h-10 rounded-md border-slate-300 bg-white text-[#333333] focus:ring-0 placeholder:text-slate-400 text-sm"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">IFSC Code</label>
+                    <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("IFSC Code")}</label>
                     <Input
-                      placeholder="HDFC0001234"
+                      placeholder={tr("HDFC0001234")}
                       value={formData.bankInfo.ifscCode}
                       onChange={(e) => setFormData({ ...formData, bankInfo: { ...formData.bankInfo, ifscCode: upperAlnum(e.target.value, 11) } })}
                       maxLength={11}
@@ -1585,9 +1585,9 @@ export default function SetupStaffForm() {
                     />
                   </div>
                   <div className="space-y-2 md:col-span-2">
-                    <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Account Number</label>
+                    <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Account Number")}</label>
                     <Input
-                      placeholder="Enter full account number"
+                      placeholder={tr("Enter full account number")}
                       value={formData.bankInfo.accountNumber}
                       onChange={(e) => setFormData({ ...formData, bankInfo: { ...formData.bankInfo, accountNumber: digitsOnly(e.target.value, 18) } })}
                       inputMode="numeric"
@@ -1596,9 +1596,9 @@ export default function SetupStaffForm() {
                     />
                   </div>
                   <div className="space-y-2 md:col-span-2">
-                    <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Beneficiary Name</label>
+                    <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Beneficiary Name")}</label>
                     <Input
-                      placeholder="Name on account"
+                      placeholder={tr("Name on account")}
                       value={formData.bankInfo.accountName}
                       onChange={(e) => setFormData({ ...formData, bankInfo: { ...formData.bankInfo, accountName: e.target.value } })}
                       className="h-10 rounded-md border-slate-300 bg-white text-[#333333] focus:ring-0 placeholder:text-slate-400 text-sm"
@@ -1613,10 +1613,10 @@ export default function SetupStaffForm() {
                     <div className="h-8 w-8 rounded-lg bg-emerald-500 text-white flex items-center justify-center shadow-sm">
                       <Briefcase className="h-5 w-5" />
                     </div>
-                    <h3 className="text-base font-semibold text-[#1a1a1a]">Salary Configuration</h3>
+                    <h3 className="text-base font-semibold text-[#1a1a1a]">{tr("Salary Configuration")}</h3>
                   </div>
                   <div className="text-right">
-                    <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-widest">Total CTC</p>
+                    <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-widest">{tr("Total CTC")}</p>
                     <p className="text-xl font-bold text-emerald-600">₹{Number(formData.salaryAmount || 0).toLocaleString("en-IN")}</p>
                   </div>
                 </div>
@@ -1624,24 +1624,24 @@ export default function SetupStaffForm() {
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Pay Cycle</label>
+                      <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Pay Cycle")}</label>
                       <Select
                         value={formData.payType}
                         onValueChange={(v) => setFormData({ ...formData, payType: v })}
                       >
                         <SelectTrigger className="h-10 rounded-md border-slate-300 bg-white text-[#333333] focus:ring-0 placeholder:text-slate-400 text-sm">
-                          <SelectValue placeholder="Pay Type" />
+                          <SelectValue placeholder={tr("Pay Type")} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="Monthly">Monthly</SelectItem>
-                          <SelectItem value="Weekly">Weekly</SelectItem>
-                          <SelectItem value="Daily">Daily</SelectItem>
-                          <SelectItem value="Hourly">Hourly</SelectItem>
+                          <SelectItem value="Monthly">{tr("Monthly")}</SelectItem>
+                          <SelectItem value="Weekly">{tr("Weekly")}</SelectItem>
+                          <SelectItem value="Daily">{tr("Daily")}</SelectItem>
+                          <SelectItem value="Hourly">{tr("Hourly")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Base Salary (₹)</label>
+                      <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Base Salary (₹)")}</label>
                       <Input
                         type="number"
                         min={0}
@@ -1656,7 +1656,7 @@ export default function SetupStaffForm() {
                   {branchSalaryEnabled && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Salary Managed By</label>
+                      <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Salary Managed By")}</label>
                       <Select
                         value={formData.salaryManagedBy}
                         onValueChange={(v) =>
@@ -1669,28 +1669,28 @@ export default function SetupStaffForm() {
                         }
                       >
                         <SelectTrigger className="h-10 rounded-md border-slate-300 bg-white text-[#333333] focus:ring-0 placeholder:text-slate-400 text-sm">
-                          <SelectValue placeholder="Select" />
+                          <SelectValue placeholder={tr("Select")} />
                         </SelectTrigger>
                         <SelectContent>
                           {/* Stored value stays "screen_time" (the original HRMS's name for
                               "the company itself pays"); only the label is tenant-neutral. */}
-                          <SelectItem value="screen_time">Own Company (Internal)</SelectItem>
-                          <SelectItem value="branch">Branch</SelectItem>
+                          <SelectItem value="screen_time">{tr("Own Company (Internal)")}</SelectItem>
+                          <SelectItem value="branch">{tr("Branch")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     {formData.salaryManagedBy === "branch" && (
                       <div className="space-y-2">
-                        <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Managing Branch</label>
+                        <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Managing Branch")}</label>
                         <Select
                           value={formData.managingBranchId || "none"}
                           onValueChange={(v) => setFormData({ ...formData, managingBranchId: v === "none" ? "" : v })}
                         >
                           <SelectTrigger className="h-10 rounded-md border-slate-300 bg-white text-[#333333] focus:ring-0 placeholder:text-slate-400 text-sm">
-                            <SelectValue placeholder="Select branch" />
+                            <SelectValue placeholder={tr("Select branch")} />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="none">*None</SelectItem>
+                            <SelectItem value="none">{tr("*None")}</SelectItem>
                             {hrmsBranches.map((b: any) => (
                               <SelectItem key={b._id || b.id} value={b._id || b.id || ""}>{b.name}</SelectItem>
                             ))}
@@ -1706,11 +1706,11 @@ export default function SetupStaffForm() {
 
                   <div className="p-4 rounded-lg bg-white border border-slate-200 space-y-6">
                     <h4 className="text-xs font-semibold text-slate-700 flex items-center gap-2">
-                      <Info className="h-3.5 w-3.5 text-primary" /> Salary Breakdown
+                      <Info className="h-3.5 w-3.5 text-primary" /> {tr("Salary Breakdown")}
                     </h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <label className="text-[11px] font-bold text-slate-500 uppercase">Basic Salary</label>
+                        <label className="text-[11px] font-bold text-slate-500 uppercase">{tr("Basic Salary")}</label>
                         <Input
                           type="number"
                           min={0}
@@ -1721,7 +1721,7 @@ export default function SetupStaffForm() {
                         />
                       </div>
                       <div className="space-y-2">
-                        <label className="text-[11px] font-bold text-slate-500 uppercase">HRA</label>
+                        <label className="text-[11px] font-bold text-slate-500 uppercase">{tr("HRA")}</label>
                         <Input
                           type="number"
                           min={0}
@@ -1733,7 +1733,7 @@ export default function SetupStaffForm() {
                       </div>
                       <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-[auto_1fr_1fr] gap-4 p-3 rounded-md border border-slate-200 bg-slate-50/60">
                         <div className="space-y-2">
-                          <label className="text-[11px] font-bold text-slate-500 uppercase">PF Applicable</label>
+                          <label className="text-[11px] font-bold text-slate-500 uppercase">{tr("PF Applicable")}</label>
                           <div className="flex items-center gap-2 h-10">
                             <Switch
                               checked={!!formData.salaryConfig.pf.isIncluded}
@@ -1743,15 +1743,15 @@ export default function SetupStaffForm() {
                           </div>
                         </div>
                         <div className="space-y-2">
-                          <label className="text-[11px] font-bold text-slate-500 uppercase">PF Calculation</label>
+                          <label className="text-[11px] font-bold text-slate-500 uppercase">{tr("PF Calculation")}</label>
                           <select
                             value={formData.salaryConfig.pf.mode || "per_day"}
                             disabled={!formData.salaryConfig.pf.isIncluded}
                             onChange={(e) => setFormData({ ...formData, salaryConfig: { ...formData.salaryConfig, pf: { ...formData.salaryConfig.pf, mode: e.target.value as "fixed_monthly" | "per_day" } } })}
                             className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-[#333333] disabled:opacity-50"
                           >
-                            <option value="fixed_monthly">Fixed monthly</option>
-                            <option value="per_day">Per day</option>
+                            <option value="fixed_monthly">{tr("Fixed monthly")}</option>
+                            <option value="per_day">{tr("Per day")}</option>
                           </select>
                           <p className="text-[10px] text-slate-500">
                             {formData.salaryConfig.pf.mode === "fixed_monthly"
@@ -1761,7 +1761,7 @@ export default function SetupStaffForm() {
                         </div>
                         <div className="space-y-2">
                           <label className="text-[11px] font-bold text-slate-500 uppercase">
-                            PF (Employee) / {formData.salaryConfig.pf.mode === "fixed_monthly" ? "month" : "day"}
+                            {tr("PF (Employee) /")} {formData.salaryConfig.pf.mode === "fixed_monthly" ? "month" : "day"}
                           </label>
                           <Input
                             type="number"
@@ -1780,7 +1780,7 @@ export default function SetupStaffForm() {
                         </div>
                       </div>
                       <div className="space-y-2">
-                        <label className="text-[11px] font-bold text-slate-500 uppercase">ESIC</label>
+                        <label className="text-[11px] font-bold text-slate-500 uppercase">{tr("ESIC")}</label>
                         <Input
                           type="number"
                           min={0}
@@ -1805,9 +1805,9 @@ export default function SetupStaffForm() {
               {/* PAN Card */}
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">PAN Number</label>
+                  <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("PAN Number")}</label>
                   <Input
-                    placeholder="ABCDE1234F"
+                    placeholder={tr("ABCDE1234F")}
                     value={formData.legalDocuments.panNumber}
                     onChange={(e) => setFormData({ ...formData, legalDocuments: { ...formData.legalDocuments, panNumber: upperAlnum(e.target.value, 10) } })}
                     maxLength={10}
@@ -1831,7 +1831,7 @@ export default function SetupStaffForm() {
                     formData.legalDocuments.panUrl.toLowerCase().endsWith(".pdf") ? (
                       <div className="flex flex-col items-center gap-2">
                         <FileIcon className="h-10 w-10 text-red-500" />
-                        <span className="text-[10px] font-bold text-slate-600 px-4 text-center truncate w-full">PAN Document (PDF)</span>
+                        <span className="text-[10px] font-bold text-slate-600 px-4 text-center truncate w-full">{tr("PAN Document (PDF)")}</span>
                       </div>
                     ) : (
                       <img src={getFileUrl(formData.legalDocuments.panUrl)} alt="PAN" className="h-full w-full object-cover rounded-md" />
@@ -1839,7 +1839,7 @@ export default function SetupStaffForm() {
                   ) : (
                     <>
                       <div className="h-10 w-10 rounded-md bg-white shadow-sm flex items-center justify-center text-primary group-hover:scale-105 transition-transform"><Plus className="h-5 w-5" /></div>
-                      <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest">Upload PAN</span>
+                      <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest">{tr("Upload PAN")}</span>
                     </>
                   )}
                   {(panFile || formData.legalDocuments.panUrl) && (
@@ -1851,7 +1851,7 @@ export default function SetupStaffForm() {
                         setFormData({ ...formData, legalDocuments: { ...formData.legalDocuments, panUrl: "" } });
                       }}
                       className="absolute top-2 right-2 h-7 w-7 rounded-full bg-white/90 shadow-md flex items-center justify-center text-red-500 hover:bg-red-500 hover:text-white transition-all"
-                      aria-label="Remove PAN document"
+                      aria-label={tr("Remove PAN document")}
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -1863,7 +1863,7 @@ export default function SetupStaffForm() {
               {/* Aadhaar Card */}
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Aadhaar Number</label>
+                  <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Aadhaar Number")}</label>
                   <Input
                     placeholder="1234 5678 9012"
                     value={formData.legalDocuments.aadhaarNumber}
@@ -1890,7 +1890,7 @@ export default function SetupStaffForm() {
                     formData.legalDocuments.aadhaarUrl.toLowerCase().endsWith(".pdf") ? (
                       <div className="flex flex-col items-center gap-2">
                         <FileIcon className="h-10 w-10 text-red-500" />
-                        <span className="text-[10px] font-bold text-slate-600 px-4 text-center truncate w-full">Aadhaar Document (PDF)</span>
+                        <span className="text-[10px] font-bold text-slate-600 px-4 text-center truncate w-full">{tr("Aadhaar Document (PDF)")}</span>
                       </div>
                     ) : (
                       <img src={getFileUrl(formData.legalDocuments.aadhaarUrl)} alt="Aadhaar" className="h-full w-full object-cover rounded-md" />
@@ -1898,7 +1898,7 @@ export default function SetupStaffForm() {
                   ) : (
                     <>
                       <div className="h-10 w-10 rounded-md bg-white shadow-sm flex items-center justify-center text-emerald-500 group-hover:scale-105 transition-transform"><Plus className="h-5 w-5" /></div>
-                      <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest">Upload Aadhaar</span>
+                      <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest">{tr("Upload Aadhaar")}</span>
                     </>
                   )}
                   {(aadhaarFile || formData.legalDocuments.aadhaarUrl) && (
@@ -1910,7 +1910,7 @@ export default function SetupStaffForm() {
                         setFormData({ ...formData, legalDocuments: { ...formData.legalDocuments, aadhaarUrl: "" } });
                       }}
                       className="absolute top-2 right-2 h-7 w-7 rounded-full bg-white/90 shadow-md flex items-center justify-center text-red-500 hover:bg-red-500 hover:text-white transition-all"
-                      aria-label="Remove Aadhaar document"
+                      aria-label={tr("Remove Aadhaar document")}
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -1922,7 +1922,7 @@ export default function SetupStaffForm() {
               {/* Passport Photo */}
               <div className="space-y-4">
                 <div className="space-y-1.5">
-                  <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Passport Photo</label>
+                  <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Passport Photo")}</label>
                   <div className="h-10 w-full" />
                 </div>
                 <div
@@ -1936,7 +1936,7 @@ export default function SetupStaffForm() {
                   ) : (
                     <>
                       <div className="h-10 w-10 rounded-md bg-white shadow-sm flex items-center justify-center text-purple-500 group-hover:scale-105 transition-transform"><Plus className="h-5 w-5" /></div>
-                      <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest">Select Photo</span>
+                      <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest">{tr("Select Photo")}</span>
                     </>
                   )}
                   {(passportPhotoFile || formData.legalDocuments.passportPhotoUrl) && (
@@ -1948,14 +1948,14 @@ export default function SetupStaffForm() {
                         setFormData({ ...formData, legalDocuments: { ...formData.legalDocuments, passportPhotoUrl: "" } });
                       }}
                       className="absolute top-2 right-2 h-7 w-7 rounded-full bg-white/90 shadow-md flex items-center justify-center text-red-500 hover:bg-red-500 hover:text-white transition-all"
-                      aria-label="Remove passport photo"
+                      aria-label={tr("Remove passport photo")}
                     >
                       <X className="h-4 w-4" />
                     </button>
                   )}
                   <input id="setup-staff-passport-photo-upload" type="file" className="hidden" accept="image/*" onChange={(e) => setPassportPhotoFile(e.target.files?.[0] || null)} />
                 </div>
-                <p className="text-[10px] text-slate-500 italic text-center px-4">Used for official ID cards.</p>
+                <p className="text-[10px] text-slate-500 italic text-center px-4">{tr("Used for official ID cards.")}</p>
               </div>
             </div>
           </TabsContent>
@@ -1968,9 +1968,9 @@ export default function SetupStaffForm() {
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <div className="space-y-2">
-                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Salesperson Unique Code</label>
+                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Salesperson Unique Code")}</label>
                 <Input
-                  placeholder="e.g. SP-001"
+                  placeholder={tr("e.g. SP-001")}
                   value={formData.salespersonCode}
                   onChange={(e) => setFormData({ ...formData, salespersonCode: e.target.value })}
                   className="h-10 rounded-md border-slate-300 bg-white text-[#333333] focus:ring-0 placeholder:text-slate-400 text-sm"
@@ -1978,7 +1978,7 @@ export default function SetupStaffForm() {
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Salesperson Since</label>
+                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Salesperson Since")}</label>
                 <Input
                   type="date"
                   value={formData.salespersonSince}
@@ -1988,27 +1988,27 @@ export default function SetupStaffForm() {
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Salesperson Category</label>
+                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Salesperson Category")}</label>
                 <Select
                   value={formData.category}
                   onValueChange={(v) => setFormData({ ...formData, category: v })}
                 >
                   <SelectTrigger className="h-10 rounded-md border-slate-300 bg-white text-[#333333] focus:ring-0 placeholder:text-slate-400 text-sm">
-                    <SelectValue placeholder="Category" />
+                    <SelectValue placeholder={tr("Category")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="SALES EXECUTIVE">SALES EXECUTIVE</SelectItem>
-                    <SelectItem value="MANAGER">MANAGER</SelectItem>
-                    <SelectItem value="SENIOR EXECUTIVE">SENIOR EXECUTIVE</SelectItem>
-                    <SelectItem value="AREA MANAGER">AREA MANAGER</SelectItem>
-                    <SelectItem value="DIRECTOR">DIRECTOR</SelectItem>
+                    <SelectItem value="SALES EXECUTIVE">{tr("SALES EXECUTIVE")}</SelectItem>
+                    <SelectItem value="MANAGER">{tr("MANAGER")}</SelectItem>
+                    <SelectItem value="SENIOR EXECUTIVE">{tr("SENIOR EXECUTIVE")}</SelectItem>
+                    <SelectItem value="AREA MANAGER">{tr("AREA MANAGER")}</SelectItem>
+                    <SelectItem value="DIRECTOR">{tr("DIRECTOR")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Account Ledger Group</label>
+                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Account Ledger Group")}</label>
                 <Input
-                  placeholder="e.g. Sales Ledger"
+                  placeholder={tr("e.g. Sales Ledger")}
                   value={formData.accountGroup}
                   onChange={(e) => setFormData({ ...formData, accountGroup: e.target.value })}
                   className="h-10 rounded-md border-slate-300 bg-white text-[#333333] focus:ring-0 placeholder:text-slate-400 text-sm"
@@ -2016,9 +2016,9 @@ export default function SetupStaffForm() {
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Incentive Ledger Account</label>
+                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Incentive Ledger Account")}</label>
                 <Input
-                  placeholder="e.g. Sales Commission Expense"
+                  placeholder={tr("e.g. Sales Commission Expense")}
                   value={formData.incentiveAccount}
                   onChange={(e) => setFormData({ ...formData, incentiveAccount: e.target.value })}
                   className="h-10 rounded-md border-slate-300 bg-white text-[#333333] focus:ring-0 placeholder:text-slate-400 text-sm"
@@ -2026,10 +2026,10 @@ export default function SetupStaffForm() {
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Incentive Sharing %</label>
+                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Incentive Sharing %")}</label>
                 <Input
                   type="number"
-                  placeholder="Commission splitting share"
+                  placeholder={tr("Commission splitting share")}
                   value={formData.incentiveSharingPercent}
                   onChange={(e) => setFormData({ ...formData, incentiveSharingPercent: percent(e.target.value) })}
                   min={0}
@@ -2040,10 +2040,10 @@ export default function SetupStaffForm() {
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Primary Incentive %</label>
+                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Primary Incentive %")}</label>
                 <Input
                   type="number"
-                  placeholder="Direct commission earning share"
+                  placeholder={tr("Direct commission earning share")}
                   value={formData.primaryIncentivePercent}
                   onChange={(e) => setFormData({ ...formData, primaryIncentivePercent: percent(e.target.value) })}
                   min={0}
@@ -2054,16 +2054,16 @@ export default function SetupStaffForm() {
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Direct Reporting Manager</label>
+                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Direct Reporting Manager")}</label>
                 <Select
                   value={formData.underManagerId || "none"}
                   onValueChange={(v) => setFormData({ ...formData, underManagerId: v === "none" ? "" : v })}
                 >
                   <SelectTrigger className="h-10 rounded-md border-slate-300 bg-white text-[#333333] focus:ring-0 placeholder:text-slate-400 text-sm">
-                    <SelectValue placeholder="Select Direct Reporting Manager" />
+                    <SelectValue placeholder={tr("Select Direct Reporting Manager")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="none">No Manager (Top Level)</SelectItem>
+                    <SelectItem value="none">{tr("No Manager (Top Level)")}</SelectItem>
                     {salespersonManagers
                       .filter((m: any) => (m.userId?._id || m.userId?.id || m.userId) !== id)
                       .map((m: any) => (
@@ -2076,8 +2076,8 @@ export default function SetupStaffForm() {
               </div>
               <div className="flex flex-row items-center justify-between p-3 rounded-lg bg-white border border-slate-200 md:col-span-2">
                 <div className="space-y-0.5">
-                  <label className="text-[13px] font-semibold text-[#333333]">Is Manager Staff</label>
-                  <p className="text-[10px] text-slate-500">Allows other sales executives to report under them</p>
+                  <label className="text-[13px] font-semibold text-[#333333]">{tr("Is Manager Staff")}</label>
+                  <p className="text-[10px] text-slate-500">{tr("Allows other sales executives to report under them")}</p>
                 </div>
                 <Checkbox
                   checked={formData.isSalespersonManager}
@@ -2087,9 +2087,9 @@ export default function SetupStaffForm() {
                 />
               </div>
               <div className="space-y-2 md:col-span-2">
-                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">Additional Remarks / Other Information</label>
+                <label className="text-[13px] font-semibold text-[#333333] tracking-wider mb-1.5 block ml-1">{tr("Additional Remarks / Other Information")}</label>
                 <Textarea
-                  placeholder="Enter any other operational details, incentive remarks or notes..."
+                  placeholder={tr("Enter any other operational details, incentive remarks or notes...")}
                   rows={4}
                   value={formData.salespersonRemarks}
                   onChange={(e) => setFormData({ ...formData, salespersonRemarks: e.target.value })}
@@ -2108,14 +2108,14 @@ export default function SetupStaffForm() {
           >
             <div className="space-y-2 max-w-md">
               <label className="text-sm font-semibold text-slate-700">
-                Role
+                {tr("Role")}
               </label>
               <Select value={formData.role} onValueChange={handleRoleChange}>
                 <SelectTrigger className="h-10 border-slate-200">
-                  <SelectValue placeholder="Nothing selected" />
+                  <SelectValue placeholder={tr("Nothing selected")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="none">Nothing selected</SelectItem>
+                  <SelectItem value="none">{tr("Nothing selected")}</SelectItem>
                   {roles.map((role: any) => (
                     <SelectItem key={role._id} value={role._id}>
                       {role.name}
@@ -2133,7 +2133,7 @@ export default function SetupStaffForm() {
                       features
                     </TableHead>
                     <TableHead>
-                      Capabilities
+                      {tr("Capabilities")}
                     </TableHead>
                   </TableRow>
                 </TableHeader>
@@ -2188,10 +2188,10 @@ export default function SetupStaffForm() {
             <div>
               <h3 className="text-base font-bold text-foreground flex items-center gap-2">
                 <Users className="h-5 w-5 text-primary" />
-                Assign Specific Customers to this Staff Member
+                {tr("Assign Specific Customers to this Staff Member")}
               </h3>
               <p className="text-xs text-muted-foreground mt-1">
-                Select the customers this staff member is responsible for. If &quot;Customers &gt; View (Own)&quot; is checked on the Permissions tab, this staff member will <strong>only see these selected customers</strong> when they log in.
+                Select the customers this staff member is responsible for. If &quot;Customers &gt; View (Own)&quot; is checked on the Permissions tab, this staff member will <strong>{tr("only see these selected customers")}</strong> {tr("when they log in.")}
               </p>
             </div>
 
@@ -2200,7 +2200,7 @@ export default function SetupStaffForm() {
                 <div className="relative flex-1 max-w-md">
                   <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                   <Input
-                    placeholder="Search customers by company or contact name..."
+                    placeholder={tr("Search customers by company or contact name...")}
                     value={clientSearch}
                     onChange={(e) => setClientSearch(e.target.value)}
                     className="pl-9 h-10 border-slate-200"
@@ -2210,7 +2210,7 @@ export default function SetupStaffForm() {
 
                 <div className="flex items-center gap-3">
                   <span className="text-xs font-semibold text-slate-600">
-                    Selected: <span className="text-primary font-bold">{selectedClientIds.length}</span> / {clients.length}
+                    {tr("Selected:")} <span className="text-primary font-bold">{selectedClientIds.length}</span> / {clients.length}
                   </span>
                   {filteredClients.length > 0 && !fieldsDisabled && (
                     <Button
@@ -2241,11 +2241,11 @@ export default function SetupStaffForm() {
                   {isLoadingClients ? (
                     <div className="p-8 text-center text-sm text-muted-foreground">
                       <Loader2 className="h-5 w-5 animate-spin mx-auto mb-2" />
-                      Loading customers...
+                      {tr("Loading customers...")}
                     </div>
                   ) : filteredClients.length === 0 ? (
                     <div className="p-8 text-center text-sm text-muted-foreground">
-                      No customers found.
+                      {tr("No customers found.")}
                     </div>
                   ) : (
                     filteredClients.map((client: any) => {

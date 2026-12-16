@@ -59,6 +59,7 @@ import { useCurrency } from "@/context/CurrencyContext";
 import { useToast } from "@/hooks/use-toast";
 import { usePermissions } from "@/hooks/usePermissions";
 import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty } from "@/components/ui/table";
+import { tr } from "@/lib/i18nText";
 
 interface VendorDetail {
   _id: string;
@@ -141,7 +142,7 @@ const VendorView = () => {
     navigator.clipboard.writeText(text);
     setCopiedKey(label);
     toast({
-      title: "Copied to Clipboard",
+      title: tr("Copied to Clipboard"),
       description: `${label} has been copied.`,
     });
     setTimeout(() => setCopiedKey(null), 2000);
@@ -194,12 +195,12 @@ const VendorView = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["vendors", id] });
       queryClient.invalidateQueries({ queryKey: ["vendors"] });
-      toast({ title: "Success", description: "Vendor details updated successfully" });
+      toast({ title: tr("Success"), description: tr("Vendor details updated successfully") });
       setIsEditModalOpen(false);
     },
     onError: (err: any) => {
       toast({
-        title: "Update Failed",
+        title: tr("Update Failed"),
         description: err.response?.data?.message || "Failed to update vendor",
         variant: "destructive",
       });
@@ -227,22 +228,22 @@ const VendorView = () => {
   const handleSaveEdit = () => {
     const name = String(editFormData.company_name || "").trim();
     if (!name) {
-      toast({ title: "Error", description: "Company Name is required", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Company Name is required"), variant: "destructive" });
       return;
     }
     const pan = String(editFormData.pan_number || "").trim().toUpperCase();
     if (pan && !/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan)) {
-      toast({ title: "Error", description: "PAN Number must look like ABCDE1234F", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("PAN Number must look like ABCDE1234F"), variant: "destructive" });
       return;
     }
     const gst = String(editFormData.gst_number || "").trim().toUpperCase();
     if (gst) {
       if (!/^(0[1-9]|[12][0-9]|3[0-8]|97|99)[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(gst)) {
-        toast({ title: "Error", description: "GST Number must be a valid 15-character GSTIN", variant: "destructive" });
+        toast({ title: tr("Error"), description: tr("GST Number must be a valid 15-character GSTIN"), variant: "destructive" });
         return;
       }
       if (pan && gst.slice(2, 12) !== pan) {
-        toast({ title: "Error", description: "GST Number does not match the PAN number", variant: "destructive" });
+        toast({ title: tr("Error"), description: tr("GST Number does not match the PAN number"), variant: "destructive" });
         return;
       }
     }
@@ -269,7 +270,7 @@ const VendorView = () => {
   const handleRefresh = () => {
     refetchVendor();
     refetchPurchases();
-    toast({ title: "Refreshed", description: "Vendor data updated" });
+    toast({ title: tr("Refreshed"), description: tr("Vendor data updated") });
   };
 
   return (
@@ -285,11 +286,11 @@ const VendorView = () => {
               onClick={() => navigate("/admin/vendors")}
             >
               <ChevronLeft className="h-4 w-4" />
-              <span>Back to Vendors</span>
+              <span>{tr("Back to Vendors")}</span>
             </Button>
             <div className="h-5 w-px bg-slate-200" />
             <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-              Vendor Profile
+              {tr("Vendor Profile")}
             </div>
           </div>
 
@@ -302,7 +303,7 @@ const VendorView = () => {
               title="Refresh data"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline text-xs font-medium">Refresh</span>
+              <span className="hidden sm:inline text-xs font-medium">{tr("Refresh")}</span>
             </Button>
 
             {can("Vendors", "Edit") && (
@@ -312,7 +313,7 @@ const VendorView = () => {
                 onClick={openEditModal}
               >
                 <Pencil className="h-3.5 w-3.5" />
-                <span className="text-xs">Edit Vendor</span>
+                <span className="text-xs">{tr("Edit Vendor")}</span>
               </Button>
             )}
           </div>
@@ -332,12 +333,12 @@ const VendorView = () => {
           <Card className="rounded-2xl border-slate-200 shadow-sm">
             <CardContent className="p-16 text-center space-y-3">
               <AlertCircle className="h-12 w-12 text-slate-300 mx-auto" />
-              <h2 className="text-lg font-bold text-slate-800">Vendor Not Found</h2>
+              <h2 className="text-lg font-bold text-slate-800">{tr("Vendor Not Found")}</h2>
               <p className="text-sm text-slate-500 max-w-sm mx-auto">
-                The vendor profile you are trying to view does not exist or may have been deleted.
+                {tr("The vendor profile you are trying to view does not exist or may have been deleted.")}
               </p>
               <Button onClick={() => navigate("/admin/vendors")} className="mt-2">
-                Return to Vendors List
+                {tr("Return to Vendors List")}
               </Button>
             </CardContent>
           </Card>
@@ -359,11 +360,11 @@ const VendorView = () => {
                       </h1>
                       {vendor.gst_number ? (
                         <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-50 text-[11px] font-semibold gap-1">
-                          <CheckCircle2 className="h-3 w-3 text-emerald-600" /> GST Registered
+                          <CheckCircle2 className="h-3 w-3 text-emerald-600" /> {tr("GST Registered")}
                         </Badge>
                       ) : (
                         <Badge variant="outline" className="text-slate-500 border-slate-200 text-[11px]">
-                          Unregistered
+                          {tr("Unregistered")}
                         </Badge>
                       )}
                     </div>
@@ -372,7 +373,7 @@ const VendorView = () => {
                     <div className="flex flex-wrap items-center gap-y-1 gap-x-4 text-xs font-medium text-slate-500">
                       {vendor.vendor_reference && (
                         <span className="flex items-center gap-1">
-                          <span className="text-slate-400">Ref:</span>
+                          <span className="text-slate-400">{tr("Ref:")}</span>
                           <span className="font-semibold text-slate-700">{vendor.vendor_reference}</span>
                         </span>
                       )}
@@ -385,12 +386,12 @@ const VendorView = () => {
                       {vendor.branch && (
                         <span className="flex items-center gap-1">
                           <Building className="h-3.5 w-3.5 text-slate-400" />
-                          <span>Branch: {vendor.branch}</span>
+                          <span>{tr("Branch:")} {vendor.branch}</span>
                         </span>
                       )}
                       {vendor.sales_person && (
                         <span className="flex items-center gap-1">
-                          <span className="text-slate-400">Assigned:</span>
+                          <span className="text-slate-400">{tr("Assigned:")}</span>
                           <span className="font-semibold text-slate-700">{vendor.sales_person}</span>
                         </span>
                       )}
@@ -415,7 +416,7 @@ const VendorView = () => {
                     >
                       <a href={`mailto:${vendor.email}`}>
                         <Mail className="h-3.5 w-3.5 text-slate-400" />
-                        <span>Email</span>
+                        <span>{tr("Email")}</span>
                       </a>
                     </Button>
                   )}
@@ -429,14 +430,14 @@ const VendorView = () => {
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                      Total Bills
+                      {tr("Total Bills")}
                     </span>
                     <Receipt className="h-4 w-4 text-slate-400" />
                   </div>
                   <div className="text-xl font-black mt-2 text-slate-900">
                     {totals?.count ?? purchases.length ?? 0}
                   </div>
-                  <div className="text-[11px] text-slate-400 mt-0.5">Recorded purchase bills</div>
+                  <div className="text-[11px] text-slate-400 mt-0.5">{tr("Recorded purchase bills")}</div>
                 </CardContent>
               </Card>
 
@@ -444,14 +445,14 @@ const VendorView = () => {
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                      Taxable Value
+                      {tr("Taxable Value")}
                     </span>
                     <TrendingUp className="h-4 w-4 text-slate-400" />
                   </div>
                   <div className="text-xl font-black mt-2 text-slate-900">
                     {formatAmount(totals?.taxable ?? 0)}
                   </div>
-                  <div className="text-[11px] text-slate-400 mt-0.5">Base procurement amount</div>
+                  <div className="text-[11px] text-slate-400 mt-0.5">{tr("Base procurement amount")}</div>
                 </CardContent>
               </Card>
 
@@ -459,14 +460,14 @@ const VendorView = () => {
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                      Total GST
+                      {tr("Total GST")}
                     </span>
                     <ShieldCheck className="h-4 w-4 text-slate-400" />
                   </div>
                   <div className="text-xl font-black mt-2 text-slate-900">
                     {formatAmount(totals?.gst ?? 0)}
                   </div>
-                  <div className="text-[11px] text-slate-400 mt-0.5">Input tax credit</div>
+                  <div className="text-[11px] text-slate-400 mt-0.5">{tr("Input tax credit")}</div>
                 </CardContent>
               </Card>
 
@@ -474,14 +475,14 @@ const VendorView = () => {
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                      Total Spend
+                      {tr("Total Spend")}
                     </span>
                     <ShoppingBag className="h-4 w-4 text-slate-400" />
                   </div>
                   <div className="text-xl font-black mt-2 text-slate-900">
                     {formatAmount(totals?.total ?? 0)}
                   </div>
-                  <div className="text-[11px] text-slate-400 mt-0.5">Gross invoiced volume</div>
+                  <div className="text-[11px] text-slate-400 mt-0.5">{tr("Gross invoiced volume")}</div>
                 </CardContent>
               </Card>
 
@@ -489,7 +490,7 @@ const VendorView = () => {
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                      Outstanding
+                      {tr("Outstanding")}
                     </span>
                     <CreditCard className="h-4 w-4 text-amber-500" />
                   </div>
@@ -510,13 +511,13 @@ const VendorView = () => {
                   value="details"
                   className="rounded-lg text-xs font-semibold px-4 py-1.5 data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm"
                 >
-                  Overview & Details
+                  {tr("Overview & Details")}
                 </TabsTrigger>
                 <TabsTrigger
                   value="purchases"
                   className="rounded-lg text-xs font-semibold px-4 py-1.5 data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm gap-1.5"
                 >
-                  <span>Purchase Bills</span>
+                  <span>{tr("Purchase Bills")}</span>
                   <Badge variant="secondary" className="h-5 px-1.5 text-[10px] font-bold bg-slate-200/70 text-slate-700">
                     {purchases.length}
                   </Badge>
@@ -534,11 +535,11 @@ const VendorView = () => {
                         <div className="flex items-center justify-between">
                           <CardTitle className="text-sm font-bold text-slate-800 flex items-center gap-2">
                             <ShieldCheck className="h-4 w-4 text-primary" />
-                            Tax & Statutory Compliance
+                            {tr("Tax & Statutory Compliance")}
                           </CardTitle>
                           {vendor.gst_number && (
                             <Badge variant="outline" className="text-[10px] bg-white border-slate-200 text-slate-600 font-semibold">
-                              Regular Taxpayer
+                              {tr("Regular Taxpayer")}
                             </Badge>
                           )}
                         </div>
@@ -548,7 +549,7 @@ const VendorView = () => {
                         <div className="p-4 rounded-xl bg-slate-50/80 border border-slate-200/70 space-y-2">
                           <div className="flex items-center justify-between">
                             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                              GST Number (GSTIN)
+                              {tr("GST Number (GSTIN)")}
                             </span>
                             {vendor.gst_number && (
                               <Button
@@ -560,23 +561,23 @@ const VendorView = () => {
                                 {copiedKey === "GSTIN" ? (
                                   <>
                                     <Check className="h-3 w-3 text-emerald-600" />
-                                    <span className="text-emerald-600 font-semibold">Copied</span>
+                                    <span className="text-emerald-600 font-semibold">{tr("Copied")}</span>
                                   </>
                                 ) : (
                                   <>
                                     <Copy className="h-3 w-3" />
-                                    <span>Copy</span>
+                                    <span>{tr("Copy")}</span>
                                   </>
                                 )}
                               </Button>
                             )}
                           </div>
                           <div className="text-base font-mono font-bold text-slate-800 tracking-wider">
-                            {vendor.gst_number || <span className="text-slate-400 font-sans text-sm font-normal">Not Provided</span>}
+                            {vendor.gst_number || <span className="text-slate-400 font-sans text-sm font-normal">{tr("Not Provided")}</span>}
                           </div>
                           {gstState && (
                             <div className="text-xs text-slate-500 font-medium pt-1 border-t border-slate-200/50">
-                              Jurisdiction: <span className="font-semibold text-slate-700">{gstState}</span> (State Code {vendor.gst_number?.slice(0, 2)})
+                              {tr("Jurisdiction:")} <span className="font-semibold text-slate-700">{gstState}</span> {tr("(State Code")} {vendor.gst_number?.slice(0, 2)})
                             </div>
                           )}
                         </div>
@@ -585,7 +586,7 @@ const VendorView = () => {
                         <div className="p-4 rounded-xl bg-slate-50/80 border border-slate-200/70 space-y-2">
                           <div className="flex items-center justify-between">
                             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                              Permanent Account Number (PAN)
+                              {tr("Permanent Account Number (PAN)")}
                             </span>
                             {vendor.pan_number && (
                               <Button
@@ -597,29 +598,29 @@ const VendorView = () => {
                                 {copiedKey === "PAN" ? (
                                   <>
                                     <Check className="h-3 w-3 text-emerald-600" />
-                                    <span className="text-emerald-600 font-semibold">Copied</span>
+                                    <span className="text-emerald-600 font-semibold">{tr("Copied")}</span>
                                   </>
                                 ) : (
                                   <>
                                     <Copy className="h-3 w-3" />
-                                    <span>Copy</span>
+                                    <span>{tr("Copy")}</span>
                                   </>
                                 )}
                               </Button>
                             )}
                           </div>
                           <div className="text-base font-mono font-bold text-slate-800 tracking-wider">
-                            {vendor.pan_number || <span className="text-slate-400 font-sans text-sm font-normal">Not Provided</span>}
+                            {vendor.pan_number || <span className="text-slate-400 font-sans text-sm font-normal">{tr("Not Provided")}</span>}
                           </div>
                           <div className="text-xs text-slate-500 font-medium pt-1 border-t border-slate-200/50">
-                            Status: <span className="font-semibold text-slate-700">{vendor.pan_number ? "Verified Entity PAN" : "Pending Registration"}</span>
+                            {tr("Status:")} <span className="font-semibold text-slate-700">{vendor.pan_number ? "Verified Entity PAN" : "Pending Registration"}</span>
                           </div>
                         </div>
 
                         {/* Vendor Reference */}
                         <div>
                           <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-                            Vendor Reference
+                            {tr("Vendor Reference")}
                           </div>
                           <div className="text-sm font-semibold text-slate-700">
                             {vendor.vendor_reference || "—"}
@@ -629,7 +630,7 @@ const VendorView = () => {
                         {/* Connect Person */}
                         <div>
                           <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-                            Primary Contact Person
+                            {tr("Primary Contact Person")}
                           </div>
                           <div className="text-sm font-semibold text-slate-700">
                             {vendor.connect_person || "—"}
@@ -643,7 +644,7 @@ const VendorView = () => {
                       <CardHeader className="bg-slate-50/60 border-b border-slate-100 py-3.5 px-6">
                         <CardTitle className="text-sm font-bold text-slate-800 flex items-center gap-2">
                           <UserCheck className="h-4 w-4 text-primary" />
-                          Contact & Communication Details
+                          {tr("Contact & Communication Details")}
                         </CardTitle>
                       </CardHeader>
                       <CardContent className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -651,7 +652,7 @@ const VendorView = () => {
                         <div className="space-y-1.5">
                           <div className="flex items-center justify-between">
                             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                              Email Address
+                              {tr("Email Address")}
                             </span>
                             {vendor.email && (
                               <Button
@@ -660,7 +661,7 @@ const VendorView = () => {
                                 className="h-5 px-1 text-[10px] text-slate-400 hover:text-slate-700"
                                 onClick={() => copyToClipboard(vendor.email!, "Email")}
                               >
-                                <Copy className="h-2.5 w-2.5 mr-1" /> Copy
+                                <Copy className="h-2.5 w-2.5 mr-1" /> {tr("Copy")}
                               </Button>
                             )}
                           </div>
@@ -673,7 +674,7 @@ const VendorView = () => {
                               {vendor.email}
                             </a>
                           ) : (
-                            <span className="text-sm text-slate-400">Not Provided</span>
+                            <span className="text-sm text-slate-400">{tr("Not Provided")}</span>
                           )}
                         </div>
 
@@ -681,7 +682,7 @@ const VendorView = () => {
                         <div className="space-y-1.5">
                           <div className="flex items-center justify-between">
                             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                              Direct Phone / Mobile
+                              {tr("Direct Phone / Mobile")}
                             </span>
                             {vendor.phone_number && (
                               <Button
@@ -690,7 +691,7 @@ const VendorView = () => {
                                 className="h-5 px-1 text-[10px] text-slate-400 hover:text-slate-700"
                                 onClick={() => copyToClipboard(vendor.phone_number!, "Phone Number")}
                               >
-                                <Copy className="h-2.5 w-2.5 mr-1" /> Copy
+                                <Copy className="h-2.5 w-2.5 mr-1" /> {tr("Copy")}
                               </Button>
                             )}
                           </div>
@@ -709,7 +710,7 @@ const VendorView = () => {
                               />
                             </div>
                           ) : (
-                            <span className="text-sm text-slate-400">Not Provided</span>
+                            <span className="text-sm text-slate-400">{tr("Not Provided")}</span>
                           )}
                         </div>
 
@@ -718,7 +719,7 @@ const VendorView = () => {
                           <div className="flex items-center justify-between">
                             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                               <MapPin className="h-3.5 w-3.5 text-slate-400" />
-                              Registered Office / Warehouse Address
+                              {tr("Registered Office / Warehouse Address")}
                             </span>
                             {vendor.address && (
                               <Button
@@ -733,7 +734,7 @@ const VendorView = () => {
                                   rel="noopener noreferrer"
                                 >
                                   <ExternalLink className="h-3 w-3" />
-                                  <span>View on Google Maps</span>
+                                  <span>{tr("View on Google Maps")}</span>
                                 </a>
                               </Button>
                             )}
@@ -754,7 +755,7 @@ const VendorView = () => {
                         <div className="flex items-center justify-between">
                           <CardTitle className="text-sm font-bold text-slate-800 flex items-center gap-2">
                             <Landmark className="h-4 w-4 text-primary" />
-                            Banking & Settlement
+                            {tr("Banking & Settlement")}
                           </CardTitle>
                           {vendor.account_details && (
                             <Button
@@ -764,7 +765,7 @@ const VendorView = () => {
                               onClick={() => copyToClipboard(vendor.account_details!, "Bank Details")}
                             >
                               <Copy className="h-3 w-3" />
-                              <span>Copy</span>
+                              <span>{tr("Copy")}</span>
                             </Button>
                           )}
                         </div>
@@ -773,7 +774,7 @@ const VendorView = () => {
                         {vendor.account_details ? (
                           <div className="p-4 rounded-xl bg-gradient-to-br from-slate-50 to-slate-100/80 border border-slate-200 space-y-2">
                             <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                              Account Details
+                              {tr("Account Details")}
                             </div>
                             <div className="text-sm font-medium text-slate-800 whitespace-pre-wrap leading-relaxed font-mono">
                               {vendor.account_details}
@@ -782,7 +783,7 @@ const VendorView = () => {
                         ) : (
                           <div className="text-center py-6 text-slate-400 space-y-2">
                             <CreditCard className="h-8 w-8 mx-auto opacity-40" />
-                            <p className="text-xs">No banking details registered</p>
+                            <p className="text-xs">{tr("No banking details registered")}</p>
                             {can("Vendors", "Edit") && (
                               <Button
                                 variant="outline"
@@ -790,7 +791,7 @@ const VendorView = () => {
                                 className="h-7 text-xs font-semibold text-slate-600"
                                 onClick={openEditModal}
                               >
-                                + Add Bank Info
+                                {tr("+ Add Bank Info")}
                               </Button>
                             )}
                           </div>
@@ -803,13 +804,13 @@ const VendorView = () => {
                       <CardHeader className="bg-slate-50/60 border-b border-slate-100 py-3.5 px-6">
                         <CardTitle className="text-sm font-bold text-slate-800 flex items-center gap-2">
                           <Building2 className="h-4 w-4 text-primary" />
-                          Internal Assignment & Record
+                          {tr("Internal Assignment & Record")}
                         </CardTitle>
                       </CardHeader>
                       <CardContent className="p-6 space-y-4">
                         <div>
                           <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-                            Assigned Branch
+                            {tr("Assigned Branch")}
                           </div>
                           <div className="text-sm font-semibold text-slate-800 flex items-center gap-2">
                             <Building className="h-4 w-4 text-slate-400" />
@@ -819,7 +820,7 @@ const VendorView = () => {
 
                         <div className="pt-3 border-t border-slate-100">
                           <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-                            Assigned Sales Person
+                            {tr("Assigned Sales Person")}
                           </div>
                           <div className="text-sm font-semibold text-slate-800 flex items-center gap-2">
                             <UserCheck className="h-4 w-4 text-slate-400" />
@@ -830,7 +831,7 @@ const VendorView = () => {
                         {vendor.createdAt && (
                           <div className="pt-3 border-t border-slate-100">
                             <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-                              Vendor Registered On
+                              {tr("Vendor Registered On")}
                             </div>
                             <div className="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
                               <Calendar className="h-3.5 w-3.5 text-slate-400" />
@@ -841,7 +842,7 @@ const VendorView = () => {
 
                         <div className="pt-3 border-t border-slate-100">
                           <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-                            System Vendor ID
+                            {tr("System Vendor ID")}
                           </div>
                           <div className="flex items-center justify-between text-xs font-mono text-slate-500 bg-slate-50 p-2 rounded-lg border border-slate-200/60">
                             <span className="truncate">{vendor._id}</span>
@@ -871,7 +872,7 @@ const VendorView = () => {
                       <div className="flex items-center justify-between">
                         <CardTitle className="text-sm font-bold text-slate-800 flex items-center gap-2">
                           <FileText className="h-4 w-4 text-primary" />
-                          Purchase Invoices & Bills History
+                          {tr("Purchase Invoices & Bills History")}
                         </CardTitle>
                         <Button
                           size="sm"
@@ -880,7 +881,7 @@ const VendorView = () => {
                           onClick={() => navigate("/admin/purchases")}
                         >
                           <Plus className="h-3.5 w-3.5" />
-                          <span>New Bill</span>
+                          <span>{tr("New Bill")}</span>
                         </Button>
                       </div>
                     </CardHeader>
@@ -889,19 +890,19 @@ const VendorView = () => {
                         <Table>
                           <TableHeader>
                             <TableRow>
-                              <TableHead>Bill Ref</TableHead>
-                              <TableHead>Bill Date</TableHead>
-                              <TableHead>Taxable Amount</TableHead>
-                              <TableHead>GST Amount</TableHead>
-                              <TableHead>Total Amount</TableHead>
-                              <TableHead>Payment Status</TableHead>
+                              <TableHead>{tr("Bill Ref")}</TableHead>
+                              <TableHead>{tr("Bill Date")}</TableHead>
+                              <TableHead>{tr("Taxable Amount")}</TableHead>
+                              <TableHead>{tr("GST Amount")}</TableHead>
+                              <TableHead>{tr("Total Amount")}</TableHead>
+                              <TableHead>{tr("Payment Status")}</TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
                             {purchases.length === 0 ? (
                               <TableEmpty colSpan={6}>
                                 <FileText className="h-8 w-8 mx-auto mb-2 text-slate-300" />
-                                No purchases recorded from this vendor yet.
+                                {tr("No purchases recorded from this vendor yet.")}
                               </TableEmpty>
                             ) : (
                               purchases.map((p: any) => (
@@ -951,39 +952,39 @@ const VendorView = () => {
             <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
               <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
-                  <DialogTitle className="text-lg font-bold">Edit Vendor Profile</DialogTitle>
+                  <DialogTitle className="text-lg font-bold">{tr("Edit Vendor Profile")}</DialogTitle>
                 </DialogHeader>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
                   <div className="space-y-1.5 md:col-span-2">
-                    <Label className="text-xs font-bold text-slate-700">Company Name *</Label>
+                    <Label className="text-xs font-bold text-slate-700">{tr("Company Name *")}</Label>
                     <Input
                       value={editFormData.company_name || ""}
                       onChange={(e) => setEditFormData({ ...editFormData, company_name: e.target.value })}
-                      placeholder="e.g. Acme Supplies Pvt Ltd"
+                      placeholder={tr("e.g. Acme Supplies Pvt Ltd")}
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label className="text-xs font-bold text-slate-700">Vendor Reference</Label>
+                    <Label className="text-xs font-bold text-slate-700">{tr("Vendor Reference")}</Label>
                     <Input
                       value={editFormData.vendor_reference || ""}
                       onChange={(e) => setEditFormData({ ...editFormData, vendor_reference: e.target.value })}
-                      placeholder="e.g. VEN-001"
+                      placeholder={tr("e.g. VEN-001")}
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label className="text-xs font-bold text-slate-700">Primary Contact Person</Label>
+                    <Label className="text-xs font-bold text-slate-700">{tr("Primary Contact Person")}</Label>
                     <Input
                       value={editFormData.connect_person || ""}
                       onChange={(e) => setEditFormData({ ...editFormData, connect_person: e.target.value })}
-                      placeholder="e.g. John Doe"
+                      placeholder={tr("e.g. John Doe")}
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label className="text-xs font-bold text-slate-700">Phone Number</Label>
+                    <Label className="text-xs font-bold text-slate-700">{tr("Phone Number")}</Label>
                     <Input
                       value={editFormData.phone_number || ""}
                       onChange={(e) => setEditFormData({ ...editFormData, phone_number: e.target.value })}
@@ -992,7 +993,7 @@ const VendorView = () => {
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label className="text-xs font-bold text-slate-700">Email Address</Label>
+                    <Label className="text-xs font-bold text-slate-700">{tr("Email Address")}</Label>
                     <Input
                       type="email"
                       value={editFormData.email || ""}
@@ -1002,36 +1003,36 @@ const VendorView = () => {
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label className="text-xs font-bold text-slate-700">PAN Number</Label>
+                    <Label className="text-xs font-bold text-slate-700">{tr("PAN Number")}</Label>
                     <Input
                       value={editFormData.pan_number || ""}
                       onChange={(e) => setEditFormData({ ...editFormData, pan_number: e.target.value.toUpperCase() })}
-                      placeholder="e.g. ABCDE1234F"
+                      placeholder={tr("e.g. ABCDE1234F")}
                       maxLength={10}
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label className="text-xs font-bold text-slate-700">GST Number (GSTIN)</Label>
+                    <Label className="text-xs font-bold text-slate-700">{tr("GST Number (GSTIN)")}</Label>
                     <Input
                       value={editFormData.gst_number || ""}
                       onChange={(e) => setEditFormData({ ...editFormData, gst_number: e.target.value.toUpperCase() })}
-                      placeholder="e.g. 24ABCDE1234F1Z5"
+                      placeholder={tr("e.g. 24ABCDE1234F1Z5")}
                       maxLength={15}
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label className="text-xs font-bold text-slate-700">Assigned Branch</Label>
+                    <Label className="text-xs font-bold text-slate-700">{tr("Assigned Branch")}</Label>
                     <Select
                       value={editFormData.branch || "all"}
                       onValueChange={(val) => setEditFormData({ ...editFormData, branch: val === "all" ? "" : val })}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Select Branch" />
+                        <SelectValue placeholder={tr("Select Branch")} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="all">Unassigned / All</SelectItem>
+                        <SelectItem value="all">{tr("Unassigned / All")}</SelectItem>
                         {Array.isArray(branches) && branches.map((b: any) => (
                           <SelectItem key={b._id || b.id} value={b.name}>
                             {b.name}
@@ -1042,38 +1043,38 @@ const VendorView = () => {
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label className="text-xs font-bold text-slate-700">Sales Person</Label>
+                    <Label className="text-xs font-bold text-slate-700">{tr("Sales Person")}</Label>
                     <Input
                       value={editFormData.sales_person || ""}
                       onChange={(e) => setEditFormData({ ...editFormData, sales_person: e.target.value })}
-                      placeholder="e.g. Sales Executive"
+                      placeholder={tr("e.g. Sales Executive")}
                     />
                   </div>
 
                   <div className="space-y-1.5 md:col-span-2">
-                    <Label className="text-xs font-bold text-slate-700">Physical Address with State</Label>
+                    <Label className="text-xs font-bold text-slate-700">{tr("Physical Address with State")}</Label>
                     <Textarea
                       rows={2}
                       value={editFormData.address || ""}
                       onChange={(e) => setEditFormData({ ...editFormData, address: e.target.value })}
-                      placeholder="Street, City, State, Pincode"
+                      placeholder={tr("Street, City, State, Pincode")}
                     />
                   </div>
 
                   <div className="space-y-1.5 md:col-span-2">
-                    <Label className="text-xs font-bold text-slate-700">Account / Banking Details</Label>
+                    <Label className="text-xs font-bold text-slate-700">{tr("Account / Banking Details")}</Label>
                     <Textarea
                       rows={2}
                       value={editFormData.account_details || ""}
                       onChange={(e) => setEditFormData({ ...editFormData, account_details: e.target.value })}
-                      placeholder="Bank Name, A/C Number, IFSC Code, Branch"
+                      placeholder={tr("Bank Name, A/C Number, IFSC Code, Branch")}
                     />
                   </div>
                 </div>
 
                 <DialogFooter className="border-t pt-4">
                   <DialogClose asChild>
-                    <Button variant="outline">Cancel</Button>
+                    <Button variant="outline">{tr("Cancel")}</Button>
                   </DialogClose>
                   <Button onClick={handleSaveEdit} disabled={updateMutation.isPending}>
                     {updateMutation.isPending ? "Saving..." : "Save Changes"}

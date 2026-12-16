@@ -30,6 +30,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/hrms/components/ui/alert-dialog";
+import { tr } from "@/lib/i18nText";
 
 const ProfilePage: React.FC = () => {
   const { user, logout } = useAuth();
@@ -74,7 +75,7 @@ const ProfilePage: React.FC = () => {
                   {roleLabel}
                 </Badge>
                 <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Active Now</span>
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{tr("Active Now")}</span>
               </div>
             </div>
           </div>
@@ -86,7 +87,7 @@ const ProfilePage: React.FC = () => {
           <div className="space-y-4">
             <h2 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-6 flex items-center gap-2">
               <User className="h-3.5 w-3.5" />
-              Personal Details
+              {tr("Personal Details")}
             </h2>
             <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm p-3 space-y-1">
               <div className="flex items-center gap-4 p-4 rounded-3xl hover:bg-slate-50 transition-colors group">
@@ -94,7 +95,7 @@ const ProfilePage: React.FC = () => {
                   <Mail className="h-4 w-4 text-slate-400" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-[9px] font-bold text-slate-400 uppercase tracking-tight">Email</p>
+                  <p className="text-[9px] font-bold text-slate-400 uppercase tracking-tight">{tr("Email")}</p>
                   <p className="text-xs font-bold text-slate-700 truncate">{user.email}</p>
                 </div>
               </div>
@@ -104,7 +105,7 @@ const ProfilePage: React.FC = () => {
                   <Phone className="h-4 w-4 text-slate-400" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-[9px] font-bold text-slate-400 uppercase tracking-tight">Mobile</p>
+                  <p className="text-[9px] font-bold text-slate-400 uppercase tracking-tight">{tr("Mobile")}</p>
                   <p className="text-xs font-bold text-slate-700 truncate">{user.mobile || 'Not defined'}</p>
                 </div>
               </div>
@@ -114,8 +115,8 @@ const ProfilePage: React.FC = () => {
                   <Building2 className="h-4 w-4 text-slate-400" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-[9px] font-bold text-slate-400 uppercase tracking-tight">Department</p>
-                  <p className="text-xs font-bold text-slate-700 truncate">General Electronics</p>
+                  <p className="text-[9px] font-bold text-slate-400 uppercase tracking-tight">{tr("Department")}</p>
+                  <p className="text-xs font-bold text-slate-700 truncate">{tr("General Electronics")}</p>
                 </div>
               </div>
             </div>
@@ -125,7 +126,7 @@ const ProfilePage: React.FC = () => {
           <div className="space-y-4">
             <h2 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-6 flex items-center gap-2">
               <Settings className="h-3.5 w-3.5" />
-              Quick Actions
+              {tr("Quick Actions")}
             </h2>
             <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm p-3 space-y-1">
               <button
@@ -136,8 +137,8 @@ const ProfilePage: React.FC = () => {
                   <Settings className="h-4 w-4" />
                 </div>
                 <div className="flex-1 text-left">
-                  <p className="text-xs font-bold text-slate-700">Account Settings</p>
-                  <p className="text-[9px] font-medium text-slate-400">Manage your profile</p>
+                  <p className="text-xs font-bold text-slate-700">{tr("Account Settings")}</p>
+                  <p className="text-[9px] font-medium text-slate-400">{tr("Manage your profile")}</p>
                 </div>
                 <ChevronRight className="h-4 w-4 text-slate-300 group-hover:text-indigo-600 group-hover:translate-x-1 transition-all" />
               </button>
@@ -147,8 +148,8 @@ const ProfilePage: React.FC = () => {
                   <Bell className="h-4 w-4" />
                 </div>
                 <div className="flex-1 text-left">
-                  <p className="text-xs font-bold text-slate-700">Notifications</p>
-                  <p className="text-[9px] font-medium text-slate-400">Custom alert settings</p>
+                  <p className="text-xs font-bold text-slate-700">{tr("Notifications")}</p>
+                  <p className="text-[9px] font-medium text-slate-400">{tr("Custom alert settings")}</p>
                 </div>
                 <ChevronRight className="h-4 w-4 text-slate-300 group-hover:text-orange-500 group-hover:translate-x-1 transition-all" />
               </button>
@@ -161,8 +162,8 @@ const ProfilePage: React.FC = () => {
                   <LogOut className="h-4 w-4" />
                 </div>
                 <div className="flex-1 text-left">
-                  <p className="text-xs font-bold text-red-600">Sign Out</p>
-                  <p className="text-[9px] font-medium text-red-400/70">Securely exit session</p>
+                  <p className="text-xs font-bold text-red-600">{tr("Sign Out")}</p>
+                  <p className="text-[9px] font-medium text-red-400/70">{tr("Securely exit session")}</p>
                 </div>
                 <ChevronRight className="h-4 w-4 text-red-300 group-hover:text-red-500 group-hover:translate-x-1 transition-all" />
               </button>
@@ -177,21 +178,21 @@ const ProfilePage: React.FC = () => {
         <AlertDialogContent className="glass-deep border-0 rounded-[2.5rem] p-8">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-2xl font-black text-slate-800">
-              Confirm Logout
+              {tr("Confirm Logout")}
             </AlertDialogTitle>
             <AlertDialogDescription className="text-base font-medium text-slate-500 mt-2">
-              Are you sure you want to log out of the system?
+              {tr("Are you sure you want to log out of the system?")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="mt-8 gap-3">
             <AlertDialogCancel className="h-12 px-8 rounded-2xl border-slate-200 font-bold text-slate-600 hover:bg-slate-50 transition-all">
-              Cancel
+              {tr("Cancel")}
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={logout}
               className="h-12 px-8 rounded-2xl gradient-primary font-bold text-white shadow-lg shadow-indigo-200 border-0 hover:scale-105 active:scale-95 transition-all"
             >
-              Sign Out
+              {tr("Sign Out")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

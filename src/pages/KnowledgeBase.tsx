@@ -51,6 +51,7 @@ import ReactQuill from "react-quill";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 import "react-quill/dist/quill.snow.css";
+import { tr } from "@/lib/i18nText";
 
 
 const ARTICLE_SORT_KEYS = new Set(["article", "group", "published"]);
@@ -141,7 +142,7 @@ const KnowledgeBase = () => {
       queryClient.invalidateQueries({ queryKey: ["kb-groups"] });
       setIsAddGroupModalOpen(false);
       setNewGroupData({ name: "", color: "#000000", description: "", order: 1, disabled: false });
-      toast.success("Group created successfully");
+      toast.success(tr("Group created successfully"));
     },
     onError: (err: any) => toast.error(err.message || "Failed to create group")
   });
@@ -165,14 +166,14 @@ const KnowledgeBase = () => {
     mutationFn: (id: string) => supportService.deleteKBArticle(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["kb-articles"] });
-      toast.success("Article deleted successfully");
+      toast.success(tr("Article deleted successfully"));
     },
     onError: (err: any) => toast.error(err.message || "Failed to delete article")
   });
 
   const handleBulkAction = async () => {
     if (selectedArticles.length === 0) {
-      toast.error("No articles selected.");
+      toast.error(tr("No articles selected."));
       return;
     }
     setIsBulkLoading(true);
@@ -187,7 +188,7 @@ const KnowledgeBase = () => {
       setBulkActionOpen(false);
       setBulkState({ massDelete: false });
     } catch (err: any) {
-      toast.error("Failed to perform bulk action.");
+      toast.error(tr("Failed to perform bulk action."));
     } finally {
       setIsBulkLoading(false);
     }
@@ -236,7 +237,7 @@ const KnowledgeBase = () => {
         w.print();
       }
     } else if (action === "save") {
-      toast.success("Article content saved to draft");
+      toast.success(tr("Article content saved to draft"));
     } else if (action === "export-html") {
       const blob = new Blob([editor.root.innerHTML], { type: "text/html" });
       const url = URL.createObjectURL(blob);
@@ -341,100 +342,100 @@ const KnowledgeBase = () => {
           {/* FILE */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button type="button" className="cursor-pointer hover:bg-slate-100 px-2.5 h-full rounded transition-colors font-semibold">File</button>
+              <button type="button" className="cursor-pointer hover:bg-slate-100 px-2.5 h-full rounded transition-colors font-semibold">{tr("File")}</button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-48 text-xs">
-              <DropdownMenuItem onClick={() => onFileAction("save")} className="gap-2.5"><Save className="h-3.5 w-3.5" />Save Draft</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onFileAction("print")} className="gap-2.5"><Printer className="h-3.5 w-3.5" />Print</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onFileAction("save")} className="gap-2.5"><Save className="h-3.5 w-3.5" />{tr("Save Draft")}</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onFileAction("print")} className="gap-2.5"><Printer className="h-3.5 w-3.5" />{tr("Print")}</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => onFileAction("export-html")} className="gap-2.5"><FileText className="h-3.5 w-3.5" />Export as HTML</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onFileAction("export-txt")} className="gap-2.5"><FileType className="h-3.5 w-3.5" />Export as Text</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onFileAction("export-html")} className="gap-2.5"><FileText className="h-3.5 w-3.5" />{tr("Export as HTML")}</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onFileAction("export-txt")} className="gap-2.5"><FileType className="h-3.5 w-3.5" />{tr("Export as Text")}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
           {/* EDIT */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button type="button" className="cursor-pointer hover:bg-slate-100 px-2.5 h-full rounded transition-colors font-semibold">Edit</button>
+              <button type="button" className="cursor-pointer hover:bg-slate-100 px-2.5 h-full rounded transition-colors font-semibold">{tr("Edit")}</button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-48 text-xs">
-              <DropdownMenuItem onClick={() => onEditAction("undo")} className="gap-2.5"><Undo className="h-3.5 w-3.5" />Undo <span className="ml-auto text-slate-400">Ctrl+Z</span></DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onEditAction("redo")} className="gap-2.5"><Redo className="h-3.5 w-3.5" />Redo <span className="ml-auto text-slate-400">Ctrl+Y</span></DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onEditAction("undo")} className="gap-2.5"><Undo className="h-3.5 w-3.5" />{tr("Undo")} <span className="ml-auto text-slate-400">{tr("Ctrl+Z")}</span></DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onEditAction("redo")} className="gap-2.5"><Redo className="h-3.5 w-3.5" />{tr("Redo")} <span className="ml-auto text-slate-400">{tr("Ctrl+Y")}</span></DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => onEditAction("cut")} className="gap-2.5"><Scissors className="h-3.5 w-3.5" />Cut <span className="ml-auto text-slate-400">Ctrl+X</span></DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onEditAction("copy")} className="gap-2.5"><Copy className="h-3.5 w-3.5" />Copy <span className="ml-auto text-slate-400">Ctrl+C</span></DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onEditAction("paste")} className="gap-2.5"><ClipboardPaste className="h-3.5 w-3.5" />Paste <span className="ml-auto text-slate-400">Ctrl+V</span></DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onEditAction("cut")} className="gap-2.5"><Scissors className="h-3.5 w-3.5" />{tr("Cut")} <span className="ml-auto text-slate-400">{tr("Ctrl+X")}</span></DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onEditAction("copy")} className="gap-2.5"><Copy className="h-3.5 w-3.5" />{tr("Copy")} <span className="ml-auto text-slate-400">{tr("Ctrl+C")}</span></DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onEditAction("paste")} className="gap-2.5"><ClipboardPaste className="h-3.5 w-3.5" />{tr("Paste")} <span className="ml-auto text-slate-400">{tr("Ctrl+V")}</span></DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => onEditAction("select-all")} className="gap-2.5"><MoreHorizontal className="h-3.5 w-3.5" />Select All <span className="ml-auto text-slate-400">Ctrl+A</span></DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onEditAction("select-all")} className="gap-2.5"><MoreHorizontal className="h-3.5 w-3.5" />{tr("Select All")} <span className="ml-auto text-slate-400">{tr("Ctrl+A")}</span></DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => onEditAction("clear")} className="gap-2.5 text-rose-600"><Eraser className="h-3.5 w-3.5" />Clear All</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onEditAction("clear")} className="gap-2.5 text-rose-600"><Eraser className="h-3.5 w-3.5" />{tr("Clear All")}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
           {/* VIEW */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button type="button" className="cursor-pointer hover:bg-slate-100 px-2.5 h-full rounded transition-colors font-semibold">View</button>
+              <button type="button" className="cursor-pointer hover:bg-slate-100 px-2.5 h-full rounded transition-colors font-semibold">{tr("View")}</button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-48 text-xs">
-              <DropdownMenuItem onClick={() => onViewAction("zoom-in")} className="gap-2.5"><ZoomIn className="h-3.5 w-3.5" />Zoom In</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onViewAction("zoom-out")} className="gap-2.5"><ZoomOut className="h-3.5 w-3.5" />Zoom Out</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onViewAction("reset-zoom")} className="gap-2.5"><Eye className="h-3.5 w-3.5" />Reset Zoom (100%)</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onViewAction("zoom-in")} className="gap-2.5"><ZoomIn className="h-3.5 w-3.5" />{tr("Zoom In")}</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onViewAction("zoom-out")} className="gap-2.5"><ZoomOut className="h-3.5 w-3.5" />{tr("Zoom Out")}</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onViewAction("reset-zoom")} className="gap-2.5"><Eye className="h-3.5 w-3.5" />{tr("Reset Zoom (100%)")}</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => onViewAction("fullscreen")} className="gap-2.5"><Maximize2 className="h-3.5 w-3.5" />Toggle Fullscreen</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onViewAction("fullscreen")} className="gap-2.5"><Maximize2 className="h-3.5 w-3.5" />{tr("Toggle Fullscreen")}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
           {/* INSERT */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button type="button" className="cursor-pointer hover:bg-slate-100 px-2.5 h-full rounded transition-colors font-semibold">Insert</button>
+              <button type="button" className="cursor-pointer hover:bg-slate-100 px-2.5 h-full rounded transition-colors font-semibold">{tr("Insert")}</button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-48 text-xs">
-              <DropdownMenuItem onClick={() => onInsertAction("link")} className="gap-2.5"><Link className="h-3.5 w-3.5" />Link</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onInsertAction("image")} className="gap-2.5"><Image className="h-3.5 w-3.5" />Image (URL)</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onInsertAction("table")} className="gap-2.5"><Table className="h-3.5 w-3.5" />Table</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onInsertAction("link")} className="gap-2.5"><Link className="h-3.5 w-3.5" />{tr("Link")}</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onInsertAction("image")} className="gap-2.5"><Image className="h-3.5 w-3.5" />{tr("Image (URL)")}</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onInsertAction("table")} className="gap-2.5"><Table className="h-3.5 w-3.5" />{tr("Table")}</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => onInsertAction("hr")} className="gap-2.5"><Minus className="h-3.5 w-3.5" />Horizontal Rule</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onInsertAction("blockquote")} className="gap-2.5"><Quote className="h-3.5 w-3.5" />Block Quote</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onInsertAction("code")} className="gap-2.5"><Code className="h-3.5 w-3.5" />Code Block</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onInsertAction("hr")} className="gap-2.5"><Minus className="h-3.5 w-3.5" />{tr("Horizontal Rule")}</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onInsertAction("blockquote")} className="gap-2.5"><Quote className="h-3.5 w-3.5" />{tr("Block Quote")}</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onInsertAction("code")} className="gap-2.5"><Code className="h-3.5 w-3.5" />{tr("Code Block")}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
           {/* FORMAT */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button type="button" className="cursor-pointer hover:bg-slate-100 px-2.5 h-full rounded transition-colors font-semibold">Format</button>
+              <button type="button" className="cursor-pointer hover:bg-slate-100 px-2.5 h-full rounded transition-colors font-semibold">{tr("Format")}</button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-52 text-xs">
-              <DropdownMenuItem onClick={() => onFormat("bold", true)} className="gap-2.5 font-bold"><Bold className="h-3.5 w-3.5" />Bold <span className="ml-auto text-slate-400 font-normal">Ctrl+B</span></DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onFormat("italic", true)} className="gap-2.5 italic"><Italic className="h-3.5 w-3.5" />Italic <span className="ml-auto text-slate-400 font-normal">Ctrl+I</span></DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onFormat("underline", true)} className="gap-2.5 underline"><Underline className="h-3.5 w-3.5" />Underline <span className="ml-auto text-slate-400 font-normal">Ctrl+U</span></DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onFormat("strike", true)} className="gap-2.5 line-through"><Strikethrough className="h-3.5 w-3.5" />Strikethrough</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onFormat("bold", true)} className="gap-2.5 font-bold"><Bold className="h-3.5 w-3.5" />{tr("Bold")} <span className="ml-auto text-slate-400 font-normal">{tr("Ctrl+B")}</span></DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onFormat("italic", true)} className="gap-2.5 italic"><Italic className="h-3.5 w-3.5" />{tr("Italic")} <span className="ml-auto text-slate-400 font-normal">{tr("Ctrl+I")}</span></DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onFormat("underline", true)} className="gap-2.5 underline"><Underline className="h-3.5 w-3.5" />{tr("Underline")} <span className="ml-auto text-slate-400 font-normal">{tr("Ctrl+U")}</span></DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onFormat("strike", true)} className="gap-2.5 line-through"><Strikethrough className="h-3.5 w-3.5" />{tr("Strikethrough")}</DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuSub>
-                <DropdownMenuSubTrigger className="gap-2.5"><Type className="h-3.5 w-3.5" />Heading</DropdownMenuSubTrigger>
+                <DropdownMenuSubTrigger className="gap-2.5"><Type className="h-3.5 w-3.5" />{tr("Heading")}</DropdownMenuSubTrigger>
                 <DropdownMenuSubContent>
                   {[1,2,3,4,5,6].map(h => (
-                    <DropdownMenuItem key={h} onClick={() => onFormat("header", h)} className="gap-2 text-xs">Heading {h}</DropdownMenuItem>
+                    <DropdownMenuItem key={h} onClick={() => onFormat("header", h)} className="gap-2 text-xs">{tr("Heading")} {h}</DropdownMenuItem>
                   ))}
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => onFormat("header", false)} className="gap-2 text-xs">Normal text</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => onFormat("header", false)} className="gap-2 text-xs">{tr("Normal text")}</DropdownMenuItem>
                 </DropdownMenuSubContent>
               </DropdownMenuSub>
               <DropdownMenuSub>
-                <DropdownMenuSubTrigger className="gap-2.5"><AlignLeft className="h-3.5 w-3.5" />Alignment</DropdownMenuSubTrigger>
+                <DropdownMenuSubTrigger className="gap-2.5"><AlignLeft className="h-3.5 w-3.5" />{tr("Alignment")}</DropdownMenuSubTrigger>
                 <DropdownMenuSubContent>
-                  <DropdownMenuItem onClick={() => onFormat("align", false)} className="gap-2 text-xs"><AlignLeft className="h-3.5 w-3.5" />Left</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => onFormat("align", "center")} className="gap-2 text-xs"><AlignCenter className="h-3.5 w-3.5" />Center</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => onFormat("align", "right")} className="gap-2 text-xs"><AlignRight className="h-3.5 w-3.5" />Right</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => onFormat("align", "justify")} className="gap-2 text-xs"><AlignJustify className="h-3.5 w-3.5" />Justify</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => onFormat("align", false)} className="gap-2 text-xs"><AlignLeft className="h-3.5 w-3.5" />{tr("Left")}</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => onFormat("align", "center")} className="gap-2 text-xs"><AlignCenter className="h-3.5 w-3.5" />{tr("Center")}</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => onFormat("align", "right")} className="gap-2 text-xs"><AlignRight className="h-3.5 w-3.5" />{tr("Right")}</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => onFormat("align", "justify")} className="gap-2 text-xs"><AlignJustify className="h-3.5 w-3.5" />{tr("Justify")}</DropdownMenuItem>
                 </DropdownMenuSubContent>
               </DropdownMenuSub>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => onFormat("bold", false) && onFormat("italic", false) && onFormat("underline", false)} className="gap-2.5 text-slate-500"><Eraser className="h-3.5 w-3.5" />Clear Formatting</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onFormat("bold", false) && onFormat("italic", false) && onFormat("underline", false)} className="gap-2.5 text-slate-500"><Eraser className="h-3.5 w-3.5" />{tr("Clear Formatting")}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
           {/* TOOLS */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button type="button" className="cursor-pointer hover:bg-slate-100 px-2.5 h-full rounded transition-colors font-semibold">Tools</button>
+              <button type="button" className="cursor-pointer hover:bg-slate-100 px-2.5 h-full rounded transition-colors font-semibold">{tr("Tools")}</button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-48 text-xs">
               <DropdownMenuItem onClick={() => {
@@ -445,21 +446,21 @@ const KnowledgeBase = () => {
                   const chars = text.length;
                   toast.info(`Words: ${words} · Characters: ${chars - 1}`);
                 }
-              }} className="gap-2.5"><FileText className="h-3.5 w-3.5" />Word Count</DropdownMenuItem>
+              }} className="gap-2.5"><FileText className="h-3.5 w-3.5" />{tr("Word Count")}</DropdownMenuItem>
               <DropdownMenuItem onClick={() => {
                 const editor = quillRef.current?.getEditor();
                 if (!editor) return;
                 const range = editor.getSelection();
-                if (!range || range.length === 0) { toast.warning("Select text first"); return; }
+                if (!range || range.length === 0) { toast.warning(tr("Select text first")); return; }
                 const text = editor.getText(range.index, range.length);
                 editor.deleteText(range.index, range.length);
                 editor.insertText(range.index, text.toUpperCase());
-              }} className="gap-2.5"><Type className="h-3.5 w-3.5" />UPPERCASE</DropdownMenuItem>
+              }} className="gap-2.5"><Type className="h-3.5 w-3.5" />{tr("UPPERCASE")}</DropdownMenuItem>
               <DropdownMenuItem onClick={() => {
                 const editor = quillRef.current?.getEditor();
                 if (!editor) return;
                 const range = editor.getSelection();
-                if (!range || range.length === 0) { toast.warning("Select text first"); return; }
+                if (!range || range.length === 0) { toast.warning(tr("Select text first")); return; }
                 const text = editor.getText(range.index, range.length);
                 editor.deleteText(range.index, range.length);
                 editor.insertText(range.index, text.toLowerCase());
@@ -469,8 +470,8 @@ const KnowledgeBase = () => {
                 const editor = quillRef.current?.getEditor();
                 if (!editor) return;
                 const html = editor.root.innerHTML;
-                navigator.clipboard.writeText(html).then(() => toast.success("HTML copied to clipboard"));
-              }} className="gap-2.5"><Copy className="h-3.5 w-3.5" />Copy as HTML</DropdownMenuItem>
+                navigator.clipboard.writeText(html).then(() => toast.success(tr("HTML copied to clipboard")));
+              }} className="gap-2.5"><Copy className="h-3.5 w-3.5" />{tr("Copy as HTML")}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -490,13 +491,13 @@ const KnowledgeBase = () => {
               defaultValue="0"
               className="h-7 text-[11px] font-semibold bg-transparent border border-slate-200 rounded px-1 cursor-pointer outline-none hover:border-primary"
             >
-              <option value="0">Normal text</option>
-              <option value="1">Heading 1</option>
-              <option value="2">Heading 2</option>
-              <option value="3">Heading 3</option>
-              <option value="4">Heading 4</option>
-              <option value="5">Heading 5</option>
-              <option value="6">Heading 6</option>
+              <option value="0">{tr("Normal text")}</option>
+              <option value="1">{tr("Heading 1")}</option>
+              <option value="2">{tr("Heading 2")}</option>
+              <option value="3">{tr("Heading 3")}</option>
+              <option value="4">{tr("Heading 4")}</option>
+              <option value="5">{tr("Heading 5")}</option>
+              <option value="6">{tr("Heading 6")}</option>
             </select>
           </div>
           {/* Font size */}
@@ -506,10 +507,10 @@ const KnowledgeBase = () => {
               defaultValue=""
               className="h-7 text-[11px] font-semibold bg-transparent border border-slate-200 rounded px-1 cursor-pointer outline-none hover:border-primary"
             >
-              <option value="">Normal</option>
-              <option value="small">Small</option>
-              <option value="large">Large</option>
-              <option value="huge">Huge</option>
+              <option value="">{tr("Normal")}</option>
+              <option value="small">{tr("Small")}</option>
+              <option value="large">{tr("Large")}</option>
+              <option value="huge">{tr("Huge")}</option>
             </select>
           </div>
           {/* Bold / Italic / Underline / Strike */}
@@ -521,11 +522,11 @@ const KnowledgeBase = () => {
           </div>
           {/* Color */}
           <div className="flex items-center gap-0.5 pr-2 border-r border-slate-200 mr-1">
-            <label title="Text Color" className="flex items-center h-7 w-7 justify-center rounded hover:bg-primary/10 cursor-pointer">
+            <label title={tr("Text Color")} className="flex items-center h-7 w-7 justify-center rounded hover:bg-primary/10 cursor-pointer">
               <Palette className="h-3.5 w-3.5 text-slate-600" />
               <input type="color" className="sr-only" onChange={(e) => onFormat("color", e.target.value)} />
             </label>
-            <label title="Highlight Color" className="flex items-center h-7 w-7 justify-center rounded hover:bg-primary/10 cursor-pointer">
+            <label title={tr("Highlight Color")} className="flex items-center h-7 w-7 justify-center rounded hover:bg-primary/10 cursor-pointer">
               <span className="h-3.5 w-3.5 rounded text-[9px] font-black flex items-center justify-center bg-yellow-300">A</span>
               <input type="color" className="sr-only" defaultValue="#fef08a" onChange={(e) => onFormat("background", e.target.value)} />
             </label>
@@ -567,7 +568,7 @@ const KnowledgeBase = () => {
     <DashboardLayout>
       <div className="space-y-6 pb-20">
         <div className="flex items-center justify-between pt-4">
-          <h1 className="text-2xl font-bold text-slate-900">Knowledge Base</h1>
+          <h1 className="text-2xl font-bold text-slate-900">{tr("Knowledge Base")}</h1>
           <Dialog open={isNewArticleModalOpen} onOpenChange={(open) => {
             if (!open) {
               setEditingArticleId(null);
@@ -578,22 +579,22 @@ const KnowledgeBase = () => {
             <DialogTrigger asChild>
               <Button className="rounded-xl font-black gap-2 shadow-lg shadow-primary/20 px-6 h-11 uppercase text-xs tracking-widest">
                 <Plus className="h-4 w-4" />
-                New Article
+                {tr("New Article")}
               </Button>
             </DialogTrigger>
             <DialogContent className="max-w-3xl p-0 overflow-hidden border-none rounded-[2rem] shadow-2xl">
               <div className="bg-white px-8 py-6 text-slate-900 flex items-center justify-between border-b border-slate-100">
                 <div>
-                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Article Management</p>
+                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{tr("Article Management")}</p>
                   <DialogTitle className="text-2xl font-black tracking-tight">{editingArticleId ? "Edit Article" : "Create New Article"}</DialogTitle>
                 </div>
                 <BookOpen className="h-8 w-8 text-primary" />
               </div>
               <div className="p-8 space-y-6 max-h-[60vh] overflow-y-auto no-scrollbar bg-white">
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Subject *</Label>
+                  <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">{tr("Subject *")}</Label>
                   <Input
-                    placeholder="Enter article subject..."
+                    placeholder={tr("Enter article subject...")}
                     className="h-11 rounded-xl border-slate-200 bg-slate-50/50 font-bold focus:bg-white transition-all"
                     value={newArticleData.subject}
                     onChange={(e) => setNewArticleData({ ...newArticleData, subject: e.target.value })}
@@ -601,14 +602,14 @@ const KnowledgeBase = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Group *</Label>
+                  <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">{tr("Group *")}</Label>
                   <div className="flex gap-2">
                     <div className="flex-1">
                       <SearchableSelect
                         options={groups.map((g: any) => ({ label: g.name, value: g._id }))}
                         value={newArticleData.group}
                         onValueChange={(val) => setNewArticleData({ ...newArticleData, group: val })}
-                        placeholder="Select or search group..."
+                        placeholder={tr("Select or search group...")}
                         className="h-11 rounded-xl border-slate-200 bg-slate-50/50 font-bold"
                       />
                     </div>
@@ -631,7 +632,7 @@ const KnowledgeBase = () => {
                       checked={newArticleData.internal}
                       onCheckedChange={(val) => setNewArticleData({ ...newArticleData, internal: !!val })}
                     />
-                    <Label htmlFor="internal" className="text-[10px] font-black uppercase text-slate-600 tracking-widest cursor-pointer">Internal Article</Label>
+                    <Label htmlFor="internal" className="text-[10px] font-black uppercase text-slate-600 tracking-widest cursor-pointer">{tr("Internal Article")}</Label>
                   </div>
                   <div className="flex items-center gap-3">
                     <Checkbox
@@ -640,12 +641,12 @@ const KnowledgeBase = () => {
                       checked={newArticleData.disabled}
                       onCheckedChange={(val) => setNewArticleData({ ...newArticleData, disabled: !!val })}
                     />
-                    <Label htmlFor="disabled" className="text-[10px] font-black uppercase text-slate-600 tracking-widest cursor-pointer">Disabled</Label>
+                    <Label htmlFor="disabled" className="text-[10px] font-black uppercase text-slate-600 tracking-widest cursor-pointer">{tr("Disabled")}</Label>
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Article Description</Label>
+                  <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">{tr("Article Description")}</Label>
                   <div className="rich-editor-wrapper rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-sm">
                     <ArticleEditorToolbar
                       onFileAction={handleFileAction}
@@ -693,7 +694,7 @@ const KnowledgeBase = () => {
                       onChange={(val) => setNewArticleData(p => ({ ...p, description: val }))}
                       modules={QUILL_MODULES}
                       formats={QUILL_FORMATS}
-                      placeholder="Write article content here — use the menus and toolbar above to format your text..."
+                      placeholder={tr("Write article content here — use the menus and toolbar above to format your text...")}
                     />
                   </div>
                 </div>
@@ -711,7 +712,7 @@ const KnowledgeBase = () => {
                   }}
                   className="px-6 h-10 border-slate-200 hover:bg-white hover:border-slate-300 text-foreground font-semibold rounded-xl transition-all shadow-sm"
                 >
-                  Close
+                  {tr("Close")}
                 </Button>
                 <Button
                   onClick={() => createArticleMutation.mutate(newArticleData)}
@@ -732,8 +733,8 @@ const KnowledgeBase = () => {
             <DialogContent className="max-w-2xl max-h-[85vh] p-0 overflow-hidden border-none rounded-[2rem] shadow-2xl flex flex-col">
               <div className="bg-white px-8 py-6 text-slate-900 flex items-center justify-between border-b border-slate-100 shrink-0">
                 <div>
-                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Configuration</p>
-                  <DialogTitle className="text-2xl font-black tracking-tight">Add New Group</DialogTitle>
+                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{tr("Configuration")}</p>
+                  <DialogTitle className="text-2xl font-black tracking-tight">{tr("Add New Group")}</DialogTitle>
                 </div>
                 <div className="h-10 w-10 bg-primary/10 rounded-xl flex items-center justify-center">
                   <Plus className="h-6 w-6 text-primary" />
@@ -742,16 +743,16 @@ const KnowledgeBase = () => {
               <div className="p-8 space-y-5 bg-white overflow-y-auto">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Group Name *</Label>
+                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">{tr("Group Name *")}</Label>
                     <Input
-                      placeholder="e.g. Technical Support"
+                      placeholder={tr("e.g. Technical Support")}
                       className="h-11 rounded-xl border-slate-200 font-bold"
                       value={newGroupData.name}
                       onChange={(e) => setNewGroupData({ ...newGroupData, name: e.target.value })}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Color</Label>
+                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">{tr("Color")}</Label>
                     <div className="flex gap-2">
                       <Input
                         type="color"
@@ -770,7 +771,7 @@ const KnowledgeBase = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Short Description</Label>
+                  <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">{tr("Short Description")}</Label>
                   <div className="rich-editor-wrapper rounded-2xl border border-slate-200 overflow-hidden bg-white">
                     <ArticleEditorToolbar
                       onFileAction={handleFileAction}
@@ -790,14 +791,14 @@ const KnowledgeBase = () => {
                       onChange={(val) => setNewGroupData(p => ({ ...p, description: val }))}
                       modules={QUILL_MODULES}
                       formats={QUILL_FORMATS}
-                      placeholder="Brief description of this group..."
+                      placeholder={tr("Brief description of this group...")}
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Order</Label>
+                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">{tr("Order")}</Label>
                     <Input
                       type="number"
                       className="h-11 rounded-xl border-slate-200 font-bold"
@@ -813,14 +814,14 @@ const KnowledgeBase = () => {
                         checked={newGroupData.disabled}
                         onCheckedChange={(val) => setNewGroupData({ ...newGroupData, disabled: !!val })}
                       />
-                      <Label htmlFor="group-disabled" className="text-[10px] font-black uppercase text-slate-600 tracking-widest cursor-pointer">Disabled</Label>
+                      <Label htmlFor="group-disabled" className="text-[10px] font-black uppercase text-slate-600 tracking-widest cursor-pointer">{tr("Disabled")}</Label>
                     </div>
                   </div>
                 </div>
-                <p className="text-[10px] text-slate-400 font-bold uppercase italic">* All articles in this group will be hidden if disabled is checked</p>
+                <p className="text-[10px] text-slate-400 font-bold uppercase italic">{tr("* All articles in this group will be hidden if disabled is checked")}</p>
               </div>
               <div className="p-6 bg-slate-50 border-t border-slate-100 flex justify-end gap-3 shrink-0">
-                <Button variant="outline" onClick={() => { setIsAddGroupModalOpen(false); setNewGroupData({ name: "", color: "#000000", description: "", order: 1, disabled: false }); }} className="rounded-xl font-black uppercase text-[10px] tracking-widest h-10 px-6">Close</Button>
+                <Button variant="outline" onClick={() => { setIsAddGroupModalOpen(false); setNewGroupData({ name: "", color: "#000000", description: "", order: 1, disabled: false }); }} className="rounded-xl font-black uppercase text-[10px] tracking-widest h-10 px-6">{tr("Close")}</Button>
                 <Button
                   onClick={() => createGroupMutation.mutate(newGroupData)}
                   disabled={!newGroupData.name || createGroupMutation.isPending}
@@ -850,13 +851,13 @@ const KnowledgeBase = () => {
                     <SelectItem value="25">25</SelectItem>
                     <SelectItem value="50">50</SelectItem>
                     <SelectItem value="100">100</SelectItem>
-                    <SelectItem value="All">All</SelectItem>
+                    <SelectItem value="All">{tr("All")}</SelectItem>
                   </SelectContent>
                 </Select>
 
                 <Dialog open={bulkActionOpen} onOpenChange={(open) => {
                   if (open && selectedArticles.length === 0) {
-                    toast.error("Please select at least one article first.");
+                    toast.error(tr("Please select at least one article first."));
                     return;
                   }
                   setBulkState({ massDelete: false }); // clear unsaved bulk choices on open/close
@@ -865,12 +866,12 @@ const KnowledgeBase = () => {
                   <DialogTrigger asChild>
                     <Button variant="outline" size="sm" className="h-8 px-4 gap-2 text-xs font-bold uppercase tracking-wider hover:bg-transparent">
                       <Zap className="h-3.5 w-3.5 text-primary" />
-                      Bulk Actions
+                      {tr("Bulk Actions")}
                     </Button>
                   </DialogTrigger>
                   <DialogContent className="max-w-md">
                     <DialogHeader>
-                      <DialogTitle>Bulk Actions</DialogTitle>
+                      <DialogTitle>{tr("Bulk Actions")}</DialogTitle>
                     </DialogHeader>
                     <div className="space-y-5 pt-4">
                       <div className="flex items-center space-x-2">
@@ -880,7 +881,7 @@ const KnowledgeBase = () => {
                           checked={bulkState.massDelete}
                           onCheckedChange={(checked) => setBulkState({ ...bulkState, massDelete: checked as boolean })}
                         />
-                        <Label htmlFor="massDelete" className="text-red-600 font-bold">Mass Delete</Label>
+                        <Label htmlFor="massDelete" className="text-red-600 font-bold">{tr("Mass Delete")}</Label>
                       </div>
                       <Button
                         onClick={handleBulkAction}
@@ -897,26 +898,26 @@ const KnowledgeBase = () => {
                   <DropdownMenuTrigger asChild>
                     <Button variant="outline" size="sm" className="h-8 gap-2 text-xs font-bold uppercase tracking-wider hover:bg-transparent">
                       <Download className="h-3.5 w-3.5" />
-                      Export
+                      {tr("Export")}
                       <ChevronDown className="h-3 w-3 opacity-50" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="start" className="w-40">
                     <DropdownMenuItem className="gap-3 cursor-pointer text-xs font-bold">
                       <FileSpreadsheet className="h-4 w-4 text-green-600" />
-                      <span>Excel</span>
+                      <span>{tr("Excel")}</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem className="gap-3 cursor-pointer text-xs font-bold">
                       <FileJson className="h-4 w-4 text-blue-600" />
-                      <span>CSV</span>
+                      <span>{tr("CSV")}</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem className="gap-3 cursor-pointer text-xs font-bold">
                       <FileType className="h-4 w-4 text-red-600" />
-                      <span>PDF</span>
+                      <span>{tr("PDF")}</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem className="gap-3 cursor-pointer text-xs font-bold">
                       <Printer className="h-4 w-4 text-gray-600" />
-                      <span>Print</span>
+                      <span>{tr("Print")}</span>
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -925,7 +926,7 @@ const KnowledgeBase = () => {
               <div className="relative group w-full sm:w-auto">
                 <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-muted-foreground" />
                 <Input
-                  placeholder="Search..."
+                  placeholder={tr("Search...")}
                   className="pl-8 h-8 w-full sm:w-[200px] text-xs"
                   value={search}
                   onChange={(e) => {
@@ -948,10 +949,10 @@ const KnowledgeBase = () => {
                       />
                     </TableHead>
                     <TableHead className="w-10">#</TableHead>
-                    <TableHead {...tableSort.headProps("article")}>Article Name</TableHead>
-                    <TableHead {...tableSort.headProps("group")}>Group</TableHead>
-                    <TableHead {...tableSort.headProps("published")}>Date Published</TableHead>
-                    <TableHead className={STICKY_ACTION_HEAD}>Options</TableHead>
+                    <TableHead {...tableSort.headProps("article")}>{tr("Article Name")}</TableHead>
+                    <TableHead {...tableSort.headProps("group")}>{tr("Group")}</TableHead>
+                    <TableHead {...tableSort.headProps("published")}>{tr("Date Published")}</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>{tr("Options")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -964,7 +965,7 @@ const KnowledgeBase = () => {
                       </TableRow>
                     ))
                   ) : paginatedArticles.length === 0 ? (
-                    <TableEmpty colSpan={6}>No articles found.</TableEmpty>
+                    <TableEmpty colSpan={6}>{tr("No articles found.")}</TableEmpty>
                   ) : (
                     paginatedArticles.map((article: any, index) => (
                       <TableRow key={article._id} className="cursor-pointer">

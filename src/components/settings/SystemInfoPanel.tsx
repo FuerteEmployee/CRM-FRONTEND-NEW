@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { settingsService } from "@/api/services/settings.service";
 import { formatDateTime } from "@/lib/dateFormat";
+import { tr } from "@/lib/i18nText";
 
 // Setup > Settings > System/Server Information — live values from
 // GET /api/settings/system-info (server internals only for the super admin).
@@ -31,19 +32,19 @@ export const SystemInfoPanel = () => {
       <div className="flex justify-end px-4 pt-3">
         <Button variant="ghost" size="sm" className="gap-1.5 h-8" onClick={() => refetch()} disabled={isFetching}>
           <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? "animate-spin" : ""}`} />
-          Refresh
+          {tr("Refresh")}
         </Button>
       </div>
       {isLoading ? (
-        <p className="p-6 text-sm text-muted-foreground">Loading…</p>
+        <p className="p-6 text-sm text-muted-foreground">{tr("Loading…")}</p>
       ) : isError ? (
-        <p className="p-6 text-sm text-destructive">Could not load system information.</p>
+        <p className="p-6 text-sm text-destructive">{tr("Could not load system information.")}</p>
       ) : (
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-[300px]">Variable Name</TableHead>
-              <TableHead>Value</TableHead>
+              <TableHead className="w-[300px]">{tr("Variable Name")}</TableHead>
+              <TableHead>{tr("Value")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

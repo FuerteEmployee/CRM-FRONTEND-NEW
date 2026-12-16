@@ -23,6 +23,7 @@ import { priceSheetNote } from "./catalogAdd";
 import { ActionIcon } from "./ActionIcon";
 import { poItemActions } from "./poActions";
 import { catalogNoError, cleanSeriesName, gstWarning, hsnError, reuseSeries, seriesNameError, unitError, yCodeError } from "./poValidation";
+import { tr } from "@/lib/i18nText";
 
 // The PO module's own item list + price master (backend PoItem). Separate
 // from the CRM Items module (/admin/items): nothing is read from or written
@@ -161,11 +162,11 @@ export const PoItemsTab = () => {
     },
     onSuccess: (res: any, f) => {
       toast({ title: f._id ? "PO item updated" : "PO item added", description: res?.category ? `Series: ${res.category}` : undefined });
-      (res?.warnings || []).forEach((w: string) => toast({ title: "Please check", description: w }));
+      (res?.warnings || []).forEach((w: string) => toast({ title: tr("Please check"), description: w }));
       setEditing(null);
       refresh();
     },
-    onError: (err: any) => toast({ title: "Could not save", description: err.message, variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Could not save"), description: err.message, variant: "destructive" }),
   });
 
   const activeMutation = useMutation({
@@ -174,14 +175,14 @@ export const PoItemsTab = () => {
       toast({ title: res.active ? "Switched on" : "Switched off", description: res.active ? `${res.name} can be picked on new POs.` : `${res.name} is hidden from new POs.` });
       refresh();
     },
-    onError: (err: any) => toast({ title: "Could not change", description: err.message, variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Could not change"), description: err.message, variant: "destructive" }),
   });
 
   // Delete, or — for an item already used on a PO — offer to switch it off.
   const deleteMutation = useMutation({
     mutationFn: (it: any) => purchaseOrderService.deleteItem(it._id),
     onSuccess: () => {
-      toast({ title: "PO item deleted" });
+      toast({ title: tr("PO item deleted") });
       refresh();
     },
     onError: (err: any, it: any) => {
@@ -189,7 +190,7 @@ export const PoItemsTab = () => {
         activeMutation.mutate({ id: it._id, on: false });
         return;
       }
-      toast({ title: "Could not delete", description: err.message, variant: "destructive" });
+      toast({ title: tr("Could not delete"), description: err.message, variant: "destructive" });
     },
   });
 
@@ -208,7 +209,7 @@ export const PoItemsTab = () => {
   const defaultFormSeries = current !== ALL && current !== NONE ? current : (seriesData?.resolved && seriesNames.includes(seriesData.resolved) ? seriesData.resolved : seriesNames[0]) || NEW_SERIES;
 
   const seriesButtons = (
-    <nav aria-label="Series" className="space-y-0.5" data-testid="po-series-panel">
+    <nav aria-label={tr("Series")} className="space-y-0.5" data-testid="po-series-panel">
       {[{ name: ALL, count: seriesData?.total ?? 0 }, ...seriesList, ...(seriesData?.none ? [{ name: NONE, count: seriesData.none }] : [])].map((s) => {
         const on = s.name === current;
         return (
@@ -235,7 +236,7 @@ export const PoItemsTab = () => {
         <div className="flex flex-wrap gap-2">
           {canManage && (
             <Button className="gap-2" onClick={() => setEditing(emptyForm(defaultFormSeries))}>
-              <Plus className="h-4 w-4" /> Add item
+              <Plus className="h-4 w-4" /> {tr("Add item")}
             </Button>
           )}
           {canManage && <PriceListImportDialog onDone={refresh} existingSeries={seriesNames} />}
@@ -268,36 +269,36 @@ export const PoItemsTab = () => {
               {/* Small screens: the series panel becomes this dropdown above the table. */}
               <div className="lg:hidden">
                 <Select value={current} onValueChange={pickSeries}>
-                  <SelectTrigger className="w-full h-9" aria-label="Series"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="w-full h-9" aria-label={tr("Series")}><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value={ALL}>All series ({seriesData?.total ?? 0})</SelectItem>
+                    <SelectItem value={ALL}>{tr("All series (")}{seriesData?.total ?? 0})</SelectItem>
                     {seriesList.map((s) => <SelectItem key={s.name} value={s.name}>{s.name} ({s.count})</SelectItem>)}
-                    {seriesData?.none ? <SelectItem value={NONE}>No series ({seriesData.none})</SelectItem> : null}
+                    {seriesData?.none ? <SelectItem value={NONE}>{tr("No series (")}{seriesData.none})</SelectItem> : null}
                   </SelectContent>
                 </Select>
               </div>
               <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                 <div className="relative w-full sm:w-[320px]">
                   <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-                  <Input className="pl-9 h-9" placeholder={searchAll || current === ALL ? "Search catalog, Y code, description..." : `Search in ${seriesLabel(current)}...`} aria-label="Search PO items"
+                  <Input className="pl-9 h-9" placeholder={searchAll || current === ALL ? "Search catalog, Y code, description..." : `Search in ${seriesLabel(current)}...`} aria-label={tr("Search PO items")}
                     value={search} onChange={(e) => setSearch(e.target.value)} />
                 </div>
                 <label className="flex items-center gap-2 text-xs whitespace-nowrap">
-                  <Switch checked={searchAll} onCheckedChange={(on) => { setSearchAll(on); setPage(1); }} aria-label="Search all series" />
-                  Search all series
+                  <Switch checked={searchAll} onCheckedChange={(on) => { setSearchAll(on); setPage(1); }} aria-label={tr("Search all series")} />
+                  {tr("Search all series")}
                 </label>
                 <Select value={active} onValueChange={(v) => { setActive(v); setPage(1); }}>
-                  <SelectTrigger className="w-full sm:w-[170px] h-9" aria-label="Show"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="w-full sm:w-[170px] h-9" aria-label={tr("Show")}><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All items</SelectItem>
-                    <SelectItem value="true">Active only</SelectItem>
-                    <SelectItem value="false">Switched off</SelectItem>
+                    <SelectItem value="all">{tr("All items")}</SelectItem>
+                    <SelectItem value="true">{tr("Active only")}</SelectItem>
+                    <SelectItem value="false">{tr("Switched off")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="text-xs text-muted-foreground flex items-center gap-1" data-testid="po-items-scope">
                 <Layers className="h-3.5 w-3.5" />
-                {categoryParam ? <>Series <span className="font-semibold text-foreground">{seriesLabel(categoryParam)}</span></> : searchAll && debounced ? "Searching all series" : "All series"}
+                {categoryParam ? <>{tr("Series")} <span className="font-semibold text-foreground">{seriesLabel(categoryParam)}</span></> : searchAll && debounced ? "Searching all series" : "All series"}
                 {" · "}{((data as any)?.total ?? 0).toLocaleString("en-IN")} item{(data as any)?.total === 1 ? "" : "s"}
               </div>
             </div>
@@ -305,16 +306,16 @@ export const PoItemsTab = () => {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Catalog</TableHead>
-                    <TableHead>Y code</TableHead>
-                    <TableHead>Description</TableHead>
-                    <TableHead>HSN</TableHead>
-                    <TableHead>Unit</TableHead>
+                    <TableHead>{tr("Catalog")}</TableHead>
+                    <TableHead>{tr("Y code")}</TableHead>
+                    <TableHead>{tr("Description")}</TableHead>
+                    <TableHead>{tr("HSN")}</TableHead>
+                    <TableHead>{tr("Unit")}</TableHead>
                     {PRICE_KEYS.map((k) => <TableHead key={k} className="text-right whitespace-nowrap">{SHORT_PRICE[k]}</TableHead>)}
-                    <TableHead>Lead time</TableHead>
-                    <TableHead>Series</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
+                    <TableHead>{tr("Lead time")}</TableHead>
+                    <TableHead>{tr("Series")}</TableHead>
+                    <TableHead>{tr("Status")}</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>{tr("Actions")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -335,7 +336,7 @@ export const PoItemsTab = () => {
                       <TableRow key={it._id} className={`cursor-pointer ${it.active === false ? "opacity-60" : ""}`} onClick={() => setDetails(it)}>
                         <TableCell className="font-mono text-xs whitespace-nowrap">
                           {it.item_code || it.name}
-                          {it.replaced_by && <div className="text-[10px] text-amber-700">obsolete → {it.replaced_by}</div>}
+                          {it.replaced_by && <div className="text-[10px] text-amber-700">{tr("obsolete →")} {it.replaced_by}</div>}
                         </TableCell>
                         <TableCell className="font-mono text-xs">{it.y_code || "-"}</TableCell>
                         <TableCell className="text-xs max-w-[220px]"><div className="line-clamp-2">{it.description || ""}</div></TableCell>
@@ -376,8 +377,8 @@ export const PoItemsTab = () => {
         </Card>
 
         {/* S1: the series panel on the RIGHT (large screens). */}
-        <aside className="hidden lg:block w-64 shrink-0 rounded-lg border bg-card p-3 shadow-sm lg:sticky lg:top-4" aria-label="Series panel">
-          <div className="mb-2 flex items-center gap-2 text-sm font-semibold"><Layers className="h-4 w-4" /> Series</div>
+        <aside className="hidden lg:block w-64 shrink-0 rounded-lg border bg-card p-3 shadow-sm lg:sticky lg:top-4" aria-label={tr("Series panel")}>
+          <div className="mb-2 flex items-center gap-2 text-sm font-semibold"><Layers className="h-4 w-4" /> {tr("Series")}</div>
           <div className="max-h-[70vh] overflow-y-auto pr-1">{seriesButtons}</div>
         </aside>
       </div>
@@ -403,7 +404,7 @@ export const PoItemsTab = () => {
               </dl>
               {details.attributes && Object.keys(details.attributes).length > 0 && (
                 <div>
-                  <div className="font-semibold text-xs mb-1">Other details from the price list</div>
+                  <div className="font-semibold text-xs mb-1">{tr("Other details from the price list")}</div>
                   <dl className="grid grid-cols-[140px_1fr] gap-x-3 gap-y-1 text-xs">
                     {Object.entries(details.attributes).map(([k, v]) => (
                       <div key={k} className="contents"><dt className="text-muted-foreground">{k}</dt><dd className="break-words">{String(v)}</dd></div>
@@ -414,8 +415,8 @@ export const PoItemsTab = () => {
             </div>
           )}
           <DialogFooter>
-            {canManage && details && <Button variant="outline" className="gap-2" onClick={() => { setEditing(toForm(details)); setDetails(null); }}><Pencil className="h-4 w-4" /> Edit</Button>}
-            <Button variant="outline" onClick={() => setDetails(null)}>Close</Button>
+            {canManage && details && <Button variant="outline" className="gap-2" onClick={() => { setEditing(toForm(details)); setDetails(null); }}><Pencil className="h-4 w-4" /> {tr("Edit")}</Button>}
+            <Button variant="outline" onClick={() => setDetails(null)}>{tr("Close")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -429,55 +430,55 @@ export const PoItemsTab = () => {
           {editing && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label className="text-xs font-semibold" htmlFor="po-item-code">Catalog No. *</Label>
+                <Label className="text-xs font-semibold" htmlFor="po-item-code">{tr("Catalog No. *")}</Label>
                 <Input id="po-item-code" maxLength={40} value={editing.item_code} aria-invalid={!!errors.item_code} onChange={(e) => setEditing({ ...editing, item_code: e.target.value })} />
                 {errors.item_code && <p className="text-[11px] text-red-700">{errors.item_code}</p>}
               </div>
               <div className="space-y-1">
-                <Label className="text-xs font-semibold" htmlFor="po-item-series">Series *</Label>
+                <Label className="text-xs font-semibold" htmlFor="po-item-series">{tr("Series *")}</Label>
                 <Select value={editing.category || undefined} onValueChange={(v) => setEditing({ ...editing, category: v })}>
-                  <SelectTrigger id="po-item-series" aria-label="Series" aria-invalid={!!errors.category}><SelectValue placeholder="Choose series" /></SelectTrigger>
+                  <SelectTrigger id="po-item-series" aria-label={tr("Series")} aria-invalid={!!errors.category}><SelectValue placeholder={tr("Choose series")} /></SelectTrigger>
                   <SelectContent>
                     {editing.category && editing.category !== NEW_SERIES && !seriesNames.includes(editing.category) && <SelectItem value={editing.category}>{editing.category}</SelectItem>}
                     {seriesNames.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
-                    <SelectItem value={NEW_SERIES}>New series…</SelectItem>
+                    <SelectItem value={NEW_SERIES}>{tr("New series…")}</SelectItem>
                   </SelectContent>
                 </Select>
                 {editing.category === NEW_SERIES && (
-                  <Input aria-label="New series name" placeholder="New series name, e.g. M210" maxLength={40} value={editing.new_series}
+                  <Input aria-label={tr("New series name")} placeholder={tr("New series name, e.g. M210")} maxLength={40} value={editing.new_series}
                     onChange={(e) => setEditing({ ...editing, new_series: e.target.value })} />
                 )}
                 {editing.category === NEW_SERIES && !errors.category && cleanSeriesName(editing.new_series) && reuseSeries(cleanSeriesName(editing.new_series), seriesNames) !== cleanSeriesName(editing.new_series) && (
-                  <p className="text-[11px] text-amber-700">Series {reuseSeries(cleanSeriesName(editing.new_series), seriesNames)} already exists — the item goes there.</p>
+                  <p className="text-[11px] text-amber-700">{tr("Series")} {reuseSeries(cleanSeriesName(editing.new_series), seriesNames)} {tr("already exists — the item goes there.")}</p>
                 )}
                 {errors.category && <p className="text-[11px] text-red-700">{errors.category}</p>}
               </div>
               <div className="space-y-1">
-                <Label className="text-xs font-semibold" htmlFor="po-item-name">Name</Label>
+                <Label className="text-xs font-semibold" htmlFor="po-item-name">{tr("Name")}</Label>
                 <Input id="po-item-name" maxLength={300} placeholder="Empty = the catalog no." value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
                 {errors.name && <p className="text-[11px] text-red-700">{errors.name}</p>}
               </div>
               <div className="space-y-1">
-                <Label className="text-xs font-semibold" htmlFor="po-item-ycode">Y code</Label>
+                <Label className="text-xs font-semibold" htmlFor="po-item-ycode">{tr("Y code")}</Label>
                 <Input id="po-item-ycode" maxLength={10} placeholder="Y5075406" value={editing.y_code} aria-invalid={!!errors.y_code} onChange={(e) => setEditing({ ...editing, y_code: e.target.value })} />
                 {errors.y_code && <p className="text-[11px] text-red-700">{errors.y_code}</p>}
               </div>
               <div className="space-y-1 sm:col-span-2">
-                <Label className="text-xs font-semibold" htmlFor="po-item-desc">Description</Label>
+                <Label className="text-xs font-semibold" htmlFor="po-item-desc">{tr("Description")}</Label>
                 <Textarea id="po-item-desc" rows={2} maxLength={2000} value={editing.description} onChange={(e) => setEditing({ ...editing, description: e.target.value })} />
               </div>
               <div className="space-y-1">
-                <Label className="text-xs font-semibold" htmlFor="po-item-hsn">HSN</Label>
-                <Input id="po-item-hsn" maxLength={8} inputMode="numeric" placeholder="4, 6 or 8 digits" value={editing.hsn} aria-invalid={!!errors.hsn} onChange={(e) => setEditing({ ...editing, hsn: e.target.value })} />
+                <Label className="text-xs font-semibold" htmlFor="po-item-hsn">{tr("HSN")}</Label>
+                <Input id="po-item-hsn" maxLength={8} inputMode="numeric" placeholder={tr("4, 6 or 8 digits")} value={editing.hsn} aria-invalid={!!errors.hsn} onChange={(e) => setEditing({ ...editing, hsn: e.target.value })} />
                 {errors.hsn && <p className="text-[11px] text-red-700">{errors.hsn}</p>}
               </div>
               <div className="space-y-1">
-                <Label className="text-xs font-semibold" htmlFor="po-item-unit">Unit</Label>
+                <Label className="text-xs font-semibold" htmlFor="po-item-unit">{tr("Unit")}</Label>
                 <Input id="po-item-unit" maxLength={30} value={editing.unit} aria-invalid={!!errors.unit} onChange={(e) => setEditing({ ...editing, unit: e.target.value })} />
                 {errors.unit && <p className="text-[11px] text-red-700">{errors.unit}</p>}
               </div>
               <div className="space-y-1">
-                <Label className="text-xs font-semibold" htmlFor="po-item-gst">GST %</Label>
+                <Label className="text-xs font-semibold" htmlFor="po-item-gst">{tr("GST %")}</Label>
                 <Input id="po-item-gst" type="number" min={0} max={100} step="0.01" value={editing.tax_rate} aria-invalid={!!errors.tax_rate}
                   onChange={(e) => setEditing({ ...editing, tax_rate: e.target.value })} />
                 {errors.tax_rate ? <p className="text-[11px] text-red-700">{errors.tax_rate}</p> : gstNote && <p className="text-[11px] text-amber-700">{gstNote}</p>}
@@ -499,9 +500,9 @@ export const PoItemsTab = () => {
             </div>
           )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setEditing(null)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setEditing(null)}>{tr("Cancel")}</Button>
             <Button disabled={saveMutation.isPending || hasErrors} onClick={() => editing && saveMutation.mutate(editing)}>
-              Save
+              {tr("Save")}
             </Button>
           </DialogFooter>
         </DialogContent>

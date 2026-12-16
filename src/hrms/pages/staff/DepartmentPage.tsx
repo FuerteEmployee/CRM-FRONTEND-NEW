@@ -44,6 +44,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/hrms/components/ui/select";
+import { tr } from "@/lib/i18nText";
 
 const departmentSchema = z.object({
     name: z.string().min(2, "Department name must be at least 2 characters"),
@@ -130,13 +131,13 @@ export default function DepartmentPage() {
             await departmentService.delete(id);
             setDepartments(departments.filter((d) => d._id !== id));
             toast({
-                title: "Department Deleted",
-                description: "The department has been removed successfully.",
+                title: tr("Department Deleted"),
+                description: tr("The department has been removed successfully."),
                 variant: "destructive",
             });
         } catch (error: any) {
             toast({
-                title: "Error",
+                title: tr("Error"),
                 description: error.message || "Failed to delete department",
                 variant: "destructive",
             });
@@ -157,14 +158,14 @@ export default function DepartmentPage() {
                 const updated = await departmentService.update(editingDept._id, payload);
                 setDepartments(departments.map((d) => (d._id === editingDept._id ? updated : d)));
                 toast({
-                    title: "Department Updated",
+                    title: tr("Department Updated"),
                     description: `${updated.name} has been updated.`,
                 });
             } else {
                 const newDept = await departmentService.create(payload);
                 setDepartments([...departments, newDept]);
                 toast({
-                    title: "Department Created",
+                    title: tr("Department Created"),
                     description: `${newDept.name} has been added.`,
                 });
             }
@@ -172,7 +173,7 @@ export default function DepartmentPage() {
             setEditingDept(null);
         } catch (error: any) {
             toast({
-                title: "Error",
+                title: tr("Error"),
                 description: error.message || "Something went wrong.",
                 variant: "destructive",
             });
@@ -200,7 +201,7 @@ export default function DepartmentPage() {
                             className="rounded-md gradient-primary text-white border-0 shadow-sm hover:opacity-95 px-4 h-9 font-medium text-xs flex items-center gap-2"
                         >
                             <Plus className="h-4 w-4" />
-                            Add Department
+                            {tr("Add Department")}
                         </Button>
                     </DialogTrigger>
                     <DialogContent className="bg-white border-0 rounded-[2.5rem] max-w-lg shadow-2xl p-0 overflow-hidden flex flex-col">
@@ -214,7 +215,7 @@ export default function DepartmentPage() {
                                         {editingDept ? "Update Department" : "New Department"}
                                     </DialogTitle>
                                     <DialogDescription className="text-muted-foreground font-medium">
-                                        Manage department details and manager assignments.
+                                        {tr("Manage department details and manager assignments.")}
                                     </DialogDescription>
                                 </div>
                             </div>
@@ -228,9 +229,9 @@ export default function DepartmentPage() {
                                         name="name"
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel className="text-xs font-bold text-foreground/70">Dept Name <span className="text-red-500 font-bold ml-0.5">*</span></FormLabel>
+                                                <FormLabel className="text-xs font-bold text-foreground/70">{tr("Dept Name")} <span className="text-red-500 font-bold ml-0.5">*</span></FormLabel>
                                                 <FormControl>
-                                                    <Input placeholder="e.g. Sales" {...field} className="h-12 rounded-xl" />
+                                                    <Input placeholder={tr("e.g. Sales")} {...field} className="h-12 rounded-xl" />
                                                 </FormControl>
                                                 <FormMessage />
                                             </FormItem>
@@ -241,9 +242,9 @@ export default function DepartmentPage() {
                                         name="code"
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel className="text-xs font-bold text-foreground/70">Dept Code <span className="text-red-500 font-bold ml-0.5">*</span></FormLabel>
+                                                <FormLabel className="text-xs font-bold text-foreground/70">{tr("Dept Code")} <span className="text-red-500 font-bold ml-0.5">*</span></FormLabel>
                                                 <FormControl>
-                                                    <Input placeholder="e.g. SLS" {...field} className="h-12 rounded-xl" />
+                                                    <Input placeholder={tr("e.g. SLS")} {...field} className="h-12 rounded-xl" />
                                                 </FormControl>
                                                 <FormMessage />
                                             </FormItem>
@@ -256,13 +257,13 @@ export default function DepartmentPage() {
                                     name="managerId"
                                     render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel className="text-xs font-bold text-foreground/70">Department Manager</FormLabel>
+                                            <FormLabel className="text-xs font-bold text-foreground/70">{tr("Department Manager")}</FormLabel>
                                             <Select value={field.value || "__none__"} onValueChange={(v) => field.onChange(v === "__none__" ? "" : v)}>
                                                 <SelectTrigger className="h-12 rounded-xl">
-                                                    <SelectValue placeholder="Select Manager" />
+                                                    <SelectValue placeholder={tr("Select Manager")} />
                                                 </SelectTrigger>
                                                 <SelectContent>
-                                                    <SelectItem value="__none__">— No Manager —</SelectItem>
+                                                    <SelectItem value="__none__">{tr("— No Manager —")}</SelectItem>
                                                     {managers.map((m) => {
                                                         const id = m._id || m.id;
                                                         if (!id) return null;
@@ -284,9 +285,9 @@ export default function DepartmentPage() {
                                     name="description"
                                     render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel className="text-xs font-bold text-foreground/70">Description</FormLabel>
+                                            <FormLabel className="text-xs font-bold text-foreground/70">{tr("Description")}</FormLabel>
                                             <FormControl>
-                                                <Input placeholder="Optional details..." {...field} className="h-12 rounded-xl" />
+                                                <Input placeholder={tr("Optional details...")} {...field} className="h-12 rounded-xl" />
                                             </FormControl>
                                             <FormMessage />
                                         </FormItem>
@@ -295,7 +296,7 @@ export default function DepartmentPage() {
 
                                 <DialogFooter className="py-6 pt-2 flex items-center gap-3">
                                     <Button variant="ghost" type="button" onClick={() => { setIsAddOpen(false); setEditingDept(null); }} className="rounded-xl h-12">
-                                        Cancel
+                                        {tr("Cancel")}
                                     </Button>
                                     <Button disabled={isSubmitting} type="submit" className="flex-1 rounded-xl h-12 gradient-primary font-bold shadow-glow">
                                         {isSubmitting && <div className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2" />}
@@ -315,16 +316,16 @@ export default function DepartmentPage() {
                             <Building className="h-5 w-5" />
                         </div>
                         <div>
-                            <h2 className="text-xl font-bold tracking-tight">Department List</h2>
+                            <h2 className="text-xl font-bold tracking-tight">{tr("Department List")}</h2>
                             <p className="text-[10px] font-bold text-muted-foreground tracking-widest uppercase">
-                                {filteredDepartments.length} Departments Active
+                                {filteredDepartments.length} {tr("Departments Active")}
                             </p>
                         </div>
                     </div>
                     <div className="relative w-full sm:w-64">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/60" />
                         <Input
-                            placeholder="Search departments..."
+                            placeholder={tr("Search departments...")}
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             className="pl-9 h-11 rounded-xl border-gray-200 bg-white"

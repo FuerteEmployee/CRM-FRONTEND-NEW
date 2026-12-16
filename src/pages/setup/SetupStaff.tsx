@@ -10,6 +10,7 @@ import { formatDistanceToNow } from "date-fns";
 import { usePermissions } from "@/hooks/usePermissions";
 import { ImportDialog, type ImportColumn } from "@/components/ui/import-dialog";
 import { getFileUrl } from "@/hrms/utils/fileUrl";
+import { tr } from "@/lib/i18nText";
 
 const STAFF_IMPORT_COLUMNS: ImportColumn[] = [
   { key: "First Name", sample: "Jane", required: true, core: true },
@@ -86,7 +87,7 @@ export default function SetupStaff() {
       staffService.update(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["staff"] });
-      toast({ title: "Success", description: "Staff member updated" });
+      toast({ title: tr("Success"), description: tr("Staff member updated") });
     },
   });
 
@@ -94,7 +95,7 @@ export default function SetupStaff() {
     mutationFn: (id: string) => staffService.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["staff"] });
-      toast({ title: "Success", description: "Staff member deleted" });
+      toast({ title: tr("Success"), description: tr("Staff member deleted") });
     },
   });
 
@@ -104,10 +105,10 @@ export default function SetupStaff() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["staff"] });
-      toast({ title: "Deleted", description: "Selected items deleted successfully." });
+      toast({ title: tr("Deleted"), description: tr("Selected items deleted successfully.") });
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: error.message, variant: "destructive" });
     },
   });
 
@@ -127,14 +128,14 @@ export default function SetupStaff() {
       });
     },
     onError: (error: any) => {
-      toast({ title: "Import Failed", description: error?.response?.data?.message || error.message, variant: "destructive" });
+      toast({ title: tr("Import Failed"), description: error?.response?.data?.message || error.message, variant: "destructive" });
     },
   });
 
   const handleImportData = (rows: Record<string, any>[]) => {
     const valid = rows.filter((r) => r["Email"] || r["email"]);
     if (!valid.length) {
-      toast({ title: "No valid rows", description: "Rows need at least an Email column.", variant: "destructive" });
+      toast({ title: tr("No valid rows"), description: tr("Rows need at least an Email column."), variant: "destructive" });
       return;
     }
     importMutation.mutate(valid);

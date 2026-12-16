@@ -101,6 +101,7 @@ import { RichTextEditor } from "@/components/shared/RichTextEditor";
 import { useCurrency } from "@/context/CurrencyContext";
 import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty } from "@/components/ui/table";
 import { formatHours } from "@/lib/duration";
+import { tr } from "@/lib/i18nText";
 
 const statusConfig = [
   { id: 1, label: "Not Started", color: "bg-slate-100 text-slate-700 border-slate-200" },
@@ -206,9 +207,9 @@ export default function ProjectView() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["project", id] });
       queryClient.invalidateQueries({ queryKey: ["projects"] });
-      toast({ title: "Status Updated", description: "Project status updated successfully.", className: "bg-green-600 text-white font-bold rounded-2xl" });
+      toast({ title: tr("Status Updated"), description: tr("Project status updated successfully."), className: "bg-green-600 text-white font-bold rounded-2xl" });
     },
-    onError: (err: any) => toast({ title: "Error", description: err.message || "Failed to update status.", variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Error"), description: err.message || "Failed to update status.", variant: "destructive" }),
   });
 
   const pinMutation = useMutation({
@@ -218,17 +219,17 @@ export default function ProjectView() {
       queryClient.invalidateQueries({ queryKey: ["projects"] });
       toast({ title: project?.pinned ? "Project Unpinned" : "Project Pinned", description: "", className: "bg-green-600 text-white font-bold rounded-2xl" });
     },
-    onError: (err: any) => toast({ title: "Error", description: err.message || "Failed to update project.", variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Error"), description: err.message || "Failed to update project.", variant: "destructive" }),
   });
 
   const deleteMutation = useMutation({
     mutationFn: () => projectService.delete(id!),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["projects"] });
-      toast({ title: "Deleted", description: "Project deleted successfully.", className: "bg-green-600 text-white font-bold rounded-2xl" });
+      toast({ title: tr("Deleted"), description: tr("Project deleted successfully."), className: "bg-green-600 text-white font-bold rounded-2xl" });
       navigate("/admin/projects");
     },
-    onError: (err: any) => toast({ title: "Error", description: err.message || "Failed to delete project.", variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Error"), description: err.message || "Failed to delete project.", variant: "destructive" }),
   });
 
   const createTaskMutation = useMutation({
@@ -236,16 +237,16 @@ export default function ProjectView() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
       queryClient.invalidateQueries({ queryKey: ["project-activity", id] });
-      toast({ title: "Task Created", description: "New task added to this project.", className: "bg-green-600 text-white font-bold rounded-2xl" });
+      toast({ title: tr("Task Created"), description: tr("New task added to this project."), className: "bg-green-600 text-white font-bold rounded-2xl" });
       setShowTaskModal(false);
       setTaskForm({ name: "", description: "", priority: "2", assignee: "", duedate: "" });
     },
-    onError: (err: any) => toast({ title: "Error", description: err.message || "Failed to create task.", variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Error"), description: err.message || "Failed to create task.", variant: "destructive" }),
   });
 
   const handleCreateTask = () => {
     if (!taskForm.name.trim()) {
-      toast({ title: "Validation Error", description: "Task name is required.", variant: "destructive" });
+      toast({ title: tr("Validation Error"), description: tr("Task name is required."), variant: "destructive" });
       return;
     }
     createTaskMutation.mutate({
@@ -272,10 +273,10 @@ export default function ProjectView() {
       });
       const newProject = created?.data || created;
       queryClient.invalidateQueries({ queryKey: ["projects"] });
-      toast({ title: "Project Copied", description: "A duplicate project has been created.", className: "bg-green-600 text-white font-bold rounded-2xl" });
+      toast({ title: tr("Project Copied"), description: tr("A duplicate project has been created."), className: "bg-green-600 text-white font-bold rounded-2xl" });
       navigate(`/admin/projects/edit/${newProject._id}`);
     } catch (err: any) {
-      toast({ title: "Error", description: err.message || "Failed to copy project.", variant: "destructive" });
+      toast({ title: tr("Error"), description: err.message || "Failed to copy project.", variant: "destructive" });
     }
   };
 
@@ -303,7 +304,7 @@ export default function ProjectView() {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    toast({ title: "Exported", description: "Project data exported as CSV." });
+    toast({ title: tr("Exported"), description: tr("Project data exported as CSV.") });
   };
 
   const unbilledTasks = useMemo(() => tasks.filter((t: any) => t.billable && !t.billed), [tasks]);
@@ -397,7 +398,7 @@ export default function ProjectView() {
       <div className="p-6 space-y-5 animate-in fade-in duration-500">
         {asCustomer && (
           <div className="bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold px-4 py-2 rounded-xl">
-            Viewing as Customer — only tabs enabled in Project Settings are shown, and admin actions are hidden.
+            {tr("Viewing as Customer — only tabs enabled in Project Settings are shown, and admin actions are hidden.")}
           </div>
         )}
 
@@ -423,15 +424,15 @@ export default function ProjectView() {
           {!asCustomer && (
             <div className="flex items-center gap-2">
               <Button variant="outline" onClick={() => setShowTaskModal(true)} className="rounded-xl font-black gap-2 text-xs uppercase tracking-widest">
-                <Plus className="h-4 w-4" /> New Task
+                <Plus className="h-4 w-4" /> {tr("New Task")}
               </Button>
               <Button onClick={() => { setInvoiceMode("single"); setBillTimesheets(false); setShowInvoiceModal(true); }} className="rounded-xl font-black gap-2 text-xs uppercase tracking-widest">
-                <Receipt className="h-4 w-4" /> Invoice Project
+                <Receipt className="h-4 w-4" /> {tr("Invoice Project")}
               </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" className="rounded-xl font-black gap-1 text-xs uppercase tracking-widest">
-                    More <ChevronDown className="h-3.5 w-3.5" />
+                    {tr("More")} <ChevronDown className="h-3.5 w-3.5" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
@@ -440,37 +441,37 @@ export default function ProjectView() {
                     {project.pinned ? "Unpin Project" : "Pin Project"}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => navigate(`/admin/projects/edit/${id}`)}>
-                    <Pencil className="h-4 w-4 mr-2" /> Edit Project
+                    <Pencil className="h-4 w-4 mr-2" /> {tr("Edit Project")}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={handleCopyProject}>
-                    <Copy className="h-4 w-4 mr-2" /> Copy Project
+                    <Copy className="h-4 w-4 mr-2" /> {tr("Copy Project")}
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={() => statusMutation.mutate(1)}>
-                    <PlayCircle className="h-4 w-4 mr-2" /> Mark as Not Started
+                    <PlayCircle className="h-4 w-4 mr-2" /> {tr("Mark as Not Started")}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => statusMutation.mutate(3)}>
-                    <PauseCircle className="h-4 w-4 mr-2" /> Mark as On Hold
+                    <PauseCircle className="h-4 w-4 mr-2" /> {tr("Mark as On Hold")}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => statusMutation.mutate(5)}>
-                    <XCircle className="h-4 w-4 mr-2" /> Mark as Cancelled
+                    <XCircle className="h-4 w-4 mr-2" /> {tr("Mark as Cancelled")}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => statusMutation.mutate(4)}>
-                    <CheckCircle2 className="h-4 w-4 mr-2" /> Mark as Finished
+                    <CheckCircle2 className="h-4 w-4 mr-2" /> {tr("Mark as Finished")}
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleExportProjectData}>
-                    <Download className="h-4 w-4 mr-2" /> Export project data
+                    <Download className="h-4 w-4 mr-2" /> {tr("Export project data")}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => navigate(`/admin/projects/view/${id}?asCustomer=1`)}>
-                    <Eye className="h-4 w-4 mr-2" /> View project as customer
+                    <Eye className="h-4 w-4 mr-2" /> {tr("View project as customer")}
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
                     className="text-destructive focus:text-destructive"
                     onClick={() => setShowDeleteConfirm(true)}
                   >
-                    <Trash2 className="h-4 w-4 mr-2" /> Delete Project
+                    <Trash2 className="h-4 w-4 mr-2" /> {tr("Delete Project")}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -480,7 +481,7 @@ export default function ProjectView() {
 
         {/* Progress bar */}
         <div className="space-y-1">
-          <p className="text-xs font-bold text-muted-foreground">Project Progress {progressPct}%</p>
+          <p className="text-xs font-bold text-muted-foreground">{tr("Project Progress")} {progressPct}%</p>
           <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
             <div className="h-full bg-emerald-500 rounded-full transition-all" style={{ width: `${progressPct}%` }} />
           </div>
@@ -507,14 +508,14 @@ export default function ProjectView() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <Card className="rounded-2xl border-border/50 shadow-sm h-fit">
               <CardContent className="p-6">
-                <h3 className="text-sm font-black text-foreground mb-5">Overview</h3>
+                <h3 className="text-sm font-black text-foreground mb-5">{tr("Overview")}</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5">
                   <div>
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Project #</p>
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{tr("Project #")}</p>
                     <p className="text-sm font-bold">{project._id?.substring(0, 8).toUpperCase()}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Customer</p>
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{tr("Customer")}</p>
                     <p
                       onClick={() => navigate(`/admin/customers/${project.clientid?._id}`)}
                       className="text-sm font-bold text-primary hover:underline cursor-pointer"
@@ -523,32 +524,32 @@ export default function ProjectView() {
                     </p>
                   </div>
                   <div>
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Billing Type</p>
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{tr("Billing Type")}</p>
                     <p className="text-sm font-bold">{billingTypeLabels[project.billing_type] || "Fixed Rate"}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Total Rate</p>
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{tr("Total Rate")}</p>
                     <p className="text-sm font-bold">{symbol}{Number(project.project_cost || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Status</p>
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{tr("Status")}</p>
                     <p className="text-sm font-bold">{status.label}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Date Created</p>
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{tr("Date Created")}</p>
                     <p className="text-sm font-bold">{project.project_created || project.createdAt ? formatDate(project.project_created || project.createdAt) : "-"}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Start Date</p>
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{tr("Start Date")}</p>
                     <p className="text-sm font-bold">{project.start_date ? formatDate(project.start_date) : "-"}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Total Logged Hours</p>
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{tr("Total Logged Hours")}</p>
                     <p className="text-sm font-bold">{formatHM(totalLoggedHours)}</p>
                   </div>
                   <div className="col-span-2">
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Description</p>
-                    <RichTextContent value={project.description} className="text-sm text-muted-foreground" empty={<p className="text-sm text-muted-foreground">No description for this project</p>} />
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{tr("Description")}</p>
+                    <RichTextContent value={project.description} className="text-sm text-muted-foreground" empty={<p className="text-sm text-muted-foreground">{tr("No description for this project")}</p>} />
                   </div>
                 </div>
               </CardContent>
@@ -559,7 +560,7 @@ export default function ProjectView() {
 
               <Card className="rounded-2xl border-border/50 shadow-sm">
                 <CardContent className="p-5 space-y-2">
-                  <p className="text-sm font-bold text-foreground">{openTasksCount} / {tasks.length} Open Tasks</p>
+                  <p className="text-sm font-bold text-foreground">{openTasksCount} / {tasks.length} {tr("Open Tasks")}</p>
                   <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
                     <div className="h-full bg-primary rounded-full" style={{ width: `${tasksPct}%` }} />
                   </div>
@@ -568,24 +569,24 @@ export default function ProjectView() {
               </Card>
 
               <div className="flex items-center gap-2 text-sm font-black text-foreground">
-                <Wallet className="h-4 w-4 text-primary" /> Expenses
+                <Wallet className="h-4 w-4 text-primary" /> {tr("Expenses")}
               </div>
               <Card className="rounded-2xl border-border/50 shadow-sm">
                 <CardContent className="p-5 grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
                   <div>
-                    <p className="text-muted-foreground font-bold uppercase text-[10px]">Total Expenses</p>
+                    <p className="text-muted-foreground font-bold uppercase text-[10px]">{tr("Total Expenses")}</p>
                     <p className="font-bold text-foreground">{symbol}{totalExpenses.toFixed(2)}</p>
                   </div>
                   <div>
-                    <p className="text-blue-600 font-bold uppercase text-[10px]">Billable Expenses</p>
+                    <p className="text-blue-600 font-bold uppercase text-[10px]">{tr("Billable Expenses")}</p>
                     <p className="font-bold text-foreground">{symbol}{billableExpenses.toFixed(2)}</p>
                   </div>
                   <div>
-                    <p className="text-emerald-600 font-bold uppercase text-[10px]">Billed Expenses</p>
+                    <p className="text-emerald-600 font-bold uppercase text-[10px]">{tr("Billed Expenses")}</p>
                     <p className="font-bold text-foreground">{symbol}{billedExpenses.toFixed(2)}</p>
                   </div>
                   <div>
-                    <p className="text-rose-600 font-bold uppercase text-[10px]">Unbilled Expenses</p>
+                    <p className="text-rose-600 font-bold uppercase text-[10px]">{tr("Unbilled Expenses")}</p>
                     <p className="font-bold text-foreground">{symbol}{unbilledExpenses.toFixed(2)}</p>
                   </div>
                 </CardContent>
@@ -593,9 +594,9 @@ export default function ProjectView() {
 
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-sm font-black text-foreground">
-                  <Clock className="h-4 w-4 text-primary" /> Total Logged Hours
+                  <Clock className="h-4 w-4 text-primary" /> {tr("Total Logged Hours")}
                 </div>
-                <span className="text-xs font-bold text-primary">This Week</span>
+                <span className="text-xs font-bold text-primary">{tr("This Week")}</span>
               </div>
               <Card className="rounded-2xl border-border/50 shadow-sm">
                 <CardContent className="p-5">
@@ -636,47 +637,47 @@ export default function ProjectView() {
       <Dialog open={showTaskModal} onOpenChange={(open) => { setShowTaskModal(open); if (!open) setTaskForm({ name: "", description: "", priority: "2", assignee: "", duedate: "" }); }}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl p-6">
           <DialogHeader>
-            <DialogTitle>New Task</DialogTitle>
+            <DialogTitle>{tr("New Task")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 pt-2">
             <div>
-              <Label className="text-sm font-medium block mb-1.5">Task Name</Label>
+              <Label className="text-sm font-medium block mb-1.5">{tr("Task Name")}</Label>
               <Input value={taskForm.name} onChange={(e) => setTaskForm(p => ({ ...p, name: e.target.value }))} className="rounded-lg border-border/60" />
             </div>
             <div>
-              <Label className="text-sm font-medium block mb-1.5">Description</Label>
+              <Label className="text-sm font-medium block mb-1.5">{tr("Description")}</Label>
               <RichTextEditor
                 value={taskForm.description}
                 onChange={(html) => setTaskForm(p => ({ ...p, description: html }))}
-                placeholder="Add task description..."
+                placeholder={tr("Add task description...")}
                 minHeight={120}
               />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <Label className="text-sm font-medium block mb-1.5">Priority</Label>
+                <Label className="text-sm font-medium block mb-1.5">{tr("Priority")}</Label>
                 <Select value={taskForm.priority} onValueChange={(v) => setTaskForm(p => ({ ...p, priority: v }))}>
                   <SelectTrigger className="rounded-lg border-border/60">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="1">Low</SelectItem>
-                    <SelectItem value="2">Medium</SelectItem>
-                    <SelectItem value="3">High</SelectItem>
-                    <SelectItem value="4">Urgent</SelectItem>
+                    <SelectItem value="1">{tr("Low")}</SelectItem>
+                    <SelectItem value="2">{tr("Medium")}</SelectItem>
+                    <SelectItem value="3">{tr("High")}</SelectItem>
+                    <SelectItem value="4">{tr("Urgent")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div>
-                <Label className="text-sm font-medium block mb-1.5">Due Date</Label>
+                <Label className="text-sm font-medium block mb-1.5">{tr("Due Date")}</Label>
                 <Input type="date" value={taskForm.duedate} onChange={(e) => setTaskForm(p => ({ ...p, duedate: e.target.value }))} className="rounded-lg border-border/60" />
               </div>
             </div>
             <div>
-              <Label className="text-sm font-medium block mb-1.5">Assignee</Label>
+              <Label className="text-sm font-medium block mb-1.5">{tr("Assignee")}</Label>
               <Select value={taskForm.assignee} onValueChange={(v) => setTaskForm(p => ({ ...p, assignee: v }))}>
                 <SelectTrigger className="rounded-lg border-border/60">
-                  <SelectValue placeholder="Select staff" />
+                  <SelectValue placeholder={tr("Select staff")} />
                 </SelectTrigger>
                 <SelectContent>
                   {staff.map((s: any) => (
@@ -687,7 +688,7 @@ export default function ProjectView() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => { setShowTaskModal(false); setTaskForm({ name: "", description: "", priority: "2", assignee: "", duedate: "" }); }}>Cancel</Button>
+            <Button variant="outline" onClick={() => { setShowTaskModal(false); setTaskForm({ name: "", description: "", priority: "2", assignee: "", duedate: "" }); }}>{tr("Cancel")}</Button>
             <Button onClick={handleCreateTask} disabled={createTaskMutation.isPending}>
               {createTaskMutation.isPending ? "Saving..." : "Save"}
             </Button>
@@ -699,7 +700,7 @@ export default function ProjectView() {
       <Dialog open={showInvoiceModal} onOpenChange={setShowInvoiceModal}>
         <DialogContent className="max-w-md rounded-2xl p-6">
           <DialogHeader>
-            <DialogTitle>Project Invoice Info</DialogTitle>
+            <DialogTitle>{tr("Project Invoice Info")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 pt-2">
             <div className="space-y-2">
@@ -711,7 +712,7 @@ export default function ProjectView() {
                   onChange={() => setInvoiceMode("single")}
                   className="h-4 w-4 accent-primary"
                 />
-                Single line [{billingTypeLabels[project.billing_type] || "Fixed Rate"}]
+                {tr("Single line [")}{billingTypeLabels[project.billing_type] || "Fixed Rate"}]
               </label>
               <label className="flex items-center gap-2 text-sm font-medium cursor-pointer">
                 <input
@@ -721,22 +722,22 @@ export default function ProjectView() {
                   onChange={() => setInvoiceMode("task")}
                   className="h-4 w-4 accent-primary"
                 />
-                Task per item
+                {tr("Task per item")}
               </label>
             </div>
             <div className="flex items-center gap-2">
               <Checkbox id="bill-timesheets" checked={billTimesheets} onCheckedChange={(c) => setBillTimesheets(!!c)} />
-              <Label htmlFor="bill-timesheets" className="text-sm font-medium cursor-pointer">All timesheets individually</Label>
+              <Label htmlFor="bill-timesheets" className="text-sm font-medium cursor-pointer">{tr("All timesheets individually")}</Label>
             </div>
             {unbilledTasks.length === 0 && (
               <p className="text-sm text-muted-foreground italic bg-muted/30 p-3 rounded-xl">
-                No tasks to bill. Feel free to add whatever you want in the invoice items.
+                {tr("No tasks to bill. Feel free to add whatever you want in the invoice items.")}
               </p>
             )}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowInvoiceModal(false)}>Close</Button>
-            <Button onClick={handleInvoiceProject}>Invoice Project</Button>
+            <Button variant="outline" onClick={() => setShowInvoiceModal(false)}>{tr("Close")}</Button>
+            <Button onClick={handleInvoiceProject}>{tr("Invoice Project")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -745,18 +746,18 @@ export default function ProjectView() {
       <AlertDialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete this project?</AlertDialogTitle>
+            <AlertDialogTitle>{tr("Delete this project?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete "{project.name}". This action cannot be undone.
+              {tr("This will permanently delete \"")}{project.name}{tr("\". This action cannot be undone.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{tr("Cancel")}</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={() => deleteMutation.mutate()}
             >
-              Delete
+              {tr("Delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

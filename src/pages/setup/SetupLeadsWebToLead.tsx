@@ -9,6 +9,7 @@ import { Globe, Loader2, Code2, Copy, Check } from "lucide-react";
 import { useSettings } from "@/context/SettingsContext";
 import { settingsService } from "@/api/services/settings.service";
 import { useToast } from "@/hooks/use-toast";
+import { tr } from "@/lib/i18nText";
 
 export default function SetupLeadsWebToLead() {
   const { getSetting, refreshSettings } = useSettings();
@@ -34,9 +35,9 @@ export default function SetupLeadsWebToLead() {
         ],
       });
       await refreshSettings();
-      toast({ title: "Success", description: "Web to Lead settings updated" });
+      toast({ title: tr("Success"), description: tr("Web to Lead settings updated") });
     } catch (error) {
-      toast({ title: "Error", description: "Failed to save", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Failed to save"), variant: "destructive" });
     } finally {
       setIsSaving(false);
     }
@@ -54,7 +55,7 @@ export default function SetupLeadsWebToLead() {
   const handleCopyCode = () => {
     navigator.clipboard.writeText(sampleEmbedCode);
     setCopied(true);
-    toast({ title: "Copied!", description: "Embed code copied to clipboard" });
+    toast({ title: tr("Copied!"), description: tr("Embed code copied to clipboard") });
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -62,9 +63,9 @@ export default function SetupLeadsWebToLead() {
     <DashboardLayout>
       <div className="space-y-6 max-w-3xl">
         <div>
-          <h1 className="text-xl font-bold">Web to Lead</h1>
+          <h1 className="text-xl font-bold">{tr("Web to Lead")}</h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Configure form redirects and generate an embed code for your website to capture leads.
+            {tr("Configure form redirects and generate an embed code for your website to capture leads.")}
           </p>
         </div>
 
@@ -72,15 +73,15 @@ export default function SetupLeadsWebToLead() {
           <CardHeader>
             <CardTitle className="text-sm flex items-center gap-2">
               <Globe className="h-4 w-4" />
-              Form Settings
+              {tr("Form Settings")}
             </CardTitle>
             <CardDescription className="text-xs">
-              Manage behavior after a visitor submits your website lead form.
+              {tr("Manage behavior after a visitor submits your website lead form.")}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-1.5">
-              <Label>Redirect URL (after submission)</Label>
+              <Label>{tr("Redirect URL (after submission)")}</Label>
               <Input
                 value={redirectUrl}
                 onChange={(e) => setRedirectUrl(e.target.value)}
@@ -88,16 +89,16 @@ export default function SetupLeadsWebToLead() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label>Success Message</Label>
+              <Label>{tr("Success Message")}</Label>
               <Textarea
                 value={successMessage}
                 onChange={(e) => setSuccessMessage(e.target.value)}
-                placeholder="Thank you! We will get back to you shortly."
+                placeholder={tr("Thank you! We will get back to you shortly.")}
               />
             </div>
             <Button onClick={handleSave} disabled={isSaving} size="sm">
               {isSaving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
-              Save Settings
+              {tr("Save Settings")}
             </Button>
           </CardContent>
         </Card>
@@ -107,10 +108,10 @@ export default function SetupLeadsWebToLead() {
             <div>
               <CardTitle className="text-sm flex items-center gap-2">
                 <Code2 className="h-4 w-4" />
-                HTML Embed Code Snippet
+                {tr("HTML Embed Code Snippet")}
               </CardTitle>
               <CardDescription className="text-xs mt-1">
-                Paste this code into any HTML page or landing page to capture leads directly into your CRM.
+                {tr("Paste this code into any HTML page or landing page to capture leads directly into your CRM.")}
               </CardDescription>
             </div>
             <Button variant="outline" size="sm" onClick={handleCopyCode} className="h-8 gap-1.5 text-xs">

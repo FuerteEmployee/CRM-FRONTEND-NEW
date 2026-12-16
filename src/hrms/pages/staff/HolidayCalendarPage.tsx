@@ -36,6 +36,7 @@ import { toast } from "@/hrms/components/ui/use-toast";
 import { holidayService, type Holiday, type HolidayInput } from "@/hrms/services/holidayService";
 import { hrmsbranchService, type HRMSBranch } from "@/hrms/services/hrmsbranchService";
 import { usePermission } from "@/hrms/hooks/usePermission";
+import { tr } from "@/lib/i18nText";
 
 const TYPE_OPTIONS: Holiday["type"][] = ["Festival", "National", "Regional", "Company"];
 
@@ -89,7 +90,7 @@ const HolidayCalendarPage = () => {
       setHolidays(holidayList);
       if (branchesRes.success) setBranches(branchesRes.data);
     } catch {
-      toast({ title: "Failed to load holidays", variant: "destructive" });
+      toast({ title: tr("Failed to load holidays"), variant: "destructive" });
     } finally {
       setIsLoading(false);
     }
@@ -126,27 +127,27 @@ const HolidayCalendarPage = () => {
 
   const handleSave = async () => {
     if (!form.name.trim() || !form.date) {
-      toast({ title: "Name and date are required", variant: "destructive" });
+      toast({ title: tr("Name and date are required"), variant: "destructive" });
       return;
     }
     if (form.endDate && form.endDate < form.date) {
-      toast({ title: "End date cannot be before the start date", variant: "destructive" });
+      toast({ title: tr("End date cannot be before the start date"), variant: "destructive" });
       return;
     }
     setIsSaving(true);
     try {
       if (editingId) {
         await holidayService.update(editingId, form);
-        toast({ title: "Holiday updated" });
+        toast({ title: tr("Holiday updated") });
       } else {
         await holidayService.create(form);
-        toast({ title: "Holiday added" });
+        toast({ title: tr("Holiday added") });
       }
       setDialogOpen(false);
       load();
     } catch (error: any) {
       toast({
-        title: "Save failed",
+        title: tr("Save failed"),
         description: error?.message || "An error occurred",
         variant: "destructive",
       });
@@ -165,9 +166,9 @@ const HolidayCalendarPage = () => {
     try {
       await holidayService.remove(h._id);
       setHolidays((prev) => prev.filter((x) => x._id !== h._id));
-      toast({ title: "Holiday deleted" });
+      toast({ title: tr("Holiday deleted") });
     } catch (error: any) {
-      toast({ title: "Delete failed", description: error?.message, variant: "destructive" });
+      toast({ title: tr("Delete failed"), description: error?.message, variant: "destructive" });
     }
   };
 
@@ -207,7 +208,7 @@ const HolidayCalendarPage = () => {
       {/* Page header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-800">Holiday Calendar</h1>
+          <h1 className="text-xl font-bold tracking-tight text-slate-800">{tr("Holiday Calendar")}</h1>
           <p className="text-slate-400 text-sm mt-0.5">
             Declare festival &amp; public holidays — paid days off, no punch-in required
           </p>
@@ -243,7 +244,7 @@ const HolidayCalendarPage = () => {
               onClick={openAdd}
             >
               <Plus className="h-4 w-4" />
-              Add Holiday
+              {tr("Add Holiday")}
             </Button>
           )}
         </div>
@@ -253,7 +254,7 @@ const HolidayCalendarPage = () => {
         <CardHeader className="py-4 border-b border-slate-100">
           <CardTitle className="text-base font-semibold text-slate-700 flex items-center gap-2">
             <CalendarDays className="h-4 w-4 text-primary" />
-            Holidays in {year}
+            {tr("Holidays in")} {year}
             <span className="text-xs font-medium text-slate-400">({holidays.length})</span>
           </CardTitle>
         </CardHeader>
@@ -372,11 +373,11 @@ const HolidayCalendarPage = () => {
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
               <Label htmlFor="holiday-name" className="text-xs font-semibold text-slate-600">
-                Holiday Name *
+                {tr("Holiday Name *")}
               </Label>
               <Input
                 id="holiday-name"
-                placeholder="e.g. Diwali, Independence Day"
+                placeholder={tr("e.g. Diwali, Independence Day")}
                 value={form.name}
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
               />
@@ -385,7 +386,7 @@ const HolidayCalendarPage = () => {
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor="holiday-date" className="text-xs font-semibold text-slate-600">
-                  Start Date *
+                  {tr("Start Date *")}
                 </Label>
                 <Input
                   id="holiday-date"
@@ -396,7 +397,7 @@ const HolidayCalendarPage = () => {
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="holiday-end-date" className="text-xs font-semibold text-slate-600">
-                  End Date
+                  {tr("End Date")}
                 </Label>
                 <Input
                   id="holiday-end-date"
@@ -406,13 +407,13 @@ const HolidayCalendarPage = () => {
                   onChange={(e) => setForm((f) => ({ ...f, endDate: e.target.value }))}
                 />
                 <p className="text-[10px] text-slate-400">
-                  Leave empty for a single day. Set it for multi-day festivals (e.g. 3-day Diwali).
+                  {tr("Leave empty for a single day. Set it for multi-day festivals (e.g. 3-day Diwali).")}
                 </p>
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-slate-600">Type</Label>
+              <Label className="text-xs font-semibold text-slate-600">{tr("Type")}</Label>
               <Select
                 value={form.type}
                 onValueChange={(v) => setForm((f) => ({ ...f, type: v as Holiday["type"] }))}
@@ -431,7 +432,7 @@ const HolidayCalendarPage = () => {
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-slate-600">Applies To</Label>
+              <Label className="text-xs font-semibold text-slate-600">{tr("Applies To")}</Label>
               <div className="rounded-xl border border-slate-200 p-3 space-y-2">
                 <label className="flex items-center gap-2 cursor-pointer">
                   <Checkbox
@@ -439,7 +440,7 @@ const HolidayCalendarPage = () => {
                     onCheckedChange={() => setForm((f) => ({ ...f, branchIds: [] }))}
                   />
                   <span className="text-xs font-semibold text-slate-700">
-                    All branches (company-wide)
+                    {tr("All branches (company-wide)")}
                   </span>
                 </label>
                 {branches.length > 0 && (
@@ -460,18 +461,18 @@ const HolidayCalendarPage = () => {
                 )}
               </div>
               <p className="text-[10px] text-slate-400">
-                Leave all unchecked to apply the holiday to every branch.
+                {tr("Leave all unchecked to apply the holiday to every branch.")}
               </p>
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="holiday-desc" className="text-xs font-semibold text-slate-600">
-                Description (optional)
+                {tr("Description (optional)")}
               </Label>
               <Textarea
                 id="holiday-desc"
                 rows={2}
-                placeholder="Notes shown to staff"
+                placeholder={tr("Notes shown to staff")}
                 value={form.description}
                 onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
               />
@@ -485,7 +486,7 @@ const HolidayCalendarPage = () => {
               onClick={() => setDialogOpen(false)}
               disabled={isSaving}
             >
-              Cancel
+              {tr("Cancel")}
             </Button>
             <Button
               className="gradient-primary text-white rounded-xl flex items-center gap-2"

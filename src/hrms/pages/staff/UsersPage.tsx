@@ -85,6 +85,7 @@ import { Label } from "@/hrms/components/ui/label";
 import { RoleDefinition, User, Store as StoreType } from "@/hrms/types";
 import { cn } from "@/hrms/lib/utils";
 import { ScrollArea } from "@/hrms/components/ui/scroll-area";
+import { tr } from "@/lib/i18nText";
 
 // Other column names commonly used in company payroll / employee-master sheets,
 // so the import's column mapping is filled in automatically (matched ignoring
@@ -211,7 +212,7 @@ export default function UsersPage() {
       setShifts(shiftsData);
     } catch (error) {
       console.error("Error fetching data:", error);
-      toast({ title: "Error", description: "Failed to refresh data", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Failed to refresh data"), variant: "destructive" });
     } finally {
       setIsLoading(false);
     }
@@ -267,7 +268,7 @@ export default function UsersPage() {
       // the filter (e.g. "Active Only") and needs to actually leave the page.
       fetchAllData();
       toast({
-        title: "Status Updated",
+        title: tr("Status Updated"),
         description: `${user.name}'s account is now ${newStatus}.`,
       });
     });
@@ -282,8 +283,8 @@ export default function UsersPage() {
       // totalUsers/totalPages need to reflect the real remaining count.
       fetchAllData();
       toast({
-        title: "Staff Removed",
-        description: "The employee record has been deleted.",
+        title: tr("Staff Removed"),
+        description: tr("The employee record has been deleted."),
         variant: "destructive",
       });
     });
@@ -460,7 +461,7 @@ export default function UsersPage() {
     if (!file) return;
     const ext = file.name.split(".").pop()?.toLowerCase();
     if (ext !== "xlsx" && ext !== "xls" && ext !== "csv") {
-      toast({ title: "Error", description: "Unsupported file type. Use .xlsx, .xls, or .csv", variant: "destructive" });
+      toast({ title: tr("Error"), description: "Unsupported file type. Use .xlsx, .xls, or .csv", variant: "destructive" });
       return;
     }
     setIsImportOpen(false);
@@ -534,7 +535,7 @@ export default function UsersPage() {
         setImportResult(null);
         setIsMappingOpen(true);
       } catch (err) {
-        toast({ title: "Error", description: "Failed to parse Excel file", variant: "destructive" });
+        toast({ title: tr("Error"), description: tr("Failed to parse Excel file"), variant: "destructive" });
       }
     };
     reader.readAsBinaryString(file);
@@ -558,8 +559,8 @@ export default function UsersPage() {
     const mapping = Object.fromEntries(Object.entries(fieldMapping).filter(([, col]) => col && col !== "skip"));
     if (!mapping.name && !mapping.firstName) {
       toast({
-        title: "Required Field Missing",
-        description: "Please map the mandatory 'Full Name *' or 'First Name *' column before completing import.",
+        title: tr("Required Field Missing"),
+        description: tr("Please map the mandatory 'Full Name *' or 'First Name *' column before completing import."),
         variant: "destructive"
       });
       return;
@@ -577,7 +578,7 @@ export default function UsersPage() {
       setImportResult(res);
       fetchAllData();
     } catch (err: any) {
-      toast({ title: "Import Failed", description: err.message, variant: "destructive" });
+      toast({ title: tr("Import Failed"), description: err.message, variant: "destructive" });
     } finally {
       setIsImporting(false);
     }
@@ -587,7 +588,7 @@ export default function UsersPage() {
   const downloadTemplate = () => {
     const headers = SYSTEM_FIELDS.map((f) => f.default).filter((h) => sampleColumns.includes(h));
     if (!headers.length) {
-      toast({ title: "Error", description: "Select at least one column to download.", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Select at least one column to download."), variant: "destructive" });
       return;
     }
     const sample: Record<string, string> = {
@@ -632,16 +633,16 @@ export default function UsersPage() {
       {/* Page Header & Actions */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-lg font-semibold text-[#1a1a1a] tracking-tight">Staff Directory</h1>
-          <p className="text-[13px] font-medium text-slate-500">Manage organizational structure and employee records</p>
+          <h1 className="text-lg font-semibold text-[#1a1a1a] tracking-tight">{tr("Staff Directory")}</h1>
+          <p className="text-[13px] font-medium text-slate-500">{tr("Manage organizational structure and employee records")}</p>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" className="rounded-md h-9 px-4 font-medium border-slate-200 bg-white shadow-sm hover:bg-primary/5 hover:border-primary/40 hover:text-primary transition-all flex items-center gap-2" onClick={exportToExcel}>
-            <Download className="h-3.5 w-3.5" /> Export
+            <Download className="h-3.5 w-3.5" /> {tr("Export")}
           </Button>
           {hasPermission("edit_staff") && selectedIds.size > 0 && (
             <Button size="sm" className="rounded-md h-9 px-4 font-medium gradient-primary text-white border-0 shadow-sm flex items-center gap-2" onClick={() => setIsBulkEditOpen(true)}>
-              <Edit2 className="h-3.5 w-3.5" /> Bulk Edit ({selectedIds.size})
+              <Edit2 className="h-3.5 w-3.5" /> {tr("Bulk Edit (")}{selectedIds.size})
             </Button>
           )}
           {/* Single staff are still created via Setup > Staff (main CRM); these
@@ -650,10 +651,10 @@ export default function UsersPage() {
             <>
               <input type="file" id="import-excel" className="hidden" accept=".xlsx,.xls,.csv" onChange={(e) => { handleFileSelect(e.target.files?.[0]); e.target.value = ""; }} />
               <Button variant="outline" size="sm" className="rounded-md h-9 px-4 font-medium border-slate-200 bg-white shadow-sm hover:bg-primary/5 hover:border-primary/40 hover:text-primary transition-all flex items-center gap-2" onClick={() => setIsImportOpen(true)}>
-                <Upload className="h-3.5 w-3.5" /> Import
+                <Upload className="h-3.5 w-3.5" /> {tr("Import")}
               </Button>
               <Button variant="outline" size="sm" className="rounded-md h-9 px-4 font-medium border-slate-200 bg-white shadow-sm hover:bg-primary/5 hover:border-primary/40 hover:text-primary transition-all flex items-center gap-2" onClick={() => navigate(`${hrmsBasePath}/staff/users/bulk-add`)}>
-                <Plus className="h-3.5 w-3.5" /> Bulk Add
+                <Plus className="h-3.5 w-3.5" /> {tr("Bulk Add")}
               </Button>
             </>
           )}
@@ -668,8 +669,8 @@ export default function UsersPage() {
               <Users className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-slate-800 tracking-tight">Active Staff Directory</h2>
-              <p className="text-[11px] font-medium text-slate-500 tracking-wide">{totalUsers} Employees Registered</p>
+              <h2 className="text-base font-semibold text-slate-800 tracking-tight">{tr("Active Staff Directory")}</h2>
+              <p className="text-[11px] font-medium text-slate-500 tracking-wide">{totalUsers} {tr("Employees Registered")}</p>
             </div>
           </div>
 
@@ -677,7 +678,7 @@ export default function UsersPage() {
             <div className="relative w-full sm:w-64">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/60" />
               <Input
-                placeholder="Search staff..."
+                placeholder={tr("Search staff...")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-9 h-9 rounded-md border-slate-200 bg-white shadow-sm font-medium text-sm"
@@ -687,7 +688,7 @@ export default function UsersPage() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" className="h-9 rounded-md border-slate-200 bg-white px-3 font-medium gap-2 shadow-sm text-sm hover:bg-primary/5 hover:border-primary/40 hover:text-primary transition-all">
-                  <Filter className="h-3.5 w-3.5" /> Filters
+                  <Filter className="h-3.5 w-3.5" /> {tr("Filters")}
                   {(roleFilter !== "all" || branchFilter !== "all" || statusFilter !== "all") && (
                     <Badge className="ml-1 h-4 w-4 p-0 flex items-center justify-center rounded-full bg-primary text-[9px]">
                       {[roleFilter, branchFilter, statusFilter].filter(f => f !== "all").length}
@@ -697,27 +698,27 @@ export default function UsersPage() {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56 rounded-lg p-4 space-y-4 shadow-xl border-border/50">
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">Security Role</Label>
+                  <Label className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">{tr("Security Role")}</Label>
                   <Select value={roleFilter} onValueChange={setRoleFilter}>
-                    <SelectTrigger className="h-9 rounded-md border-gray-200"><SelectValue placeholder="All Roles" /></SelectTrigger>
-                    <SelectContent>{roles.map(r => <SelectItem key={r.id} value={r.id}>{r.label}</SelectItem>)}<SelectItem value="all">All Roles</SelectItem></SelectContent>
+                    <SelectTrigger className="h-9 rounded-md border-gray-200"><SelectValue placeholder={tr("All Roles")} /></SelectTrigger>
+                    <SelectContent>{roles.map(r => <SelectItem key={r.id} value={r.id}>{r.label}</SelectItem>)}<SelectItem value="all">{tr("All Roles")}</SelectItem></SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">Branch</Label>
+                  <Label className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">{tr("Branch")}</Label>
                   <Select value={branchFilter} onValueChange={setBranchFilter}>
-                    <SelectTrigger className="h-9 rounded-md border-gray-200"><SelectValue placeholder="All Branches" /></SelectTrigger>
-                    <SelectContent>{branches.map(s => <SelectItem key={s._id || s.id} value={s._id || s.id}>{s.name}</SelectItem>)}<SelectItem value="all">All Branches</SelectItem></SelectContent>
+                    <SelectTrigger className="h-9 rounded-md border-gray-200"><SelectValue placeholder={tr("All Branches")} /></SelectTrigger>
+                    <SelectContent>{branches.map(s => <SelectItem key={s._id || s.id} value={s._id || s.id}>{s.name}</SelectItem>)}<SelectItem value="all">{tr("All Branches")}</SelectItem></SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">Status</Label>
+                  <Label className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">{tr("Status")}</Label>
                   <Select value={statusFilter} onValueChange={setStatusFilter}>
-                    <SelectTrigger className="h-9 rounded-md border-gray-200"><SelectValue placeholder="All Status" /></SelectTrigger>
-                    <SelectContent><SelectItem value="all">All Status</SelectItem><SelectItem value="active">Active Only</SelectItem><SelectItem value="inactive">Inactive Only</SelectItem></SelectContent>
+                    <SelectTrigger className="h-9 rounded-md border-gray-200"><SelectValue placeholder={tr("All Status")} /></SelectTrigger>
+                    <SelectContent><SelectItem value="all">{tr("All Status")}</SelectItem><SelectItem value="active">{tr("Active Only")}</SelectItem><SelectItem value="inactive">{tr("Inactive Only")}</SelectItem></SelectContent>
                   </Select>
                 </div>
-                <Button variant="ghost" className="w-full h-8 text-[11px] font-bold text-destructive hover:text-destructive hover:bg-destructive/10 rounded-md" onClick={() => { setRoleFilter("all"); setBranchFilter("all"); setStatusFilter("all"); }}>Clear All Filters</Button>
+                <Button variant="ghost" className="w-full h-8 text-[11px] font-bold text-destructive hover:text-destructive hover:bg-destructive/10 rounded-md" onClick={() => { setRoleFilter("all"); setBranchFilter("all"); setStatusFilter("all"); }}>{tr("Clear All Filters")}</Button>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
@@ -735,7 +736,7 @@ export default function UsersPage() {
             onPageSizeChange={(n) => { setItemsPerPage(n); setCurrentPage(1); }}
             columns={[
               ...(hasPermission("edit_staff") ? [{
-                header: <Checkbox checked={pageAllSelected} onCheckedChange={togglePage} aria-label="Select all on this page" />,
+                header: <Checkbox checked={pageAllSelected} onCheckedChange={togglePage} aria-label={tr("Select all on this page")} />,
                 accessorKey: (u: User) => (
                   <div onClick={(e) => e.stopPropagation()}>
                     <Checkbox checked={selectedIds.has(u.id)} onCheckedChange={() => toggleSelected(u.id)} aria-label={`Select ${u.name}`} />
@@ -746,7 +747,7 @@ export default function UsersPage() {
               {
                 header: (
                   <div className="flex items-center gap-2 cursor-pointer select-none hover:text-primary transition-colors font-bold text-foreground/70" onClick={() => requestSort("name")}>
-                    Employee Name <ArrowUpDown className={cn("h-3 w-3 transition-opacity", sortConfig?.key === "name" ? "opacity-100" : "opacity-30")} />
+                    {tr("Employee Name")} <ArrowUpDown className={cn("h-3 w-3 transition-opacity", sortConfig?.key === "name" ? "opacity-100" : "opacity-30")} />
                   </div>
                 ),
                 accessorKey: (u) => (
@@ -810,7 +811,7 @@ export default function UsersPage() {
                 ),
               },
               {
-                header: <div className="sticky right-0 bg-inherit px-3 z-20">Actions</div>,
+                header: <div className="sticky right-0 bg-inherit px-3 z-20">{tr("Actions")}</div>,
                 className: "sticky right-0 bg-inherit z-10 text-right border-l border-slate-50 shadow-[-12px_0_15px_-12px_rgba(0,0,0,0.1)]",
                 accessorKey: (u) => (
                   <div className="flex items-center justify-end gap-2 pr-2">
@@ -856,7 +857,7 @@ export default function UsersPage() {
       <Dialog open={isImportOpen} onOpenChange={setIsImportOpen}>
         <DialogContent className="max-w-xl w-full max-h-[85vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-lg font-bold">Import Staff</DialogTitle>
+            <DialogTitle className="text-lg font-bold">{tr("Import Staff")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 pt-2">
             <div
@@ -881,28 +882,26 @@ export default function UsersPage() {
                 <p className="text-xs text-slate-500">Supports .xlsx, .xls, and .csv formats</p>
               </div>
               <Button type="button" className="mt-2 rounded-xl font-bold gap-2 px-6 h-10 text-xs shadow-md">
-                <Upload className="h-4 w-4" /> Choose File
+                <Upload className="h-4 w-4" /> {tr("Choose File")}
               </Button>
             </div>
 
             <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-[11.5px] text-slate-500 space-y-1">
               <p className="font-semibold text-slate-800 flex items-center gap-1.5">
-                <span>✨</span> Automatic Column Mapping:
+                <span>✨</span> {tr("Automatic Column Mapping:")}
               </p>
               <p>
-                Your spreadsheet's columns (Employee Code, Name, Email, Department, Branch, Shift, Salary & PF,
-                Bank and Identity details) will be automatically detected — you can review and adjust the mapping
-                before importing. Each imported employee also gets a CRM Staff login.
+                {tr("Your spreadsheet's columns (Employee Code, Name, Email, Department, Branch, Shift, Salary & PF, Bank and Identity details) will be automatically detected — you can review and adjust the mapping before importing. Each imported employee also gets a CRM Staff login.")}
               </p>
             </div>
 
             <div className="flex items-center gap-2 px-3 py-2 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900 font-medium">
               <span className="text-red-600 font-bold text-sm leading-none">*</span>
-              <span>Fields marked with <strong className="text-red-600 font-bold">*</strong> are strictly required to import staff.</span>
+              <span>{tr("Fields marked with")} <strong className="text-red-600 font-bold">*</strong> {tr("are strictly required to import staff.")}</span>
             </div>
 
             <div className="rounded-xl border border-slate-200 p-3 space-y-2">
-              <p className="text-xs font-semibold text-slate-800">Select columns to include in sample file:</p>
+              <p className="text-xs font-semibold text-slate-800">{tr("Select columns to include in sample file:")}</p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2.5">
                 {SYSTEM_FIELDS.map((f) => f.default)
                   .filter((col) => CORE_IMPORT_COLUMNS.includes(col) || showMoreColumns)
@@ -922,13 +921,13 @@ export default function UsersPage() {
                 className="flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
               >
                 {showMoreColumns ? (
-                  <><ChevronDown className="h-3 w-3" /> Hide optional fields</>
+                  <><ChevronDown className="h-3 w-3" /> {tr("Hide optional fields")}</>
                 ) : (
-                  <><ChevronRight className="h-3 w-3" /> Show {SYSTEM_FIELDS.length - CORE_IMPORT_COLUMNS.length} more optional fields</>
+                  <><ChevronRight className="h-3 w-3" /> {tr("Show")} {SYSTEM_FIELDS.length - CORE_IMPORT_COLUMNS.length} {tr("more optional fields")}</>
                 )}
               </button>
               <Button type="button" variant="outline" size="sm" className="w-full rounded-xl font-bold gap-2 text-xs mt-1" onClick={downloadTemplate}>
-                <Download className="h-3.5 w-3.5" /> Download Sample Data
+                <Download className="h-3.5 w-3.5" /> {tr("Download Sample Data")}
               </Button>
             </div>
           </div>
@@ -937,19 +936,18 @@ export default function UsersPage() {
 
       <Dialog open={isMappingOpen} onOpenChange={(o) => (o ? setIsMappingOpen(true) : closeMapping())}>
         <DialogContent className="max-w-3xl rounded-lg border border-slate-200 shadow-2xl bg-white">
-          <DialogHeader><DialogTitle className="text-lg font-semibold">Import Field Mapping</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle className="text-lg font-semibold">{tr("Import Field Mapping")}</DialogTitle></DialogHeader>
           <div className="p-4 space-y-6">
-            <p className="text-sm text-muted-foreground font-medium">Map your Excel columns to the system fields. We've tried to auto-match them for you.</p>
+            <p className="text-sm text-muted-foreground font-medium">{tr("Map your Excel columns to the system fields. We've tried to auto-match them for you.")}</p>
             <div className="flex items-center gap-2 px-3 py-2 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-900 font-medium">
               <span className="text-red-600 font-bold text-sm leading-none">*</span>
-              <span>Fields marked with <strong className="text-red-600 font-bold">*</strong> (such as <strong>Full Name *</strong>) are mandatory for employee registration.</span>
+              <span>{tr("Fields marked with")} <strong className="text-red-600 font-bold">*</strong> {tr("(such as")} <strong>{tr("Full Name *")}</strong>{tr(") are mandatory for employee registration.")}</span>
             </div>
             <label className="flex items-start gap-2 rounded-md border border-slate-200 bg-slate-50 p-3 cursor-pointer">
               <Checkbox checked={updateExisting} onCheckedChange={(v) => setUpdateExisting(!!v)} className="mt-0.5" />
               <span className="text-xs text-slate-600">
-                <span className="font-semibold text-slate-800">Update existing staff (matched by Email)</span><br />
-                Rows whose email already exists update that employee — only the cells you filled in change, blank cells keep the current value.
-                Leave unticked to only add new staff (existing emails are reported as errors).
+                <span className="font-semibold text-slate-800">{tr("Update existing staff (matched by Email)")}</span><br />
+                {tr("Rows whose email already exists update that employee — only the cells you filled in change, blank cells keep the current value. Leave unticked to only add new staff (existing emails are reported as errors).")}
               </span>
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[50vh] overflow-y-auto pr-2">
@@ -959,14 +957,14 @@ export default function UsersPage() {
                   <div key={field.key} className="space-y-1">
                     <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground flex items-center">
                       <span>{field.label}</span>
-                      {isRequired && <span className="text-red-600 font-bold text-xs ml-1" title="Required Field">*</span>}
+                      {isRequired && <span className="text-red-600 font-bold text-xs ml-1" title={tr("Required Field")}>*</span>}
                     </Label>
                   <Select value={fieldMapping[field.key]} onValueChange={(val) => setFieldMapping({ ...fieldMapping, [field.key]: val })}>
                     <SelectTrigger className="h-10 rounded-md bg-slate-50 border-0">
-                      <SelectValue placeholder="Skip Field" />
+                      <SelectValue placeholder={tr("Skip Field")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="skip">Skip Field</SelectItem>
+                      <SelectItem value="skip">{tr("Skip Field")}</SelectItem>
                       {excelHeaders.map(h => <SelectItem key={h} value={h}>{h}</SelectItem>)}
                     </SelectContent>
                   </Select>
@@ -978,7 +976,7 @@ export default function UsersPage() {
             {importResult && (
               <div className="space-y-2 rounded-md border border-slate-200 p-3 bg-slate-50">
                 <p className="text-xs font-bold text-slate-700">
-                  {importResult.success} succeeded, {importResult.failed} failed
+                  {importResult.success} {tr("succeeded,")} {importResult.failed} failed
                 </p>
                 {importResult.errors.length > 0 && (
                   <div className="max-h-[120px] overflow-y-auto space-y-1 pr-2">
@@ -991,7 +989,7 @@ export default function UsersPage() {
             )}
 
             <div className="flex justify-end gap-3 pt-6 border-t border-slate-100">
-              <Button variant="ghost" onClick={closeMapping} className="rounded-md font-semibold">Cancel</Button>
+              <Button variant="ghost" onClick={closeMapping} className="rounded-md font-semibold">{tr("Cancel")}</Button>
               <Button onClick={handleImport} disabled={isImporting} className="rounded-md gradient-primary font-semibold shadow-sm px-8">
                 {isImporting ? "Importing..." : "Complete Import"}
               </Button>
@@ -1003,7 +1001,7 @@ export default function UsersPage() {
       {/* Import result — which rows failed and why */}
       <Dialog open={!!importResult} onOpenChange={(o) => !o && setImportResult(null)}>
         <DialogContent className="max-w-lg rounded-lg bg-white">
-          <DialogHeader><DialogTitle className="text-lg font-semibold">Import Result</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle className="text-lg font-semibold">{tr("Import Result")}</DialogTitle></DialogHeader>
           <div className="space-y-3">
             <div className="flex gap-3">
               <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200">{importResult?.success ?? 0} added</Badge>
@@ -1023,14 +1021,14 @@ export default function UsersPage() {
             )}
             {!!importResult?.warnings?.length && (
               <ScrollArea className="max-h-64 rounded-md border border-amber-100 bg-amber-50/40 p-3">
-                <p className="text-xs font-semibold text-amber-800 mb-1">Imported with notes</p>
+                <p className="text-xs font-semibold text-amber-800 mb-1">{tr("Imported with notes")}</p>
                 <ul className="space-y-1 text-xs text-amber-800">
                   {importResult.warnings.map((w, i) => <li key={i}>{w}</li>)}
                 </ul>
               </ScrollArea>
             )}
             <p className="text-xs text-slate-500">
-              Imported staff can log in with their email and the Password column (default 12345678). Staff without an email log in with the ID shown above.
+              {tr("Imported staff can log in with their email and the Password column (default 12345678). Staff without an email log in with the ID shown above.")}
             </p>
           </div>
         </DialogContent>

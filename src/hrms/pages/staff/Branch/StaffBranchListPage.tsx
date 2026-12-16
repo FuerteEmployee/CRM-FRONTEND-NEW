@@ -43,6 +43,7 @@ import { useConfirm } from "@/hrms/contexts/ConfirmContext";
 import { StateSelect, CitySelect } from "@/hrms/components/common/LocationSelector";
 import { Label } from "@/hrms/components/ui/label";
 import { cn } from "@/hrms/lib/utils";
+import { tr } from "@/lib/i18nText";
 
 export default function StaffBranchListPage() {
   const navigate = useNavigate();
@@ -115,7 +116,7 @@ export default function StaffBranchListPage() {
         }
       }
     } catch {
-      toast.error("Failed to fetch HRMS branches");
+      toast.error(tr("Failed to fetch HRMS branches"));
     } finally {
       setLoading(false);
     }
@@ -127,7 +128,7 @@ export default function StaffBranchListPage() {
       const data = await branchTypeService.getAll();
       setTypes(data);
     } catch {
-      toast.error("Failed to load branch types");
+      toast.error(tr("Failed to load branch types"));
     } finally {
       setTypesLoading(false);
     }
@@ -171,10 +172,10 @@ export default function StaffBranchListPage() {
     if (!ok) return;
     try {
       await hrmsbranchService.delete(id);
-      toast.success("Branch deleted successfully");
+      toast.success(tr("Branch deleted successfully"));
       fetchBranches(currentPage, search, state, city, branchType, status);
     } catch {
-      toast.error("Failed to delete branch");
+      toast.error(tr("Failed to delete branch"));
     }
   };
 
@@ -195,23 +196,23 @@ export default function StaffBranchListPage() {
   };
 
   const handleSaveType = async () => {
-    if (!formName.trim()) return toast.error("Type name is required");
+    if (!formName.trim()) return toast.error(tr("Type name is required"));
     setSubmittingType(true);
     try {
       const payload = { name: formName.trim(), description: formDescription.trim(), isActive: formIsActive };
       if (editingType) {
         const updated = await branchTypeService.update(editingType._id || editingType.id!, payload);
         setTypes(prev => prev.map(t => (t._id || t.id) === (editingType._id || editingType.id) ? updated : t));
-        toast.success("Branch type updated");
+        toast.success(tr("Branch type updated"));
       } else {
         const created = await branchTypeService.create(payload);
         setTypes(prev => [...prev, created]);
-        toast.success("Branch type created");
+        toast.success(tr("Branch type created"));
       }
       setIsTypeDialogOpen(false);
       branchTypeService.getAll().then(data => setFilterBranchTypes(data.filter(t => t.isActive)));
     } catch {
-      toast.error("Failed to save branch type");
+      toast.error(tr("Failed to save branch type"));
     } finally {
       setSubmittingType(false);
     }
@@ -228,9 +229,9 @@ export default function StaffBranchListPage() {
     try {
       await branchTypeService.delete(bt._id || bt.id!);
       setTypes(prev => prev.filter(t => (t._id || t.id) !== (bt._id || bt.id)));
-      toast.success("Branch type deleted");
+      toast.success(tr("Branch type deleted"));
     } catch {
-      toast.error("Failed to delete branch type");
+      toast.error(tr("Failed to delete branch type"));
     }
   };
 
@@ -290,7 +291,7 @@ export default function StaffBranchListPage() {
           return (
             <div className="flex items-center gap-1.5">
               <ShieldOff className="h-3.5 w-3.5 text-slate-400" />
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Disabled</span>
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">{tr("Disabled")}</span>
             </div>
           );
         }
@@ -299,7 +300,7 @@ export default function StaffBranchListPage() {
           return (
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200">
               <MapPin className="h-3.5 w-3.5 text-amber-500" />
-              <span className="text-[11px] font-bold text-amber-600 tracking-wider">NOT SET</span>
+              <span className="text-[11px] font-bold text-amber-600 tracking-wider">{tr("NOT SET")}</span>
             </div>
           );
         }
@@ -312,7 +313,7 @@ export default function StaffBranchListPage() {
             </div>
             <div className="leading-none">
               <span className="text-[14px] font-black text-emerald-700 tabular-nums">{displayKm}</span>
-              <span className="text-[10px] font-bold text-emerald-500 ml-1">KM</span>
+              <span className="text-[10px] font-bold text-emerald-500 ml-1">{tr("KM")}</span>
             </div>
           </div>
         );
@@ -404,14 +405,14 @@ export default function StaffBranchListPage() {
               className="rounded-none border-b-2 border-transparent px-1 font-bold transition-all data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:bg-transparent text-slate-500 gap-1.5 text-[13px] tracking-widest"
             >
               <Building2 className="h-3.5 w-3.5" />
-              Branches
+              {tr("Branches")}
             </TabsTrigger>
             <TabsTrigger
               value="branch-types"
               className="rounded-none border-b-2 border-transparent px-1 font-bold transition-all data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:bg-transparent text-slate-500 gap-1.5 text-[13px] tracking-widest"
             >
               <Tags className="h-3.5 w-3.5" />
-              Branch Types
+              {tr("Branch Types")}
             </TabsTrigger>
           </TabsList>
         </div>
@@ -440,24 +441,24 @@ export default function StaffBranchListPage() {
           <div className="glass-deep rounded-2xl p-6 border border-border/40 space-y-4 shadow-sm bg-white/50 backdrop-blur-sm">
             <div className="grid grid-cols-1 md:grid-cols-5 gap-5">
               <div className="space-y-1.5">
-                <Label className="text-[11px] font-bold text-muted-foreground/80 uppercase tracking-wider ml-1">Search</Label>
+                <Label className="text-[11px] font-bold text-muted-foreground/80 uppercase tracking-wider ml-1">{tr("Search")}</Label>
                 <Input
                   value={tempFilters.search}
                   onChange={e => setTempFilters({ ...tempFilters, search: e.target.value })}
                   onKeyDown={e => e.key === "Enter" && handleSearch()}
-                  placeholder="Branch name..."
+                  placeholder={tr("Branch name...")}
                   className="h-11 rounded-xl glass border-slate-200 bg-white/50 text-sm font-medium"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-[11px] font-bold text-muted-foreground/80 uppercase tracking-wider ml-1">Branch Type</Label>
+                <Label className="text-[11px] font-bold text-muted-foreground/80 uppercase tracking-wider ml-1">{tr("Branch Type")}</Label>
                 <Select value={tempFilters.branchType} onValueChange={val => setTempFilters({ ...tempFilters, branchType: val })}>
                   <SelectTrigger className="h-11 rounded-xl glass border-slate-200 bg-white/50 text-sm font-semibold">
-                    <SelectValue placeholder="*All" />
+                    <SelectValue placeholder={tr("*All")} />
                   </SelectTrigger>
                   <SelectContent className="glass-deep border-border/50 rounded-xl">
-                    <SelectItem value="all">*All Types</SelectItem>
+                    <SelectItem value="all">{tr("*All Types")}</SelectItem>
                     {filterBranchTypes.map(bt => (
                       <SelectItem key={bt._id || bt.id} value={(bt._id || bt.id)!}>{bt.name}</SelectItem>
                     ))}
@@ -466,7 +467,7 @@ export default function StaffBranchListPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-[11px] font-bold text-muted-foreground/80 uppercase tracking-wider ml-1">State</Label>
+                <Label className="text-[11px] font-bold text-muted-foreground/80 uppercase tracking-wider ml-1">{tr("State")}</Label>
                 <StateSelect
                   value={tempFilters.state}
                   onValueChange={val => setTempFilters({ ...tempFilters, state: val, city: "all" })}
@@ -476,7 +477,7 @@ export default function StaffBranchListPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-[11px] font-bold text-muted-foreground/80 uppercase tracking-wider ml-1">City</Label>
+                <Label className="text-[11px] font-bold text-muted-foreground/80 uppercase tracking-wider ml-1">{tr("City")}</Label>
                 <CitySelect
                   stateName={tempFilters.state}
                   value={tempFilters.city}
@@ -487,15 +488,15 @@ export default function StaffBranchListPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-[11px] font-bold text-muted-foreground/80 uppercase tracking-wider ml-1">Status</Label>
+                <Label className="text-[11px] font-bold text-muted-foreground/80 uppercase tracking-wider ml-1">{tr("Status")}</Label>
                 <Select value={tempFilters.status} onValueChange={val => setTempFilters({ ...tempFilters, status: val })}>
                   <SelectTrigger className="h-11 rounded-xl glass border-slate-200 bg-white/50 text-sm font-semibold">
-                    <SelectValue placeholder="*All" />
+                    <SelectValue placeholder={tr("*All")} />
                   </SelectTrigger>
                   <SelectContent className="glass-deep border-border/50 rounded-xl">
-                    <SelectItem value="all">*All</SelectItem>
-                    <SelectItem value="Active">Active</SelectItem>
-                    <SelectItem value="Inactive">Inactive</SelectItem>
+                    <SelectItem value="all">{tr("*All")}</SelectItem>
+                    <SelectItem value="Active">{tr("Active")}</SelectItem>
+                    <SelectItem value="Inactive">{tr("Inactive")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -567,7 +568,7 @@ export default function StaffBranchListPage() {
                 <Input
                   value={typeSearch}
                   onChange={e => setTypeSearch(e.target.value)}
-                  placeholder="Search branch types..."
+                  placeholder={tr("Search branch types...")}
                   className="pl-9 h-10 rounded-xl border-slate-200 bg-inherit text-sm"
                 />
               </div>
@@ -598,35 +599,35 @@ export default function StaffBranchListPage() {
           </DialogHeader>
           <div className="space-y-5 py-2">
             <div className="space-y-1">
-              <Label className={labelClass}>Type Name <span className="text-destructive">*</span></Label>
+              <Label className={labelClass}>{tr("Type Name")} <span className="text-destructive">*</span></Label>
               <Input
                 value={formName}
                 onChange={e => setFormName(e.target.value)}
-                placeholder="e.g. Retail, Warehouse, Distribution"
+                placeholder={tr("e.g. Retail, Warehouse, Distribution")}
                 className={inputClass}
                 autoFocus
               />
             </div>
             <div className="space-y-1">
-              <Label className={labelClass}>Description</Label>
+              <Label className={labelClass}>{tr("Description")}</Label>
               <Input
                 value={formDescription}
                 onChange={e => setFormDescription(e.target.value)}
-                placeholder="Brief description (optional)"
+                placeholder={tr("Brief description (optional)")}
                 className={inputClass}
               />
             </div>
             <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
               <div>
-                <p className="text-sm font-semibold text-[#1a1a1a]">Active Status</p>
-                <p className="text-[11px] text-muted-foreground">Inactive types won't appear in branch forms</p>
+                <p className="text-sm font-semibold text-[#1a1a1a]">{tr("Active Status")}</p>
+                <p className="text-[11px] text-muted-foreground">{tr("Inactive types won't appear in branch forms")}</p>
               </div>
               <Switch checked={formIsActive} onCheckedChange={setFormIsActive} />
             </div>
           </div>
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setIsTypeDialogOpen(false)} className="rounded-xl h-9">
-              Cancel
+              {tr("Cancel")}
             </Button>
             <Button
               onClick={handleSaveType}

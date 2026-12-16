@@ -18,6 +18,7 @@ import { formatInr } from "./poCalc";
 import { amountError, amountInWords, computeProforma, TAX_TYPE_LABEL, type ProformaLine, type TaxType } from "./proformaCalc";
 import { buildProformaPdf, proformaFilename } from "./proformaPdf";
 import { customerPoNoError, emailError, gstinError, hsnError, phoneError, quantityError } from "./poValidation";
+import { tr } from "@/lib/i18nText";
 
 // R5: Proforma Invoice editor — made from an approved PO for its customer.
 // Draft: Disc % / GST % per line, freight / packing lines, tax type (IGST or
@@ -125,13 +126,13 @@ export const ProformaEditorDialog = ({ open, onOpenChange, proformaId, onOpenPo,
       refresh();
       toast({ title: `Proforma ${pf.number} saved` });
     },
-    onError: (err: any) => toast({ title: "Could not save", description: err.message, variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Could not save"), description: err.message, variant: "destructive" }),
   });
 
   const cancelMutation = useMutation({
     mutationFn: () => purchaseOrderService.cancelProforma(proformaId),
     onSuccess: () => { refresh(); toast({ title: `Proforma ${pf.number} cancelled` }); },
-    onError: (err: any) => toast({ title: "Could not cancel", description: err.message, variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Could not cancel"), description: err.message, variant: "destructive" }),
   });
 
   const buildPdf = async () => {
@@ -142,7 +143,7 @@ export const ProformaEditorDialog = ({ open, onOpenChange, proformaId, onOpenPo,
     try {
       (await buildPdf()).save(proformaFilename(pf));
     } catch (err: any) {
-      toast({ title: "Could not build the PDF", description: err.message, variant: "destructive" });
+      toast({ title: tr("Could not build the PDF"), description: err.message, variant: "destructive" });
     }
   };
   const waMutation = useMutation({
@@ -153,7 +154,7 @@ export const ProformaEditorDialog = ({ open, onOpenChange, proformaId, onOpenPo,
     onSuccess: (saved: any) => {
       refresh();
       const last = saved.whatsapp_log?.[saved.whatsapp_log.length - 1];
-      toast({ title: "Sent on WhatsApp", description: last?.status === "simulated" ? "Test mode: nothing was really sent." : `Proforma sent to ${last?.to}.` });
+      toast({ title: tr("Sent on WhatsApp"), description: last?.status === "simulated" ? "Test mode: nothing was really sent." : `Proforma sent to ${last?.to}.` });
       setWaOpen(false);
     },
     onError: (err: any) => { refresh(); setWaError(err.message || "WhatsApp send failed"); },
@@ -169,11 +170,11 @@ export const ProformaEditorDialog = ({ open, onOpenChange, proformaId, onOpenPo,
         <DialogContent className="max-w-6xl max-h-[92vh] overflow-y-auto grid-cols-1">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-3 flex-wrap">
-              Proforma Invoice {pf?.number || ""}
+              {tr("Proforma Invoice")} {pf?.number || ""}
               {pf && <Badge variant="outline" className={STATUS_CLASS[pf.status]}>{pf.status}</Badge>}
               {pf?.po && (
                 <Button type="button" variant="outline" size="sm" className="h-7 text-xs gap-1" aria-label={`Open PO ${pf.po.po_number}`} onClick={() => onOpenPo?.(String(pf.po._id))}>
-                  <Link2 className="h-3 w-3" /> PO {pf.po.po_number}
+                  <Link2 className="h-3 w-3" /> {tr("PO")} {pf.po.po_number}
                 </Button>
               )}
             </DialogTitle>
@@ -184,10 +185,10 @@ export const ProformaEditorDialog = ({ open, onOpenChange, proformaId, onOpenPo,
           ) : (
             <div className="space-y-5 min-w-0">
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
-                <div className="space-y-1.5"><Label>Date</Label><Input type="date" value={form.date} disabled={!editable} onChange={(e) => setForm({ ...form, date: e.target.value })} /></div>
-                <div className="space-y-1.5"><Label>Valid until</Label><Input type="date" value={form.valid_until} disabled={!editable} onChange={(e) => setForm({ ...form, valid_until: e.target.value })} /></div>
+                <div className="space-y-1.5"><Label>{tr("Date")}</Label><Input type="date" value={form.date} disabled={!editable} onChange={(e) => setForm({ ...form, date: e.target.value })} /></div>
+                <div className="space-y-1.5"><Label>{tr("Valid until")}</Label><Input type="date" value={form.valid_until} disabled={!editable} onChange={(e) => setForm({ ...form, valid_until: e.target.value })} /></div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="pf-tax-type">Tax type</Label>
+                  <Label htmlFor="pf-tax-type">{tr("Tax type")}</Label>
                   <Select value={form.tax_type} disabled={!editable} onValueChange={(v) => setForm({ ...form, tax_type: v })}>
                     <SelectTrigger id="pf-tax-type"><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -197,15 +198,15 @@ export const ProformaEditorDialog = ({ open, onOpenChange, proformaId, onOpenPo,
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="pf-customer-po">Customer PO</Label>
+                  <Label htmlFor="pf-customer-po">{tr("Customer PO")}</Label>
                   <Input id="pf-customer-po" maxLength={60} value={form.customer_po_number} disabled={!editable} aria-invalid={!!customerPoError} onChange={(e) => setForm({ ...form, customer_po_number: e.target.value })} />
                   {editable && customerPoError && <p className="text-[11px] text-red-700">{customerPoError}</p>}
                 </div>
-                <div className="space-y-1.5"><Label>Customer PO date</Label><Input type="date" value={form.customer_po_date} disabled={!editable} onChange={(e) => setForm({ ...form, customer_po_date: e.target.value })} /></div>
+                <div className="space-y-1.5"><Label>{tr("Customer PO date")}</Label><Input type="date" value={form.customer_po_date} disabled={!editable} onChange={(e) => setForm({ ...form, customer_po_date: e.target.value })} /></div>
               </div>
 
               <div className="rounded-md border p-3 space-y-2">
-                <div className="font-semibold text-sm">Bill to</div>
+                <div className="font-semibold text-sm">{tr("Bill to")}</div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                   {PARTY.map(([k, label]) => (
                     <div key={k} className={`space-y-1 ${k === "address" ? "sm:col-span-2" : ""}`}>
@@ -221,16 +222,16 @@ export const ProformaEditorDialog = ({ open, onOpenChange, proformaId, onOpenPo,
                 <Table className="min-w-[980px]">
                   <TableHeader>
                     <TableRow>
-                      <TableHead>REF No.</TableHead>
-                      <TableHead>Description</TableHead>
-                      <TableHead>HSN/SAC</TableHead>
-                      <TableHead className="text-right">Qty</TableHead>
-                      <TableHead>Unit</TableHead>
-                      <TableHead className="text-right">Rate</TableHead>
-                      <TableHead className="text-right min-w-[80px]">Disc %</TableHead>
-                      <TableHead className="text-right">Taxable</TableHead>
-                      <TableHead className="text-right min-w-[80px]">GST %</TableHead>
-                      <TableHead className="text-right">Total</TableHead>
+                      <TableHead>{tr("REF No.")}</TableHead>
+                      <TableHead>{tr("Description")}</TableHead>
+                      <TableHead>{tr("HSN/SAC")}</TableHead>
+                      <TableHead className="text-right">{tr("Qty")}</TableHead>
+                      <TableHead>{tr("Unit")}</TableHead>
+                      <TableHead className="text-right">{tr("Rate")}</TableHead>
+                      <TableHead className="text-right min-w-[80px]">{tr("Disc %")}</TableHead>
+                      <TableHead className="text-right">{tr("Taxable")}</TableHead>
+                      <TableHead className="text-right min-w-[80px]">{tr("GST %")}</TableHead>
+                      <TableHead className="text-right">{tr("Total")}</TableHead>
                       {editable && <TableHead className="w-10" />}
                     </TableRow>
                   </TableHeader>
@@ -241,13 +242,13 @@ export const ProformaEditorDialog = ({ open, onOpenChange, proformaId, onOpenPo,
                           {l.is_extra && editable ? <Input className="h-8" value={lines[i].ref_no || ""} onChange={(e) => updateLine(i, { ref_no: e.target.value })} /> : l.ref_no}
                         </TableCell>
                         <TableCell className="text-sm">
-                          {l.is_extra && editable ? <Input className="h-8 min-w-[160px]" aria-label="Charge description" value={lines[i].description || ""} onChange={(e) => updateLine(i, { description: e.target.value })} /> : l.description}
+                          {l.is_extra && editable ? <Input className="h-8 min-w-[160px]" aria-label={tr("Charge description")} value={lines[i].description || ""} onChange={(e) => updateLine(i, { description: e.target.value })} /> : l.description}
                           {lineErrors[i].map((e) => <div key={e} className="text-[11px] text-red-700">{e}</div>)}
                         </TableCell>
                         <TableCell className="text-xs">{l.is_extra && editable ? <Input className="h-8 w-24" value={lines[i].hsn || ""} onChange={(e) => updateLine(i, { hsn: e.target.value })} /> : l.hsn}</TableCell>
                         <TableCell className="text-right">{l.is_extra && editable ? <Input type="number" className={NUM} value={lines[i].qty} onChange={(e) => updateLine(i, { qty: e.target.value })} /> : l.qty}</TableCell>
                         <TableCell className="text-xs">{l.unit}</TableCell>
-                        <TableCell className="text-right whitespace-nowrap">{l.is_extra && editable ? <Input type="number" className={NUM} aria-label="Charge rate" value={lines[i].rate} onChange={(e) => updateLine(i, { rate: e.target.value })} /> : formatInr(Number(l.rate))}</TableCell>
+                        <TableCell className="text-right whitespace-nowrap">{l.is_extra && editable ? <Input type="number" className={NUM} aria-label={tr("Charge rate")} value={lines[i].rate} onChange={(e) => updateLine(i, { rate: e.target.value })} /> : formatInr(Number(l.rate))}</TableCell>
                         <TableCell className="text-right">{editable ? <Input type="number" className={NUM} aria-label={`Disc % line ${i + 1}`} value={lines[i].disc_pct} onChange={(e) => updateLine(i, { disc_pct: e.target.value })} /> : `${l.disc_pct}%`}</TableCell>
                         <TableCell className="text-right whitespace-nowrap">{formatInr(l.taxable)}</TableCell>
                         <TableCell className="text-right">{editable ? <Input type="number" className={NUM} aria-label={`GST % line ${i + 1}`} value={lines[i].gst_pct} onChange={(e) => updateLine(i, { gst_pct: e.target.value })} /> : `${l.gst_pct}%`}</TableCell>
@@ -255,7 +256,7 @@ export const ProformaEditorDialog = ({ open, onOpenChange, proformaId, onOpenPo,
                         {editable && (
                           <TableCell>
                             {l.is_extra && (
-                              <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Remove charge" onClick={() => setLines((p) => p.filter((_, idx) => idx !== i))}>
+                              <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={tr("Remove charge")} onClick={() => setLines((p) => p.filter((_, idx) => idx !== i))}>
                                 <Trash2 className="h-3.5 w-3.5 text-red-500" />
                               </Button>
                             )}
@@ -268,42 +269,42 @@ export const ProformaEditorDialog = ({ open, onOpenChange, proformaId, onOpenPo,
               </div>
               {editable && (
                 <Button variant="outline" size="sm" className="gap-2" onClick={() => setLines((p) => [...p, { is_extra: true, ref_no: "", description: "Freight / packing", hsn: "", qty: "1", unit: "", rate: "0", disc_pct: "0", gst_pct: "18" }])}>
-                  <Plus className="h-4 w-4" /> Add freight / packing
+                  <Plus className="h-4 w-4" /> {tr("Add freight / packing")}
                 </Button>
               )}
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-3">
                   <div className="rounded-md border p-3 text-xs space-y-1">
-                    <div className="font-semibold text-sm">Bank details & terms (from PO Settings)</div>
+                    <div className="font-semibold text-sm">{tr("Bank details & terms (from PO Settings)")}</div>
                     <div>{pf.seller?.bank_account_name || "—"} · {pf.seller?.bank_name_branch || "—"}</div>
-                    <div>A/c {pf.seller?.bank_account_no || "—"} · IFSC {pf.seller?.bank_ifsc || "—"}</div>
-                    <div>Payment: {pf.seller?.payment_terms || "—"} · Delivery: {pf.seller?.delivery_terms || "—"}</div>
+                    <div>A/c {pf.seller?.bank_account_no || "—"} {tr("· IFSC")} {pf.seller?.bank_ifsc || "—"}</div>
+                    <div>{tr("Payment:")} {pf.seller?.payment_terms || "—"} {tr("· Delivery:")} {pf.seller?.delivery_terms || "—"}</div>
                   </div>
                   <div className="space-y-1.5">
-                    <Label>Notes</Label>
+                    <Label>{tr("Notes")}</Label>
                     <Textarea rows={2} value={form.notes} disabled={!editable} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
                   </div>
                 </div>
                 <div className="rounded-md border p-4 space-y-1.5 text-sm h-fit">
-                  <div className="flex justify-between"><span>Taxable subtotal</span><span>{formatInr(calc.totals.taxable)}</span></div>
-                  <div className="flex justify-between"><span>CGST</span><span>{formatInr(calc.totals.cgst)}</span></div>
-                  <div className="flex justify-between"><span>SGST / UTGST</span><span>{formatInr(calc.totals.sgst)}</span></div>
-                  <div className="flex justify-between"><span>IGST</span><span>{formatInr(calc.totals.igst)}</span></div>
-                  <div className="flex justify-between font-bold text-base border-t pt-2"><span>Grand total</span><span>{formatInr(calc.totals.grand_total)}</span></div>
+                  <div className="flex justify-between"><span>{tr("Taxable subtotal")}</span><span>{formatInr(calc.totals.taxable)}</span></div>
+                  <div className="flex justify-between"><span>{tr("CGST")}</span><span>{formatInr(calc.totals.cgst)}</span></div>
+                  <div className="flex justify-between"><span>{tr("SGST / UTGST")}</span><span>{formatInr(calc.totals.sgst)}</span></div>
+                  <div className="flex justify-between"><span>{tr("IGST")}</span><span>{formatInr(calc.totals.igst)}</span></div>
+                  <div className="flex justify-between font-bold text-base border-t pt-2"><span>{tr("Grand total")}</span><span>{formatInr(calc.totals.grand_total)}</span></div>
                   <div className="flex justify-between items-center gap-3">
-                    <Label htmlFor="pf-advance">Advance received</Label>
+                    <Label htmlFor="pf-advance">{tr("Advance received")}</Label>
                     {editable ? <Input id="pf-advance" type="number" className="h-8 w-36 text-right" value={form.advance} onChange={(e) => setForm({ ...form, advance: e.target.value })} /> : <span>{formatInr(calc.totals.advance)}</span>}
                   </div>
                   {advanceError && <p className="text-xs text-red-700 text-right">{advanceError}</p>}
-                  <div className="flex justify-between font-bold border-t pt-2"><span>Balance payable</span><span>{formatInr(calc.totals.balance)}</span></div>
-                  <div className="text-xs text-muted-foreground pt-1"><span className="font-semibold">Amount in words:</span> {amountInWords(calc.totals.grand_total)}</div>
-                  {dirtyWarning && <div className="text-[11px] text-amber-700">Not saved yet — Save before downloading or sending.</div>}
+                  <div className="flex justify-between font-bold border-t pt-2"><span>{tr("Balance payable")}</span><span>{formatInr(calc.totals.balance)}</span></div>
+                  <div className="text-xs text-muted-foreground pt-1"><span className="font-semibold">{tr("Amount in words:")}</span> {amountInWords(calc.totals.grand_total)}</div>
+                  {dirtyWarning && <div className="text-[11px] text-amber-700">{tr("Not saved yet — Save before downloading or sending.")}</div>}
                 </div>
               </div>
 
               <div className="rounded-md border p-3 text-xs space-y-1 max-h-40 overflow-y-auto">
-                <div className="font-semibold text-sm">History</div>
+                <div className="font-semibold text-sm">{tr("History")}</div>
                 {[...(pf.history || [])].reverse().map((h: any, i: number) => (
                   <div key={i}>
                     <span className="text-muted-foreground">{new Date(h.at).toLocaleString("en-IN")}</span>{" "}
@@ -316,27 +317,27 @@ export const ProformaEditorDialog = ({ open, onOpenChange, proformaId, onOpenPo,
 
           <DialogFooter className="flex-wrap gap-2 sm:justify-between">
             <div className="flex gap-2 flex-wrap">
-              {pf && pf.status !== "cancelled" && <Button variant="outline" className="gap-2" onClick={download}><Download className="h-4 w-4" /> Download PDF</Button>}
+              {pf && pf.status !== "cancelled" && <Button variant="outline" className="gap-2" onClick={download}><Download className="h-4 w-4" /> {tr("Download PDF")}</Button>}
               {pf && pf.status !== "cancelled" && can(PO_MODULE, "Edit") && (
                 <Button variant="outline" className="gap-2 text-emerald-700" onClick={() => { setWaTo(pf.bill_to?.whatsapp || pf.bill_to?.phone || ""); setWaError(""); setWaOpen(true); }}>
-                  <MessageCircle className="h-4 w-4" /> Send on WhatsApp
+                  <MessageCircle className="h-4 w-4" /> {tr("Send on WhatsApp")}
                 </Button>
               )}
               {pf && pf.status !== "cancelled" && can(PO_MODULE, "Edit") && (
                 <Button variant="outline" className="gap-2 text-red-600" disabled={cancelMutation.isPending}
                   onClick={() => { if (window.confirm(`Cancel proforma ${pf.number}?`)) cancelMutation.mutate(); }}>
-                  <Ban className="h-4 w-4" /> Cancel proforma
+                  <Ban className="h-4 w-4" /> {tr("Cancel proforma")}
                 </Button>
               )}
             </div>
             <div className="flex gap-2">
-              <Button variant="outline" onClick={() => onOpenChange(false)}>Close</Button>
+              <Button variant="outline" onClick={() => onOpenChange(false)}>{tr("Close")}</Button>
               {mayEdit && !editable && (
-                <Button variant="outline" className="gap-2" onClick={() => setUnlocked(true)}>Edit</Button>
+                <Button variant="outline" className="gap-2" onClick={() => setUnlocked(true)}>{tr("Edit")}</Button>
               )}
               {editable && (
                 <Button className="gap-2" disabled={saveMutation.isPending || hasErrors} onClick={() => saveMutation.mutate()}>
-                  {saveMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save
+                  {saveMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} {tr("Save")}
                 </Button>
               )}
             </div>
@@ -346,17 +347,17 @@ export const ProformaEditorDialog = ({ open, onOpenChange, proformaId, onOpenPo,
 
       <Dialog open={waOpen} onOpenChange={(o) => { setWaOpen(o); if (!o) setWaError(""); }}>
         <DialogContent className="max-w-md" onEscapeKeyDown={() => setWaOpen(false)}>
-          <DialogHeader><DialogTitle>Send proforma {pf?.number} to the customer</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{tr("Send proforma")} {pf?.number} {tr("to the customer")}</DialogTitle></DialogHeader>
           <div className="space-y-1.5 text-sm">
-            <Label htmlFor="pf-wa-to">WhatsApp number</Label>
-            <Input id="pf-wa-to" value={waTo} onChange={(e) => setWaTo(e.target.value)} placeholder="10-digit mobile or with country code" />
-            <p className="text-xs text-muted-foreground">Once sent, the proforma is locked.</p>
-            {waError && <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-2 text-xs text-red-800">WhatsApp send failed: {waError}</p>}
+            <Label htmlFor="pf-wa-to">{tr("WhatsApp number")}</Label>
+            <Input id="pf-wa-to" value={waTo} onChange={(e) => setWaTo(e.target.value)} placeholder={tr("10-digit mobile or with country code")} />
+            <p className="text-xs text-muted-foreground">{tr("Once sent, the proforma is locked.")}</p>
+            {waError && <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-2 text-xs text-red-800">{tr("WhatsApp send failed:")} {waError}</p>}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setWaOpen(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setWaOpen(false)}>{tr("Cancel")}</Button>
             <Button className="gap-2" disabled={waMutation.isPending || waTo.replace(/\D/g, "").length < 10} onClick={() => waMutation.mutate()}>
-              {waMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Send PDF
+              {waMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} {tr("Send PDF")}
             </Button>
           </DialogFooter>
         </DialogContent>

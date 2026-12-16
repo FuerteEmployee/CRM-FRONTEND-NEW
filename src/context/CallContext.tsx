@@ -7,6 +7,7 @@ import { startRingback, startRingtone, stopTone } from "@/lib/callTones";
 import { holdMicForCall } from "@/lib/dictation";
 import { CallWindow } from "@/components/chat/CallWindow";
 import { IncomingCallDialog } from "@/components/chat/IncomingCallDialog";
+import { tr } from "@/lib/i18nText";
 
 // Chat voice / video calls over our own WebRTC (no third party).
 // Audio and video go straight between the browsers; the CRM socket only rings
@@ -332,15 +333,15 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
 
   const startCall = async ({ to, isGroup = false, type, title }: StartCallInput) => {
     if (!socket?.connected) {
-      toast.error("Not connected. Please refresh the page and try again.");
+      toast.error(tr("Not connected. Please refresh the page and try again."));
       return;
     }
     if (stateRef.current.phase !== "idle") {
-      toast.error("You are already in a call.");
+      toast.error(tr("You are already in a call."));
       return;
     }
     if (!navigator.mediaDevices?.getUserMedia) {
-      toast.error("This browser cannot make calls. Please use Chrome, Edge, Firefox or Safari (on https).");
+      toast.error(tr("This browser cannot make calls. Please use Chrome, Edge, Firefox or Safari (on https)."));
       return;
     }
     askNotificationPermission();
@@ -522,7 +523,7 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
       socket.emit("call:rejoin", { callId: s.callId }, async (res: any) => {
         if (!res?.ok) {
           cleanup();
-          toast.info("Call ended");
+          toast.info(tr("Call ended"));
           return;
         }
         patch({ reconnecting: false });
@@ -600,7 +601,7 @@ const NO_CALLS: CallContextValue = {
   state: IDLE,
   inCall: false,
   startCall: async () => {
-    toast.error("Calling is not available here. Please refresh the page.");
+    toast.error(tr("Calling is not available here. Please refresh the page."));
   },
   accept: async () => {},
   reject: () => {},

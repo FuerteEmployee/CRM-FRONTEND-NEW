@@ -16,6 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Loader2, Zap } from "lucide-react";
 import { usePermissions } from "@/hooks/usePermissions";
+import { tr } from "@/lib/i18nText";
 
 interface LeadSource {
   _id: string;
@@ -44,25 +45,25 @@ export default function SetupLeadsSources() {
     mutationFn: (items: string[]) => leadService.bulkCreateSource({ items }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["lead-sources"] });
-      toast({ title: "Success", description: "Bulk create successful" });
+      toast({ title: tr("Success"), description: tr("Bulk create successful") });
       setIsBulkModalOpen(false);
       setBulkNames("");
     },
-    onError: () => toast({ title: "Error", variant: "destructive", description: "Failed to bulk create" }),
+    onError: () => toast({ title: tr("Error"), variant: "destructive", description: tr("Failed to bulk create") }),
   });
   const createMutation = useMutation({
     mutationFn: (data: any) => leadService.createSource(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["lead-sources"] });
       toast({
-        title: "Success",
-        description: "Lead source created successfully",
+        title: tr("Success"),
+        description: tr("Lead source created successfully"),
       });
       setIsOpen(false);
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -75,14 +76,14 @@ export default function SetupLeadsSources() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["lead-sources"] });
       toast({
-        title: "Success",
-        description: "Lead source updated successfully",
+        title: tr("Success"),
+        description: tr("Lead source updated successfully"),
       });
       setIsOpen(false);
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -94,13 +95,13 @@ export default function SetupLeadsSources() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["lead-sources"] });
       toast({
-        title: "Success",
-        description: "Lead source deleted successfully",
+        title: tr("Success"),
+        description: tr("Lead source deleted successfully"),
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -113,10 +114,10 @@ export default function SetupLeadsSources() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["lead-sources"] });
-      toast({ title: "Deleted", description: "Selected items deleted successfully." });
+      toast({ title: tr("Deleted"), description: tr("Selected items deleted successfully.") });
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: error.message, variant: "destructive" });
     },
   });
 
@@ -141,8 +142,8 @@ export default function SetupLeadsSources() {
   const handleSave = () => {
     if (!formData.name) {
       toast({
-        title: "Error",
-        description: "Source Name is required",
+        title: tr("Error"),
+        description: tr("Source Name is required"),
         variant: "destructive",
       });
       return;
@@ -158,7 +159,7 @@ export default function SetupLeadsSources() {
 
   const handleBulkSave = () => {
     if (!bulkNames.trim()) {
-      toast({ title: "Error", variant: "destructive", description: "Please enter at least one item" });
+      toast({ title: tr("Error"), variant: "destructive", description: tr("Please enter at least one item") });
       return;
     }
     const names = bulkNames.split(/[\n,]+/).map(n => n.trim()).filter(n => n);
@@ -181,7 +182,7 @@ export default function SetupLeadsSources() {
               className="flex items-center gap-2 h-11 px-6 rounded-xl border-border hover:border-primary/50 hover:bg-primary/5 text-muted-foreground hover:text-primary transition-all duration-200 font-black text-[10px] uppercase tracking-widest"
             >
               <Zap className="h-4 w-4" />
-              Bulk Actions
+              {tr("Bulk Actions")}
             </Button>
           )
         }
@@ -199,7 +200,7 @@ export default function SetupLeadsSources() {
               <div>
                 <div className="font-bold text-foreground">{row.name}</div>
                 <div className="text-[11px] text-muted-foreground font-medium mt-0.5">
-                  Total Leads: {row.totalLeads || 0}
+                  {tr("Total Leads:")} {row.totalLeads || 0}
                 </div>
               </div>
             ),
@@ -227,14 +228,14 @@ export default function SetupLeadsSources() {
             <div className="p-6 space-y-6">
               <div className="space-y-2">
                 <Label className="text-[13px] font-bold text-slate-700 flex items-center gap-1">
-                  <span className="text-red-500">*</span> Source Name
+                  <span className="text-red-500">*</span> {tr("Source Name")}
                 </Label>
                 <Input
                   value={formData.name}
                   onChange={(e) =>
                     setFormData({ ...formData, name: e.target.value })
                   }
-                  placeholder="Enter source name..."
+                  placeholder={tr("Enter source name...")}
                   className="h-11 border-slate-200 focus:ring-primary/20 transition-all rounded-lg"
                   disabled={
                     currentSource
@@ -252,7 +253,7 @@ export default function SetupLeadsSources() {
                 onClick={() => setIsOpen(false)}
                 className="px-6 h-10 border-slate-200 hover:bg-slate-100 text-foreground font-semibold rounded-lg transition-all"
               >
-                Close
+                {tr("Close")}
               </Button>
               <Button
                 type="submit"
@@ -281,19 +282,19 @@ export default function SetupLeadsSources() {
         <DialogContent className="sm:max-w-[500px] p-0 overflow-hidden rounded-xl">
           <DialogHeader className="px-6 py-4 border-b">
             <DialogTitle className="text-lg font-semibold text-gray-800">
-              Bulk Create Lead Sources
+              {tr("Bulk Create Lead Sources")}
             </DialogTitle>
           </DialogHeader>
           <div className="p-6 space-y-4">
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-foreground">
-                <span className="text-red-500 mr-1">*</span>Item Names (comma or newline separated)
+                <span className="text-red-500 mr-1">*</span>{tr("Item Names (comma or newline separated)")}
               </label>
               <Textarea
                 value={bulkNames}
                 onChange={(e) => setBulkNames(e.target.value)}
                 className="w-full min-h-[120px] p-3 border border-gray-300 rounded-md focus:ring-1 focus:ring-primary focus:outline-none text-gray-800 pb-12"
-                placeholder="Item A, Item B\nItem C"
+                placeholder={tr("Item A, Item B\\nItem C")}
                 disabled={!can("Leads", "Create")}
               />
             </div>
@@ -304,7 +305,7 @@ export default function SetupLeadsSources() {
               onClick={() => setIsBulkModalOpen(false)}
               className="bg-white border-gray-300 text-foreground hover:bg-gray-100 px-6 h-10 font-medium"
             >
-              Close
+              {tr("Close")}
             </Button>
             <Button
               onClick={handleBulkSave}

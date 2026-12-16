@@ -19,6 +19,7 @@ import {
     User as UserIcon,
     MapPin,
 } from "lucide-react";
+import { tr } from "@/lib/i18nText";
 
 const PAGE_LIMIT = 10;
 
@@ -68,7 +69,7 @@ export default function SessionLogsPage() {
             setLogs(result.data);
             setTotal(result.total);
         } catch {
-            toast({ title: "Error", description: "Failed to load session logs", variant: "destructive" });
+            toast({ title: tr("Error"), description: tr("Failed to load session logs"), variant: "destructive" });
         } finally {
             setIsLoading(false);
         }
@@ -114,14 +115,14 @@ export default function SessionLogsPage() {
             return (
                 <Badge className="bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold gap-1 py-1 rounded-xl">
                     <LogIn className="h-3.5 w-3.5 text-emerald-600" />
-                    Login
+                    {tr("Login")}
                 </Badge>
             );
         }
         return (
             <Badge className="bg-slate-50 text-slate-700 border border-slate-200 font-semibold gap-1 py-1 rounded-xl">
                 <LogOut className="h-3.5 w-3.5 text-slate-500" />
-                Logout
+                {tr("Logout")}
             </Badge>
         );
     };
@@ -152,7 +153,7 @@ export default function SessionLogsPage() {
                     disabled={isLoading}
                 >
                     <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
-                    Refresh Logs
+                    {tr("Refresh Logs")}
                 </Button>
             </div>
 
@@ -161,7 +162,7 @@ export default function SessionLogsPage() {
                 <div className="relative flex-1 w-full">
                     <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
                     <Input
-                        placeholder="Search by employee name or email..."
+                        placeholder={tr("Search by employee name or email...")}
                         className="pl-9 h-10 bg-slate-50 border-slate-200 rounded-2xl text-sm"
                         value={searchQuery}
                         onChange={(e) => handleSearchChange(e.target.value)}
@@ -181,7 +182,7 @@ export default function SessionLogsPage() {
                             className="text-xs text-slate-400 hover:text-slate-600"
                             onClick={() => handleDateChange("")}
                         >
-                            Clear
+                            {tr("Clear")}
                         </Button>
                     )}
                 </div>
@@ -195,7 +196,7 @@ export default function SessionLogsPage() {
                             <Activity className="h-5 w-5" />
                         </div>
                         <div>
-                            <h2 className="text-xl font-bold tracking-tight text-slate-800">Activity Logs</h2>
+                            <h2 className="text-xl font-bold tracking-tight text-slate-800">{tr("Activity Logs")}</h2>
                             <p className="text-[10px] font-bold text-slate-400 tracking-widest uppercase mt-0.5">
                                 {total > 0 ? `${total} total entries` : "No entries found"}
                             </p>
@@ -258,7 +259,7 @@ export default function SessionLogsPage() {
                                         </p>
                                         {row.deviceId && (
                                             <p className="text-[10px] text-slate-400 font-mono truncate">
-                                                ID: {row.deviceId}
+                                                {tr("ID:")} {row.deviceId}
                                             </p>
                                         )}
                                     </div>

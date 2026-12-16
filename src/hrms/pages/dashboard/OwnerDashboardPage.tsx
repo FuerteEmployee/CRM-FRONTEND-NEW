@@ -31,6 +31,7 @@ import { useAuth } from "@/hrms/contexts/AuthContext";
 import { ownerDashboardService, type OwnerDashboardData } from "@/hrms/services/ownerDashboardService";
 import { Badge } from "@/hrms/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/hrms/components/ui/table";
+import { tr } from "@/lib/i18nText";
 
 const COLORS = ["#3b82f6", "#10b981", "#f59e0b", "#8b5cf6", "#ec4899", "#14b8a6", "#f43f5e"];
 
@@ -65,8 +66,8 @@ export default function OwnerDashboardPage() {
     return (
       <div className="flex flex-col items-center justify-center h-[70vh] text-center gap-3">
         <ShieldAlert className="h-10 w-10 text-slate-400" />
-        <p className="text-lg font-medium text-slate-800">Access Restricted</p>
-        <p className="text-sm text-slate-500">This dashboard is restricted to Owner / Admin roles.</p>
+        <p className="text-lg font-medium text-slate-800">{tr("Access Restricted")}</p>
+        <p className="text-sm text-slate-500">{tr("This dashboard is restricted to Owner / Admin roles.")}</p>
       </div>
     );
   }
@@ -135,11 +136,11 @@ export default function OwnerDashboardPage() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold text-slate-900 tracking-tight flex items-center gap-2">
-            Owner Dashboard
-            <Badge variant="secondary" className="bg-blue-100 text-blue-700 hover:bg-blue-100 border-0">Live</Badge>
+            {tr("Owner Dashboard")}
+            <Badge variant="secondary" className="bg-blue-100 text-blue-700 hover:bg-blue-100 border-0">{tr("Live")}</Badge>
           </h1>
           <p className="text-sm font-medium text-slate-500 mt-1">
-            Real-time financial and operational intelligence
+            {tr("Real-time financial and operational intelligence")}
           </p>
         </div>
       </div>
@@ -156,23 +157,23 @@ export default function OwnerDashboardPage() {
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
         <div className="bg-white border border-slate-100 shadow-sm rounded-xl p-4 flex items-center gap-3">
           <div className="p-2 bg-indigo-50 text-indigo-600 rounded-lg"><TrendingUp className="h-4 w-4" /></div>
-          <div><p className="text-xs text-slate-500 font-medium">Yesterday's Sales</p><p className="text-lg font-semibold text-slate-800">{fmtCurrency(kpis.yesterdaySales)}</p></div>
+          <div><p className="text-xs text-slate-500 font-medium">{tr("Yesterday's Sales")}</p><p className="text-lg font-semibold text-slate-800">{fmtCurrency(kpis.yesterdaySales)}</p></div>
         </div>
         <div className="bg-white border border-slate-100 shadow-sm rounded-xl p-4 flex items-center gap-3">
           <div className="p-2 bg-purple-50 text-purple-600 rounded-lg"><Calendar className="h-4 w-4" /></div>
-          <div><p className="text-xs text-slate-500 font-medium">Month Sales</p><p className="text-lg font-semibold text-slate-800">{fmtCurrency(kpis.monthSales)}</p></div>
+          <div><p className="text-xs text-slate-500 font-medium">{tr("Month Sales")}</p><p className="text-lg font-semibold text-slate-800">{fmtCurrency(kpis.monthSales)}</p></div>
         </div>
         <div className="bg-white border border-slate-100 shadow-sm rounded-xl p-4 flex items-center gap-3">
           <div className="p-2 bg-teal-50 text-teal-600 rounded-lg"><Target className="h-4 w-4" /></div>
-          <div><p className="text-xs text-slate-500 font-medium">Target Achieved</p><p className="text-lg font-semibold text-slate-800">{fmtPct(kpis.targetAchievementPct)}</p></div>
+          <div><p className="text-xs text-slate-500 font-medium">{tr("Target Achieved")}</p><p className="text-lg font-semibold text-slate-800">{fmtPct(kpis.targetAchievementPct)}</p></div>
         </div>
         <div className="bg-white border border-slate-100 shadow-sm rounded-xl p-4 flex items-center gap-3">
           <div className="p-2 bg-sky-50 text-sky-600 rounded-lg"><Wallet className="h-4 w-4" /></div>
-          <div><p className="text-xs text-slate-500 font-medium">Gross Profit</p><p className="text-lg font-semibold text-slate-800">{fmtCurrency(kpis.grossProfit)}</p></div>
+          <div><p className="text-xs text-slate-500 font-medium">{tr("Gross Profit")}</p><p className="text-lg font-semibold text-slate-800">{fmtCurrency(kpis.grossProfit)}</p></div>
         </div>
         <div className="bg-white border border-slate-100 shadow-sm rounded-xl p-4 flex items-center gap-3">
           <div className="p-2 bg-slate-50 text-slate-600 rounded-lg"><Warehouse className="h-4 w-4" /></div>
-          <div><p className="text-xs text-slate-500 font-medium">Inventory Value</p><p className="text-lg font-semibold text-slate-800">{fmtCurrency(kpis.inventoryValue)}</p></div>
+          <div><p className="text-xs text-slate-500 font-medium">{tr("Inventory Value")}</p><p className="text-lg font-semibold text-slate-800">{fmtCurrency(kpis.inventoryValue)}</p></div>
         </div>
       </div>
 
@@ -181,8 +182,8 @@ export default function OwnerDashboardPage() {
         <div className="bg-white border border-slate-200 shadow-sm rounded-xl">
           <div className="px-5 py-4 border-b border-slate-100 flex justify-between items-center">
             <div>
-              <h3 className="font-semibold text-slate-800">Sales vs Profit</h3>
-              <p className="text-xs text-slate-500 font-medium">Last 30 Days Trend</p>
+              <h3 className="font-semibold text-slate-800">{tr("Sales vs Profit")}</h3>
+              <p className="text-xs text-slate-500 font-medium">{tr("Last 30 Days Trend")}</p>
             </div>
             <div className="p-1.5 bg-blue-50 text-blue-600 rounded-md"><BarChart3 className="h-4 w-4" /></div>
           </div>
@@ -208,8 +209,8 @@ export default function OwnerDashboardPage() {
         <div className="bg-white border border-slate-200 shadow-sm rounded-xl">
           <div className="px-5 py-4 border-b border-slate-100 flex justify-between items-center">
             <div>
-              <h3 className="font-semibold text-slate-800">Cash Flow</h3>
-              <p className="text-xs text-slate-500 font-medium">Receipts & Payments</p>
+              <h3 className="font-semibold text-slate-800">{tr("Cash Flow")}</h3>
+              <p className="text-xs text-slate-500 font-medium">{tr("Receipts & Payments")}</p>
             </div>
             <div className="p-1.5 bg-emerald-50 text-emerald-600 rounded-md"><Landmark className="h-4 w-4" /></div>
           </div>
@@ -233,7 +234,7 @@ export default function OwnerDashboardPage() {
       <div className="grid lg:grid-cols-3 gap-6">
         <div className="bg-white border border-slate-200 shadow-sm rounded-xl lg:col-span-2">
           <div className="px-5 py-4 border-b border-slate-100">
-            <h3 className="font-semibold text-slate-800">Branch Performance</h3>
+            <h3 className="font-semibold text-slate-800">{tr("Branch Performance")}</h3>
           </div>
           <div className="p-5">
             <ResponsiveContainer width="100%" height={260}>
@@ -251,7 +252,7 @@ export default function OwnerDashboardPage() {
 
         <div className="bg-white border border-slate-200 shadow-sm rounded-xl flex flex-col">
           <div className="px-5 py-4 border-b border-slate-100">
-            <h3 className="font-semibold text-slate-800">Expense Breakdown</h3>
+            <h3 className="font-semibold text-slate-800">{tr("Expense Breakdown")}</h3>
           </div>
           <div className="p-5 flex-1 flex flex-col justify-center">
             {charts.expenseByCategory.length ? (
@@ -276,7 +277,7 @@ export default function OwnerDashboardPage() {
             ) : (
               <div className="flex flex-col items-center justify-center text-slate-400 gap-2 h-full">
                 <PieChart className="h-8 w-8 opacity-20" />
-                <p className="text-sm font-medium">No expenses yet</p>
+                <p className="text-sm font-medium">{tr("No expenses yet")}</p>
               </div>
             )}
           </div>
@@ -287,31 +288,31 @@ export default function OwnerDashboardPage() {
       <div>
         <div className="flex items-center gap-2 mb-4 px-1">
           <Users className="h-5 w-5 text-indigo-600" />
-          <h2 className="text-lg font-semibold text-slate-800">HR & Payroll</h2>
+          <h2 className="text-lg font-semibold text-slate-800">{tr("HR & Payroll")}</h2>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-6 gap-4">
           <div className="bg-white border border-slate-200 shadow-sm rounded-xl p-4">
-            <p className="text-xs font-medium text-slate-500 mb-1">Total Employees</p>
+            <p className="text-xs font-medium text-slate-500 mb-1">{tr("Total Employees")}</p>
             <p className="text-xl font-semibold text-slate-800">{hrms.totalEmployees}</p>
           </div>
           <div className="bg-white border border-slate-200 shadow-sm rounded-xl p-4">
-            <p className="text-xs font-medium text-slate-500 mb-1">Present Today</p>
+            <p className="text-xs font-medium text-slate-500 mb-1">{tr("Present Today")}</p>
             <p className="text-xl font-semibold text-emerald-600">{hrms.presentToday}</p>
           </div>
           <div className="bg-white border border-slate-200 shadow-sm rounded-xl p-4">
-            <p className="text-xs font-medium text-slate-500 mb-1">Absent Today</p>
+            <p className="text-xs font-medium text-slate-500 mb-1">{tr("Absent Today")}</p>
             <p className="text-xl font-semibold text-rose-600">{hrms.absentToday}</p>
           </div>
           <div className="bg-white border border-slate-200 shadow-sm rounded-xl p-4">
-            <p className="text-xs font-medium text-slate-500 mb-1">On Leave</p>
+            <p className="text-xs font-medium text-slate-500 mb-1">{tr("On Leave")}</p>
             <p className="text-xl font-semibold text-amber-600">{hrms.onLeaveToday}</p>
           </div>
           <div className="bg-white border border-slate-200 shadow-sm rounded-xl p-4">
-            <p className="text-xs font-medium text-slate-500 mb-1">Attendance</p>
+            <p className="text-xs font-medium text-slate-500 mb-1">{tr("Attendance")}</p>
             <p className="text-xl font-semibold text-indigo-600">{fmtPct(hrms.attendancePct)}</p>
           </div>
           <div className="bg-white border border-slate-200 shadow-sm rounded-xl p-4">
-            <p className="text-xs font-medium text-slate-500 mb-1">Payroll Est.</p>
+            <p className="text-xs font-medium text-slate-500 mb-1">{tr("Payroll Est.")}</p>
             <p className="text-xl font-semibold text-slate-800">{fmtCurrency(hrms.monthlyPayroll)}</p>
           </div>
         </div>
@@ -324,18 +325,18 @@ export default function OwnerDashboardPage() {
         <div className="bg-white border border-slate-200 shadow-sm rounded-xl overflow-hidden">
           <div className="px-5 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
             <div>
-              <h3 className="font-semibold text-slate-800">Top Salespersons</h3>
-              <p className="text-xs text-slate-500 font-medium mt-0.5">Performance vs Target</p>
+              <h3 className="font-semibold text-slate-800">{tr("Top Salespersons")}</h3>
+              <p className="text-xs text-slate-500 font-medium mt-0.5">{tr("Performance vs Target")}</p>
             </div>
-            <Badge variant="outline" className="bg-white text-slate-500">This Month</Badge>
+            <Badge variant="outline" className="bg-white text-slate-500">{tr("This Month")}</Badge>
           </div>
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="text-left">Employee</TableHead>
-                  <TableHead className="text-right">Target</TableHead>
-                  <TableHead className="text-right">Achieved</TableHead>
+                  <TableHead className="text-left">{tr("Employee")}</TableHead>
+                  <TableHead className="text-right">{tr("Target")}</TableHead>
+                  <TableHead className="text-right">{tr("Achieved")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -362,18 +363,18 @@ export default function OwnerDashboardPage() {
         <div className="bg-white border border-slate-200 shadow-sm rounded-xl overflow-hidden">
           <div className="px-5 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
             <div>
-              <h3 className="font-semibold text-slate-800">Outstanding Customers</h3>
-              <p className="text-xs text-slate-500 font-medium mt-0.5">Highest pending balances</p>
+              <h3 className="font-semibold text-slate-800">{tr("Outstanding Customers")}</h3>
+              <p className="text-xs text-slate-500 font-medium mt-0.5">{tr("Highest pending balances")}</p>
             </div>
-            <Badge variant="outline" className="bg-rose-50 text-rose-600 border-rose-200">Attention</Badge>
+            <Badge variant="outline" className="bg-rose-50 text-rose-600 border-rose-200">{tr("Attention")}</Badge>
           </div>
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="text-left">Customer</TableHead>
-                  <TableHead className="text-right">Last Txn</TableHead>
-                  <TableHead className="text-right">Outstanding</TableHead>
+                  <TableHead className="text-left">{tr("Customer")}</TableHead>
+                  <TableHead className="text-right">{tr("Last Txn")}</TableHead>
+                  <TableHead className="text-right">{tr("Outstanding")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -393,18 +394,18 @@ export default function OwnerDashboardPage() {
         <div className="bg-white border border-slate-200 shadow-sm rounded-xl overflow-hidden">
           <div className="px-5 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
             <div>
-              <h3 className="font-semibold text-slate-800">Top Selling Products</h3>
-              <p className="text-xs text-slate-500 font-medium mt-0.5">By volume this month</p>
+              <h3 className="font-semibold text-slate-800">{tr("Top Selling Products")}</h3>
+              <p className="text-xs text-slate-500 font-medium mt-0.5">{tr("By volume this month")}</p>
             </div>
-            <Badge variant="outline" className="bg-white text-slate-500">This Month</Badge>
+            <Badge variant="outline" className="bg-white text-slate-500">{tr("This Month")}</Badge>
           </div>
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="text-left">Product</TableHead>
-                  <TableHead className="text-right">Qty</TableHead>
-                  <TableHead className="text-right">Revenue</TableHead>
+                  <TableHead className="text-left">{tr("Product")}</TableHead>
+                  <TableHead className="text-right">{tr("Qty")}</TableHead>
+                  <TableHead className="text-right">{tr("Revenue")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -424,18 +425,18 @@ export default function OwnerDashboardPage() {
         <div className="bg-white border border-slate-200 shadow-sm rounded-xl overflow-hidden">
           <div className="px-5 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
             <div>
-              <h3 className="font-semibold text-slate-800">Top Customers</h3>
-              <p className="text-xs text-slate-500 font-medium mt-0.5">Highest revenue this month</p>
+              <h3 className="font-semibold text-slate-800">{tr("Top Customers")}</h3>
+              <p className="text-xs text-slate-500 font-medium mt-0.5">{tr("Highest revenue this month")}</p>
             </div>
-            <Badge variant="outline" className="bg-white text-slate-500">This Month</Badge>
+            <Badge variant="outline" className="bg-white text-slate-500">{tr("This Month")}</Badge>
           </div>
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="text-left">Customer</TableHead>
-                  <TableHead className="text-right">Invoices</TableHead>
-                  <TableHead className="text-right">Revenue</TableHead>
+                  <TableHead className="text-left">{tr("Customer")}</TableHead>
+                  <TableHead className="text-right">{tr("Invoices")}</TableHead>
+                  <TableHead className="text-right">{tr("Revenue")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -457,7 +458,7 @@ export default function OwnerDashboardPage() {
       <div className="bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-100 shadow-sm rounded-xl overflow-hidden mt-6">
         <div className="px-5 py-4 border-b border-indigo-100/50 flex items-center gap-2">
           <Sparkles className="h-5 w-5 text-indigo-500" />
-          <h3 className="font-semibold text-slate-800">AI Business Insights</h3>
+          <h3 className="font-semibold text-slate-800">{tr("AI Business Insights")}</h3>
         </div>
         <div className="p-5">
           <div className="grid md:grid-cols-2 gap-4">
@@ -470,7 +471,7 @@ export default function OwnerDashboardPage() {
               </div>
             ))}
             {!aiInsights.length && (
-              <p className="text-sm text-slate-500 font-medium">No insights generated yet.</p>
+              <p className="text-sm text-slate-500 font-medium">{tr("No insights generated yet.")}</p>
             )}
           </div>
         </div>

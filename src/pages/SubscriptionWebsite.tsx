@@ -1,6 +1,7 @@
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Globe } from "lucide-react";
+import { tr } from "@/lib/i18nText";
 
 const SubscriptionWebsite = () => {
   return (
@@ -8,9 +9,9 @@ const SubscriptionWebsite = () => {
       <div className="space-y-8 animate-in fade-in duration-700">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-black text-foreground tracking-tight">Website Subscriptions</h1>
+            <h1 className="text-3xl font-black text-foreground tracking-tight">{tr("Website Subscriptions")}</h1>
             <p className="text-muted-foreground text-sm font-bold uppercase tracking-widest mt-1">
-              Manage website subscription plans
+              {tr("Manage website subscription plans")}
             </p>
           </div>
         </div>
@@ -20,9 +21,9 @@ const SubscriptionWebsite = () => {
             <div className="p-6 bg-primary/10 rounded-full mb-6">
               <Globe className="h-12 w-12 text-primary" />
             </div>
-            <h2 className="text-2xl font-black mb-2">Coming Soon</h2>
+            <h2 className="text-2xl font-black mb-2">{tr("Coming Soon")}</h2>
             <p className="text-muted-foreground font-bold uppercase tracking-widest">
-              Website subscriptions management is under development
+              {tr("Website subscriptions management is under development")}
             </p>
           </CardContent>
         </Card>

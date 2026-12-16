@@ -86,6 +86,7 @@ import {
   DropdownMenuPortal,
   DropdownMenuSubContent
 } from "@/components/ui/dropdown-menu";
+import { tr } from "@/lib/i18nText";
 
 export default function TicketCreate() {
   // Setup > Settings > Support > "Use services".
@@ -224,7 +225,7 @@ export default function TicketCreate() {
       queryClient.invalidateQueries({ queryKey: ["services"] });
       setIsServiceModalOpen(false);
       setNewServiceName("");
-      toast({ title: "Success", description: "Service created successfully" });
+      toast({ title: tr("Success"), description: tr("Service created successfully") });
     }
   });
 
@@ -266,13 +267,13 @@ export default function TicketCreate() {
       return supportService.createTicket(form);
     },
     onSuccess: () => {
-      toast({ title: "Success", description: "Ticket opened successfully" });
+      toast({ title: tr("Success"), description: tr("Ticket opened successfully") });
       navigate(-1);
     },
     onError: (error: any) => {
       console.error("Ticket Creation Error:", error.response?.data || error.message);
       toast({ 
-        title: "Error", 
+        title: tr("Error"), 
         description: error.response?.data?.message || "Failed to open ticket", 
         variant: "destructive" 
       });
@@ -293,12 +294,12 @@ export default function TicketCreate() {
         return supportService.updateTicket(id!, sanitizedFields);
     },
     onSuccess: () => {
-      toast({ title: "Success", description: "Ticket updated successfully" });
+      toast({ title: tr("Success"), description: tr("Ticket updated successfully") });
       navigate(-1);
     },
     onError: (error: any) => {
       toast({ 
-        title: "Error", 
+        title: tr("Error"), 
         description: error.response?.data?.message || "Failed to update ticket", 
         variant: "destructive" 
       });
@@ -358,7 +359,7 @@ export default function TicketCreate() {
     if (missing.length > 0) {
       console.log("Validation Failed. Missing:", missing);
       toast({ 
-        title: "Missing Fields", 
+        title: tr("Missing Fields"), 
         description: `Please fill: ${missing.join(", ")}`, 
         variant: "destructive" 
       });
@@ -390,7 +391,7 @@ export default function TicketCreate() {
               <h1 className="text-2xl font-black tracking-tight text-slate-900">
                 {isView ? "View Ticket" : isEdit ? "Edit Ticket" : "Open Ticket"}
               </h1>
-              <span onClick={() => navigate(-1)} className="text-sm text-primary hover:underline font-medium cursor-pointer">Back to support list</span>
+              <span onClick={() => navigate(-1)} className="text-sm text-primary hover:underline font-medium cursor-pointer">{tr("Back to support list")}</span>
             </div>
           </div>
         </div>
@@ -402,9 +403,9 @@ export default function TicketCreate() {
               {/* Basic Info Row */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                        <Label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">Customer <span className="text-rose-500">*</span></Label>
+                        <Label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Customer")} <span className="text-rose-500">*</span></Label>
                         <SearchableSelect
-                            placeholder="Select customer"
+                            placeholder={tr("Select customer")}
                             options={customerOptions}
                             value={formData.client}
                             onValueChange={(val) => {
@@ -421,12 +422,12 @@ export default function TicketCreate() {
                     </div>
 
                     <div className="space-y-2">
-                        <Label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">Subject <span className="text-rose-500">*</span></Label>
+                        <Label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Subject")} <span className="text-rose-500">*</span></Label>
                         <Input
                             name="subject"
                             value={formData.subject}
                             onChange={handleInputChange}
-                            placeholder="Briefly describe the issue"
+                            placeholder={tr("Briefly describe the issue")}
                             className="h-10 rounded-xl border-slate-200 bg-slate-50/50 focus:bg-white transition-all text-sm font-bold px-4 shadow-sm"
                         />
                     </div>
@@ -434,7 +435,7 @@ export default function TicketCreate() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                    <Label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">Contact <span className="text-rose-500">*</span></Label>
+                    <Label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Contact")} <span className="text-rose-500">*</span></Label>
                     <SearchableSelect
                         placeholder={isLoadingContacts ? "Loading contacts..." : "Select contact"}
                         options={filteredContacts.map((c: any) => ({ 
@@ -454,10 +455,10 @@ export default function TicketCreate() {
                     </div>
 
                     <div className="space-y-2">
-                    <Label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">Department <span className="text-rose-500">*</span></Label>
+                    <Label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Department")} <span className="text-rose-500">*</span></Label>
                     <Select value={formData.department} onValueChange={(val) => handleSelectChange("department", val)}>
                         <SelectTrigger className="h-10 rounded-xl border-slate-200 bg-slate-50/50 focus:bg-white transition-all px-4">
-                        <SelectValue placeholder="Select department" />
+                        <SelectValue placeholder={tr("Select department")} />
                         </SelectTrigger>
                         <SelectContent className="rounded-xl border-slate-200 shadow-xl">
                         {departments.map((d: any) => (
@@ -472,11 +473,11 @@ export default function TicketCreate() {
                 {selectedContact && (
                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100 animate-in fade-in slide-in-from-top-2">
                         <div className="space-y-1">
-                            <Label className="text-[9px] font-black uppercase tracking-widest text-slate-400">Name</Label>
+                            <Label className="text-[9px] font-black uppercase tracking-widest text-slate-400">{tr("Name")}</Label>
                             <p className="text-sm font-black text-slate-700">{selectedContact.firstname} {selectedContact.lastname}</p>
                         </div>
                         <div className="space-y-1">
-                            <Label className="text-[9px] font-black uppercase tracking-widest text-slate-400">Email Address</Label>
+                            <Label className="text-[9px] font-black uppercase tracking-widest text-slate-400">{tr("Email Address")}</Label>
                             <p className="text-sm font-black text-slate-700">{selectedContact.email}</p>
                         </div>
                    </div>
@@ -484,10 +485,10 @@ export default function TicketCreate() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                    <Label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">Priority</Label>
+                    <Label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Priority")}</Label>
                     <Select value={formData.priority} onValueChange={(val) => handleSelectChange("priority", val)}>
                         <SelectTrigger className="h-10 rounded-xl border-slate-200 bg-slate-50/50 focus:bg-white transition-all px-4">
-                        <SelectValue placeholder="Priority" />
+                        <SelectValue placeholder={tr("Priority")} />
                         </SelectTrigger>
                         <SelectContent className="rounded-xl border-slate-200 shadow-xl">
                         {priorities.map((p: any) => (
@@ -498,12 +499,12 @@ export default function TicketCreate() {
                     </div>
 
                     <div className="space-y-2" style={useServices ? undefined : { display: "none" }}>
-                        <Label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">Service</Label>
+                        <Label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Service")}</Label>
                         <div className="flex gap-2">
                             <div className="flex-1">
                                 <Select value={formData.service} onValueChange={(val) => handleSelectChange("service", val)}>
                                     <SelectTrigger className="h-10 rounded-xl border-slate-200 bg-slate-50/50 focus:bg-white transition-all px-4">
-                                    <SelectValue placeholder="Select service" />
+                                    <SelectValue placeholder={tr("Select service")} />
                                     </SelectTrigger>
                                     <SelectContent className="rounded-xl border-slate-200 shadow-xl">
                                     {services.map((s: any) => (
@@ -526,9 +527,9 @@ export default function TicketCreate() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                        <Label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">Assign Ticket</Label>
+                        <Label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Assign Ticket")}</Label>
                         <SearchableSelect
-                            placeholder="Select Staff"
+                            placeholder={tr("Select Staff")}
                             options={staffOptions}
                             value={formData.assigned}
                             onValueChange={(val) => handleSelectChange("assigned", val)}
@@ -537,7 +538,7 @@ export default function TicketCreate() {
                     </div>
 
                     <div className="space-y-2">
-                        <Label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">Tags</Label>
+                        <Label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Tags")}</Label>
                         <TagInput
                             id="tags"
                             value={splitTags(formData.tags)}
@@ -548,7 +549,7 @@ export default function TicketCreate() {
                 </div>
 
                 <div className="space-y-2">
-                    <Label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">CC</Label>
+                    <Label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">{tr("CC")}</Label>
                     <Input
                         name="cc"
                         value={formData.cc}
@@ -559,9 +560,9 @@ export default function TicketCreate() {
                 </div>
 
                 <div className="space-y-2">
-                    <Label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">Related Project</Label>
+                    <Label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Related Project")}</Label>
                     <SearchableSelect
-                        placeholder="Select Project"
+                        placeholder={tr("Select Project")}
                         options={projectOptions}
                         value={formData.project}
                         onValueChange={(val) => handleSelectChange("project", val)}
@@ -571,17 +572,17 @@ export default function TicketCreate() {
 
               {/* Rich Text Editor Body */}
               <div className="space-y-4">
-                <Label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">Ticket Body</Label>
+                <Label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Ticket Body")}</Label>
                 <RichTextEditor
                     value={formData.message}
                     onChange={(html) => setFormData((prev: any) => ({ ...prev, message: html }))}
-                    placeholder="Detailed description of the problem..."
+                    placeholder={tr("Detailed description of the problem...")}
                 />
               </div>
 
               {/* Attachments */}
               <div className="space-y-4">
-                <Label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">Attachments</Label>
+                <Label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Attachments")}</Label>
                 <div className="group relative">
                   <div className="absolute inset-0 bg-primary/5 blur-xl rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity" />
                   <div className="relative border-2 border-dashed border-slate-200 rounded-2xl p-6 text-center hover:border-primary/50 hover:bg-primary/5 transition-all cursor-pointer">
@@ -595,8 +596,8 @@ export default function TicketCreate() {
                       <div className="p-4 bg-primary/10 rounded-2xl">
                         <Paperclip className="h-6 w-6 text-primary" />
                       </div>
-                      <p className="text-sm font-black text-slate-700">Click to upload or drag and drop</p>
-                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Supports all common file types</p>
+                      <p className="text-sm font-black text-slate-700">{tr("Click to upload or drag and drop")}</p>
+                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{tr("Supports all common file types")}</p>
                     </div>
                   </div>
                 </div>
@@ -611,7 +612,7 @@ export default function TicketCreate() {
                           </div>
                           <div className="truncate">
                             <p className="text-xs font-bold text-slate-700 truncate">{file.name}</p>
-                            <p className="text-[9px] text-slate-400">{(file.size / 1024).toFixed(1)} KB</p>
+                            <p className="text-[9px] text-slate-400">{(file.size / 1024).toFixed(1)} {tr("KB")}</p>
                           </div>
                         </div>
                         <Button
@@ -656,27 +657,27 @@ export default function TicketCreate() {
       <Dialog open={isServiceModalOpen} onOpenChange={setIsServiceModalOpen}>
         <DialogContent className="rounded-3xl p-6 border-none shadow-2xl">
           <DialogHeader>
-            <DialogTitle className="text-xl font-black text-slate-900 tracking-tight">Add New Service</DialogTitle>
+            <DialogTitle className="text-xl font-black text-slate-900 tracking-tight">{tr("Add New Service")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-6 py-6">
             <div className="space-y-2">
-              <Label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">Service Name <span className="text-rose-500">*</span></Label>
+              <Label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Service Name")} <span className="text-rose-500">*</span></Label>
               <Input
                 value={newServiceName}
                 onChange={(e) => setNewServiceName(e.target.value)}
-                placeholder="e.g. Hosting, Maintenance"
+                placeholder={tr("e.g. Hosting, Maintenance")}
                 className="h-10 rounded-xl border-slate-200 bg-slate-50/50 px-4 font-bold"
               />
             </div>
           </div>
           <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setIsServiceModalOpen(false)} className="rounded-xl font-black px-6 h-9 uppercase text-[10px] tracking-widest">Cancel</Button>
+            <Button variant="outline" onClick={() => setIsServiceModalOpen(false)} className="rounded-xl font-black px-6 h-9 uppercase text-[10px] tracking-widest">{tr("Cancel")}</Button>
             <Button 
                 onClick={() => createServiceMutation.mutate(newServiceName)} 
                 disabled={!newServiceName || createServiceMutation.isPending}
                 className="rounded-xl font-black px-6 h-9 uppercase text-[10px] tracking-widest shadow-lg shadow-primary/20"
             >
-              Add Service
+              {tr("Add Service")}
             </Button>
           </DialogFooter>
         </DialogContent>

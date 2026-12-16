@@ -2,6 +2,7 @@ import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Search, ExternalLink } from "lucide-react";
+import { tr } from "@/lib/i18nText";
 
 const articles = [
   { title: "Getting Started with CRMPro", category: "Basics" },
@@ -17,14 +18,14 @@ export default function SetupHelp() {
     <DashboardLayout>
       <div className="space-y-5">
         <div>
-          <h1 className="text-xl font-bold">Help</h1>
+          <h1 className="text-xl font-bold">{tr("Help")}</h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Browse documentation and support articles.
+            {tr("Browse documentation and support articles.")}
           </p>
         </div>
         <div className="relative max-w-sm">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input className="pl-8" placeholder="Search help articles..." />
+          <Input className="pl-8" placeholder={tr("Search help articles...")} />
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {articles.map((a) => (
@@ -38,7 +39,7 @@ export default function SetupHelp() {
               </CardHeader>
               <CardContent>
                 <p className="text-xs text-muted-foreground">
-                  Click to read the full article in our documentation.
+                  {tr("Click to read the full article in our documentation.")}
                 </p>
               </CardContent>
             </Card>

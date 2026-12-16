@@ -3,6 +3,7 @@ import { Loader2, Maximize2, Mic, MicOff, Minimize2, PhoneOff, Video, VideoOff, 
 import { Button } from "@/components/ui/button";
 import { useCall, type CallPeer } from "@/context/CallContext";
 import { cn } from "@/lib/utils";
+import { tr } from "@/lib/i18nText";
 
 const initials = (name: string) =>
   name
@@ -56,7 +57,7 @@ const PeerTile = ({ peer, large }: { peer: CallPeer; large?: boolean }) => {
         </div>
       )}
       <div className="absolute bottom-2 left-2 flex items-center gap-1 rounded-md bg-black/60 px-2 py-0.5 text-xs text-white">
-        {!peer.audio && <MicOff className="h-3 w-3 text-red-400" aria-label="Muted" />}
+        {!peer.audio && <MicOff className="h-3 w-3 text-red-400" aria-label={tr("Muted")} />}
         <span className="truncate max-w-[140px]">{peer.name}</span>
       </div>
       {connecting && (
@@ -118,7 +119,7 @@ export const CallWindow = () => {
       >
         {large ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}
       </Button>
-      <Button size="icon" variant="destructive" className="h-11 w-11 rounded-full" onClick={hangUp} title="End call" aria-label="End call">
+      <Button size="icon" variant="destructive" className="h-11 w-11 rounded-full" onClick={hangUp} title="End call" aria-label={tr("End call")}>
         <PhoneOff className="h-5 w-5" />
       </Button>
     </div>

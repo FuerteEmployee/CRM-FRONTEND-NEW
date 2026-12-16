@@ -15,6 +15,7 @@ import { formatInr } from "./poCalc";
 import { readPriceListFile, type SheetRows } from "./priceListFile";
 import { cleanSeriesName, reuseSeries, seriesFromSheet, seriesNameError } from "./poValidation";
 import { firstSheetOnly, newUploadId, referenceBatches } from "./catalogAdd";
+import { tr } from "@/lib/i18nText";
 
 // R3: "Upload items (Excel)" for the real Brady price list — every sheet, its
 // own headers. Steps: choose file -> sheets (counts, skip reasons) -> column
@@ -191,7 +192,7 @@ export const PriceListImportDialog = ({ onDone, existingSeries = [] }: { onDone:
       setStep("done");
       onDone();
     } catch (err: any) {
-      toast({ title: "Import stopped", description: `${err.message} — batches already saved stay saved; upload again to finish.`, variant: "destructive" });
+      toast({ title: tr("Import stopped"), description: `${err.message} — batches already saved stay saved; upload again to finish.`, variant: "destructive" });
       setStep("preview");
     }
   };
@@ -202,14 +203,14 @@ export const PriceListImportDialog = ({ onDone, existingSeries = [] }: { onDone:
   return (
     <>
       <Button variant="outline" className="gap-2" onClick={() => { reset(); setOpen(true); }}>
-        <Upload className="h-4 w-4" /> Upload items (Excel)
+        <Upload className="h-4 w-4" /> {tr("Upload items (Excel)")}
       </Button>
       <Dialog open={open} onOpenChange={(o) => { if (step !== "importing") setOpen(o); }}>
         <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto grid-cols-1">
           <DialogHeader>
-            <DialogTitle>Upload the price list (Excel)</DialogTitle>
+            <DialogTitle>{tr("Upload the price list (Excel)")}</DialogTitle>
             <DialogDescription>
-              Every sheet of the Brady price list is read with its own column titles. Items are matched by Catalog No. (else Y code). Nothing is saved until you press Import.
+              {tr("Every sheet of the Brady price list is read with its own column titles. Items are matched by Catalog No. (else Y code). Nothing is saved until you press Import.")}
             </DialogDescription>
           </DialogHeader>
 
@@ -217,28 +218,28 @@ export const PriceListImportDialog = ({ onDone, existingSeries = [] }: { onDone:
 
           {step === "file" && (
             <div className="space-y-3">
-              <Label htmlFor="po-pricelist-file">Excel file (.xlsx or .xls, up to 15 MB)</Label>
+              <Label htmlFor="po-pricelist-file">{tr("Excel file (.xlsx or .xls, up to 15 MB)")}</Label>
               <input id="po-pricelist-file" ref={fileRef} type="file" accept=".xlsx,.xls,.xlsm" className="block w-full text-sm"
                 onChange={(e) => onFile(e.target.files?.[0])} />
-              {busy && <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Reading {fileName}…</div>}
+              {busy && <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> {tr("Reading")} {fileName}…</div>}
             </div>
           )}
 
           {step === "sheets" && (
             <div className="space-y-3 min-w-0">
-              <p className="text-sm"><FileSpreadsheet className="inline h-4 w-4 mr-1" />{fileName} — choose the sheets to import.</p>
+              <p className="text-sm"><FileSpreadsheet className="inline h-4 w-4 mr-1" />{fileName} {tr("— choose the sheets to import.")}</p>
               <p className="text-xs text-muted-foreground">
-                Only the first sheet is ticked. Tick more to import them as PO items too — the whole file is kept as the price list either way, so any other catalog no. can be added later from the PO form's item picker (<b>Add … from the price list</b>).
+                {tr("Only the first sheet is ticked. Tick more to import them as PO items too — the whole file is kept as the price list either way, so any other catalog no. can be added later from the PO form's item picker (")}<b>{tr("Add … from the price list")}</b>).
               </p>
               <div className="rounded-md border overflow-x-auto">
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="w-10">Import</TableHead>
-                      <TableHead>Sheet</TableHead>
-                      <TableHead>Series</TableHead>
-                      <TableHead className="text-right">Item rows</TableHead>
-                      <TableHead>Status</TableHead>
+                      <TableHead className="w-10">{tr("Import")}</TableHead>
+                      <TableHead>{tr("Sheet")}</TableHead>
+                      <TableHead>{tr("Series")}</TableHead>
+                      <TableHead className="text-right">{tr("Item rows")}</TableHead>
+                      <TableHead>{tr("Status")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -253,10 +254,10 @@ export const PriceListImportDialog = ({ onDone, existingSeries = [] }: { onDone:
                         <TableCell className="text-right">{s.item_rows}</TableCell>
                         <TableCell className="text-xs">
                           {s.skip_reason
-                            ? <span className="text-amber-700">Skipped: {s.skip_reason}</span>
+                            ? <span className="text-amber-700">{tr("Skipped:")} {s.skip_reason}</span>
                             : s.remembered
-                              ? <Badge variant="outline" className="bg-emerald-50 text-emerald-700">Saved mapping</Badge>
-                              : <Badge variant="outline" className="bg-blue-50 text-blue-700">Check columns</Badge>}
+                              ? <Badge variant="outline" className="bg-emerald-50 text-emerald-700">{tr("Saved mapping")}</Badge>
+                              : <Badge variant="outline" className="bg-blue-50 text-blue-700">{tr("Check columns")}</Badge>}
                         </TableCell>
                       </TableRow>
                     ))}
@@ -269,17 +270,17 @@ export const PriceListImportDialog = ({ onDone, existingSeries = [] }: { onDone:
           {step === "mapping" && mapping && (
             <div className="space-y-3 min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <Label>Sheet</Label>
+                <Label>{tr("Sheet")}</Label>
                 <Select value={mapSheet} onValueChange={setMapSheet}>
-                  <SelectTrigger className="w-[280px]" aria-label="Sheet to map"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="w-[280px]" aria-label={tr("Sheet to map")}><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {included.map((s) => <SelectItem key={s.name} value={s.name}>{s.name}{s.remembered ? " (saved)" : ""}</SelectItem>)}
                   </SelectContent>
                 </Select>
-                <span className="text-xs text-muted-foreground">Header found on row {mapping.header_row + 1}. Change a column's field if it was guessed wrong.</span>
+                <span className="text-xs text-muted-foreground">{tr("Header found on row")} {mapping.header_row + 1}{tr(". Change a column's field if it was guessed wrong.")}</span>
               </div>
               <div className="flex flex-wrap items-start gap-2">
-                <Label htmlFor="po-import-series" className="pt-2">Series name *</Label>
+                <Label htmlFor="po-import-series" className="pt-2">{tr("Series name *")}</Label>
                 <div className="space-y-1">
                   <Input id="po-import-series" list="po-import-series-list" className="w-[280px]" maxLength={40} value={mapping.series}
                     aria-invalid={!!seriesErrors[mapping.name]}
@@ -290,7 +291,7 @@ export const PriceListImportDialog = ({ onDone, existingSeries = [] }: { onDone:
                   {seriesErrors[mapping.name]
                     ? <p className="text-[11px] text-red-700">{seriesErrors[mapping.name]}</p>
                     : <p className="text-[11px] text-muted-foreground">
-                        Items of this sheet go to series <b>{finalSeries(mapping)}</b>{existingSeries.includes(finalSeries(mapping)) ? " (existing series)" : " (new series)"}. Type another name or pick an existing series.
+                        {tr("Items of this sheet go to series")} <b>{finalSeries(mapping)}</b>{existingSeries.includes(finalSeries(mapping)) ? " (existing series)" : " (new series)"}{tr(". Type another name or pick an existing series.")}
                       </p>}
                 </div>
               </div>
@@ -298,9 +299,9 @@ export const PriceListImportDialog = ({ onDone, existingSeries = [] }: { onDone:
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Column in the sheet</TableHead>
-                      <TableHead>Sample values</TableHead>
-                      <TableHead className="min-w-[230px]">Imported as</TableHead>
+                      <TableHead>{tr("Column in the sheet")}</TableHead>
+                      <TableHead>{tr("Sample values")}</TableHead>
+                      <TableHead className="min-w-[230px]">{tr("Imported as")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -329,28 +330,28 @@ export const PriceListImportDialog = ({ onDone, existingSeries = [] }: { onDone:
             <div className="space-y-4 min-w-0">
               {remembered && (
                 <p className="text-xs text-emerald-700 flex items-center gap-1 flex-wrap">
-                  <CheckCircle2 className="h-3.5 w-3.5" /> Saved column mapping used for every sheet.
-                  <button type="button" className="underline ml-1" onClick={() => setStep("mapping")}>Change mapping</button>
-                  <button type="button" className="underline ml-1" onClick={() => setStep("sheets")}>Choose sheets</button>
+                  <CheckCircle2 className="h-3.5 w-3.5" /> {tr("Saved column mapping used for every sheet.")}
+                  <button type="button" className="underline ml-1" onClick={() => setStep("mapping")}>{tr("Change mapping")}</button>
+                  <button type="button" className="underline ml-1" onClick={() => setStep("sheets")}>{tr("Choose sheets")}</button>
                 </p>
               )}
               <p className="text-xs text-muted-foreground" data-testid="pl-import-scope">
-                Importing as PO items: <b>{included.map((s) => s.name).join(", ") || "no sheet"}</b>.{" "}
-                The whole file ({preview.summary.reference ?? 0} catalog nos. from {preview.summary.reference_sheets ?? 0} sheets) is kept as the price list for the item picker
+                {tr("Importing as PO items:")} <b>{included.map((s) => s.name).join(", ") || "no sheet"}</b>.{" "}
+                {tr("The whole file (")}{preview.summary.reference ?? 0} {tr("catalog nos. from")} {preview.summary.reference_sheets ?? 0} {tr("sheets) is kept as the price list for the item picker")}
               </p>
               <div className="flex gap-2 flex-wrap text-xs">
                 <Badge variant="outline" className="bg-emerald-50 text-emerald-700">{preview.summary.new} new</Badge>
                 <Badge variant="outline" className="bg-blue-50 text-blue-700">{preview.summary.update} updated</Badge>
                 <Badge variant="outline">{preview.summary.unchanged} unchanged</Badge>
-                <Badge variant="outline" className="bg-red-50 text-red-700">{preview.summary.errors} errors (skipped)</Badge>
-                <Badge variant="outline" className="bg-amber-50 text-amber-700">{preview.summary.duplicates} on more than one sheet</Badge>
-                <Badge variant="outline">{preview.summary.skipped_sheets} sheets skipped</Badge>
+                <Badge variant="outline" className="bg-red-50 text-red-700">{preview.summary.errors} {tr("errors (skipped)")}</Badge>
+                <Badge variant="outline" className="bg-amber-50 text-amber-700">{preview.summary.duplicates} {tr("on more than one sheet")}</Badge>
+                <Badge variant="outline">{preview.summary.skipped_sheets} {tr("sheets skipped")}</Badge>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-4">
                 <div className="space-y-2">
-                  <div className="text-sm font-semibold">Sheet priority</div>
-                  <p className="text-[11px] text-muted-foreground">When a catalog is on more than one sheet, the sheet higher in this list wins (unless you pick one on the right).</p>
+                  <div className="text-sm font-semibold">{tr("Sheet priority")}</div>
+                  <p className="text-[11px] text-muted-foreground">{tr("When a catalog is on more than one sheet, the sheet higher in this list wins (unless you pick one on the right).")}</p>
                   <div className="rounded-md border divide-y max-h-72 overflow-y-auto">
                     {priority.map((name, i) => (
                       <div key={name} className="flex items-center gap-1 px-2 py-1 text-xs">
@@ -362,23 +363,23 @@ export const PriceListImportDialog = ({ onDone, existingSeries = [] }: { onDone:
                     ))}
                   </div>
                   <Button variant="outline" size="sm" disabled={busy} onClick={() => runPreview()}>
-                    {busy && <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" />} Update preview
+                    {busy && <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" />} {tr("Update preview")}
                   </Button>
                 </div>
 
                 <div className="space-y-2 min-w-0">
-                  <div className="text-sm font-semibold">Same catalog on more than one sheet</div>
+                  <div className="text-sm font-semibold">{tr("Same catalog on more than one sheet")}</div>
                   <div className="rounded-md border overflow-x-auto max-h-72 overflow-y-auto">
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead>Catalog</TableHead>
-                          <TableHead>Use the price from</TableHead>
+                          <TableHead>{tr("Catalog")}</TableHead>
+                          <TableHead>{tr("Use the price from")}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {dupRows.length === 0 ? (
-                          <TableRow><TableCell colSpan={2} className="text-xs text-muted-foreground">None.</TableCell></TableRow>
+                          <TableRow><TableCell colSpan={2} className="text-xs text-muted-foreground">{tr("None.")}</TableCell></TableRow>
                         ) : dupRows.map((d: any) => (
                           <TableRow key={d.key}>
                             <TableCell className="font-mono text-xs">{d.catalog}</TableCell>
@@ -392,7 +393,7 @@ export const PriceListImportDialog = ({ onDone, existingSeries = [] }: { onDone:
                                       runPreview(sheets, priority, next);
                                     }} />
                                   <span className="font-medium">{o.sheet}</span>
-                                  <span className="text-muted-foreground">MDP {o.master_price ?? "—"} · DP {o.distributor_price ?? "—"} · EP {o.end_customer_price ?? "—"}</span>
+                                  <span className="text-muted-foreground">{tr("MDP")} {o.master_price ?? "—"} {tr("· DP")} {o.distributor_price ?? "—"} {tr("· EP")} {o.end_customer_price ?? "—"}</span>
                                 </label>
                               ))}
                             </TableCell>
@@ -401,19 +402,19 @@ export const PriceListImportDialog = ({ onDone, existingSeries = [] }: { onDone:
                       </TableBody>
                     </Table>
                   </div>
-                  {preview.duplicates.length > dupRows.length && <p className="text-[11px] text-muted-foreground">Showing the first {dupRows.length} of {preview.duplicates.length}; the rest follow the sheet priority.</p>}
+                  {preview.duplicates.length > dupRows.length && <p className="text-[11px] text-muted-foreground">{tr("Showing the first")} {dupRows.length} of {preview.duplicates.length}; the rest follow the sheet priority.</p>}
                 </div>
               </div>
 
               {preview.errors.length > 0 && (
                 <div className="space-y-1 min-w-0">
-                  <div className="text-sm font-semibold text-red-700">Rows that will be skipped</div>
+                  <div className="text-sm font-semibold text-red-700">{tr("Rows that will be skipped")}</div>
                   <div className="rounded-md border overflow-x-auto max-h-48 overflow-y-auto">
                     <Table>
                       <TableBody>
                         {preview.errors.slice(0, 200).map((e: any, i: number) => (
                           <TableRow key={i}>
-                            <TableCell className="text-xs whitespace-nowrap">{e.sheet} · row {e.row}</TableCell>
+                            <TableCell className="text-xs whitespace-nowrap">{e.sheet} {tr("· row")} {e.row}</TableCell>
                             <TableCell className="text-xs font-mono">{e.catalog}</TableCell>
                             <TableCell className="text-xs text-red-700">{e.error}</TableCell>
                           </TableRow>
@@ -433,14 +434,14 @@ export const PriceListImportDialog = ({ onDone, existingSeries = [] }: { onDone:
 
           {step === "importing" && (
             <div className="space-y-3 py-6">
-              <div className="text-sm">Importing… batch {progress.done} of {progress.total}</div>
-              <Progress value={progress.total ? (progress.done / progress.total) * 100 : 0} aria-label="Import progress" />
+              <div className="text-sm">{tr("Importing… batch")} {progress.done} of {progress.total}</div>
+              <Progress value={progress.total ? (progress.done / progress.total) * 100 : 0} aria-label={tr("Import progress")} />
             </div>
           )}
 
           {step === "done" && summary && (
             <div className="space-y-3">
-              <div className="flex items-center gap-2 text-emerald-700 font-semibold"><CheckCircle2 className="h-5 w-5" /> Price list imported</div>
+              <div className="flex items-center gap-2 text-emerald-700 font-semibold"><CheckCircle2 className="h-5 w-5" /> {tr("Price list imported")}</div>
               <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 text-center text-sm">
                 {[["Imported now", summary.created + summary.updated], ["New", summary.created], ["Updated", summary.updated], ["Unchanged", summary.unchanged + summary.unchangedBefore], ["Errors (skipped)", summary.previewErrors + summary.errors.length], ["Kept in price list", summary.reference]].map(([k, v]) => (
                   <div key={String(k)} className="rounded-md border p-2"><div className="text-lg font-bold">{v}</div><div className="text-[11px] text-muted-foreground">{k}</div></div>
@@ -448,12 +449,12 @@ export const PriceListImportDialog = ({ onDone, existingSeries = [] }: { onDone:
               </div>
               {summary.referenceError && (
                 <div className="rounded-md border border-amber-200 bg-amber-50 p-2 text-xs text-amber-800">
-                  The PO items were imported, but the price list (for the item picker) was not saved: {summary.referenceError}. Upload the file again to keep it.
+                  {tr("The PO items were imported, but the price list (for the item picker) was not saved:")} {summary.referenceError}{tr(". Upload the file again to keep it.")}
                 </div>
               )}
               {summary.skipped.length > 0 && (
                 <details className="text-xs text-muted-foreground">
-                  <summary className="cursor-pointer">{summary.skipped.length} sheet{summary.skipped.length === 1 ? "" : "s"} not imported as PO items (kept in the price list unless skipped)</summary>
+                  <summary className="cursor-pointer">{summary.skipped.length} sheet{summary.skipped.length === 1 ? "" : "s"} {tr("not imported as PO items (kept in the price list unless skipped)")}</summary>
                   <ul className="list-disc pl-5 mt-1">
                     {summary.skipped.map((s: SheetState) => <li key={s.name}>{s.name}: {s.skip_reason || "not selected"}</li>)}
                   </ul>
@@ -464,19 +465,19 @@ export const PriceListImportDialog = ({ onDone, existingSeries = [] }: { onDone:
                   {summary.errors.slice(0, 50).map((e: any, i: number) => <li key={i}>{e.sheet} row {e.row} {e.catalog}: {e.error}</li>)}
                 </ul>
               )}
-              <p className="text-xs text-muted-foreground">The column mapping of these sheets is saved — the next upload of the same layout goes straight to the preview.</p>
+              <p className="text-xs text-muted-foreground">{tr("The column mapping of these sheets is saved — the next upload of the same layout goes straight to the preview.")}</p>
             </div>
           )}
 
           <DialogFooter className="gap-2">
-            {step !== "importing" && step !== "done" && <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>}
+            {step !== "importing" && step !== "done" && <Button variant="outline" onClick={() => setOpen(false)}>{tr("Cancel")}</Button>}
             {step === "sheets" && (
-              <Button disabled={!included.length} onClick={() => setStep("mapping")}>Next: check columns</Button>
+              <Button disabled={!included.length} onClick={() => setStep("mapping")}>{tr("Next: check columns")}</Button>
             )}
             {step === "mapping" && (
               <>
-                <Button variant="outline" onClick={() => setStep("sheets")}>Back</Button>
-                <Button disabled={busy || hasSeriesError} onClick={() => runPreview()}>{busy && <Loader2 className="h-4 w-4 animate-spin mr-1" />} Next: preview</Button>
+                <Button variant="outline" onClick={() => setStep("sheets")}>{tr("Back")}</Button>
+                <Button disabled={busy || hasSeriesError} onClick={() => runPreview()}>{busy && <Loader2 className="h-4 w-4 animate-spin mr-1" />} {tr("Next: preview")}</Button>
               </>
             )}
             {step === "preview" && preview && (
@@ -484,7 +485,7 @@ export const PriceListImportDialog = ({ onDone, existingSeries = [] }: { onDone:
                 {preview.summary.new + preview.summary.update > 0 ? `Import ${preview.summary.new + preview.summary.update} items` : "Save price list"}
               </Button>
             )}
-            {step === "done" && <Button onClick={() => setOpen(false)}>Close</Button>}
+            {step === "done" && <Button onClick={() => setOpen(false)}>{tr("Close")}</Button>}
           </DialogFooter>
         </DialogContent>
       </Dialog>

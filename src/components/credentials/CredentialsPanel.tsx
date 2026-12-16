@@ -24,6 +24,7 @@ import {
   Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow,
   STICKY_ACTION_CELL, STICKY_ACTION_HEAD,
 } from "@/components/ui/table";
+import { tr } from "@/lib/i18nText";
 
 export const CREDENTIAL_CATEGORIES: { value: string; label: string }[] = [
   { value: "website", label: "Website admin" },
@@ -311,7 +312,7 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => credentialService.remove(id),
-    onSuccess: () => { toast.success("Credential deleted"); refresh(); },
+    onSuccess: () => { toast.success(tr("Credential deleted")); refresh(); },
     onError: (e: any) => toast.error(errMsg(e, "Could not delete the credential")),
   });
 
@@ -375,7 +376,7 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
     if (!filesFor || !confirm(`Remove "${f.name}"?`)) return;
     try {
       await credentialService.deleteFile(filesFor._id, f._id);
-      toast.success("File removed");
+      toast.success(tr("File removed"));
       refreshFiles();
     } catch (e: any) {
       toast.error(errMsg(e, "Could not remove the file"));
@@ -392,7 +393,7 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
     if (revealedCard[r._id]) return hide(r._id);
     try {
       const s = await credentialService.getSecret(r._id, "view");
-      if (!s.card) return toast.error("No card saved");
+      if (!s.card) return toast.error(tr("No card saved"));
       setRevealedCard((p) => ({ ...p, [r._id]: s.card }));
       clearTimeout(timers.current[r._id]);
       timers.current[r._id] = setTimeout(() => hide(r._id), HIDE_AFTER_MS);
@@ -426,7 +427,7 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
       await navigator.clipboard.writeText(text);
       toast.success(`${what} copied`);
     } catch {
-      toast.error("Could not copy (the browser blocked the clipboard)");
+      toast.error(tr("Could not copy (the browser blocked the clipboard)"));
     }
   };
 
@@ -481,21 +482,21 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
   };
 
   const submit = () => {
-    if (!form.title.trim()) return toast.error("Title is required");
-    if (form.link_type === "customer" && !form.client) return toast.error("Choose the customer");
-    if (form.link_type === "project" && !form.project) return toast.error("Choose the project");
-    if (form.visibility === "selected" && form.shared_with.length === 0) return toast.error("Choose at least one staff member to share with");
+    if (!form.title.trim()) return toast.error(tr("Title is required"));
+    if (form.link_type === "customer" && !form.client) return toast.error(tr("Choose the customer"));
+    if (form.link_type === "project" && !form.project) return toast.error(tr("Choose the project"));
+    if (form.visibility === "selected" && form.shared_with.length === 0) return toast.error(tr("Choose at least one staff member to share with"));
     const cardTyped = !!(form.card_holder.trim() || cardDigits(form.card_number) || form.card_cvv.trim() || (form.card_expiry.trim() && form.card_expiry !== editing?.card_expiry));
     const keepSavedCard = !!editing?.has_card && !secretLoaded && !cardTyped;
     let card: any;
     if (cardTyped) {
-      if (!cardDigits(form.card_number)) return toast.error("Enter the card number");
-      if (!luhnOk(form.card_number)) return toast.error("Card number is not valid – please check the digits");
-      if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(form.card_expiry.trim())) return toast.error("Card expiry must be MM/YY, e.g. 08/28");
-      if (form.card_cvv && !/^\d{3,4}$/.test(form.card_cvv)) return toast.error("CVV must be 3 or 4 digits");
+      if (!cardDigits(form.card_number)) return toast.error(tr("Enter the card number"));
+      if (!luhnOk(form.card_number)) return toast.error(tr("Card number is not valid – please check the digits"));
+      if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(form.card_expiry.trim())) return toast.error(tr("Card expiry must be MM/YY, e.g. 08/28"));
+      if (form.card_cvv && !/^\d{3,4}$/.test(form.card_cvv)) return toast.error(tr("CVV must be 3 or 4 digits"));
       card = { holder: form.card_holder.trim(), number: cardDigits(form.card_number), cvv: form.card_cvv.trim(), expiry: form.card_expiry.trim() };
     } else if (form.category === "card" && !keepSavedCard) {
-      return toast.error("Enter the card number");
+      return toast.error(tr("Enter the card number"));
     } else if (editing?.has_card && secretLoaded) {
       card = null; // the boxes were emptied: remove the card
     }
@@ -546,7 +547,7 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
       {options && options.encryption === false && can.admin && (
         <div className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800">
           <ShieldAlert className="h-4 w-4 mt-0.5 shrink-0" />
-          <span>Passwords are being saved without encryption: the server has no INTEGRATION_ENCRYPTION_KEY. Add it to the backend .env and restart.</span>
+          <span>{tr("Passwords are being saved without encryption: the server has no INTEGRATION_ENCRYPTION_KEY. Add it to the backend .env and restart.")}</span>
         </div>
       )}
 
@@ -554,40 +555,40 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
         <div className="relative flex-1 min-w-[200px] max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search credentials..."
+            placeholder={tr("Search credentials...")}
             className="pl-10 h-9"
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
           />
         </div>
         <Select value={category} onValueChange={(v) => { setCategory(v); setPage(1); }}>
-          <SelectTrigger className="w-[190px] h-9" aria-label="Type filter"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-[190px] h-9" aria-label={tr("Type filter")}><SelectValue /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All types</SelectItem>
+            <SelectItem value="all">{tr("All types")}</SelectItem>
             {CREDENTIAL_CATEGORIES.map((c) => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={expiryFilter} onValueChange={(v) => { setExpiryFilter(v); setPage(1); }}>
-          <SelectTrigger className="w-[190px] h-9" aria-label="Password change filter"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-[190px] h-9" aria-label={tr("Password change filter")}><SelectValue /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Any password age</SelectItem>
-            <SelectItem value="due">Due for change</SelectItem>
-            <SelectItem value="expired">Expired</SelectItem>
+            <SelectItem value="all">{tr("Any password age")}</SelectItem>
+            <SelectItem value="due">{tr("Due for change")}</SelectItem>
+            <SelectItem value="expired">{tr("Expired")}</SelectItem>
           </SelectContent>
         </Select>
         {!embedded && (
           <Select value={linkType} onValueChange={(v) => { setLinkType(v); setPage(1); }}>
-            <SelectTrigger className="w-[160px] h-9" aria-label="Linked to filter"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-[160px] h-9" aria-label={tr("Linked to filter")}><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All links</SelectItem>
-              <SelectItem value="internal">Internal</SelectItem>
-              <SelectItem value="customer">Customers</SelectItem>
-              <SelectItem value="project">Projects</SelectItem>
+              <SelectItem value="all">{tr("All links")}</SelectItem>
+              <SelectItem value="internal">{tr("Internal")}</SelectItem>
+              <SelectItem value="customer">{tr("Customers")}</SelectItem>
+              <SelectItem value="project">{tr("Projects")}</SelectItem>
             </SelectContent>
           </Select>
         )}
         <Select value={pageSize} onValueChange={(v) => { setPageSize(v); setPage(1); }}>
-          <SelectTrigger className="w-[80px] h-9" aria-label="Rows per page"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-[80px] h-9" aria-label={tr("Rows per page")}><SelectValue /></SelectTrigger>
           <SelectContent>
             {["10", "25", "50", "100", "All"].map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
           </SelectContent>
@@ -608,12 +609,12 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
           )}
           {!embedded && can.admin && (
             <Button variant="outline" className="gap-2 h-9" onClick={() => { setExportPasswords(false); setExportOpen(true); }}>
-              <Download className="h-4 w-4" /> Export
+              <Download className="h-4 w-4" /> {tr("Export")}
             </Button>
           )}
           {can.create && (
             <Button onClick={openCreate} className="gap-2 h-9">
-              <Plus className="h-4 w-4" /> New Credential
+              <Plus className="h-4 w-4" /> {tr("New Credential")}
             </Button>
           )}
         </div>
@@ -623,23 +624,23 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Title</TableHead>
-              <TableHead>Type</TableHead>
-              {!embedded && <TableHead>Linked to</TableHead>}
-              <TableHead>Username</TableHead>
-              <TableHead>Password</TableHead>
-              <TableHead>Who can see</TableHead>
-              <TableHead>Updated</TableHead>
-              <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
+              <TableHead>{tr("Title")}</TableHead>
+              <TableHead>{tr("Type")}</TableHead>
+              {!embedded && <TableHead>{tr("Linked to")}</TableHead>}
+              <TableHead>{tr("Username")}</TableHead>
+              <TableHead>{tr("Password")}</TableHead>
+              <TableHead>{tr("Who can see")}</TableHead>
+              <TableHead>{tr("Updated")}</TableHead>
+              <TableHead className={STICKY_ACTION_HEAD}>{tr("Actions")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading ? (
-              <TableEmpty colSpan={colSpan}>Loading...</TableEmpty>
+              <TableEmpty colSpan={colSpan}>{tr("Loading...")}</TableEmpty>
             ) : error ? (
               <TableEmpty colSpan={colSpan}>{errMsg(error, "Could not load credentials")}</TableEmpty>
             ) : pageRows.length === 0 ? (
-              <TableEmpty colSpan={colSpan}>No credentials found.</TableEmpty>
+              <TableEmpty colSpan={colSpan}>{tr("No credentials found.")}</TableEmpty>
             ) : (
               pageRows.map((r) => (
                 <TableRow key={r._id}>
@@ -707,7 +708,7 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
                           )}
                         </div>
                         <div className="text-xs text-muted-foreground" data-testid={`card-info-${r._id}`}>
-                          Exp {revealedCard[r._id]?.expiry || r.card_expiry}
+                          {tr("Exp")} {revealedCard[r._id]?.expiry || r.card_expiry}
                           {revealedCard[r._id]?.cvv ? ` · CVV ${revealedCard[r._id].cvv}` : ""}
                           {revealedCard[r._id]?.holder ? ` · ${revealedCard[r._id].holder}` : ""}
                         </div>
@@ -792,22 +793,22 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
           </DialogHeader>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-2">
             <div className="md:col-span-2 space-y-1.5">
-              <Label htmlFor="cred-title">Title *</Label>
-              <Input id="cred-title" value={form.title} maxLength={150} placeholder="e.g. ABC Client – cPanel" onChange={(e) => set("title", e.target.value)} />
+              <Label htmlFor="cred-title">{tr("Title *")}</Label>
+              <Input id="cred-title" value={form.title} maxLength={150} placeholder={tr("e.g. ABC Client – cPanel")} onChange={(e) => set("title", e.target.value)} />
             </div>
             <div className="space-y-1.5">
-              <Label>Type</Label>
+              <Label>{tr("Type")}</Label>
               <Select value={form.category} onValueChange={(v) => set("category", v)}>
-                <SelectTrigger aria-label="Type"><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label={tr("Type")}><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {CREDENTIAL_CATEGORIES.map((c) => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label>Who can see</Label>
+              <Label>{tr("Who can see")}</Label>
               <Select value={form.visibility} onValueChange={(v) => set("visibility", v)}>
-                <SelectTrigger aria-label="Who can see"><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label={tr("Who can see")}><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {VISIBILITY_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
                 </SelectContent>
@@ -815,66 +816,66 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
             </div>
             {form.visibility === "selected" && (
               <div className="md:col-span-2 space-y-1.5" data-testid="share-with">
-                <Label>Share with *</Label>
+                <Label>{tr("Share with *")}</Label>
                 <SearchableSelect
                   multiple
                   options={staffOptions}
                   value={form.shared_with}
                   onValueChange={(v: string[]) => setForm((f) => ({ ...f, shared_with: v }))}
-                  placeholder="Choose staff"
+                  placeholder={tr("Choose staff")}
                 />
                 <p className="text-xs text-muted-foreground">
-                  Only you, these staff and admins can see it. They can open the password and get a notification.
+                  {tr("Only you, these staff and admins can see it. They can open the password and get a notification.")}
                 </p>
               </div>
             )}
             <div className="space-y-1.5">
-              <Label>Change password</Label>
+              <Label>{tr("Change password")}</Label>
               <Select value={form.rotate_days} onValueChange={(v) => set("rotate_days", v)}>
-                <SelectTrigger aria-label="Change password every"><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label={tr("Change password every")}><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {rotateChoices.map((d) => <SelectItem key={d} value={String(d)}>{rotateLabel(d)}</SelectItem>)}
                 </SelectContent>
               </Select>
               {Number(form.rotate_days) > 0 && (
-                <p className="text-xs text-muted-foreground">A reminder comes 7 days before and on the day it is due.</p>
+                <p className="text-xs text-muted-foreground">{tr("A reminder comes 7 days before and on the day it is due.")}</p>
               )}
             </div>
             {!projectId && (
               <div className="space-y-1.5">
-                <Label>Linked to</Label>
+                <Label>{tr("Linked to")}</Label>
                 <Select value={form.link_type} onValueChange={(v) => set("link_type", v)}>
-                  <SelectTrigger aria-label="Linked to"><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label={tr("Linked to")}><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    {!clientId && <SelectItem value="internal">Internal (our company)</SelectItem>}
-                    <SelectItem value="customer">Customer</SelectItem>
-                    <SelectItem value="project">Project</SelectItem>
+                    {!clientId && <SelectItem value="internal">{tr("Internal (our company)")}</SelectItem>}
+                    <SelectItem value="customer">{tr("Customer")}</SelectItem>
+                    <SelectItem value="project">{tr("Project")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
             )}
             {!projectId && form.link_type === "customer" && !clientId && (
               <div className="space-y-1.5">
-                <Label>Customer *</Label>
-                <SearchableSelect options={clientOptions} value={form.client} onValueChange={(v) => set("client", v)} placeholder="Choose customer" />
+                <Label>{tr("Customer *")}</Label>
+                <SearchableSelect options={clientOptions} value={form.client} onValueChange={(v) => set("client", v)} placeholder={tr("Choose customer")} />
               </div>
             )}
             {!projectId && form.link_type === "project" && (
               <div className="space-y-1.5">
-                <Label>Project *</Label>
-                <SearchableSelect options={projectOptions} value={form.project} onValueChange={(v) => set("project", v)} placeholder="Choose project" />
+                <Label>{tr("Project *")}</Label>
+                <SearchableSelect options={projectOptions} value={form.project} onValueChange={(v) => set("project", v)} placeholder={tr("Choose project")} />
               </div>
             )}
             <div className="md:col-span-2 space-y-1.5">
-              <Label htmlFor="cred-url">Login link</Label>
+              <Label htmlFor="cred-url">{tr("Login link")}</Label>
               <Input id="cred-url" value={form.url} placeholder="https://..." onChange={(e) => set("url", e.target.value)} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="cred-user">Username / Email</Label>
+              <Label htmlFor="cred-user">{tr("Username / Email")}</Label>
               <Input id="cred-user" value={form.username} autoComplete="off" onChange={(e) => set("username", e.target.value)} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="cred-pass">Password</Label>
+              <Label htmlFor="cred-pass">{tr("Password")}</Label>
               <div className="flex gap-1">
                 <Input
                   id="cred-pass"
@@ -896,32 +897,32 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
             {form.category === "card" || cardOpen ? (
               <div className="md:col-span-2 rounded-lg border bg-muted/20 p-3 space-y-3" data-testid="card-section">
                 <div className="flex items-center gap-2 text-sm font-semibold">
-                  <CreditCard className="h-4 w-4" /> Card details
+                  <CreditCard className="h-4 w-4" /> {tr("Card details")}
                   {cardBrandOf(form.card_number) && <Badge variant="secondary">{cardBrandOf(form.card_number)}</Badge>}
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div className="md:col-span-2 space-y-1.5">
-                    <Label htmlFor="cred-card-holder">Name on card</Label>
+                    <Label htmlFor="cred-card-holder">{tr("Name on card")}</Label>
                     <Input id="cred-card-holder" value={form.card_holder} maxLength={100} autoComplete="off"
                       placeholder={editing?.has_card && !secretLoaded ? "Saved – type only to replace the card" : "e.g. RAVI SHAH"}
                       onChange={(e) => set("card_holder", e.target.value)} />
                   </div>
                   <div className="md:col-span-2 space-y-1.5">
-                    <Label htmlFor="cred-card-number">Card number</Label>
+                    <Label htmlFor="cred-card-number">{tr("Card number")}</Label>
                     <Input id="cred-card-number" value={form.card_number} inputMode="numeric" autoComplete="off" className="font-mono"
                       placeholder={editing?.has_card && !secretLoaded ? `Saved: ${editing.card_brand || "Card"} •••• ${editing.card_last4}` : "1234 5678 9012 3456"}
                       onChange={(e) => set("card_number", formatCardNumber(e.target.value))} />
                     {cardDigits(form.card_number).length >= 12 && !luhnOk(form.card_number) && (
-                      <p className="text-xs text-red-600">This card number doesn't look right – please check the digits.</p>
+                      <p className="text-xs text-red-600">{tr("This card number doesn't look right – please check the digits.")}</p>
                     )}
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="cred-card-expiry">Expiry (MM/YY)</Label>
+                    <Label htmlFor="cred-card-expiry">{tr("Expiry (MM/YY)")}</Label>
                     <Input id="cred-card-expiry" value={form.card_expiry} inputMode="numeric" placeholder="08/28" autoComplete="off"
                       onChange={(e) => set("card_expiry", formatExpiryInput(e.target.value))} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="cred-card-cvv">CVV</Label>
+                    <Label htmlFor="cred-card-cvv">{tr("CVV")}</Label>
                     <div className="flex gap-1">
                       <Input id="cred-card-cvv" type={showCvv ? "text" : "password"} value={form.card_cvv} inputMode="numeric" maxLength={4}
                         autoComplete="new-password" placeholder={editing?.has_card && !secretLoaded ? "Hidden" : "123"}
@@ -940,22 +941,22 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
             ) : (
               <div className="md:col-span-2">
                 <Button type="button" variant="link" className="h-auto p-0 text-xs gap-1" onClick={() => setCardOpen(true)}>
-                  <CreditCard className="h-3.5 w-3.5" /> Add card details (name, number, expiry, CVV)
+                  <CreditCard className="h-3.5 w-3.5" /> {tr("Add card details (name, number, expiry, CVV)")}
                 </Button>
               </div>
             )}
             {form.category !== "card" && (<>
             <div className="space-y-1.5">
-              <Label htmlFor="cred-host">Host / Server</Label>
+              <Label htmlFor="cred-host">{tr("Host / Server")}</Label>
               <Input id="cred-host" value={form.host} placeholder="e.g. 103.21.10.5" onChange={(e) => set("host", e.target.value)} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="cred-port">Port</Label>
+              <Label htmlFor="cred-port">{tr("Port")}</Label>
               <Input id="cred-port" value={form.port} inputMode="numeric" placeholder="e.g. 22" onChange={(e) => set("port", e.target.value.replace(/\D/g, "").slice(0, 5))} />
             </div>
             </>)}
             <div className="md:col-span-2 space-y-1.5">
-              <Label htmlFor="cred-notes">Notes (saved encrypted)</Label>
+              <Label htmlFor="cred-notes">{tr("Notes (saved encrypted)")}</Label>
               <Textarea
                 id="cred-notes"
                 rows={3}
@@ -965,7 +966,7 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
               />
             </div>
             <div className="md:col-span-2 space-y-1.5">
-              <Label htmlFor="cred-totp">2FA setup key (optional)</Label>
+              <Label htmlFor="cred-totp">{tr("2FA setup key (optional)")}</Label>
               <Input
                 id="cred-totp"
                 value={form.totp}
@@ -979,12 +980,12 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
                 onChange={(e) => set("totp", e.target.value)}
               />
               <p className="text-xs text-muted-foreground">
-                The key shown under the QR code when 2FA is turned on ("can't scan? enter this key"). The CRM then shows the 6-digit code, like Google Authenticator. Clear it to remove 2FA.
+                {tr("The key shown under the QR code when 2FA is turned on (\"can't scan? enter this key\"). The CRM then shows the 6-digit code, like Google Authenticator. Clear it to remove 2FA.")}
               </p>
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setFormOpen(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setFormOpen(false)}>{tr("Cancel")}</Button>
             <Button onClick={submit} disabled={saveMutation.isPending}>{saveMutation.isPending ? "Saving..." : "Save"}</Button>
           </DialogFooter>
         </DialogContent>
@@ -994,23 +995,23 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
       <Dialog open={!!historyFor} onOpenChange={(o) => !o && setHistoryFor(null)}>
         <DialogContent className="max-w-xl max-h-[85vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>History – {historyFor?.title}</DialogTitle>
+            <DialogTitle>{tr("History –")} {historyFor?.title}</DialogTitle>
           </DialogHeader>
           {historyFor?.can_view_password && historyFor?.has_password && (
             <div className="rounded-lg border bg-muted/30 p-3 space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-semibold">Old passwords</span>
+                <span className="text-sm font-semibold">{tr("Old passwords")}</span>
                 {oldPasswords === null ? (
                   <Button size="sm" variant="outline" onClick={loadOldPasswords} disabled={oldLoading}>
                     {oldLoading ? "Opening..." : "Show old passwords"}
                   </Button>
                 ) : (
-                  <Button size="sm" variant="ghost" onClick={() => setOldPasswords(null)}>Hide</Button>
+                  <Button size="sm" variant="ghost" onClick={() => setOldPasswords(null)}>{tr("Hide")}</Button>
                 )}
               </div>
               {oldPasswords !== null && (
                 oldPasswords.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">No older passwords yet (they are kept from now on, last 10).</p>
+                  <p className="text-xs text-muted-foreground">{tr("No older passwords yet (they are kept from now on, last 10).")}</p>
                 ) : (
                   <ul className="divide-y" data-testid="old-passwords">
                     {oldPasswords.map((h: any, i: number) => (
@@ -1036,9 +1037,9 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
             </div>
           )}
           {historyLoading ? (
-            <p className="text-sm text-muted-foreground">Loading...</p>
+            <p className="text-sm text-muted-foreground">{tr("Loading...")}</p>
           ) : history.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No history yet.</p>
+            <p className="text-sm text-muted-foreground">{tr("No history yet.")}</p>
           ) : (
             <ul className="divide-y">
               {history.map((l: any) => (
@@ -1060,12 +1061,12 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
       <Dialog open={!!otpFor} onOpenChange={(o) => { if (!o) { setOtpFor(null); setOtp(null); } }}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle>2FA code – {otpFor?.title}</DialogTitle>
+            <DialogTitle>{tr("2FA code –")} {otpFor?.title}</DialogTitle>
           </DialogHeader>
           {otpError ? (
             <p className="text-sm text-red-600">{otpError}</p>
           ) : !otp ? (
-            <p className="text-sm text-muted-foreground">Loading...</p>
+            <p className="text-sm text-muted-foreground">{tr("Loading...")}</p>
           ) : (
             <div className="space-y-3 text-center">
               {(otp.issuer || otp.account) && (
@@ -1085,7 +1086,7 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
                   style={{ width: `${Math.max(0, Math.min(100, (otpLeft / (otp.period || 30)) * 100))}%` }}
                 />
               </div>
-              <p className="text-xs text-muted-foreground" data-testid="otp-left">New code in {Math.max(0, otpLeft)} s</p>
+              <p className="text-xs text-muted-foreground" data-testid="otp-left">{tr("New code in")} {Math.max(0, otpLeft)} s</p>
             </div>
           )}
         </DialogContent>
@@ -1095,15 +1096,15 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
       <Dialog open={!!filesFor} onOpenChange={(o) => !o && setFilesFor(null)}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Files – {filesFor?.title}</DialogTitle>
+            <DialogTitle>{tr("Files –")} {filesFor?.title}</DialogTitle>
           </DialogHeader>
           <p className="text-xs text-muted-foreground">
-            Key files, certificates, licence files. Saved encrypted, 1 MB each, up to 5 files. Downloads are logged.
+            {tr("Key files, certificates, licence files. Saved encrypted, 1 MB each, up to 5 files. Downloads are logged.")}
           </p>
           {filesLoading ? (
-            <p className="text-sm text-muted-foreground">Loading...</p>
+            <p className="text-sm text-muted-foreground">{tr("Loading...")}</p>
           ) : files.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No files yet.</p>
+            <p className="text-sm text-muted-foreground">{tr("No files yet.")}</p>
           ) : (
             <ul className="divide-y rounded-md border" data-testid="cred-files">
               {files.map((f: any) => (
@@ -1152,20 +1153,20 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
       <Dialog open={exportOpen} onOpenChange={setExportOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Export credentials to Excel</DialogTitle>
+            <DialogTitle>{tr("Export credentials to Excel")}</DialogTitle>
           </DialogHeader>
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" className="mt-1" checked={exportPasswords} onChange={(e) => setExportPasswords(e.target.checked)} />
-            <span>Include passwords, notes and 2FA keys</span>
+            <span>{tr("Include passwords, notes and 2FA keys")}</span>
           </label>
           {exportPasswords && (
             <div className="flex items-start gap-2 rounded-md border border-red-200 bg-red-50 p-2 text-xs text-red-700">
               <ShieldAlert className="h-4 w-4 shrink-0" />
-              <span>The file will not be encrypted. Anyone who gets it can read every password. Keep it safe and delete it after use. The export is written in every credential's history.</span>
+              <span>{tr("The file will not be encrypted. Anyone who gets it can read every password. Keep it safe and delete it after use. The export is written in every credential's history.")}</span>
             </div>
           )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setExportOpen(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setExportOpen(false)}>{tr("Cancel")}</Button>
             <Button onClick={runExport} disabled={exporting} className="gap-2">
               <Download className="h-4 w-4" /> {exporting ? "Exporting..." : "Download Excel"}
             </Button>
@@ -1177,13 +1178,13 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
       <Dialog open={!!importResult} onOpenChange={(o) => !o && setImportResult(null)}>
         <DialogContent className="max-w-lg max-h-[80vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Import result</DialogTitle>
+            <DialogTitle>{tr("Import result")}</DialogTitle>
           </DialogHeader>
           <p className="text-sm font-medium">{importResult?.message}</p>
           <ul className="divide-y text-sm" data-testid="import-errors">
             {(importResult?.errors || []).map((e, i) => (
               <li key={i} className="py-1.5">
-                <span className="font-medium">Row {e.row}{e.title ? ` (${e.title})` : ""}:</span> {e.message}
+                <span className="font-medium">{tr("Row")} {e.row}{e.title ? ` (${e.title})` : ""}:</span> {e.message}
               </li>
             ))}
           </ul>

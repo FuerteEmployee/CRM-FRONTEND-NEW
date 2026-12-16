@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Loader2, Zap } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { usePermissions } from "@/hooks/usePermissions";
+import { tr } from "@/lib/i18nText";
 
 interface ExpenseCategory {
   _id: string;
@@ -45,25 +46,25 @@ export default function SetupExpensesCategories() {
     mutationFn: (items: string[]) => financeService.bulkCreateExpenseCategory({ items }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["expense-categories"] });
-      toast({ title: "Success", description: "Bulk create successful" });
+      toast({ title: tr("Success"), description: tr("Bulk create successful") });
       setIsBulkModalOpen(false);
       setBulkNames("");
     },
-    onError: () => toast({ title: "Error", variant: "destructive", description: "Failed to bulk create" }),
+    onError: () => toast({ title: tr("Error"), variant: "destructive", description: tr("Failed to bulk create") }),
   });
   const createMutation = useMutation({
     mutationFn: (data: any) => financeService.createExpenseCategory(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["expense-categories"] });
       toast({
-        title: "Success",
-        description: "Expense category created successfully",
+        title: tr("Success"),
+        description: tr("Expense category created successfully"),
       });
       setIsOpen(false);
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -76,14 +77,14 @@ export default function SetupExpensesCategories() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["expense-categories"] });
       toast({
-        title: "Success",
-        description: "Expense category updated successfully",
+        title: tr("Success"),
+        description: tr("Expense category updated successfully"),
       });
       setIsOpen(false);
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -95,13 +96,13 @@ export default function SetupExpensesCategories() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["expense-categories"] });
       toast({
-        title: "Success",
-        description: "Expense category deleted successfully",
+        title: tr("Success"),
+        description: tr("Expense category deleted successfully"),
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -114,10 +115,10 @@ export default function SetupExpensesCategories() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["expense-categories"] });
-      toast({ title: "Deleted", description: "Selected items deleted successfully." });
+      toast({ title: tr("Deleted"), description: tr("Selected items deleted successfully.") });
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: error.message, variant: "destructive" });
     },
   });
 
@@ -147,8 +148,8 @@ export default function SetupExpensesCategories() {
   const handleSave = () => {
     if (!formData.name) {
       toast({
-        title: "Error",
-        description: "Category Name is required",
+        title: tr("Error"),
+        description: tr("Category Name is required"),
         variant: "destructive",
       });
       return;
@@ -164,7 +165,7 @@ export default function SetupExpensesCategories() {
 
   const handleBulkSave = () => {
     if (!bulkNames.trim()) {
-      toast({ title: "Error", variant: "destructive", description: "Please enter at least one item" });
+      toast({ title: tr("Error"), variant: "destructive", description: tr("Please enter at least one item") });
       return;
     }
     const names = bulkNames.split(/[\n,]+/).map(n => n.trim()).filter(n => n);
@@ -187,7 +188,7 @@ export default function SetupExpensesCategories() {
               className="flex items-center gap-2 h-11 px-6 rounded-xl border-border hover:border-primary/50 hover:bg-primary/5 text-muted-foreground hover:text-primary transition-all duration-200 font-black text-[10px] uppercase tracking-widest"
             >
               <Zap className="h-4 w-4" />
-              Bulk Actions
+              {tr("Bulk Actions")}
             </Button>
           )
         }
@@ -223,14 +224,14 @@ export default function SetupExpensesCategories() {
             <div className="p-6 space-y-6">
               <div className="space-y-2">
                 <Label className="text-[13px] font-bold text-slate-700 flex items-center gap-1">
-                  <span className="text-red-500">*</span> Category Name
+                  <span className="text-red-500">*</span> {tr("Category Name")}
                 </Label>
                 <Input
                   value={formData.name}
                   onChange={(e) =>
                     setFormData({ ...formData, name: e.target.value })
                   }
-                  placeholder="Category Name"
+                  placeholder={tr("Category Name")}
                   className="h-11 border-slate-200 focus:ring-primary/20 transition-all rounded-lg"
                   disabled={
                     currentCategory
@@ -242,14 +243,14 @@ export default function SetupExpensesCategories() {
 
               <div className="space-y-2">
                 <Label className="text-[13px] font-bold text-slate-700 flex items-center gap-1">
-                  Category Description
+                  {tr("Category Description")}
                 </Label>
                 <Textarea
                   value={formData.description}
                   onChange={(e) =>
                     setFormData({ ...formData, description: e.target.value })
                   }
-                  placeholder="Category Description"
+                  placeholder={tr("Category Description")}
                   className="min-h-[100px] border-slate-200 focus:ring-primary/20 transition-all rounded-lg resize-none"
                   disabled={
                     currentCategory
@@ -267,7 +268,7 @@ export default function SetupExpensesCategories() {
                 onClick={() => setIsOpen(false)}
                 className="px-6 h-10 border-slate-200 hover:bg-slate-100 text-foreground font-semibold rounded-lg transition-all"
               >
-                Close
+                {tr("Close")}
               </Button>
               <Button
                 type="submit"
@@ -296,19 +297,19 @@ export default function SetupExpensesCategories() {
         <DialogContent className="sm:max-w-[500px] p-0 overflow-hidden rounded-xl">
           <DialogHeader className="px-6 py-4 border-b">
             <DialogTitle className="text-lg font-semibold text-gray-800">
-              Bulk Create Expense Categories
+              {tr("Bulk Create Expense Categories")}
             </DialogTitle>
           </DialogHeader>
           <div className="p-6 space-y-4">
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-foreground">
-                <span className="text-red-500 mr-1">*</span>Item Names (comma or newline separated)
+                <span className="text-red-500 mr-1">*</span>{tr("Item Names (comma or newline separated)")}
               </label>
               <Textarea
                 value={bulkNames}
                 onChange={(e) => setBulkNames(e.target.value)}
                 className="w-full min-h-[120px] p-3 border border-gray-300 rounded-md focus:ring-1 focus:ring-primary focus:outline-none text-gray-800 pb-12"
-                placeholder="Travel\nOffice Supplies"
+                placeholder={tr("Travel\\nOffice Supplies")}
                 disabled={!can("Settings", "Edit")}
               />
             </div>
@@ -319,7 +320,7 @@ export default function SetupExpensesCategories() {
               onClick={() => setIsBulkModalOpen(false)}
               className="bg-white border-gray-300 text-foreground hover:bg-gray-100 px-6 h-10 font-medium"
             >
-              Close
+              {tr("Close")}
             </Button>
             <Button
               onClick={handleBulkSave}

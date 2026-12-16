@@ -16,6 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Loader2, Zap } from "lucide-react";
 import { usePermissions } from "@/hooks/usePermissions";
+import { tr } from "@/lib/i18nText";
 
 interface Service {
   _id: string;
@@ -43,23 +44,23 @@ export default function SetupServices() {
     mutationFn: (items: string[]) => serviceService.bulkCreate({ items }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["services"] });
-      toast({ title: "Success", description: "Bulk create successful" });
+      toast({ title: tr("Success"), description: tr("Bulk create successful") });
       setIsBulkModalOpen(false);
       setBulkNames("");
     },
-    onError: () => toast({ title: "Error", variant: "destructive", description: "Failed to bulk create" }),
+    onError: () => toast({ title: tr("Error"), variant: "destructive", description: tr("Failed to bulk create") }),
   });
 
   const createMutation = useMutation({
     mutationFn: (data: any) => serviceService.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["services"] });
-      toast({ title: "Success", description: "Service created successfully" });
+      toast({ title: tr("Success"), description: tr("Service created successfully") });
       setIsOpen(false);
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -71,12 +72,12 @@ export default function SetupServices() {
       serviceService.update(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["services"] });
-      toast({ title: "Success", description: "Service updated successfully" });
+      toast({ title: tr("Success"), description: tr("Service updated successfully") });
       setIsOpen(false);
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -87,11 +88,11 @@ export default function SetupServices() {
     mutationFn: (id: string) => serviceService.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["services"] });
-      toast({ title: "Success", description: "Service removed successfully" });
+      toast({ title: tr("Success"), description: tr("Service removed successfully") });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -104,10 +105,10 @@ export default function SetupServices() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["services"] });
-      toast({ title: "Deleted", description: "Selected items deleted successfully." });
+      toast({ title: tr("Deleted"), description: tr("Selected items deleted successfully.") });
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: error.message, variant: "destructive" });
     },
   });
 
@@ -132,8 +133,8 @@ export default function SetupServices() {
   const handleSave = () => {
     if (!formData.name) {
       toast({
-        title: "Error",
-        description: "Service name is required",
+        title: tr("Error"),
+        description: tr("Service name is required"),
         variant: "destructive",
       });
       return;
@@ -148,7 +149,7 @@ export default function SetupServices() {
 
   const handleBulkSave = () => {
     if (!bulkNames.trim()) {
-      toast({ title: "Error", variant: "destructive", description: "Please enter at least one item" });
+      toast({ title: tr("Error"), variant: "destructive", description: tr("Please enter at least one item") });
       return;
     }
     const names = bulkNames.split(/[\n,]+/).map(n => n.trim()).filter(n => n);
@@ -173,7 +174,7 @@ export default function SetupServices() {
               className="flex items-center gap-2 h-11 px-6 rounded-xl border-border hover:border-primary/50 hover:bg-primary/5 text-muted-foreground hover:text-primary transition-all duration-200 font-black text-[10px] uppercase tracking-widest"
             >
               <Zap className="h-4 w-4" />
-              Bulk Actions
+              {tr("Bulk Actions")}
             </Button>
           )
         }
@@ -204,7 +205,7 @@ export default function SetupServices() {
                   htmlFor="name"
                   className="text-[13px] font-semibold text-[#475569]"
                 >
-                  <span className="text-red-500 mr-1">*</span>Service Name
+                  <span className="text-red-500 mr-1">*</span>{tr("Service Name")}
                 </Label>
                 <Input
                   id="name"
@@ -212,7 +213,7 @@ export default function SetupServices() {
                   onChange={(e) =>
                     setFormData({ ...formData, name: e.target.value })
                   }
-                  placeholder="Enter service name"
+                  placeholder={tr("Enter service name")}
                   className="h-10 border-[#e2e8f0] focus:ring-blue-500"
                 />
               </div>
@@ -224,7 +225,7 @@ export default function SetupServices() {
                 onClick={() => setIsOpen(false)}
                 className="px-6"
               >
-                Close
+                {tr("Close")}
               </Button>
               <Button
                 type="submit"
@@ -247,19 +248,19 @@ export default function SetupServices() {
         <DialogContent className="sm:max-w-[500px] p-0 overflow-hidden rounded-xl">
           <DialogHeader className="px-6 py-4 border-b">
             <DialogTitle className="text-lg font-semibold text-gray-800">
-              Bulk Create Services
+              {tr("Bulk Create Services")}
             </DialogTitle>
           </DialogHeader>
           <div className="p-6 space-y-4">
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-foreground">
-                <span className="text-red-500 mr-1">*</span>Item Names (comma or newline separated)
+                <span className="text-red-500 mr-1">*</span>{tr("Item Names (comma or newline separated)")}
               </label>
               <Textarea
                 value={bulkNames}
                 onChange={(e) => setBulkNames(e.target.value)}
                 className="w-full min-h-[120px] p-3 border border-gray-300 rounded-md focus:ring-1 focus:ring-primary focus:outline-none text-gray-800 pb-12"
-                placeholder="Item A, Item B\nItem C"
+                placeholder={tr("Item A, Item B\\nItem C")}
                 disabled={!can("Support", "Create")}
               />
             </div>
@@ -270,7 +271,7 @@ export default function SetupServices() {
               onClick={() => setIsBulkModalOpen(false)}
               className="bg-white border-gray-300 text-foreground hover:bg-gray-100 px-6 h-10 font-medium"
             >
-              Close
+              {tr("Close")}
             </Button>
             <Button
               onClick={handleBulkSave}

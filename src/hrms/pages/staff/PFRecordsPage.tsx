@@ -6,6 +6,7 @@ import { Badge } from "@/hrms/components/ui/badge";
 import { apiClient } from "@/hrms/services/apiClient";
 import { hrmsbranchService } from "@/hrms/services/hrmsbranchService";
 import { cn } from "@/hrms/lib/utils";
+import { tr } from "@/lib/i18nText";
 
 /* PF Records — admin view: every PF employee for a month with their PF setting
  * (Yes/No, Fixed monthly / Per day) and the PF payroll actually deducted.
@@ -124,9 +125,9 @@ function AdminPfView() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-slate-800 flex items-center gap-2">
-            <PiggyBank className="h-5 w-5 text-emerald-500" /> PF Records
+            <PiggyBank className="h-5 w-5 text-emerald-500" /> {tr("PF Records")}
           </h1>
-          <p className="text-slate-400 text-sm mt-0.5">Each employee's PF setting and the PF deducted in that month's payroll</p>
+          <p className="text-slate-400 text-sm mt-0.5">{tr("Each employee's PF setting and the PF deducted in that month's payroll")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
@@ -134,7 +135,7 @@ function AdminPfView() {
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search name, code, branch..."
+              placeholder={tr("Search name, code, branch...")}
               className="h-9 w-56 rounded-lg border border-slate-200 bg-white pl-8 pr-7 text-xs shadow-sm outline-none focus:border-slate-300"
             />
             {search && (
@@ -144,7 +145,7 @@ function AdminPfView() {
             )}
           </div>
           <select value={branchId} onChange={(e) => setBranchId(e.target.value)} className="h-9 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold shadow-sm">
-            <option value="">All Branches</option>
+            <option value="">{tr("All Branches")}</option>
             {branches.map((b) => <option key={b._id || b.id} value={b._id || b.id}>{b.name}</option>)}
           </select>
           <div className="flex items-center gap-1 bg-white border border-slate-200 rounded-lg p-1 shadow-sm">
@@ -153,7 +154,7 @@ function AdminPfView() {
             <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setMonth((m) => addMonths(m, 1))}><ChevronRight className="h-4 w-4" /></Button>
           </div>
           <Button size="sm" variant="outline" className="h-9 gap-1.5" onClick={exportCsv} disabled={!visibleRows.length}>
-            <Download className="h-3.5 w-3.5" /> Export CSV
+            <Download className="h-3.5 w-3.5" /> {tr("Export CSV")}
           </Button>
         </div>
       </div>
@@ -168,30 +169,30 @@ function AdminPfView() {
       {!!summary?.payrollPending && (
         <div className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
           <AlertCircle className="h-3.5 w-3.5" />
-          Payroll not generated yet for {summary.payrollPending} PF employee(s) in {format(month, "MMMM yyyy")} — generate it in Salary Management to see their PF deducted.
+          {tr("Payroll not generated yet for")} {summary.payrollPending} {tr("PF employee(s) in")} {format(month, "MMMM yyyy")} {tr("— generate it in Salary Management to see their PF deducted.")}
         </div>
       )}
 
       <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-x-auto">
         {isLoading ? (
-          <div className="py-12 text-center text-sm text-slate-400 flex items-center justify-center gap-2"><RefreshCw className="h-4 w-4 animate-spin" /> Loading PF records...</div>
+          <div className="py-12 text-center text-sm text-slate-400 flex items-center justify-center gap-2"><RefreshCw className="h-4 w-4 animate-spin" /> {tr("Loading PF records...")}</div>
         ) : error ? (
           <div className="py-12 text-center text-sm text-red-500">{error}</div>
         ) : rows.length === 0 ? (
-          <div className="py-12 text-center text-sm text-slate-400">No employees with PF {branchId ? "in this branch" : ""}. Turn PF on in the staff form (Salary &amp; Banking).</div>
+          <div className="py-12 text-center text-sm text-slate-400">{tr("No employees with PF")} {branchId ? "in this branch" : ""}. Turn PF on in the staff form (Salary &amp; Banking).</div>
         ) : visibleRows.length === 0 ? (
-          <div className="py-12 text-center text-sm text-slate-400">No PF records match "{search}".</div>
+          <div className="py-12 text-center text-sm text-slate-400">{tr("No PF records match \"")}{search}".</div>
         ) : (
           <table className="w-full text-xs min-w-[820px]">
             <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
               <tr>
-                <th className="text-left font-semibold px-4 py-2.5">Employee</th>
-                <th className="text-left font-semibold px-4 py-2.5">Branch</th>
-                <th className="text-left font-semibold px-4 py-2.5">PF Setting</th>
-                <th className="text-center font-semibold px-4 py-2.5">Payable Days</th>
-                <th className="text-right font-semibold px-4 py-2.5">Gross</th>
-                <th className="text-right font-semibold px-4 py-2.5">PF Deducted</th>
-                <th className="text-right font-semibold px-4 py-2.5">Payroll</th>
+                <th className="text-left font-semibold px-4 py-2.5">{tr("Employee")}</th>
+                <th className="text-left font-semibold px-4 py-2.5">{tr("Branch")}</th>
+                <th className="text-left font-semibold px-4 py-2.5">{tr("PF Setting")}</th>
+                <th className="text-center font-semibold px-4 py-2.5">{tr("Payable Days")}</th>
+                <th className="text-right font-semibold px-4 py-2.5">{tr("Gross")}</th>
+                <th className="text-right font-semibold px-4 py-2.5">{tr("PF Deducted")}</th>
+                <th className="text-right font-semibold px-4 py-2.5">{tr("Payroll")}</th>
               </tr>
             </thead>
             <tbody>
@@ -213,14 +214,14 @@ function AdminPfView() {
                   <td className="px-4 py-2.5 text-right">
                     {r.payrollGenerated
                       ? <Badge className={cn("border-0 text-[10px]", r.paymentStatus === "Paid" || r.paymentStatus === "paid" ? "bg-emerald-100 text-emerald-700" : "bg-orange-100 text-orange-700")}>{r.paymentStatus === "Paid" || r.paymentStatus === "paid" ? "Paid" : "Due"}</Badge>
-                      : <span className="text-[10px] text-amber-600 font-semibold">Not generated</span>}
+                      : <span className="text-[10px] text-amber-600 font-semibold">{tr("Not generated")}</span>}
                   </td>
                 </tr>
               ))}
             </tbody>
             <tfoot className="bg-slate-50 border-t border-slate-200">
               <tr>
-                <td colSpan={5} className="px-4 py-2.5 text-right font-semibold text-slate-600">Total PF deducted{q && ` (${visibleRows.length} shown)`}</td>
+                <td colSpan={5} className="px-4 py-2.5 text-right font-semibold text-slate-600">{tr("Total PF deducted")}{q && ` (${visibleRows.length} shown)`}</td>
                 <td className="px-4 py-2.5 text-right font-bold text-emerald-700">{inr(visiblePfTotal)}</td>
                 <td />
               </tr>
@@ -255,9 +256,9 @@ function MyPfView() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-slate-800 flex items-center gap-2">
-            <PiggyBank className="h-5 w-5 text-emerald-500" /> My PF
+            <PiggyBank className="h-5 w-5 text-emerald-500" /> {tr("My PF")}
           </h1>
-          <p className="text-slate-400 text-sm mt-0.5">Your PF setting and the PF deducted from each month's salary</p>
+          <p className="text-slate-400 text-sm mt-0.5">{tr("Your PF setting and the PF deducted from each month's salary")}</p>
         </div>
         <div className="flex items-center gap-1 bg-white border border-slate-200 rounded-lg p-1 shadow-sm">
           <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setYear((y) => y - 1)}><ChevronLeft className="h-4 w-4" /></Button>
@@ -267,7 +268,7 @@ function MyPfView() {
       </div>
 
       {isLoading ? (
-        <div className="py-12 text-center text-sm text-slate-400 flex items-center justify-center gap-2"><RefreshCw className="h-4 w-4 animate-spin" /> Loading...</div>
+        <div className="py-12 text-center text-sm text-slate-400 flex items-center justify-center gap-2"><RefreshCw className="h-4 w-4 animate-spin" /> {tr("Loading...")}</div>
       ) : error || !data ? (
         <div className="py-12 text-center text-sm text-slate-400">{error || "No PF data."}</div>
       ) : (
@@ -279,16 +280,16 @@ function MyPfView() {
           </div>
           <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
             {data.months.length === 0 ? (
-              <div className="py-12 text-center text-sm text-slate-400">No payroll generated for you in {year} yet.</div>
+              <div className="py-12 text-center text-sm text-slate-400">{tr("No payroll generated for you in")} {year} {tr("yet.")}</div>
             ) : (
               <table className="w-full text-xs">
                 <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
                   <tr>
-                    <th className="text-left font-semibold px-4 py-2.5">Month</th>
-                    <th className="text-center font-semibold px-4 py-2.5">Payable Days</th>
-                    <th className="text-right font-semibold px-4 py-2.5">Gross</th>
-                    <th className="text-right font-semibold px-4 py-2.5">PF Deducted</th>
-                    <th className="text-right font-semibold px-4 py-2.5">Status</th>
+                    <th className="text-left font-semibold px-4 py-2.5">{tr("Month")}</th>
+                    <th className="text-center font-semibold px-4 py-2.5">{tr("Payable Days")}</th>
+                    <th className="text-right font-semibold px-4 py-2.5">{tr("Gross")}</th>
+                    <th className="text-right font-semibold px-4 py-2.5">{tr("PF Deducted")}</th>
+                    <th className="text-right font-semibold px-4 py-2.5">{tr("Status")}</th>
                   </tr>
                 </thead>
                 <tbody>

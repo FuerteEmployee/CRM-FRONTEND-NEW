@@ -45,6 +45,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { tr } from "@/lib/i18nText";
 
 interface BookmarkItem {
   _id: string;
@@ -106,12 +107,12 @@ export default function Bookmarks() {
       bookmarkService.createBookmark(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["bookmarks"] });
-      toast({ title: "Bookmark Added", description: "Bookmark created successfully." });
+      toast({ title: tr("Bookmark Added"), description: tr("Bookmark created successfully.") });
       closeDialog();
     },
     onError: (err: any) => {
       toast({
-        title: "Failed to Add Bookmark",
+        title: tr("Failed to Add Bookmark"),
         description: err?.response?.data?.message || err?.message || "Validation error.",
         variant: "destructive",
       });
@@ -123,12 +124,12 @@ export default function Bookmarks() {
       bookmarkService.updateBookmark(id, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["bookmarks"] });
-      toast({ title: "Bookmark Updated", description: "Changes saved successfully." });
+      toast({ title: tr("Bookmark Updated"), description: tr("Changes saved successfully.") });
       closeDialog();
     },
     onError: (err: any) => {
       toast({
-        title: "Failed to Update",
+        title: tr("Failed to Update"),
         description: err?.response?.data?.message || err?.message || "Validation error.",
         variant: "destructive",
       });
@@ -139,11 +140,11 @@ export default function Bookmarks() {
     mutationFn: (id: string) => bookmarkService.deleteBookmark(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["bookmarks"] });
-      toast({ title: "Deleted", description: "Bookmark removed." });
+      toast({ title: tr("Deleted"), description: tr("Bookmark removed.") });
     },
     onError: (err: any) => {
       toast({
-        title: "Failed to Delete",
+        title: tr("Failed to Delete"),
         description: err?.response?.data?.message || err?.message || "Permission denied.",
         variant: "destructive",
       });
@@ -154,10 +155,10 @@ export default function Bookmarks() {
     mutationFn: () => bookmarkService.deleteAllBookmarks(),
     onSuccess: (res: any) => {
       queryClient.invalidateQueries({ queryKey: ["bookmarks"] });
-      toast({ title: "Deleted", description: `${res?.deleted ?? 0} bookmarks removed from the CRM.` });
+      toast({ title: tr("Deleted"), description: `${res?.deleted ?? 0} bookmarks removed from the CRM.` });
     },
     onError: (err: any) => {
-      toast({ title: "Could not delete", description: err?.message || "Something went wrong.", variant: "destructive" });
+      toast({ title: tr("Could not delete"), description: err?.message || "Something went wrong.", variant: "destructive" });
     },
   });
 
@@ -282,8 +283,8 @@ export default function Bookmarks() {
     // Stored XSS defense
     if (/^(javascript|data|vbscript):/i.test(clean)) {
       toast({
-        title: "Blocked Suspicious URL",
-        description: "This link contains an unsafe protocol and was blocked for your security.",
+        title: tr("Blocked Suspicious URL"),
+        description: tr("This link contains an unsafe protocol and was blocked for your security."),
         variant: "destructive",
       });
       return;
@@ -357,7 +358,7 @@ export default function Bookmarks() {
           <div
             onClick={() => handleNavigate(bookmark.url)}
             className="h-10 w-10 rounded-lg bg-slate-50 flex items-center justify-center shrink-0 border border-slate-200/70 group-hover:bg-blue-50 group-hover:border-blue-200 transition-colors cursor-pointer"
-            title="Click to open"
+            title={tr("Click to open")}
           >
             {renderFavicon(bookmark.url)}
           </div>
@@ -382,7 +383,7 @@ export default function Bookmarks() {
                   className="bg-amber-50 text-amber-700 border-amber-300 text-[10px] px-1.5 py-0 h-4 gap-1 font-medium inline-flex items-center"
                 >
                   <Lock className="h-2.5 w-2.5" />
-                  Private
+                  {tr("Private")}
                 </Badge>
               )}
 
@@ -391,7 +392,7 @@ export default function Bookmarks() {
                   variant="secondary"
                   className="bg-blue-50 text-blue-700 border-blue-200 text-[10px] px-1.5 py-0 h-4 font-normal"
                 >
-                  CRM Shortcut
+                  {tr("CRM Shortcut")}
                 </Badge>
               )}
             </div>
@@ -460,10 +461,10 @@ export default function Bookmarks() {
           <div className="flex flex-col">
             <h1 className="text-2xl font-bold flex items-center gap-2 text-slate-900">
               <BookmarkIcon className="h-6 w-6 text-blue-600" />
-              Bookmarks
+              {tr("Bookmarks")}
             </h1>
             <p className="text-sm text-muted-foreground">
-              Save, organize, and access frequently used CRM pages and external websites
+              {tr("Save, organize, and access frequently used CRM pages and external websites")}
             </p>
           </div>
 
@@ -478,23 +479,23 @@ export default function Bookmarks() {
                     disabled={deleteAllMutation.isPending}
                   >
                     <Trash2 className="h-4 w-4" />
-                    Delete All
+                    {tr("Delete All")}
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
-                    <AlertDialogTitle>Delete all {bookmarks.length} bookmarks?</AlertDialogTitle>
+                    <AlertDialogTitle>{tr("Delete all")} {bookmarks.length} {tr("bookmarks?")}</AlertDialogTitle>
                     <AlertDialogDescription>
-                      This removes every bookmark for your entire organization. This action cannot be undone.
+                      {tr("This removes every bookmark for your entire organization. This action cannot be undone.")}
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogCancel>{tr("Cancel")}</AlertDialogCancel>
                     <AlertDialogAction
                       className="bg-red-600 hover:bg-red-700"
                       onClick={() => deleteAllMutation.mutate()}
                     >
-                      Delete All
+                      {tr("Delete All")}
                     </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
@@ -507,7 +508,7 @@ export default function Bookmarks() {
               onClick={() => queryClient.invalidateQueries({ queryKey: ["bookmarks"] })}
               className="gap-1.5"
             >
-              Refresh
+              {tr("Refresh")}
             </Button>
 
             <Button
@@ -516,7 +517,7 @@ export default function Bookmarks() {
               className="gap-1.5 bg-blue-600 hover:bg-blue-700 text-white shadow-xs font-semibold"
             >
               <Plus className="h-4 w-4" />
-              Add Bookmark
+              {tr("Add Bookmark")}
             </Button>
           </div>
         </div>
@@ -529,7 +530,7 @@ export default function Bookmarks() {
               <div className="relative w-full md:max-w-xs">
                 <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                 <Input
-                  placeholder="Search by title, url, or folder..."
+                  placeholder={tr("Search by title, url, or folder...")}
                   className="pl-9 h-9 w-full text-sm bg-white"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
@@ -546,7 +547,7 @@ export default function Bookmarks() {
                   }`}
                   onClick={() => setSelectedFolder("ALL")}
                 >
-                  All ({bookmarks.length})
+                  {tr("All (")}{bookmarks.length})
                 </Button>
                 {existingFolders.map((folder) => {
                   const count = bookmarks.filter((b) => (b.folder || "Uncategorized") === folder).length;
@@ -591,7 +592,7 @@ export default function Bookmarks() {
                   <div className="mt-5 flex gap-2">
                     {search ? (
                       <Button variant="outline" size="sm" onClick={() => setSearch("")}>
-                        Clear Search
+                        {tr("Clear Search")}
                       </Button>
                     ) : (
                       <Button
@@ -600,7 +601,7 @@ export default function Bookmarks() {
                         className="bg-blue-600 hover:bg-blue-700 text-white gap-1.5"
                       >
                         <Plus className="h-4 w-4" />
-                        Add First Bookmark
+                        {tr("Add First Bookmark")}
                       </Button>
                     )}
                   </div>
@@ -655,7 +656,7 @@ export default function Bookmarks() {
               {/* Quick CRM Presets (Only in Add mode) */}
               {!editingBookmark && (
                 <div className="space-y-1.5">
-                  <Label className="text-xs text-slate-500 font-medium">Quick CRM Shortcuts</Label>
+                  <Label className="text-xs text-slate-500 font-medium">{tr("Quick CRM Shortcuts")}</Label>
                   <div className="flex items-center gap-1.5 flex-wrap">
                     {CRM_QUICK_SHORTCUTS.map((item) => (
                       <button
@@ -678,11 +679,11 @@ export default function Bookmarks() {
               {/* Title */}
               <div className="space-y-1.5">
                 <Label htmlFor="title" className="text-xs font-semibold text-slate-700">
-                  Bookmark Title <span className="text-red-500">*</span>
+                  {tr("Bookmark Title")} <span className="text-red-500">*</span>
                 </Label>
                 <Input
                   id="title"
-                  placeholder="e.g. Invoices & Billing, GST Portal, Documentation"
+                  placeholder={tr("e.g. Invoices & Billing, GST Portal, Documentation")}
                   value={formTitle}
                   onChange={(e) => setFormTitle(e.target.value)}
                   className="h-9 text-sm"
@@ -693,7 +694,7 @@ export default function Bookmarks() {
               {/* URL */}
               <div className="space-y-1.5">
                 <Label htmlFor="url" className="text-xs font-semibold text-slate-700">
-                  Destination URL or Path <span className="text-red-500">*</span>
+                  {tr("Destination URL or Path")} <span className="text-red-500">*</span>
                 </Label>
                 <Input
                   id="url"
@@ -704,18 +705,18 @@ export default function Bookmarks() {
                   required
                 />
                 <p className="text-[11px] text-slate-400">
-                  Internal CRM paths start with <code className="text-blue-600 font-semibold">/</code> (e.g. /admin/customers). External sites start with <code className="text-blue-600 font-semibold">https://</code>.
+                  {tr("Internal CRM paths start with")} <code className="text-blue-600 font-semibold">/</code> {tr("(e.g. /admin/customers). External sites start with")} <code className="text-blue-600 font-semibold">https://</code>.
                 </p>
               </div>
 
               {/* Folder */}
               <div className="space-y-1.5">
                 <Label htmlFor="folder" className="text-xs font-semibold text-slate-700">
-                  Folder / Category
+                  {tr("Folder / Category")}
                 </Label>
                 <Input
                   id="folder"
-                  placeholder="e.g. CRM Shortcuts, Finance, Work, External"
+                  placeholder={tr("e.g. CRM Shortcuts, Finance, Work, External")}
                   value={formFolder}
                   onChange={(e) => setFormFolder(e.target.value)}
                   className="h-9 text-sm"
@@ -743,10 +744,10 @@ export default function Bookmarks() {
                 <div className="space-y-0.5">
                   <Label htmlFor="is_private" className="text-xs font-semibold text-slate-700 flex items-center gap-1.5 cursor-pointer">
                     <Lock className="h-3.5 w-3.5 text-amber-600" />
-                    Personal Bookmark
+                    {tr("Personal Bookmark")}
                   </Label>
                   <p className="text-[11px] text-slate-500">
-                    When enabled, only you can see this bookmark.
+                    {tr("When enabled, only you can see this bookmark.")}
                   </p>
                 </div>
                 <Switch
@@ -763,7 +764,7 @@ export default function Bookmarks() {
                   size="sm"
                   onClick={closeDialog}
                 >
-                  Cancel
+                  {tr("Cancel")}
                 </Button>
                 <Button
                   type="submit"

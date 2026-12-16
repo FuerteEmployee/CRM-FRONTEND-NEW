@@ -3,6 +3,7 @@ import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { cn } from "@/hrms/lib/utils";
 import { buildTimeBreadcrumbs } from "@/hrms/lib/timeBreadcrumbs";
+import { tr } from "@/lib/i18nText";
 
 // Time-stamp breadcrumbs only appear once zoomed in this far; MapLibre's
 // collision engine auto-thins which ones actually show.
@@ -734,7 +735,7 @@ export const TrackingMap: React.FC<Props> = ({
         <div className="absolute inset-0 flex items-center justify-center bg-slate-50/50 backdrop-blur-sm z-20">
           <div className="flex flex-col items-center gap-2">
             <div className="h-8 w-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
-            <p className="text-xs font-bold text-indigo-600 uppercase tracking-widest">Initializing Map...</p>
+            <p className="text-xs font-bold text-indigo-600 uppercase tracking-widest">{tr("Initializing Map...")}</p>
           </div>
         </div>
       )}

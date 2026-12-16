@@ -6,6 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/hrms/components/ui/select";
+import { tr } from "@/lib/i18nText";
 
 // India-scoped — consistent with the rest of the app (₹ currency, the hardcoded
 // INDIAN_STATES list already used in CRM-FRONTEND/src/pages/Purchases.tsx).
@@ -81,7 +82,7 @@ export const StateSelect: React.FC<LocationSelectProps> = ({
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent className="max-h-72">
-        {allOption && <SelectItem value="all">All States</SelectItem>}
+        {allOption && <SelectItem value="all">{tr("All States")}</SelectItem>}
         {INDIAN_STATES.map((s) => (
           <SelectItem key={s.isoCode} value={s.name}>
             {s.name}
@@ -132,7 +133,7 @@ export const CitySelect: React.FC<CitySelectProps> = ({
         <SelectValue placeholder={stateName ? placeholder : "Select a state first"} />
       </SelectTrigger>
       <SelectContent className="max-h-72">
-        {allOption && <SelectItem value="all">All Cities</SelectItem>}
+        {allOption && <SelectItem value="all">{tr("All Cities")}</SelectItem>}
         {cities.map((c) => (
           <SelectItem key={`${c.name}-${c.latitude}-${c.longitude}`} value={c.name}>
             {c.name}

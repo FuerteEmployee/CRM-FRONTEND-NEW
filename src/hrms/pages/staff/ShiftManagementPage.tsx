@@ -43,6 +43,7 @@ import {
     FormMessage,
 } from "@/hrms/components/ui/form";
 import { cn } from "@/hrms/lib/utils";
+import { tr } from "@/lib/i18nText";
 
 const WEEK_DAYS = [
     { key: "Mon", label: "Mo", holiday: false },
@@ -157,7 +158,7 @@ export default function ShiftManagementPage() {
             const data = await shiftService.getAll();
             setShifts(data);
         } catch {
-            toast({ title: "Error", description: "Failed to load shifts", variant: "destructive" });
+            toast({ title: tr("Error"), description: tr("Failed to load shifts"), variant: "destructive" });
         } finally {
             setIsLoading(false);
         }
@@ -179,9 +180,9 @@ export default function ShiftManagementPage() {
         try {
             await shiftService.delete(id);
             setShifts((prev) => prev.filter((s) => s._id !== id));
-            toast({ title: "Shift Deleted", description: "The shift has been removed.", variant: "destructive" });
+            toast({ title: tr("Shift Deleted"), description: tr("The shift has been removed."), variant: "destructive" });
         } catch (error: any) {
-            toast({ title: "Error", description: error.message || "Failed to delete shift", variant: "destructive" });
+            toast({ title: tr("Error"), description: error.message || "Failed to delete shift", variant: "destructive" });
         }
     };
 
@@ -195,17 +196,17 @@ export default function ShiftManagementPage() {
                 // the backend doesn't return them yet.
                 const merged: Shift = { ...editingShift, ...updated, ...values };
                 setShifts((prev) => prev.map((s) => (s._id === editingShift._id ? merged : s)));
-                toast({ title: "Shift Updated", description: `${merged.name} has been updated.` });
+                toast({ title: tr("Shift Updated"), description: `${merged.name} has been updated.` });
             } else {
                 const created = await shiftService.create(values);
                 const merged: Shift = { ...created, ...values };
                 setShifts((prev) => [...prev, merged]);
-                toast({ title: "Shift Created", description: `${merged.name} has been added.` });
+                toast({ title: tr("Shift Created"), description: `${merged.name} has been added.` });
             }
             setIsAddOpen(false);
             setEditingShift(null);
         } catch (error: any) {
-            toast({ title: "Error", description: error.message || "Something went wrong.", variant: "destructive" });
+            toast({ title: tr("Error"), description: error.message || "Something went wrong.", variant: "destructive" });
         } finally {
             setIsSubmitting(false);
         }
@@ -256,7 +257,7 @@ export default function ShiftManagementPage() {
                     <DialogTrigger asChild>
                         <Button className="rounded-md gradient-primary text-white border-0 shadow-sm hover:opacity-95 px-4 h-9 font-medium text-xs flex items-center gap-2">
                             <Plus className="h-4 w-4" />
-                            Add Shift
+                            {tr("Add Shift")}
                         </Button>
                     </DialogTrigger>
 
@@ -271,7 +272,7 @@ export default function ShiftManagementPage() {
                                         {editingShift ? "Update Shift" : "New Shift"}
                                     </DialogTitle>
                                     <DialogDescription className="text-muted-foreground font-medium">
-                                        Set shift timings, late rules and working days.
+                                        {tr("Set shift timings, late rules and working days.")}
                                     </DialogDescription>
                                 </div>
                             </div>
@@ -287,9 +288,9 @@ export default function ShiftManagementPage() {
                                         name="name"
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel className="text-xs font-bold text-foreground/70">Shift Name <span className="text-red-500 font-bold ml-0.5">*</span></FormLabel>
+                                                <FormLabel className="text-xs font-bold text-foreground/70">{tr("Shift Name")} <span className="text-red-500 font-bold ml-0.5">*</span></FormLabel>
                                                 <FormControl>
-                                                    <Input placeholder="e.g. Morning Shift" {...field} className="h-12 rounded-xl" />
+                                                    <Input placeholder={tr("e.g. Morning Shift")} {...field} className="h-12 rounded-xl" />
                                                 </FormControl>
                                                 <FormMessage />
                                             </FormItem>
@@ -303,7 +304,7 @@ export default function ShiftManagementPage() {
                                             name="startTime"
                                             render={({ field }) => (
                                                 <FormItem>
-                                                    <FormLabel className="text-xs font-bold text-foreground/70">Start Time <span className="text-red-500 font-bold ml-0.5">*</span></FormLabel>
+                                                    <FormLabel className="text-xs font-bold text-foreground/70">{tr("Start Time")} <span className="text-red-500 font-bold ml-0.5">*</span></FormLabel>
                                                     <FormControl>
                                                         <Input type="time" {...field} className="h-12 rounded-xl" />
                                                     </FormControl>
@@ -316,7 +317,7 @@ export default function ShiftManagementPage() {
                                             name="endTime"
                                             render={({ field }) => (
                                                 <FormItem>
-                                                    <FormLabel className="text-xs font-bold text-foreground/70">End Time <span className="text-red-500 font-bold ml-0.5">*</span></FormLabel>
+                                                    <FormLabel className="text-xs font-bold text-foreground/70">{tr("End Time")} <span className="text-red-500 font-bold ml-0.5">*</span></FormLabel>
                                                     <FormControl>
                                                         <Input type="time" {...field} className="h-12 rounded-xl" />
                                                     </FormControl>
@@ -334,7 +335,7 @@ export default function ShiftManagementPage() {
                                             <FormItem>
                                                 <FormLabel className="text-xs font-bold text-foreground/70 flex items-center gap-1.5">
                                                     <CalendarDays className="h-3.5 w-3.5" />
-                                                    Working Days <span className="text-red-500 font-bold ml-0.5">*</span>
+                                                    {tr("Working Days")} <span className="text-red-500 font-bold ml-0.5">*</span>
                                                 </FormLabel>
                                                 <div className="flex gap-2 mt-1 flex-wrap">
                                                     {WEEK_DAYS.map((day) => {
@@ -343,10 +344,10 @@ export default function ShiftManagementPage() {
                                                                 <div
                                                                     key={day.key}
                                                                     className="h-10 w-10 rounded-xl text-[9px] font-black border-2 flex flex-col items-center justify-center cursor-not-allowed bg-red-50 text-red-400 border-red-200"
-                                                                    title="Sunday is always a holiday"
+                                                                    title={tr("Sunday is always a holiday")}
                                                                 >
                                                                     {day.label}
-                                                                    <span className="block text-[7px] font-bold leading-none mt-0.5 opacity-80">Holiday</span>
+                                                                    <span className="block text-[7px] font-bold leading-none mt-0.5 opacity-80">{tr("Holiday")}</span>
                                                                 </div>
                                                             );
                                                         }
@@ -387,7 +388,7 @@ export default function ShiftManagementPage() {
                                     <div className="rounded-2xl border border-orange-100 bg-orange-50/50 p-4 space-y-4">
                                         <div className="flex items-center gap-2">
                                             <Timer className="h-4 w-4 text-orange-500" />
-                                            <p className="text-xs font-bold text-orange-700 uppercase tracking-wider">Late Punch-In Policy</p>
+                                            <p className="text-xs font-bold text-orange-700 uppercase tracking-wider">{tr("Late Punch-In Policy")}</p>
                                         </div>
 
                                         <FormField
@@ -396,7 +397,7 @@ export default function ShiftManagementPage() {
                                             render={({ field }) => (
                                                 <FormItem>
                                                     <FormLabel className="text-xs font-bold text-foreground/70">
-                                                        Grace Period (minutes after start time) <span className="text-red-500 font-bold ml-0.5">*</span>
+                                                        {tr("Grace Period (minutes after start time)")} <span className="text-red-500 font-bold ml-0.5">*</span>
                                                     </FormLabel>
                                                     <FormControl>
                                                         <Input type="number" min={0} max={120} {...field} className="h-12 rounded-xl bg-white" />
@@ -404,7 +405,7 @@ export default function ShiftManagementPage() {
                                                     {lateCutoff && (
                                                         <p className="text-[11px] text-orange-600 font-semibold flex items-center gap-1 mt-1">
                                                             <AlertCircle className="h-3 w-3" />
-                                                            Punch-in after <strong>{lateCutoff}</strong> will be marked Late
+                                                            {tr("Punch-in after")} <strong>{lateCutoff}</strong> {tr("will be marked Late")}
                                                         </p>
                                                     )}
                                                     <FormMessage />
@@ -418,13 +419,13 @@ export default function ShiftManagementPage() {
                                             render={({ field }) => (
                                                 <FormItem>
                                                     <FormLabel className="text-xs font-bold text-foreground/70">
-                                                        Allowed Late Count Per Month <span className="text-red-500 font-bold ml-0.5">*</span>
+                                                        {tr("Allowed Late Count Per Month")} <span className="text-red-500 font-bold ml-0.5">*</span>
                                                     </FormLabel>
                                                     <FormControl>
                                                         <Input type="number" min={0} max={31} {...field} className="h-12 rounded-xl bg-white" />
                                                     </FormControl>
                                                     <p className="text-[11px] text-muted-foreground font-semibold mt-1">
-                                                        After this many lates in a month, each extra late = <strong>Half Day</strong>
+                                                        After this many lates in a month, each extra late = <strong>{tr("Half Day")}</strong>
                                                     </p>
                                                     <FormMessage />
                                                 </FormItem>
@@ -433,18 +434,18 @@ export default function ShiftManagementPage() {
 
                                         {/* Live Preview */}
                                         <div className="rounded-xl bg-white border border-orange-100 p-3 space-y-1">
-                                            <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-2">Rule Preview</p>
+                                            <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-2">{tr("Rule Preview")}</p>
                                             <div className="flex items-center gap-2 text-xs">
                                                 <span className="h-2 w-2 rounded-full bg-emerald-400 shrink-0" />
-                                                <span>Punch-in ≤ {lateCutoff ?? "—"} → <strong>Present</strong></span>
+                                                <span>{tr("Punch-in ≤")} {lateCutoff ?? "—"} → <strong>{tr("Present")}</strong></span>
                                             </div>
                                             <div className="flex items-center gap-2 text-xs">
                                                 <span className="h-2 w-2 rounded-full bg-orange-400 shrink-0" />
-                                                <span>Punch-in after {lateCutoff ?? "—"} → <strong>Late</strong> (up to {form.watch("allowedLateCountPerMonth")} times/month)</span>
+                                                <span>{tr("Punch-in after")} {lateCutoff ?? "—"} → <strong>{tr("Late")}</strong> {tr("(up to")} {form.watch("allowedLateCountPerMonth")} {tr("times/month)")}</span>
                                             </div>
                                             <div className="flex items-center gap-2 text-xs">
                                                 <span className="h-2 w-2 rounded-full bg-sky-400 shrink-0" />
-                                                <span>After {form.watch("allowedLateCountPerMonth")} lates/month → <strong>Half Day</strong></span>
+                                                <span>{tr("After")} {form.watch("allowedLateCountPerMonth")} {tr("lates/month →")} <strong>{tr("Half Day")}</strong></span>
                                             </div>
                                         </div>
                                     </div>
@@ -453,7 +454,7 @@ export default function ShiftManagementPage() {
                                     <div className="rounded-2xl border border-blue-100 bg-blue-50/40 p-4 space-y-4">
                                         <div className="flex items-center gap-2">
                                             <TrendingUp className="h-4 w-4 text-blue-500" />
-                                            <p className="text-xs font-bold text-blue-700 uppercase tracking-wider">Overtime Policy</p>
+                                            <p className="text-xs font-bold text-blue-700 uppercase tracking-wider">{tr("Overtime Policy")}</p>
                                         </div>
 
                                         <FormField
@@ -462,7 +463,7 @@ export default function ShiftManagementPage() {
                                             render={({ field }) => (
                                                 <FormItem>
                                                     <FormLabel className="text-xs font-bold text-foreground/70">
-                                                        Grace Period After Shift End (minutes)
+                                                        {tr("Grace Period After Shift End (minutes)")}
                                                     </FormLabel>
                                                     <FormControl>
                                                         <Input type="number" min={0} max={120} {...field} className="h-12 rounded-xl bg-white" />
@@ -470,7 +471,7 @@ export default function ShiftManagementPage() {
                                                     {overtimeCutoff && (
                                                         <p className="text-[11px] text-blue-600 font-semibold flex items-center gap-1 mt-1">
                                                             <AlertCircle className="h-3 w-3" />
-                                                            Punch-out after <strong>{overtimeCutoff}</strong> will count as Overtime
+                                                            {tr("Punch-out after")} <strong>{overtimeCutoff}</strong> {tr("will count as Overtime")}
                                                         </p>
                                                     )}
                                                     <FormMessage />
@@ -485,13 +486,13 @@ export default function ShiftManagementPage() {
                                                 <FormItem>
                                                     <FormLabel className="text-xs font-bold text-foreground/70 flex items-center gap-1">
                                                         <IndianRupee className="h-3 w-3" />
-                                                        Overtime Rate Per Hour (₹)
+                                                        {tr("Overtime Rate Per Hour (₹)")}
                                                     </FormLabel>
                                                     <FormControl>
                                                         <Input type="number" min={0} {...field} className="h-12 rounded-xl bg-white" placeholder="e.g. 50" />
                                                     </FormControl>
                                                     <p className="text-[11px] text-muted-foreground font-semibold mt-1">
-                                                        Each overtime hour is paid at this rate. Set 0 to track only (no extra pay).
+                                                        {tr("Each overtime hour is paid at this rate. Set 0 to track only (no extra pay).")}
                                                     </p>
                                                     <FormMessage />
                                                 </FormItem>
@@ -500,19 +501,19 @@ export default function ShiftManagementPage() {
 
                                         {/* Live Overtime Preview */}
                                         <div className="rounded-xl bg-white border border-blue-100 p-3 space-y-1">
-                                            <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-2">Overtime Rule Preview</p>
+                                            <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-2">{tr("Overtime Rule Preview")}</p>
                                             <div className="flex items-center gap-2 text-xs">
                                                 <span className="h-2 w-2 rounded-full bg-emerald-400 shrink-0" />
-                                                <span>Punch-out ≤ {overtimeCutoff ?? "—"} → <strong>No Overtime</strong></span>
+                                                <span>{tr("Punch-out ≤")} {overtimeCutoff ?? "—"} → <strong>{tr("No Overtime")}</strong></span>
                                             </div>
                                             <div className="flex items-center gap-2 text-xs">
                                                 <span className="h-2 w-2 rounded-full bg-blue-500 shrink-0" />
-                                                <span>Punch-out after {overtimeCutoff ?? "—"} → <strong>Overtime counted</strong></span>
+                                                <span>{tr("Punch-out after")} {overtimeCutoff ?? "—"} → <strong>{tr("Overtime counted")}</strong></span>
                                             </div>
                                             {Number(form.watch("overtimeRatePerHour")) > 0 && (
                                                 <div className="flex items-center gap-2 text-xs">
                                                     <span className="h-2 w-2 rounded-full bg-purple-400 shrink-0" />
-                                                    <span>Pay = OT hours × <strong>₹{form.watch("overtimeRatePerHour")}/hr</strong> added to salary</span>
+                                                    <span>Pay = OT hours × <strong>₹{form.watch("overtimeRatePerHour")}{tr("/hr")}</strong> {tr("added to salary")}</span>
                                                 </div>
                                             )}
                                         </div>
@@ -538,8 +539,8 @@ export default function ShiftManagementPage() {
                                             <div className="space-y-3 border-t pt-4">
                                                 <div className="flex items-center justify-between">
                                                     <div>
-                                                        <p className="text-sm font-bold">Lunch Break</p>
-                                                        <p className="text-[11px] text-muted-foreground">Deducted from worked hours before Full/Half is decided</p>
+                                                        <p className="text-sm font-bold">{tr("Lunch Break")}</p>
+                                                        <p className="text-[11px] text-muted-foreground">{tr("Deducted from worked hours before Full/Half is decided")}</p>
                                                     </div>
                                                     <button type="button" onClick={() => setLunch({ enabled: !lunch.enabled })}
                                                         className={cn("px-3 py-1.5 rounded-lg text-[12px] font-bold border transition-all",
@@ -563,20 +564,20 @@ export default function ShiftManagementPage() {
 
                                                         {lunch.mode === "flexible_duration" ? (
                                                             <div>
-                                                                <label className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Duration (minutes)</label>
+                                                                <label className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{tr("Duration (minutes)")}</label>
                                                                 <Input type="number" min={0} max={480} value={lunch.durationMinutes}
                                                                     onChange={(e) => setLunch({ durationMinutes: Number(e.target.value) })}
                                                                     className="h-10 rounded-xl mt-1" placeholder="60" />
-                                                                <p className="text-[11px] text-muted-foreground mt-1">Any {minsLabel} within the shift.</p>
+                                                                <p className="text-[11px] text-muted-foreground mt-1">{tr("Any")} {minsLabel} {tr("within the shift.")}</p>
                                                             </div>
                                                         ) : (
                                                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                                                 <div>
-                                                                    <label className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Lunch start</label>
+                                                                    <label className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{tr("Lunch start")}</label>
                                                                     <Input type="time" value={lunch.startTime} onChange={(e) => setLunch({ startTime: e.target.value })} className="h-10 rounded-xl mt-1" />
                                                                 </div>
                                                                 <div>
-                                                                    <label className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Lunch end</label>
+                                                                    <label className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{tr("Lunch end")}</label>
                                                                     <Input type="time" value={lunch.endTime} onChange={(e) => setLunch({ endTime: e.target.value })} className="h-10 rounded-xl mt-1" />
                                                                 </div>
                                                             </div>
@@ -595,21 +596,21 @@ export default function ShiftManagementPage() {
 
                                                         {/* Preview */}
                                                         <div className="rounded-xl bg-white border border-amber-100 p-3 space-y-1">
-                                                            <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-2">Lunch Rule Preview</p>
+                                                            <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-2">{tr("Lunch Rule Preview")}</p>
                                                             <div className="flex items-center gap-2 text-xs">
                                                                 <span className="h-2 w-2 rounded-full bg-amber-400 shrink-0" />
                                                                 <span>
                                                                     {lunch.mode === "fixed_window"
-                                                                        ? <>Lunch <strong>{lunch.startTime}–{lunch.endTime}</strong> ({minsLabel})</>
-                                                                        : <>Lunch <strong>{minsLabel}</strong>, any time in shift</>}
+                                                                        ? <>{tr("Lunch")} <strong>{lunch.startTime}–{lunch.endTime}</strong> ({minsLabel})</>
+                                                                        : <>{tr("Lunch")} <strong>{minsLabel}</strong>{tr(", any time in shift")}</>}
                                                                 </span>
                                                             </div>
                                                             <div className="flex items-center gap-2 text-xs">
                                                                 <span className="h-2 w-2 rounded-full bg-emerald-400 shrink-0" />
                                                                 <span>
                                                                     {lunch.deduction === "auto"
-                                                                        ? <><strong>{minsLabel}</strong> always deducted (no lunch punch needed)</>
-                                                                        : <>Actual lunch deducted, <strong>minimum {minsLabel}</strong> — a longer lunch costs its full time; a shorter one still costs {minsLabel}</>}
+                                                                        ? <><strong>{minsLabel}</strong> {tr("always deducted (no lunch punch needed)")}</>
+                                                                        : <>{tr("Actual lunch deducted,")} <strong>minimum {minsLabel}</strong> — a longer lunch costs its full time; a shorter one still costs {minsLabel}</>}
                                                                 </span>
                                                             </div>
                                                         </div>
@@ -623,7 +624,7 @@ export default function ShiftManagementPage() {
 
                                 <DialogFooter className="px-8 py-4 border-t border-gray-100 shrink-0 flex items-center gap-3">
                                     <Button variant="ghost" type="button" onClick={() => { setIsAddOpen(false); setEditingShift(null); }} className="rounded-xl h-12">
-                                        Cancel
+                                        {tr("Cancel")}
                                     </Button>
                                     <Button disabled={isSubmitting} type="submit" className="flex-1 rounded-xl h-12 gradient-primary font-bold shadow-glow">
                                         {isSubmitting && <div className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2" />}
@@ -643,16 +644,16 @@ export default function ShiftManagementPage() {
                             <Clock className="h-5 w-5" />
                         </div>
                         <div>
-                            <h2 className="text-xl font-bold tracking-tight">Shift List</h2>
+                            <h2 className="text-xl font-bold tracking-tight">{tr("Shift List")}</h2>
                             <p className="text-[10px] font-bold text-muted-foreground tracking-widest uppercase">
-                                {filteredShifts.length} Shifts Configured
+                                {filteredShifts.length} {tr("Shifts Configured")}
                             </p>
                         </div>
                     </div>
                     <div className="relative w-full sm:w-64">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/60" />
                         <Input
-                            placeholder="Search shifts..."
+                            placeholder={tr("Search shifts...")}
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             className="pl-9 h-11 rounded-xl border-gray-200 bg-white"
@@ -692,7 +693,7 @@ export default function ShiftManagementPage() {
                                                         <span className="h-7 w-7 rounded-lg text-[9px] font-black flex items-center justify-center border bg-red-50 text-red-400 border-red-200">
                                                             {d.label}
                                                         </span>
-                                                        <span className="text-[7px] font-bold text-red-400 leading-none">Hol</span>
+                                                        <span className="text-[7px] font-bold text-red-400 leading-none">{tr("Hol")}</span>
                                                     </div>
                                                 );
                                             }
@@ -727,11 +728,11 @@ export default function ShiftManagementPage() {
                             accessorKey: (s) => (
                                 <div className="space-y-1">
                                     <Badge variant="outline" className="bg-amber-50 border-amber-100 text-amber-700 px-2 py-0.5 rounded-lg text-[10px]">
-                                        Grace: {s.lateGraceMinutes} min
+                                        {tr("Grace:")} {s.lateGraceMinutes} min
                                     </Badge>
                                     <div>
                                         <Badge variant="outline" className="bg-sky-50 border-sky-100 text-sky-700 px-2 py-0.5 rounded-lg text-[10px]">
-                                            Half Day after {s.allowedLateCountPerMonth ?? 3} lates/mo
+                                            {tr("Half Day after")} {s.allowedLateCountPerMonth ?? 3} {tr("lates/mo")}
                                         </Badge>
                                     </div>
                                 </div>
@@ -756,7 +757,7 @@ export default function ShiftManagementPage() {
                                 return (
                                     <div className="space-y-1">
                                         <Badge variant="outline" className="bg-blue-50 border-blue-100 text-blue-700 px-2 py-0.5 rounded-lg text-[10px]">
-                                            OT starts: {otStart ?? "—"}
+                                            {tr("OT starts:")} {otStart ?? "—"}
                                         </Badge>
                                         <div>
                                             <Badge variant="outline" className={cn(

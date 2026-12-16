@@ -21,6 +21,7 @@ import { resolveImageUrl } from "@/lib/resolveImageUrl";
 import { usePanelBranding, useApplyPanelBranding } from "@/lib/panelBranding";
 import { useQueryClient } from "@tanstack/react-query";
 import { prefetchSaPage } from "@/lib/superAdminQueries";
+import { tr } from "@/lib/i18nText";
 
 const mainItems = [
   { name: "Dashboard", path: "/super-admin/dashboard", icon: LayoutDashboard },
@@ -108,7 +109,7 @@ export function SuperAdminLayout() {
                 {companyName}
               </span>
               <span className="text-[10px] font-semibold uppercase tracking-widest text-blue-500">
-                Super Admin
+                {tr("Super Admin")}
               </span>
             </div>
           </div>
@@ -153,7 +154,7 @@ export function SuperAdminLayout() {
           {/* Subscription section label */}
           <div className="pt-4 pb-1 px-3">
             <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">
-              Subscription
+              {tr("Subscription")}
             </p>
           </div>
 
@@ -165,7 +166,7 @@ export function SuperAdminLayout() {
               <Fragment key={item.path}>
               {index === subscriptionItems.length && (
                 <div className="pt-4 pb-1 px-3">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">System</p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">{tr("System")}</p>
                 </div>
               )}
               <Link
@@ -202,7 +203,7 @@ export function SuperAdminLayout() {
               className="flex-shrink-0 text-gray-400 group-hover:text-red-500"
               style={{ width: "16px", height: "16px" }}
             />
-            <span>Logout</span>
+            <span>{tr("Logout")}</span>
           </button>
         </div>
       </aside>
@@ -227,7 +228,7 @@ export function SuperAdminLayout() {
               </div>
               <div className="text-left hidden sm:block">
                 <p className="text-sm font-semibold text-gray-900 leading-tight">{fullName}</p>
-                <p className="text-[11px] text-gray-400 leading-tight">Super Admin</p>
+                <p className="text-[11px] text-gray-400 leading-tight">{tr("Super Admin")}</p>
               </div>
               <ChevronDown className="h-3.5 w-3.5 text-gray-400 group-hover:text-gray-600 transition-colors" />
             </button>
@@ -252,7 +253,7 @@ export function SuperAdminLayout() {
                     className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                   >
                     <User className="h-4 w-4 text-gray-400" />
-                    My Profile
+                    {tr("My Profile")}
                   </button>
                 </div>
 
@@ -262,7 +263,7 @@ export function SuperAdminLayout() {
                     className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors"
                   >
                     <LogOut className="h-4 w-4" />
-                    Logout
+                    {tr("Logout")}
                   </button>
                 </div>
               </div>

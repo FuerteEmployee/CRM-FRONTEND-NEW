@@ -56,6 +56,7 @@ import { calendarEventService } from "@/api/services/calendar_event.service";
 import { usePermissionContext } from "@/context/PermissionContext";
 import { useSettings } from "@/context/SettingsContext";
 import { useNavigate } from "react-router-dom";
+import { tr } from "@/lib/i18nText";
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const COLORS = [
@@ -200,7 +201,7 @@ const Calendar = () => {
 
   const saveEvent = async () => {
     if (!eventTitle || !startDate) {
-      toast({ title: "Error", description: "Please fill in required fields", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Please fill in required fields"), variant: "destructive" });
       return;
     }
     const payload = {
@@ -216,16 +217,16 @@ const Calendar = () => {
     try {
       if (selectedEventId) {
         await calendarEventService.updateEvent(selectedEventId, payload);
-        toast({ title: "Success", description: "Event updated" });
+        toast({ title: tr("Success"), description: tr("Event updated") });
       } else {
         await calendarEventService.createEvent(payload);
-        toast({ title: "Success", description: "Event created" });
+        toast({ title: tr("Success"), description: tr("Event created") });
       }
       setIsModalOpen(false);
       resetForm();
       fetchEvents();
     } catch (error) {
-      toast({ title: "Error", description: "Failed to save event", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Failed to save event"), variant: "destructive" });
     }
   };
   
@@ -233,12 +234,12 @@ const Calendar = () => {
     if (!selectedEventId) return;
     try {
       await calendarEventService.deleteEvent(selectedEventId);
-      toast({ title: "Success", description: "Event deleted" });
+      toast({ title: tr("Success"), description: tr("Event deleted") });
       setIsModalOpen(false);
       resetForm();
       fetchEvents();
     } catch (error) {
-      toast({ title: "Error", description: "Failed to delete event", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Failed to delete event"), variant: "destructive" });
     }
   };
 
@@ -260,8 +261,8 @@ const Calendar = () => {
       <div className="space-y-6 animate-fade-in pb-10">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Calendar</h1>
-            <p className="text-muted-foreground text-sm font-medium">Plan and manage your schedule</p>
+            <h1 className="text-2xl font-bold tracking-tight">{tr("Calendar")}</h1>
+            <p className="text-muted-foreground text-sm font-medium">{tr("Plan and manage your schedule")}</p>
           </div>
         </div>
 
@@ -270,7 +271,7 @@ const Calendar = () => {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Button variant="outline" size="sm" onClick={() => setCurrentDate(new Date())} className="rounded-lg font-bold border-gray-400 dark:border-gray-700">
-                  Today
+                  {tr("Today")}
                 </Button>
                 <div className="flex items-center gap-1 ml-2">
                   <Button variant="ghost" size="icon" onClick={() => handleNavigate("prev")} className="h-8 w-8 rounded-full">
@@ -440,18 +441,18 @@ const Calendar = () => {
               </div>
             </DialogHeader>
             <div className="p-6 space-y-6 bg-background overflow-y-auto flex-1 custom-scrollbar">
-              <div className="space-y-2"><Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Event Title *</Label><Input placeholder="What is happening?" className="rounded-xl border-border/50 h-12" value={eventTitle} onChange={(e) => setEventTitle(e.target.value)}/></div>
-              <div className="space-y-2"><Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Description</Label><Textarea placeholder="Optional details..." className="rounded-xl border-border/50 min-h-[100px] resize-none" value={description} onChange={(e) => setDescription(e.target.value)}/></div>
+              <div className="space-y-2"><Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{tr("Event Title *")}</Label><Input placeholder={tr("What is happening?")} className="rounded-xl border-border/50 h-12" value={eventTitle} onChange={(e) => setEventTitle(e.target.value)}/></div>
+              <div className="space-y-2"><Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{tr("Description")}</Label><Textarea placeholder={tr("Optional details...")} className="rounded-xl border-border/50 min-h-[100px] resize-none" value={description} onChange={(e) => setDescription(e.target.value)}/></div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-2"><Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5"><Clock className="h-3 w-3" /> Start Date *</Label><Input type="datetime-local" className="rounded-xl border-border/50 h-11 text-xs cursor-pointer" value={startDate} onChange={(e) => setStartDate(e.target.value)} onClick={(e) => (e.target as any).showPicker?.()}/></div>
-                <div className="space-y-2"><Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5"><Clock className="h-3 w-3" /> End Date</Label><Input type="datetime-local" className="rounded-xl border-border/50 h-11 text-xs cursor-pointer" value={endDate} onChange={(e) => setEndDate(e.target.value)} onClick={(e) => (e.target as any).showPicker?.()}/></div>
+                <div className="space-y-2"><Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5"><Clock className="h-3 w-3" /> {tr("Start Date *")}</Label><Input type="datetime-local" className="rounded-xl border-border/50 h-11 text-xs cursor-pointer" value={startDate} onChange={(e) => setStartDate(e.target.value)} onClick={(e) => (e.target as any).showPicker?.()}/></div>
+                <div className="space-y-2"><Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5"><Clock className="h-3 w-3" /> {tr("End Date")}</Label><Input type="datetime-local" className="rounded-xl border-border/50 h-11 text-xs cursor-pointer" value={endDate} onChange={(e) => setEndDate(e.target.value)} onClick={(e) => (e.target as any).showPicker?.()}/></div>
               </div>
               <div className="space-y-2">
-                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5"><Bell className="h-3 w-3" /> Notification</Label>
-                <div className="flex gap-2"><Input type="number" className="w-24 rounded-xl border-border/50 h-11" value={notifValue} onChange={(e) => setNotifValue(e.target.value)}/><Select value={notifUnit} onValueChange={setNotifUnit}><SelectTrigger className="flex-1 rounded-xl border-border/50 h-11"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="minutes">Minutes</SelectItem><SelectItem value="hours">Hours</SelectItem><SelectItem value="days">Days</SelectItem><SelectItem value="weeks">Weeks</SelectItem></SelectContent></Select></div>
+                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5"><Bell className="h-3 w-3" /> {tr("Notification")}</Label>
+                <div className="flex gap-2"><Input type="number" className="w-24 rounded-xl border-border/50 h-11" value={notifValue} onChange={(e) => setNotifValue(e.target.value)}/><Select value={notifUnit} onValueChange={setNotifUnit}><SelectTrigger className="flex-1 rounded-xl border-border/50 h-11"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="minutes">{tr("Minutes")}</SelectItem><SelectItem value="hours">{tr("Hours")}</SelectItem><SelectItem value="days">{tr("Days")}</SelectItem><SelectItem value="weeks">{tr("Weeks")}</SelectItem></SelectContent></Select></div>
               </div>
               <div className="space-y-3 pt-2">
-                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5"><Palette className="h-3 w-3" /> Event Color</Label>
+                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5"><Palette className="h-3 w-3" /> {tr("Event Color")}</Label>
                 <div className="flex flex-wrap gap-3">
                   {COLORS.map(c => (
                     <button key={c.value} onClick={() => setEventColor(c.value)} className={cn("w-9 h-9 rounded-full transition-all border-2 flex items-center justify-center", eventColor === c.value ? "border-primary scale-110 shadow-lg" : "border-transparent")} style={{ backgroundColor: c.value }}>
@@ -461,10 +462,10 @@ const Calendar = () => {
                 </div>
               </div>
               <div className="flex items-center gap-3 p-5 rounded-2xl bg-accent/5 border border-border/40">
-                <Checkbox id="public" checked={isPublic} onCheckedChange={(val) => setIsPublic(val as boolean)} className="rounded-md h-5 w-5 data-[state=checked]:bg-primary"/><div className="flex flex-col gap-0.5"><Label htmlFor="public" className="text-sm font-bold cursor-pointer">Public Event</Label><p className="text-[10px] text-muted-foreground">Visible to everyone in the system</p></div><Globe className="ml-auto h-5 w-5 text-primary opacity-30" />
+                <Checkbox id="public" checked={isPublic} onCheckedChange={(val) => setIsPublic(val as boolean)} className="rounded-md h-5 w-5 data-[state=checked]:bg-primary"/><div className="flex flex-col gap-0.5"><Label htmlFor="public" className="text-sm font-bold cursor-pointer">{tr("Public Event")}</Label><p className="text-[10px] text-muted-foreground">{tr("Visible to everyone in the system")}</p></div><Globe className="ml-auto h-5 w-5 text-primary opacity-30" />
               </div>
             </div>
-            <DialogFooter className="p-6 bg-accent/5 border-t border-border/40 gap-3 shrink-0"><Button variant="outline" onClick={() => setIsModalOpen(false)} className="rounded-xl flex-1 h-12 font-bold">Close</Button><Button onClick={saveEvent} className="rounded-xl flex-1 h-12 font-bold shadow-xl shadow-primary/20">{selectedEventId ? "Save Changes" : "Save Event"}</Button></DialogFooter>
+            <DialogFooter className="p-6 bg-accent/5 border-t border-border/40 gap-3 shrink-0"><Button variant="outline" onClick={() => setIsModalOpen(false)} className="rounded-xl flex-1 h-12 font-bold">{tr("Close")}</Button><Button onClick={saveEvent} className="rounded-xl flex-1 h-12 font-bold shadow-xl shadow-primary/20">{selectedEventId ? "Save Changes" : "Save Event"}</Button></DialogFooter>
           </DialogContent>
         </Dialog>
       </div>

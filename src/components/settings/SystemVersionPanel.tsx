@@ -3,6 +3,7 @@ import { Info, Monitor, Server } from "lucide-react";
 import { CardContent } from "@/components/ui/card";
 import { settingsService } from "@/api/services/settings.service";
 import { formatDateTime } from "@/lib/dateFormat";
+import { tr } from "@/lib/i18nText";
 
 // Setup > Settings > System Update — shows which code is actually running.
 // The CRM is updated by deploying new code (Git + build), so there is no
@@ -34,7 +35,7 @@ export const SystemVersionPanel = () => {
         <div className="rounded-lg border p-4">
           <div className="flex items-center gap-2 mb-3">
             <Monitor className="h-4 w-4 text-primary" />
-            <span className="font-semibold text-sm">Web App (this screen)</span>
+            <span className="font-semibold text-sm">{tr("Web App (this screen)")}</span>
           </div>
           <Row label="Version" value={appBuild.commit ? `build ${appBuild.commit}` : "unknown"} />
           <Row label="Code date" value={when(appBuild.commitDate)} />
@@ -43,12 +44,12 @@ export const SystemVersionPanel = () => {
         <div className="rounded-lg border p-4">
           <div className="flex items-center gap-2 mb-3">
             <Server className="h-4 w-4 text-primary" />
-            <span className="font-semibold text-sm">Server</span>
+            <span className="font-semibold text-sm">{tr("Server")}</span>
           </div>
           {isLoading ? (
-            <p className="text-sm text-muted-foreground">Loading…</p>
+            <p className="text-sm text-muted-foreground">{tr("Loading…")}</p>
           ) : isError ? (
-            <p className="text-sm text-destructive">Could not read the server version.</p>
+            <p className="text-sm text-destructive">{tr("Could not read the server version.")}</p>
           ) : (
             <>
               <Row label="Version" value={backend.commit ? `build ${backend.commit}` : "unknown"} />

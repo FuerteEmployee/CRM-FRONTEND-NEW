@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { tr } from "@/lib/i18nText";
 
 export const MAX_FORWARD_TARGETS = 10;
 
@@ -71,21 +72,21 @@ export const ForwardDialog = ({ open, onOpenChange, contacts, count, onSend }: P
     <Dialog open={open} onOpenChange={(o) => !sending && onOpenChange(o)}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Forward {count === 1 ? "message" : `${count} messages`} to…</DialogTitle>
-          <DialogDescription>Choose up to {MAX_FORWARD_TARGETS} chats.</DialogDescription>
+          <DialogTitle>{tr("Forward")} {count === 1 ? "message" : `${count} messages`} {tr("to…")}</DialogTitle>
+          <DialogDescription>{tr("Choose up to")} {MAX_FORWARD_TARGETS} {tr("chats.")}</DialogDescription>
         </DialogHeader>
         <div className="relative">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search people and groups..."
+            placeholder={tr("Search people and groups...")}
             className="pl-9 h-9"
-            aria-label="Search chats to forward to"
+            aria-label={tr("Search chats to forward to")}
           />
         </div>
         <ScrollArea className="h-[280px] rounded-md border p-1">
-          {list.length === 0 && <p className="p-4 text-center text-sm text-muted-foreground">No chats match "{search.trim()}".</p>}
+          {list.length === 0 && <p className="p-4 text-center text-sm text-muted-foreground">{tr("No chats match \"")}{search.trim()}".</p>}
           {list.map((c) => {
             const checked = picked.includes(c._id);
             const id = `forward-${c._id}`;
@@ -110,7 +111,7 @@ export const ForwardDialog = ({ open, onOpenChange, contacts, count, onSend }: P
           </span>
           <Button onClick={send} disabled={!picked.length || sending} className="gap-2">
             {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Forward className="h-4 w-4" />}
-            Send
+            {tr("Send")}
           </Button>
         </div>
       </DialogContent>

@@ -30,6 +30,7 @@ import { useNavigate } from "react-router-dom";
 import { cn } from "@/hrms/lib/utils";
 import { toast } from "@/hrms/components/ui/use-toast";
 import { statusColor } from "@/hrms/components/staff/HRMSShared";
+import { tr } from "@/lib/i18nText";
 
 const ExpenseManagementPage = () => {
   const navigate = useNavigate();
@@ -51,7 +52,7 @@ const ExpenseManagementPage = () => {
       setEmployees(Array.isArray(staff) ? staff : []);
       setExpenses(Array.isArray(expensesData) ? expensesData : []);
     } catch {
-      toast({ title: "Sync Failed", description: "Could not load expense records.", variant: "destructive" });
+      toast({ title: tr("Sync Failed"), description: tr("Could not load expense records."), variant: "destructive" });
     } finally {
       setIsLoading(false);
     }
@@ -88,8 +89,8 @@ const ExpenseManagementPage = () => {
         <div className="h-20 w-20 rounded-3xl bg-red-50 flex items-center justify-center">
           <ShieldCheck className="h-10 w-10 text-red-400" />
         </div>
-        <h2 className="text-xl font-bold text-slate-800 mb-2">Access Restricted</h2>
-        <Button variant="outline" onClick={() => navigate("/")}>Go Home</Button>
+        <h2 className="text-xl font-bold text-slate-800 mb-2">{tr("Access Restricted")}</h2>
+        <Button variant="outline" onClick={() => navigate("/")}>{tr("Go Home")}</Button>
       </div>
     );
   }
@@ -98,8 +99,8 @@ const ExpenseManagementPage = () => {
     <div className="min-h-screen bg-slate-50/50 space-y-6 p-4">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-800">Expense Management</h1>
-          <p className="text-slate-400 text-sm mt-0.5">Review, approve, and process staff expense claims</p>
+          <h1 className="text-xl font-bold tracking-tight text-slate-800">{tr("Expense Management")}</h1>
+          <p className="text-slate-400 text-sm mt-0.5">{tr("Review, approve, and process staff expense claims")}</p>
         </div>
       </div>
 
@@ -108,12 +109,12 @@ const ExpenseManagementPage = () => {
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <CardTitle className="text-base font-semibold text-slate-700 flex items-center gap-2">
               <Receipt className="h-4 w-4 text-indigo-500" />
-              Claims
+              {tr("Claims")}
             </CardTitle>
             <div className="flex gap-2">
               <div className="relative">
                 <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
-                <Input placeholder="Search description..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="pl-8 h-8 w-44 text-xs bg-slate-50 border-slate-200 rounded-lg" />
+                <Input placeholder={tr("Search description...")} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="pl-8 h-8 w-44 text-xs bg-slate-50 border-slate-200 rounded-lg" />
               </div>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -164,15 +165,15 @@ const ExpenseManagementPage = () => {
                         <Button variant="ghost" className="h-8 w-8 p-0 rounded-lg"><MoreVertical className="h-3.5 w-3.5" /></Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="rounded-xl shadow-lg">
-                        <DropdownMenuItem className="text-xs font-medium" onClick={() => exp.receiptUrl && window.open(exp.receiptUrl, "_blank")} disabled={!exp.receiptUrl}>View Receipt</DropdownMenuItem>
+                        <DropdownMenuItem className="text-xs font-medium" onClick={() => exp.receiptUrl && window.open(exp.receiptUrl, "_blank")} disabled={!exp.receiptUrl}>{tr("View Receipt")}</DropdownMenuItem>
                         {exp.status === "Pending" && (
                           <>
-                            <DropdownMenuItem className="text-xs font-medium text-emerald-600" onClick={() => employeeApi.approveExpense(exp._id || exp.id).then(() => { setExpenses((p) => p.map((e) => ((e._id === exp._id || e.id === exp.id) ? { ...e, status: "Approved" } : e))); toast({ title: "Approved" }); })}>Approve</DropdownMenuItem>
-                            <DropdownMenuItem className="text-xs font-medium text-red-500" onClick={() => employeeApi.rejectExpense(exp._id || exp.id).then(() => { setExpenses((p) => p.map((e) => ((e._id === exp._id || e.id === exp.id) ? { ...e, status: "Rejected" } : e))); toast({ title: "Rejected" }); })}>Reject</DropdownMenuItem>
+                            <DropdownMenuItem className="text-xs font-medium text-emerald-600" onClick={() => employeeApi.approveExpense(exp._id || exp.id).then(() => { setExpenses((p) => p.map((e) => ((e._id === exp._id || e.id === exp.id) ? { ...e, status: "Approved" } : e))); toast({ title: tr("Approved") }); })}>{tr("Approve")}</DropdownMenuItem>
+                            <DropdownMenuItem className="text-xs font-medium text-red-500" onClick={() => employeeApi.rejectExpense(exp._id || exp.id).then(() => { setExpenses((p) => p.map((e) => ((e._id === exp._id || e.id === exp.id) ? { ...e, status: "Rejected" } : e))); toast({ title: tr("Rejected") }); })}>{tr("Reject")}</DropdownMenuItem>
                           </>
                         )}
                         {exp.status.toLowerCase() === "approved" && (
-                          <DropdownMenuItem className="text-xs font-medium text-blue-600" onClick={() => employeeApi.payExpense(exp._id || exp.id).then(() => { setExpenses((p) => p.map((e) => ((e._id === exp._id || e.id === exp.id) ? { ...e, status: "Paid" } : e))); toast({ title: "Paid" }); })}>Mark as Paid</DropdownMenuItem>
+                          <DropdownMenuItem className="text-xs font-medium text-blue-600" onClick={() => employeeApi.payExpense(exp._id || exp.id).then(() => { setExpenses((p) => p.map((e) => ((e._id === exp._id || e.id === exp.id) ? { ...e, status: "Paid" } : e))); toast({ title: tr("Paid") }); })}>{tr("Mark as Paid")}</DropdownMenuItem>
                         )}
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -183,7 +184,7 @@ const ExpenseManagementPage = () => {
           {expenses.length === 0 && !isLoading && (
             <div className="py-12 text-center">
               <Receipt className="h-10 w-10 text-slate-200 mx-auto mb-3" />
-              <p className="text-sm text-slate-400">No expense claims found.</p>
+              <p className="text-sm text-slate-400">{tr("No expense claims found.")}</p>
             </div>
           )}
         </CardContent>

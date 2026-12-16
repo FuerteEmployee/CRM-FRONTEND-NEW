@@ -110,6 +110,7 @@ import { ImageSettingField } from "@/components/settings/ImageSettingField";
 import { SystemVersionPanel } from "@/components/settings/SystemVersionPanel";
 import { SystemInfoPanel } from "@/components/settings/SystemInfoPanel";
 import { COMPANY_INFO_MERGE_FIELDS } from "@/lib/companyInfo";
+import { tr } from "@/lib/i18nText";
 
 interface SettingItem {
   id: string;
@@ -238,7 +239,7 @@ export default function SetupSettings() {
   const handleSigUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file && (!file.type.startsWith("image/") || file.size > 1024 * 1024)) {
-      toast.error("Signature must be an image (PNG/JPG) of at most 1 MB.");
+      toast.error(tr("Signature must be an image (PNG/JPG) of at most 1 MB."));
       e.target.value = "";
       return;
     }
@@ -380,7 +381,7 @@ export default function SetupSettings() {
   // Options saved here but not used anywhere yet (customer portal, client accept, pipeline board, receipts).
   const notAvailable = (why: string) => (
     <Badge variant="outline" className="ml-2 align-middle text-[10px] font-normal text-muted-foreground" title={why}>
-      Not available yet
+      {tr("Not available yet")}
     </Badge>
   );
   const [propPrefix, setPropPrefix] = useState(() => getInit("propPrefix", "PROP-"));
@@ -669,7 +670,7 @@ export default function SetupSettings() {
     mutationFn: (data: any) => externalDataSourceService.create(data),
     onSuccess: () => {
       invalidateExternalApiSources();
-      toast.success("API data source added");
+      toast.success(tr("API data source added"));
       setIsExternalApiDialogOpen(false);
     },
     onError: (error: any) => toast.error(error.message || "Failed to add data source"),
@@ -679,7 +680,7 @@ export default function SetupSettings() {
     mutationFn: ({ id, data }: { id: string; data: any }) => externalDataSourceService.update(id, data),
     onSuccess: () => {
       invalidateExternalApiSources();
-      toast.success("API data source updated");
+      toast.success(tr("API data source updated"));
       setIsExternalApiDialogOpen(false);
     },
     onError: (error: any) => toast.error(error.message || "Failed to update data source"),
@@ -689,7 +690,7 @@ export default function SetupSettings() {
     mutationFn: (id: string) => externalDataSourceService.delete(id),
     onSuccess: () => {
       invalidateExternalApiSources();
-      toast.success("API data source removed");
+      toast.success(tr("API data source removed"));
     },
     onError: (error: any) => toast.error(error.message || "Failed to remove data source"),
   });
@@ -727,7 +728,7 @@ export default function SetupSettings() {
 
   const handleSaveExternalApiSource = () => {
     if (!externalApiForm.name.trim() || !externalApiForm.api_url.trim()) {
-      toast.error("Form Name and API URL are required");
+      toast.error(tr("Form Name and API URL are required"));
       return;
     }
     if (editingExternalApiSource) {
@@ -1399,14 +1400,14 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
     // General Settings text fields are cleaned up before saving.
     const cleanName = String(companyName || "").trim();
     if (!cleanName) {
-      toast.error("Company Name is required.");
+      toast.error(tr("Company Name is required."));
       return;
     }
     const cleanDomain = String(companyDomain || "").trim().toLowerCase()
       .replace(/^[a-z]+:\/\//, "")
       .split(/[/?#]/)[0];
     if (cleanDomain && !/^[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?$/.test(cleanDomain)) {
-      toast.error("Company Main Domain must look like company.com");
+      toast.error(tr("Company Main Domain must look like company.com"));
       return;
     }
     const cleanAgentName = String(aiAgentName || "").trim() || "CRM Agent";
@@ -1460,7 +1461,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
       // Refresh global settings context to apply instant effects like RTL
       await refreshGlobalSettings();
 
-      toast.success("Settings saved successfully");
+      toast.success(tr("Settings saved successfully"));
     } catch (error: any) {
       toast.error(error.message || "Failed to save settings");
     } finally {
@@ -1504,9 +1505,9 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
       <div className="space-y-6 max-w-[1400px] w-full mx-auto pb-10 min-w-0">
         <div className="flex justify-between items-end">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">System Settings</h1>
+            <h1 className="text-2xl font-bold tracking-tight">{tr("System Settings")}</h1>
             <p className="text-sm text-muted-foreground mt-1">
-              Manage your CRM configuration across all modules.
+              {tr("Manage your CRM configuration across all modules.")}
             </p>
           </div>
           {/* Reminders has its own "Save reminder settings" button. */}
@@ -1577,13 +1578,13 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                 <CardHeader className="border-b bg-muted/30">
                   <div className="flex items-center gap-2">
                     <Settings className="h-5 w-5 text-primary" />
-                    <CardTitle className="text-lg">General Settings</CardTitle>
+                    <CardTitle className="text-lg">{tr("General Settings")}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="p-6 space-y-8">
                   {/* Logos Section */}
                   <div className="flex flex-col gap-6">
-                    <p className="text-xs text-muted-foreground">Upload, change or delete an image here, then click <b>Save Changes</b> to apply it.</p>
+                    <p className="text-xs text-muted-foreground">{tr("Upload, change or delete an image here, then click")} <b>{tr("Save Changes")}</b> {tr("to apply it.")}</p>
                     <ImageSettingField
                       label="Company Logo Light"
                       value={compLogoLight}
@@ -1625,18 +1626,18 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                   {/* Company Info */}
                   <div className="flex flex-col gap-6 pt-4 border-t">
                     <div className="space-y-2">
-                      <Label className="text-sm font-semibold">Company Name</Label>
+                      <Label className="text-sm font-semibold">{tr("Company Name")}</Label>
                       <Input
-                        placeholder="Enter company name"
+                        placeholder={tr("Enter company name")}
                         value={companyName}
                         onChange={(e) => setCompanyName(e.target.value)}
                         className="max-w-md"
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-sm font-semibold">Company Main Domain</Label>
+                      <Label className="text-sm font-semibold">{tr("Company Main Domain")}</Label>
                       <Input
-                        placeholder="domain.com"
+                        placeholder={tr("domain.com")}
                         value={companyDomain}
                         onChange={(e) => setCompanyDomain(e.target.value)}
                         className="max-w-md"
@@ -1646,16 +1647,16 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                     <div className="space-y-2 pt-2 border-t">
                       <Label className="text-sm font-semibold flex items-center gap-2">
                         <Bot className="h-4 w-4 text-primary" />
-                        AI Agent Name (Assistant Name)
+                        {tr("AI Agent Name (Assistant Name)")}
                       </Label>
                       <Input
-                        placeholder="e.g. CRM Agent, Fuerte AI, Jarvis..."
+                        placeholder={tr("e.g. CRM Agent, Fuerte AI, Jarvis...")}
                         value={aiAgentName}
                         onChange={(e) => setAiAgentName(e.target.value)}
                         className="max-w-md"
                       />
                       <p className="text-xs text-muted-foreground">
-                        Set the custom name for your CRM's AI Assistant (voice bot, chat widget, meeting scribe, and system prompts). Default: CRM Agent.
+                        {tr("Set the custom name for your CRM's AI Assistant (voice bot, chat widget, meeting scribe, and system prompts). Default: CRM Agent.")}
                       </p>
                     </div>
                   </div>
@@ -1663,28 +1664,28 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                   {/* RTL Settings */}
                   <div className="flex flex-col gap-6 pt-6 border-t">
                     <div className="flex flex-col gap-2">
-                      <Label className="text-sm font-semibold">RTL Admin Area (Right to Left)</Label>
+                      <Label className="text-sm font-semibold">{tr("RTL Admin Area (Right to Left)")}</Label>
                       <div className="flex items-center space-x-6 pt-1">
                         <div className="flex items-center space-x-2">
                           <Checkbox id="rtl-admin-yes" checked={rtlAdmin === true} onCheckedChange={() => setRtlAdmin(true)} />
-                          <label htmlFor="rtl-admin-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                          <label htmlFor="rtl-admin-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                         </div>
                         <div className="flex items-center space-x-2">
                           <Checkbox id="rtl-admin-no" checked={rtlAdmin === false} onCheckedChange={() => setRtlAdmin(false)} />
-                          <label htmlFor="rtl-admin-no" className="text-sm cursor-pointer select-none">No</label>
+                          <label htmlFor="rtl-admin-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                         </div>
                       </div>
                     </div>
                     <div className="flex flex-col gap-2 border-t pt-4">
-                      <Label className="text-sm font-semibold">RTL Customers Area (Right to Left)</Label>
+                      <Label className="text-sm font-semibold">{tr("RTL Customers Area (Right to Left)")}</Label>
                       <div className="flex items-center space-x-6 pt-1">
                         <div className="flex items-center space-x-2">
                           <Checkbox id="rtl-cust-yes" checked={rtlCustomers === true} onCheckedChange={() => setRtlCustomers(true)} />
-                          <label htmlFor="rtl-cust-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                          <label htmlFor="rtl-cust-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                         </div>
                         <div className="flex items-center space-x-2">
                           <Checkbox id="rtl-cust-no" checked={rtlCustomers === false} onCheckedChange={() => setRtlCustomers(false)} />
-                          <label htmlFor="rtl-cust-no" className="text-sm cursor-pointer select-none">No</label>
+                          <label htmlFor="rtl-cust-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                         </div>
                       </div>
                     </div>
@@ -1692,7 +1693,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
 
                   {/* Allowed File Types */}
                   <div className="space-y-2 pt-6 border-t">
-                    <Label className="text-sm font-semibold">Allowed file types</Label>
+                    <Label className="text-sm font-semibold">{tr("Allowed file types")}</Label>
                     <Input
                       placeholder=".png,.jpg,.jpeg,.pdf,.doc,.docx,.xls,.xlsx,.zip,.rar,.txt"
                       value={allowedFileTypes}
@@ -1729,75 +1730,75 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                 <CardHeader className="border-b bg-muted/30">
                   <div className="flex items-center gap-2">
                     <Building2 className="h-5 w-5 text-primary" />
-                    <CardTitle className="text-lg">Company Information</CardTitle>
+                    <CardTitle className="text-lg">{tr("Company Information")}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="p-6 space-y-6">
                   <div className="bg-primary/5 p-4 rounded-md border border-primary/10">
                     <p className="text-sm text-primary font-medium">
-                      These information will be displayed on invoices/estimates/payments and other PDF documents where company info is required
+                      {tr("These information will be displayed on invoices/estimates/payments and other PDF documents where company info is required")}
                     </p>
                   </div>
 
                   <div className="flex flex-col gap-6">
                     <div className="space-y-2">
-                      <Label className="text-sm font-semibold">Company Name</Label>
+                      <Label className="text-sm font-semibold">{tr("Company Name")}</Label>
                       <Input
-                        placeholder="Enter company name"
+                        placeholder={tr("Enter company name")}
                         className="max-w-md"
                         value={companyName}
                         onChange={(e) => setCompanyName(e.target.value)}
                       />
                     </div>
                     <div className="space-y-2 pt-4 border-t">
-                      <Label className="text-sm font-semibold">Address</Label>
+                      <Label className="text-sm font-semibold">{tr("Address")}</Label>
                       <Input
-                        placeholder="Enter address"
+                        placeholder={tr("Enter address")}
                         className="max-w-md"
                         value={compAddress}
                         onChange={(e) => setCompAddress(e.target.value)}
                       />
                     </div>
                     <div className="space-y-2 pt-4 border-t">
-                      <Label className="text-sm font-semibold">City</Label>
+                      <Label className="text-sm font-semibold">{tr("City")}</Label>
                       <Input
-                        placeholder="Enter city"
+                        placeholder={tr("Enter city")}
                         className="max-w-md"
                         value={compCity}
                         onChange={(e) => setCompCity(e.target.value)}
                       />
                     </div>
                     <div className="space-y-2 pt-4 border-t">
-                      <Label className="text-sm font-semibold">State</Label>
+                      <Label className="text-sm font-semibold">{tr("State")}</Label>
                       <Input
-                        placeholder="Enter state"
+                        placeholder={tr("Enter state")}
                         className="max-w-md"
                         value={compState}
                         onChange={(e) => setCompState(e.target.value)}
                       />
                     </div>
                     <div className="space-y-2 pt-4 border-t">
-                      <Label className="text-sm font-semibold">Country</Label>
+                      <Label className="text-sm font-semibold">{tr("Country")}</Label>
                       <Input
-                        placeholder="e.g. India"
+                        placeholder={tr("e.g. India")}
                         className="max-w-md"
                         value={compCountry}
                         onChange={(e) => setCompCountry(e.target.value)}
                       />
                     </div>
                     <div className="space-y-2 pt-4 border-t">
-                      <Label className="text-sm font-semibold">Zip Code</Label>
+                      <Label className="text-sm font-semibold">{tr("Zip Code")}</Label>
                       <Input
-                        placeholder="Enter zip code"
+                        placeholder={tr("Enter zip code")}
                         className="max-w-md"
                         value={compZip}
                         onChange={(e) => setCompZip(e.target.value)}
                       />
                     </div>
                     <div className="space-y-2 pt-4 border-t">
-                      <Label className="text-sm font-semibold">Phone</Label>
+                      <Label className="text-sm font-semibold">{tr("Phone")}</Label>
                       <Input
-                        placeholder="Enter phone number"
+                        placeholder={tr("Enter phone number")}
                         className="max-w-md"
                         value={compPhone}
                         onChange={(e) => setCompPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
@@ -1806,26 +1807,26 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                       />
                     </div>
                     <div className="space-y-2 pt-4 border-t">
-                      <Label className="text-sm font-semibold">Email</Label>
+                      <Label className="text-sm font-semibold">{tr("Email")}</Label>
                       <Input
                         type="email"
-                        placeholder="Enter company email"
+                        placeholder={tr("Enter company email")}
                         className="max-w-md"
                         value={compEmail}
                         onChange={(e) => setCompEmail(e.target.value.trim())}
                       />
                     </div>
                     <div className="space-y-2 pt-4 border-t">
-                      <Label className="text-sm font-semibold">VAT Number</Label>
+                      <Label className="text-sm font-semibold">{tr("VAT Number")}</Label>
                       <Input
-                        placeholder="Enter VAT number"
+                        placeholder={tr("Enter VAT number")}
                         className="max-w-md"
                         value={compVat}
                         onChange={(e) => setCompVat(e.target.value)}
                       />
                     </div>
                     <div className="space-y-2 pt-6 border-t">
-                      <Label className="text-sm font-semibold">Company Information Format (PDF and HTML)</Label>
+                      <Label className="text-sm font-semibold">{tr("Company Information Format (PDF and HTML)")}</Label>
                       <Textarea
                         className="max-w-md min-h-[120px] font-mono text-xs leading-relaxed"
                         value={compInfoFormat}
@@ -1836,7 +1837,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                         Decides how the company details below the company name look on invoices, estimates, proposals and credit notes (preview and PDF). One line per row; a line whose fields are all empty is skipped. Leave empty for the default layout shown above.
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        Merge fields: {COMPANY_INFO_MERGE_FIELDS.map((f, i) => (
+                        {tr("Merge fields:")} {COMPANY_INFO_MERGE_FIELDS.map((f, i) => (
                           <span key={f}>{i > 0 && ", "}<code className="bg-muted px-1 rounded">{f}</code></span>
                         ))}
                       </p>
@@ -1851,56 +1852,56 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                 <CardHeader className="border-b bg-muted/30">
                   <div className="flex items-center gap-2">
                     <Globe className="h-5 w-5 text-primary" />
-                    <CardTitle className="text-lg">Localization</CardTitle>
+                    <CardTitle className="text-lg">{tr("Localization")}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="p-6 space-y-6">
                   <div className="flex flex-col gap-6">
                     <div className="space-y-2">
-                      <Label className="text-sm font-semibold">Date Format</Label>
+                      <Label className="text-sm font-semibold">{tr("Date Format")}</Label>
                       <Select value={locDateFormat} onValueChange={setLocDateFormat}>
                         <SelectTrigger className="max-w-md">
-                          <SelectValue placeholder="Select date format" />
+                          <SelectValue placeholder={tr("Select date format")} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="dmy">DD-MM-YYYY</SelectItem>
-                          <SelectItem value="mdy">MM-DD-YYYY</SelectItem>
-                          <SelectItem value="ymd">YYYY-MM-DD</SelectItem>
+                          <SelectItem value="dmy">{tr("DD-MM-YYYY")}</SelectItem>
+                          <SelectItem value="mdy">{tr("MM-DD-YYYY")}</SelectItem>
+                          <SelectItem value="ymd">{tr("YYYY-MM-DD")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
 
                     <div className="space-y-2 pt-4 border-t">
-                      <Label className="text-sm font-semibold">Time Format</Label>
+                      <Label className="text-sm font-semibold">{tr("Time Format")}</Label>
                       <Select value={locTimeFormat} onValueChange={setLocTimeFormat}>
                         <SelectTrigger className="max-w-md">
-                          <SelectValue placeholder="Select time format" />
+                          <SelectValue placeholder={tr("Select time format")} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="12">12 Hours (AM/PM)</SelectItem>
-                          <SelectItem value="24">24 Hours</SelectItem>
+                          <SelectItem value="12">{tr("12 Hours (AM/PM)")}</SelectItem>
+                          <SelectItem value="24">{tr("24 Hours")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
 
                     <div className="space-y-2 pt-4 border-t">
-                      <Label className="text-sm font-semibold">Default Timezone</Label>
+                      <Label className="text-sm font-semibold">{tr("Default Timezone")}</Label>
                       <div className="max-w-md">
                         <SearchableSelect
                           options={TIME_ZONE_OPTIONS}
                           value={resolveTimeZone(locTimezone) || locTimezone}
                           onValueChange={(v: string) => setLocTimezone(v)}
-                          placeholder="Select timezone"
+                          placeholder={tr("Select timezone")}
                         />
                       </div>
-                      <p className="text-xs text-muted-foreground">Dates and times across the CRM are shown in this timezone. Calendar dates (invoice date, due date…) never move to another day.</p>
+                      <p className="text-xs text-muted-foreground">{tr("Dates and times across the CRM are shown in this timezone. Calendar dates (invoice date, due date…) never move to another day.")}</p>
                     </div>
 
                     <div className="space-y-2 pt-4 border-t">
-                      <Label className="text-sm font-semibold">Default Language</Label>
+                      <Label className="text-sm font-semibold">{tr("Default Language")}</Label>
                       <Select value={locLanguage} onValueChange={setLocLanguage}>
                         <SelectTrigger className="max-w-md">
-                          <SelectValue placeholder="Select language" />
+                          <SelectValue placeholder={tr("Select language")} />
                         </SelectTrigger>
                         <SelectContent className="max-h-[300px]">
                           {LANGUAGES_SETUP_KEYS.map((lang) => (
@@ -1911,29 +1912,29 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                     </div>
 
                     <div className="flex flex-col gap-2 pt-4 border-t">
-                      <Label className="text-sm font-semibold">Disable Languages</Label>
+                      <Label className="text-sm font-semibold">{tr("Disable Languages")}</Label>
                       <div className="flex items-center space-x-6 pt-1">
                         <div className="flex items-center space-x-2">
                           <Checkbox id="dis-lang-yes" checked={locDisableLanguages === true} onCheckedChange={() => setLocDisableLanguages(true)} />
-                          <label htmlFor="dis-lang-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                          <label htmlFor="dis-lang-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                         </div>
                         <div className="flex items-center space-x-2">
                           <Checkbox id="dis-lang-no" checked={locDisableLanguages === false} onCheckedChange={() => setLocDisableLanguages(false)} />
-                          <label htmlFor="dis-lang-no" className="text-sm cursor-pointer select-none">No</label>
+                          <label htmlFor="dis-lang-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                         </div>
                       </div>
                     </div>
 
                     <div className="flex flex-col gap-2 pt-4 border-t">
-                      <Label className="text-sm font-semibold">Output client PDF documents from admin area in client language</Label>
+                      <Label className="text-sm font-semibold">{tr("Output client PDF documents from admin area in client language")}</Label>
                       <div className="flex items-center space-x-6 pt-1">
                         <div className="flex items-center space-x-2">
                           <Checkbox id="client-pdf-lang-yes" checked={locClientPdfLanguage === "1" || locClientPdfLanguage === true} onCheckedChange={() => setLocClientPdfLanguage(true)} />
-                          <label htmlFor="client-pdf-lang-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                          <label htmlFor="client-pdf-lang-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                         </div>
                         <div className="flex items-center space-x-2">
                           <Checkbox id="client-pdf-lang-no" checked={locClientPdfLanguage === "0" || locClientPdfLanguage === false} onCheckedChange={() => setLocClientPdfLanguage(false)} />
-                          <label htmlFor="client-pdf-lang-no" className="text-sm cursor-pointer select-none">No</label>
+                          <label htmlFor="client-pdf-lang-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                         </div>
                       </div>
                     </div>
@@ -1948,11 +1949,11 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                   <TabsList className="grid w-full grid-cols-2 max-w-[400px] mb-2 bg-muted/50 p-1">
                     <TabsTrigger value="smtp" className="text-xs font-semibold data-[state=active]:bg-background data-[state=active]:shadow-sm">
                       <Mail className="h-3.5 w-3.5 mr-2" />
-                      SMTP Settings
+                      {tr("SMTP Settings")}
                     </TabsTrigger>
                     <TabsTrigger value="queue" className="text-xs font-semibold data-[state=active]:bg-background data-[state=active]:shadow-sm">
                       <Clock className="h-3.5 w-3.5 mr-2" />
-                      Email Queue
+                      {tr("Email Queue")}
                     </TabsTrigger>
                   </TabsList>
 
@@ -1961,69 +1962,69 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                       <CardHeader className="border-b bg-muted/30">
                         <div className="flex items-center gap-2">
                           <Mail className="h-5 w-5 text-primary" />
-                          <CardTitle className="text-lg">SMTP Settings</CardTitle>
+                          <CardTitle className="text-lg">{tr("SMTP Settings")}</CardTitle>
                         </div>
                       </CardHeader>
                       <CardContent className="p-6 space-y-6">
                         <div className="flex flex-col gap-6">
                           <div className="space-y-3">
-                            <Label className="text-sm font-semibold">Mail Engine</Label>
+                            <Label className="text-sm font-semibold">{tr("Mail Engine")}</Label>
                             <div className="flex flex-wrap gap-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="engine-php" checked={mailEngine === "phpmailer"} onCheckedChange={() => setMailEngine("phpmailer")} />
-                                <label htmlFor="engine-php" className="text-sm cursor-pointer select-none">PHPMailer</label>
+                                <label htmlFor="engine-php" className="text-sm cursor-pointer select-none">{tr("PHPMailer")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="engine-ci" checked={mailEngine === "codeigniter"} onCheckedChange={() => setMailEngine("codeigniter")} />
-                                <label htmlFor="engine-ci" className="text-sm cursor-pointer select-none">CodeIgniter</label>
+                                <label htmlFor="engine-ci" className="text-sm cursor-pointer select-none">{tr("CodeIgniter")}</label>
                               </div>
                             </div>
                           </div>
 
                           <div className="space-y-3 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Email Protocol</Label>
+                            <Label className="text-sm font-semibold">{tr("Email Protocol")}</Label>
                             <div className="flex flex-col gap-3 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="proto-smtp" checked={emailProtocol === "smtp"} onCheckedChange={() => setEmailProtocol("smtp")} />
-                                <label htmlFor="proto-smtp" className="text-sm cursor-pointer select-none">SMTP</label>
+                                <label htmlFor="proto-smtp" className="text-sm cursor-pointer select-none">{tr("SMTP")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="proto-ms" checked={emailProtocol === "microsoft"} onCheckedChange={() => setEmailProtocol("microsoft")} />
-                                <label htmlFor="proto-ms" className="text-sm cursor-pointer select-none">Microsoft OAuth 2.0</label>
+                                <label htmlFor="proto-ms" className="text-sm cursor-pointer select-none">{tr("Microsoft OAuth 2.0")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="proto-gmail" checked={emailProtocol === "gmail"} onCheckedChange={() => setEmailProtocol("gmail")} />
-                                <label htmlFor="proto-gmail" className="text-sm cursor-pointer select-none">Gmail OAuth 2.0</label>
+                                <label htmlFor="proto-gmail" className="text-sm cursor-pointer select-none">{tr("Gmail OAuth 2.0")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="proto-sendmail" checked={emailProtocol === "sendmail"} onCheckedChange={() => setEmailProtocol("sendmail")} />
-                                <label htmlFor="proto-sendmail" className="text-sm cursor-pointer select-none">Sendmail</label>
+                                <label htmlFor="proto-sendmail" className="text-sm cursor-pointer select-none">{tr("Sendmail")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="proto-mail" checked={emailProtocol === "mail"} onCheckedChange={() => setEmailProtocol("mail")} />
-                                <label htmlFor="proto-mail" className="text-sm cursor-pointer select-none">Mail</label>
+                                <label htmlFor="proto-mail" className="text-sm cursor-pointer select-none">{tr("Mail")}</label>
                               </div>
                             </div>
                           </div>
 
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Email Encryption</Label>
+                            <Label className="text-sm font-semibold">{tr("Email Encryption")}</Label>
                             <Select value={smtpEncryption} onValueChange={setSmtpEncryption}>
                               <SelectTrigger className="max-w-md">
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="none">None</SelectItem>
-                                <SelectItem value="ssl">SSL</SelectItem>
-                                <SelectItem value="tls">TLS</SelectItem>
+                                <SelectItem value="none">{tr("None")}</SelectItem>
+                                <SelectItem value="ssl">{tr("SSL")}</SelectItem>
+                                <SelectItem value="tls">{tr("TLS")}</SelectItem>
                               </SelectContent>
                             </Select>
                           </div>
 
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">SMTP Host</Label>
+                            <Label className="text-sm font-semibold">{tr("SMTP Host")}</Label>
                             <Input
-                              placeholder="e.g. smtp.gmail.com"
+                              placeholder={tr("e.g. smtp.gmail.com")}
                               className="max-w-md"
                               value={smtpHost}
                               onChange={(e) => setSmtpHost(e.target.value)}
@@ -2031,9 +2032,9 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                           </div>
 
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">SMTP Port</Label>
+                            <Label className="text-sm font-semibold">{tr("SMTP Port")}</Label>
                             <Input
-                              placeholder="e.g. 587 or 465"
+                              placeholder={tr("e.g. 587 or 465")}
                               className="max-w-md"
                               value={smtpPort}
                               onChange={(e) => setSmtpPort(e.target.value)}
@@ -2041,7 +2042,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                           </div>
 
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Email</Label>
+                            <Label className="text-sm font-semibold">{tr("Email")}</Label>
                             <Input
                               type="email"
                               placeholder="official@company.com"
@@ -2052,9 +2053,9 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                           </div>
 
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">SMTP Username</Label>
+                            <Label className="text-sm font-semibold">{tr("SMTP Username")}</Label>
                             <Input
-                              placeholder="Username"
+                              placeholder={tr("Username")}
                               className="max-w-md"
                               value={smtpUser}
                               onChange={(e) => setSmtpUser(e.target.value)}
@@ -2062,7 +2063,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                           </div>
 
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">SMTP Password</Label>
+                            <Label className="text-sm font-semibold">{tr("SMTP Password")}</Label>
                             <Input
                               type="password"
                               placeholder="••••••••"
@@ -2073,7 +2074,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                           </div>
 
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Email Charset</Label>
+                            <Label className="text-sm font-semibold">{tr("Email Charset")}</Label>
                             <Input
                               value={emailCharset}
                               onChange={(e) => setEmailCharset(e.target.value)}
@@ -2082,7 +2083,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                           </div>
 
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">BCC All Emails To</Label>
+                            <Label className="text-sm font-semibold">{tr("BCC All Emails To")}</Label>
                             <Input
                               placeholder="email@example.com"
                               className="max-w-md"
@@ -2092,9 +2093,9 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                           </div>
 
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Email Signature</Label>
+                            <Label className="text-sm font-semibold">{tr("Email Signature")}</Label>
                             <Textarea
-                              placeholder="Enter email signature..."
+                              placeholder={tr("Enter email signature...")}
                               className="max-w-md min-h-[100px]"
                               value={emailSignature}
                               onChange={(e) => setEmailSignature(e.target.value)}
@@ -2102,7 +2103,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                           </div>
 
                           <div className="space-y-2 pt-6 border-t">
-                            <Label className="text-sm font-semibold">Predefined Header</Label>
+                            <Label className="text-sm font-semibold">{tr("Predefined Header")}</Label>
                             <Textarea
                               className="max-w-2xl min-h-[250px] font-mono text-[11px] leading-tight bg-muted/20"
                               value={emailHeader}
@@ -2111,7 +2112,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                           </div>
 
                           <div className="space-y-2 pt-6 border-t">
-                            <Label className="text-sm font-semibold">Predefined Footer</Label>
+                            <Label className="text-sm font-semibold">{tr("Predefined Footer")}</Label>
                             <Textarea
                               className="max-w-2xl min-h-[150px] font-mono text-[11px] leading-tight bg-muted/20"
                               value={emailFooter}
@@ -2124,11 +2125,11 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
 
                     <Card className="border shadow-sm">
                       <CardHeader className="border-b bg-muted/30">
-                        <CardTitle className="text-lg">Send Test Email</CardTitle>
+                        <CardTitle className="text-lg">{tr("Send Test Email")}</CardTitle>
                       </CardHeader>
                       <CardContent className="p-6 space-y-4">
                         <p className="text-sm text-muted-foreground">
-                          Send test email to make sure that your SMTP settings is set correctly.
+                          {tr("Send test email to make sure that your SMTP settings is set correctly.")}
                         </p>
                         <div className="flex gap-2 max-w-md">
                           <Input
@@ -2141,13 +2142,13 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                             disabled={isTestingEmail}
                             onClick={async () => {
                               if (!testEmail) {
-                                toast.error("Please enter an email address");
+                                toast.error(tr("Please enter an email address"));
                                 return;
                               }
                               try {
                                 setIsTestingEmail(true);
                                 await settingsService.testEmail({ email: testEmail });
-                                toast.success("Test email sent successfully");
+                                toast.success(tr("Test email sent successfully"));
                               } catch (error: any) {
                                 toast.error(error.message || "Failed to send test email");
                               } finally {
@@ -2167,14 +2168,14 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                       <CardHeader className="border-b bg-muted/30">
                         <div className="flex items-center gap-2">
                           <Clock className="h-5 w-5 text-primary" />
-                          <CardTitle className="text-lg">Email Queue</CardTitle>
+                          <CardTitle className="text-lg">{tr("Email Queue")}</CardTitle>
                         </div>
                       </CardHeader>
                       <CardContent className="p-6 space-y-6">
                         <div className="bg-blue-50 border border-blue-200 p-4 rounded-lg flex gap-3">
                           <Info className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
                           <p className="text-sm text-blue-800 leading-relaxed">
-                            This feature requires a properly configured cron job. Before activating the feature, make sure that the cron job is configured as explanation in the documentation.
+                            {tr("This feature requires a properly configured cron job. Before activating the feature, make sure that the cron job is configured as explanation in the documentation.")}
                           </p>
                         </div>
 
@@ -2187,20 +2188,20 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                                     <Info className="h-4 w-4 text-muted-foreground cursor-help" />
                                   </TooltipTrigger>
                                   <TooltipContent className="max-w-[300px]">
-                                    <p>To speed up the emailing process, the system will add the emails in queue and will send them via cron job, make sure that the cron job is properly configured in order to use this feature.</p>
+                                    <p>{tr("To speed up the emailing process, the system will add the emails in queue and will send them via cron job, make sure that the cron job is properly configured in order to use this feature.")}</p>
                                   </TooltipContent>
                                 </Tooltip>
                               </TooltipProvider>
-                              <Label className="text-sm font-semibold">Enable Email Queue</Label>
+                              <Label className="text-sm font-semibold">{tr("Enable Email Queue")}</Label>
                             </div>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="q-en-yes" checked={emailQueueEnabled === true} onCheckedChange={() => setEmailQueueEnabled(true)} />
-                                <label htmlFor="q-en-yes" className="text-sm cursor-pointer select-none font-medium">Yes</label>
+                                <label htmlFor="q-en-yes" className="text-sm cursor-pointer select-none font-medium">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="q-en-no" checked={emailQueueEnabled === false} onCheckedChange={() => setEmailQueueEnabled(false)} />
-                                <label htmlFor="q-en-no" className="text-sm cursor-pointer select-none font-medium">No</label>
+                                <label htmlFor="q-en-no" className="text-sm cursor-pointer select-none font-medium">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
@@ -2217,16 +2218,16 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                                   </TooltipContent>
                                 </Tooltip>
                               </TooltipProvider>
-                              <Label className="text-sm font-semibold">Do not add emails with attachments in the queue?</Label>
+                              <Label className="text-sm font-semibold">{tr("Do not add emails with attachments in the queue?")}</Label>
                             </div>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="q-att-yes" checked={emailQueueSkipAttachments === true} onCheckedChange={() => setEmailQueueSkipAttachments(true)} />
-                                <label htmlFor="q-att-yes" className="text-sm cursor-pointer select-none font-medium">Yes</label>
+                                <label htmlFor="q-att-yes" className="text-sm cursor-pointer select-none font-medium">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="q-att-no" checked={emailQueueSkipAttachments === false} onCheckedChange={() => setEmailQueueSkipAttachments(false)} />
-                                <label htmlFor="q-att-no" className="text-sm cursor-pointer select-none font-medium">No</label>
+                                <label htmlFor="q-att-no" className="text-sm cursor-pointer select-none font-medium">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
@@ -2244,20 +2245,20 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                                   <SelectItem value="25">25</SelectItem>
                                   <SelectItem value="50">50</SelectItem>
                                   <SelectItem value="100">100</SelectItem>
-                                  <SelectItem value="all">All</SelectItem>
+                                  <SelectItem value="all">{tr("All")}</SelectItem>
                                 </SelectContent>
                               </Select>
                               <div className="flex items-center gap-1">
-                                <Button variant="outline" className="h-8 px-2 text-[11px] font-medium">Excel</Button>
-                                <Button variant="outline" className="h-8 px-2 text-[11px] font-medium">CSV</Button>
-                                <Button variant="outline" className="h-8 px-2 text-[11px] font-medium">PDF</Button>
-                                <Button variant="outline" className="h-8 px-2 text-[11px] font-medium">Print</Button>
+                                <Button variant="outline" className="h-8 px-2 text-[11px] font-medium">{tr("Excel")}</Button>
+                                <Button variant="outline" className="h-8 px-2 text-[11px] font-medium">{tr("CSV")}</Button>
+                                <Button variant="outline" className="h-8 px-2 text-[11px] font-medium">{tr("PDF")}</Button>
+                                <Button variant="outline" className="h-8 px-2 text-[11px] font-medium">{tr("Print")}</Button>
                               </div>
                             </div>
                             <div className="relative w-full md:w-64">
                               <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
                               <Input
-                                placeholder="Search..."
+                                placeholder={tr("Search...")}
                                 className="h-8 pl-8 text-xs focus-visible:ring-primary/20"
                               />
                             </div>
@@ -2267,13 +2268,13 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                             <Table>
                               <TableHeader>
                                 <TableRow>
-                                  <TableHead>Subject</TableHead>
-                                  <TableHead>To</TableHead>
-                                  <TableHead>Status</TableHead>
+                                  <TableHead>{tr("Subject")}</TableHead>
+                                  <TableHead>{tr("To")}</TableHead>
+                                  <TableHead>{tr("Status")}</TableHead>
                                 </TableRow>
                               </TableHeader>
                               <TableBody>
-                                <TableEmpty colSpan={3}>No entries found</TableEmpty>
+                                <TableEmpty colSpan={3}>{tr("No entries found")}</TableEmpty>
                               </TableBody>
                             </Table>
                           </TableContainer>
@@ -2290,7 +2291,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                 <CardHeader className="border-b bg-muted/30">
                   <div className="flex items-center gap-2">
                     <RefreshCw className="h-5 w-5 text-primary" />
-                    <CardTitle className="text-lg">System Update</CardTitle>
+                    <CardTitle className="text-lg">{tr("System Update")}</CardTitle>
                   </div>
                 </CardHeader>
                 <SystemVersionPanel />
@@ -2302,7 +2303,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                 <CardHeader className="border-b bg-muted/30">
                   <div className="flex items-center gap-2">
                     <Server className="h-5 w-5 text-primary" />
-                    <CardTitle className="text-lg">System/Server Information</CardTitle>
+                    <CardTitle className="text-lg">{tr("System/Server Information")}</CardTitle>
                   </div>
                 </CardHeader>
                 <SystemInfoPanel />
@@ -2316,7 +2317,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                 <CardHeader className="border-b bg-muted/30">
                   <div className="flex items-center gap-2">
                     <Banknote className="h-5 w-5 text-primary" />
-                    <CardTitle className="text-lg">Finance General Settings</CardTitle>
+                    <CardTitle className="text-lg">{tr("Finance General Settings")}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="p-6 space-y-8">
@@ -2325,16 +2326,16 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                     <div className="space-y-2 md:col-span-2 rounded-md border bg-muted/30 p-4">
                       <Label className="text-sm font-semibold">Decimal &amp; Thousand Separator</Label>
                       <p className="text-sm text-muted-foreground">
-                        Separators are set per currency. Edit them in{" "}
-                        <Link to="/admin/setup/finance/currencies" className="text-primary underline underline-offset-2">Setup → Finance → Currencies</Link>{" "}
-                        (Decimal Separator / Thousand Separator of the currency).
+                        {tr("Separators are set per currency. Edit them in")}{" "}
+                        <Link to="/admin/setup/finance/currencies" className="text-primary underline underline-offset-2">{tr("Setup → Finance → Currencies")}</Link>{" "}
+                        {tr("(Decimal Separator / Thousand Separator of the currency).")}
                       </p>
                     </div>
                   </div>
 
                   {/* Number Padding */}
                   <div className="space-y-3 pt-6 border-t">
-                    <Label className="text-sm font-semibold">Number padding zero's for prefix formats</Label>
+                    <Label className="text-sm font-semibold">{tr("Number padding zero's for prefix formats")}</Label>
                     <Input
                       type="number"
                       value={numberPadding}
@@ -2343,7 +2344,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                       placeholder="e.g. 3"
                     />
                     <p className="text-xs text-muted-foreground">
-                      eg. If this value is 3 the number will be formatted: 005 or 025
+                      {tr("eg. If this value is 3 the number will be formatted: 005 or 025")}
                     </p>
                   </div>
 
@@ -2351,60 +2352,60 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                   <div className="flex flex-col gap-6 pt-6 border-t">
                     {/* Auto Assign Sale Agent */}
                     <div className="flex flex-col gap-2">
-                      <Label className="text-sm font-semibold">Automatically assign logged in staff as sale agent</Label>
+                      <Label className="text-sm font-semibold">{tr("Automatically assign logged in staff as sale agent")}</Label>
                       <div className="flex items-center space-x-6 pt-1">
                         <div className="flex items-center space-x-2">
                           <Checkbox id="auto-assign-yes" checked={autoAssignStaff === true} onCheckedChange={() => setAutoAssignStaff(true)} />
-                          <label htmlFor="auto-assign-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                          <label htmlFor="auto-assign-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                         </div>
                         <div className="flex items-center space-x-2">
                           <Checkbox id="auto-assign-no" checked={autoAssignStaff === false} onCheckedChange={() => setAutoAssignStaff(false)} />
-                          <label htmlFor="auto-assign-no" className="text-sm cursor-pointer select-none">No</label>
+                          <label htmlFor="auto-assign-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                         </div>
                       </div>
                     </div>
 
                     {/* Show TAX per item */}
                     <div className="flex flex-col gap-2 pt-4 border-t">
-                      <Label className="text-sm font-semibold">Show TAX per item</Label>
+                      <Label className="text-sm font-semibold">{tr("Show TAX per item")}</Label>
                       <div className="flex items-center space-x-6 pt-1">
                         <div className="flex items-center space-x-2">
                           <Checkbox id="show-tax-yes" checked={showTaxPerItem === true} onCheckedChange={() => setShowTaxPerItem(true)} />
-                          <label htmlFor="show-tax-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                          <label htmlFor="show-tax-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                         </div>
                         <div className="flex items-center space-x-2">
                           <Checkbox id="show-tax-no" checked={showTaxPerItem === false} onCheckedChange={() => setShowTaxPerItem(false)} />
-                          <label htmlFor="show-tax-no" className="text-sm cursor-pointer select-none">No</label>
+                          <label htmlFor="show-tax-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                         </div>
                       </div>
                     </div>
 
                     {/* Remove tax name from item row */}
                     <div className="flex flex-col gap-2 pt-4 border-t">
-                      <Label className="text-sm font-semibold">Remove the tax name from item table row</Label>
+                      <Label className="text-sm font-semibold">{tr("Remove the tax name from item table row")}</Label>
                       <div className="flex items-center space-x-6 pt-1">
                         <div className="flex items-center space-x-2">
                           <Checkbox id="rem-tax-yes" checked={removeTaxName === true} onCheckedChange={() => setRemoveTaxName(true)} />
-                          <label htmlFor="rem-tax-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                          <label htmlFor="rem-tax-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                         </div>
                         <div className="flex items-center space-x-2">
                           <Checkbox id="rem-tax-no" checked={removeTaxName === false} onCheckedChange={() => setRemoveTaxName(false)} />
-                          <label htmlFor="rem-tax-no" className="text-sm cursor-pointer select-none">No</label>
+                          <label htmlFor="rem-tax-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                         </div>
                       </div>
                     </div>
 
                     {/* Exclude currency symbol */}
                     <div className="flex flex-col gap-2 pt-4 border-t">
-                      <Label className="text-sm font-semibold">Exclude currency symbol from items table Amount</Label>
+                      <Label className="text-sm font-semibold">{tr("Exclude currency symbol from items table Amount")}</Label>
                       <div className="flex items-center space-x-6 pt-1">
                         <div className="flex items-center space-x-2">
                           <Checkbox id="ex-curr-yes" checked={excludeCurrency === true} onCheckedChange={() => setExcludeCurrency(true)} />
-                          <label htmlFor="ex-curr-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                          <label htmlFor="ex-curr-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                         </div>
                         <div className="flex items-center space-x-2">
                           <Checkbox id="ex-curr-no" checked={excludeCurrency === false} onCheckedChange={() => setExcludeCurrency(false)} />
-                          <label htmlFor="ex-curr-no" className="text-sm cursor-pointer select-none">No</label>
+                          <label htmlFor="ex-curr-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                         </div>
                       </div>
                     </div>
@@ -2412,70 +2413,70 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
 
                   {/* Default Tax */}
                   <div className="space-y-3 pt-6 border-t">
-                    <Label className="text-sm font-semibold">Default Tax</Label>
+                    <Label className="text-sm font-semibold">{tr("Default Tax")}</Label>
                     <Select value={defaultTaxValue} onValueChange={setDefaultTax}>
                       <SelectTrigger className="max-w-md">
-                        <SelectValue placeholder="Select default tax" />
+                        <SelectValue placeholder={tr("Select default tax")} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="none">No Tax</SelectItem>
+                        <SelectItem value="none">{tr("No Tax")}</SelectItem>
                         {(taxRates as any[]).map((t) => (
                           <SelectItem key={t._id} value={t._id}>{t.name} {t.taxrate}%</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
                     <p className="text-xs text-muted-foreground">
-                      Pre-selected on new invoice items. Tax rates come from Setup → Finance → Tax Rates.
+                      {tr("Pre-selected on new invoice items. Tax rates come from Setup → Finance → Tax Rates.")}
                     </p>
                   </div>
 
                   {/* Remove decimals on zero decimals */}
                   <div className="flex flex-col gap-2 pt-6 border-t">
-                    <Label className="text-sm font-semibold">Remove decimals on numbers/money with zero decimals (2.00 will become 2, 2.25 will stay 2.25)</Label>
+                    <Label className="text-sm font-semibold">{tr("Remove decimals on numbers/money with zero decimals (2.00 will become 2, 2.25 will stay 2.25)")}</Label>
                     <div className="flex items-center space-x-6 pt-1">
                       <div className="flex items-center space-x-2">
                         <Checkbox id="rem-dec-yes" checked={removeDecimalsZero === true} onCheckedChange={() => setRemoveDecimalsZero(true)} />
-                        <label htmlFor="rem-dec-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                        <label htmlFor="rem-dec-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                       </div>
                       <div className="flex items-center space-x-2">
                         <Checkbox id="rem-dec-no" checked={removeDecimalsZero === false} onCheckedChange={() => setRemoveDecimalsZero(false)} />
-                        <label htmlFor="rem-dec-no" className="text-sm cursor-pointer select-none">No</label>
+                        <label htmlFor="rem-dec-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                       </div>
                     </div>
                   </div>
 
                   {/* Amount to words */}
                   <div className="space-y-4 pt-6 border-t">
-                    <Label className="text-sm font-semibold">Amount to words</Label>
+                    <Label className="text-sm font-semibold">{tr("Amount to words")}</Label>
                     <p className="text-xs text-muted-foreground mt-[-8px]">
-                      Output total amount to words in invoice/estimate/proposal
+                      {tr("Output total amount to words in invoice/estimate/proposal")}
                     </p>
 
                     <div className="flex flex-col md:flex-row md:items-center gap-8 pt-2">
                       <div className="flex flex-col gap-2">
-                        <Label className="text-xs font-medium text-muted-foreground">Enable</Label>
+                        <Label className="text-xs font-medium text-muted-foreground">{tr("Enable")}</Label>
                         <div className="flex items-center space-x-4">
                           <div className="flex items-center space-x-2">
                             <Checkbox id="atw-en-yes" checked={amountToWordsEnable === true} onCheckedChange={() => setAmountToWordsEnable(true)} />
-                            <label htmlFor="atw-en-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                            <label htmlFor="atw-en-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                           </div>
                           <div className="flex items-center space-x-2">
                             <Checkbox id="atw-en-no" checked={amountToWordsEnable === false} onCheckedChange={() => setAmountToWordsEnable(false)} />
-                            <label htmlFor="atw-en-no" className="text-sm cursor-pointer select-none">No</label>
+                            <label htmlFor="atw-en-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                           </div>
                         </div>
                       </div>
 
                       <div className="flex flex-col gap-2">
-                        <Label className="text-xs font-medium text-muted-foreground">Number words into lowercase</Label>
+                        <Label className="text-xs font-medium text-muted-foreground">{tr("Number words into lowercase")}</Label>
                         <div className="flex items-center space-x-4">
                           <div className="flex items-center space-x-2">
                             <Checkbox id="atw-low-yes" checked={amountToWordsLower === true} onCheckedChange={() => setAmountToWordsLower(true)} />
-                            <label htmlFor="atw-low-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                            <label htmlFor="atw-low-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                           </div>
                           <div className="flex items-center space-x-2">
                             <Checkbox id="atw-low-no" checked={amountToWordsLower === false} onCheckedChange={() => setAmountToWordsLower(false)} />
-                            <label htmlFor="atw-low-no" className="text-sm cursor-pointer select-none">No</label>
+                            <label htmlFor="atw-low-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                           </div>
                         </div>
                       </div>
@@ -2490,26 +2491,26 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                 <CardHeader className="border-b bg-muted/30">
                   <div className="flex items-center gap-2">
                     <FileText className="h-5 w-5 text-primary" />
-                    <CardTitle className="text-lg">Invoice Settings</CardTitle>
+                    <CardTitle className="text-lg">{tr("Invoice Settings")}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="p-6 space-y-6">
                   {/* Inputs Section */}
                   <div className="flex flex-col gap-6">
                     <div className="space-y-2">
-                      <Label className="text-sm font-semibold">Invoice Number Prefix</Label>
+                      <Label className="text-sm font-semibold">{tr("Invoice Number Prefix")}</Label>
                       <Input value={invPrefix} onChange={(e) => setInvPrefix(e.target.value)} className="max-w-md" />
                     </div>
                     <div className="space-y-2 pt-4 border-t">
-                      <Label className="text-sm font-semibold">Next Invoice Number</Label>
+                      <Label className="text-sm font-semibold">{tr("Next Invoice Number")}</Label>
                       <Input type="number" min={1} value={invNextNumber} onChange={(e) => setInvNextNumber(e.target.value)} className="max-w-md" />
                       <p className="text-xs text-muted-foreground">
-                        Next invoice will be <span className="font-mono font-semibold text-foreground">{invNumberPreview}</span>{" "}
+                        {tr("Next invoice will be")} <span className="font-mono font-semibold text-foreground">{invNumberPreview}</span>{" "}
                         (Prefix + Number Format below + padding from Finance → General). Increases automatically after each invoice; numbers already used in this company are skipped.
                       </p>
                     </div>
                     <div className="space-y-2 pt-4 border-t">
-                      <Label className="text-sm font-semibold">Invoice due after (days)</Label>
+                      <Label className="text-sm font-semibold">{tr("Invoice due after (days)")}</Label>
                       <Input type="number" value={invDueAfter} onChange={(e) => setInvDueAfter(e.target.value)} className="max-w-md" />
                     </div>
                   </div>
@@ -2534,18 +2535,18 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                           {item.label}
                           {item.unavailable && (
                             <Badge variant="outline" className="ml-2 align-middle text-[10px] font-normal text-muted-foreground" title={item.unavailable}>
-                              Not available yet
+                              {tr("Not available yet")}
                             </Badge>
                           )}
                         </Label>
                         <div className="flex items-center space-x-6 pt-1">
                           <div className="flex items-center space-x-2">
                             <Checkbox id={`${item.id}-yes`} checked={item.state === true} onCheckedChange={() => item.setState(true)} />
-                            <label htmlFor={`${item.id}-yes`} className="text-sm cursor-pointer select-none">Yes</label>
+                            <label htmlFor={`${item.id}-yes`} className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                           </div>
                           <div className="flex items-center space-x-2">
                             <Checkbox id={`${item.id}-no`} checked={item.state === false} onCheckedChange={() => item.setState(false)} />
-                            <label htmlFor={`${item.id}-no`} className="text-sm cursor-pointer select-none">No</label>
+                            <label htmlFor={`${item.id}-no`} className="text-sm cursor-pointer select-none">{tr("No")}</label>
                           </div>
                         </div>
                       </div>
@@ -2554,7 +2555,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
 
                   {/* PDF Format Section */}
                   <div className="space-y-2 pt-6 border-t">
-                    <Label className="text-sm font-semibold">Invoice PDF Format</Label>
+                    <Label className="text-sm font-semibold">{tr("Invoice PDF Format")}</Label>
                     <Select value={invPdfFormat} onValueChange={setInvPdfFormat}>
                       <SelectTrigger className="max-w-md">
                         <SelectValue />
@@ -2569,7 +2570,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
 
                   {/* Format Section */}
                   <div className="space-y-4 pt-6 border-t">
-                    <Label className="text-sm font-semibold">Invoice Number Format</Label>
+                    <Label className="text-sm font-semibold">{tr("Invoice Number Format")}</Label>
                     <div className="flex flex-col gap-3 pt-1">
                       {[
                         { id: "fmt-number", label: "Number Based (000001)", value: "number_based" },
@@ -2588,12 +2589,12 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                   {/* Textareas Section */}
                   <div className="flex flex-col gap-6 pt-6 border-t">
                     <div className="space-y-2">
-                      <Label className="text-sm font-semibold">Predefined Client Note</Label>
-                      <Textarea value={invClientNote} onChange={(e) => setInvClientNote(e.target.value)} className="min-h-[100px]" placeholder="Client note..." />
+                      <Label className="text-sm font-semibold">{tr("Predefined Client Note")}</Label>
+                      <Textarea value={invClientNote} onChange={(e) => setInvClientNote(e.target.value)} className="min-h-[100px]" placeholder={tr("Client note...")} />
                     </div>
                     <div className="space-y-2 pt-4 border-t">
-                      <Label className="text-sm font-semibold">Predefined Terms & Conditions</Label>
-                      <Textarea value={invTerms} onChange={(e) => setInvTerms(e.target.value)} className="min-h-[100px]" placeholder="Terms & conditions..." />
+                      <Label className="text-sm font-semibold">{tr("Predefined Terms & Conditions")}</Label>
+                      <Textarea value={invTerms} onChange={(e) => setInvTerms(e.target.value)} className="min-h-[100px]" placeholder={tr("Terms & conditions...")} />
                     </div>
                   </div>
                 </CardContent>
@@ -2605,31 +2606,31 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                 <CardHeader className="border-b bg-muted/30">
                   <div className="flex items-center gap-2">
                     <FileJson className="h-5 w-5 text-primary" />
-                    <CardTitle className="text-lg">Proposal Settings</CardTitle>
+                    <CardTitle className="text-lg">{tr("Proposal Settings")}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="p-6 space-y-6">
                   {/* Inputs Section */}
                   <div className="flex flex-col gap-6">
                     <div className="space-y-2">
-                      <Label className="text-sm font-semibold">Proposal Number Prefix</Label>
+                      <Label className="text-sm font-semibold">{tr("Proposal Number Prefix")}</Label>
                       <Input value={propPrefix} onChange={(e) => setPropPrefix(e.target.value)} className="max-w-md" />
                     </div>
                     <div className="space-y-2 pt-4 border-t">
-                      <Label className="text-sm font-semibold">Next Proposal Number</Label>
+                      <Label className="text-sm font-semibold">{tr("Next Proposal Number")}</Label>
                       <Input type="number" min={1} value={propNextNumber} onChange={(e) => setPropNextNumber(e.target.value)} className="max-w-md" />
                       <p className="text-xs text-muted-foreground">
-                        Next proposal will be <span className="font-mono font-semibold text-foreground">{numberPreview(propPrefix, propNextNumber, "number_based")}</span>{" "}
-                        (padding from Finance → General). Increases automatically after each proposal.
+                        {tr("Next proposal will be")} <span className="font-mono font-semibold text-foreground">{numberPreview(propPrefix, propNextNumber, "number_based")}</span>{" "}
+                        {tr("(padding from Finance → General). Increases automatically after each proposal.")}
                       </p>
                     </div>
                     <div className="space-y-2 pt-4 border-t">
-                      <Label className="text-sm font-semibold">Proposal Due After (days)</Label>
+                      <Label className="text-sm font-semibold">{tr("Proposal Due After (days)")}</Label>
                       <Input type="number" value={propDueAfter} onChange={(e) => setPropDueAfter(e.target.value)} className="max-w-md" />
                       <p className="text-xs text-muted-foreground">"Open Till" of a new proposal = proposal date + these days.</p>
                     </div>
                     <div className="space-y-2 pt-4 border-t">
-                      <Label className="text-sm font-semibold">Pipeline limit per status{notAvailable("There is no pipeline (Kanban) view yet")}</Label>
+                      <Label className="text-sm font-semibold">{tr("Pipeline limit per status")}{notAvailable("There is no pipeline (Kanban) view yet")}</Label>
                       <Input type="number" value={propPipelineLimit} onChange={(e) => setPropPipelineLimit(e.target.value)} className="max-w-md" />
                     </div>
                   </div>
@@ -2637,30 +2638,30 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                   {/* Sorting Section */}
                   <div className="flex flex-col gap-6 pt-6 border-t">
                     <div className="space-y-2">
-                      <Label className="text-sm font-semibold">Default pipeline sort{notAvailable("There is no pipeline (Kanban) view yet")}</Label>
+                      <Label className="text-sm font-semibold">{tr("Default pipeline sort")}{notAvailable("There is no pipeline (Kanban) view yet")}</Label>
                       <Select value={propPipelineSort} onValueChange={setPropPipelineSort}>
                         <SelectTrigger className="max-w-md">
-                          <SelectValue placeholder="Select sort field" />
+                          <SelectValue placeholder={tr("Select sort field")} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="date_created">Date Created</SelectItem>
-                          <SelectItem value="proposal_date">Proposal Date</SelectItem>
-                          <SelectItem value="pipeline_order">Pipeline Order</SelectItem>
-                          <SelectItem value="open_till">Open Till</SelectItem>
+                          <SelectItem value="date_created">{tr("Date Created")}</SelectItem>
+                          <SelectItem value="proposal_date">{tr("Proposal Date")}</SelectItem>
+                          <SelectItem value="pipeline_order">{tr("Pipeline Order")}</SelectItem>
+                          <SelectItem value="open_till">{tr("Open Till")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
 
                     <div className="space-y-3 pt-4 border-t">
-                      <Label className="text-sm font-semibold text-muted-foreground bg-muted/30 px-2 py-1 rounded w-fit">Sort Order</Label>
+                      <Label className="text-sm font-semibold text-muted-foreground bg-muted/30 px-2 py-1 rounded w-fit">{tr("Sort Order")}</Label>
                       <div className="flex flex-col gap-3 pt-1">
                         <div className="flex items-center space-x-2">
                           <Checkbox id="order-asc" checked={propPipelineOrder === "asc"} onCheckedChange={() => setPropPipelineOrder("asc")} />
-                          <label htmlFor="order-asc" className="text-sm cursor-pointer select-none">Ascending</label>
+                          <label htmlFor="order-asc" className="text-sm cursor-pointer select-none">{tr("Ascending")}</label>
                         </div>
                         <div className="flex items-center space-x-2">
                           <Checkbox id="order-desc" checked={propPipelineOrder === "desc"} onCheckedChange={() => setPropPipelineOrder("desc")} />
-                          <label htmlFor="order-desc" className="text-sm cursor-pointer select-none">Descending</label>
+                          <label htmlFor="order-desc" className="text-sm cursor-pointer select-none">{tr("Descending")}</label>
                         </div>
                       </div>
                     </div>
@@ -2679,11 +2680,11 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                         <div className="flex items-center space-x-6 pt-1">
                           <div className="flex items-center space-x-2">
                             <Checkbox id={`${item.id}-yes`} checked={item.state === true} onCheckedChange={() => item.setState(true)} />
-                            <label htmlFor={`${item.id}-yes`} className="text-sm cursor-pointer select-none">Yes</label>
+                            <label htmlFor={`${item.id}-yes`} className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                           </div>
                           <div className="flex items-center space-x-2">
                             <Checkbox id={`${item.id}-no`} checked={item.state === false} onCheckedChange={() => item.setState(false)} />
-                            <label htmlFor={`${item.id}-no`} className="text-sm cursor-pointer select-none">No</label>
+                            <label htmlFor={`${item.id}-no`} className="text-sm cursor-pointer select-none">{tr("No")}</label>
                           </div>
                         </div>
                       </div>
@@ -2692,15 +2693,15 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
 
                   {/* Format Section */}
                   <div className="space-y-4 pt-6 border-t">
-                    <Label className="text-sm font-semibold">Proposal Info Format (PDF and HTML)</Label>
-                    <p className="text-xs text-muted-foreground mt-[-8px]">Replaces the "Bill To" block of the proposal preview. Leave empty for the default layout.</p>
+                    <Label className="text-sm font-semibold">{tr("Proposal Info Format (PDF and HTML)")}</Label>
+                    <p className="text-xs text-muted-foreground mt-[-8px]">{tr("Replaces the \"Bill To\" block of the proposal preview. Leave empty for the default layout.")}</p>
                     <Textarea
                       value={propInfoFormat}
                       onChange={(e) => setPropInfoFormat(e.target.value)}
                       className="min-h-[150px] font-mono text-xs leading-relaxed"
                     />
                     <p className="text-xs text-muted-foreground mt-2">
-                      Available merge fields: <code className="bg-muted px-1 rounded">{"{proposal_to}"}</code>, <code className="bg-muted px-1 rounded">{"{address}"}</code>, <code className="bg-muted px-1 rounded">{"{city}"}</code>, <code className="bg-muted px-1 rounded">{"{state}"}</code>, <code className="bg-muted px-1 rounded">{"{zip_code}"}</code>, <code className="bg-muted px-1 rounded">{"{country_code}"}</code>, <code className="bg-muted px-1 rounded">{"{country_name}"}</code>, <code className="bg-muted px-1 rounded">{"{phone}"}</code>, <code className="bg-muted px-1 rounded">{"{email}"}</code>
+                      {tr("Available merge fields:")} <code className="bg-muted px-1 rounded">{"{proposal_to}"}</code>, <code className="bg-muted px-1 rounded">{"{address}"}</code>, <code className="bg-muted px-1 rounded">{"{city}"}</code>, <code className="bg-muted px-1 rounded">{"{state}"}</code>, <code className="bg-muted px-1 rounded">{"{zip_code}"}</code>, <code className="bg-muted px-1 rounded">{"{country_code}"}</code>, <code className="bg-muted px-1 rounded">{"{country_name}"}</code>, <code className="bg-muted px-1 rounded">{"{phone}"}</code>, <code className="bg-muted px-1 rounded">{"{email}"}</code>
                     </p>
                   </div>
                 </CardContent>
@@ -2712,26 +2713,26 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                 <CardHeader className="border-b bg-muted/30">
                   <div className="flex items-center gap-2">
                     <Target className="h-5 w-5 text-primary" />
-                    <CardTitle className="text-lg">Estimate Settings</CardTitle>
+                    <CardTitle className="text-lg">{tr("Estimate Settings")}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="p-6 space-y-6">
                   {/* Inputs Section */}
                   <div className="flex flex-col gap-6">
                     <div className="space-y-2">
-                      <Label className="text-sm font-semibold">Estimate Number Prefix</Label>
+                      <Label className="text-sm font-semibold">{tr("Estimate Number Prefix")}</Label>
                       <Input value={estPrefix} onChange={(e) => setEstPrefix(e.target.value)} className="max-w-md" />
                     </div>
                     <div className="space-y-2 pt-4 border-t">
-                      <Label className="text-sm font-semibold">Next estimate Number</Label>
+                      <Label className="text-sm font-semibold">{tr("Next estimate Number")}</Label>
                       <Input type="number" min={1} value={estNextNumber} onChange={(e) => setEstNextNumber(e.target.value)} className="max-w-md" />
                       <p className="text-xs text-muted-foreground">
-                        Next estimate will be <span className="font-mono font-semibold text-foreground">{numberPreview(estPrefix, estNextNumber, estNumberFormat)}</span>{" "}
-                        (Prefix + Number Format below + padding from Finance → General). Numbers already used in this company are skipped.
+                        {tr("Next estimate will be")} <span className="font-mono font-semibold text-foreground">{numberPreview(estPrefix, estNextNumber, estNumberFormat)}</span>{" "}
+                        {tr("(Prefix + Number Format below + padding from Finance → General). Numbers already used in this company are skipped.")}
                       </p>
                     </div>
                     <div className="space-y-2 pt-4 border-t">
-                      <Label className="text-sm font-semibold">Estimate Due After (days)</Label>
+                      <Label className="text-sm font-semibold">{tr("Estimate Due After (days)")}</Label>
                       <Input type="number" value={estDueAfter} onChange={(e) => setEstDueAfter(e.target.value)} className="max-w-md" />
                       <p className="text-xs text-muted-foreground">"Expiry Date" of a new estimate = estimate date + these days.</p>
                     </div>
@@ -2754,11 +2755,11 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                         <div className="flex items-center space-x-6 pt-1">
                           <div className="flex items-center space-x-2">
                             <Checkbox id={`${item.id}-yes`} checked={item.state === true} onCheckedChange={() => item.setState(true)} />
-                            <label htmlFor={`${item.id}-yes`} className="text-sm cursor-pointer select-none">Yes</label>
+                            <label htmlFor={`${item.id}-yes`} className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                           </div>
                           <div className="flex items-center space-x-2">
                             <Checkbox id={`${item.id}-no`} checked={item.state === false} onCheckedChange={() => item.setState(false)} />
-                            <label htmlFor={`${item.id}-no`} className="text-sm cursor-pointer select-none">No</label>
+                            <label htmlFor={`${item.id}-no`} className="text-sm cursor-pointer select-none">{tr("No")}</label>
                           </div>
                         </div>
                       </div>
@@ -2767,7 +2768,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
 
                   {/* Format Section */}
                   <div className="space-y-4 pt-6 border-t">
-                    <Label className="text-sm font-semibold">Estimate Number Format</Label>
+                    <Label className="text-sm font-semibold">{tr("Estimate Number Format")}</Label>
                     <div className="flex flex-col gap-3 pt-1">
                       {[
                         { id: "fmt-est-number", label: "Number Based (000001)", value: "number_based" },
@@ -2786,35 +2787,35 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                   {/* Pipeline Section */}
                   <div className="flex flex-col gap-6 pt-6 border-t">
                     <div className="space-y-2">
-                      <Label className="text-sm font-semibold">Pipeline limit per status{notAvailable("There is no pipeline (Kanban) view yet")}</Label>
+                      <Label className="text-sm font-semibold">{tr("Pipeline limit per status")}{notAvailable("There is no pipeline (Kanban) view yet")}</Label>
                       <Input type="number" value={estPipelineLimit} onChange={(e) => setEstPipelineLimit(e.target.value)} className="max-w-md" />
                     </div>
 
                     <div className="space-y-2 pt-4 border-t">
-                      <Label className="text-sm font-semibold">Default pipeline sort{notAvailable("There is no pipeline (Kanban) view yet")}</Label>
+                      <Label className="text-sm font-semibold">{tr("Default pipeline sort")}{notAvailable("There is no pipeline (Kanban) view yet")}</Label>
                       <Select value={estPipelineSort} onValueChange={setEstPipelineSort}>
                         <SelectTrigger className="max-w-md">
-                          <SelectValue placeholder="Select sort field" />
+                          <SelectValue placeholder={tr("Select sort field")} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="date_created">Date Created</SelectItem>
-                          <SelectItem value="pipeline_order">Pipeline Order</SelectItem>
-                          <SelectItem value="estimate_date">Estimate Date</SelectItem>
-                          <SelectItem value="expire_date">Expire Date</SelectItem>
+                          <SelectItem value="date_created">{tr("Date Created")}</SelectItem>
+                          <SelectItem value="pipeline_order">{tr("Pipeline Order")}</SelectItem>
+                          <SelectItem value="estimate_date">{tr("Estimate Date")}</SelectItem>
+                          <SelectItem value="expire_date">{tr("Expire Date")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
 
                     <div className="space-y-3 pt-4 border-t">
-                      <Label className="text-sm font-semibold text-muted-foreground bg-muted/30 px-2 py-1 rounded w-fit">Sort Order</Label>
+                      <Label className="text-sm font-semibold text-muted-foreground bg-muted/30 px-2 py-1 rounded w-fit">{tr("Sort Order")}</Label>
                       <div className="flex flex-col gap-3 pt-1">
                         <div className="flex items-center space-x-2">
                           <Checkbox id="est-order-asc" checked={estPipelineOrder === "asc"} onCheckedChange={() => setEstPipelineOrder("asc")} />
-                          <label htmlFor="est-order-asc" className="text-sm cursor-pointer select-none">Ascending</label>
+                          <label htmlFor="est-order-asc" className="text-sm cursor-pointer select-none">{tr("Ascending")}</label>
                         </div>
                         <div className="flex items-center space-x-2">
                           <Checkbox id="est-order-desc" checked={estPipelineOrder === "desc"} onCheckedChange={() => setEstPipelineOrder("desc")} />
-                          <label htmlFor="est-order-desc" className="text-sm cursor-pointer select-none">Descending</label>
+                          <label htmlFor="est-order-desc" className="text-sm cursor-pointer select-none">{tr("Descending")}</label>
                         </div>
                       </div>
                     </div>
@@ -2823,12 +2824,12 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                   {/* Textareas Section */}
                   <div className="flex flex-col gap-6 pt-6 border-t">
                     <div className="space-y-2">
-                      <Label className="text-sm font-semibold">Predefined Client Note</Label>
-                      <Textarea value={estClientNote} onChange={(e) => setEstClientNote(e.target.value)} className="min-h-[100px]" placeholder="Client note..." />
+                      <Label className="text-sm font-semibold">{tr("Predefined Client Note")}</Label>
+                      <Textarea value={estClientNote} onChange={(e) => setEstClientNote(e.target.value)} className="min-h-[100px]" placeholder={tr("Client note...")} />
                     </div>
                     <div className="space-y-2 pt-4 border-t">
-                      <Label className="text-sm font-semibold">Predefined Terms & Conditions</Label>
-                      <Textarea value={estTerms} onChange={(e) => setEstTerms(e.target.value)} className="min-h-[100px]" placeholder="Terms & conditions..." />
+                      <Label className="text-sm font-semibold">{tr("Predefined Terms & Conditions")}</Label>
+                      <Textarea value={estTerms} onChange={(e) => setEstTerms(e.target.value)} className="min-h-[100px]" placeholder={tr("Terms & conditions...")} />
                     </div>
                   </div>
                 </CardContent>
@@ -2840,14 +2841,14 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                 <CardHeader className="border-b bg-muted/30">
                   <div className="flex items-center gap-2">
                     <CreditCard className="h-5 w-5 text-primary" />
-                    <CardTitle className="text-lg">Credit Note Settings</CardTitle>
+                    <CardTitle className="text-lg">{tr("Credit Note Settings")}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="p-6 space-y-6">
                   {/* Inputs Section */}
                   <div className="flex flex-col gap-6">
                     <div className="space-y-2">
-                      <Label className="text-sm font-semibold">Credit Note Number Prefix</Label>
+                      <Label className="text-sm font-semibold">{tr("Credit Note Number Prefix")}</Label>
                       <Input value={cnPrefix} onChange={(e) => setCnPrefix(e.target.value)} className="max-w-md" />
                     </div>
                     <div className="space-y-2 pt-4 border-t">
@@ -2858,11 +2859,11 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                               <Info className="h-4 w-4 text-muted-foreground cursor-help" />
                             </TooltipTrigger>
                             <TooltipContent>
-                              <p>Set this field to 1 if you want to start from beginning</p>
+                              <p>{tr("Set this field to 1 if you want to start from beginning")}</p>
                             </TooltipContent>
                           </Tooltip>
                         </TooltipProvider>
-                        <Label className="text-sm font-semibold">Next Credit Note Number</Label>
+                        <Label className="text-sm font-semibold">{tr("Next Credit Note Number")}</Label>
                       </div>
                       <Input
                         type="number"
@@ -2872,15 +2873,15 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                         className="max-w-md"
                       />
                       <p className="text-xs text-muted-foreground">
-                        Next credit note will be <span className="font-mono font-semibold text-foreground">{numberPreview(cnPrefix, cnNextNumber, cnNumberFormat)}</span>{" "}
-                        (Prefix + Number Format below + padding from Finance → General). Numbers already used in this company are skipped.
+                        {tr("Next credit note will be")} <span className="font-mono font-semibold text-foreground">{numberPreview(cnPrefix, cnNextNumber, cnNumberFormat)}</span>{" "}
+                        {tr("(Prefix + Number Format below + padding from Finance → General). Numbers already used in this company are skipped.")}
                       </p>
                     </div>
                   </div>
 
                   {/* Format Section */}
                   <div className="space-y-4 pt-6 border-t">
-                    <Label className="text-sm font-semibold">Credit Note Number Format</Label>
+                    <Label className="text-sm font-semibold">{tr("Credit Note Number Format")}</Label>
                     <div className="flex flex-col gap-3 pt-1">
                       {[
                         { id: "fmt-cn-number", label: "Number Based (000001)", value: "number_based" },
@@ -2907,11 +2908,11 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                         <div className="flex items-center space-x-6 pt-1">
                           <div className="flex items-center space-x-2">
                             <Checkbox id={`${item.id}-yes`} checked={item.state === true} onCheckedChange={() => item.setState(true)} />
-                            <label htmlFor={`${item.id}-yes`} className="text-sm cursor-pointer select-none">Yes</label>
+                            <label htmlFor={`${item.id}-yes`} className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                           </div>
                           <div className="flex items-center space-x-2">
                             <Checkbox id={`${item.id}-no`} checked={item.state === false} onCheckedChange={() => item.setState(false)} />
-                            <label htmlFor={`${item.id}-no`} className="text-sm cursor-pointer select-none">No</label>
+                            <label htmlFor={`${item.id}-no`} className="text-sm cursor-pointer select-none">{tr("No")}</label>
                           </div>
                         </div>
                       </div>
@@ -2921,12 +2922,12 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                   {/* Textareas Section */}
                   <div className="flex flex-col gap-6 pt-6 border-t">
                     <div className="space-y-2">
-                      <Label className="text-sm font-semibold">Predefined Client Note</Label>
-                      <Textarea value={cnClientNote} onChange={(e) => setCnClientNote(e.target.value)} className="min-h-[100px]" placeholder="Client note..." />
+                      <Label className="text-sm font-semibold">{tr("Predefined Client Note")}</Label>
+                      <Textarea value={cnClientNote} onChange={(e) => setCnClientNote(e.target.value)} className="min-h-[100px]" placeholder={tr("Client note...")} />
                     </div>
                     <div className="space-y-2 pt-4 border-t">
-                      <Label className="text-sm font-semibold">Predefined Terms & Conditions</Label>
-                      <Textarea value={cnTerms} onChange={(e) => setCnTerms(e.target.value)} className="min-h-[100px]" placeholder="Terms & conditions..." />
+                      <Label className="text-sm font-semibold">{tr("Predefined Terms & Conditions")}</Label>
+                      <Textarea value={cnTerms} onChange={(e) => setCnTerms(e.target.value)} className="min-h-[100px]" placeholder={tr("Terms & conditions...")} />
                     </div>
                   </div>
                 </CardContent>
@@ -2938,7 +2939,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                 <CardHeader className="border-b bg-muted/30">
                   <div className="flex items-center gap-2">
                     <RefreshCw className="h-5 w-5 text-primary" />
-                    <CardTitle className="text-lg">Subscription Settings</CardTitle>
+                    <CardTitle className="text-lg">{tr("Subscription Settings")}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="p-6 space-y-6">
@@ -2952,20 +2953,20 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                               <Info className="h-4 w-4 text-muted-foreground cursor-help" />
                             </TooltipTrigger>
                             <TooltipContent>
-                              <p>This option is valid only for the customer primary contact.</p>
+                              <p>{tr("This option is valid only for the customer primary contact.")}</p>
                             </TooltipContent>
                           </Tooltip>
                         </TooltipProvider>
-                        <Label className="text-sm font-semibold">Show subscriptions in customers area?{notAvailable("Customer portal subscriptions are not live yet")}</Label>
+                        <Label className="text-sm font-semibold">{tr("Show subscriptions in customers area?")}{notAvailable("Customer portal subscriptions are not live yet")}</Label>
                       </div>
                       <div className="flex items-center space-x-6 pt-1">
                         <div className="flex items-center space-x-2">
                           <Checkbox id="sub-show-yes" checked={subShowInCustomerArea === true} onCheckedChange={() => setSubShowInCustomerArea(true)} />
-                          <label htmlFor="sub-show-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                          <label htmlFor="sub-show-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                         </div>
                         <div className="flex items-center space-x-2">
                           <Checkbox id="sub-show-no" checked={subShowInCustomerArea === false} onCheckedChange={() => setSubShowInCustomerArea(false)} />
-                          <label htmlFor="sub-show-no" className="text-sm cursor-pointer select-none">No</label>
+                          <label htmlFor="sub-show-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                         </div>
                       </div>
                     </div>
@@ -2973,7 +2974,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
 
                   {/* Payment Succeeded Actions */}
                   <div className="space-y-4 pt-6 border-t">
-                    <Label className="text-sm font-semibold">After subscription payment is succeeded{notAvailable("Subscriptions are not charged through Stripe yet, so no payment event happens")}</Label>
+                    <Label className="text-sm font-semibold">{tr("After subscription payment is succeeded")}{notAvailable("Subscriptions are not charged through Stripe yet, so no payment event happens")}</Label>
                     <div className="flex flex-col gap-3 pt-1">
                       {[
                         { id: "sub-act-both", label: "Send Invoice and Payment Receipt", value: "send_both" },
@@ -2992,12 +2993,12 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                   {/* Email Template Info */}
                   <div className="pt-6 border-t">
                     <div className="space-y-1">
-                      <Label className="text-sm font-semibold">Email Template</Label>
+                      <Label className="text-sm font-semibold">{tr("Email Template")}</Label>
                       <div className="flex items-center gap-2 p-3 bg-muted/30 border rounded-md">
                         <Mail className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-sm font-medium">Subscription Payment Succeeded</span>
+                        <span className="text-sm font-medium">{tr("Subscription Payment Succeeded")}</span>
                       </div>
-                      <p className="text-xs text-muted-foreground">This template will be sent after a successful payment once Stripe subscription billing is connected.</p>
+                      <p className="text-xs text-muted-foreground">{tr("This template will be sent after a successful payment once Stripe subscription billing is connected.")}</p>
                     </div>
                   </div>
                 </CardContent>
@@ -3009,17 +3010,17 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                 <CardHeader className="border-b bg-muted/30">
                   <div className="flex items-center gap-2">
                     <CreditCard className="h-5 w-5 text-primary" />
-                    <CardTitle className="text-lg">Payment Gateways</CardTitle>
+                    <CardTitle className="text-lg">{tr("Payment Gateways")}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="p-0 overflow-hidden w-full max-w-full min-w-0">
                   <Tabs value={gatewaySubTab} onValueChange={setGatewaySubTab} className="flex flex-col min-h-[500px] w-full max-w-full min-w-0">
                     {/* Mobile/Tablet: Quick Dropdown Selector */}
                     <div className="md:hidden p-3 bg-muted/20 border-b">
-                      <Label className="text-xs text-muted-foreground font-semibold mb-1.5 block">Select Payment Gateway</Label>
+                      <Label className="text-xs text-muted-foreground font-semibold mb-1.5 block">{tr("Select Payment Gateway")}</Label>
                       <Select value={gatewaySubTab} onValueChange={setGatewaySubTab}>
                         <SelectTrigger className="w-full h-9 bg-background">
-                          <SelectValue placeholder="Select gateway" />
+                          <SelectValue placeholder={tr("Select gateway")} />
                         </SelectTrigger>
                         <SelectContent>
                           {PAYMENT_GATEWAYS.map((sub) => (
@@ -3076,37 +3077,37 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                     <div className="flex-1 p-6">
                       <TabsContent value="general" className="mt-0 space-y-8">
                         <div className="space-y-1">
-                          <h4 className="text-sm font-bold uppercase tracking-wider text-primary">General Settings</h4>
-                          <p className="text-xs text-muted-foreground">Global payment gateway configurations</p>
+                          <h4 className="text-sm font-bold uppercase tracking-wider text-primary">{tr("General Settings")}</h4>
+                          <p className="text-xs text-muted-foreground">{tr("Global payment gateway configurations")}</p>
                         </div>
 
                         <div className="flex flex-col gap-6 pt-6 border-t">
                           {/* Notification Toggle */}
                           <div className="flex flex-col gap-2">
-                            <Label className="text-sm font-semibold">Receive notification when customer pay invoice (built-in)</Label>
+                            <Label className="text-sm font-semibold">{tr("Receive notification when customer pay invoice (built-in)")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="gate-notify-yes" checked={gateNotifyOnPayment === true} onCheckedChange={() => setGateNotifyOnPayment(true)} />
-                                <label htmlFor="gate-notify-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="gate-notify-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="gate-notify-no" checked={gateNotifyOnPayment === false} onCheckedChange={() => setGateNotifyOnPayment(false)} />
-                                <label htmlFor="gate-notify-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="gate-notify-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
 
                           {/* Modify Amount Toggle */}
                           <div className="flex flex-col gap-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Allow customer to modify the amount to pay (for online payments)</Label>
+                            <Label className="text-sm font-semibold">{tr("Allow customer to modify the amount to pay (for online payments)")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="gate-mod-yes" checked={gateAllowModifyAmount === true} onCheckedChange={() => setGateAllowModifyAmount(true)} />
-                                <label htmlFor="gate-mod-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="gate-mod-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="gate-mod-no" checked={gateAllowModifyAmount === false} onCheckedChange={() => setGateAllowModifyAmount(false)} />
-                                <label htmlFor="gate-mod-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="gate-mod-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
@@ -3119,14 +3120,13 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                             <div className="flex items-start gap-3">
                               <Info className="h-5 w-5 text-primary shrink-0 mt-0.5" />
                               <p className="text-xs leading-relaxed">
-                                <span className="font-bold text-primary">SSL is required</span> if you're using the Authorize.Net AIM payment API.
-                                Authorize.net only supports 1 currency per account. Make sure you add only 1 currency associated with your Authorize account in the currencies field.
+                                <span className="font-bold text-primary">{tr("SSL is required")}</span> {tr("if you're using the Authorize.Net AIM payment API. Authorize.net only supports 1 currency per account. Make sure you add only 1 currency associated with your Authorize account in the currencies field.")}
                               </p>
                             </div>
                             <div className="flex items-start gap-3 pt-3 border-t border-primary/10">
                               <ShieldCheck className="h-5 w-5 text-primary shrink-0 mt-0.5" />
                               <p className="text-xs leading-relaxed">
-                                If you are enabling test mode, make sure to set test credentials from
+                                {tr("If you are enabling test mode, make sure to set test credentials from")}
                                 <a href="https://sandbox.authorize.net" target="_blank" rel="noopener noreferrer" className="text-primary font-bold hover:underline mx-1">https://sandbox.authorize.net</a>
                               </p>
                             </div>
@@ -3135,8 +3135,8 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                           <div className="flex items-center gap-2 p-3 bg-muted/30 border rounded-md">
                             <Globe className="h-4 w-4 text-muted-foreground" />
                             <p className="text-xs font-medium">
-                              <span className="text-muted-foreground mr-2">Currently supported currencies:</span>
-                              USD, CAD, CHF, DKK, EUR, GBP, NOK, PLN, SEK, AUD, NZD
+                              <span className="text-muted-foreground mr-2">{tr("Currently supported currencies:")}</span>
+                              {tr("USD, CAD, CHF, DKK, EUR, GBP, NOK, PLN, SEK, AUD, NZD")}
                             </p>
                           </div>
                         </div>
@@ -3144,82 +3144,82 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                         <div className="flex flex-col gap-6 pt-2">
                           {/* Active Toggle */}
                           <div className="flex flex-col gap-2">
-                            <Label className="text-sm font-semibold">Active</Label>
+                            <Label className="text-sm font-semibold">{tr("Active")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="auth-active-yes" checked={authActive === true} onCheckedChange={() => setAuthActive(true)} />
-                                <label htmlFor="auth-active-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="auth-active-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="auth-active-no" checked={authActive === false} onCheckedChange={() => setAuthActive(false)} />
-                                <label htmlFor="auth-active-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="auth-active-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
 
                           {/* Label Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Label</Label>
+                            <Label className="text-sm font-semibold">{tr("Label")}</Label>
                             <Input value={authLabel} onChange={(e) => setAuthLabel(e.target.value)} className="max-w-md" />
                           </div>
 
                           {/* Public Key Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Public Key</Label>
-                            <Input type="password" value={authPublicKey} onChange={(e) => setAuthPublicKey(e.target.value)} className="max-w-md" placeholder="Enter Public Key" />
+                            <Label className="text-sm font-semibold">{tr("Public Key")}</Label>
+                            <Input type="password" value={authPublicKey} onChange={(e) => setAuthPublicKey(e.target.value)} className="max-w-md" placeholder={tr("Enter Public Key")} />
                           </div>
 
                           {/* API Login ID Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">API Login ID</Label>
-                            <Input value={authLoginId} onChange={(e) => setAuthLoginId(e.target.value)} className="max-w-md" placeholder="Enter API Login ID" />
+                            <Label className="text-sm font-semibold">{tr("API Login ID")}</Label>
+                            <Input value={authLoginId} onChange={(e) => setAuthLoginId(e.target.value)} className="max-w-md" placeholder={tr("Enter API Login ID")} />
                           </div>
 
                           {/* API Transaction ID Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">API Transaction ID</Label>
-                            <Input value={authTxId} onChange={(e) => setAuthTxId(e.target.value)} className="max-w-md" placeholder="Enter API Transaction ID" />
+                            <Label className="text-sm font-semibold">{tr("API Transaction ID")}</Label>
+                            <Input value={authTxId} onChange={(e) => setAuthTxId(e.target.value)} className="max-w-md" placeholder={tr("Enter API Transaction ID")} />
                           </div>
 
                           {/* Description Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Gateway Dashbord Payment Description</Label>
+                            <Label className="text-sm font-semibold">{tr("Gateway Dashbord Payment Description")}</Label>
                             <Input value={authDesc} onChange={(e) => setAuthDesc(e.target.value)} className="max-w-md" />
                             <p className="text-[10px] text-muted-foreground">{`Available Merge Field: {invoice_number}`}</p>
                           </div>
 
                           {/* Currency Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Currency</Label>
+                            <Label className="text-sm font-semibold">{tr("Currency")}</Label>
                             <Input value={authCurrency} onChange={(e) => setAuthCurrency(e.target.value)} className="max-w-md w-32" maxLength={3} />
                           </div>
 
                           {/* Test Mode Toggle */}
                           <div className="flex flex-col gap-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Enable Test Mode</Label>
+                            <Label className="text-sm font-semibold">{tr("Enable Test Mode")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="auth-test-yes" checked={authTestMode === true} onCheckedChange={() => setAuthTestMode(true)} />
-                                <label htmlFor="auth-test-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="auth-test-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="auth-test-no" checked={authTestMode === false} onCheckedChange={() => setAuthTestMode(false)} />
-                                <label htmlFor="auth-test-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="auth-test-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
 
                           {/* Default Toggle */}
                           <div className="flex flex-col gap-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Selected by default on invoice</Label>
+                            <Label className="text-sm font-semibold">{tr("Selected by default on invoice")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="auth-def-yes" checked={authDefault === true} onCheckedChange={() => setAuthDefault(true)} />
-                                <label htmlFor="auth-def-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="auth-def-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="auth-def-no" checked={authDefault === false} onCheckedChange={() => setAuthDefault(false)} />
-                                <label htmlFor="auth-def-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="auth-def-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
@@ -3231,91 +3231,91 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                         <div className="flex flex-col gap-6 pt-2">
                           {/* Active Toggle */}
                           <div className="flex flex-col gap-2">
-                            <Label className="text-sm font-semibold">Active</Label>
+                            <Label className="text-sm font-semibold">{tr("Active")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="im-active-yes" checked={imActive === true} onCheckedChange={() => setImActive(true)} />
-                                <label htmlFor="im-active-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="im-active-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="im-active-no" checked={imActive === false} onCheckedChange={() => setImActive(false)} />
-                                <label htmlFor="im-active-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="im-active-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
 
                           {/* Label Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Label</Label>
+                            <Label className="text-sm font-semibold">{tr("Label")}</Label>
                             <Input value={imLabel} onChange={(e) => setImLabel(e.target.value)} className="max-w-md" />
                           </div>
 
                           {/* Fixed Fee Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Fixed Fee</Label>
+                            <Label className="text-sm font-semibold">{tr("Fixed Fee")}</Label>
                             <Input value={imFixedFee} onChange={(e) => setImFixedFee(e.target.value)} className="max-w-md" />
                           </div>
 
                           {/* Percentage Fee Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Percentage Fee</Label>
+                            <Label className="text-sm font-semibold">{tr("Percentage Fee")}</Label>
                             <Input value={imPercFee} onChange={(e) => setImPercFee(e.target.value)} className="max-w-md" />
                           </div>
 
                           {/* Private API Key Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Private API Key</Label>
-                            <Input type="password" value={imApiKey} onChange={(e) => setImApiKey(e.target.value)} className="max-w-md" placeholder="Enter Private API Key" />
+                            <Label className="text-sm font-semibold">{tr("Private API Key")}</Label>
+                            <Input type="password" value={imApiKey} onChange={(e) => setImApiKey(e.target.value)} className="max-w-md" placeholder={tr("Enter Private API Key")} />
                           </div>
 
                           {/* Private Auth Token Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Private Auth Token</Label>
-                            <Input type="password" value={imAuthToken} onChange={(e) => setImAuthToken(e.target.value)} className="max-w-md" placeholder="Enter Private Auth Token" />
+                            <Label className="text-sm font-semibold">{tr("Private Auth Token")}</Label>
+                            <Input type="password" value={imAuthToken} onChange={(e) => setImAuthToken(e.target.value)} className="max-w-md" placeholder={tr("Enter Private Auth Token")} />
                           </div>
 
                           {/* Description Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Gateway Dashbord Payment Description</Label>
+                            <Label className="text-sm font-semibold">{tr("Gateway Dashbord Payment Description")}</Label>
                             <Input value={imDesc} onChange={(e) => setImDesc(e.target.value)} className="max-w-md" />
                             <p className="text-[10px] text-muted-foreground">{`Available Merge Field: {invoice_number}`}</p>
                           </div>
 
                           {/* Currencies - Non-writable */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Currencies (coma separated)</Label>
+                            <Label className="text-sm font-semibold">{tr("Currencies (coma separated)")}</Label>
                             <div className="max-w-md p-2 bg-muted/50 border rounded-md text-sm text-muted-foreground select-none">
-                              INR
+                              {tr("INR")}
                             </div>
-                            <p className="text-[10px] text-muted-foreground italic">This field is not writable (Supports INR only).</p>
+                            <p className="text-[10px] text-muted-foreground italic">{tr("This field is not writable (Supports INR only).")}</p>
                           </div>
 
                           {/* Test Mode Toggle */}
                           <div className="flex flex-col gap-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Enable Test Mode</Label>
+                            <Label className="text-sm font-semibold">{tr("Enable Test Mode")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="im-test-yes" checked={imTestMode === true} onCheckedChange={() => setImTestMode(true)} />
-                                <label htmlFor="im-test-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="im-test-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="im-test-no" checked={imTestMode === false} onCheckedChange={() => setImTestMode(false)} />
-                                <label htmlFor="im-test-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="im-test-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
 
                           {/* Default Toggle */}
                           <div className="flex flex-col gap-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Selected by default on invoice</Label>
+                            <Label className="text-sm font-semibold">{tr("Selected by default on invoice")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="im-def-yes" checked={imDefault === true} onCheckedChange={() => setImDefault(true)} />
-                                <label htmlFor="im-def-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="im-def-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="im-def-no" checked={imDefault === false} onCheckedChange={() => setImDefault(false)} />
-                                <label htmlFor="im-def-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="im-def-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
@@ -3326,70 +3326,70 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                         <div className="flex flex-col gap-6 pt-2">
                           {/* Active Toggle */}
                           <div className="flex flex-col gap-2">
-                            <Label className="text-sm font-semibold">Active</Label>
+                            <Label className="text-sm font-semibold">{tr("Active")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="mol-active-yes" checked={mollieActive === true} onCheckedChange={() => setMollieActive(true)} />
-                                <label htmlFor="mol-active-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="mol-active-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="mol-active-no" checked={mollieActive === false} onCheckedChange={() => setMollieActive(false)} />
-                                <label htmlFor="mol-active-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="mol-active-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
 
                           {/* Label Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Label</Label>
+                            <Label className="text-sm font-semibold">{tr("Label")}</Label>
                             <Input value={mollieLabel} onChange={(e) => setMollieLabel(e.target.value)} className="max-w-md" />
                           </div>
 
                           {/* API Key Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">API Key</Label>
-                            <Input type="password" value={mollieApiKey} onChange={(e) => setMollieApiKey(e.target.value)} className="max-w-md" placeholder="Enter Mollie API Key" />
+                            <Label className="text-sm font-semibold">{tr("API Key")}</Label>
+                            <Input type="password" value={mollieApiKey} onChange={(e) => setMollieApiKey(e.target.value)} className="max-w-md" placeholder={tr("Enter Mollie API Key")} />
                           </div>
 
                           {/* Description Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Gateway Dashbord Payment Description</Label>
+                            <Label className="text-sm font-semibold">{tr("Gateway Dashbord Payment Description")}</Label>
                             <Input value={mollieDesc} onChange={(e) => setMollieDesc(e.target.value)} className="max-w-md" />
                             <p className="text-[10px] text-muted-foreground">{`Available Merge Field: {invoice_number}`}</p>
                           </div>
 
                           {/* Currency Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Currency</Label>
+                            <Label className="text-sm font-semibold">{tr("Currency")}</Label>
                             <Input value={mollieCurrency} onChange={(e) => setMollieCurrency(e.target.value)} className="max-w-md w-32" maxLength={3} />
                           </div>
 
                           {/* Test Mode Toggle */}
                           <div className="flex flex-col gap-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Enable Test Mode</Label>
+                            <Label className="text-sm font-semibold">{tr("Enable Test Mode")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="mol-test-yes" checked={mollieTestMode === true} onCheckedChange={() => setMollieTestMode(true)} />
-                                <label htmlFor="mol-test-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="mol-test-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="mol-test-no" checked={mollieTestMode === false} onCheckedChange={() => setMollieTestMode(false)} />
-                                <label htmlFor="mol-test-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="mol-test-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
 
                           {/* Default Toggle */}
                           <div className="flex flex-col gap-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Selected by default on invoice</Label>
+                            <Label className="text-sm font-semibold">{tr("Selected by default on invoice")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="mol-def-yes" checked={mollieDefault === true} onCheckedChange={() => setMollieDefault(true)} />
-                                <label htmlFor="mol-def-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="mol-def-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="mol-def-no" checked={mollieDefault === false} onCheckedChange={() => setMollieDefault(false)} />
-                                <label htmlFor="mol-def-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="mol-def-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
@@ -3400,90 +3400,90 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                         <div className="flex flex-col gap-6 pt-2">
                           {/* Active Toggle */}
                           <div className="flex flex-col gap-2">
-                            <Label className="text-sm font-semibold">Active</Label>
+                            <Label className="text-sm font-semibold">{tr("Active")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="brain-active-yes" checked={brainActive === true} onCheckedChange={() => setBrainActive(true)} />
-                                <label htmlFor="brain-active-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="brain-active-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="brain-active-no" checked={brainActive === false} onCheckedChange={() => setBrainActive(false)} />
-                                <label htmlFor="brain-active-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="brain-active-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
 
                           {/* Label Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Label</Label>
+                            <Label className="text-sm font-semibold">{tr("Label")}</Label>
                             <Input value={brainLabel} onChange={(e) => setBrainLabel(e.target.value)} className="max-w-md" />
                           </div>
 
                           {/* Merchant ID Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Merchant ID</Label>
-                            <Input value={brainMerchantId} onChange={(e) => setBrainMerchantId(e.target.value)} className="max-w-md" placeholder="Enter Merchant ID" />
+                            <Label className="text-sm font-semibold">{tr("Merchant ID")}</Label>
+                            <Input value={brainMerchantId} onChange={(e) => setBrainMerchantId(e.target.value)} className="max-w-md" placeholder={tr("Enter Merchant ID")} />
                           </div>
 
                           {/* Public Key Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Public Key</Label>
-                            <Input value={brainPublicKey} onChange={(e) => setBrainPublicKey(e.target.value)} className="max-w-md" placeholder="Enter Public Key" />
+                            <Label className="text-sm font-semibold">{tr("Public Key")}</Label>
+                            <Input value={brainPublicKey} onChange={(e) => setBrainPublicKey(e.target.value)} className="max-w-md" placeholder={tr("Enter Public Key")} />
                           </div>
 
                           {/* Private Key Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Private Key</Label>
-                            <Input type="password" value={brainPrivateKey} onChange={(e) => setBrainPrivateKey(e.target.value)} className="max-w-md" placeholder="Enter Private Key" />
+                            <Label className="text-sm font-semibold">{tr("Private Key")}</Label>
+                            <Input type="password" value={brainPrivateKey} onChange={(e) => setBrainPrivateKey(e.target.value)} className="max-w-md" placeholder={tr("Enter Private Key")} />
                           </div>
 
                           {/* Currencies Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Currencies (coma separated)</Label>
+                            <Label className="text-sm font-semibold">{tr("Currencies (coma separated)")}</Label>
                             <Input value={brainCurrencies} onChange={(e) => setBrainCurrencies(e.target.value)} className="max-w-md" />
                           </div>
 
                           {/* PayPal Toggle */}
                           <div className="flex flex-col gap-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Enable PayPal Payments</Label>
+                            <Label className="text-sm font-semibold">{tr("Enable PayPal Payments")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="brain-paypal-yes" checked={brainPaypal === true} onCheckedChange={() => setBrainPaypal(true)} />
-                                <label htmlFor="brain-paypal-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="brain-paypal-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="brain-paypal-no" checked={brainPaypal === false} onCheckedChange={() => setBrainPaypal(false)} />
-                                <label htmlFor="brain-paypal-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="brain-paypal-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
 
                           {/* Test Mode Toggle */}
                           <div className="flex flex-col gap-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Enable Test Mode</Label>
+                            <Label className="text-sm font-semibold">{tr("Enable Test Mode")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="brain-test-yes" checked={brainTestMode === true} onCheckedChange={() => setBrainTestMode(true)} />
-                                <label htmlFor="brain-test-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="brain-test-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="brain-test-no" checked={brainTestMode === false} onCheckedChange={() => setBrainTestMode(false)} />
-                                <label htmlFor="brain-test-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="brain-test-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
 
                           {/* Default Toggle */}
                           <div className="flex flex-col gap-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Selected by default on invoice</Label>
+                            <Label className="text-sm font-semibold">{tr("Selected by default on invoice")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="brain-def-yes" checked={brainDefault === true} onCheckedChange={() => setBrainDefault(true)} />
-                                <label htmlFor="brain-def-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="brain-def-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="brain-def-no" checked={brainDefault === false} onCheckedChange={() => setBrainDefault(false)} />
-                                <label htmlFor="brain-def-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="brain-def-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
@@ -3494,88 +3494,88 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                         <div className="flex flex-col gap-6 pt-2">
                           {/* Active Toggle */}
                           <div className="flex flex-col gap-2">
-                            <Label className="text-sm font-semibold">Active</Label>
+                            <Label className="text-sm font-semibold">{tr("Active")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="ppsmart-active-yes" checked={ppSmartActive === true} onCheckedChange={() => setPpSmartActive(true)} />
-                                <label htmlFor="ppsmart-active-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="ppsmart-active-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="ppsmart-active-no" checked={ppSmartActive === false} onCheckedChange={() => setPpSmartActive(false)} />
-                                <label htmlFor="ppsmart-active-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="ppsmart-active-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
 
                           {/* Label Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Label</Label>
+                            <Label className="text-sm font-semibold">{tr("Label")}</Label>
                             <Input value={ppSmartLabel} onChange={(e) => setPpSmartLabel(e.target.value)} className="max-w-md" />
                           </div>
 
                           {/* Fixed Fee Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Fixed Fee</Label>
+                            <Label className="text-sm font-semibold">{tr("Fixed Fee")}</Label>
                             <Input value={ppSmartFixedFee} onChange={(e) => setPpSmartFixedFee(e.target.value)} className="max-w-md" />
                           </div>
 
                           {/* Percentage Fee Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Percentage Fee</Label>
+                            <Label className="text-sm font-semibold">{tr("Percentage Fee")}</Label>
                             <Input value={ppSmartPercFee} onChange={(e) => setPpSmartPercFee(e.target.value)} className="max-w-md" />
                           </div>
 
                           {/* Client ID Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Client ID</Label>
-                            <Input value={ppSmartClientId} onChange={(e) => setPpSmartClientId(e.target.value)} className="max-w-md" placeholder="Enter Client ID" />
+                            <Label className="text-sm font-semibold">{tr("Client ID")}</Label>
+                            <Input value={ppSmartClientId} onChange={(e) => setPpSmartClientId(e.target.value)} className="max-w-md" placeholder={tr("Enter Client ID")} />
                           </div>
 
                           {/* Secret Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Secret</Label>
-                            <Input type="password" value={ppSmartSecret} onChange={(e) => setPpSmartSecret(e.target.value)} className="max-w-md" placeholder="Enter Secret" />
+                            <Label className="text-sm font-semibold">{tr("Secret")}</Label>
+                            <Input type="password" value={ppSmartSecret} onChange={(e) => setPpSmartSecret(e.target.value)} className="max-w-md" placeholder={tr("Enter Secret")} />
                           </div>
 
                           {/* Description Textarea */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Gateway Dashbord Payment Description</Label>
+                            <Label className="text-sm font-semibold">{tr("Gateway Dashbord Payment Description")}</Label>
                             <Textarea value={ppSmartDesc} onChange={(e) => setPpSmartDesc(e.target.value)} className="min-h-[80px]" />
                             <p className="text-[10px] text-muted-foreground">{`Available Merge Field: {invoice_number}`}</p>
                           </div>
 
                           {/* Currencies Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Currencies (coma separated)</Label>
+                            <Label className="text-sm font-semibold">{tr("Currencies (coma separated)")}</Label>
                             <Input value={ppSmartCurrencies} onChange={(e) => setPpSmartCurrencies(e.target.value)} className="max-w-md" />
                           </div>
 
                           {/* Test Mode Toggle */}
                           <div className="flex flex-col gap-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Enable Test Mode</Label>
+                            <Label className="text-sm font-semibold">{tr("Enable Test Mode")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="ppsmart-test-yes" checked={ppSmartTestMode === true} onCheckedChange={() => setPpSmartTestMode(true)} />
-                                <label htmlFor="ppsmart-test-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="ppsmart-test-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="ppsmart-test-no" checked={ppSmartTestMode === false} onCheckedChange={() => setPpSmartTestMode(false)} />
-                                <label htmlFor="ppsmart-test-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="ppsmart-test-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
 
                           {/* Default Toggle */}
                           <div className="flex flex-col gap-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Selected by default on invoice</Label>
+                            <Label className="text-sm font-semibold">{tr("Selected by default on invoice")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="ppsmart-def-yes" checked={ppSmartDefault === true} onCheckedChange={() => setPpSmartDefault(true)} />
-                                <label htmlFor="ppsmart-def-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="ppsmart-def-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="ppsmart-def-no" checked={ppSmartDefault === false} onCheckedChange={() => setPpSmartDefault(false)} />
-                                <label htmlFor="ppsmart-def-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="ppsmart-def-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
@@ -3586,94 +3586,94 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                         <div className="flex flex-col gap-6 pt-2">
                           {/* Active Toggle */}
                           <div className="flex flex-col gap-2">
-                            <Label className="text-sm font-semibold">Active</Label>
+                            <Label className="text-sm font-semibold">{tr("Active")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="pp-active-yes" checked={ppActive === true} onCheckedChange={() => setPpActive(true)} />
-                                <label htmlFor="pp-active-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="pp-active-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="pp-active-no" checked={ppActive === false} onCheckedChange={() => setPpActive(false)} />
-                                <label htmlFor="pp-active-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="pp-active-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
 
                           {/* Label Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Label</Label>
+                            <Label className="text-sm font-semibold">{tr("Label")}</Label>
                             <Input value={ppLabel} onChange={(e) => setPpLabel(e.target.value)} className="max-w-md" />
                           </div>
 
                           {/* Fixed Fee Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Fixed Fee</Label>
+                            <Label className="text-sm font-semibold">{tr("Fixed Fee")}</Label>
                             <Input value={ppFixedFee} onChange={(e) => setPpFixedFee(e.target.value)} className="max-w-md" />
                           </div>
 
                           {/* Percentage Fee Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Percentage Fee</Label>
+                            <Label className="text-sm font-semibold">{tr("Percentage Fee")}</Label>
                             <Input value={ppPercFee} onChange={(e) => setPpPercFee(e.target.value)} className="max-w-md" />
                           </div>
 
                           {/* API Username Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">PayPal API Username</Label>
-                            <Input value={ppUsername} onChange={(e) => setPpUsername(e.target.value)} className="max-w-md" placeholder="Enter API Username" />
+                            <Label className="text-sm font-semibold">{tr("PayPal API Username")}</Label>
+                            <Input value={ppUsername} onChange={(e) => setPpUsername(e.target.value)} className="max-w-md" placeholder={tr("Enter API Username")} />
                           </div>
 
                           {/* API Password Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">PayPal API Password</Label>
-                            <Input type="password" value={ppPassword} onChange={(e) => setPpPassword(e.target.value)} className="max-w-md" placeholder="Enter API Password" />
+                            <Label className="text-sm font-semibold">{tr("PayPal API Password")}</Label>
+                            <Input type="password" value={ppPassword} onChange={(e) => setPpPassword(e.target.value)} className="max-w-md" placeholder={tr("Enter API Password")} />
                           </div>
 
                           {/* API Signature Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">API Signature</Label>
-                            <Input value={ppSignature} onChange={(e) => setPpSignature(e.target.value)} className="max-w-md" placeholder="Enter API Signature" />
+                            <Label className="text-sm font-semibold">{tr("API Signature")}</Label>
+                            <Input value={ppSignature} onChange={(e) => setPpSignature(e.target.value)} className="max-w-md" placeholder={tr("Enter API Signature")} />
                           </div>
 
                           {/* Description Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Gateway Dashbord Payment Description</Label>
+                            <Label className="text-sm font-semibold">{tr("Gateway Dashbord Payment Description")}</Label>
                             <Input value={ppDesc} onChange={(e) => setPpDesc(e.target.value)} className="max-w-md" />
                             <p className="text-[10px] text-muted-foreground">{`Available Merge Field: {invoice_number}`}</p>
                           </div>
 
                           {/* Currencies Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Currencies (coma separated)</Label>
+                            <Label className="text-sm font-semibold">{tr("Currencies (coma separated)")}</Label>
                             <Input value={ppCurrencies} onChange={(e) => setPpCurrencies(e.target.value)} className="max-w-md" />
                           </div>
 
                           {/* Test Mode Toggle */}
                           <div className="flex flex-col gap-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Enable Test Mode</Label>
+                            <Label className="text-sm font-semibold">{tr("Enable Test Mode")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="pp-test-yes" checked={ppTestMode === true} onCheckedChange={() => setPpTestMode(true)} />
-                                <label htmlFor="pp-test-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="pp-test-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="pp-test-no" checked={ppTestMode === false} onCheckedChange={() => setPpTestMode(false)} />
-                                <label htmlFor="pp-test-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="pp-test-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
 
                           {/* Default Toggle */}
                           <div className="flex flex-col gap-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Selected by default on invoice</Label>
+                            <Label className="text-sm font-semibold">{tr("Selected by default on invoice")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="pp-def-yes" checked={ppDefault === true} onCheckedChange={() => setPpDefault(true)} />
-                                <label htmlFor="pp-def-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="pp-def-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="pp-def-no" checked={ppDefault === false} onCheckedChange={() => setPpDefault(false)} />
-                                <label htmlFor="pp-def-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="pp-def-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
@@ -3684,88 +3684,88 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                         <div className="flex flex-col gap-6 pt-2">
                           {/* Active Toggle */}
                           <div className="flex flex-col gap-2">
-                            <Label className="text-sm font-semibold">Active</Label>
+                            <Label className="text-sm font-semibold">{tr("Active")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="payu-active-yes" checked={payuActive === true} onCheckedChange={() => setPayuActive(true)} />
-                                <label htmlFor="payu-active-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="payu-active-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="payu-active-no" checked={payuActive === false} onCheckedChange={() => setPayuActive(false)} />
-                                <label htmlFor="payu-active-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="payu-active-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
 
                           {/* Label Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Label</Label>
+                            <Label className="text-sm font-semibold">{tr("Label")}</Label>
                             <Input value={payuLabel} onChange={(e) => setPayuLabel(e.target.value)} className="max-w-md" />
                           </div>
 
                           {/* Fixed Fee Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Fixed Fee</Label>
+                            <Label className="text-sm font-semibold">{tr("Fixed Fee")}</Label>
                             <Input value={payuFixedFee} onChange={(e) => setPayuFixedFee(e.target.value)} className="max-w-md" />
                           </div>
 
                           {/* Percentage Fee Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Percentage Fee</Label>
+                            <Label className="text-sm font-semibold">{tr("Percentage Fee")}</Label>
                             <Input value={payuPercFee} onChange={(e) => setPayuPercFee(e.target.value)} className="max-w-md" />
                           </div>
 
                           {/* PayU Key Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">PayU Money Key</Label>
-                            <Input value={payuKey} onChange={(e) => setPayuKey(e.target.value)} className="max-w-md" placeholder="Enter PayU Key" />
+                            <Label className="text-sm font-semibold">{tr("PayU Money Key")}</Label>
+                            <Input value={payuKey} onChange={(e) => setPayuKey(e.target.value)} className="max-w-md" placeholder={tr("Enter PayU Key")} />
                           </div>
 
                           {/* PayU Salt Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">PayU Money Salt</Label>
-                            <Input type="password" value={payuSalt} onChange={(e) => setPayuSalt(e.target.value)} className="max-w-md" placeholder="Enter PayU Salt" />
+                            <Label className="text-sm font-semibold">{tr("PayU Money Salt")}</Label>
+                            <Input type="password" value={payuSalt} onChange={(e) => setPayuSalt(e.target.value)} className="max-w-md" placeholder={tr("Enter PayU Salt")} />
                           </div>
 
                           {/* Description Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Gateway Dashbord Payment Description</Label>
+                            <Label className="text-sm font-semibold">{tr("Gateway Dashbord Payment Description")}</Label>
                             <Input value={payuDesc} onChange={(e) => setPayuDesc(e.target.value)} className="max-w-md" />
                             <p className="text-[10px] text-muted-foreground">{`Available Merge Field: {invoice_number}`}</p>
                           </div>
 
                           {/* Currency Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Currency</Label>
+                            <Label className="text-sm font-semibold">{tr("Currency")}</Label>
                             <Input value={payuCurrency} onChange={(e) => setPayuCurrency(e.target.value)} className="max-w-md w-32" maxLength={3} />
                           </div>
 
                           {/* Test Mode Toggle */}
                           <div className="flex flex-col gap-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Enable Test Mode</Label>
+                            <Label className="text-sm font-semibold">{tr("Enable Test Mode")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="payu-test-yes" checked={payuTestMode === true} onCheckedChange={() => setPayuTestMode(true)} />
-                                <label htmlFor="payu-test-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="payu-test-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="payu-test-no" checked={payuTestMode === false} onCheckedChange={() => setPayuTestMode(false)} />
-                                <label htmlFor="payu-test-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="payu-test-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
 
                           {/* Default Toggle */}
                           <div className="flex flex-col gap-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Selected by default on invoice</Label>
+                            <Label className="text-sm font-semibold">{tr("Selected by default on invoice")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="payu-def-yes" checked={payuDefault === true} onCheckedChange={() => setPayuDefault(true)} />
-                                <label htmlFor="payu-def-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="payu-def-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="payu-def-no" checked={payuDefault === false} onCheckedChange={() => setPayuDefault(false)} />
-                                <label htmlFor="payu-def-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="payu-def-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
@@ -3776,88 +3776,88 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                         <div className="flex flex-col gap-6 pt-2">
                           {/* Active Toggle */}
                           <div className="flex flex-col gap-2">
-                            <Label className="text-sm font-semibold">Active</Label>
+                            <Label className="text-sm font-semibold">{tr("Active")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="stripe-active-yes" checked={stripeActive === true} onCheckedChange={() => setStripeActive(true)} />
-                                <label htmlFor="stripe-active-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="stripe-active-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="stripe-active-no" checked={stripeActive === false} onCheckedChange={() => setStripeActive(false)} />
-                                <label htmlFor="stripe-active-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="stripe-active-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
 
                           {/* Label Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Label</Label>
+                            <Label className="text-sm font-semibold">{tr("Label")}</Label>
                             <Input value={stripeLabel} onChange={(e) => setStripeLabel(e.target.value)} className="max-w-md" />
                           </div>
 
                           {/* Fixed Fee Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Fixed Fee</Label>
+                            <Label className="text-sm font-semibold">{tr("Fixed Fee")}</Label>
                             <Input type="number" min="0" step="any" value={stripeFixedFee} onChange={(e) => setStripeFixedFee(e.target.value)} className="max-w-md" />
                           </div>
 
                           {/* Percentage Fee Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Percentage Fee</Label>
+                            <Label className="text-sm font-semibold">{tr("Percentage Fee")}</Label>
                             <Input type="number" min="0" step="any" value={stripePercFee} onChange={(e) => setStripePercFee(e.target.value)} className="max-w-md" />
                           </div>
 
                           {/* Stripe Publishable Key Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Stripe Publishable Key</Label>
-                            <Input value={stripePubKey} onChange={(e) => setStripePubKey(e.target.value)} className="max-w-md" placeholder="Enter Stripe Publishable Key" />
+                            <Label className="text-sm font-semibold">{tr("Stripe Publishable Key")}</Label>
+                            <Input value={stripePubKey} onChange={(e) => setStripePubKey(e.target.value)} className="max-w-md" placeholder={tr("Enter Stripe Publishable Key")} />
                           </div>
 
                           {/* Stripe API Secret Key Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Stripe API Secret Key</Label>
-                            <Input type="password" value={stripeSecretKey} onChange={(e) => setStripeSecretKey(e.target.value)} className="max-w-md" placeholder="Enter Stripe Secret Key" />
+                            <Label className="text-sm font-semibold">{tr("Stripe API Secret Key")}</Label>
+                            <Input type="password" value={stripeSecretKey} onChange={(e) => setStripeSecretKey(e.target.value)} className="max-w-md" placeholder={tr("Enter Stripe Secret Key")} />
                           </div>
 
                           {/* Description Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Gateway Dashbord Payment Description</Label>
+                            <Label className="text-sm font-semibold">{tr("Gateway Dashbord Payment Description")}</Label>
                             <Input value={stripeDesc} onChange={(e) => setStripeDesc(e.target.value)} className="max-w-md" />
                             <p className="text-[10px] text-muted-foreground">{`Available Merge Field: {invoice_number}`}</p>
                           </div>
 
                           {/* Currencies Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Currencies (coma separated)</Label>
+                            <Label className="text-sm font-semibold">{tr("Currencies (coma separated)")}</Label>
                             <Input value={stripeCurrencies} onChange={(e) => setStripeCurrencies(e.target.value)} className="max-w-md" />
                           </div>
 
                           {/* Token Update Toggle */}
                           <div className="flex flex-col gap-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Allow primary contact to update stored credit card token?</Label>
+                            <Label className="text-sm font-semibold">{tr("Allow primary contact to update stored credit card token?")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="stripe-tok-yes" checked={stripeAllowTokUpdate === true} onCheckedChange={() => setStripeAllowTokUpdate(true)} />
-                                <label htmlFor="stripe-tok-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="stripe-tok-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="stripe-tok-no" checked={stripeAllowTokUpdate === false} onCheckedChange={() => setStripeAllowTokUpdate(false)} />
-                                <label htmlFor="stripe-tok-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="stripe-tok-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
 
                           {/* Default Toggle */}
                           <div className="flex flex-col gap-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Selected by default on invoice</Label>
+                            <Label className="text-sm font-semibold">{tr("Selected by default on invoice")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="stripe-def-yes" checked={stripeDefault === true} onCheckedChange={() => setStripeDefault(true)} />
-                                <label htmlFor="stripe-def-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="stripe-def-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="stripe-def-no" checked={stripeDefault === false} onCheckedChange={() => setStripeDefault(false)} />
-                                <label htmlFor="stripe-def-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="stripe-def-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
@@ -3870,11 +3870,9 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                             <div className="flex items-start gap-3">
                               <AlertTriangle className="h-5 w-5 text-orange-600 shrink-0 mt-0.5" />
                               <div className="space-y-1">
-                                <p className="text-xs font-bold text-orange-800">Gateway Deprecated</p>
+                                <p className="text-xs font-bold text-orange-800">{tr("Gateway Deprecated")}</p>
                                 <p className="text-xs leading-relaxed text-orange-700">
-                                  The Stripe iDEAL gateway is deprecated, and Stripe no longer supports its API.
-                                  We recommend migrating to the new gateway (Stripe iDEAL V2), available as a module.
-                                  Be sure to activate it in <span className="font-semibold italic underline">Setup &gt; Modules</span>.
+                                  {tr("The Stripe iDEAL gateway is deprecated, and Stripe no longer supports its API. We recommend migrating to the new gateway (Stripe iDEAL V2), available as a module. Be sure to activate it in")} <span className="font-semibold italic underline">Setup &gt; Modules</span>.
                                 </p>
                               </div>
                             </div>
@@ -3884,47 +3882,47 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                         <div className="flex flex-col gap-6 pt-2">
                           {/* Active Toggle */}
                           <div className="flex flex-col gap-2">
-                            <Label className="text-sm font-semibold">Active</Label>
+                            <Label className="text-sm font-semibold">{tr("Active")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="si-active-yes" checked={stripeIdealActive === true} onCheckedChange={() => setStripeIdealActive(true)} />
-                                <label htmlFor="si-active-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="si-active-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="si-active-no" checked={stripeIdealActive === false} onCheckedChange={() => setStripeIdealActive(false)} />
-                                <label htmlFor="si-active-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="si-active-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
 
                           {/* Label Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Label</Label>
+                            <Label className="text-sm font-semibold">{tr("Label")}</Label>
                             <Input value={stripeIdealLabel} onChange={(e) => setStripeIdealLabel(e.target.value)} className="max-w-md" />
                           </div>
 
                           {/* Stripe API Secret Key Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Stripe API Secret Key</Label>
-                            <Input type="password" value={stripeIdealSecret} onChange={(e) => setStripeIdealSecret(e.target.value)} className="max-w-md" placeholder="Enter Secret Key" />
+                            <Label className="text-sm font-semibold">{tr("Stripe API Secret Key")}</Label>
+                            <Input type="password" value={stripeIdealSecret} onChange={(e) => setStripeIdealSecret(e.target.value)} className="max-w-md" placeholder={tr("Enter Secret Key")} />
                           </div>
 
                           {/* Stripe Publishable Key Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Stripe Publishable Key</Label>
-                            <Input value={stripeIdealPub} onChange={(e) => setStripeIdealPub(e.target.value)} className="max-w-md" placeholder="Enter Publishable Key" />
+                            <Label className="text-sm font-semibold">{tr("Stripe Publishable Key")}</Label>
+                            <Input value={stripeIdealPub} onChange={(e) => setStripeIdealPub(e.target.value)} className="max-w-md" placeholder={tr("Enter Publishable Key")} />
                           </div>
 
                           {/* Description Textarea */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Gateway Dashbord Payment Description</Label>
+                            <Label className="text-sm font-semibold">{tr("Gateway Dashbord Payment Description")}</Label>
                             <Textarea value={stripeIdealDesc} onChange={(e) => setStripeIdealDesc(e.target.value)} className="min-h-[80px]" />
                             <p className="text-[10px] text-muted-foreground">{`Available Merge Field: {invoice_number}`}</p>
                           </div>
 
                           {/* Statement Descriptor Textarea */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Statement Descriptor (shown in customer bank statement)</Label>
+                            <Label className="text-sm font-semibold">{tr("Statement Descriptor (shown in customer bank statement)")}</Label>
                             <Textarea value={stripeIdealStatement} onChange={(e) => setStripeIdealStatement(e.target.value)} className="min-h-[80px]" />
                             <p className="text-[10px] text-muted-foreground">{`Available Merge Field: {invoice_number}`}</p>
                             <div className="mt-2 p-2 bg-muted/50 rounded text-[10px] text-muted-foreground leading-normal">
@@ -3934,24 +3932,24 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
 
                           {/* Currencies - Non-writable */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Currencies (coma separated)</Label>
+                            <Label className="text-sm font-semibold">{tr("Currencies (coma separated)")}</Label>
                             <div className="max-w-md p-2 bg-muted/50 border rounded-md text-sm text-muted-foreground select-none">
-                              EUR
+                              {tr("EUR")}
                             </div>
-                            <p className="text-[10px] text-muted-foreground italic">This field is not writable (Supports EUR only).</p>
+                            <p className="text-[10px] text-muted-foreground italic">{tr("This field is not writable (Supports EUR only).")}</p>
                           </div>
 
                           {/* Default Toggle */}
                           <div className="flex flex-col gap-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Selected by default on invoice</Label>
+                            <Label className="text-sm font-semibold">{tr("Selected by default on invoice")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="si-def-yes" checked={stripeIdealDefault === true} onCheckedChange={() => setStripeIdealDefault(true)} />
-                                <label htmlFor="si-def-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="si-def-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="si-def-no" checked={stripeIdealDefault === false} onCheckedChange={() => setStripeIdealDefault(false)} />
-                                <label htmlFor="si-def-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="si-def-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
@@ -3963,7 +3961,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                           <div className="flex items-center gap-3 p-4 bg-blue-50 border border-blue-200 rounded-lg">
                             <Plug className="h-5 w-5 text-blue-600 shrink-0" />
                             <div className="space-y-1">
-                              <p className="text-xs font-bold text-blue-800">IPN Endpoint</p>
+                              <p className="text-xs font-bold text-blue-800">{tr("IPN Endpoint")}</p>
                               <p className="text-xs text-blue-700 break-all font-mono">
                                 https://taskmanager.fuertedevelopers.in/gateways/two_checkout/webhook
                               </p>
@@ -3974,88 +3972,88 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                         <div className="flex flex-col gap-6 pt-2">
                           {/* Active Toggle */}
                           <div className="flex flex-col gap-2">
-                            <Label className="text-sm font-semibold">Active</Label>
+                            <Label className="text-sm font-semibold">{tr("Active")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="two-active-yes" checked={twoActive === true} onCheckedChange={() => setTwoActive(true)} />
-                                <label htmlFor="two-active-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="two-active-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="two-active-no" checked={twoActive === false} onCheckedChange={() => setTwoActive(false)} />
-                                <label htmlFor="two-active-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="two-active-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
 
                           {/* Label Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Label</Label>
+                            <Label className="text-sm font-semibold">{tr("Label")}</Label>
                             <Input value={twoLabel} onChange={(e) => setTwoLabel(e.target.value)} className="max-w-md" />
                           </div>
 
                           {/* Fixed Fee Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Fixed Fee</Label>
+                            <Label className="text-sm font-semibold">{tr("Fixed Fee")}</Label>
                             <Input value={twoFixedFee} onChange={(e) => setTwoFixedFee(e.target.value)} className="max-w-md" />
                           </div>
 
                           {/* Percentage Fee Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Percentage Fee</Label>
+                            <Label className="text-sm font-semibold">{tr("Percentage Fee")}</Label>
                             <Input value={twoPercFee} onChange={(e) => setTwoPercFee(e.target.value)} className="max-w-md" />
                           </div>
 
                           {/* Merchant Code Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Merchant Code</Label>
-                            <Input value={twoMerchCode} onChange={(e) => setTwoMerchCode(e.target.value)} className="max-w-md" placeholder="Enter Merchant Code" />
+                            <Label className="text-sm font-semibold">{tr("Merchant Code")}</Label>
+                            <Input value={twoMerchCode} onChange={(e) => setTwoMerchCode(e.target.value)} className="max-w-md" placeholder={tr("Enter Merchant Code")} />
                           </div>
 
                           {/* Secret Code Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Secret Code</Label>
-                            <Input type="password" value={twoSecret} onChange={(e) => setTwoSecret(e.target.value)} className="max-w-md" placeholder="Enter Secret Code" />
+                            <Label className="text-sm font-semibold">{tr("Secret Code")}</Label>
+                            <Input type="password" value={twoSecret} onChange={(e) => setTwoSecret(e.target.value)} className="max-w-md" placeholder={tr("Enter Secret Code")} />
                           </div>
 
                           {/* Description Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Gateway Dashbord Payment Description</Label>
+                            <Label className="text-sm font-semibold">{tr("Gateway Dashbord Payment Description")}</Label>
                             <Input value={twoDesc} onChange={(e) => setTwoDesc(e.target.value)} className="max-w-md" />
                             <p className="text-[10px] text-muted-foreground">{`Available Merge Field: {invoice_number}`}</p>
                           </div>
 
                           {/* Currencies Input */}
                           <div className="space-y-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Currencies (coma separated)</Label>
+                            <Label className="text-sm font-semibold">{tr("Currencies (coma separated)")}</Label>
                             <Input value={twoCurrencies} onChange={(e) => setTwoCurrencies(e.target.value)} className="max-w-md" />
                           </div>
 
                           {/* Test Mode Toggle */}
                           <div className="flex flex-col gap-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Enable Test Mode</Label>
+                            <Label className="text-sm font-semibold">{tr("Enable Test Mode")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="two-test-yes" checked={twoTestMode === true} onCheckedChange={() => setTwoTestMode(true)} />
-                                <label htmlFor="two-test-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="two-test-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="two-test-no" checked={twoTestMode === false} onCheckedChange={() => setTwoTestMode(false)} />
-                                <label htmlFor="two-test-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="two-test-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
 
                           {/* Default Toggle */}
                           <div className="flex flex-col gap-2 pt-4 border-t">
-                            <Label className="text-sm font-semibold">Selected by default on invoice</Label>
+                            <Label className="text-sm font-semibold">{tr("Selected by default on invoice")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="two-def-yes" checked={twoDefault === true} onCheckedChange={() => setTwoDefault(true)} />
-                                <label htmlFor="two-def-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="two-def-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="two-def-no" checked={twoDefault === false} onCheckedChange={() => setTwoDefault(false)} />
-                                <label htmlFor="two-def-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="two-def-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
@@ -4072,7 +4070,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                 <CardHeader className="border-b bg-muted/30">
                   <div className="flex items-center gap-2">
                     <Users className="h-5 w-5 text-primary" />
-                    <CardTitle className="text-lg">Customers Settings</CardTitle>
+                    <CardTitle className="text-lg">{tr("Customers Settings")}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="p-6">
@@ -4081,56 +4079,56 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                     <div className="flex flex-col gap-8">
                       {/* Theme */}
                       <div className="space-y-3">
-                        <Label className="text-sm font-bold">Default customers theme{notAvailable("Customer portal is not live yet")}</Label>
+                        <Label className="text-sm font-bold">{tr("Default customers theme")}{notAvailable("Customer portal is not live yet")}</Label>
                         <Select value={custDefaultTheme} onValueChange={setCustDefaultTheme}>
                           <SelectTrigger className="max-w-md h-11 border-muted-foreground/30 focus:ring-primary">
-                            <SelectValue placeholder="Select theme" />
+                            <SelectValue placeholder={tr("Select theme")} />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="perfex">Perfex CRM Default</SelectItem>
-                            <SelectItem value="flat">Flat Theme</SelectItem>
+                            <SelectItem value="perfex">{tr("Perfex CRM Default")}</SelectItem>
+                            <SelectItem value="flat">{tr("Flat Theme")}</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
 
                       {/* Country */}
                       <div className="space-y-3 pt-6 border-t">
-                        <Label className="text-sm font-bold">Default Country</Label>
+                        <Label className="text-sm font-bold">{tr("Default Country")}</Label>
                         <Select value={custDefaultCountry} onValueChange={setCustDefaultCountry}>
                           <SelectTrigger className="max-w-md h-11 border-muted-foreground/30 focus:ring-primary">
-                            <SelectValue placeholder="Select country" />
+                            <SelectValue placeholder={tr("Select country")} />
                           </SelectTrigger>
                           <SelectContent className="max-h-[300px]">
-                            <SelectItem value="ar">Argentina</SelectItem>
-                            <SelectItem value="au">Australia</SelectItem>
-                            <SelectItem value="br">Brazil</SelectItem>
-                            <SelectItem value="ca">Canada</SelectItem>
-                            <SelectItem value="cn">China</SelectItem>
-                            <SelectItem value="eg">Egypt</SelectItem>
-                            <SelectItem value="fr">France</SelectItem>
-                            <SelectItem value="de">Germany</SelectItem>
-                            <SelectItem value="in">India</SelectItem>
-                            <SelectItem value="id">Indonesia</SelectItem>
-                            <SelectItem value="it">Italy</SelectItem>
-                            <SelectItem value="jp">Japan</SelectItem>
-                            <SelectItem value="my">Malaysia</SelectItem>
-                            <SelectItem value="mx">Mexico</SelectItem>
-                            <SelectItem value="nl">Netherlands</SelectItem>
-                            <SelectItem value="nz">New Zealand</SelectItem>
-                            <SelectItem value="ng">Nigeria</SelectItem>
-                            <SelectItem value="ph">Philippines</SelectItem>
-                            <SelectItem value="ru">Russia</SelectItem>
-                            <SelectItem value="sa">Saudi Arabia</SelectItem>
-                            <SelectItem value="sg">Singapore</SelectItem>
-                            <SelectItem value="za">South Africa</SelectItem>
-                            <SelectItem value="es">Spain</SelectItem>
-                            <SelectItem value="ch">Switzerland</SelectItem>
-                            <SelectItem value="th">Thailand</SelectItem>
-                            <SelectItem value="tr">Turkey</SelectItem>
-                            <SelectItem value="ae">United Arab Emirates</SelectItem>
-                            <SelectItem value="gb">United Kingdom</SelectItem>
-                            <SelectItem value="us">United States</SelectItem>
-                            <SelectItem value="vn">Vietnam</SelectItem>
+                            <SelectItem value="ar">{tr("Argentina")}</SelectItem>
+                            <SelectItem value="au">{tr("Australia")}</SelectItem>
+                            <SelectItem value="br">{tr("Brazil")}</SelectItem>
+                            <SelectItem value="ca">{tr("Canada")}</SelectItem>
+                            <SelectItem value="cn">{tr("China")}</SelectItem>
+                            <SelectItem value="eg">{tr("Egypt")}</SelectItem>
+                            <SelectItem value="fr">{tr("France")}</SelectItem>
+                            <SelectItem value="de">{tr("Germany")}</SelectItem>
+                            <SelectItem value="in">{tr("India")}</SelectItem>
+                            <SelectItem value="id">{tr("Indonesia")}</SelectItem>
+                            <SelectItem value="it">{tr("Italy")}</SelectItem>
+                            <SelectItem value="jp">{tr("Japan")}</SelectItem>
+                            <SelectItem value="my">{tr("Malaysia")}</SelectItem>
+                            <SelectItem value="mx">{tr("Mexico")}</SelectItem>
+                            <SelectItem value="nl">{tr("Netherlands")}</SelectItem>
+                            <SelectItem value="nz">{tr("New Zealand")}</SelectItem>
+                            <SelectItem value="ng">{tr("Nigeria")}</SelectItem>
+                            <SelectItem value="ph">{tr("Philippines")}</SelectItem>
+                            <SelectItem value="ru">{tr("Russia")}</SelectItem>
+                            <SelectItem value="sa">{tr("Saudi Arabia")}</SelectItem>
+                            <SelectItem value="sg">{tr("Singapore")}</SelectItem>
+                            <SelectItem value="za">{tr("South Africa")}</SelectItem>
+                            <SelectItem value="es">{tr("Spain")}</SelectItem>
+                            <SelectItem value="ch">{tr("Switzerland")}</SelectItem>
+                            <SelectItem value="th">{tr("Thailand")}</SelectItem>
+                            <SelectItem value="tr">{tr("Turkey")}</SelectItem>
+                            <SelectItem value="ae">{tr("United Arab Emirates")}</SelectItem>
+                            <SelectItem value="gb">{tr("United Kingdom")}</SelectItem>
+                            <SelectItem value="us">{tr("United States")}</SelectItem>
+                            <SelectItem value="vn">{tr("Vietnam")}</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
@@ -4138,7 +4136,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
 
                     {/* Visible Tabs */}
                     <div className="space-y-3 pt-6 border-t">
-                      <Label className="text-sm font-semibold">Visible Tabs (Profile){notAvailable("Customer portal is not live yet")}</Label>
+                      <Label className="text-sm font-semibold">{tr("Visible Tabs (Profile)")}{notAvailable("Customer portal is not live yet")}</Label>
                       <Popover>
                         <PopoverTrigger asChild>
                           <Button
@@ -4162,7 +4160,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                                 className="text-[10px] h-7 w-full hover:bg-primary/10 hover:text-primary"
                                 onClick={() => setCustVisibleTabs(["notes", "statement", "invoices", "payments", "proposals", "credit notes", "estimates", "subscriptions", "expenses", "contracts", "projects", "tasks", "tickets", "files", "vault", "reminders", "map"])}
                               >
-                                Select All
+                                {tr("Select All")}
                               </Button>
                               <Button
                                 variant="ghost"
@@ -4170,7 +4168,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                                 className="text-[10px] h-7 w-full hover:bg-destructive/10 hover:text-destructive"
                                 onClick={() => setCustVisibleTabs([])}
                               >
-                                Deselect All
+                                {tr("Deselect All")}
                               </Button>
                             </div>
                             <CommandGroup className="max-h-[300px] overflow-y-auto custom-scrollbar">
@@ -4206,7 +4204,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
 
                     {/* Required Fields for Registration */}
                     <div className="space-y-3 pt-6 border-t">
-                      <Label className="text-sm font-semibold">Required fields for registration (customers area){notAvailable("Customer portal is not live yet")}</Label>
+                      <Label className="text-sm font-semibold">{tr("Required fields for registration (customers area)")}{notAvailable("Customer portal is not live yet")}</Label>
                       <Popover>
                         <PopoverTrigger asChild>
                           <Button
@@ -4236,7 +4234,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                                   "zipcode-company", "state-company"
                                 ])}
                               >
-                                Select All
+                                {tr("Select All")}
                               </Button>
                               <Button
                                 variant="ghost"
@@ -4244,7 +4242,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                                 className="text-[10px] h-7 w-full hover:bg-destructive/10 hover:text-destructive"
                                 onClick={() => setCustRequiredFields([])}
                               >
-                                Deselect All
+                                {tr("Deselect All")}
                               </Button>
                             </div>
                             <CommandGroup className="max-h-[300px] overflow-y-auto custom-scrollbar">
@@ -4295,11 +4293,11 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                           <div className="flex items-center space-x-6 pt-1">
                             <div className="flex items-center space-x-2">
                               <Checkbox id={`${toggle.id}-yes`} checked={toggle.state === true} onCheckedChange={() => toggle.setState(true)} />
-                              <label htmlFor={`${toggle.id}-yes`} className="text-sm cursor-pointer select-none">Yes</label>
+                              <label htmlFor={`${toggle.id}-yes`} className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                             </div>
                             <div className="flex items-center space-x-2">
                               <Checkbox id={`${toggle.id}-no`} checked={toggle.state === false} onCheckedChange={() => toggle.setState(false)} />
-                              <label htmlFor={`${toggle.id}-no`} className="text-sm cursor-pointer select-none">No</label>
+                              <label htmlFor={`${toggle.id}-no`} className="text-sm cursor-pointer select-none">{tr("No")}</label>
                             </div>
                           </div>
                         </div>
@@ -4310,14 +4308,14 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                     <div className="space-y-6 pt-6 border-t">
                       <div className="flex flex-col gap-2">
                         <div className="flex items-center gap-2">
-                          <Label className="text-sm font-semibold">Contacts see only own files uploaded in customer area (files uploaded in customer profile){notAvailable("Customer portal is not live yet")}</Label>
+                          <Label className="text-sm font-semibold">{tr("Contacts see only own files uploaded in customer area (files uploaded in customer profile)")}{notAvailable("Customer portal is not live yet")}</Label>
                           <TooltipProvider>
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <Info className="h-4 w-4 text-muted-foreground cursor-help" />
                               </TooltipTrigger>
                               <TooltipContent className="max-w-xs">
-                                <p className="text-xs">If you share the file manually from customer profile to other contacts they wil be able to see the file.</p>
+                                <p className="text-xs">{tr("If you share the file manually from customer profile to other contacts they wil be able to see the file.")}</p>
                               </TooltipContent>
                             </Tooltip>
                           </TooltipProvider>
@@ -4325,25 +4323,25 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                         <div className="flex items-center space-x-6 pt-1">
                           <div className="flex items-center space-x-2">
                             <Checkbox id="file-own-yes" checked={custContactsOwnFiles === true} onCheckedChange={() => setCustContactsOwnFiles(true)} />
-                            <label htmlFor="file-own-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                            <label htmlFor="file-own-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                           </div>
                           <div className="flex items-center space-x-2">
                             <Checkbox id="file-own-no" checked={custContactsOwnFiles === false} onCheckedChange={() => setCustContactsOwnFiles(false)} />
-                            <label htmlFor="file-own-no" className="text-sm cursor-pointer select-none">No</label>
+                            <label htmlFor="file-own-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                           </div>
                         </div>
                       </div>
 
                       <div className="flex flex-col gap-2">
-                        <Label className="text-sm font-semibold">Allow contacts to delete own files uploaded from customers area{notAvailable("Customer portal is not live yet")}</Label>
+                        <Label className="text-sm font-semibold">{tr("Allow contacts to delete own files uploaded from customers area")}{notAvailable("Customer portal is not live yet")}</Label>
                         <div className="flex items-center space-x-6 pt-1">
                           <div className="flex items-center space-x-2">
                             <Checkbox id="del-file-yes" checked={custAllowDeleteOwnFiles === true} onCheckedChange={() => setCustAllowDeleteOwnFiles(true)} />
-                            <label htmlFor="del-file-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                            <label htmlFor="del-file-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                           </div>
                           <div className="flex items-center space-x-2">
                             <Checkbox id="del-file-no" checked={custAllowDeleteOwnFiles === false} onCheckedChange={() => setCustAllowDeleteOwnFiles(false)} />
-                            <label htmlFor="del-file-no" className="text-sm cursor-pointer select-none">No</label>
+                            <label htmlFor="del-file-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                           </div>
                         </div>
                       </div>
@@ -4353,14 +4351,14 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                     <div className="space-y-6 pt-6 border-t">
                       <div className="flex flex-col gap-2">
                         <div className="flex items-center gap-2">
-                          <Label className="text-sm font-semibold">Use Knowledge Base{notAvailable("Customer portal is not live yet")}</Label>
+                          <Label className="text-sm font-semibold">{tr("Use Knowledge Base")}{notAvailable("Customer portal is not live yet")}</Label>
                           <TooltipProvider>
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <Info className="h-4 w-4 text-muted-foreground cursor-help" />
                               </TooltipTrigger>
                               <TooltipContent className="max-w-xs">
-                                <p className="text-xs">If you allow this options knowledge base will be shown also on clients side</p>
+                                <p className="text-xs">{tr("If you allow this options knowledge base will be shown also on clients side")}</p>
                               </TooltipContent>
                             </Tooltip>
                           </TooltipProvider>
@@ -4368,25 +4366,25 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                         <div className="flex items-center space-x-6 pt-1">
                           <div className="flex items-center space-x-2">
                             <Checkbox id="kb-yes" checked={custUseKB === true} onCheckedChange={() => setCustUseKB(true)} />
-                            <label htmlFor="kb-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                            <label htmlFor="kb-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                           </div>
                           <div className="flex items-center space-x-2">
                             <Checkbox id="kb-no" checked={custUseKB === false} onCheckedChange={() => setCustUseKB(false)} />
-                            <label htmlFor="kb-no" className="text-sm cursor-pointer select-none">No</label>
+                            <label htmlFor="kb-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                           </div>
                         </div>
                       </div>
 
                       <div className="flex flex-col gap-2">
-                        <Label className="text-sm font-semibold">Allow knowledge base to be viewed without registration{notAvailable("Customer portal is not live yet")}</Label>
+                        <Label className="text-sm font-semibold">{tr("Allow knowledge base to be viewed without registration")}{notAvailable("Customer portal is not live yet")}</Label>
                         <div className="flex items-center space-x-6 pt-1">
                           <div className="flex items-center space-x-2">
                             <Checkbox id="kb-noreg-yes" checked={custKBNoReg === true} onCheckedChange={() => setCustKBNoReg(true)} />
-                            <label htmlFor="kb-noreg-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                            <label htmlFor="kb-noreg-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                           </div>
                           <div className="flex items-center space-x-2">
                             <Checkbox id="kb-noreg-no" checked={custKBNoReg === false} onCheckedChange={() => setCustKBNoReg(false)} />
-                            <label htmlFor="kb-noreg-no" className="text-sm cursor-pointer select-none">No</label>
+                            <label htmlFor="kb-noreg-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                           </div>
                         </div>
                       </div>
@@ -4394,13 +4392,13 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
 
                     {/* Estimate Request */}
                     <div className="space-y-2 pt-6 border-t">
-                      <Label className="text-sm font-semibold">Show Estimate request link in customers area?{notAvailable("Customer portal is not live yet")}</Label>
+                      <Label className="text-sm font-semibold">{tr("Show Estimate request link in customers area?")}{notAvailable("Customer portal is not live yet")}</Label>
                       <Select value={custShowEstimateRequest} onValueChange={setCustShowEstimateRequest}>
                         <SelectTrigger className="max-w-md">
-                          <SelectValue placeholder="Select form" />
+                          <SelectValue placeholder={tr("Select form")} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="no">No</SelectItem>
+                          <SelectItem value="no">{tr("No")}</SelectItem>
                           {(Array.isArray(estimateForms) ? estimateForms : []).map((form: any) => (
                             <SelectItem key={form._id} value={form._id}>
                               {form.name}
@@ -4412,7 +4410,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
 
                     {/* Default Contact Permissions */}
                     <div className="space-y-3 pt-6 border-t">
-                      <Label className="text-sm font-semibold">Default contact permissions{notAvailable("Customer portal is not live yet")}</Label>
+                      <Label className="text-sm font-semibold">{tr("Default contact permissions")}{notAvailable("Customer portal is not live yet")}</Label>
                       <div className="grid grid-cols-2 md:grid-cols-3 gap-4 p-4 bg-muted/20 rounded-lg">
                         {[
                           "Invoices", "Estimates", "Contracts", "Proposals", "Support", "Projects"
@@ -4435,14 +4433,14 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                     {/* Info Format */}
                     <div className="space-y-4 pt-6 border-t">
                       <div className="flex items-center gap-2">
-                        <Label className="text-sm font-semibold">Customer Information Format (PDF and HTML)</Label>
+                        <Label className="text-sm font-semibold">{tr("Customer Information Format (PDF and HTML)")}</Label>
                         <TooltipProvider>
                           <Tooltip>
                             <TooltipTrigger asChild>
                               <Info className="h-4 w-4 text-muted-foreground cursor-help" />
                             </TooltipTrigger>
                             <TooltipContent className="max-w-xs">
-                              <p className="text-xs">Invoices, Estimates, Payments, Statement</p>
+                              <p className="text-xs">{tr("Invoices, Estimates, Payments, Statement")}</p>
                             </TooltipContent>
                           </Tooltip>
                         </TooltipProvider>
@@ -4453,7 +4451,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                         className="min-h-[150px] font-mono text-xs leading-relaxed max-w-2xl"
                       />
                       <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
-                        Available merge fields: <code className="bg-muted px-1 rounded">{"{company_name}"}</code>, <code className="bg-muted px-1 rounded">{"{customer_id}"}</code>, <code className="bg-muted px-1 rounded">{"{street}"}</code>, <code className="bg-muted px-1 rounded">{"{city}"}</code>, <code className="bg-muted px-1 rounded">{"{state}"}</code>, <code className="bg-muted px-1 rounded">{"{zip_code}"}</code>, <code className="bg-muted px-1 rounded">{"{country_code}"}</code>, <code className="bg-muted px-1 rounded">{"{country_name}"}</code>, <code className="bg-muted px-1 rounded">{"{phone}"}</code>, <code className="bg-muted px-1 rounded">{"{vat_number}"}</code>, <code className="bg-muted px-1 rounded">{"{vat_number_with_label}"}</code>
+                        {tr("Available merge fields:")} <code className="bg-muted px-1 rounded">{"{company_name}"}</code>, <code className="bg-muted px-1 rounded">{"{customer_id}"}</code>, <code className="bg-muted px-1 rounded">{"{street}"}</code>, <code className="bg-muted px-1 rounded">{"{city}"}</code>, <code className="bg-muted px-1 rounded">{"{state}"}</code>, <code className="bg-muted px-1 rounded">{"{zip_code}"}</code>, <code className="bg-muted px-1 rounded">{"{country_code}"}</code>, <code className="bg-muted px-1 rounded">{"{country_name}"}</code>, <code className="bg-muted px-1 rounded">{"{phone}"}</code>, <code className="bg-muted px-1 rounded">{"{vat_number}"}</code>, <code className="bg-muted px-1 rounded">{"{vat_number_with_label}"}</code>
                       </p>
                     </div>
                   </div>
@@ -4466,12 +4464,12 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                 <CardHeader className="border-b bg-muted/30">
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="h-5 w-5 text-primary" />
-                    <CardTitle className="text-lg">Tasks Settings</CardTitle>
+                    <CardTitle className="text-lg">{tr("Tasks Settings")}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="p-6 space-y-8">
                   <div className="space-y-3">
-                    <Label className="text-sm font-bold">Limit tasks kanban rows per status</Label>
+                    <Label className="text-sm font-bold">{tr("Limit tasks kanban rows per status")}</Label>
                     <Input
                       type="number"
                       value={taskKanbanLimit}
@@ -4497,11 +4495,11 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                         <div className="flex items-center space-x-6 pt-1">
                           <div className="flex items-center space-x-2">
                             <Checkbox id={`${item.id}-yes`} checked={item.state === true} onCheckedChange={() => item.setState(true)} />
-                            <label htmlFor={`${item.id}-yes`} className="text-sm cursor-pointer select-none">Yes</label>
+                            <label htmlFor={`${item.id}-yes`} className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                           </div>
                           <div className="flex items-center space-x-2">
                             <Checkbox id={`${item.id}-no`} checked={item.state === false} onCheckedChange={() => item.setState(false)} />
-                            <label htmlFor={`${item.id}-no`} className="text-sm cursor-pointer select-none">No</label>
+                            <label htmlFor={`${item.id}-no`} className="text-sm cursor-pointer select-none">{tr("No")}</label>
                           </div>
                         </div>
                       </div>
@@ -4511,29 +4509,29 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                   {/* Round Off Section (One Row) */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t">
                     <div className="space-y-3">
-                      <Label className="text-sm font-bold">Round off task timer</Label>
+                      <Label className="text-sm font-bold">{tr("Round off task timer")}</Label>
                       <Select value={taskRoundOffTimer} onValueChange={setTaskRoundOffTimer}>
                         <SelectTrigger className="h-11 border-muted-foreground/30">
-                          <SelectValue placeholder="Select option" />
+                          <SelectValue placeholder={tr("Select option")} />
                         </SelectTrigger>
                         <SelectContent tabIndex={-1}>
-                          <SelectItem value="no">Don't round off</SelectItem>
-                          <SelectItem value="up">Round Up</SelectItem>
-                          <SelectItem value="down">Round Down</SelectItem>
-                          <SelectItem value="nearest">Round to nearest</SelectItem>
+                          <SelectItem value="no">{tr("Don't round off")}</SelectItem>
+                          <SelectItem value="up">{tr("Round Up")}</SelectItem>
+                          <SelectItem value="down">{tr("Round Down")}</SelectItem>
+                          <SelectItem value="nearest">{tr("Round to nearest")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
 
                     <div className="space-y-3">
-                      <Label className="text-sm font-bold">Multiplies of (Minutes)</Label>
+                      <Label className="text-sm font-bold">{tr("Multiplies of (Minutes)")}</Label>
                       <Select value={taskRoundOffMultiplier} onValueChange={setTaskRoundOffMultiplier}>
                         <SelectTrigger className="h-11 border-muted-foreground/30">
-                          <SelectValue placeholder="Select minutes" />
+                          <SelectValue placeholder={tr("Select minutes")} />
                         </SelectTrigger>
                         <SelectContent tabIndex={-1}>
                           {[5, 10, 15, 20, 25, 30, 35, 40, 45].map((m) => (
-                            <SelectItem key={m} value={m.toString()}>{m} Minutes</SelectItem>
+                            <SelectItem key={m} value={m.toString()}>{m} {tr("Minutes")}</SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
@@ -4543,33 +4541,33 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                   {/* Default Status & Priority */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t">
                     <div className="space-y-3">
-                      <Label className="text-sm font-bold">Default status when new task is created</Label>
+                      <Label className="text-sm font-bold">{tr("Default status when new task is created")}</Label>
                       <Select value={taskDefaultStatus} onValueChange={setTaskDefaultStatus}>
                         <SelectTrigger className="h-11 border-muted-foreground/30">
-                          <SelectValue placeholder="Select status" />
+                          <SelectValue placeholder={tr("Select status")} />
                         </SelectTrigger>
                         <SelectContent tabIndex={-1}>
-                          <SelectItem value="auto">Auto</SelectItem>
-                          <SelectItem value="not_started">Not Started</SelectItem>
-                          <SelectItem value="in_progress">In Progress</SelectItem>
-                          <SelectItem value="testing">Testing</SelectItem>
-                          <SelectItem value="awaiting_feedback">Awaiting Feedback</SelectItem>
-                          <SelectItem value="complete">Complete</SelectItem>
+                          <SelectItem value="auto">{tr("Auto")}</SelectItem>
+                          <SelectItem value="not_started">{tr("Not Started")}</SelectItem>
+                          <SelectItem value="in_progress">{tr("In Progress")}</SelectItem>
+                          <SelectItem value="testing">{tr("Testing")}</SelectItem>
+                          <SelectItem value="awaiting_feedback">{tr("Awaiting Feedback")}</SelectItem>
+                          <SelectItem value="complete">{tr("Complete")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
 
                     <div className="space-y-3">
-                      <Label className="text-sm font-bold">Default Priority</Label>
+                      <Label className="text-sm font-bold">{tr("Default Priority")}</Label>
                       <Select value={taskDefaultPriority} onValueChange={setTaskDefaultPriority}>
                         <SelectTrigger className="h-11 border-muted-foreground/30">
-                          <SelectValue placeholder="Select priority" />
+                          <SelectValue placeholder={tr("Select priority")} />
                         </SelectTrigger>
                         <SelectContent tabIndex={-1}>
-                          <SelectItem value="low">Low</SelectItem>
-                          <SelectItem value="medium">Medium</SelectItem>
-                          <SelectItem value="high">High</SelectItem>
-                          <SelectItem value="urgent">Urgent</SelectItem>
+                          <SelectItem value="low">{tr("Low")}</SelectItem>
+                          <SelectItem value="medium">{tr("Medium")}</SelectItem>
+                          <SelectItem value="high">{tr("High")}</SelectItem>
+                          <SelectItem value="urgent">{tr("Urgent")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -4577,12 +4575,12 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
 
                   {/* Modal Width */}
                   <div className="space-y-3 pt-6 border-t">
-                    <Label className="text-sm font-bold">Modal Width Class (modal-lg, modal-xl, modal-xxl)</Label>
+                    <Label className="text-sm font-bold">{tr("Modal Width Class (modal-lg, modal-xl, modal-xxl)")}</Label>
                     <Input
                       value={taskModalWidthClass}
                       onChange={(e) => setTaskModalWidthClass(e.target.value)}
                       className="max-w-md h-11 border-muted-foreground/30"
-                      placeholder="e.g. modal-lg"
+                      placeholder={tr("e.g. modal-lg")}
                     />
                   </div>
                 </CardContent>
@@ -4596,13 +4594,13 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                     <div className="flex items-center justify-between px-6 pt-4">
                       <div className="flex items-center gap-2">
                         <Headphones className="h-5 w-5 text-primary" />
-                        <CardTitle className="text-lg">Support Settings</CardTitle>
+                        <CardTitle className="text-lg">{tr("Support Settings")}</CardTitle>
                       </div>
                     </div>
                     <TabsList className="bg-transparent border-b rounded-none h-12 px-6 w-full justify-start gap-6">
-                      <TabsTrigger value="sup-general" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none h-12">General</TabsTrigger>
-                      <TabsTrigger value="sup-piping" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none h-12">Email Piping</TabsTrigger>
-                      <TabsTrigger value="sup-form" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none h-12">Ticket Form</TabsTrigger>
+                      <TabsTrigger value="sup-general" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none h-12">{tr("General")}</TabsTrigger>
+                      <TabsTrigger value="sup-piping" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none h-12">{tr("Email Piping")}</TabsTrigger>
+                      <TabsTrigger value="sup-form" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none h-12">{tr("Ticket Form")}</TabsTrigger>
                     </TabsList>
 
                     <CardContent className="p-6">
@@ -4630,11 +4628,11 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                               <div className="flex items-center space-x-6 pt-1">
                                 <div className="flex items-center space-x-2">
                                   <Checkbox id={`${item.id}-yes`} checked={item.state === true} onCheckedChange={() => item.setState(true)} />
-                                  <label htmlFor={`${item.id}-yes`} className="text-sm cursor-pointer select-none">Yes</label>
+                                  <label htmlFor={`${item.id}-yes`} className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                                 </div>
                                 <div className="flex items-center space-x-2">
                                   <Checkbox id={`${item.id}-no`} checked={item.state === false} onCheckedChange={() => item.setState(false)} />
-                                  <label htmlFor={`${item.id}-no`} className="text-sm cursor-pointer select-none">No</label>
+                                  <label htmlFor={`${item.id}-no`} className="text-sm cursor-pointer select-none">{tr("No")}</label>
                                 </div>
                               </div>
                             </div>
@@ -4643,33 +4641,33 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
 
                         {/* Order Field */}
                         <div className="space-y-3 pt-6 border-t">
-                          <Label className="text-sm font-bold">Ticket Replies Order</Label>
+                          <Label className="text-sm font-bold">{tr("Ticket Replies Order")}</Label>
                           <div className="flex items-center space-x-6 pt-1">
                             <div className="flex items-center space-x-2">
                               <Checkbox id="sup-order-asc" checked={supRepliesOrder === "asc"} onCheckedChange={() => setSupRepliesOrder("asc")} />
-                              <label htmlFor="sup-order-asc" className="text-sm cursor-pointer select-none">Ascending</label>
+                              <label htmlFor="sup-order-asc" className="text-sm cursor-pointer select-none">{tr("Ascending")}</label>
                             </div>
                             <div className="flex items-center space-x-2">
                               <Checkbox id="sup-order-desc" checked={supRepliesOrder === "desc"} onCheckedChange={() => setSupRepliesOrder("desc")} />
-                              <label htmlFor="sup-order-desc" className="text-sm cursor-pointer select-none">Descending</label>
+                              <label htmlFor="sup-order-desc" className="text-sm cursor-pointer select-none">{tr("Descending")}</label>
                             </div>
                           </div>
                         </div>
 
                         {/* Status Selection (New Row) */}
                         <div className="space-y-3 pt-6 border-t">
-                          <Label className="text-sm font-bold">Default status selected when replying to ticket</Label>
+                          <Label className="text-sm font-bold">{tr("Default status selected when replying to ticket")}</Label>
                           <Select value={supDefaultReplyStatus} onValueChange={setSupDefaultReplyStatus}>
                             <SelectTrigger className="max-w-md h-11 border-muted-foreground/30">
-                              <SelectValue placeholder="Select status" />
+                              <SelectValue placeholder={tr("Select status")} />
                             </SelectTrigger>
                             <SelectContent tabIndex={-1}>
-                              <SelectItem value="answered">Answered</SelectItem>
-                              <SelectItem value="close">Close</SelectItem>
-                              <SelectItem value="open">Open</SelectItem>
-                              <SelectItem value="closed">Closed</SelectItem>
-                              <SelectItem value="on_hold">On Hold</SelectItem>
-                              <SelectItem value="in_progress">In Progress</SelectItem>
+                              <SelectItem value="answered">{tr("Answered")}</SelectItem>
+                              <SelectItem value="close">{tr("Close")}</SelectItem>
+                              <SelectItem value="open">{tr("Open")}</SelectItem>
+                              <SelectItem value="closed">{tr("Closed")}</SelectItem>
+                              <SelectItem value="on_hold">{tr("On Hold")}</SelectItem>
+                              <SelectItem value="in_progress">{tr("In Progress")}</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>
@@ -4677,7 +4675,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                         {/* Attachments Section */}
                         <div className="space-y-6 pt-6 border-t">
                           <div className="space-y-3">
-                            <Label className="text-sm font-bold">Maximum ticket attachments</Label>
+                            <Label className="text-sm font-bold">{tr("Maximum ticket attachments")}</Label>
                             <Input
                               type="number"
                               value={supMaxAttachments}
@@ -4687,7 +4685,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                           </div>
 
                           <div className="space-y-3">
-                            <Label className="text-sm font-bold">Allowed attachments file extensions</Label>
+                            <Label className="text-sm font-bold">{tr("Allowed attachments file extensions")}</Label>
                             <Input
                               value={supAllowedExtensions}
                               onChange={(e) => setSupAllowedExtensions(e.target.value)}
@@ -4702,13 +4700,13 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                         {/* Information Box */}
                         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 space-y-2">
                           <div className="flex items-center gap-2">
-                            <h4 className="text-sm font-bold text-blue-800">cPanel Forwarder Path</h4>
+                            <h4 className="text-sm font-bold text-blue-800">{tr("cPanel Forwarder Path")}</h4>
                           </div>
                           <p className="text-xs text-blue-700 leading-relaxed">
-                            To use email piping, you need to set up a forwarder in your cPanel. Point your support email address to the following script path:
+                            {tr("To use email piping, you need to set up a forwarder in your cPanel. Point your support email address to the following script path:")}
                           </p>
                           <code className="block bg-blue-100 p-2 rounded text-[10px] font-mono text-blue-900 break-all">
-                            /usr/bin/php -q /home/yourusername/public_html/crm/pipe.php
+                            {tr("/usr/bin/php -q /home/yourusername/public_html/crm/pipe.php")}
                           </code>
                         </div>
 
@@ -4724,11 +4722,11 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                               <div className="flex items-center space-x-6 pt-1">
                                 <div className="flex items-center space-x-2">
                                   <Checkbox id={`${item.id}-yes`} checked={item.state === true} onCheckedChange={() => item.setState(true)} />
-                                  <label htmlFor={`${item.id}-yes`} className="text-sm cursor-pointer select-none">Yes</label>
+                                  <label htmlFor={`${item.id}-yes`} className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                                 </div>
                                 <div className="flex items-center space-x-2">
                                   <Checkbox id={`${item.id}-no`} checked={item.state === false} onCheckedChange={() => item.setState(false)} />
-                                  <label htmlFor={`${item.id}-no`} className="text-sm cursor-pointer select-none">No</label>
+                                  <label htmlFor={`${item.id}-no`} className="text-sm cursor-pointer select-none">{tr("No")}</label>
                                 </div>
                               </div>
                             </div>
@@ -4737,15 +4735,15 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
 
                         {/* Default Priority */}
                         <div className="space-y-3 pt-6 border-t">
-                          <Label className="text-sm font-bold">Default priority on piped ticket{notAvailable("Email piping (tickets from email) is not set up")}</Label>
+                          <Label className="text-sm font-bold">{tr("Default priority on piped ticket")}{notAvailable("Email piping (tickets from email) is not set up")}</Label>
                           <Select value={supPipeDefaultPriority} onValueChange={setSupPipeDefaultPriority}>
                             <SelectTrigger className="max-w-md h-11 border-muted-foreground/30">
-                              <SelectValue placeholder="Select priority" />
+                              <SelectValue placeholder={tr("Select priority")} />
                             </SelectTrigger>
                             <SelectContent tabIndex={-1}>
-                              <SelectItem value="low">Low</SelectItem>
-                              <SelectItem value="medium">Medium</SelectItem>
-                              <SelectItem value="high">High</SelectItem>
+                              <SelectItem value="low">{tr("Low")}</SelectItem>
+                              <SelectItem value="medium">{tr("Medium")}</SelectItem>
+                              <SelectItem value="high">{tr("High")}</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>
@@ -4754,8 +4752,8 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                       <TabsContent value="sup-form" className="mt-0">
                         <div className="min-h-[200px] flex items-center justify-center bg-muted/5 rounded-lg border border-dashed text-center p-8">
                           <div className="max-w-xs space-y-2">
-                            <p className="font-semibold text-muted-foreground">Ticket Form Settings</p>
-                            <p className="text-xs text-muted-foreground/70">Customize the public-facing ticket submission form here.</p>
+                            <p className="font-semibold text-muted-foreground">{tr("Ticket Form Settings")}</p>
+                            <p className="text-xs text-muted-foreground/70">{tr("Customize the public-facing ticket submission form here.")}</p>
                           </div>
                         </div>
                       </TabsContent>
@@ -4770,13 +4768,13 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                 <CardHeader className="border-b bg-muted/30">
                   <div className="flex items-center gap-2">
                     <Target className="h-5 w-5 text-primary" />
-                    <CardTitle className="text-lg">Leads Settings</CardTitle>
+                    <CardTitle className="text-lg">{tr("Leads Settings")}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="p-6 space-y-8">
                   {/* Kanban Limit */}
                   <div className="space-y-3">
-                    <Label className="text-sm font-bold">Limit leads kanban rows per status</Label>
+                    <Label className="text-sm font-bold">{tr("Limit leads kanban rows per status")}</Label>
                     <Input
                       type="number"
                       value={leadKanbanLimit}
@@ -4787,13 +4785,13 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
 
                   {/* Default Status */}
                   <div className="space-y-3 pt-6 border-t">
-                    <Label className="text-sm font-bold">Default status</Label>
+                    <Label className="text-sm font-bold">{tr("Default status")}</Label>
                     <Select value={idOrName(leadStatusList as any[], leadDefaultStatus)} onValueChange={(v) => setLeadDefaultStatus(v === "none" ? "" : v)}>
                       <SelectTrigger className="max-w-md h-11 border-muted-foreground/30">
-                        <SelectValue placeholder="Select status" />
+                        <SelectValue placeholder={tr("Select status")} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="none">No default</SelectItem>
+                        <SelectItem value="none">{tr("No default")}</SelectItem>
                         {(leadStatusList as any[]).map((st: any) => (
                           <SelectItem key={st._id} value={String(st._id)}>{st.name}</SelectItem>
                         ))}
@@ -4803,13 +4801,13 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
 
                   {/* Default Source */}
                   <div className="space-y-3 pt-6 border-t">
-                    <Label className="text-sm font-bold">Default source</Label>
+                    <Label className="text-sm font-bold">{tr("Default source")}</Label>
                     <Select value={idOrName(leadSourceList as any[], leadDefaultSource)} onValueChange={(v) => setLeadDefaultSource(v === "none" ? "" : v)}>
                       <SelectTrigger className="max-w-md h-11 border-muted-foreground/30">
-                        <SelectValue placeholder="Select source" />
+                        <SelectValue placeholder={tr("Select source")} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="none">No default</SelectItem>
+                        <SelectItem value="none">{tr("No default")}</SelectItem>
                         {(leadSourceList as any[]).map((src: any) => (
                           <SelectItem key={src._id} value={String(src._id)}>{src.name}</SelectItem>
                         ))}
@@ -4819,7 +4817,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
 
                   {/* Duplicate Validation Multi-select */}
                   <div className="space-y-3 pt-6 border-t">
-                    <Label className="text-sm font-bold">Perform validation for duplicate lead on the following fields:</Label>
+                    <Label className="text-sm font-bold">{tr("Perform validation for duplicate lead on the following fields:")}</Label>
                     <Popover>
                       <PopoverTrigger asChild>
                         <Button variant="outline" className="w-full max-w-md justify-between h-11 px-3 font-normal border-muted-foreground/30">
@@ -4867,11 +4865,11 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                         <div className="flex items-center space-x-6 pt-1">
                           <div className="flex items-center space-x-2">
                             <Checkbox id={`${item.id}-yes`} checked={item.state === true} onCheckedChange={() => item.setState(true)} />
-                            <label htmlFor={`${item.id}-yes`} className="text-sm cursor-pointer select-none">Yes</label>
+                            <label htmlFor={`${item.id}-yes`} className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                           </div>
                           <div className="flex items-center space-x-2">
                             <Checkbox id={`${item.id}-no`} checked={item.state === false} onCheckedChange={() => item.setState(false)} />
-                            <label htmlFor={`${item.id}-no`} className="text-sm cursor-pointer select-none">No</label>
+                            <label htmlFor={`${item.id}-no`} className="text-sm cursor-pointer select-none">{tr("No")}</label>
                           </div>
                         </div>
                       </div>
@@ -4880,26 +4878,26 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
 
                   {/* Kanban Sort Options */}
                   <div className="flex flex-col gap-3 pt-6 border-t">
-                    <Label className="text-sm font-bold">Default leads kanban sort</Label>
+                    <Label className="text-sm font-bold">{tr("Default leads kanban sort")}</Label>
                     <div className="flex flex-col md:flex-row md:items-center gap-6">
                       <Select value={leadKanbanSort} onValueChange={setLeadKanbanSort}>
                         <SelectTrigger className="max-w-md h-11 border-muted-foreground/30">
-                          <SelectValue placeholder="Sort by" />
+                          <SelectValue placeholder={tr("Sort by")} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="kanban_order">Kanban Order</SelectItem>
-                          <SelectItem value="date_created">Date Created</SelectItem>
-                          <SelectItem value="last_contact">Last Contact</SelectItem>
+                          <SelectItem value="kanban_order">{tr("Kanban Order")}</SelectItem>
+                          <SelectItem value="date_created">{tr("Date Created")}</SelectItem>
+                          <SelectItem value="last_contact">{tr("Last Contact")}</SelectItem>
                         </SelectContent>
                       </Select>
                       <div className="flex items-center space-x-6">
                         <div className="flex items-center space-x-2">
                           <Checkbox id="lead-sort-asc" checked={leadKanbanOrder === "asc"} onCheckedChange={() => setLeadKanbanOrder("asc")} />
-                          <label htmlFor="lead-sort-asc" className="text-sm cursor-pointer select-none">Ascending</label>
+                          <label htmlFor="lead-sort-asc" className="text-sm cursor-pointer select-none">{tr("Ascending")}</label>
                         </div>
                         <div className="flex items-center space-x-2">
                           <Checkbox id="lead-sort-desc" checked={leadKanbanOrder === "desc"} onCheckedChange={() => setLeadKanbanOrder("desc")} />
-                          <label htmlFor="lead-sort-desc" className="text-sm cursor-pointer select-none">Descending</label>
+                          <label htmlFor="lead-sort-desc" className="text-sm cursor-pointer select-none">{tr("Descending")}</label>
                         </div>
                       </div>
                     </div>
@@ -4907,12 +4905,12 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
 
                   {/* Modal Width */}
                   <div className="space-y-3 pt-6 border-t">
-                    <Label className="text-sm font-bold">Modal Width Class (modal-lg, modal-xl, modal-xxl)</Label>
+                    <Label className="text-sm font-bold">{tr("Modal Width Class (modal-lg, modal-xl, modal-xxl)")}</Label>
                     <Input
                       value={leadModalWidth}
                       onChange={(e) => setLeadModalWidth(e.target.value)}
                       className="max-w-md h-11 border-muted-foreground/30"
-                      placeholder="e.g. modal-lg"
+                      placeholder={tr("e.g. modal-lg")}
                     />
                   </div>
                 </CardContent>
@@ -4924,29 +4922,29 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                 <CardHeader className="border-b bg-muted/30">
                   <div className="flex items-center gap-2">
                     <Chrome className="h-5 w-5 text-primary" />
-                    <CardTitle className="text-lg">Google Integration</CardTitle>
+                    <CardTitle className="text-lg">{tr("Google Integration")}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="p-6 space-y-8">
-                  <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">Not available yet — Google Calendar sync, Google Drive picker and reCAPTCHA are not connected. These keys are saved but not used.</div>
+                  <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">{tr("Not available yet — Google Calendar sync, Google Drive picker and reCAPTCHA are not connected. These keys are saved but not used.")}</div>
                   {/* Google API Section */}
                   <div className="space-y-6">
                     <div className="space-y-3">
-                      <Label className="text-sm font-bold">Google API Key</Label>
+                      <Label className="text-sm font-bold">{tr("Google API Key")}</Label>
                       <Input
                         value={intGoogleApiKey}
                         onChange={(e) => setIntGoogleApiKey(e.target.value)}
                         className="max-w-md h-11 border-muted-foreground/30"
-                        placeholder="Enter API Key"
+                        placeholder={tr("Enter API Key")}
                       />
                     </div>
                     <div className="space-y-3 pt-6 border-t">
-                      <Label className="text-sm font-bold">Google API Client ID</Label>
+                      <Label className="text-sm font-bold">{tr("Google API Client ID")}</Label>
                       <Input
                         value={intGoogleClientId}
                         onChange={(e) => setIntGoogleClientId(e.target.value)}
                         className="max-w-md h-11 border-muted-foreground/30"
-                        placeholder="Enter Client ID"
+                        placeholder={tr("Enter Client ID")}
                       />
                     </div>
                   </div>
@@ -4956,7 +4954,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                     <h3 className="text-sm font-extrabold uppercase tracking-wider text-primary">reCAPTCHA</h3>
 
                     <div className="space-y-3 pt-4">
-                      <Label className="text-sm font-bold">Site key</Label>
+                      <Label className="text-sm font-bold">{tr("Site key")}</Label>
                       <Input
                         value={intRecaptchaSiteKey}
                         onChange={(e) => setIntRecaptchaSiteKey(e.target.value)}
@@ -4965,7 +4963,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                     </div>
 
                     <div className="space-y-3 pt-6 border-t">
-                      <Label className="text-sm font-bold">Secret key</Label>
+                      <Label className="text-sm font-bold">{tr("Secret key")}</Label>
                       <Input
                         type="password"
                         value={intRecaptchaSecretKey}
@@ -4975,37 +4973,37 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                     </div>
 
                     <div className="flex flex-col gap-2 pt-6 border-t">
-                      <Label className="text-sm font-bold">Enable reCAPTCHA on customers area (Login/Register)</Label>
+                      <Label className="text-sm font-bold">{tr("Enable reCAPTCHA on customers area (Login/Register)")}</Label>
                       <div className="flex items-center space-x-6 pt-1">
                         <div className="flex items-center space-x-2">
                           <Checkbox id="recaptcha-yes" checked={intRecaptchaEnabled === true} onCheckedChange={() => setIntRecaptchaEnabled(true)} />
-                          <label htmlFor="recaptcha-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                          <label htmlFor="recaptcha-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                         </div>
                         <div className="flex items-center space-x-2">
                           <Checkbox id="recaptcha-no" checked={intRecaptchaEnabled === false} onCheckedChange={() => setIntRecaptchaEnabled(false)} />
-                          <label htmlFor="recaptcha-no" className="text-sm cursor-pointer select-none">No</label>
+                          <label htmlFor="recaptcha-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                         </div>
                       </div>
                     </div>
 
                     <div className="space-y-3 pt-6 border-t">
-                      <Label className="text-sm font-bold">Ignored IP Addresses</Label>
+                      <Label className="text-sm font-bold">{tr("Ignored IP Addresses")}</Label>
                       <Textarea
                         value={intRecaptchaIgnoreIps}
                         onChange={(e) => setIntRecaptchaIgnoreIps(e.target.value)}
                         className="max-w-md min-h-[100px] border-muted-foreground/30"
-                        placeholder="Enter coma separated IP addresses"
+                        placeholder={tr("Enter coma separated IP addresses")}
                       />
-                      <p className="text-xs text-muted-foreground italic">Enter coma separated IP addresses that you want the reCaptcha to skip validation.</p>
+                      <p className="text-xs text-muted-foreground italic">{tr("Enter coma separated IP addresses that you want the reCaptcha to skip validation.")}</p>
                     </div>
                   </div>
 
                   {/* Calendar & Picker */}
                   <div className="space-y-6 pt-6 border-t">
                     <div className="space-y-3">
-                      <h4 className="text-sm font-extrabold uppercase tracking-wider text-primary">Calendar</h4>
+                      <h4 className="text-sm font-extrabold uppercase tracking-wider text-primary">{tr("Calendar")}</h4>
                       <div className="pt-2">
-                        <Label className="text-sm font-bold">Google Calendar ID</Label>
+                        <Label className="text-sm font-bold">{tr("Google Calendar ID")}</Label>
                         <Input
                           value={intGoogleCalendarId}
                           onChange={(e) => setIntGoogleCalendarId(e.target.value)}
@@ -5015,17 +5013,17 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                     </div>
 
                     <div className="space-y-3 pt-6 border-t">
-                      <h4 className="text-sm font-extrabold uppercase tracking-wider text-primary">Google Picker</h4>
+                      <h4 className="text-sm font-extrabold uppercase tracking-wider text-primary">{tr("Google Picker")}</h4>
                       <div className="pt-2 flex flex-col gap-2">
-                        <Label className="text-sm font-bold">Enable Google Picker</Label>
+                        <Label className="text-sm font-bold">{tr("Enable Google Picker")}</Label>
                         <div className="flex items-center space-x-6 pt-1">
                           <div className="flex items-center space-x-2">
                             <Checkbox id="picker-yes" checked={intGooglePickerEnabled === true} onCheckedChange={() => setIntGooglePickerEnabled(true)} />
-                            <label htmlFor="picker-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                            <label htmlFor="picker-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                           </div>
                           <div className="flex items-center space-x-2">
                             <Checkbox id="picker-no" checked={intGooglePickerEnabled === false} onCheckedChange={() => setIntGooglePickerEnabled(false)} />
-                            <label htmlFor="picker-no" className="text-sm cursor-pointer select-none">No</label>
+                            <label htmlFor="picker-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                           </div>
                         </div>
                       </div>
@@ -5040,7 +5038,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                 <CardHeader className="border-b bg-muted/30">
                   <div className="flex items-center gap-2">
                     <ExternalLink className="h-5 w-5 text-primary" />
-                    <CardTitle className="text-lg">Pusher.com Integration</CardTitle>
+                    <CardTitle className="text-lg">{tr("Pusher.com Integration")}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="p-6 space-y-8">
@@ -5048,7 +5046,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                   {/* APP Credentials Section */}
                   <div className="space-y-6">
                     <div className="space-y-3">
-                      <Label className="text-sm font-bold">APP ID</Label>
+                      <Label className="text-sm font-bold">{tr("APP ID")}</Label>
                       <Input
                         value={intPusherAppId}
                         onChange={(e) => setIntPusherAppId(e.target.value)}
@@ -5057,7 +5055,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                     </div>
 
                     <div className="space-y-3 pt-6 border-t">
-                      <Label className="text-sm font-bold">APP Key</Label>
+                      <Label className="text-sm font-bold">{tr("APP Key")}</Label>
                       <Input
                         value={intPusherAppKey}
                         onChange={(e) => setIntPusherAppKey(e.target.value)}
@@ -5066,7 +5064,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                     </div>
 
                     <div className="space-y-3 pt-6 border-t">
-                      <Label className="text-sm font-bold">APP Secret</Label>
+                      <Label className="text-sm font-bold">{tr("APP Secret")}</Label>
                       <Input
                         type="password"
                         value={intPusherAppSecret}
@@ -5076,15 +5074,15 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                     </div>
 
                     <div className="space-y-3 pt-6 border-t">
-                      <Label className="text-sm font-bold">Cluster</Label>
+                      <Label className="text-sm font-bold">{tr("Cluster")}</Label>
                       <Input
                         value={intPusherCluster}
                         onChange={(e) => setIntPusherCluster(e.target.value)}
                         className="max-w-md h-11 border-muted-foreground/30"
-                        placeholder="e.g. mt1"
+                        placeholder={tr("e.g. mt1")}
                       />
                       <p className="text-[10px] text-muted-foreground italic">
-                        More information about clusters can be found here:
+                        {tr("More information about clusters can be found here:")}
                         <a href="https://pusher.com/docs/clusters" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline ml-1">https://pusher.com/docs/clusters</a>
                       </p>
                     </div>
@@ -5093,35 +5091,35 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                   {/* Notifications Section */}
                   <div className="flex flex-col gap-6 pt-6 border-t">
                     <div className="flex flex-col gap-2">
-                      <Label className="text-sm font-bold">Enable Real Time Notifications</Label>
+                      <Label className="text-sm font-bold">{tr("Enable Real Time Notifications")}</Label>
                       <div className="flex items-center space-x-6 pt-1">
                         <div className="flex items-center space-x-2">
                           <Checkbox id="rt-yes" checked={intPusherRtEnabled === true} onCheckedChange={() => setIntPusherRtEnabled(true)} />
-                          <label htmlFor="rt-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                          <label htmlFor="rt-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                         </div>
                         <div className="flex items-center space-x-2">
                           <Checkbox id="rt-no" checked={intPusherRtEnabled === false} onCheckedChange={() => setIntPusherRtEnabled(false)} />
-                          <label htmlFor="rt-no" className="text-sm cursor-pointer select-none">No</label>
+                          <label htmlFor="rt-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                         </div>
                       </div>
                     </div>
 
                     <div className="flex flex-col gap-2 pt-6 border-t">
-                      <Label className="text-sm font-bold">Enable Desktop Notifications</Label>
+                      <Label className="text-sm font-bold">{tr("Enable Desktop Notifications")}</Label>
                       <div className="flex items-center space-x-6 pt-1">
                         <div className="flex items-center space-x-2">
                           <Checkbox id="desktop-yes" checked={intPusherDesktopEnabled === true} onCheckedChange={() => setIntPusherDesktopEnabled(true)} />
-                          <label htmlFor="desktop-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                          <label htmlFor="desktop-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                         </div>
                         <div className="flex items-center space-x-2">
                           <Checkbox id="desktop-no" checked={intPusherDesktopEnabled === false} onCheckedChange={() => setIntPusherDesktopEnabled(false)} />
-                          <label htmlFor="desktop-no" className="text-sm cursor-pointer select-none">No</label>
+                          <label htmlFor="desktop-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                         </div>
                       </div>
                     </div>
 
                     <div className="space-y-3 pt-6 border-t">
-                      <Label className="text-sm font-bold">Auto Dismiss Desktop Notifications After X Seconds (0 to disable)</Label>
+                      <Label className="text-sm font-bold">{tr("Auto Dismiss Desktop Notifications After X Seconds (0 to disable)")}</Label>
                       <Input
                         type="number"
                         value={intPusherDismissSeconds}
@@ -5141,14 +5139,14 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <Plug className="h-5 w-5 text-primary" />
-                        <CardTitle className="text-lg">External APIs</CardTitle>
+                        <CardTitle className="text-lg">{tr("External APIs")}</CardTitle>
                       </div>
                       <Button size="sm" className="gap-2" onClick={handleAddExternalApiSource}>
-                        <Plus className="h-4 w-4" /> Add Data Source
+                        <Plus className="h-4 w-4" /> {tr("Add Data Source")}
                       </Button>
                     </div>
                     <p className="text-xs text-muted-foreground mt-2">
-                      Connect your own website's API — the CRM fetches its data on the server and shows it as a table on the main Dashboard.
+                      {tr("Connect your own website's API — the CRM fetches its data on the server and shows it as a table on the main Dashboard.")}
                     </p>
                   </CardHeader>
                   <CardContent className="p-6">
@@ -5174,18 +5172,18 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                     </DialogHeader>
                     <div className="p-6 space-y-5 max-h-[65vh] overflow-y-auto">
                       <div className="space-y-2">
-                        <Label className="text-sm font-bold"><span className="text-red-500">*</span> Form Name</Label>
+                        <Label className="text-sm font-bold"><span className="text-red-500">*</span> {tr("Form Name")}</Label>
                         <Input
                           value={externalApiForm.name}
                           onChange={(e) => setExternalApiForm((p) => ({ ...p, name: e.target.value }))}
-                          placeholder="e.g. Website Enquiries"
+                          placeholder={tr("e.g. Website Enquiries")}
                           className="h-11"
                         />
-                        <p className="text-[11px] text-muted-foreground">Shown as the table's title on the main Dashboard.</p>
+                        <p className="text-[11px] text-muted-foreground">{tr("Shown as the table's title on the main Dashboard.")}</p>
                       </div>
 
                       <div className="space-y-2">
-                        <Label className="text-sm font-bold"><span className="text-red-500">*</span> API URL</Label>
+                        <Label className="text-sm font-bold"><span className="text-red-500">*</span> {tr("API URL")}</Label>
                         <Input
                           value={externalApiForm.api_url}
                           onChange={(e) => setExternalApiForm((p) => ({ ...p, api_url: e.target.value }))}
@@ -5195,18 +5193,18 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                       </div>
 
                       <div className="space-y-2">
-                        <Label className="text-sm font-bold">Method</Label>
+                        <Label className="text-sm font-bold">{tr("Method")}</Label>
                         <Select value={externalApiForm.method} onValueChange={(v) => setExternalApiForm((p) => ({ ...p, method: v }))}>
                           <SelectTrigger className="h-11"><SelectValue /></SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="GET">GET</SelectItem>
-                            <SelectItem value="POST">POST</SelectItem>
+                            <SelectItem value="GET">{tr("GET")}</SelectItem>
+                            <SelectItem value="POST">{tr("POST")}</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
 
                       <div className="space-y-2">
-                        <Label className="text-sm font-bold">API Key</Label>
+                        <Label className="text-sm font-bold">{tr("API Key")}</Label>
                         <div className="relative">
                           <Input
                             type={showExternalApiKey ? "text" : "password"}
@@ -5227,7 +5225,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                       </div>
 
                       <div className="space-y-2">
-                        <Label className="text-sm font-bold">Password</Label>
+                        <Label className="text-sm font-bold">{tr("Password")}</Label>
                         <div className="relative">
                           <Input
                             type={showExternalApiPassword ? "text" : "password"}
@@ -5246,25 +5244,25 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                           </button>
                         </div>
                         <p className="text-[11px] text-muted-foreground">
-                          API Key and Password (if set) are sent to your API as the <code>X-API-Key</code> / <code>X-API-Password</code> headers.
+                          {tr("API Key and Password (if set) are sent to your API as the")} <code>{tr("X-API-Key")}</code> / <code>{tr("X-API-Password")}</code> {tr("headers.")}
                         </p>
                       </div>
 
                       <div className="space-y-2">
-                        <Label className="text-sm font-bold">Data Path (optional)</Label>
+                        <Label className="text-sm font-bold">{tr("Data Path (optional)")}</Label>
                         <Input
                           value={externalApiForm.data_path}
                           onChange={(e) => setExternalApiForm((p) => ({ ...p, data_path: e.target.value }))}
-                          placeholder="e.g. data.items"
+                          placeholder={tr("e.g. data.items")}
                           className="h-11"
                         />
                         <p className="text-[11px] text-muted-foreground">
-                          Only needed if your API's response wraps the list inside an object. Leave blank if it just returns a list directly.
+                          {tr("Only needed if your API's response wraps the list inside an object. Leave blank if it just returns a list directly.")}
                         </p>
                       </div>
                     </div>
                     <DialogFooter className="px-6 py-4 border-t bg-muted/30">
-                      <Button variant="outline" onClick={() => setIsExternalApiDialogOpen(false)}>Cancel</Button>
+                      <Button variant="outline" onClick={() => setIsExternalApiDialogOpen(false)}>{tr("Cancel")}</Button>
                       <Button
                         onClick={handleSaveExternalApiSource}
                         disabled={createExternalApiSourceMutation.isPending || updateExternalApiSourceMutation.isPending}
@@ -5272,7 +5270,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                         {(createExternalApiSourceMutation.isPending || updateExternalApiSourceMutation.isPending) && (
                           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                         )}
-                        Save
+                        {tr("Save")}
                       </Button>
                     </DialogFooter>
                   </DialogContent>
@@ -5290,12 +5288,12 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                     <div className="flex items-center justify-between px-6 pt-4">
                       <div className="flex items-center gap-2">
                         <Calendar className="h-5 w-5 text-primary" />
-                        <CardTitle className="text-lg">Calendar Settings</CardTitle>
+                        <CardTitle className="text-lg">{tr("Calendar Settings")}</CardTitle>
                       </div>
                     </div>
                     <TabsList className="bg-transparent border-b rounded-none h-12 px-6 w-full justify-start gap-6">
-                      <TabsTrigger value="cal-general" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none h-12">General</TabsTrigger>
-                      <TabsTrigger value="cal-styling" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none h-12">Styling</TabsTrigger>
+                      <TabsTrigger value="cal-general" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none h-12">{tr("General")}</TabsTrigger>
+                      <TabsTrigger value="cal-styling" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none h-12">{tr("Styling")}</TabsTrigger>
                     </TabsList>
 
                     <CardContent className="p-6">
@@ -5303,7 +5301,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                           {/* Event Limit */}
                           <div className="space-y-3">
-                            <Label className="text-sm font-bold">Calendar Events Limit (Month and Week View)</Label>
+                            <Label className="text-sm font-bold">{tr("Calendar Events Limit (Month and Week View)")}</Label>
                             <Input
                               type="number"
                               value={calEventLimit}
@@ -5314,36 +5312,36 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
 
                           {/* Default View */}
                           <div className="space-y-3">
-                            <Label className="text-sm font-bold">Default View</Label>
+                            <Label className="text-sm font-bold">{tr("Default View")}</Label>
                             <Select value={calDefaultView} onValueChange={setCalDefaultView}>
                               <SelectTrigger className="w-full h-11 border-muted-foreground/30">
-                                <SelectValue placeholder="Select view" />
+                                <SelectValue placeholder={tr("Select view")} />
                               </SelectTrigger>
                               <SelectContent tabIndex={-1}>
-                                <SelectItem value="month">Month</SelectItem>
-                                <SelectItem value="agendaWeek">Week</SelectItem>
-                                <SelectItem value="agendaDay">Day</SelectItem>
-                                <SelectItem value="basicWeek">Agenda Week</SelectItem>
-                                <SelectItem value="basicDay">Agenda Day</SelectItem>
+                                <SelectItem value="month">{tr("Month")}</SelectItem>
+                                <SelectItem value="agendaWeek">{tr("Week")}</SelectItem>
+                                <SelectItem value="agendaDay">{tr("Day")}</SelectItem>
+                                <SelectItem value="basicWeek">{tr("Agenda Week")}</SelectItem>
+                                <SelectItem value="basicDay">{tr("Agenda Day")}</SelectItem>
                               </SelectContent>
                             </Select>
                           </div>
 
                           {/* First Day */}
                           <div className="space-y-3">
-                            <Label className="text-sm font-bold">First Day</Label>
+                            <Label className="text-sm font-bold">{tr("First Day")}</Label>
                             <Select value={calFirstDay.toString()} onValueChange={(v) => setCalFirstDay(parseInt(v))}>
                               <SelectTrigger className="w-full h-11 border-muted-foreground/30">
-                                <SelectValue placeholder="Select day" />
+                                <SelectValue placeholder={tr("Select day")} />
                               </SelectTrigger>
                               <SelectContent tabIndex={-1}>
-                                <SelectItem value="0">Sunday</SelectItem>
-                                <SelectItem value="1">Monday</SelectItem>
-                                <SelectItem value="2">Tuesday</SelectItem>
-                                <SelectItem value="3">Wednesday</SelectItem>
-                                <SelectItem value="4">Thursday</SelectItem>
-                                <SelectItem value="5">Friday</SelectItem>
-                                <SelectItem value="6">Saturday</SelectItem>
+                                <SelectItem value="0">{tr("Sunday")}</SelectItem>
+                                <SelectItem value="1">{tr("Monday")}</SelectItem>
+                                <SelectItem value="2">{tr("Tuesday")}</SelectItem>
+                                <SelectItem value="3">{tr("Wednesday")}</SelectItem>
+                                <SelectItem value="4">{tr("Thursday")}</SelectItem>
+                                <SelectItem value="5">{tr("Friday")}</SelectItem>
+                                <SelectItem value="6">{tr("Saturday")}</SelectItem>
                               </SelectContent>
                             </Select>
                           </div>
@@ -5351,7 +5349,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
 
                         {/* Show on Calendar Section */}
                         <div className="space-y-6 pt-6 border-t">
-                          <h3 className="text-sm font-extrabold uppercase tracking-wider text-primary">Show on Calendar</h3>
+                          <h3 className="text-sm font-extrabold uppercase tracking-wider text-primary">{tr("Show on Calendar")}</h3>
 
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
                             {[
@@ -5382,7 +5380,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                                       checked={item.state === true}
                                       onCheckedChange={() => item.setState(true)}
                                     />
-                                    <label htmlFor={`${item.id}-yes`} className="text-xs cursor-pointer select-none">Yes</label>
+                                    <label htmlFor={`${item.id}-yes`} className="text-xs cursor-pointer select-none">{tr("Yes")}</label>
                                   </div>
                                   <div className="flex items-center space-x-1.5">
                                     <Checkbox
@@ -5390,7 +5388,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                                       checked={item.state === false}
                                       onCheckedChange={() => item.setState(false)}
                                     />
-                                    <label htmlFor={`${item.id}-no`} className="text-xs cursor-pointer select-none">No</label>
+                                    <label htmlFor={`${item.id}-no`} className="text-xs cursor-pointer select-none">{tr("No")}</label>
                                   </div>
                                 </div>
                               </div>
@@ -5445,13 +5443,13 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                     <div className="flex items-center justify-between px-6 pt-4">
                       <div className="flex items-center gap-2">
                         <FileText className="h-5 w-5 text-primary" />
-                        <CardTitle className="text-lg">PDF Settings</CardTitle>
+                        <CardTitle className="text-lg">{tr("PDF Settings")}</CardTitle>
                       </div>
                     </div>
                     <TabsList className="bg-transparent border-b rounded-none h-12 px-6 w-full justify-start gap-6">
-                      <TabsTrigger value="pdf-general" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none h-12">General</TabsTrigger>
-                      <TabsTrigger value="pdf-signature" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none h-12">Signature</TabsTrigger>
-                      <TabsTrigger value="pdf-formats" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none h-12">Document Formats</TabsTrigger>
+                      <TabsTrigger value="pdf-general" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none h-12">{tr("General")}</TabsTrigger>
+                      <TabsTrigger value="pdf-signature" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none h-12">{tr("Signature")}</TabsTrigger>
+                      <TabsTrigger value="pdf-formats" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none h-12">{tr("Document Formats")}</TabsTrigger>
                     </TabsList>
 
                     <CardContent className="p-6">
@@ -5459,10 +5457,10 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                         <div className="grid grid-cols-1 gap-6 max-w-2xl">
                           {/* PDF Font */}
                           <div className="space-y-3">
-                            <Label className="text-sm font-bold">PDF Font</Label>
+                            <Label className="text-sm font-bold">{tr("PDF Font")}</Label>
                             <Select value={pdfFont} onValueChange={setPdfFont}>
                               <SelectTrigger className="w-full h-11 border-muted-foreground/30">
-                                <SelectValue placeholder="Select font" />
+                                <SelectValue placeholder={tr("Select font")} />
                               </SelectTrigger>
                               <SelectContent tabIndex={-1}>
                                 {["outfit", "roboto", "dejavuserif", "freeserif", "courierb", "dejavusansmono", "stsongstdlight", "freesans", "helveticab", "times", "pdfacourier", "courier", "thniramitias", "cordiaupc", "thsarabunb", "dejavusanscondensedb", "timesb", "aealarabiya", "kozgoopromedium", "dejavuserifcondensedb", "dejavusansextralight", "thniramitasb", "cordiaupcb", "angsanaupc", "freemonoob", "angsanaupcb", "symbol", "pdfasymbol", "hysmyeongjostdmedium", "freesansb", "dejavusanscondensed", "cid0jp", "khmeroscontent", "khmeros", "pdfahelvetica", "dejavusansmonoob", "freeserifb", "pdfacourierb", "kozminproregular", "helvetica", "dejavuserifcondensed", "dejavusans", "dejavuserifb", "aefurat", "freemono", "pdfazapfdingbats", "notosansb", "hind", "cid0kr", "pdfatimes", "droidsansfallback", "cid0cs", "msungstdlight", "pdfatimesb", "pdfahelveticab", "zapfdingbats", "dejavusansb", "notosans", "thsarabun", "pyidaungsu", "hindb", "khmerosbokor", "cid0ct"].map((font) => (
@@ -5474,22 +5472,22 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
 
                           {/* Swap Details */}
                           <div className="flex flex-col gap-2 py-2 border-t pt-4">
-                            <Label className="text-sm font-bold">Swap Company/Customer Details (company details to right side, customer details to left side)</Label>
+                            <Label className="text-sm font-bold">{tr("Swap Company/Customer Details (company details to right side, customer details to left side)")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="pdf-swap-yes" checked={pdfSwapDetails === true} onCheckedChange={() => setPdfSwapDetails(true)} />
-                                <label htmlFor="pdf-swap-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="pdf-swap-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="pdf-swap-no" checked={pdfSwapDetails === false} onCheckedChange={() => setPdfSwapDetails(false)} />
-                                <label htmlFor="pdf-swap-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="pdf-swap-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
 
                           {/* font size */}
                           <div className="space-y-3 border-t pt-4">
-                            <Label className="text-sm font-bold">Default font size</Label>
+                            <Label className="text-sm font-bold">{tr("Default font size")}</Label>
                             <Input
                               type="number"
                               value={pdfFontSize}
@@ -5500,7 +5498,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
 
                           {/* logo width */}
                           <div className="space-y-3 border-t pt-4">
-                            <Label className="text-sm font-bold">Logo Width (PX)</Label>
+                            <Label className="text-sm font-bold">{tr("Logo Width (PX)")}</Label>
                             <Input
                               type="number"
                               value={pdfLogoWidth}
@@ -5512,21 +5510,21 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
 
                         {/* Logo URL */}
                         <div className="space-y-3 pt-6 border-t max-w-2xl">
-                          <Label className="text-sm font-bold">Custom PDF Company Logo URL</Label>
+                          <Label className="text-sm font-bold">{tr("Custom PDF Company Logo URL")}</Label>
                           <Input
                             value={pdfLogoUrl}
                             onChange={(e) => setPdfLogoUrl(e.target.value)}
                             className="w-full h-11 border-muted-foreground/30"
                             placeholder="https://example.com/logo.png"
                           />
-                          <p className="text-xs text-muted-foreground italic">If you want to use a different logo specifically for PDFs, enter the URL here. Leave empty to use the default company logo.</p>
+                          <p className="text-xs text-muted-foreground italic">{tr("If you want to use a different logo specifically for PDFs, enter the URL here. Leave empty to use the default company logo.")}</p>
                         </div>
 
                         {/* Colors */}
                         <div className="flex flex-col gap-6 pt-6 border-t max-w-2xl">
                           {/* Heading BG */}
                           <div className="flex flex-col gap-2 p-3 border rounded-xl bg-card/60 hover:bg-card transition-colors shadow-sm">
-                            <Label className="text-sm font-bold text-foreground/80">Items table heading color</Label>
+                            <Label className="text-sm font-bold text-foreground/80">{tr("Items table heading color")}</Label>
                             <div className="flex items-center gap-3">
                               <Input
                                 type="text"
@@ -5547,7 +5545,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
 
                           {/* Heading Text */}
                           <div className="flex flex-col gap-2 p-3 border rounded-xl bg-card/60 hover:bg-card transition-colors shadow-sm">
-                            <Label className="text-sm font-bold text-foreground/80">Items table heading text color</Label>
+                            <Label className="text-sm font-bold text-foreground/80">{tr("Items table heading text color")}</Label>
                             <div className="flex items-center gap-3">
                               <Input
                                 type="text"
@@ -5580,11 +5578,11 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                               <div className="flex items-center space-x-6 pt-1">
                                 <div className="flex items-center space-x-2">
                                   <Checkbox id={`${item.id}-yes`} checked={item.state === true} onCheckedChange={() => item.setState(true)} />
-                                  <label htmlFor={`${item.id}-yes`} className="text-sm cursor-pointer select-none">Yes</label>
+                                  <label htmlFor={`${item.id}-yes`} className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                                 </div>
                                 <div className="flex items-center space-x-2">
                                   <Checkbox id={`${item.id}-no`} checked={item.state === false} onCheckedChange={() => item.setState(false)} />
-                                  <label htmlFor={`${item.id}-no`} className="text-sm cursor-pointer select-none">No</label>
+                                  <label htmlFor={`${item.id}-no`} className="text-sm cursor-pointer select-none">{tr("No")}</label>
                                 </div>
                               </div>
                             </div>
@@ -5606,11 +5604,11 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                               <div className="flex items-center space-x-6 pt-1">
                                 <div className="flex items-center space-x-2">
                                   <Checkbox id={`${item.id}-yes`} checked={item.state === true} onCheckedChange={() => item.setState(true)} />
-                                  <label htmlFor={`${item.id}-yes`} className="text-sm cursor-pointer select-none">Yes</label>
+                                  <label htmlFor={`${item.id}-yes`} className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                                 </div>
                                 <div className="flex items-center space-x-2">
                                   <Checkbox id={`${item.id}-no`} checked={item.state === false} onCheckedChange={() => item.setState(false)} />
-                                  <label htmlFor={`${item.id}-no`} className="text-sm cursor-pointer select-none">No</label>
+                                  <label htmlFor={`${item.id}-no`} className="text-sm cursor-pointer select-none">{tr("No")}</label>
                                 </div>
                               </div>
                             </div>
@@ -5619,7 +5617,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
 
                         {/* Signature Image Selection */}
                         <div className="space-y-4 pt-8 border-t max-w-2xl">
-                          <Label className="text-lg font-bold text-primary">Signature Image</Label>
+                          <Label className="text-lg font-bold text-primary">{tr("Signature Image")}</Label>
                           <div className="flex flex-col items-start gap-8">
                             {/* Preview Area */}
                             <div className="w-full lg:w-72 aspect-[3/1] border-2 border-dashed rounded-xl bg-muted/20 flex items-center justify-center relative overflow-hidden group border-primary/20">
@@ -5642,7 +5640,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                                   <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center">
                                     <Image className="h-5 w-5" />
                                   </div>
-                                  <span className="text-xs font-semibold uppercase tracking-wider">No signature provided</span>
+                                  <span className="text-xs font-semibold uppercase tracking-wider">{tr("No signature provided")}</span>
                                 </div>
                               )}
                             </div>
@@ -5650,7 +5648,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                             {/* Control Area */}
                             <div className="flex-1 space-y-4 w-full">
                               <div className="space-y-3">
-                                <Label className="text-sm font-semibold">Upload Signature</Label>
+                                <Label className="text-sm font-semibold">{tr("Upload Signature")}</Label>
                                 <div className="flex items-center gap-4">
                                   <input
                                     type="file"
@@ -5664,12 +5662,12 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                                     className="h-12 px-8 gap-3 shadow-md hover:shadow-lg transition-all"
                                   >
                                     <Upload className="h-5 w-5" />
-                                    Choose File
+                                    {tr("Choose File")}
                                   </Button>
                                   {pdfSignatureImage && (
                                     <span className="text-xs text-green-600 font-medium flex items-center gap-1">
                                       <CheckCircle2 className="h-4 w-4" />
-                                      File selected
+                                      {tr("File selected")}
                                     </span>
                                   )}
                                 </div>
@@ -5695,13 +5693,13 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                               <Label className="text-sm font-bold">{item.label}{!["pdf-fmt-inv", "pdf-fmt-est", "pdf-fmt-prop"].includes(item.id) && notAvailable("Only invoice, estimate and proposal previews use this yet")}</Label>
                               <Select value={item.state} onValueChange={item.setState}>
                                 <SelectTrigger className="w-full h-11 border-muted-foreground/30">
-                                  <SelectValue placeholder="Select format" />
+                                  <SelectValue placeholder={tr("Select format")} />
                                 </SelectTrigger>
                                 <SelectContent tabIndex={-1}>
-                                  <SelectItem value="A4 Portrait">A4 Portrait</SelectItem>
-                                  <SelectItem value="A4 Landscape">A4 Landscape</SelectItem>
-                                  <SelectItem value="Letter Portrait">Letter Portrait</SelectItem>
-                                  <SelectItem value="Letter Landscape">Letter Landscape</SelectItem>
+                                  <SelectItem value="A4 Portrait">{tr("A4 Portrait")}</SelectItem>
+                                  <SelectItem value="A4 Landscape">{tr("A4 Landscape")}</SelectItem>
+                                  <SelectItem value="Letter Portrait">{tr("Letter Portrait")}</SelectItem>
+                                  <SelectItem value="Letter Landscape">{tr("Letter Landscape")}</SelectItem>
                                 </SelectContent>
                               </Select>
                             </div>
@@ -5719,11 +5717,11 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                 <CardHeader className="border-b bg-muted/30">
                   <div className="flex items-center gap-2">
                     <PenLine className="h-5 w-5 text-primary" />
-                    <CardTitle className="text-lg">E-Sign Settings</CardTitle>
+                    <CardTitle className="text-lg">{tr("E-Sign Settings")}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="p-6 space-y-8">
-                  <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">Not available yet — e-signatures need clients to accept estimates/proposals online (customer portal), which is not live yet. These options are saved but have no effect.</div>
+                  <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">{tr("Not available yet — e-signatures need clients to accept estimates/proposals online (customer portal), which is not live yet. These options are saved but have no effect.")}</div>
                   <div className="grid grid-cols-1 gap-8 max-w-2xl">
                     {[
                       { id: "esign-prop", label: "Proposal", sublabel: "Require digital signature and identity confirmation on accept", state: esignProposal, setState: setEsignProposal },
@@ -5737,25 +5735,25 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                         <div className="flex items-center space-x-6 pt-1">
                           <div className="flex items-center space-x-2">
                             <Checkbox id={`${item.id}-yes`} checked={item.state === true} onCheckedChange={() => item.setState(true)} />
-                            <label htmlFor={`${item.id}-yes`} className="text-sm cursor-pointer select-none">Yes</label>
+                            <label htmlFor={`${item.id}-yes`} className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                           </div>
                           <div className="flex items-center space-x-2">
                             <Checkbox id={`${item.id}-no`} checked={item.state === false} onCheckedChange={() => item.setState(false)} />
-                            <label htmlFor={`${item.id}-no`} className="text-sm cursor-pointer select-none">No</label>
+                            <label htmlFor={`${item.id}-no`} className="text-sm cursor-pointer select-none">{tr("No")}</label>
                           </div>
                         </div>
                       </div>
                     ))}
 
                     <div className="space-y-3 pt-6 border-t">
-                      <Label className="text-base font-bold">Legal Bound Text</Label>
+                      <Label className="text-base font-bold">{tr("Legal Bound Text")}</Label>
                       <Textarea
                         value={esignLegalText}
                         onChange={(e) => setEsignLegalText(e.target.value)}
                         className="min-h-[120px] border-muted-foreground/30 resize-none"
-                        placeholder="Enter the legal binding text that will appear above the signature field..."
+                        placeholder={tr("Enter the legal binding text that will appear above the signature field...")}
                       />
-                      <p className="text-xs text-muted-foreground italic">This text will be shown to users before they provide their digital signature.</p>
+                      <p className="text-xs text-muted-foreground italic">{tr("This text will be shown to users before they provide their digital signature.")}</p>
                     </div>
                   </div>
                 </CardContent>
@@ -5767,17 +5765,17 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                 <CardHeader className="border-b bg-muted/30">
                   <div className="flex items-center gap-2">
                     <Tag className="h-5 w-5 text-primary" />
-                    <CardTitle className="text-lg">Tag Management</CardTitle>
+                    <CardTitle className="text-lg">{tr("Tag Management")}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="p-6 space-y-6">
                   <div className="space-y-4 max-w-2xl">
                     <AddCompanyTag onAdded={() => refetchTags()} />
                     <div className="space-y-3">
-                      <Label className="text-base font-bold">Active Tags</Label>
+                      <Label className="text-base font-bold">{tr("Active Tags")}</Label>
                       <div className="flex flex-col gap-3 pt-2">
                         {tagsLoading && !(usedTags as any[]).length ? (
-                          <p className="text-sm text-muted-foreground">Loading tags…</p>
+                          <p className="text-sm text-muted-foreground">{tr("Loading tags…")}</p>
                         ) : (usedTags as any[]).length > 0 ? (
                           (usedTags as any[]).map(({ tag, count, modules }) => (
                             <div key={tag} className="flex items-center justify-between p-4 rounded-xl bg-primary/5 border border-primary/10 hover:bg-primary/10 transition-colors group">
@@ -5787,7 +5785,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                                 <span className="text-xs text-muted-foreground">{count} record{count === 1 ? "" : "s"}{(modules || []).length ? ` · ${modules.join(", ")}` : ""}</span>
                               </div>
                               <button
-                                title="Remove this tag from all records"
+                                title={tr("Remove this tag from all records")}
                                 onClick={() => removeTag(tag)}
                                 className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-all lg:opacity-0 group-hover:opacity-100"
                               >
@@ -5798,7 +5796,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                         ) : (
                           <div className="w-full py-12 flex flex-col items-center justify-center bg-muted/5 rounded-xl border border-dashed text-muted-foreground italic">
                             <Tag className="h-8 w-8 mb-2 opacity-20" />
-                            <p>No tags defined.</p>
+                            <p>{tr("No tags defined.")}</p>
                           </div>
                         )}
                       </div>
@@ -5814,14 +5812,14 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                 <CardHeader className="border-b bg-muted/30">
                   <div className="flex items-center gap-2">
                     <MessageSquare className="h-5 w-5 text-primary" />
-                    <CardTitle className="text-lg">SMS Settings</CardTitle>
+                    <CardTitle className="text-lg">{tr("SMS Settings")}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="p-6 space-y-6">
                   <div className="max-w-3xl space-y-6">
                     <div className="flex items-center gap-3 p-4 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/30 rounded-xl text-amber-800 dark:text-amber-400">
                       <AlertTriangle className="h-5 w-5 shrink-0" />
-                      <p className="text-sm font-medium">Only 1 active SMS gateway is allowed at a time.</p>
+                      <p className="text-sm font-medium">{tr("Only 1 active SMS gateway is allowed at a time.")}</p>
                     </div>
 
                     <Accordion type="single" collapsible className="w-full space-y-4">
@@ -5829,30 +5827,30 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                       <AccordionItem value="clickatell" className="border rounded-xl px-4 bg-card/50">
                         <AccordionTrigger className="hover:no-underline py-4">
                           <div className="flex items-center gap-3">
-                            <span className="font-bold text-base">Clickatell</span>
-                            {smsClickatellActive && <Badge className="bg-green-500/10 text-green-500 border-green-500/20 text-[10px]">Active</Badge>}
+                            <span className="font-bold text-base">{tr("Clickatell")}</span>
+                            {smsClickatellActive && <Badge className="bg-green-500/10 text-green-500 border-green-500/20 text-[10px]">{tr("Active")}</Badge>}
                           </div>
                         </AccordionTrigger>
                         <AccordionContent className="pb-6 pt-2 space-y-6 border-t border-muted/30 mt-2">
                           <div className="p-4 bg-primary/5 rounded-lg border border-primary/10 flex items-start gap-3">
                             <Info className="h-5 w-5 text-primary shrink-0 mt-0.5" />
                             <p className="text-xs leading-relaxed text-muted-foreground">
-                              Clickatell SMS integration is one way messaging, means that your customers won't be able to reply to the SMS.
+                              {tr("Clickatell SMS integration is one way messaging, means that your customers won't be able to reply to the SMS.")}
                             </p>
                           </div>
 
                           <div className="space-y-3">
-                            <Label className="text-sm font-bold">API Key</Label>
+                            <Label className="text-sm font-bold">{tr("API Key")}</Label>
                             <Input
                               value={smsClickatellKey}
                               onChange={(e) => setSmsClickatellKey(e.target.value)}
                               className="h-11 border-muted-foreground/30"
-                              placeholder="Enter Clickatell API Key"
+                              placeholder={tr("Enter Clickatell API Key")}
                             />
                           </div>
 
                           <div className="space-y-3 pt-4 border-t">
-                            <Label className="text-sm font-bold">Active</Label>
+                            <Label className="text-sm font-bold">{tr("Active")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="click-active-yes" checked={smsClickatellActive === true} onCheckedChange={() => {
@@ -5860,11 +5858,11 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                                   setSmsMsg91Active(false);
                                   setSmsTwilioActive(false);
                                 }} />
-                                <label htmlFor="click-active-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="click-active-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="click-active-no" checked={smsClickatellActive === false} onCheckedChange={() => setSmsClickatellActive(false)} />
-                                <label htmlFor="click-active-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="click-active-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
@@ -5875,8 +5873,8 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                       <AccordionItem value="msg91" className="border rounded-xl px-4 bg-card/50">
                         <AccordionTrigger className="hover:no-underline py-4">
                           <div className="flex items-center gap-3">
-                            <span className="font-bold text-base">MSG91</span>
-                            {smsMsg91Active && <Badge className="bg-green-500/10 text-green-500 border-green-500/20 text-[10px]">Active</Badge>}
+                            <span className="font-bold text-base">{tr("MSG91")}</span>
+                            {smsMsg91Active && <Badge className="bg-green-500/10 text-green-500 border-green-500/20 text-[10px]">{tr("Active")}</Badge>}
                           </div>
                         </AccordionTrigger>
                         <AccordionContent className="pb-6 pt-2 space-y-6 border-t border-muted/30 mt-2">
@@ -5884,53 +5882,53 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                             <div className="p-4 bg-primary/5 rounded-lg border border-primary/10 flex items-start gap-3">
                               <Info className="h-5 w-5 text-primary shrink-0 mt-0.5" />
                               <p className="text-xs leading-relaxed text-muted-foreground">
-                                MSG91 SMS integration is one way messaging, means that your customers won't be able to reply to the SMS.
+                                {tr("MSG91 SMS integration is one way messaging, means that your customers won't be able to reply to the SMS.")}
                               </p>
                             </div>
 
                             <div className="p-4 bg-amber-500/5 rounded-lg border border-amber-500/20 flex items-start gap-3">
                               <AlertCircle className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
                               <p className="text-xs leading-relaxed text-amber-600 font-medium">
-                                This SMS gateway is deprecated and may be removed in future updates.
+                                {tr("This SMS gateway is deprecated and may be removed in future updates.")}
                               </p>
                             </div>
                           </div>
 
                           <div className="space-y-3 pt-4 border-t">
                             <div className="flex flex-col gap-1">
-                              <Label className="text-sm font-bold">Sender ID</Label>
+                              <Label className="text-sm font-bold">{tr("Sender ID")}</Label>
                               <a href="https://help.msg91.com/article/40-what-is-a-sender-id-how-to-select-a-sender-id" target="_blank" rel="noopener noreferrer" className="text-[11px] text-primary hover:underline inline-flex items-center gap-1">
-                                What is a sender ID? How to select a sender ID <ExternalLink className="h-3 w-3" />
+                                {tr("What is a sender ID? How to select a sender ID")} <ExternalLink className="h-3 w-3" />
                               </a>
                             </div>
                             <Input
                               value={smsMsg91Sender}
                               onChange={(e) => setSmsMsg91Sender(e.target.value)}
                               className="h-11 border-muted-foreground/30"
-                              placeholder="Enter MSG91 Sender ID"
+                              placeholder={tr("Enter MSG91 Sender ID")}
                             />
                           </div>
 
                           <div className="space-y-3 pt-4 border-t">
-                            <Label className="text-sm font-bold">API Type</Label>
+                            <Label className="text-sm font-bold">{tr("API Type")}</Label>
                             <div className="flex items-center space-x-2 pt-1">
                               <Checkbox id="msg91-type-world" checked={smsMsg91TypeWorld} onCheckedChange={(checked) => setSmsMsg91TypeWorld(checked as boolean)} />
-                              <label htmlFor="msg91-type-world" className="text-sm cursor-pointer select-none">World API</label>
+                              <label htmlFor="msg91-type-world" className="text-sm cursor-pointer select-none">{tr("World API")}</label>
                             </div>
                           </div>
 
                           <div className="space-y-3 pt-4 border-t">
-                            <Label className="text-sm font-bold">Auth Key</Label>
+                            <Label className="text-sm font-bold">{tr("Auth Key")}</Label>
                             <Input
                               value={smsMsg91Auth}
                               onChange={(e) => setSmsMsg91Auth(e.target.value)}
                               className="h-11 border-muted-foreground/30"
-                              placeholder="Enter MSG91 Auth Key"
+                              placeholder={tr("Enter MSG91 Auth Key")}
                             />
                           </div>
 
                           <div className="space-y-3 pt-4 border-t">
-                            <Label className="text-sm font-bold">Active</Label>
+                            <Label className="text-sm font-bold">{tr("Active")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="msg91-active-yes" checked={smsMsg91Active === true} onCheckedChange={() => {
@@ -5938,11 +5936,11 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                                   setSmsMsg91Active(true);
                                   setSmsTwilioActive(false);
                                 }} />
-                                <label htmlFor="msg91-active-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="msg91-active-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="msg91-active-no" checked={smsMsg91Active === false} onCheckedChange={() => setSmsMsg91Active(false)} />
-                                <label htmlFor="msg91-active-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="msg91-active-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
@@ -5953,41 +5951,41 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                       <AccordionItem value="twilio" className="border rounded-xl px-4 bg-card/50">
                         <AccordionTrigger className="hover:no-underline py-4">
                           <div className="flex items-center gap-3">
-                            <span className="font-bold text-base">Twilio</span>
-                            {smsTwilioActive && <Badge className="bg-green-500/10 text-green-500 border-green-500/20 text-[10px]">Active</Badge>}
+                            <span className="font-bold text-base">{tr("Twilio")}</span>
+                            {smsTwilioActive && <Badge className="bg-green-500/10 text-green-500 border-green-500/20 text-[10px]">{tr("Active")}</Badge>}
                           </div>
                         </AccordionTrigger>
                         <AccordionContent className="pb-6 pt-2 space-y-6 border-t border-muted/30 mt-2">
                           <div className="p-4 bg-primary/5 rounded-lg border border-primary/10 flex items-start gap-3">
                             <Info className="h-5 w-5 text-primary shrink-0 mt-0.5" />
                             <p className="text-xs leading-relaxed text-muted-foreground">
-                              Twilio SMS integration is one way messaging, means that your customers won't be able to reply to the SMS. Phone numbers must be in format E.164. <a href="https://www.twilio.com/docs/glossary/what-e164" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">Click here to read more how phone numbers should be formatted.</a>
+                              {tr("Twilio SMS integration is one way messaging, means that your customers won't be able to reply to the SMS. Phone numbers must be in format E.164.")} <a href="https://www.twilio.com/docs/glossary/what-e164" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">{tr("Click here to read more how phone numbers should be formatted.")}</a>
                             </p>
                           </div>
 
                           <div className="space-y-3">
-                            <Label className="text-sm font-bold">Account SID</Label>
+                            <Label className="text-sm font-bold">{tr("Account SID")}</Label>
                             <Input
                               value={smsTwilioSid}
                               onChange={(e) => setSmsTwilioSid(e.target.value)}
                               className="h-11 border-muted-foreground/30"
-                              placeholder="AC..."
+                              placeholder={tr("AC...")}
                             />
                           </div>
 
                           <div className="space-y-3 pt-4 border-t">
-                            <Label className="text-sm font-bold">Auth Token</Label>
+                            <Label className="text-sm font-bold">{tr("Auth Token")}</Label>
                             <Input
                               type="password"
                               value={smsTwilioToken}
                               onChange={(e) => setSmsTwilioToken(e.target.value)}
                               className="h-11 border-muted-foreground/30"
-                              placeholder="Twilio Auth Token"
+                              placeholder={tr("Twilio Auth Token")}
                             />
                           </div>
 
                           <div className="space-y-3 pt-4 border-t">
-                            <Label className="text-sm font-bold">Twilio Phone Number</Label>
+                            <Label className="text-sm font-bold">{tr("Twilio Phone Number")}</Label>
                             <Input
                               value={smsTwilioPhone}
                               onChange={(e) => setSmsTwilioPhone(e.target.value)}
@@ -5998,21 +5996,21 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
 
                           <div className="space-y-3 pt-4 border-t">
                             <div className="flex flex-col gap-1">
-                              <Label className="text-sm font-bold">Alphanumeric Sender ID</Label>
+                              <Label className="text-sm font-bold">{tr("Alphanumeric Sender ID")}</Label>
                               <a href="https://www.twilio.com/blog/personalize-sms-alphanumeric-sender-id" target="_blank" rel="noopener noreferrer" className="text-[11px] text-primary hover:underline inline-flex items-center gap-1">
-                                Personalized SMS with Alphanumeric Sender ID <ExternalLink className="h-3 w-3" />
+                                {tr("Personalized SMS with Alphanumeric Sender ID")} <ExternalLink className="h-3 w-3" />
                               </a>
                             </div>
                             <Input
                               value={smsTwilioAlpha}
                               onChange={(e) => setSmsTwilioAlpha(e.target.value)}
                               className="h-11 border-muted-foreground/30"
-                              placeholder="Your Brand Name"
+                              placeholder={tr("Your Brand Name")}
                             />
                           </div>
 
                           <div className="space-y-3 pt-4 border-t">
-                            <Label className="text-sm font-bold">Active</Label>
+                            <Label className="text-sm font-bold">{tr("Active")}</Label>
                             <div className="flex items-center space-x-6 pt-1">
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="twilio-active-yes" checked={smsTwilioActive === true} onCheckedChange={() => {
@@ -6020,11 +6018,11 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                                   setSmsMsg91Active(false);
                                   setSmsTwilioActive(true);
                                 }} />
-                                <label htmlFor="twilio-active-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                                <label htmlFor="twilio-active-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Checkbox id="twilio-active-no" checked={smsTwilioActive === false} onCheckedChange={() => setSmsTwilioActive(false)} />
-                                <label htmlFor="twilio-active-no" className="text-sm cursor-pointer select-none">No</label>
+                                <label htmlFor="twilio-active-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                               </div>
                             </div>
                           </div>
@@ -6035,11 +6033,11 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                     {/* Send Test SMS Card */}
                     <Card className="border shadow-sm">
                       <CardHeader className="border-b bg-muted/30">
-                        <CardTitle className="text-lg">Send Test SMS</CardTitle>
+                        <CardTitle className="text-lg">{tr("Send Test SMS")}</CardTitle>
                       </CardHeader>
                       <CardContent className="p-6 space-y-4">
                         <p className="text-sm text-muted-foreground">
-                          Send a test SMS to make sure that your active SMS gateway credentials are valid and delivering. Make sure you have selected <strong>Active: Yes</strong> on a gateway above and clicked <strong>Save Settings</strong> first.
+                          {tr("Send a test SMS to make sure that your active SMS gateway credentials are valid and delivering. Make sure you have selected")} <strong>{tr("Active: Yes")}</strong> {tr("on a gateway above and clicked")} <strong>{tr("Save Settings")}</strong> {tr("first.")}
                         </p>
                         <div className="flex gap-2 max-w-md">
                           <Input
@@ -6052,17 +6050,17 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                             disabled={isTestingSms}
                             onClick={async () => {
                               if (!testSmsPhone || !testSmsPhone.trim()) {
-                                toast.error("Please enter a phone number");
+                                toast.error(tr("Please enter a phone number"));
                                 return;
                               }
                               if (!smsClickatellActive && !smsMsg91Active && !smsTwilioActive) {
-                                toast.error("Please select 'Active: Yes' on Twilio or Clickatell and click 'Save Settings' first.");
+                                toast.error(tr("Please select 'Active: Yes' on Twilio or Clickatell and click 'Save Settings' first."));
                                 return;
                               }
                               try {
                                 setIsTestingSms(true);
                                 await settingsService.testSms({ phone: testSmsPhone });
-                                toast.success("Test SMS sent successfully");
+                                toast.success(tr("Test SMS sent successfully"));
                               } catch (error: any) {
                                 toast.error(error.message || "Failed to send test SMS");
                               } finally {
@@ -6080,14 +6078,14 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                       <div className="flex items-center gap-2">
                         <Terminal className="h-5 w-5 text-primary" />
                         <div className="flex items-center gap-2">
-                          <h3 className="text-lg font-bold">Triggers</h3>
+                          <h3 className="text-lg font-bold">{tr("Triggers")}</h3>
                           <TooltipProvider>
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <Info className="h-4 w-4 text-muted-foreground cursor-help" />
                               </TooltipTrigger>
                               <TooltipContent>
-                                <p>Leave contents blank to disable specific trigger.</p>
+                                <p>{tr("Leave contents blank to disable specific trigger.")}</p>
                               </TooltipContent>
                             </Tooltip>
                           </TooltipProvider>
@@ -6201,13 +6199,13 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                                 <PopoverTrigger asChild>
                                   <div className="inline-flex items-center gap-1.5 cursor-pointer text-primary hover:text-primary/80 transition-all">
                                     <Hash className="h-3 w-3" />
-                                    <span className="text-[11px] font-bold">Available merge fields</span>
+                                    <span className="text-[11px] font-bold">{tr("Available merge fields")}</span>
                                     <ChevronDown className="h-3 w-3" />
                                   </div>
                                 </PopoverTrigger>
                                 <PopoverContent className="w-80 p-0" align="end" side="bottom">
                                   <div className="p-2 bg-muted/30 border-b text-center">
-                                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-2">Merge fields list</p>
+                                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-2">{tr("Merge fields list")}</p>
                                   </div>
                                   <div className="p-4 flex flex-wrap gap-1.5 max-h-[250px] overflow-y-auto">
                                     {trig.fields.map(field => (
@@ -6248,7 +6246,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                   <div className="flex flex-col gap-4">
                     <div className="flex items-center gap-2 px-6 pt-4">
                       <Terminal className="h-5 w-5 text-primary" />
-                      <CardTitle className="text-lg">Misc Settings</CardTitle>
+                      <CardTitle className="text-lg">{tr("Misc Settings")}</CardTitle>
                     </div>
                     <div className="flex items-center overflow-x-auto no-scrollbar px-2">
                       {[
@@ -6278,41 +6276,41 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                     {activeMiscSubTab === "misc" && (
                       <div className="space-y-8 animate-in fade-in slide-in-from-top-2 duration-300 max-w-2xl">
                         <div className="space-y-4">
-                          <Label className="text-sm font-bold leading-relaxed">Require client to be logged in to view contract{notAvailable("Customer portal is not live yet")}</Label>
+                          <Label className="text-sm font-bold leading-relaxed">{tr("Require client to be logged in to view contract")}{notAvailable("Customer portal is not live yet")}</Label>
                           <div className="flex items-center space-x-8">
                             <div className="flex items-center space-x-3">
                               <Checkbox id="contract-login-yes" checked={miscRequireContractLogin === true} onCheckedChange={() => setMiscRequireContractLogin(true)} />
-                              <Label htmlFor="contract-login-yes" className="font-semibold cursor-pointer">Yes</Label>
+                              <Label htmlFor="contract-login-yes" className="font-semibold cursor-pointer">{tr("Yes")}</Label>
                             </div>
                             <div className="flex items-center space-x-3">
                               <Checkbox id="contract-login-no" checked={miscRequireContractLogin === false} onCheckedChange={() => setMiscRequireContractLogin(false)} />
-                              <Label htmlFor="contract-login-no" className="font-semibold cursor-pointer">No</Label>
+                              <Label htmlFor="contract-login-no" className="font-semibold cursor-pointer">{tr("No")}</Label>
                             </div>
                           </div>
                         </div>
 
                         <div className="space-y-3 pt-6 border-t">
-                          <Label className="text-sm font-bold">Dropbox APP Key{notAvailable("Dropbox is not connected")}</Label>
+                          <Label className="text-sm font-bold">{tr("Dropbox APP Key")}{notAvailable("Dropbox is not connected")}</Label>
                           <Input value={miscDropboxAppKey} onChange={(e) => setMiscDropboxAppKey(e.target.value)} className="h-11 border-muted-foreground/30" />
                         </div>
 
                         <div className="space-y-3">
-                          <Label className="text-sm font-bold">Max file size upload in Media (MB)</Label>
+                          <Label className="text-sm font-bold">{tr("Max file size upload in Media (MB)")}</Label>
                           <Input value={miscMaxFileSize} onChange={(e) => setMiscMaxFileSize(e.target.value)} className="h-11 border-muted-foreground/30" type="number" />
                         </div>
 
                         <div className="space-y-3">
-                          <Label className="text-sm font-bold">Maximum files upload on post</Label>
+                          <Label className="text-sm font-bold">{tr("Maximum files upload on post")}</Label>
                           <Input value={miscMaxFilesPost} onChange={(e) => setMiscMaxFilesPost(e.target.value)} className="h-11 border-muted-foreground/30" type="number" />
                         </div>
 
                         <div className="space-y-3">
-                          <Label className="text-sm font-bold">Limit Top Search Bar Results to{notAvailable("The top search bar only finds pages, not records")}</Label>
+                          <Label className="text-sm font-bold">{tr("Limit Top Search Bar Results to")}{notAvailable("The top search bar only finds pages, not records")}</Label>
                           <Input value={miscLimitSearch} onChange={(e) => setMiscLimitSearch(e.target.value)} className="h-11 border-muted-foreground/30" type="number" />
                         </div>
 
                         <div className="space-y-3">
-                          <Label className="text-sm font-bold">Default Staff Role</Label>
+                          <Label className="text-sm font-bold">{tr("Default Staff Role")}</Label>
                           <Select
                             value={(() => {
                               const v = String(miscDefaultRole || "");
@@ -6322,62 +6320,62 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                             onValueChange={(v) => setMiscDefaultRole(v === "none" ? "" : v)}
                           >
                             <SelectTrigger className="h-11 border-muted-foreground/30">
-                              <SelectValue placeholder="Select Role" />
+                              <SelectValue placeholder={tr("Select Role")} />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="none">No default role</SelectItem>
+                              <SelectItem value="none">{tr("No default role")}</SelectItem>
                               {(staffRoles as any[]).map((r) => (
                                 <SelectItem key={r._id} value={r._id}>{r.name}</SelectItem>
                               ))}
                             </SelectContent>
                           </Select>
-                          <p className="text-xs text-muted-foreground">Pre-selected when adding a new staff member. Admin roles are never pre-selected.</p>
+                          <p className="text-xs text-muted-foreground">{tr("Pre-selected when adding a new staff member. Admin roles are never pre-selected.")}</p>
                         </div>
 
                         <div className="space-y-3">
-                          <Label className="text-sm font-bold">Delete system activity log older then X months</Label>
+                          <Label className="text-sm font-bold">{tr("Delete system activity log older then X months")}</Label>
                           <Input value={miscDeleteLogMonths} onChange={(e) => setMiscDeleteLogMonths(e.target.value)} className="h-11 border-muted-foreground/30" type="number" min={0} />
                           <p className="text-xs text-muted-foreground">Activity logs older than this are deleted automatically every night. 0 = never delete.</p>
                         </div>
 
                         <div className="space-y-4 pt-6 border-t">
-                          <Label className="text-sm font-bold leading-relaxed">Show setup menu item only when hover with mouse on main sidebar area{notAvailable("The sidebar does not use this")}</Label>
+                          <Label className="text-sm font-bold leading-relaxed">{tr("Show setup menu item only when hover with mouse on main sidebar area")}{notAvailable("The sidebar does not use this")}</Label>
                           <div className="flex items-center space-x-8">
                             <div className="flex items-center space-x-3">
                               <Checkbox id="setup-hover-yes" checked={miscShowSetupHover === true} onCheckedChange={() => setMiscShowSetupHover(true)} />
-                              <Label htmlFor="setup-hover-yes" className="font-semibold cursor-pointer">Yes</Label>
+                              <Label htmlFor="setup-hover-yes" className="font-semibold cursor-pointer">{tr("Yes")}</Label>
                             </div>
                             <div className="flex items-center space-x-3">
                               <Checkbox id="setup-hover-no" checked={miscShowSetupHover === false} onCheckedChange={() => setMiscShowSetupHover(false)} />
-                              <Label htmlFor="setup-hover-no" className="font-semibold cursor-pointer">No</Label>
+                              <Label htmlFor="setup-hover-no" className="font-semibold cursor-pointer">{tr("No")}</Label>
                             </div>
                           </div>
                         </div>
 
                         <div className="space-y-4 pt-6 border-t">
-                          <Label className="text-sm font-bold leading-relaxed">Show help menu item on setup menu{notAvailable("There is no help menu item")}</Label>
+                          <Label className="text-sm font-bold leading-relaxed">{tr("Show help menu item on setup menu")}{notAvailable("There is no help menu item")}</Label>
                           <div className="flex items-center space-x-8">
                             <div className="flex items-center space-x-3">
                               <Checkbox id="help-menu-yes" checked={miscShowHelpMenu === true} onCheckedChange={() => setMiscShowHelpMenu(true)} />
-                              <Label htmlFor="help-menu-yes" className="font-semibold cursor-pointer">Yes</Label>
+                              <Label htmlFor="help-menu-yes" className="font-semibold cursor-pointer">{tr("Yes")}</Label>
                             </div>
                             <div className="flex items-center space-x-3">
                               <Checkbox id="help-menu-no" checked={miscShowHelpMenu === false} onCheckedChange={() => setMiscShowHelpMenu(false)} />
-                              <Label htmlFor="help-menu-no" className="font-semibold cursor-pointer">No</Label>
+                              <Label htmlFor="help-menu-no" className="font-semibold cursor-pointer">{tr("No")}</Label>
                             </div>
                           </div>
                         </div>
 
                         <div className="space-y-4 pt-6 border-t">
-                          <Label className="text-sm font-bold leading-relaxed">Use minified files version for css and js (only system files){notAvailable("The app build is always minified")}</Label>
+                          <Label className="text-sm font-bold leading-relaxed">{tr("Use minified files version for css and js (only system files)")}{notAvailable("The app build is always minified")}</Label>
                           <div className="flex items-center space-x-8">
                             <div className="flex items-center space-x-3">
                               <Checkbox id="minified-yes" checked={miscUseMinified === true} onCheckedChange={() => setMiscUseMinified(true)} />
-                              <Label htmlFor="minified-yes" className="font-semibold cursor-pointer">Yes</Label>
+                              <Label htmlFor="minified-yes" className="font-semibold cursor-pointer">{tr("Yes")}</Label>
                             </div>
                             <div className="flex items-center space-x-3">
                               <Checkbox id="minified-no" checked={miscUseMinified === false} onCheckedChange={() => setMiscUseMinified(false)} />
-                              <Label htmlFor="minified-no" className="font-semibold cursor-pointer">No</Label>
+                              <Label htmlFor="minified-no" className="font-semibold cursor-pointer">{tr("No")}</Label>
                             </div>
                           </div>
                         </div>
@@ -6399,40 +6397,40 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                                 </TooltipContent>
                               </Tooltip>
                             </TooltipProvider>
-                            <Label className="text-sm font-bold">Save last order for tables{notAvailable("Tables do not remember their sort order yet")}</Label>
+                            <Label className="text-sm font-bold">{tr("Save last order for tables")}{notAvailable("Tables do not remember their sort order yet")}</Label>
                           </div>
                           <div className="flex items-center space-x-8">
                             <div className="flex items-center space-x-3">
                               <Checkbox id="table-order-yes" checked={miscSaveTableOrder === true} onCheckedChange={() => setMiscSaveTableOrder(true)} />
-                              <Label htmlFor="table-order-yes" className="font-semibold cursor-pointer">Yes</Label>
+                              <Label htmlFor="table-order-yes" className="font-semibold cursor-pointer">{tr("Yes")}</Label>
                             </div>
                             <div className="flex items-center space-x-3">
                               <Checkbox id="table-order-no" checked={miscSaveTableOrder === false} onCheckedChange={() => setMiscSaveTableOrder(false)} />
-                              <Label htmlFor="table-order-no" className="font-semibold cursor-pointer">No</Label>
+                              <Label htmlFor="table-order-no" className="font-semibold cursor-pointer">{tr("No")}</Label>
                             </div>
                           </div>
                         </div>
 
                         <div className="space-y-6 pt-8 border-t">
-                          <Label className="text-sm font-bold">Show table export button</Label>
+                          <Label className="text-sm font-bold">{tr("Show table export button")}</Label>
                           <div className="space-y-4">
                             <div className="flex items-center space-x-4">
                               <Checkbox id="export-all" checked={miscTableExport === "all"} onCheckedChange={() => setMiscTableExport("all")} />
-                              <Label htmlFor="export-all" className="font-medium cursor-pointer">To all staff members</Label>
+                              <Label htmlFor="export-all" className="font-medium cursor-pointer">{tr("To all staff members")}</Label>
                             </div>
                             <div className="flex items-center space-x-4">
                               <Checkbox id="export-admins" checked={miscTableExport === "admins"} onCheckedChange={() => setMiscTableExport("admins")} />
-                              <Label htmlFor="export-admins" className="font-medium cursor-pointer">Only to administrators</Label>
+                              <Label htmlFor="export-admins" className="font-medium cursor-pointer">{tr("Only to administrators")}</Label>
                             </div>
                             <div className="flex items-center space-x-4">
                               <Checkbox id="export-hide" checked={miscTableExport === "hide"} onCheckedChange={() => setMiscTableExport("hide")} />
-                              <Label htmlFor="export-hide" className="font-medium cursor-pointer">Hide export button for all staff members</Label>
+                              <Label htmlFor="export-hide" className="font-medium cursor-pointer">{tr("Hide export button for all staff members")}</Label>
                             </div>
                           </div>
                         </div>
 
                         <div className="space-y-4 pt-8 border-t">
-                          <Label className="text-sm font-bold">Tables Pagination Limit</Label>
+                          <Label className="text-sm font-bold">{tr("Tables Pagination Limit")}</Label>
                           <Input value={miscTablePagination} onChange={(e) => setMiscTablePagination(e.target.value)} className="h-11 max-w-[120px] border-muted-foreground/30" type="number" />
                         </div>
                       </div>
@@ -6455,11 +6453,11 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                             <div className="flex items-center space-x-10">
                               <div className="flex items-center space-x-3">
                                 <Checkbox id={`${item.id}-yes`} checked={item.state === true} onCheckedChange={() => item.setState(true)} />
-                                <Label htmlFor={`${item.id}-yes`} className="font-semibold cursor-pointer">Yes</Label>
+                                <Label htmlFor={`${item.id}-yes`} className="font-semibold cursor-pointer">{tr("Yes")}</Label>
                               </div>
                               <div className="flex items-center space-x-3">
                                 <Checkbox id={`${item.id}-no`} checked={item.state === false} onCheckedChange={() => item.setState(false)} />
-                                <Label htmlFor={`${item.id}-no`} className="font-semibold cursor-pointer">No</Label>
+                                <Label htmlFor={`${item.id}-no`} className="font-semibold cursor-pointer">{tr("No")}</Label>
                               </div>
                             </div>
                           </div>
@@ -6477,7 +6475,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                   <div className="flex flex-col gap-4">
                     <div className="flex items-center gap-2 px-6 pt-4">
                       <Clock className="h-5 w-5 text-primary" />
-                      <CardTitle className="text-lg">Cron Job Settings</CardTitle>
+                      <CardTitle className="text-lg">{tr("Cron Job Settings")}</CardTitle>
                     </div>
                     <div className="flex items-center overflow-x-auto no-scrollbar px-2">
                       {[
@@ -6514,18 +6512,18 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                         <div className="p-6 bg-primary/5 rounded-2xl border border-primary/10 space-y-4">
                           <div className="flex items-center gap-2 text-primary">
                             <Terminal className="h-4 w-4" />
-                            <span className="text-xs font-bold uppercase tracking-wider">System Cron Command</span>
+                            <span className="text-xs font-bold uppercase tracking-wider">{tr("System Cron Command")}</span>
                           </div>
                           <p className="text-sm text-muted-foreground leading-relaxed">
-                            No server crontab command is needed. The CRM runs its scheduled jobs itself while the backend is running (India time):
+                            {tr("No server crontab command is needed. The CRM runs its scheduled jobs itself while the backend is running (India time):")}
                           </p>
                           <ul className="text-sm space-y-1.5 list-disc pl-5">
-                            <li><b>Every minute</b> — lead &amp; customer reminders are delivered.</li>
-                            <li><b>Every hour</b> — task deadline reminders (at the hour set under Tasks) and ticket auto-close (Tickets).</li>
-                            <li><b>Every 3 hours</b> — Meta ads spend sync.</li>
-                            <li><b>Daily 00:15</b> — company plan / trial expiry check.</li>
-                            <li><b>Daily 02:30</b> — old activity log cleanup (Misc).</li>
-                            <li><b>Monthly, 1st at 10:00</b> — recurring WhatsApp campaigns.</li>
+                            <li><b>{tr("Every minute")}</b> — lead &amp; customer reminders are delivered.</li>
+                            <li><b>{tr("Every hour")}</b> {tr("— task deadline reminders (at the hour set under Tasks) and ticket auto-close (Tickets).")}</li>
+                            <li><b>{tr("Every 3 hours")}</b> {tr("— Meta ads spend sync.")}</li>
+                            <li><b>{tr("Daily 00:15")}</b> {tr("— company plan / trial expiry check.")}</li>
+                            <li><b>{tr("Daily 02:30")}</b> {tr("— old activity log cleanup (Misc).")}</li>
+                            <li><b>{tr("Monthly, 1st at 10:00")}</b> {tr("— recurring WhatsApp campaigns.")}</li>
                           </ul>
                         </div>
                       </div>
@@ -6534,7 +6532,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                     {/* Invoice Content */}
                     {activeCronSection === "invoice" && (
                       <div className="space-y-8 animate-in fade-in slide-in-from-top-2 duration-300 max-w-2xl">
-                        <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">Not available yet — overdue / due reminder emails need working SMTP (Email settings), and recurring invoices are not built yet. These values are saved but nothing is sent or generated.</div>
+                        <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">{tr("Not available yet — overdue / due reminder emails need working SMTP (Email settings), and recurring invoices are not built yet. These values are saved but nothing is sent or generated.")}</div>
                         <div className="space-y-3">
                           <div className="flex items-center gap-2">
                             <TooltipProvider>
@@ -6543,12 +6541,12 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                                   <Info className="h-4 w-4 text-muted-foreground cursor-help" />
                                 </TooltipTrigger>
                                 <TooltipContent className="max-w-xs">
-                                  <p>Used for recurring invoices, overdue notices etc..</p>
-                                  <p className="mt-1 font-bold">Hour of day to perform automatic operations</p>
+                                  <p>{tr("Used for recurring invoices, overdue notices etc..")}</p>
+                                  <p className="mt-1 font-bold">{tr("Hour of day to perform automatic operations")}</p>
                                 </TooltipContent>
                               </Tooltip>
                             </TooltipProvider>
-                            <Label className="text-sm font-bold">Hour of day to perform automatic operations</Label>
+                            <Label className="text-sm font-bold">{tr("Hour of day to perform automatic operations")}</Label>
                           </div>
                           <Input value={cronInvoiceHour} onChange={(e) => setCronInvoiceHour(e.target.value)} className="h-11 border-muted-foreground/30 max-w-sm" placeholder="9" />
                         </div>
@@ -6556,16 +6554,16 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                         <div className="pt-8 border-t space-y-10">
                           <div className="space-y-6">
                             <div className="space-y-1">
-                              <h4 className="text-sm font-bold text-primary italic">Overdue Notices</h4>
-                              <p className="text-[11px] text-muted-foreground">Reminders sent when an invoice passes its due date.</p>
+                              <h4 className="text-sm font-bold text-primary italic">{tr("Overdue Notices")}</h4>
+                              <p className="text-[11px] text-muted-foreground">{tr("Reminders sent when an invoice passes its due date.")}</p>
                             </div>
                             <div className="space-y-4">
                               <div className="space-y-3">
-                                <Label className="text-xs font-bold">Auto send reminder after (days)</Label>
+                                <Label className="text-xs font-bold">{tr("Auto send reminder after (days)")}</Label>
                                 <Input value={cronInvoiceOverdueStart} onChange={(e) => setCronInvoiceOverdueStart(e.target.value)} className="h-11 border-muted-foreground/30 max-w-sm" />
                               </div>
                               <div className="space-y-3">
-                                <Label className="text-xs font-bold">Auto re-send reminder after (days)</Label>
+                                <Label className="text-xs font-bold">{tr("Auto re-send reminder after (days)")}</Label>
                                 <Input value={cronInvoiceOverdueResend} onChange={(e) => setCronInvoiceOverdueResend(e.target.value)} className="h-11 border-muted-foreground/30 max-w-sm" />
                               </div>
                             </div>
@@ -6573,16 +6571,16 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
 
                           <div className="space-y-6 pt-8 border-t border-dashed">
                             <div className="space-y-1">
-                              <h4 className="text-sm font-bold text-primary italic">Due Reminders</h4>
-                              <p className="text-[11px] text-muted-foreground">Advance reminders for upcoming payments.</p>
+                              <h4 className="text-sm font-bold text-primary italic">{tr("Due Reminders")}</h4>
+                              <p className="text-[11px] text-muted-foreground">{tr("Advance reminders for upcoming payments.")}</p>
                             </div>
                             <div className="space-y-4">
                               <div className="space-y-3">
-                                <Label className="text-xs font-bold">Send due reminder X days before due date</Label>
+                                <Label className="text-xs font-bold">{tr("Send due reminder X days before due date")}</Label>
                                 <Input value={cronInvoiceDueStart} onChange={(e) => setCronInvoiceDueStart(e.target.value)} className="h-11 border-muted-foreground/30 max-w-sm" />
                               </div>
                               <div className="space-y-3">
-                                <Label className="text-xs font-bold">Auto re-send reminder after (days)</Label>
+                                <Label className="text-xs font-bold">{tr("Auto re-send reminder after (days)")}</Label>
                                 <Input value={cronInvoiceDueResend} onChange={(e) => setCronInvoiceDueResend(e.target.value)} className="h-11 border-muted-foreground/30 max-w-sm" />
                               </div>
                             </div>
@@ -6590,22 +6588,22 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                         </div>
 
                         <div className="pt-8 border-t space-y-8">
-                          <h4 className="text-sm font-bold text-primary italic">Recurring Invoices</h4>
+                          <h4 className="text-sm font-bold text-primary italic">{tr("Recurring Invoices")}</h4>
                           <div className="space-y-8">
                             <div className="space-y-3">
-                              <Label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Automation Behavior</Label>
+                              <Label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">{tr("Automation Behavior")}</Label>
                               <div className="space-y-4 p-5 bg-muted/20 rounded-2xl max-w-xl">
                                 <div className="flex items-center gap-3">
                                   <Checkbox id="rec-renewed" checked={cronInvoiceRecurringType === "renewed"} onCheckedChange={() => setCronInvoiceRecurringType("renewed")} />
-                                  <Label htmlFor="rec-renewed" className="text-sm font-medium cursor-pointer">Generate and autosend renewed invoice</Label>
+                                  <Label htmlFor="rec-renewed" className="text-sm font-medium cursor-pointer">{tr("Generate and autosend renewed invoice")}</Label>
                                 </div>
                                 <div className="flex items-center gap-3">
                                   <Checkbox id="rec-unpaid" checked={cronInvoiceRecurringType === "unpaid"} onCheckedChange={() => setCronInvoiceRecurringType("unpaid")} />
-                                  <Label htmlFor="rec-unpaid" className="text-sm font-medium cursor-pointer">Generate a Unpaid Invoice</Label>
+                                  <Label htmlFor="rec-unpaid" className="text-sm font-medium cursor-pointer">{tr("Generate a Unpaid Invoice")}</Label>
                                 </div>
                                 <div className="flex items-center gap-3">
                                   <Checkbox id="rec-draft" checked={cronInvoiceRecurringDraft} onCheckedChange={(checked) => setCronInvoiceRecurringDraft(checked as boolean)} />
-                                  <Label htmlFor="rec-draft" className="text-sm font-medium cursor-pointer">Generate a Draft Invoice</Label>
+                                  <Label htmlFor="rec-draft" className="text-sm font-medium cursor-pointer">{tr("Generate a Draft Invoice")}</Label>
                                 </div>
                               </div>
                             </div>
@@ -6618,20 +6616,20 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                                       <Info className="h-4 w-4 text-muted-foreground cursor-help" />
                                     </TooltipTrigger>
                                     <TooltipContent className="max-w-xs">
-                                      <p>If this field is set to YES and the recurring invoices is not with status PAID, the new invoice will NOT be created.</p>
+                                      <p>{tr("If this field is set to YES and the recurring invoices is not with status PAID, the new invoice will NOT be created.")}</p>
                                     </TooltipContent>
                                   </Tooltip>
                                 </TooltipProvider>
-                                <Label className="text-sm font-bold">Only create if previous is paid?</Label>
+                                <Label className="text-sm font-bold">{tr("Only create if previous is paid?")}</Label>
                               </div>
                               <div className="flex items-center space-x-8 p-5 bg-muted/20 rounded-2xl max-w-sm">
                                 <div className="flex items-center space-x-3">
                                   <Checkbox id="rec-paid-only-yes" checked={cronInvoiceRecurringPaidOnly === true} onCheckedChange={() => setCronInvoiceRecurringPaidOnly(true)} />
-                                  <label htmlFor="rec-paid-only-yes" className="text-sm font-semibold cursor-pointer">Yes</label>
+                                  <label htmlFor="rec-paid-only-yes" className="text-sm font-semibold cursor-pointer">{tr("Yes")}</label>
                                 </div>
                                 <div className="flex items-center space-x-3">
                                   <Checkbox id="rec-paid-only-no" checked={cronInvoiceRecurringPaidOnly === false} onCheckedChange={() => setCronInvoiceRecurringPaidOnly(false)} />
-                                  <label htmlFor="rec-paid-only-no" className="text-sm font-semibold cursor-pointer">No</label>
+                                  <label htmlFor="rec-paid-only-no" className="text-sm font-semibold cursor-pointer">{tr("No")}</label>
                                 </div>
                               </div>
                             </div>
@@ -6643,7 +6641,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                     {/* Estimates Content */}
                     {activeCronSection === "estimates" && (
                       <div className="space-y-6 animate-in fade-in slide-in-from-top-2 duration-300 max-w-sm">
-                        <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">Not available yet — expiry reminder emails need working SMTP (Email settings). These values are saved but nothing is sent.</div>
+                        <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">{tr("Not available yet — expiry reminder emails need working SMTP (Email settings). These values are saved but nothing is sent.")}</div>
                         <div className="space-y-3">
                           <div className="flex items-center gap-2">
                             <TooltipProvider>
@@ -6652,17 +6650,17 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                                   <Info className="h-4 w-4 text-muted-foreground cursor-help" />
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                  <p>24 hours format eq. 9 for 9am or 15 for 3pm.</p>
-                                  <p className="mt-1 font-bold">Hour of day to perform automatic operations</p>
+                                  <p>{tr("24 hours format eq. 9 for 9am or 15 for 3pm.")}</p>
+                                  <p className="mt-1 font-bold">{tr("Hour of day to perform automatic operations")}</p>
                                 </TooltipContent>
                               </Tooltip>
                             </TooltipProvider>
-                            <Label className="text-sm font-bold">Hour of day to perform automatic operations</Label>
+                            <Label className="text-sm font-bold">{tr("Hour of day to perform automatic operations")}</Label>
                           </div>
                           <Input value={cronEstimateHour} onChange={(e) => setCronEstimateHour(e.target.value)} className="h-11 border-muted-foreground/30" placeholder="9" />
                         </div>
                         <div className="space-y-3">
-                          <Label className="text-sm font-bold">Send expiration reminder before (DAYS)</Label>
+                          <Label className="text-sm font-bold">{tr("Send expiration reminder before (DAYS)")}</Label>
                           <Input value={cronEstimateBefore} onChange={(e) => setCronEstimateBefore(e.target.value)} className="h-11 border-muted-foreground/30" placeholder="1" />
                         </div>
                       </div>
@@ -6671,7 +6669,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                     {/* Proposals Content */}
                     {activeCronSection === "proposals" && (
                       <div className="space-y-6 animate-in fade-in slide-in-from-top-2 duration-300 max-w-sm">
-                        <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">Not available yet — expiry reminder emails need working SMTP (Email settings). These values are saved but nothing is sent.</div>
+                        <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">{tr("Not available yet — expiry reminder emails need working SMTP (Email settings). These values are saved but nothing is sent.")}</div>
                         <div className="space-y-3">
                           <div className="flex items-center gap-2">
                             <TooltipProvider>
@@ -6680,17 +6678,17 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                                   <Info className="h-4 w-4 text-muted-foreground cursor-help" />
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                  <p>24 hours format eq. 9 for 9am or 15 for 3pm.</p>
-                                  <p className="mt-1 font-bold">Hour of day to perform automatic operations</p>
+                                  <p>{tr("24 hours format eq. 9 for 9am or 15 for 3pm.")}</p>
+                                  <p className="mt-1 font-bold">{tr("Hour of day to perform automatic operations")}</p>
                                 </TooltipContent>
                               </Tooltip>
                             </TooltipProvider>
-                            <Label className="text-sm font-bold">Hour of day to perform automatic operations</Label>
+                            <Label className="text-sm font-bold">{tr("Hour of day to perform automatic operations")}</Label>
                           </div>
                           <Input value={cronProposalHour} onChange={(e) => setCronProposalHour(e.target.value)} className="h-11 border-muted-foreground/30" placeholder="9" />
                         </div>
                         <div className="space-y-3">
-                          <Label className="text-sm font-bold">Send expiration reminder before (DAYS)</Label>
+                          <Label className="text-sm font-bold">{tr("Send expiration reminder before (DAYS)")}</Label>
                           <Input value={cronProposalBefore} onChange={(e) => setCronProposalBefore(e.target.value)} className="h-11 border-muted-foreground/30" placeholder="1" />
                         </div>
                       </div>
@@ -6699,7 +6697,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                     {/* Expenses Content */}
                     {activeCronSection === "expenses" && (
                       <div className="space-y-8 animate-in fade-in slide-in-from-top-2 duration-300">
-                        <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">Not available yet — recurring expenses are not built yet. This value is saved but nothing is generated.</div>
+                        <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">{tr("Not available yet — recurring expenses are not built yet. This value is saved but nothing is generated.")}</div>
                         <div className="space-y-3 max-w-sm">
                           <div className="flex items-center gap-2">
                             <TooltipProvider>
@@ -6708,11 +6706,11 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                                   <Info className="h-4 w-4 text-muted-foreground cursor-help" />
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                  <p>24 hours format eq. 9 for 9am or 15 for 3pm.</p>
+                                  <p>{tr("24 hours format eq. 9 for 9am or 15 for 3pm.")}</p>
                                 </TooltipContent>
                               </Tooltip>
                             </TooltipProvider>
-                            <Label className="text-sm font-bold">Hour of day to perform automatic operations</Label>
+                            <Label className="text-sm font-bold">{tr("Hour of day to perform automatic operations")}</Label>
                           </div>
                           <Input value={cronExpenseHour} onChange={(e) => setCronExpenseHour(e.target.value)} className="h-11 border-muted-foreground/30" placeholder="9" />
                         </div>
@@ -6722,7 +6720,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                     {/* Contracts Content */}
                     {activeCronSection === "contracts" && (
                       <div className="space-y-6 animate-in fade-in slide-in-from-top-2 duration-300 max-w-sm">
-                        <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">Not available yet — contract expiry / sign reminder emails need working SMTP (Email settings). These values are saved but nothing is sent.</div>
+                        <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">{tr("Not available yet — contract expiry / sign reminder emails need working SMTP (Email settings). These values are saved but nothing is sent.")}</div>
                         <div className="space-y-3">
                           <div className="flex items-center gap-2">
                             <TooltipProvider>
@@ -6731,11 +6729,11 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                                   <Info className="h-4 w-4 text-muted-foreground cursor-help" />
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                  <p>24 hours format eq. 9 for 9am or 15 for 3pm.</p>
+                                  <p>{tr("24 hours format eq. 9 for 9am or 15 for 3pm.")}</p>
                                 </TooltipContent>
                               </Tooltip>
                             </TooltipProvider>
-                            <Label className="text-sm font-bold">Hour of day to perform automatic operations</Label>
+                            <Label className="text-sm font-bold">{tr("Hour of day to perform automatic operations")}</Label>
                           </div>
                           <Input value={cronContractHour} onChange={(e) => setCronContractHour(e.target.value)} className="h-11 border-muted-foreground/30" placeholder="9" />
                         </div>
@@ -6747,22 +6745,22 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                                   <Info className="h-4 w-4 text-muted-foreground cursor-help" />
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                  <p>Expiration reminder notification in days</p>
+                                  <p>{tr("Expiration reminder notification in days")}</p>
                                 </TooltipContent>
                               </Tooltip>
                             </TooltipProvider>
-                            <Label className="text-sm font-bold">Send expiration reminder before (DAYS)</Label>
+                            <Label className="text-sm font-bold">{tr("Send expiration reminder before (DAYS)")}</Label>
                           </div>
                           <Input value={cronContractBefore} onChange={(e) => setCronContractBefore(e.target.value)} className="h-11 border-muted-foreground/30" placeholder="1" />
                         </div>
 
                         <div className="pt-8 border-t space-y-4">
                           <div className="flex flex-col gap-1">
-                            <h4 className="text-sm font-bold text-primary italic">Sign Reminders</h4>
-                            <p className="text-[11px] text-muted-foreground">Reminders automatically stop when the contract is digitally signed.</p>
+                            <h4 className="text-sm font-bold text-primary italic">{tr("Sign Reminders")}</h4>
+                            <p className="text-[11px] text-muted-foreground">{tr("Reminders automatically stop when the contract is digitally signed.")}</p>
                           </div>
                           <div className="space-y-3">
-                            <Label className="text-xs font-bold">Send sign reminder every (days)</Label>
+                            <Label className="text-xs font-bold">{tr("Send sign reminder every (days)")}</Label>
                             <Input value={cronContractSignResend} onChange={(e) => setCronContractSignResend(e.target.value)} className="h-11 border-muted-foreground/30 max-w-xs" />
                           </div>
                         </div>
@@ -6780,11 +6778,11 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                                   <Info className="h-4 w-4 text-muted-foreground cursor-help" />
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                  <p>24 hours format eq. 9 for 9am or 15 for 3pm. It is used for recurring Task, Task reminders etc.</p>
+                                  <p>{tr("24 hours format eq. 9 for 9am or 15 for 3pm. It is used for recurring Task, Task reminders etc.")}</p>
                                 </TooltipContent>
                               </Tooltip>
                             </TooltipProvider>
-                            <Label className="text-sm font-bold">Hour of day to perform automatic operations</Label>
+                            <Label className="text-sm font-bold">{tr("Hour of day to perform automatic operations")}</Label>
                           </div>
                           <Input value={cronTaskHour} onChange={(e) => setCronTaskHour(e.target.value)} className="h-11 border-muted-foreground/30" placeholder="9" />
                         </div>
@@ -6796,30 +6794,30 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                                   <Info className="h-4 w-4 text-muted-foreground cursor-help" />
                                 </TooltipTrigger>
                                 <TooltipContent className="max-w-xs">
-                                  <p>Notify task assignees about deadline before X days.</p>
+                                  <p>{tr("Notify task assignees about deadline before X days.")}</p>
                                 </TooltipContent>
                               </Tooltip>
                             </TooltipProvider>
-                            <Label className="text-sm font-bold">Task deadline reminder before (Days)</Label>
+                            <Label className="text-sm font-bold">{tr("Task deadline reminder before (Days)")}</Label>
                           </div>
                           <Input value={cronTaskDeadlineBefore} onChange={(e) => setCronTaskDeadlineBefore(e.target.value)} className="h-11 border-muted-foreground/30" placeholder="2" />
                         </div>
 
                         <div className="space-y-3 pt-6 border-t border-dashed">
-                          <Label className="text-sm font-bold">Automaticaly stop task timers after (hours){notAvailable("Task timers run in the browser, not on the server")}</Label>
+                          <Label className="text-sm font-bold">{tr("Automaticaly stop task timers after (hours)")}{notAvailable("Task timers run in the browser, not on the server")}</Label>
                           <Input value={cronTaskStopTimers} onChange={(e) => setCronTaskStopTimers(e.target.value)} className="h-11 border-muted-foreground/30" placeholder="0" />
                         </div>
 
                         <div className="space-y-4 pt-4">
-                          <Label className="text-sm font-bold">Send email reminder for unbilled tasks?{notAvailable("Needs working SMTP (Email settings)")}</Label>
+                          <Label className="text-sm font-bold">{tr("Send email reminder for unbilled tasks?")}{notAvailable("Needs working SMTP (Email settings)")}</Label>
                           <div className="flex items-center space-x-10 p-5 bg-muted/20 rounded-2xl">
                             <div className="flex items-center space-x-3">
                               <Checkbox id="billable-yes" checked={cronTaskBillableReminder === true} onCheckedChange={() => setCronTaskBillableReminder(true)} />
-                              <label htmlFor="billable-yes" className="text-sm font-semibold cursor-pointer">Yes</label>
+                              <label htmlFor="billable-yes" className="text-sm font-semibold cursor-pointer">{tr("Yes")}</label>
                             </div>
                             <div className="flex items-center space-x-3">
                               <Checkbox id="billable-no" checked={cronTaskBillableReminder === false} onCheckedChange={() => setCronTaskBillableReminder(false)} />
-                              <label htmlFor="billable-no" className="text-sm font-semibold cursor-pointer">No</label>
+                              <label htmlFor="billable-no" className="text-sm font-semibold cursor-pointer">{tr("No")}</label>
                             </div>
                           </div>
                         </div>
@@ -6837,11 +6835,11 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                                   <Info className="h-4 w-4 text-muted-foreground cursor-help" />
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                  <p>Set 0 to disable</p>
+                                  <p>{tr("Set 0 to disable")}</p>
                                 </TooltipContent>
                               </Tooltip>
                             </TooltipProvider>
-                            <Label className="text-sm font-bold">Auto close ticket after (Hours)</Label>
+                            <Label className="text-sm font-bold">{tr("Auto close ticket after (Hours)")}</Label>
                           </div>
                           <Input value={cronTicketAutoClose} onChange={(e) => setCronTicketAutoClose(e.target.value)} className="h-11 border-muted-foreground/30" placeholder="0" />
                         </div>
@@ -6866,9 +6864,9 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                   </div>
                   <h3 className="text-lg font-semibold capitalize">{activeTab.split('-').slice(1).join(' ').replace('-', ' ')}</h3>
                   <p className="text-sm text-muted-foreground max-w-[300px]">
-                    This settings module is currently being configured. Content for this section will be available soon.
+                    {tr("This settings module is currently being configured. Content for this section will be available soon.")}
                   </p>
-                  <Button variant="outline" size="sm" onClick={() => setActiveTab("gen-general")}>Back to General</Button>
+                  <Button variant="outline" size="sm" onClick={() => setActiveTab("gen-general")}>{tr("Back to General")}</Button>
                 </div>
               </Card>
             )}

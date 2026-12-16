@@ -15,6 +15,7 @@ import {
 import { utilityService } from "@/api/services/utility.service";
 import type { ExportKind } from "@/lib/reportExport";
 import { ExportMenu, runExport, LoadError, Loading, useCompanyName, fmtDate, periodLabel, needsDate, hm, clockTime } from "@/pages/ReportPages";
+import { tr } from "@/lib/i18nText";
 
 type Show = "all" | "pending" | "overdue" | "done";
 
@@ -111,18 +112,18 @@ function TaskCard({ task, base }: { task: any; base: string }) {
           )}
         </div>
       ) : (
-        <p className="pl-6 text-[11px] italic text-muted-foreground/70">No description</p>
+        <p className="pl-6 text-[11px] italic text-muted-foreground/70">{tr("No description")}</p>
       )}
 
       <div className="pl-6 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
-        <span>Start: <b className="text-foreground font-semibold">{fmtDate(task.startdate)}</b></span>
+        <span>{tr("Start:")} <b className="text-foreground font-semibold">{fmtDate(task.startdate)}</b></span>
         <span className={task.overdue ? "text-red-600 font-bold" : task.dueToday ? "text-amber-600 font-bold" : ""}>
-          Due: <b className="font-semibold">{fmtDate(task.duedate)}</b>
+          {tr("Due:")} <b className="font-semibold">{fmtDate(task.duedate)}</b>
           {task.overdue ? ` · ${task.daysOverdue} day${task.daysOverdue === 1 ? "" : "s"} overdue` : task.dueToday ? " · due today" : ""}
         </span>
-        {done && <span className="text-emerald-700">Completed: <b className="font-semibold">{fmtDate(task.datefinished)}</b></span>}
+        {done && <span className="text-emerald-700">{tr("Completed:")} <b className="font-semibold">{fmtDate(task.datefinished)}</b></span>}
         <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" />{task.hours ? `${hm(task.hours)} logged` : "No time logged"}</span>
-        {task.checklist?.total > 0 && <span className="inline-flex items-center gap-1"><ListChecks className="h-3 w-3" />Checklist {task.checklist.done}/{task.checklist.total}</span>}
+        {task.checklist?.total > 0 && <span className="inline-flex items-center gap-1"><ListChecks className="h-3 w-3" />{tr("Checklist")} {task.checklist.done}/{task.checklist.total}</span>}
         {task.comments > 0 && <span className="inline-flex items-center gap-1"><MessageSquare className="h-3 w-3" />{task.comments} comment{task.comments === 1 ? "" : "s"}</span>}
       </div>
 
@@ -136,7 +137,7 @@ function TaskCard({ task, base }: { task: any; base: string }) {
         <div className="pl-6">
           <button type="button" onClick={() => setLogsOpen((v) => !v)} className="text-[11px] font-semibold text-primary inline-flex items-center gap-1 hover:underline">
             {logsOpen ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
-            Time log ({task.timeLogs.length})
+            {tr("Time log (")}{task.timeLogs.length})
           </button>
           {logsOpen && (
             <div className="mt-1 rounded-lg border divide-y text-[11px]">
@@ -258,7 +259,7 @@ export function StaffWorkReportDialog({
 
         <div className="p-5 space-y-5 overflow-y-auto flex-1 min-h-0">
           <LoadError error={q.error} what="this staff report" />
-          {waiting && <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">Choose the date(s) for the period first.</div>}
+          {waiting && <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">{tr("Choose the date(s) for the period first.")}</div>}
 
           {q.isLoading ? <Loading /> : data.groups && (
             <>
@@ -273,7 +274,7 @@ export function StaffWorkReportDialog({
               </div>
               <div className="rounded-xl border p-3">
                 <div className="flex justify-between text-[11px] font-bold text-muted-foreground mb-1">
-                  <span>Overall task progress</span>
+                  <span>{tr("Overall task progress")}</span>
                   <span className="text-foreground">{s.completed || 0} of {s.total || 0} done</span>
                 </div>
                 <Bar value={s.progress || 0} className="h-2.5" />
@@ -288,11 +289,11 @@ export function StaffWorkReportDialog({
                 ))}
                 <div className="relative ml-auto">
                   <Search className="h-3.5 w-3.5 absolute left-2.5 top-2.5 text-muted-foreground" />
-                  <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search task, description or project" className="h-8 w-[240px] pl-8 text-xs rounded-lg" />
+                  <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tr("Search task, description or project")} className="h-8 w-[240px] pl-8 text-xs rounded-lg" />
                 </div>
               </div>
               <p className="text-[11px] text-muted-foreground -mt-2">
-                Showing {shownCount} task{shownCount === 1 ? "" : "s"}. Pending tasks are always listed; completed tasks are listed when finished or worked on in this period
+                {tr("Showing")} {shownCount} task{shownCount === 1 ? "" : "s"}. Pending tasks are always listed; completed tasks are listed when finished or worked on in this period
                 {s.olderCompleted ? ` (${s.olderCompleted} older completed task${s.olderCompleted === 1 ? "" : "s"} are counted but not listed)` : ""}.
               </p>
 
@@ -315,7 +316,7 @@ export function StaffWorkReportDialog({
                           <div className="min-w-0 flex-1">
                             <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{GROUP_KIND[g.type]}</p>
                             <p className="font-bold text-sm truncate">{g.name}</p>
-                            {g.type === "project" && g.customer?.name && <p className="text-[11px] text-muted-foreground truncate">Customer: {g.customer.name}</p>}
+                            {g.type === "project" && g.customer?.name && <p className="text-[11px] text-muted-foreground truncate">{tr("Customer:")} {g.customer.name}</p>}
                           </div>
                           {g.type === "project" && g.statusLabel && (
                             <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${PROJECT_TONE[g.status] || PROJECT_TONE[1]}`}>{g.statusLabel}</span>
@@ -334,9 +335,9 @@ export function StaffWorkReportDialog({
                           <div className="p-3 space-y-2.5">
                             {g.type === "project" && (
                               <div className="flex flex-wrap gap-3 text-[11px] px-1">
-                                <Link to={`${base}/projects/view/${g.id}`} className="text-primary font-semibold hover:underline">Open project</Link>
-                                {g.customer?.id && <Link to={`${base}/customers/${g.customer.id}`} className="text-primary font-semibold hover:underline">Open customer</Link>}
-                                {g.deadline && <span className="text-muted-foreground">Project deadline: <b className="text-foreground">{fmtDate(g.deadline)}</b></span>}
+                                <Link to={`${base}/projects/view/${g.id}`} className="text-primary font-semibold hover:underline">{tr("Open project")}</Link>
+                                {g.customer?.id && <Link to={`${base}/customers/${g.customer.id}`} className="text-primary font-semibold hover:underline">{tr("Open customer")}</Link>}
+                                {g.deadline && <span className="text-muted-foreground">{tr("Project deadline:")} <b className="text-foreground">{fmtDate(g.deadline)}</b></span>}
                               </div>
                             )}
                             {g.visible.map((t: any) => <TaskCard key={t._id} task={t} base={base} />)}

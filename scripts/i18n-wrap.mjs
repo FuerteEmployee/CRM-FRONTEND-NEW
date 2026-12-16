@@ -118,24 +118,20 @@ for (const file of files) {
     console.log(`${file}: nothing to wrap`);
     continue;
   }
+  const count = edits.length;
+  if (!src.includes(IMPORT_LINE)) {
+    // After the last top-level import statement — as one more edit on the
+    // original offsets (some files have code between their imports).
+    const imports = sf.statements.filter(ts.isImportDeclaration);
+    const nl = src.includes("\r\n") ? "\r\n" : "\n";
+    const at = imports.length ? imports[imports.length - 1].getEnd() : 0;
+    edits.push({ start: at, end: at, text: imports.length ? nl + IMPORT_LINE : IMPORT_LINE + nl });
+  }
   edits.sort((a, b) => b.start - a.start);
   let out = src;
   for (const e of edits) out = out.slice(0, e.start) + e.text + out.slice(e.end);
-
-  if (!out.includes(IMPORT_LINE)) {
-    // After the last top-level import statement.
-    const imports = sf.statements.filter(ts.isImportDeclaration);
-    const nl = src.includes("\r\n") ? "\r\n" : "\n";
-    if (imports.length) {
-      const endOfLast = imports[imports.length - 1].getEnd();
-      // edits never touch import lines, so the offset is unchanged in `out`
-      out = out.slice(0, endOfLast) + nl + IMPORT_LINE + out.slice(endOfLast);
-    } else {
-      out = IMPORT_LINE + nl + out;
-    }
-  }
-  total += edits.length;
-  console.log(`${file}: ${edits.length} text(s)${dry ? " (dry run)" : ""}`);
+  total += count;
+  console.log(`${file}: ${count} text(s)${dry ? " (dry run)" : ""}`);
   if (!dry) fs.writeFileSync(abs, out);
 }
 console.log(`total: ${total}`);

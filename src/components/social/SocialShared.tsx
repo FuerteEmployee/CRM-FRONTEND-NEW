@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { cn } from "@/lib/utils";
 import { formatDateTime as formatTenantDateTime } from "@/lib/dateFormat";
 import { PLATFORM_BRAND, PlatformLogo } from "./PlatformLogo";
+import { tr } from "@/lib/i18nText";
 
 export { PlatformLogo, SocialAccountAvatar, platformColor, platformLabel } from "./PlatformLogo";
 
@@ -92,7 +93,7 @@ export function MetricValue({ value, className = "" }: { value: number | null | 
     return (
       <span
         className={`text-xs text-muted-foreground italic ${className}`}
-        title="Metric not provided by this platform's API or current permissions"
+        title={tr("Metric not provided by this platform's API or current permissions")}
       >
         N/A
       </span>
@@ -141,7 +142,7 @@ export function SocialLastSync({ value }: { value?: string | null }) {
   return (
     <div className="inline-flex items-center gap-1.5 rounded-full border bg-muted/40 px-3 py-1 text-xs text-muted-foreground">
       <RefreshCw className="h-3.5 w-3.5" />
-      <span>Last sync: {formatDateTime(value)}</span>
+      <span>{tr("Last sync:")} {formatDateTime(value)}</span>
     </div>
   );
 }
@@ -203,14 +204,14 @@ export function SocialEmptyActions({ showSync = true }: { showSync?: boolean }) 
       {admin && (
         <Button size="sm" asChild>
           <Link to="../accounts" relative="path">
-            <Link2 className="h-3.5 w-3.5 mr-1" /> Connect an account
+            <Link2 className="h-3.5 w-3.5 mr-1" /> {tr("Connect an account")}
           </Link>
         </Button>
       )}
       {showSync && (
         <Button size="sm" variant="outline" asChild>
           <Link to="../sync" relative="path">
-            <RefreshCw className="h-3.5 w-3.5 mr-1" /> Open Sync Management
+            <RefreshCw className="h-3.5 w-3.5 mr-1" /> {tr("Open Sync Management")}
           </Link>
         </Button>
       )}
@@ -236,7 +237,7 @@ export function SocialErrorState({
         </div>
         {onRetry && (
           <Button size="sm" variant="outline" onClick={onRetry} disabled={retrying}>
-            <RefreshCw className={cn("h-3.5 w-3.5 mr-1", retrying && "animate-spin")} /> Retry
+            <RefreshCw className={cn("h-3.5 w-3.5 mr-1", retrying && "animate-spin")} /> {tr("Retry")}
           </Button>
         )}
       </CardContent>
@@ -325,14 +326,14 @@ export function SocialPagination({
   return (
     <div className="flex flex-col gap-2 text-sm sm:flex-row sm:items-center sm:justify-between">
       <span className="text-muted-foreground">
-        Page {page} of {Math.max(1, totalPages || 1)} ({Number(total || 0).toLocaleString()} {noun})
+        {tr("Page")} {page} of {Math.max(1, totalPages || 1)} ({Number(total || 0).toLocaleString()} {noun})
       </span>
       <div className="flex gap-2">
         <Button size="sm" variant="outline" disabled={!canPrev} onClick={onPrev}>
-          <ChevronLeft className="h-4 w-4 mr-0.5" /> Previous
+          <ChevronLeft className="h-4 w-4 mr-0.5" /> {tr("Previous")}
         </Button>
         <Button size="sm" variant="outline" disabled={!canNext} onClick={onNext}>
-          Next <ChevronRight className="h-4 w-4 ml-0.5" />
+          {tr("Next")} <ChevronRight className="h-4 w-4 ml-0.5" />
         </Button>
       </div>
     </div>
@@ -355,7 +356,7 @@ export function PlatformSelect({
 }) {
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger className={className} aria-label="Platform">
+      <SelectTrigger className={className} aria-label={tr("Platform")}>
         <SelectValue placeholder={allLabel} />
       </SelectTrigger>
       <SelectContent>
@@ -414,7 +415,7 @@ export function SocialFiltersBar({
           {onFromChange && (
             <Input
               type="date"
-              aria-label="From date"
+              aria-label={tr("From date")}
               value={from || ""}
               onChange={(e) => onFromChange(e.target.value)}
               className="w-full sm:w-[155px]"
@@ -423,7 +424,7 @@ export function SocialFiltersBar({
           {onToChange && (
             <Input
               type="date"
-              aria-label="To date"
+              aria-label={tr("To date")}
               value={to || ""}
               onChange={(e) => onToChange(e.target.value)}
               className="w-full sm:w-[155px]"

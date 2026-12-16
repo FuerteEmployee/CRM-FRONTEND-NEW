@@ -51,6 +51,7 @@ import { cn } from "@/hrms/lib/utils";
 import { Progress } from "@/hrms/components/ui/progress";
 import { TablePagination } from "@/hrms/components/ui/table";
 import { toast } from "@/hrms/components/ui/use-toast";
+import { tr } from "@/lib/i18nText";
 
 const WEEK_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const WEEK_SHORT = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
@@ -156,7 +157,7 @@ const LeaveManagementPage = () => {
       setTotalLeavePages(leavesRes.pages);
       setLeaveBalances(Array.isArray(balances) ? balances : []);
     } catch {
-      toast({ title: "Sync Failed", description: "Could not load leave records.", variant: "destructive" });
+      toast({ title: tr("Sync Failed"), description: tr("Could not load leave records."), variant: "destructive" });
     } finally {
       setIsLoading(false);
     }
@@ -176,9 +177,9 @@ const LeaveManagementPage = () => {
     try {
       await employeeApi.approveLeave(id);
       setLeaves((p) => p.map((l) => (l._id === id || l.id === id ? { ...l, status: "Approved" as const } : l)));
-      toast({ title: "Leave Approved" });
+      toast({ title: tr("Leave Approved") });
     } catch (err: any) {
-      toast({ title: "Approve Failed", description: err.message, variant: "destructive" });
+      toast({ title: tr("Approve Failed"), description: err.message, variant: "destructive" });
     }
   };
 
@@ -186,9 +187,9 @@ const LeaveManagementPage = () => {
     try {
       await employeeApi.rejectLeave(id);
       setLeaves((p) => p.map((l) => (l._id === id || l.id === id ? { ...l, status: "Rejected" as const } : l)));
-      toast({ title: "Leave Rejected" });
+      toast({ title: tr("Leave Rejected") });
     } catch (err: any) {
-      toast({ title: "Reject Failed", description: err.message, variant: "destructive" });
+      toast({ title: tr("Reject Failed"), description: err.message, variant: "destructive" });
     }
   };
 
@@ -214,14 +215,14 @@ const LeaveManagementPage = () => {
       await staffService.update(emp2.id || (emp2 as any)._id, { weeklyHolidays: [emp1OffDay] });
 
       toast({
-        title: "Weekly Off Days Swapped",
+        title: tr("Weekly Off Days Swapped"),
         description: `${emp1.name} is now off on ${emp2OffDay}. ${emp2.name} is now off on ${emp1OffDay}.`,
       });
       closeSwapDialog();
       load();
     } catch (err: any) {
       toast({
-        title: "Swap Failed",
+        title: tr("Swap Failed"),
         description: err.message || "Failed to swap weekly off days. Please try again.",
         variant: "destructive",
       });
@@ -253,8 +254,8 @@ const LeaveManagementPage = () => {
         <div className="h-20 w-20 rounded-3xl bg-red-50 flex items-center justify-center">
           <ShieldCheck className="h-10 w-10 text-red-400" />
         </div>
-        <h2 className="text-xl font-bold text-slate-800 mb-2">Access Restricted</h2>
-        <Button variant="outline" onClick={() => navigate("/")}>Go Home</Button>
+        <h2 className="text-xl font-bold text-slate-800 mb-2">{tr("Access Restricted")}</h2>
+        <Button variant="outline" onClick={() => navigate("/")}>{tr("Go Home")}</Button>
       </div>
     );
   }
@@ -263,8 +264,8 @@ const LeaveManagementPage = () => {
     <div className="min-h-screen bg-slate-50/50 space-y-6 p-4">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-800">Leave Management</h1>
-          <p className="text-slate-400 text-sm mt-0.5">Review and approve staff leave requests and track balances</p>
+          <h1 className="text-xl font-bold tracking-tight text-slate-800">{tr("Leave Management")}</h1>
+          <p className="text-slate-400 text-sm mt-0.5">{tr("Review and approve staff leave requests and track balances")}</p>
         </div>
         <Button
           variant="outline"
@@ -275,7 +276,7 @@ const LeaveManagementPage = () => {
             setIsSwapLeavesOpen(true);
           }}
         >
-          <ArrowLeftRight className="h-3.5 w-3.5 text-indigo-500" /> Swap Weekly Leaves
+          <ArrowLeftRight className="h-3.5 w-3.5 text-indigo-500" /> {tr("Swap Weekly Leaves")}
         </Button>
       </div>
 
@@ -284,16 +285,16 @@ const LeaveManagementPage = () => {
           <CardHeader className="py-4 border-b border-slate-100">
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <div className="flex items-center gap-3">
-                <CardTitle className="text-base font-semibold text-slate-700">Requests</CardTitle>
+                <CardTitle className="text-base font-semibold text-slate-700">{tr("Requests")}</CardTitle>
                 <Badge className="bg-amber-100 text-amber-700 border-0 text-[10px]">
-                  {leaves.filter((l) => l.status?.toLowerCase() === "pending").length} Pending
+                  {leaves.filter((l) => l.status?.toLowerCase() === "pending").length} {tr("Pending")}
                 </Badge>
               </div>
               <div className="flex gap-2">
                 <div className="relative">
                   <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
                   <Input
-                    placeholder="Search employee..."
+                    placeholder={tr("Search employee...")}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="pl-8 h-8 w-40 text-xs bg-slate-50 border-slate-200 rounded-lg"
@@ -356,7 +357,7 @@ const LeaveManagementPage = () => {
                       <div>
                         <p className="text-sm font-semibold text-slate-700">{empName}</p>
                         <p className="text-[11px] text-slate-400 mt-0.5">
-                          <span className="text-indigo-500 font-medium">{lv.leaveTypeId?.name || lv.type} Leave</span>
+                          <span className="text-indigo-500 font-medium">{lv.leaveTypeId?.name || lv.type} {tr("Leave")}</span>
                           {" · "}
                           {lv.fromDate || lv.startDate
                             ? format(new Date(lv.fromDate || lv.startDate), "dd MMM")
@@ -381,7 +382,7 @@ const LeaveManagementPage = () => {
                           className="flex-1 h-8 text-[11px] bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg"
                           onClick={() => handleApprove(lv._id || lv.id)}
                         >
-                          <CheckCircle2 className="h-3.5 w-3.5 mr-1" /> Approve
+                          <CheckCircle2 className="h-3.5 w-3.5 mr-1" /> {tr("Approve")}
                         </Button>
                         <Button
                           size="sm"
@@ -389,7 +390,7 @@ const LeaveManagementPage = () => {
                           className="flex-1 h-8 text-[11px] text-red-500 border-red-200 hover:bg-red-50 rounded-lg"
                           onClick={() => handleReject(lv._id || lv.id)}
                         >
-                          <XCircle className="h-3.5 w-3.5 mr-1" /> Reject
+                          <XCircle className="h-3.5 w-3.5 mr-1" /> {tr("Reject")}
                         </Button>
                       </div>
                     )}
@@ -399,7 +400,7 @@ const LeaveManagementPage = () => {
             {leaves.length === 0 && !isLoading && (
               <div className="py-12 text-center">
                 <CalendarDays className="h-10 w-10 text-slate-200 mx-auto mb-3" />
-                <p className="text-sm text-slate-400">No leave requests found.</p>
+                <p className="text-sm text-slate-400">{tr("No leave requests found.")}</p>
               </div>
             )}
 
@@ -416,7 +417,7 @@ const LeaveManagementPage = () => {
 
         <Card className="border border-slate-200 bg-white shadow-sm overflow-hidden h-fit">
           <CardHeader className="py-4 border-b border-slate-100">
-            <CardTitle className="text-base font-semibold text-slate-700">Org Balances</CardTitle>
+            <CardTitle className="text-base font-semibold text-slate-700">{tr("Org Balances")}</CardTitle>
           </CardHeader>
           <CardContent className="p-4 space-y-3">
             {leaveBalances.map((bal: any, idx: number) => {
@@ -433,7 +434,7 @@ const LeaveManagementPage = () => {
                   </div>
                   <Progress value={pct} className="h-1.5 bg-slate-200" />
                   <p className="text-[10px] text-slate-400 mt-1.5">
-                    Used {bal.used} of {bal.totalAllocated} days
+                    {tr("Used")} {bal.used} of {bal.totalAllocated} days
                   </p>
                 </div>
               );
@@ -448,7 +449,7 @@ const LeaveManagementPage = () => {
           <DialogHeader className="px-6 pt-6 pb-4 border-b border-slate-100 bg-gradient-to-r from-indigo-50/60 to-white">
             <DialogTitle className="text-lg font-semibold flex items-center gap-2 text-slate-800">
               <ArrowLeftRight className="h-5 w-5 shrink-0 text-indigo-500" />
-              Swap Weekly Off Days
+              {tr("Swap Weekly Off Days")}
             </DialogTitle>
             <p className="text-sm text-slate-400 mt-0.5">
               {isAdmin
@@ -477,7 +478,7 @@ const LeaveManagementPage = () => {
                       }}
                     >
                       <SelectTrigger className="h-9 rounded-lg bg-slate-50 border border-slate-200 text-sm font-medium">
-                        <SelectValue placeholder="Select employee" />
+                        <SelectValue placeholder={tr("Select employee")} />
                       </SelectTrigger>
                       <SelectContent className="max-h-60 bg-white">
                         {nonAdminEmployees.map((u) => {
@@ -496,7 +497,7 @@ const LeaveManagementPage = () => {
                 {swapEmp1Id && (
                   <div className="p-3 rounded-xl border border-slate-100 bg-slate-50 space-y-2">
                     <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">
-                      Tap to select your off day
+                      {tr("Tap to select your off day")}
                     </p>
                     <WeekGrid
                       holidays={emp1?.weeklyHolidays || []}
@@ -505,10 +506,10 @@ const LeaveManagementPage = () => {
                     />
                     {emp1OffDay ? (
                       <p className="text-[11px] text-indigo-600 font-semibold flex items-center gap-1 pt-0.5">
-                        <MoonStar className="h-3 w-3" /> Off on <span className="font-bold">{emp1OffDay}</span>
+                        <MoonStar className="h-3 w-3" /> {tr("Off on")} <span className="font-bold">{emp1OffDay}</span>
                       </p>
                     ) : (
-                      <p className="text-[11px] text-slate-400">No day selected</p>
+                      <p className="text-[11px] text-slate-400">{tr("No day selected")}</p>
                     )}
                   </div>
                 )}
@@ -528,7 +529,7 @@ const LeaveManagementPage = () => {
                     }}
                   >
                     <SelectTrigger className="h-9 rounded-lg bg-slate-50 border border-slate-200 text-sm font-medium">
-                      <SelectValue placeholder="Select employee" />
+                      <SelectValue placeholder={tr("Select employee")} />
                     </SelectTrigger>
                     <SelectContent className="max-h-60 bg-white">
                       {nonAdminEmployees
@@ -544,7 +545,7 @@ const LeaveManagementPage = () => {
                 {swapEmp2Id && (
                   <div className="p-3 rounded-xl border border-slate-100 bg-slate-50 space-y-2">
                     <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">
-                      Tap to select off day
+                      {tr("Tap to select off day")}
                     </p>
                     <WeekGrid
                       holidays={emp2?.weeklyHolidays || []}
@@ -553,10 +554,10 @@ const LeaveManagementPage = () => {
                     />
                     {emp2OffDay ? (
                       <p className="text-[11px] text-indigo-600 font-semibold flex items-center gap-1 pt-0.5">
-                        <MoonStar className="h-3 w-3" /> Off on <span className="font-bold">{emp2OffDay}</span>
+                        <MoonStar className="h-3 w-3" /> {tr("Off on")} <span className="font-bold">{emp2OffDay}</span>
                       </p>
                     ) : (
-                      <p className="text-[11px] text-slate-400">No day selected</p>
+                      <p className="text-[11px] text-slate-400">{tr("No day selected")}</p>
                     )}
                   </div>
                 )}
@@ -568,32 +569,32 @@ const LeaveManagementPage = () => {
               <>
                 <div className="flex items-center gap-2">
                   <div className="flex-1 h-px bg-slate-100" />
-                  <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">After Swap</span>
+                  <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">{tr("After Swap")}</span>
                   <div className="flex-1 h-px bg-slate-100" />
                 </div>
 
                 {emp1OffDay === emp2OffDay ? (
                   <div className="p-3 rounded-xl bg-amber-50 border border-amber-100 text-xs text-amber-700 font-medium text-center">
-                    Both employees selected the same day — please choose different days to swap.
+                    {tr("Both employees selected the same day — please choose different days to swap.")}
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="p-3 rounded-xl border border-indigo-100 bg-indigo-50/30 space-y-1.5">
                       <p className="text-xs font-semibold text-slate-700">{emp1?.name}</p>
                       <p className="text-[11px] text-red-500 font-semibold flex items-center gap-1">
-                        <MoonStar className="h-3 w-3" /> Off on <span className="font-bold">{emp2OffDay}</span>
+                        <MoonStar className="h-3 w-3" /> {tr("Off on")} <span className="font-bold">{emp2OffDay}</span>
                       </p>
                       <p className="text-[11px] text-emerald-600 font-semibold flex items-center gap-1">
-                        <Briefcase className="h-3 w-3" /> Works on <span className="font-bold">{emp1OffDay}</span>
+                        <Briefcase className="h-3 w-3" /> {tr("Works on")} <span className="font-bold">{emp1OffDay}</span>
                       </p>
                     </div>
                     <div className="p-3 rounded-xl border border-indigo-100 bg-indigo-50/30 space-y-1.5">
                       <p className="text-xs font-semibold text-slate-700">{emp2?.name}</p>
                       <p className="text-[11px] text-red-500 font-semibold flex items-center gap-1">
-                        <MoonStar className="h-3 w-3" /> Off on <span className="font-bold">{emp1OffDay}</span>
+                        <MoonStar className="h-3 w-3" /> {tr("Off on")} <span className="font-bold">{emp1OffDay}</span>
                       </p>
                       <p className="text-[11px] text-emerald-600 font-semibold flex items-center gap-1">
-                        <Briefcase className="h-3 w-3" /> Works on <span className="font-bold">{emp2OffDay}</span>
+                        <Briefcase className="h-3 w-3" /> {tr("Works on")} <span className="font-bold">{emp2OffDay}</span>
                       </p>
                     </div>
                   </div>
@@ -604,14 +605,14 @@ const LeaveManagementPage = () => {
             {/* Steps hint */}
             {(!swapEmp1Id || !swapEmp2Id || !emp1OffDay || !emp2OffDay) && (
               <ol className="text-[11px] text-slate-400 space-y-0.5 list-decimal list-inside font-medium">
-                {isAdmin && <li className={swapEmp1Id ? "text-slate-600" : ""}>Select Employee A</li>}
+                {isAdmin && <li className={swapEmp1Id ? "text-slate-600" : ""}>{tr("Select Employee A")}</li>}
                 <li className={emp1OffDay ? "text-slate-600" : ""}>
                   {isAdmin ? "Tap Employee A's off day on the calendar" : "Tap your off day on the calendar"}
                 </li>
                 <li className={swapEmp2Id ? "text-slate-600" : ""}>
                   {isAdmin ? "Select Employee B" : "Select the employee to swap with"}
                 </li>
-                <li className={emp2OffDay ? "text-slate-600" : ""}>Tap their off day on the calendar</li>
+                <li className={emp2OffDay ? "text-slate-600" : ""}>{tr("Tap their off day on the calendar")}</li>
               </ol>
             )}
           </div>
@@ -623,7 +624,7 @@ const LeaveManagementPage = () => {
               disabled={isSwapping}
               className="rounded-lg font-semibold text-sm"
             >
-              Cancel
+              {tr("Cancel")}
             </Button>
             <Button
               onClick={handleSwapLeaves}
@@ -631,7 +632,7 @@ const LeaveManagementPage = () => {
               className="rounded-lg gradient-primary text-white border-0 font-semibold shadow-sm px-6 text-sm flex items-center gap-2"
             >
               {isSwapping ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-              Confirm Swap
+              {tr("Confirm Swap")}
             </Button>
           </div>
         </DialogContent>

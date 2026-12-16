@@ -18,6 +18,7 @@ import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { usePermissions } from "@/hooks/usePermissions";
+import { tr } from "@/lib/i18nText";
 
 interface PaymentMode {
   _id: string;
@@ -59,25 +60,25 @@ export default function SetupPaymentModes() {
     mutationFn: (items: string[]) => financeService.bulkCreatePaymentMode({ items }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["payment-modes"] });
-      toast({ title: "Success", description: "Bulk create successful" });
+      toast({ title: tr("Success"), description: tr("Bulk create successful") });
       setIsBulkModalOpen(false);
       setBulkNames("");
     },
-    onError: () => toast({ title: "Error", variant: "destructive", description: "Failed to bulk create" }),
+    onError: () => toast({ title: tr("Error"), variant: "destructive", description: tr("Failed to bulk create") }),
   });
   const createMutation = useMutation({
     mutationFn: (data: any) => financeService.createPaymentMode(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["payment-modes"] });
       toast({
-        title: "Success",
-        description: "Payment mode created successfully",
+        title: tr("Success"),
+        description: tr("Payment mode created successfully"),
       });
       setIsOpen(false);
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -90,14 +91,14 @@ export default function SetupPaymentModes() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["payment-modes"] });
       toast({
-        title: "Success",
-        description: "Payment mode updated successfully",
+        title: tr("Success"),
+        description: tr("Payment mode updated successfully"),
       });
       setIsOpen(false);
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -109,13 +110,13 @@ export default function SetupPaymentModes() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["payment-modes"] });
       toast({
-        title: "Success",
-        description: "Payment mode deleted successfully",
+        title: tr("Success"),
+        description: tr("Payment mode deleted successfully"),
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -128,10 +129,10 @@ export default function SetupPaymentModes() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["payment-modes"] });
-      toast({ title: "Deleted", description: "Selected items deleted successfully." });
+      toast({ title: tr("Deleted"), description: tr("Selected items deleted successfully.") });
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: error.message, variant: "destructive" });
     },
   });
 
@@ -172,8 +173,8 @@ export default function SetupPaymentModes() {
   const handleSave = () => {
     if (!formData.name) {
       toast({
-        title: "Error",
-        description: "Payment Mode Name is required",
+        title: tr("Error"),
+        description: tr("Payment Mode Name is required"),
         variant: "destructive",
       });
       return;
@@ -189,7 +190,7 @@ export default function SetupPaymentModes() {
 
   const handleBulkSave = () => {
     if (!bulkNames.trim()) {
-      toast({ title: "Error", variant: "destructive", description: "Please enter at least one item" });
+      toast({ title: tr("Error"), variant: "destructive", description: tr("Please enter at least one item") });
       return;
     }
     const names = bulkNames.split(/[\n,]+/).map(n => n.trim()).filter(n => n);
@@ -212,7 +213,7 @@ export default function SetupPaymentModes() {
               className="flex items-center gap-2 h-11 px-6 rounded-xl border-border hover:border-primary/50 hover:bg-primary/5 text-muted-foreground hover:text-primary transition-all duration-200 font-black text-[10px] uppercase tracking-widest"
             >
               <Zap className="h-4 w-4" />
-              Bulk Actions
+              {tr("Bulk Actions")}
             </Button>
           )
         }
@@ -275,14 +276,14 @@ export default function SetupPaymentModes() {
             <div className="p-6 space-y-6">
               <div className="space-y-2">
                 <Label className="text-[13px] font-bold text-slate-700 flex items-center gap-1">
-                  <span className="text-red-500">*</span> Payment Mode Name
+                  <span className="text-red-500">*</span> {tr("Payment Mode Name")}
                 </Label>
                 <Input
                   value={formData.name}
                   onChange={(e) =>
                     setFormData({ ...formData, name: e.target.value })
                   }
-                  placeholder="Payment Mode Name"
+                  placeholder={tr("Payment Mode Name")}
                   className="h-11 border-slate-200 focus:ring-primary/20 transition-all rounded-lg"
                   disabled={!can("Settings", "Edit")}
                 />
@@ -290,14 +291,14 @@ export default function SetupPaymentModes() {
 
               <div className="space-y-2">
                 <Label className="text-[13px] font-bold text-slate-700 flex items-center gap-1">
-                  Bank Accounts / Description
+                  {tr("Bank Accounts / Description")}
                 </Label>
                 <Textarea
                   value={formData.description}
                   onChange={(e) =>
                     setFormData({ ...formData, description: e.target.value })
                   }
-                  placeholder="Bank Accounts / Description"
+                  placeholder={tr("Bank Accounts / Description")}
                   className="min-h-[100px] border-slate-200 focus:ring-primary/20 transition-all rounded-lg resize-none"
                   disabled={!can("Settings", "Edit")}
                 />
@@ -317,7 +318,7 @@ export default function SetupPaymentModes() {
                     htmlFor="active"
                     className="text-xs font-bold text-slate-700 cursor-pointer"
                   >
-                    Active
+                    {tr("Active")}
                   </Label>
                 </div>
 
@@ -334,7 +335,7 @@ export default function SetupPaymentModes() {
                     htmlFor="show_on_pdf"
                     className="text-xs font-bold text-slate-700 cursor-pointer text-wrap leading-tight"
                   >
-                    Show Bank Accounts / Description on Invoice PDF
+                    {tr("Show Bank Accounts / Description on Invoice PDF")}
                   </Label>
                 </div>
 
@@ -354,7 +355,7 @@ export default function SetupPaymentModes() {
                     htmlFor="selected_by_default"
                     className="text-xs font-bold text-slate-700 cursor-pointer"
                   >
-                    Selected by default on invoice
+                    {tr("Selected by default on invoice")}
                   </Label>
                 </div>
 
@@ -371,7 +372,7 @@ export default function SetupPaymentModes() {
                     htmlFor="invoices_only"
                     className="text-xs font-bold text-slate-700 cursor-pointer"
                   >
-                    Invoices Only
+                    {tr("Invoices Only")}
                   </Label>
                 </div>
 
@@ -388,7 +389,7 @@ export default function SetupPaymentModes() {
                     htmlFor="expenses_only"
                     className="text-xs font-bold text-slate-700 cursor-pointer"
                   >
-                    Expenses Only
+                    {tr("Expenses Only")}
                   </Label>
                 </div>
               </div>
@@ -401,7 +402,7 @@ export default function SetupPaymentModes() {
                 onClick={() => setIsOpen(false)}
                 className="px-6 h-10 border-slate-200 hover:bg-slate-100 text-foreground font-semibold rounded-lg transition-all"
               >
-                Close
+                {tr("Close")}
               </Button>
               <Button
                 type="submit"
@@ -428,19 +429,19 @@ export default function SetupPaymentModes() {
         <DialogContent className="sm:max-w-[500px] p-0 overflow-hidden rounded-xl">
           <DialogHeader className="px-6 py-4 border-b">
             <DialogTitle className="text-lg font-semibold text-gray-800">
-              Bulk Create Payment Modes
+              {tr("Bulk Create Payment Modes")}
             </DialogTitle>
           </DialogHeader>
           <div className="p-6 space-y-4">
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-foreground">
-                <span className="text-red-500 mr-1">*</span>Item Names (comma or newline separated)
+                <span className="text-red-500 mr-1">*</span>{tr("Item Names (comma or newline separated)")}
               </label>
               <Textarea
                 value={bulkNames}
                 onChange={(e) => setBulkNames(e.target.value)}
                 className="w-full min-h-[120px] p-3 border border-gray-300 rounded-md focus:ring-1 focus:ring-primary focus:outline-none text-gray-800 pb-12"
-                placeholder="Bank Transfer\nCredit Card"
+                placeholder={tr("Bank Transfer\\nCredit Card")}
                 disabled={!can("Settings", "Edit")}
               />
             </div>
@@ -451,7 +452,7 @@ export default function SetupPaymentModes() {
               onClick={() => setIsBulkModalOpen(false)}
               className="bg-white border-gray-300 text-foreground hover:bg-gray-100 px-6 h-10 font-medium"
             >
-              Close
+              {tr("Close")}
             </Button>
             <Button
               onClick={handleBulkSave}

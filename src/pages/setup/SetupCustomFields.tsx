@@ -17,6 +17,7 @@ import { useToast } from "@/hooks/use-toast";
 import { usePermissions } from "@/hooks/usePermissions";
 import { Loader2 } from "lucide-react";
 import { SIDEBAR_MODULES } from "@/lib/modules";
+import { tr } from "@/lib/i18nText";
 
 const FIELD_TYPES = [
   { value: "input", label: "Input" },
@@ -75,29 +76,29 @@ export default function SetupCustomFields() {
     mutationFn: (data: any) => settingsService.createCustomField(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["custom-fields"] });
-      toast({ title: "Success", description: "Custom field created successfully" });
+      toast({ title: tr("Success"), description: tr("Custom field created successfully") });
       closeModal();
     },
-    onError: (err: any) => toast({ title: "Error", description: err?.response?.data?.message || "Failed to create custom field", variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Error"), description: err?.response?.data?.message || "Failed to create custom field", variant: "destructive" }),
   });
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: any }) => settingsService.updateCustomField(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["custom-fields"] });
-      toast({ title: "Success", description: "Custom field updated successfully" });
+      toast({ title: tr("Success"), description: tr("Custom field updated successfully") });
       closeModal();
     },
-    onError: (err: any) => toast({ title: "Error", description: err?.response?.data?.message || "Failed to update custom field", variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Error"), description: err?.response?.data?.message || "Failed to update custom field", variant: "destructive" }),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => settingsService.deleteCustomField(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["custom-fields"] });
-      toast({ title: "Success", description: "Custom field deleted successfully" });
+      toast({ title: tr("Success"), description: tr("Custom field deleted successfully") });
     },
-    onError: () => toast({ title: "Error", description: "Failed to delete custom field", variant: "destructive" }),
+    onError: () => toast({ title: tr("Error"), description: tr("Failed to delete custom field"), variant: "destructive" }),
   });
 
   const openModal = (field?: any) => {
@@ -131,7 +132,7 @@ export default function SetupCustomFields() {
 
   const handleSave = () => {
     if (!formData.name || !formData.type || !formData.fieldto) {
-      toast({ title: "Error", description: "Please fill all required fields", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Please fill all required fields"), variant: "destructive" });
       return;
     }
 
@@ -183,7 +184,7 @@ export default function SetupCustomFields() {
           <div className="p-6 space-y-4 overflow-y-auto">
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-foreground">
-                <span className="text-red-500 mr-1">*</span>Field Belongs to
+                <span className="text-red-500 mr-1">*</span>{tr("Field Belongs to")}
               </label>
               <Select
                 value={formData.fieldto}
@@ -191,7 +192,7 @@ export default function SetupCustomFields() {
                 disabled={!canWrite}
               >
                 <SelectTrigger className="h-10 border-gray-300">
-                  <SelectValue placeholder="Select module" />
+                  <SelectValue placeholder={tr("Select module")} />
                 </SelectTrigger>
                 <SelectContent className="max-h-[300px]">
                   {SIDEBAR_MODULES.map((m) => (
@@ -203,20 +204,20 @@ export default function SetupCustomFields() {
 
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-foreground">
-                <span className="text-red-500 mr-1">*</span>Field Name
+                <span className="text-red-500 mr-1">*</span>{tr("Field Name")}
               </label>
               <Input
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 className="h-10 border-gray-300 focus:ring-1 focus:ring-primary text-gray-800"
-                placeholder="e.g. Industry"
+                placeholder={tr("e.g. Industry")}
                 disabled={!canWrite}
               />
             </div>
 
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-foreground">
-                <span className="text-red-500 mr-1">*</span>Type
+                <span className="text-red-500 mr-1">*</span>{tr("Type")}
               </label>
               <Select
                 value={formData.type}
@@ -224,7 +225,7 @@ export default function SetupCustomFields() {
                 disabled={!canWrite}
               >
                 <SelectTrigger className="h-10 border-gray-300">
-                  <SelectValue placeholder="Select type" />
+                  <SelectValue placeholder={tr("Select type")} />
                 </SelectTrigger>
                 <SelectContent>
                   {FIELD_TYPES.map((t) => (
@@ -236,19 +237,19 @@ export default function SetupCustomFields() {
 
             {OPTIONS_TYPES.includes(formData.type) && (
               <div className="space-y-1.5">
-                <label className="text-sm font-medium text-foreground">Options</label>
+                <label className="text-sm font-medium text-foreground">{tr("Options")}</label>
                 <Input
                   value={formData.options}
                   onChange={(e) => setFormData({ ...formData, options: e.target.value })}
                   className="h-10 border-gray-300"
-                  placeholder="Comma separated, e.g. Small, Medium, Large"
+                  placeholder={tr("Comma separated, e.g. Small, Medium, Large")}
                   disabled={!canWrite}
                 />
               </div>
             )}
 
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-foreground">Default Value</label>
+              <label className="text-sm font-medium text-foreground">{tr("Default Value")}</label>
               <Input
                 value={formData.default_value}
                 onChange={(e) => setFormData({ ...formData, default_value: e.target.value })}
@@ -259,7 +260,7 @@ export default function SetupCustomFields() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="text-sm font-medium text-foreground">Order</label>
+                <label className="text-sm font-medium text-foreground">{tr("Order")}</label>
                 <Input
                   type="number"
                   value={formData.field_order}
@@ -270,7 +271,7 @@ export default function SetupCustomFields() {
               </div>
               <div className="space-y-1.5">
                 <label className="text-sm font-medium text-foreground">
-                  Grid (Bootstrap Column eq. 12) - Max is 12
+                  {tr("Grid (Bootstrap Column eq. 12) - Max is 12")}
                 </label>
                 <Input
                   type="number"
@@ -292,7 +293,7 @@ export default function SetupCustomFields() {
                   onCheckedChange={(v) => setFormData({ ...formData, active: !v })}
                   disabled={!canWrite}
                 />
-                <label htmlFor="cf-disabled" className="text-sm font-medium text-foreground cursor-pointer">Disabled</label>
+                <label htmlFor="cf-disabled" className="text-sm font-medium text-foreground cursor-pointer">{tr("Disabled")}</label>
               </div>
               <div className="flex items-center space-x-2">
                 <Checkbox
@@ -302,7 +303,7 @@ export default function SetupCustomFields() {
                   disabled={!canWrite}
                 />
                 <label htmlFor="cf-only-admin" className="text-sm font-medium text-foreground cursor-pointer">
-                  Restrict visibility for administrators only
+                  {tr("Restrict visibility for administrators only")}
                 </label>
               </div>
               <div className="flex items-center space-x-2">
@@ -312,12 +313,12 @@ export default function SetupCustomFields() {
                   onCheckedChange={(v) => setFormData({ ...formData, required: !!v })}
                   disabled={!canWrite}
                 />
-                <label htmlFor="cf-required" className="text-sm font-medium text-foreground cursor-pointer">Required</label>
+                <label htmlFor="cf-required" className="text-sm font-medium text-foreground cursor-pointer">{tr("Required")}</label>
               </div>
             </div>
 
             <div className="space-y-2 pt-2 border-t">
-              <p className="text-sm font-semibold text-foreground">Visibility</p>
+              <p className="text-sm font-semibold text-foreground">{tr("Visibility")}</p>
               <div className="flex items-center space-x-2">
                 <Checkbox
                   id="cf-show-table"
@@ -325,13 +326,13 @@ export default function SetupCustomFields() {
                   onCheckedChange={(v) => setFormData({ ...formData, show_on_table: !!v })}
                   disabled={!canWrite}
                 />
-                <label htmlFor="cf-show-table" className="text-sm font-medium text-foreground cursor-pointer">Show on table</label>
+                <label htmlFor="cf-show-table" className="text-sm font-medium text-foreground cursor-pointer">{tr("Show on table")}</label>
               </div>
             </div>
           </div>
           <DialogFooter className="px-6 py-4 bg-gray-50 flex items-center justify-end gap-3 flex-shrink-0 border-t">
             <Button variant="outline" onClick={closeModal} className="bg-white border-gray-300 text-foreground hover:bg-gray-100 px-6 h-10 font-medium">
-              Close
+              {tr("Close")}
             </Button>
             <Button onClick={handleSave} className="px-8 h-10 font-medium text-white" disabled={createMutation.isPending || updateMutation.isPending || !canWrite}>
               {createMutation.isPending || updateMutation.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : "Save"}

@@ -11,17 +11,18 @@ import { BackgroundTracker } from "@/hrms/plugins/backgroundTracker";
 import {
   getOemProfile, getTrackingReadiness, type OemProfile, type TrackingReadiness,
 } from "@/hrms/lib/trackingSetup";
+import { tr } from "@/lib/i18nText";
 
 type StepState = "done" | "todo";
 
 function StatusPill({ state }: { state: StepState }) {
   return state === "done" ? (
     <span className="inline-flex items-center gap-1 text-emerald-600 text-sm font-medium">
-      <CheckCircle2 className="h-4 w-4" /> Done
+      <CheckCircle2 className="h-4 w-4" /> {tr("Done")}
     </span>
   ) : (
     <span className="inline-flex items-center gap-1 text-amber-600 text-sm font-medium">
-      <AlertTriangle className="h-4 w-4" /> Action needed
+      <AlertTriangle className="h-4 w-4" /> {tr("Action needed")}
     </span>
   );
 }
@@ -52,7 +53,7 @@ export default function EnableTrackingSetup() {
   const step = async (fn: () => Promise<unknown>) => {
     setBusy(true);
     try { await fn(); } catch (e: any) {
-      toast({ title: "Couldn't open settings", description: e?.message ?? "Try again", variant: "destructive" });
+      toast({ title: tr("Couldn't open settings"), description: e?.message ?? "Try again", variant: "destructive" });
     } finally {
       // Give the OS a beat, then re-read state when the user returns.
       setTimeout(refresh, 600);
@@ -76,9 +77,9 @@ export default function EnableTrackingSetup() {
       <div className="max-w-xl mx-auto p-4">
         <Card>
           <CardHeader>
-            <CardTitle>Reliable tracking</CardTitle>
+            <CardTitle>{tr("Reliable tracking")}</CardTitle>
             <CardDescription>
-              This setup only applies to the Android app. In a browser, tracking runs only while the tab is open.
+              {tr("This setup only applies to the Android app. In a browser, tracking runs only while the tab is open.")}
             </CardDescription>
           </CardHeader>
         </Card>
@@ -89,20 +90,19 @@ export default function EnableTrackingSetup() {
   return (
     <div className="max-w-xl mx-auto p-4 space-y-4">
       <button onClick={() => navigate(-1)} className="inline-flex items-center text-sm text-muted-foreground">
-        <ChevronLeft className="h-4 w-4 mr-1" /> Back
+        <ChevronLeft className="h-4 w-4 mr-1" /> {tr("Back")}
       </button>
 
       <div>
-        <h1 className="text-2xl font-bold">Enable reliable tracking</h1>
+        <h1 className="text-2xl font-bold">{tr("Enable reliable tracking")}</h1>
         <p className="text-muted-foreground mt-1">
-          So your route keeps recording even when the app is closed or the screen is off.
-          Detected device: <span className="font-medium">{oem?.label ?? "…"}</span>
+          {tr("So your route keeps recording even when the app is closed or the screen is off. Detected device:")} <span className="font-medium">{oem?.label ?? "…"}</span>
         </p>
       </div>
 
       {readiness?.ready && (
         <div className="flex items-center gap-2 rounded-lg bg-emerald-50 text-emerald-700 p-3 text-sm">
-          <CheckCircle2 className="h-5 w-5" /> All set — background tracking is fully enabled.
+          <CheckCircle2 className="h-5 w-5" /> {tr("All set — background tracking is fully enabled.")}
         </div>
       )}
 
@@ -112,8 +112,8 @@ export default function EnableTrackingSetup() {
           <div className="flex gap-3">
             <MapPin className="h-5 w-5 mt-0.5 text-primary" />
             <div>
-              <CardTitle className="text-base">Location: “Allow all the time”</CardTitle>
-              <CardDescription>Required for tracking in the background.</CardDescription>
+              <CardTitle className="text-base">{tr("Location: “Allow all the time”")}</CardTitle>
+              <CardDescription>{tr("Required for tracking in the background.")}</CardDescription>
             </div>
           </div>
           <StatusPill state={locationDone && backgroundDone ? "done" : "todo"} />
@@ -124,7 +124,7 @@ export default function EnableTrackingSetup() {
           </Button>
           {locationDone && !backgroundDone && (
             <p className="text-xs text-amber-600 mt-2">
-              Foreground granted. Tap again and choose <strong>“Allow all the time”</strong> (Android may open Settings for this).
+              {tr("Foreground granted. Tap again and choose")} <strong>{tr("“Allow all the time”")}</strong> {tr("(Android may open Settings for this).")}
             </p>
           )}
         </CardContent>
@@ -136,8 +136,8 @@ export default function EnableTrackingSetup() {
           <div className="flex gap-3">
             <Bell className="h-5 w-5 mt-0.5 text-primary" />
             <div>
-              <CardTitle className="text-base">Allow the tracking notification</CardTitle>
-              <CardDescription>The ongoing notification keeps the service alive (Android 13+).</CardDescription>
+              <CardTitle className="text-base">{tr("Allow the tracking notification")}</CardTitle>
+              <CardDescription>{tr("The ongoing notification keeps the service alive (Android 13+).")}</CardDescription>
             </div>
           </div>
           <StatusPill state={notifDone ? "done" : "todo"} />
@@ -155,8 +155,8 @@ export default function EnableTrackingSetup() {
           <div className="flex gap-3">
             <BatteryCharging className="h-5 w-5 mt-0.5 text-primary" />
             <div>
-              <CardTitle className="text-base">Turn off battery optimization</CardTitle>
-              <CardDescription>Stops Android from sleeping the tracker to save power.</CardDescription>
+              <CardTitle className="text-base">{tr("Turn off battery optimization")}</CardTitle>
+              <CardDescription>{tr("Stops Android from sleeping the tracker to save power.")}</CardDescription>
             </div>
           </div>
           <StatusPill state={batteryDone ? "done" : "todo"} />
@@ -175,9 +175,9 @@ export default function EnableTrackingSetup() {
             <div className="flex gap-3">
               <AlertTriangle className="h-5 w-5 mt-0.5 text-amber-600" />
               <div>
-                <CardTitle className="text-base">Allow autostart ({oem.label})</CardTitle>
+                <CardTitle className="text-base">{tr("Allow autostart (")}{oem.label})</CardTitle>
                 <CardDescription>
-                  {oem.label} can still close the app after a while. This step is the most important on your phone.
+                  {oem.label} {tr("can still close the app after a while. This step is the most important on your phone.")}
                 </CardDescription>
               </div>
             </div>
@@ -187,7 +187,7 @@ export default function EnableTrackingSetup() {
               {oem.autostartSteps.map((s, i) => <li key={i}>{s}</li>)}
             </ol>
             <Button onClick={openAutostart} disabled={busy} variant="default">
-              Open autostart settings
+              {tr("Open autostart settings")}
             </Button>
           </CardContent>
         </Card>
@@ -195,7 +195,7 @@ export default function EnableTrackingSetup() {
 
       <div className="flex items-center gap-3 pt-2">
         <Button variant="outline" onClick={refresh} disabled={busy}>
-          <RefreshCw className="h-4 w-4 mr-2" /> Re-check status
+          <RefreshCw className="h-4 w-4 mr-2" /> {tr("Re-check status")}
         </Button>
         <Button onClick={() => {
           const basePath = location.pathname.includes("/staff/hrms") ? "/staff/hrms" : "/admin/hrms";
@@ -205,7 +205,7 @@ export default function EnableTrackingSetup() {
         </Button>
       </div>
       <p className="text-xs text-muted-foreground">
-        Tip: after granting each item, return here and tap “Re-check status”.
+        {tr("Tip: after granting each item, return here and tap “Re-check status”.")}
       </p>
     </div>
   );

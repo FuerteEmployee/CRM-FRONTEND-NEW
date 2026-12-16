@@ -66,6 +66,7 @@ import { useCurrency } from "@/context/CurrencyContext";
 import { usePermissions } from "@/hooks/usePermissions";
 import { isTrinetraPilotUser } from "@/lib/trinetraPilot";
 import { hrmsbranchService } from "@/hrms/services/hrmsbranchService";
+import { tr } from "@/lib/i18nText";
 
 export default function ProposalCreate() {
   const { clientId, id } = useParams();
@@ -401,7 +402,7 @@ export default function ProposalCreate() {
     },
     onError: (error: any) => {
       toast({ 
-        title: "Error Saving Proposal", 
+        title: tr("Error Saving Proposal"), 
         description: error.response?.data?.message || "An unexpected error occurred.",
         variant: "destructive"
       });
@@ -410,15 +411,15 @@ export default function ProposalCreate() {
 
   const handleSave = () => {
     if (canUseBranch && !formData.branch) {
-      toast({ title: "Required Field", description: "Branch is mandatory.", variant: "destructive" });
+      toast({ title: tr("Required Field"), description: tr("Branch is mandatory."), variant: "destructive" });
       return;
     }
     if (!formData.subject || !formData.rel_id) {
-      toast({ title: "Required Fields", description: "Subject and Related entity are mandatory.", variant: "destructive" });
+      toast({ title: tr("Required Fields"), description: tr("Subject and Related entity are mandatory."), variant: "destructive" });
       return;
     }
     if (formData.date && formData.open_till && new Date(formData.open_till) < new Date(formData.date)) {
-      toast({ title: "Invalid Dates", description: "Open Till (Due Date) cannot be earlier than Proposal Date.", variant: "destructive" });
+      toast({ title: tr("Invalid Dates"), description: tr("Open Till (Due Date) cannot be earlier than Proposal Date."), variant: "destructive" });
       return;
     }
 
@@ -454,7 +455,7 @@ export default function ProposalCreate() {
             </Button>
             <div>
               <h1 className="text-2xl font-black tracking-tight text-foreground">{isEdit ? 'Edit Proposal' : 'Create New Proposal'}</h1>
-              <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mt-1">Configure your proposal details and items</p>
+              <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mt-1">{tr("Configure your proposal details and items")}</p>
             </div>
           </div>
         </div>
@@ -467,7 +468,7 @@ export default function ProposalCreate() {
               {canUseBranch && (
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Branch *</Label>
+                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">{tr("Branch *")}</Label>
                   </div>
                   <Select
                     value={formData.branch || "none"}
@@ -477,10 +478,10 @@ export default function ProposalCreate() {
                     }}
                   >
                     <SelectTrigger className="h-12 rounded-2xl bg-background border-border/50">
-                      <SelectValue placeholder="Select Branch" />
+                      <SelectValue placeholder={tr("Select Branch")} />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl">
-                      <SelectItem value="none">Select Branch</SelectItem>
+                      <SelectItem value="none">{tr("Select Branch")}</SelectItem>
                       {branches.map((b) => (
                         <SelectItem key={b._id} value={b.name}>{b.name}</SelectItem>
                       ))}
@@ -491,7 +492,7 @@ export default function ProposalCreate() {
 
               {/* Proposal Number (from Setup > Settings > Proposals, assigned on save) */}
               <div className="space-y-2.5">
-                <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Proposal Number</Label>
+                <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("Proposal Number")}</Label>
                 <Input
                   readOnly
                   className="h-12 rounded-2xl border-border/50 bg-muted/40 shadow-sm font-mono font-bold"
@@ -508,7 +509,7 @@ export default function ProposalCreate() {
               {/* Subject */}
               <div className="space-y-2.5">
                 <div className="flex items-center gap-2">
-                  <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Subject *</Label>
+                  <Label className="text-[11px] font-black uppercase tracking-widest text-primary">{tr("Subject *")}</Label>
                 </div>
                 <Input 
                   className="h-12 rounded-2xl border-border/50 bg-background shadow-sm font-bold"
@@ -521,15 +522,15 @@ export default function ProposalCreate() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Related *</Label>
+                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">{tr("Related *")}</Label>
                   </div>
                   <Select value={formData.rel_type} onValueChange={(v: any) => setFormData(p => ({ ...p, rel_type: v, rel_id: "" }))}>
                     <SelectTrigger className="h-12 rounded-2xl bg-background border-border/50">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl">
-                      <SelectItem value="customer">Customer</SelectItem>
-                      <SelectItem value="lead">Lead</SelectItem>
+                      <SelectItem value="customer">{tr("Customer")}</SelectItem>
+                      <SelectItem value="lead">{tr("Lead")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -555,16 +556,16 @@ export default function ProposalCreate() {
               {/* Project Selection */}
               {formData.rel_type === "customer" && (
                 <div className="space-y-2.5">
-                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Project</Label>
+                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("Project")}</Label>
                   <Select value={formData.project} onValueChange={(v) => setFormData(p => ({ ...p, project: v }))}>
                     <SelectTrigger className="h-12 rounded-2xl bg-background border-border/50 shadow-sm font-medium">
-                      <SelectValue placeholder="Select and begin typing" />
+                      <SelectValue placeholder={tr("Select and begin typing")} />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl border-border/50 shadow-xl">
                       {projects.map((proj: any) => (
                         <SelectItem key={proj._id} value={proj._id} className="rounded-lg py-2.5">{proj.name}</SelectItem>
                       ))}
-                      {projects.length === 0 && <p className="p-3 text-xs text-muted-foreground italic text-center">No projects found</p>}
+                      {projects.length === 0 && <p className="p-3 text-xs text-muted-foreground italic text-center">{tr("No projects found")}</p>}
                     </SelectContent>
                   </Select>
                 </div>
@@ -574,7 +575,7 @@ export default function ProposalCreate() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Date *</Label>
+                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">{tr("Date *")}</Label>
                   </div>
                   <div className="relative">
                     <Input 
@@ -587,7 +588,7 @@ export default function ProposalCreate() {
                   </div>
                 </div>
                 <div className="space-y-2.5">
-                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Open Till</Label>
+                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("Open Till")}</Label>
                   <div className="relative">
                     <Input 
                       type="date" 
@@ -607,11 +608,11 @@ export default function ProposalCreate() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Currency *</Label>
+                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">{tr("Currency *")}</Label>
                   </div>
                   <Select value={formData.currency || currencies.find((c: any) => c.isdefault)?.name} onValueChange={(v) => setFormData(p => ({ ...p, currency: v }))}>
                     <SelectTrigger className="h-12 rounded-2xl bg-background border-border/50">
-                      <SelectValue placeholder="USD $" />
+                      <SelectValue placeholder={tr("USD $")} />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl">
                       {currencies.map((c: any) => (
@@ -621,15 +622,15 @@ export default function ProposalCreate() {
                   </Select>
                 </div>
                 <div className="space-y-2.5">
-                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Discount Type</Label>
+                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("Discount Type")}</Label>
                   <Select value={formData.discount_type} onValueChange={(v) => setFormData(p => ({ ...p, discount_type: v }))}>
                     <SelectTrigger className="h-12 rounded-2xl bg-background border-border/50">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl">
-                      <SelectItem value="no_discount">No discount</SelectItem>
-                      <SelectItem value="before_tax">Before Tax</SelectItem>
-                      <SelectItem value="after_tax">After Tax</SelectItem>
+                      <SelectItem value="no_discount">{tr("No discount")}</SelectItem>
+                      <SelectItem value="before_tax">{tr("Before Tax")}</SelectItem>
+                      <SelectItem value="after_tax">{tr("After Tax")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -640,7 +641,7 @@ export default function ProposalCreate() {
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
                     <TagIcon className="h-3.5 w-3.5 text-primary" />
-                    <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Tags</Label>
+                    <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("Tags")}</Label>
                   </div>
                   <TagInput
                     value={formData.tags || []}
@@ -650,8 +651,8 @@ export default function ProposalCreate() {
                 </div>
                 <div className="flex items-center justify-between p-5 rounded-[1.5rem] bg-primary/5 border border-primary/10">
                   <div className="space-y-0.5">
-                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Allow Comments</Label>
-                    <p className="text-[10px] font-bold text-primary/60 uppercase tracking-tighter">Clients can leave feedback on this proposal</p>
+                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">{tr("Allow Comments")}</Label>
+                    <p className="text-[10px] font-bold text-primary/60 uppercase tracking-tighter">{tr("Clients can leave feedback on this proposal")}</p>
                   </div>
                   <Switch 
                     checked={formData.allow_comments} 
@@ -669,25 +670,25 @@ export default function ProposalCreate() {
               {/* Status & Assigned */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="space-y-2.5">
-                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Status</Label>
+                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("Status")}</Label>
                   <Select value={formData.status.toString()} onValueChange={(v) => setFormData(p => ({ ...p, status: parseInt(v) }))}>
                     <SelectTrigger className="h-12 rounded-2xl bg-background border-border/50">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl">
-                      <SelectItem value="1">Draft</SelectItem>
-                      <SelectItem value="2">Sent</SelectItem>
-                      <SelectItem value="3">Open</SelectItem>
-                      <SelectItem value="6">Accepted</SelectItem>
-                      <SelectItem value="5">Declined</SelectItem>
+                      <SelectItem value="1">{tr("Draft")}</SelectItem>
+                      <SelectItem value="2">{tr("Sent")}</SelectItem>
+                      <SelectItem value="3">{tr("Open")}</SelectItem>
+                      <SelectItem value="6">{tr("Accepted")}</SelectItem>
+                      <SelectItem value="5">{tr("Declined")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2.5">
-                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Assigned</Label>
+                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("Assigned")}</Label>
                   <Select value={formData.assigned} onValueChange={(v) => setFormData(p => ({ ...p, assigned: v }))}>
                     <SelectTrigger className="h-12 rounded-2xl bg-background border-border/50">
-                      <SelectValue placeholder="Select Staff" />
+                      <SelectValue placeholder={tr("Select Staff")} />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl">
                       {staff.map((s: any) => (
@@ -702,7 +703,7 @@ export default function ProposalCreate() {
               <div className="space-y-6">
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">To *</Label>
+                    <Label className="text-[11px] font-black uppercase tracking-widest text-primary">{tr("To *")}</Label>
                   </div>
                   <Input 
                     className="h-12 rounded-2xl border-border/50 bg-background shadow-sm font-bold"
@@ -712,7 +713,7 @@ export default function ProposalCreate() {
                 </div>
 
                 <div className="space-y-2.5">
-                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Address</Label>
+                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("Address")}</Label>
                   <Textarea 
                     className="min-h-[100px] rounded-2xl border-border/50 bg-background/50 p-4 text-xs font-medium resize-none"
                     value={formData.address}
@@ -722,7 +723,7 @@ export default function ProposalCreate() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div className="space-y-2.5">
-                    <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">City</Label>
+                    <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("City")}</Label>
                     <Input 
                       className="h-12 rounded-2xl border-border/50 bg-background shadow-sm font-bold"
                       value={formData.city}
@@ -730,7 +731,7 @@ export default function ProposalCreate() {
                     />
                   </div>
                   <div className="space-y-2.5">
-                    <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">State</Label>
+                    <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("State")}</Label>
                     <Input 
                       className="h-12 rounded-2xl border-border/50 bg-background shadow-sm font-bold"
                       value={formData.state}
@@ -741,7 +742,7 @@ export default function ProposalCreate() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div className="space-y-2.5">
-                    <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Country</Label>
+                    <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("Country")}</Label>
                     <SearchableSelect 
                       options={COUNTRIES.map(c => ({ value: c, label: c }))}
                       value={formData.country}
@@ -749,7 +750,7 @@ export default function ProposalCreate() {
                     />
                   </div>
                   <div className="space-y-2.5">
-                    <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Zip Code</Label>
+                    <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("Zip Code")}</Label>
                     <Input 
                       className="h-12 rounded-2xl border-border/50 bg-background shadow-sm font-bold"
                       value={formData.zip}
@@ -761,7 +762,7 @@ export default function ProposalCreate() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div className="space-y-2.5">
                     <div className="flex items-center gap-2">
-                      <Label className="text-[11px] font-black uppercase tracking-widest text-primary">Email *</Label>
+                      <Label className="text-[11px] font-black uppercase tracking-widest text-primary">{tr("Email *")}</Label>
                     </div>
                     <div className="relative">
                       <Input 
@@ -773,7 +774,7 @@ export default function ProposalCreate() {
                     </div>
                   </div>
                   <div className="space-y-2.5">
-                    <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Phone</Label>
+                    <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("Phone")}</Label>
                     <div className="relative">
                       <Input
                         className="h-12 rounded-2xl border-border/50 bg-background shadow-sm font-bold pl-10"
@@ -789,18 +790,18 @@ export default function ProposalCreate() {
                 {/* Filled from the customer — editable */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div className="space-y-2.5">
-                    <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">GSTIN</Label>
+                    <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("GSTIN")}</Label>
                     <Input
-                      placeholder="Customer GSTIN"
+                      placeholder={tr("Customer GSTIN")}
                       className="h-12 rounded-2xl border-border/50 bg-background shadow-sm font-bold"
                       value={formData.gstin}
                       onChange={(e) => setFormData(p => ({ ...p, gstin: e.target.value.toUpperCase() }))}
                     />
                   </div>
                   <div className="space-y-2.5">
-                    <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">VAT Number</Label>
+                    <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("VAT Number")}</Label>
                     <Input
-                      placeholder="Customer VAT number"
+                      placeholder={tr("Customer VAT number")}
                       className="h-12 rounded-2xl border-border/50 bg-background shadow-sm font-bold"
                       value={formData.vat}
                       onChange={(e) => setFormData(p => ({ ...p, vat: e.target.value }))}
@@ -819,7 +820,7 @@ export default function ProposalCreate() {
               <div className="flex items-center gap-4 flex-1 w-full md:w-auto">
                 <div className="flex-1 max-w-sm">
                   <ItemSelect
-                    placeholder="Select item to add..."
+                    placeholder={tr("Select item to add...")}
                     onChange={(item: ItemRecord) => {
                       const taxId = typeof item.tax === "object" && item.tax ? item.tax._id : (typeof item.tax === "string" ? item.tax : "");
                       const tax2Id = typeof item.tax2 === "object" && item.tax2 ? item.tax2._id : (typeof item.tax2 === "string" ? item.tax2 : "");
@@ -846,7 +847,7 @@ export default function ProposalCreate() {
               </div>
               
               <div className="flex items-center gap-6 bg-muted/20 px-6 py-2 rounded-2xl border border-border/50">
-                <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Show quantity as:</span>
+                <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{tr("Show quantity as:")}</span>
                 <div className="flex items-center gap-4">
                   {[
                     { id: "qty", label: "Qty" },
@@ -884,16 +885,16 @@ export default function ProposalCreate() {
                     <TableHead className="text-left">
                       <span className="flex items-center gap-2">
                         <AlertCircle className="h-3.5 w-3.5" />
-                        Item
+                        {tr("Item")}
                       </span>
                     </TableHead>
-                    <TableHead className="text-left">Description</TableHead>
+                    <TableHead className="text-left">{tr("Description")}</TableHead>
                     <TableHead className="text-left w-24">
                       {showQtyAs === "hours" ? "Hours" : "Qty"}
                     </TableHead>
-                    <TableHead className="text-left w-32">Rate</TableHead>
-                    <TableHead className="text-left w-40">Tax</TableHead>
-                    <TableHead className="text-left w-32">Amount</TableHead>
+                    <TableHead className="text-left w-32">{tr("Rate")}</TableHead>
+                    <TableHead className="text-left w-40">{tr("Tax")}</TableHead>
+                    <TableHead className="text-left w-32">{tr("Amount")}</TableHead>
                     <TableHead className="text-right">
                       <Settings className="h-4 w-4 ml-auto opacity-50" />
                     </TableHead>
@@ -904,7 +905,7 @@ export default function ProposalCreate() {
                   <TableRow className="bg-primary/5 group">
                     <TableCell className="align-top w-[250px]">
                       <Textarea 
-                        placeholder="Description" 
+                        placeholder={tr("Description")} 
                         className="min-h-[80px] rounded-xl border-border/50 bg-background shadow-sm text-xs font-medium resize-none"
                         value={newItem.description}
                         onChange={(e) => setNewItem(p => ({ ...p, description: e.target.value }))}
@@ -912,7 +913,7 @@ export default function ProposalCreate() {
                     </TableCell>
                     <TableCell className="align-top">
                       <Textarea 
-                        placeholder="Long description" 
+                        placeholder={tr("Long description")} 
                         className="min-h-[80px] rounded-xl border-border/50 bg-background shadow-sm text-xs font-medium resize-none"
                         value={newItem.long_description}
                         onChange={(e) => setNewItem(p => ({ ...p, long_description: e.target.value }))}
@@ -926,12 +927,12 @@ export default function ProposalCreate() {
                           onChange={(e) => setNewItem(p => ({ ...p, qty: Number(e.target.value) }))}
                           className="h-10 rounded-xl border-border/50 bg-background shadow-sm text-xs font-bold"
                         />
-                        <span className="text-[10px] font-black text-muted-foreground/50 uppercase tracking-tighter block text-center">Unit</span>
+                        <span className="text-[10px] font-black text-muted-foreground/50 uppercase tracking-tighter block text-center">{tr("Unit")}</span>
                       </div>
                     </TableCell>
                     <TableCell className="align-top w-[150px]">
                       <Input 
-                        placeholder="Rate" 
+                        placeholder={tr("Rate")} 
                         type="number"
                         value={newItem.rate}
                         onChange={(e) => setNewItem(p => ({ ...p, rate: Number(e.target.value) }))}
@@ -941,10 +942,10 @@ export default function ProposalCreate() {
                     <TableCell className="align-top w-[180px]">
                       <Select value={newItem.tax} onValueChange={(v) => setNewItem(p => ({ ...p, tax: v }))}>
                         <SelectTrigger className="h-10 rounded-xl bg-background border-border/50 shadow-sm text-xs font-bold">
-                          <SelectValue placeholder="No Tax" />
+                          <SelectValue placeholder={tr("No Tax")} />
                         </SelectTrigger>
                         <SelectContent className="rounded-xl border-border/50">
-                          <SelectItem value="none">No Tax</SelectItem>
+                          <SelectItem value="none">{tr("No Tax")}</SelectItem>
                           {taxes.map((t: any) => (
                             <SelectItem key={t._id} value={t._id}>{t.name} ({t.taxrate}%)</SelectItem>
                           ))}
@@ -984,18 +985,18 @@ export default function ProposalCreate() {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 pt-8">
               <div className="space-y-4">
-                <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Admin Note (Internal Only)</Label>
-                <Textarea className="min-h-[150px] rounded-[2rem] border-border/50 bg-background/50 p-6 text-xs resize-none" placeholder="Internal notes for this proposal..." />
+                <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("Admin Note (Internal Only)")}</Label>
+                <Textarea className="min-h-[150px] rounded-[2rem] border-border/50 bg-background/50 p-6 text-xs resize-none" placeholder={tr("Internal notes for this proposal...")} />
               </div>
 
               <div className="space-y-4 bg-muted/10 p-8 rounded-[2.5rem] border border-border/50 h-fit self-end shadow-inner">
                 <div className="flex justify-between items-center text-sm font-bold text-muted-foreground border-b border-border/30 pb-4">
-                  <span>Sub Total :</span>
+                  <span>{tr("Sub Total :")}</span>
                   <span className="text-foreground">{formatDocAmount(calculations.subTotal)}</span>
                 </div>
                 
                 <div className="flex justify-between items-center py-2">
-                  <span className="text-sm font-bold text-muted-foreground">Discount</span>
+                  <span className="text-sm font-bold text-muted-foreground">{tr("Discount")}</span>
                   <div className="flex items-center gap-3">
                     <Input type="number" className="h-9 w-20 rounded-lg text-xs font-bold text-center" value={discountValue} onChange={(e) => setDiscountValue(Number(e.target.value))} />
                     <Select value={discountType} onValueChange={setDiscountType}>
@@ -1003,8 +1004,8 @@ export default function ProposalCreate() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="percent">% Percentage</SelectItem>
-                        <SelectItem value="fixed">Fixed Rate</SelectItem>
+                        <SelectItem value="percent">{tr("% Percentage")}</SelectItem>
+                        <SelectItem value="fixed">{tr("Fixed Rate")}</SelectItem>
                       </SelectContent>
                     </Select>
                     <span className="text-sm font-bold text-destructive min-w-[60px] text-right">-{formatDocAmount(calculations.discountAmount)}</span>
@@ -1015,29 +1016,29 @@ export default function ProposalCreate() {
                   isIntraState() ? (
                     <>
                       <div className="flex justify-between items-center py-2 border-t border-border/30 mt-4">
-                        <span className="text-sm font-bold text-muted-foreground">SGST/UTGST</span>
+                        <span className="text-sm font-bold text-muted-foreground">{tr("SGST/UTGST")}</span>
                         <span className="text-sm font-bold text-foreground">{formatDocAmount(calculations.totalTax / 2)}</span>
                       </div>
                       <div className="flex justify-between items-center py-2">
-                        <span className="text-sm font-bold text-muted-foreground">CGST</span>
+                        <span className="text-sm font-bold text-muted-foreground">{tr("CGST")}</span>
                         <span className="text-sm font-bold text-foreground">{formatDocAmount(calculations.totalTax / 2)}</span>
                       </div>
                     </>
                   ) : (
                     <div className="flex justify-between items-center py-2 border-t border-border/30 mt-4">
-                      <span className="text-sm font-bold text-muted-foreground">IGST</span>
+                      <span className="text-sm font-bold text-muted-foreground">{tr("IGST")}</span>
                       <span className="text-sm font-bold text-foreground">{formatDocAmount(calculations.totalTax)}</span>
                     </div>
                   )
                 ) : (
                   <div className="flex justify-between items-center py-2 border-t border-border/30 mt-4">
-                    <span className="text-sm font-bold text-muted-foreground">Total Tax</span>
+                    <span className="text-sm font-bold text-muted-foreground">{tr("Total Tax")}</span>
                     <span className="text-sm font-bold text-foreground">{formatDocAmount(calculations.totalTax)}</span>
                   </div>
                 )}
 
                 <div className="flex justify-between items-center pt-6 border-t-2 border-primary/20">
-                  <span className="text-lg font-black uppercase tracking-widest text-primary">Total :</span>
+                  <span className="text-lg font-black uppercase tracking-widest text-primary">{tr("Total :")}</span>
                   <span className="text-2xl font-black text-primary">{formatDocAmount(calculations.total)}</span>
                 </div>
               </div>
@@ -1052,13 +1053,13 @@ export default function ProposalCreate() {
             onClick={handleSave}
             className="rounded-xl px-6 h-9 text-xs font-bold border-border/50 bg-background/50 backdrop-blur-sm hover:bg-background transition-all shadow-sm"
           >
-            Save
+            {tr("Save")}
           </Button>
           <Button 
             onClick={handleSave}
             className="rounded-xl px-6 h-9 text-xs font-bold bg-primary shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
           >
-            Save & Send
+            {tr("Save & Send")}
           </Button>
         </div>
       </div>
@@ -1084,25 +1085,25 @@ function AddItemModal({ open, onOpenChange, newItem, setNewItem, onAdd, taxes }:
               <div className="p-2.5 shrink-0 bg-primary/10 rounded-2xl">
                 <Plus className="h-6 w-6 shrink-0 text-primary" />
               </div>
-              Add New Item
+              {tr("Add New Item")}
             </DialogTitle>
           </DialogHeader>
         </div>
 
         <div className="p-8 space-y-6 overflow-y-auto bg-white dark:bg-slate-900 flex-1">
           <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Description</Label>
+            <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">{tr("Description")}</Label>
             <Input 
-              placeholder="Item name" 
+              placeholder={tr("Item name")} 
               value={newItem.description}
               onChange={(e) => setNewItem((p: any) => ({ ...p, description: e.target.value }))}
               className="h-12 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl font-bold focus-visible:ring-1 focus-visible:ring-primary/30"
             />
           </div>
           <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Long Description</Label>
+            <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">{tr("Long Description")}</Label>
             <Textarea 
-              placeholder="Details..." 
+              placeholder={tr("Details...")} 
               value={newItem.long_description}
               onChange={(e) => setNewItem((p: any) => ({ ...p, long_description: e.target.value }))}
               className="min-h-[100px] bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl font-medium resize-none p-4 focus-visible:ring-1 focus-visible:ring-primary/30"
@@ -1110,7 +1111,7 @@ function AddItemModal({ open, onOpenChange, newItem, setNewItem, onAdd, taxes }:
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Qty</Label>
+              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">{tr("Qty")}</Label>
               <Input 
                 type="number" 
                 value={newItem.qty}
@@ -1119,7 +1120,7 @@ function AddItemModal({ open, onOpenChange, newItem, setNewItem, onAdd, taxes }:
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Rate</Label>
+              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">{tr("Rate")}</Label>
               <div className="relative">
                 <Input 
                   type="number" 
@@ -1136,13 +1137,13 @@ function AddItemModal({ open, onOpenChange, newItem, setNewItem, onAdd, taxes }:
           {/* Taxes */}
           <div className="grid grid-cols-1 gap-6">
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-[0.2em]">Tax 1</Label>
+              <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-[0.2em]">{tr("Tax 1")}</Label>
               <Select value={newItem.tax} onValueChange={(v) => setNewItem((p: any) => ({ ...p, tax: v }))}>
                 <SelectTrigger className="h-12 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl font-bold focus:ring-1 focus:ring-primary/30">
-                  <SelectValue placeholder="Select Tax 1" />
+                  <SelectValue placeholder={tr("Select Tax 1")} />
                 </SelectTrigger>
                 <SelectContent className="rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl">
-                  <SelectItem value="none">No Tax</SelectItem>
+                  <SelectItem value="none">{tr("No Tax")}</SelectItem>
                   {taxes.map((t: any) => (
                     <SelectItem key={t._id} value={t._id}>{t.name} ({t.taxrate}%)</SelectItem>
                   ))}
@@ -1150,13 +1151,13 @@ function AddItemModal({ open, onOpenChange, newItem, setNewItem, onAdd, taxes }:
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-[0.2em]">Tax 2</Label>
+              <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-[0.2em]">{tr("Tax 2")}</Label>
               <Select value={newItem.tax2} onValueChange={(v) => setNewItem((p: any) => ({ ...p, tax2: v }))}>
                 <SelectTrigger className="h-12 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl font-bold focus:ring-1 focus:ring-primary/30">
-                  <SelectValue placeholder="Select Tax 2" />
+                  <SelectValue placeholder={tr("Select Tax 2")} />
                 </SelectTrigger>
                 <SelectContent className="rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl">
-                  <SelectItem value="none">No Tax</SelectItem>
+                  <SelectItem value="none">{tr("No Tax")}</SelectItem>
                   {taxes.map((t: any) => (
                     <SelectItem key={t._id} value={t._id}>{t.name} ({t.taxrate}%)</SelectItem>
                   ))}
@@ -1168,18 +1169,18 @@ function AddItemModal({ open, onOpenChange, newItem, setNewItem, onAdd, taxes }:
           {/* Unit & Group */}
           <div className="grid grid-cols-1 gap-6">
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-[0.2em]">Unit</Label>
+              <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-[0.2em]">{tr("Unit")}</Label>
               <Input 
-                placeholder="Unit (e.g. qty, hour)" 
+                placeholder={tr("Unit (e.g. qty, hour)")} 
                 value={newItem.unit}
                 onChange={(e) => setNewItem((p: any) => ({ ...p, unit: e.target.value }))}
                 className="h-12 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl font-bold focus-visible:ring-1 focus-visible:ring-primary/30"
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-[0.2em]">Item Group</Label>
+              <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-[0.2em]">{tr("Item Group")}</Label>
               <Input 
-                placeholder="Item Group" 
+                placeholder={tr("Item Group")} 
                 value={newItem.item_group}
                 onChange={(e) => setNewItem((p: any) => ({ ...p, item_group: e.target.value }))}
                 className="h-12 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl font-bold focus-visible:ring-1 focus-visible:ring-primary/30"
@@ -1189,12 +1190,12 @@ function AddItemModal({ open, onOpenChange, newItem, setNewItem, onAdd, taxes }:
         </div>
 
         <div className="p-8 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-4">
-          <Button variant="ghost" onClick={() => onOpenChange(false)} className="rounded-2xl font-bold h-12 px-8 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100">Cancel</Button>
+          <Button variant="ghost" onClick={() => onOpenChange(false)} className="rounded-2xl font-bold h-12 px-8 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100">{tr("Cancel")}</Button>
           <Button 
             className="rounded-2xl px-12 h-12 shadow-lg shadow-primary/20 font-black tracking-widest uppercase text-xs text-white"
             onClick={onAdd}
           >
-            Save
+            {tr("Save")}
           </Button>
         </div>
       </DialogContent>

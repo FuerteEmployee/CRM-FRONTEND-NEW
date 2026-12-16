@@ -15,6 +15,7 @@ import { supportService } from "@/api/services/support.service";
 import { useToast } from "@/hooks/use-toast";
 import { usePermissions } from "@/hooks/usePermissions";
 import { Loader2, Zap } from "lucide-react";
+import { tr } from "@/lib/i18nText";
 
 export default function SetupPredefinedReplies() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -46,39 +47,39 @@ export default function SetupPredefinedReplies() {
     mutationFn: (items: string[]) => supportService.bulkCreatePredefinedReply({ items }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["predefined-replies"] });
-      toast({ title: "Success", description: "Bulk create successful" });
+      toast({ title: tr("Success"), description: tr("Bulk create successful") });
       setIsBulkModalOpen(false);
       setBulkNames("");
     },
-    onError: () => toast({ title: "Error", variant: "destructive", description: "Failed to bulk create" }),
+    onError: () => toast({ title: tr("Error"), variant: "destructive", description: tr("Failed to bulk create") }),
   });
 
   const createMutation = useMutation({
     mutationFn: (data: any) => supportService.createPredefinedReply(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["predefined-replies"] });
-      toast({ title: "Success", description: "Reply created successfully" });
+      toast({ title: tr("Success"), description: tr("Reply created successfully") });
       closeModal();
     },
-    onError: () => toast({ title: "Error", variant: "destructive", description: "Failed to create reply" })
+    onError: () => toast({ title: tr("Error"), variant: "destructive", description: tr("Failed to create reply") })
   });
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: any }) => supportService.updatePredefinedReply(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["predefined-replies"] });
-      toast({ title: "Success", description: "Reply updated successfully" });
+      toast({ title: tr("Success"), description: tr("Reply updated successfully") });
       closeModal();
     },
-    onError: () => toast({ title: "Error", description: "Failed to update reply", variant: "destructive" }),
+    onError: () => toast({ title: tr("Error"), description: tr("Failed to update reply"), variant: "destructive" }),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => supportService.deletePredefinedReply(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["predefined-replies"] });
-      toast({ title: "Success", description: "Reply deleted successfully" });
+      toast({ title: tr("Success"), description: tr("Reply deleted successfully") });
     },
-    onError: () => toast({ title: "Error", description: "Failed to delete reply", variant: "destructive" }),
+    onError: () => toast({ title: tr("Error"), description: tr("Failed to delete reply"), variant: "destructive" }),
   });
 
   const bulkDeleteMutation = useMutation({
@@ -87,9 +88,9 @@ export default function SetupPredefinedReplies() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["predefined-replies"] });
-      toast({ title: "Deleted", description: "Selected items deleted successfully." });
+      toast({ title: tr("Deleted"), description: tr("Selected items deleted successfully.") });
     },
-    onError: () => toast({ title: "Error", description: "Failed to delete selected items"}),
+    onError: () => toast({ title: tr("Error"), description: tr("Failed to delete selected items")}),
   });
 
   const openModal = (reply?: any) => {
@@ -110,7 +111,7 @@ export default function SetupPredefinedReplies() {
 
   const handleSave = () => {
     if (!formData.name || !formData.message) {
-      toast({ title: "Error", description: "Name and message are required", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Name and message are required"), variant: "destructive" });
       return;
     }
 
@@ -123,7 +124,7 @@ export default function SetupPredefinedReplies() {
 
   const handleBulkSave = () => {
     if (!bulkNames.trim()) {
-      toast({ title: "Error", variant: "destructive", description: "Please enter at least one item" });
+      toast({ title: tr("Error"), variant: "destructive", description: tr("Please enter at least one item") });
       return;
     }
     const names = bulkNames.split(/[\n,]+/).map(n => n.trim()).filter(n => n);
@@ -148,7 +149,7 @@ export default function SetupPredefinedReplies() {
               className="flex items-center gap-2 h-11 px-6 rounded-xl border-border hover:border-primary/50 hover:bg-primary/5 text-muted-foreground hover:text-primary transition-all duration-200 font-black text-[10px] uppercase tracking-widest"
             >
               <Zap className="h-4 w-4" />
-              Bulk Actions
+              {tr("Bulk Actions")}
             </Button>
           )
         }
@@ -180,32 +181,32 @@ export default function SetupPredefinedReplies() {
           <div className="p-6 space-y-4">
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-foreground">
-                <span className="text-red-500 mr-1">*</span>Reply Name
+                <span className="text-red-500 mr-1">*</span>{tr("Reply Name")}
               </label>
               <Input
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 className="h-10 border-gray-300 focus:ring-1 focus:ring-primary text-gray-800"
-                placeholder="e.g. Thank You"
+                placeholder={tr("e.g. Thank You")}
                 disabled={editingId ? !can("Support", "Edit") : !can("Support", "Create")}
               />
             </div>
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-foreground">
-                <span className="text-red-500 mr-1">*</span>Message
+                <span className="text-red-500 mr-1">*</span>{tr("Message")}
               </label>
               <Textarea
                 value={formData.message}
                 onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                 className="min-h-[100px] border-gray-300 focus:ring-1 focus:ring-primary text-gray-800"
-                placeholder="Enter reply message..."
+                placeholder={tr("Enter reply message...")}
                 disabled={editingId ? !can("Support", "Edit") : !can("Support", "Create")}
               />
             </div>
           </div>
           <DialogFooter className="px-6 py-4 bg-gray-50 flex items-center justify-end gap-3">
             <Button variant="outline" onClick={closeModal} className="bg-white border-gray-300 text-foreground hover:bg-gray-100 px-6 h-10 font-medium">
-              Close
+              {tr("Close")}
             </Button>
             <Button onClick={handleSave} className="px-8 h-10 font-medium text-white" disabled={createMutation.isPending || updateMutation.isPending || (editingId ? !can("Support", "Edit") : !can("Support", "Create"))}>
               {createMutation.isPending || updateMutation.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : "Save"}
@@ -219,19 +220,19 @@ export default function SetupPredefinedReplies() {
         <DialogContent className="sm:max-w-[500px] p-0 overflow-hidden rounded-xl">
           <DialogHeader className="px-6 py-4 border-b">
             <DialogTitle className="text-lg font-semibold text-gray-800">
-              Bulk Create Predefined Replies
+              {tr("Bulk Create Predefined Replies")}
             </DialogTitle>
           </DialogHeader>
           <div className="p-6 space-y-4">
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-foreground">
-                <span className="text-red-500 mr-1">*</span>Item Names (comma or newline separated)
+                <span className="text-red-500 mr-1">*</span>{tr("Item Names (comma or newline separated)")}
               </label>
               <Textarea
                 value={bulkNames}
                 onChange={(e) => setBulkNames(e.target.value)}
                 className="w-full min-h-[120px] p-3 border border-gray-300 rounded-md focus:ring-1 focus:ring-primary focus:outline-none text-gray-800 pb-12"
-                placeholder="Name|Message\nName2|Message2"
+                placeholder={tr("Name|Message\\nName2|Message2")}
                 disabled={!can("Support", "Create")}
               />
             </div>
@@ -242,7 +243,7 @@ export default function SetupPredefinedReplies() {
               onClick={() => setIsBulkModalOpen(false)}
               className="bg-white border-gray-300 text-foreground hover:bg-gray-100 px-6 h-10 font-medium"
             >
-              Close
+              {tr("Close")}
             </Button>
             <Button
               onClick={handleBulkSave}

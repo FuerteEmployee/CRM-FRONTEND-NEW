@@ -15,6 +15,7 @@ import { supportService } from "@/api/services/support.service";
 import { toast } from "sonner";
 import { usePermissions } from "@/hooks/usePermissions";
 import { Loader2, Zap } from "lucide-react";
+import { tr } from "@/lib/i18nText";
 
 export default function SetupTicketStatuses() {
   const colorInputRef = useRef<HTMLInputElement>(null);
@@ -50,7 +51,7 @@ export default function SetupTicketStatuses() {
     mutationFn: (items: string[]) => supportService.bulkCreateTicketStatus({ items }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ticket-statuses"] });
-      toast.success("Bulk create successful");
+      toast.success(tr("Bulk create successful"));
       setIsBulkModalOpen(false);
       setBulkNames("");
     },
@@ -61,7 +62,7 @@ export default function SetupTicketStatuses() {
     mutationFn: (data: any) => supportService.createTicketStatus(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ticket-statuses"] });
-      toast.success("Ticket status created successfully");
+      toast.success(tr("Ticket status created successfully"));
       closeModal();
     },
     onError: (err: any) => toast.error(err?.response?.data?.message || "Failed to create ticket status")
@@ -71,7 +72,7 @@ export default function SetupTicketStatuses() {
       supportService.updateTicketStatus(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ticket-statuses"] });
-      toast.success("Ticket status updated successfully");
+      toast.success(tr("Ticket status updated successfully"));
       closeModal();
     },
     onError: (err: any) => toast.error(err?.response?.data?.message || "Failed to update ticket status"),
@@ -81,7 +82,7 @@ export default function SetupTicketStatuses() {
     mutationFn: (id: string) => supportService.deleteTicketStatus(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ticket-statuses"] });
-      toast.success("Ticket status deleted successfully");
+      toast.success(tr("Ticket status deleted successfully"));
     },
     onError: (err: any) => toast.error(err?.response?.data?.message || "Failed to delete ticket status"),
   });
@@ -92,9 +93,9 @@ export default function SetupTicketStatuses() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ticket-statuses"] });
-      toast.success("Selected items deleted successfully.");
+      toast.success(tr("Selected items deleted successfully."));
     },
-    onError: () => toast.error("Failed to delete selected items"),
+    onError: () => toast.error(tr("Failed to delete selected items")),
   });
 
   const openModal = (status?: any) => {
@@ -123,7 +124,7 @@ export default function SetupTicketStatuses() {
 
   const handleSave = () => {
     if (!formData.name) {
-      toast.error("Status name is required");
+      toast.error(tr("Status name is required"));
       return;
     }
 
@@ -136,7 +137,7 @@ export default function SetupTicketStatuses() {
 
   const handleBulkSave = () => {
     if (!bulkNames.trim()) {
-      toast.error("Please enter at least one item");
+      toast.error(tr("Please enter at least one item"));
       return;
     }
     const names = bulkNames.split(/[\n,]+/).map(n => n.trim()).filter(n => n);
@@ -161,7 +162,7 @@ export default function SetupTicketStatuses() {
               className="flex items-center gap-2 h-11 px-6 rounded-xl border-border hover:border-primary/50 hover:bg-primary/5 text-muted-foreground hover:text-primary transition-all duration-200 font-black text-[10px] uppercase tracking-widest"
             >
               <Zap className="h-4 w-4" />
-              Bulk Actions
+              {tr("Bulk Actions")}
             </Button>
           )
         }
@@ -193,7 +194,7 @@ export default function SetupTicketStatuses() {
               <div className="flex flex-col">
                 <span className="font-semibold">{s.name}</span>
                 <span className="text-[11px] text-muted-foreground">
-                  Total {s.totalTickets || 0}
+                  {tr("Total")} {s.totalTickets || 0}
                 </span>
               </div>
             ),
@@ -224,7 +225,7 @@ export default function SetupTicketStatuses() {
           <div className="p-6 space-y-4">
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-foreground">
-                <span className="text-red-500 mr-1">*</span>Ticket Status Name
+                <span className="text-red-500 mr-1">*</span>{tr("Ticket Status Name")}
               </label>
               <Input
                 value={formData.name}
@@ -232,7 +233,7 @@ export default function SetupTicketStatuses() {
                   setFormData({ ...formData, name: e.target.value })
                 }
                 className="h-10 border-gray-300 focus:ring-1 focus:ring-primary text-gray-800"
-                placeholder="e.g. In Progress"
+                placeholder={tr("e.g. In Progress")}
                 disabled={
                   editingId
                     ? !can("Support", "Edit")
@@ -243,7 +244,7 @@ export default function SetupTicketStatuses() {
             
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-foreground">
-                Pick Color
+                {tr("Pick Color")}
               </label>
               <div className="flex gap-2">
                 <Input
@@ -263,7 +264,7 @@ export default function SetupTicketStatuses() {
 
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-foreground">
-                Status Order
+                {tr("Status Order")}
               </label>
               <Input
                 type="number"
@@ -284,7 +285,7 @@ export default function SetupTicketStatuses() {
               onClick={closeModal}
               className="bg-white border-gray-300 text-foreground hover:bg-gray-100 px-6 h-10 font-medium"
             >
-              Close
+              {tr("Close")}
             </Button>
             <Button
               onClick={handleSave}
@@ -312,19 +313,19 @@ export default function SetupTicketStatuses() {
         <DialogContent className="sm:max-w-[500px] p-0 overflow-hidden rounded-xl">
           <DialogHeader className="px-6 py-4 border-b">
             <DialogTitle className="text-lg font-semibold text-gray-800">
-              Bulk Create Ticket Statuses
+              {tr("Bulk Create Ticket Statuses")}
             </DialogTitle>
           </DialogHeader>
           <div className="p-6 space-y-4">
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-foreground">
-                <span className="text-red-500 mr-1">*</span>Item Names (comma or newline separated)
+                <span className="text-red-500 mr-1">*</span>{tr("Item Names (comma or newline separated)")}
               </label>
               <Textarea
                 value={bulkNames}
                 onChange={(e) => setBulkNames(e.target.value)}
                 className="w-full min-h-[120px] p-3 border border-gray-300 rounded-md focus:ring-1 focus:ring-primary focus:outline-none text-gray-800 pb-12"
-                placeholder="Item A, Item B\nItem C"
+                placeholder={tr("Item A, Item B\\nItem C")}
                 disabled={!can("Support", "Create")}
               />
             </div>
@@ -335,7 +336,7 @@ export default function SetupTicketStatuses() {
               onClick={() => setIsBulkModalOpen(false)}
               className="bg-white border-gray-300 text-foreground hover:bg-gray-100 px-6 h-10 font-medium"
             >
-              Close
+              {tr("Close")}
             </Button>
             <Button
               onClick={handleBulkSave}

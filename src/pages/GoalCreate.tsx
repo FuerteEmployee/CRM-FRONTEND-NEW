@@ -20,6 +20,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { goalService } from "@/services/goal.service";
 import { usePermissions } from "@/hooks/usePermissions";
 import { GOAL_TYPES, isContractGoal, toDateInput } from "@/lib/goalTypes";
+import { tr } from "@/lib/i18nText";
 
 const GoalCreate = () => {
   const navigate = useNavigate();
@@ -64,7 +65,7 @@ const GoalCreate = () => {
 
   useEffect(() => {
     if (goalMissing) {
-      toast.error("Goal not found");
+      toast.error(tr("Goal not found"));
       navigate(listPath);
     }
   }, [goalMissing, listPath, navigate]);
@@ -113,19 +114,19 @@ const GoalCreate = () => {
     if (submitting.current) return;
     const subject = formData.subject.trim();
     if (!subject || !formData.goal_type || !formData.staff_member || !formData.achievement || !formData.start_date || !formData.end_date) {
-      toast.error("Please fill in all required fields");
+      toast.error(tr("Please fill in all required fields"));
       return;
     }
     if (isContractGoal(formData.goal_type) && !formData.contract_type) {
-      toast.error("Please select a contract type");
+      toast.error(tr("Please select a contract type"));
       return;
     }
     if (!(Number(formData.achievement) > 0)) {
-      toast.error("Achievement must be a number greater than 0");
+      toast.error(tr("Achievement must be a number greater than 0"));
       return;
     }
     if (formData.end_date < formData.start_date) {
-      toast.error("End date cannot be before start date");
+      toast.error(tr("End date cannot be before start date"));
       return;
     }
     const { contract_type, ...rest } = formData;
@@ -159,7 +160,7 @@ const GoalCreate = () => {
     <DashboardLayout>
       <div className="max-w-3xl mx-auto space-y-4 pb-10">
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={() => navigate(listPath)} aria-label="Back to goals">
+          <Button variant="ghost" size="icon" onClick={() => navigate(listPath)} aria-label={tr("Back to goals")}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <h1 className="text-xl font-semibold">{isEdit ? "Edit Goal" : "New Goal"}</h1>
@@ -168,10 +169,10 @@ const GoalCreate = () => {
         <Card>
           <CardContent className="p-4 sm:p-6 space-y-5">
             <div className="space-y-1.5">
-              <Label htmlFor="goal-subject">Subject *</Label>
+              <Label htmlFor="goal-subject">{tr("Subject *")}</Label>
               <Input
                 id="goal-subject"
-                placeholder="Enter goal subject"
+                placeholder={tr("Enter goal subject")}
                 maxLength={255}
                 value={formData.subject}
                 onChange={(e) => set("subject", e.target.value)}
@@ -180,10 +181,10 @@ const GoalCreate = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label>Goal Type *</Label>
+                <Label>{tr("Goal Type *")}</Label>
                 <Select value={formData.goal_type} onValueChange={(val) => set("goal_type", val)}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select goal type" />
+                    <SelectValue placeholder={tr("Select goal type")} />
                   </SelectTrigger>
                   <SelectContent className="max-h-80">
                     {GOAL_TYPES.map((type) => (
@@ -197,10 +198,10 @@ const GoalCreate = () => {
               </div>
 
               <div className="space-y-1.5">
-                <Label>Staff Member *</Label>
+                <Label>{tr("Staff Member *")}</Label>
                 <Select value={formData.staff_member} onValueChange={(val) => set("staff_member", val)}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select staff member" />
+                    <SelectValue placeholder={tr("Select staff member")} />
                   </SelectTrigger>
                   <SelectContent>
                     {staff.map((s: any) => (
@@ -212,7 +213,7 @@ const GoalCreate = () => {
 
               {isContractGoal(formData.goal_type) && (
                 <div className="space-y-1.5">
-                  <Label>Contract Type *</Label>
+                  <Label>{tr("Contract Type *")}</Label>
                   <Select value={formData.contract_type} onValueChange={(val) => set("contract_type", val)}>
                     <SelectTrigger>
                       <SelectValue placeholder={contractTypes.length ? "Select contract type" : "No contract types in Setup"} />
@@ -227,7 +228,7 @@ const GoalCreate = () => {
               )}
 
               <div className="space-y-1.5">
-                <Label htmlFor="goal-achievement">Achievement *</Label>
+                <Label htmlFor="goal-achievement">{tr("Achievement *")}</Label>
                 <Input
                   id="goal-achievement"
                   type="number"
@@ -240,7 +241,7 @@ const GoalCreate = () => {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="goal-start">Start Date *</Label>
+                <Label htmlFor="goal-start">{tr("Start Date *")}</Label>
                 <Input
                   id="goal-start"
                   type="date"
@@ -250,7 +251,7 @@ const GoalCreate = () => {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="goal-end">End Date *</Label>
+                <Label htmlFor="goal-end">{tr("End Date *")}</Label>
                 <Input
                   id="goal-end"
                   type="date"
@@ -262,10 +263,10 @@ const GoalCreate = () => {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="goal-description">Description</Label>
+              <Label htmlFor="goal-description">{tr("Description")}</Label>
               <Textarea
                 id="goal-description"
-                placeholder="Enter goal details"
+                placeholder={tr("Enter goal details")}
                 maxLength={5000}
                 className="min-h-[100px]"
                 value={formData.description}
@@ -280,7 +281,7 @@ const GoalCreate = () => {
                   checked={formData.notify_on_achieve}
                   onCheckedChange={(c) => set("notify_on_achieve", c === true)}
                 />
-                <Label htmlFor="notify-achieve" className="font-normal cursor-pointer">Notify staff members when goal achieve</Label>
+                <Label htmlFor="notify-achieve" className="font-normal cursor-pointer">{tr("Notify staff members when goal achieve")}</Label>
               </div>
               <div className="flex items-center gap-2">
                 <Checkbox
@@ -288,12 +289,12 @@ const GoalCreate = () => {
                   checked={formData.notify_on_fail}
                   onCheckedChange={(c) => set("notify_on_fail", c === true)}
                 />
-                <Label htmlFor="notify-fail" className="font-normal cursor-pointer">Notify staff members when goal failed to achieve</Label>
+                <Label htmlFor="notify-fail" className="font-normal cursor-pointer">{tr("Notify staff members when goal failed to achieve")}</Label>
               </div>
             </div>
 
             <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-4 border-t">
-              <Button variant="outline" onClick={() => navigate(listPath)}>Cancel</Button>
+              <Button variant="outline" onClick={() => navigate(listPath)}>{tr("Cancel")}</Button>
               {canSave && (
                 <Button onClick={handleSave} disabled={mutation.isPending}>
                   <Save className="h-4 w-4 mr-2" />

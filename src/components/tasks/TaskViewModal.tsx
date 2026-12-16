@@ -59,6 +59,7 @@ import { useReminderSettings } from "@/lib/reminderSettings";
 import { ReminderQuickTimes, ReminderReadyText } from "@/components/reminders/ReminderQuickFill";
 import { formatDuration, formatHours } from "@/lib/duration";
 import { uploadFileUrl } from "@/lib/uploadUrl";
+import { tr } from "@/lib/i18nText";
 
 interface TaskViewModalProps {
   isOpen: boolean;
@@ -192,11 +193,11 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
     mutationFn: (data: any) => reminderService.createReminder(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["task-reminders", task._id] });
-      toast({ title: "Success", description: "Reminder created successfully." });
+      toast({ title: tr("Success"), description: tr("Reminder created successfully.") });
       closeReminderModal();
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message, variant: "destructive" });
     }
   });
 
@@ -204,11 +205,11 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
     mutationFn: ({ id, data }: { id: string; data: any }) => reminderService.updateReminder(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["task-reminders", task._id] });
-      toast({ title: "Success", description: "Reminder updated successfully." });
+      toast({ title: tr("Success"), description: tr("Reminder updated successfully.") });
       closeReminderModal();
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message, variant: "destructive" });
     }
   });
 
@@ -216,10 +217,10 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
     mutationFn: (id: string) => reminderService.deleteReminder(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["task-reminders", task._id] });
-      toast({ title: "Success", description: "Reminder deleted successfully." });
+      toast({ title: tr("Success"), description: tr("Reminder deleted successfully.") });
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message, variant: "destructive" });
     }
   });
 
@@ -227,10 +228,10 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
     mutationFn: (files: File[]) => fileService.uploadFiles(task._id, "task", files),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["task-files", task._id] });
-      toast({ title: "Success", description: "File uploaded successfully." });
+      toast({ title: tr("Success"), description: tr("File uploaded successfully.") });
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err?.message || "Failed to upload file.", variant: "destructive" });
+      toast({ title: tr("Error"), description: err?.message || "Failed to upload file.", variant: "destructive" });
     }
   });
 
@@ -238,10 +239,10 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
     mutationFn: (fileId: string) => fileService.deleteFile(fileId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["task-files", task._id] });
-      toast({ title: "Success", description: "File deleted successfully." });
+      toast({ title: tr("Success"), description: tr("File deleted successfully.") });
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message, variant: "destructive" });
     }
   });
 
@@ -273,10 +274,10 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
       queryClient.invalidateQueries({ queryKey: ["todos"] });
       queryClient.invalidateQueries({ queryKey: ["lead-tasks"] });
       queryClient.invalidateQueries({ queryKey: ["project-activity"] });
-      toast({ title: "Saved" });
+      toast({ title: tr("Saved") });
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message, variant: "destructive" });
     }
   });
 
@@ -313,7 +314,7 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
 
   const handleAddChecklistItem = () => {
     if (!checklistTitle.trim()) {
-      toast({ title: "Error", description: "Title is required.", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Title is required."), variant: "destructive" });
       return;
     }
     const currentChecklists = task.checklists || [];
@@ -392,15 +393,15 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
       if (isTimerRunning) {
         work.stopTask().then((r: any) => {
           const h = Number(r?.entry?.hours || 0);
-          toast({ title: "Timer Stopped", description: h > 0 ? `Time entry saved: ${formatHours(h)}` : "Less than the rounding step — nothing saved" });
+          toast({ title: tr("Timer Stopped"), description: h > 0 ? `Time entry saved: ${formatHours(h)}` : "Less than the rounding step — nothing saved" });
           queryClient.invalidateQueries({ queryKey: ["timesheets", task._id] });
-        }).catch((err: any) => toast({ title: "Error", description: err?.response?.data?.message || err.message, variant: "destructive" }));
+        }).catch((err: any) => toast({ title: tr("Error"), description: err?.response?.data?.message || err.message, variant: "destructive" }));
       } else {
         const other = work.status?.taskTimer;
         work.startTask(String(task._id)).then(() => {
-          toast({ title: "Timer started", description: other ? `"${other.taskName}" timer was stopped and saved.` : "It keeps running in the top bar." });
+          toast({ title: tr("Timer started"), description: other ? `"${other.taskName}" timer was stopped and saved.` : "It keeps running in the top bar." });
           if (other) queryClient.invalidateQueries({ queryKey: ["timesheets", other.taskId] });
-        }).catch((err: any) => toast({ title: "Error", description: err?.response?.data?.message || err.message, variant: "destructive" }));
+        }).catch((err: any) => toast({ title: tr("Error"), description: err?.response?.data?.message || err.message, variant: "destructive" }));
         if (on(getSetting("taskStatusInProgressOnTimer", false)) && Number(task.status) !== 2 && Number(task.status) !== 5) {
           updateMutation.mutate({ id: task._id, isTodo: false, data: { status: 2 } });
         }
@@ -421,12 +422,12 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
           end_time: new Date(),
           ...(task.rel_type === "project" && relId ? { project: String(relId) } : {}),
         }).then(() => {
-          toast({ title: "Timer Stopped", description: `Time entry saved: ${formatHours(hours)}` });
+          toast({ title: tr("Timer Stopped"), description: `Time entry saved: ${formatHours(hours)}` });
           setElapsedSeconds(0);
           setTimerStartMs(null);
           queryClient.invalidateQueries({ queryKey: ["timesheets", task._id] });
         }).catch((err: any) => {
-          toast({ title: "Error", description: err.message, variant: "destructive" });
+          toast({ title: tr("Error"), description: err.message, variant: "destructive" });
         });
       } else {
         setElapsedSeconds(0);
@@ -497,7 +498,7 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
 
   const handleSaveReminder = () => {
     if (!reminderDate || !reminderDescription.trim()) {
-      toast({ title: "Error", description: "Date and description are required.", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Date and description are required."), variant: "destructive" });
       return;
     }
     const payload = {
@@ -536,10 +537,10 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
               {currentStatus.label}
             </Badge>
             {task.public ? (
-              <span className="text-xs font-semibold text-slate-500">Public Task</span>
+              <span className="text-xs font-semibold text-slate-500">{tr("Public Task")}</span>
             ) : (
               <div className="flex items-center gap-1 text-xs font-semibold text-slate-500">
-                Private Task - <span className="text-primary hover:underline cursor-pointer">Make public</span>
+                {tr("Private Task -")} <span className="text-primary hover:underline cursor-pointer">{tr("Make public")}</span>
               </div>
             )}
           </div>
@@ -557,7 +558,7 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
             {/* Top Info & Actions */}
             <div className="space-y-4">
               <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                Created at {task.dateadded ? formatDate(task.dateadded) : (task.createdAt ? formatDate(task.createdAt) : "Unknown Date")}
+                {tr("Created at")} {task.dateadded ? formatDate(task.dateadded) : (task.createdAt ? formatDate(task.createdAt) : "Unknown Date")}
                 {creatorName && (
                   <>
                     {" "}by <span className="text-slate-700 normal-case">{creatorName}</span>
@@ -578,7 +579,7 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="start" className="w-64 p-2">
-                    <div className="text-xs font-bold text-slate-500 uppercase tracking-widest px-2 py-1.5 mb-1 border-b">Timesheets</div>
+                    <div className="text-xs font-bold text-slate-500 uppercase tracking-widest px-2 py-1.5 mb-1 border-b">{tr("Timesheets")}</div>
                     {timesheets.length > 0 ? (
                       timesheets.map((te: any) => (
                         <div key={te._id} className="flex justify-between items-center px-2 py-2 text-sm border-b last:border-0">
@@ -587,7 +588,7 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
                         </div>
                       ))
                     ) : (
-                      <div className="px-2 py-3 text-sm text-slate-500 italic text-center">No timesheets logged</div>
+                      <div className="px-2 py-3 text-sm text-slate-500 italic text-center">{tr("No timesheets logged")}</div>
                     )}
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -605,7 +606,7 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
             {/* Description */}
             <div className="space-y-3">
               <div className="flex items-center gap-2 group cursor-pointer w-fit" onClick={() => setIsEditingDesc(true)}>
-                <h3 className="font-bold text-slate-800 text-lg">Description</h3>
+                <h3 className="font-bold text-slate-800 text-lg">{tr("Description")}</h3>
                 <Edit2 className="h-3.5 w-3.5 opacity-0 group-hover:opacity-50 transition-opacity" />
               </div>
               
@@ -614,19 +615,19 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
                   <RichTextEditor
                     value={descText}
                     onChange={setDescText}
-                    placeholder="Add task description..."
+                    placeholder={tr("Add task description...")}
                     minHeight={160}
                   />
                   <div className="flex gap-2">
-                    <Button onClick={handleSaveDescription} size="sm" className="rounded-lg font-bold">Save</Button>
-                    <Button variant="ghost" size="sm" onClick={() => { setIsEditingDesc(false); setDescText(task.description || ""); }} className="rounded-lg font-bold">Cancel</Button>
+                    <Button onClick={handleSaveDescription} size="sm" className="rounded-lg font-bold">{tr("Save")}</Button>
+                    <Button variant="ghost" size="sm" onClick={() => { setIsEditingDesc(false); setDescText(task.description || ""); }} className="rounded-lg font-bold">{tr("Cancel")}</Button>
                   </div>
                 </div>
               ) : (
                 <RichTextContent
                   value={task.description}
                   className="text-sm font-medium text-slate-600 leading-relaxed"
-                  empty={<div className="text-sm text-slate-400 italic font-normal">No description for this task</div>}
+                  empty={<div className="text-sm text-slate-400 italic font-normal">{tr("No description for this task")}</div>}
                 />
               )}
             </div>
@@ -636,7 +637,7 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
             {/* Checklist Items */}
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="font-bold text-slate-800 text-lg">Checklist Items</h3>
+                <h3 className="font-bold text-slate-800 text-lg">{tr("Checklist Items")}</h3>
                 <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full hover:bg-slate-100" onClick={handleOpenAddChecklist}>
                   <Plus className="h-4 w-4 text-slate-500" />
                 </Button>
@@ -657,19 +658,19 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
                         </span>
                         {check.assigned_to && (
                           <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">
-                            Assigned to {getStaffName(check.assigned_to)}
+                            {tr("Assigned to")} {getStaffName(check.assigned_to)}
                           </span>
                         )}
                       </div>
                     </div>
                   ))
                 ) : (
-                  <div className="text-sm text-slate-400 font-medium">Checklist items not found for this task</div>
+                  <div className="text-sm text-slate-400 font-medium">{tr("Checklist items not found for this task")}</div>
                 )}
                 
                 {!task.isTodo && (
                   <Input 
-                    placeholder="Add checklist item... (Press Enter)" 
+                    placeholder={tr("Add checklist item... (Press Enter)")} 
                     value={newChecklist}
                     onChange={(e) => setNewChecklist(e.target.value)}
                     onKeyDown={handleAddChecklist}
@@ -715,7 +716,7 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
             {/* Comments */}
             <div className="space-y-6">
               <h3 className="font-bold text-primary text-lg flex items-center gap-2">
-                Comments
+                {tr("Comments")}
                 {task.comments && task.comments.length > 0 && (
                   <Badge variant="secondary" className="bg-primary/10 text-primary rounded-full px-2 py-0.5 text-xs">
                     {task.comments.length}
@@ -745,13 +746,13 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
               {!task.isTodo && (
                 <div className="flex flex-col gap-3">
                   <Textarea 
-                    placeholder="Write a comment..." 
+                    placeholder={tr("Write a comment...")} 
                     value={newComment}
                     onChange={(e) => setNewComment(e.target.value)}
                     className="min-h-[100px] rounded-xl border-slate-200 text-sm font-medium resize-none bg-slate-50 focus-visible:ring-primary/20 focus-visible:bg-white transition-colors"
                   />
                   <div className="flex justify-end">
-                    <Button onClick={handleAddComment} className="rounded-lg font-bold shadow-md shadow-primary/20 px-6">Post Comment</Button>
+                    <Button onClick={handleAddComment} className="rounded-lg font-bold shadow-md shadow-primary/20 px-6">{tr("Post Comment")}</Button>
                   </div>
                 </div>
               )}
@@ -767,14 +768,14 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
               <div className="flex items-center justify-between text-slate-800">
                 <div className="flex items-center gap-2 font-bold">
                   <HelpCircle className="h-4 w-4 opacity-50" />
-                  Task Info
+                  {tr("Task Info")}
                 </div>
                 {(canEditTask || canCopyTask) && (
                   <DropdownMenu modal={false}>
                     <DropdownMenuTrigger asChild>
                       <button
                         type="button"
-                        aria-label="Task actions"
+                        aria-label={tr("Task actions")}
                         className="flex gap-1 rounded-md px-1.5 py-1.5 hover:bg-slate-200/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
                       >
                         <span className="h-1.5 w-1.5 rounded-full border border-slate-400" />
@@ -785,12 +786,12 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
                     <DropdownMenuContent align="end" className="w-36">
                       {canEditTask && (
                         <DropdownMenuItem onSelect={() => runMenuAction("edit")} className="gap-2 cursor-pointer">
-                          <Edit2 className="h-3.5 w-3.5" /> Edit
+                          <Edit2 className="h-3.5 w-3.5" /> {tr("Edit")}
                         </DropdownMenuItem>
                       )}
                       {canCopyTask && (
                         <DropdownMenuItem onSelect={() => runMenuAction("copy")} className="gap-2 cursor-pointer">
-                          <Copy className="h-3.5 w-3.5" /> Copy
+                          <Copy className="h-3.5 w-3.5" /> {tr("Copy")}
                         </DropdownMenuItem>
                       )}
                     </DropdownMenuContent>
@@ -801,12 +802,12 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
               <div className="space-y-3 text-sm">
                 <div className="flex items-center gap-3">
                   <div className="w-6 flex justify-center"><div className="h-4 w-4 text-slate-400">✧</div></div>
-                  <span className="text-slate-500 font-medium w-24">Status:</span>
+                  <span className="text-slate-500 font-medium w-24">{tr("Status:")}</span>
                   <span className="font-bold text-slate-800">{currentStatus.label}</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="w-6 flex justify-center"><div className="h-4 w-4 text-slate-400">🏷️</div></div>
-                  <span className="text-slate-500 font-medium w-24">Category:</span>
+                  <span className="text-slate-500 font-medium w-24">{tr("Category:")}</span>
                   <span className="font-bold text-slate-800">
                     {task.category || "To-Do"}
                     {task.category === "Inquiry" && task.inquiry_outcome && (
@@ -818,54 +819,54 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="w-6 flex justify-center"><div className="h-4 w-4 text-slate-400">📅</div></div>
-                  <span className="text-slate-500 font-medium w-24">Start Date:</span>
+                  <span className="text-slate-500 font-medium w-24">{tr("Start Date:")}</span>
                   <span className="font-bold text-slate-800">{task.startdate ? formatDate(task.startdate) : "-"}</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="w-6 flex justify-center"><div className="h-4 w-4 text-slate-300">📅</div></div>
-                  <span className="text-slate-400 font-medium w-24">Due Date:</span>
+                  <span className="text-slate-400 font-medium w-24">{tr("Due Date:")}</span>
                   <span className="font-bold text-slate-400">{task.duedate ? formatDate(task.duedate) : "-"}</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="w-6 flex justify-center"><div className="h-4 w-4 text-slate-400">⚡</div></div>
-                  <span className="text-slate-500 font-medium w-24">Priority:</span>
+                  <span className="text-slate-500 font-medium w-24">{tr("Priority:")}</span>
                   <span className="font-bold text-cyan-500">{priorityText}</span>
                 </div>
                 {canUseBranch && task?.branch && (
                   <div className="flex items-center gap-3">
                     <div className="w-6 flex justify-center"><div className="h-4 w-4 text-slate-400">🏢</div></div>
-                    <span className="text-slate-500 font-medium w-24">Branch:</span>
+                    <span className="text-slate-500 font-medium w-24">{tr("Branch:")}</span>
                     <span className="font-bold text-slate-800">{typeof task.branch === "object" ? (task.branch?.name || "-") : task.branch}</span>
                   </div>
                 )}
                 <div className="flex items-center gap-3">
                   <div className="w-6 flex justify-center"><div className="h-4 w-4 text-slate-400">⏱</div></div>
-                  <span className="text-slate-500 font-medium w-24">Hourly Rate:</span>
+                  <span className="text-slate-500 font-medium w-24">{tr("Hourly Rate:")}</span>
                   <span className="font-bold text-slate-800">{task.hourly_rate ? task.hourly_rate.toFixed(2) : "0.00"}</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="w-6 flex justify-center"><div className="h-4 w-4 text-slate-400">{symbol}</div></div>
-                  <span className="text-slate-500 font-medium w-24">Billable:</span>
+                  <span className="text-slate-500 font-medium w-24">{tr("Billable:")}</span>
                   <span className="font-bold text-slate-800">{task.billable ? "Billable" : "Billable (Not Billed)"}</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="w-6 flex justify-center"><div className="h-4 w-4 text-slate-400">📄</div></div>
-                  <span className="text-slate-500 font-medium w-24">Billed Amount:</span>
+                  <span className="text-slate-500 font-medium w-24">{tr("Billed Amount:")}</span>
                   <span className="font-bold text-slate-800">0.00</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="w-6 flex justify-center"><div className="h-4 w-4 text-slate-400">✱</div></div>
-                  <span className="text-slate-500 font-medium w-24">Your time:</span>
+                  <span className="text-slate-500 font-medium w-24">{tr("Your time:")}</span>
                   <span className="font-bold text-slate-800">00:00</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="w-6 flex justify-center"><div className="h-4 w-4 text-slate-400">🕒</div></div>
-                  <span className="text-slate-500 font-medium w-24">Total logged:</span>
+                  <span className="text-slate-500 font-medium w-24">{tr("Total logged:")}</span>
                   <span className="font-bold text-green-600">00:00</span>
                 </div>
                 <div className="flex items-center gap-3 pt-2">
                   <div className="w-px h-5 bg-slate-300 ml-3 mr-3" />
-                  <span className="text-slate-400 font-medium text-xs">Tag</span>
+                  <span className="text-slate-400 font-medium text-xs">{tr("Tag")}</span>
                 </div>
               </div>
             </div>
@@ -878,7 +879,7 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
               >
                 <div className="flex items-center gap-2 font-bold text-slate-800">
                   <Bell className="h-4 w-4 opacity-70" />
-                  Reminders
+                  {tr("Reminders")}
                 </div>
                 <Button
                   variant="ghost"
@@ -898,7 +899,7 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
                           <div className="text-xs font-bold text-slate-700">{formatDate(r.date)}</div>
                           <div className="text-sm text-slate-600 font-medium break-words"><Linkify text={r.description} /></div>
                           <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">
-                            For {r.staff?.firstname} {r.staff?.lastname}{r.notify_by_email ? " · Email" : ""}
+                            {tr("For")} {r.staff?.firstname} {r.staff?.lastname}{r.notify_by_email ? " · Email" : ""}
                           </div>
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
@@ -924,7 +925,7 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
                       </div>
                     ))
                   ) : (
-                    <div className="text-sm font-medium text-slate-500">No reminders for this task</div>
+                    <div className="text-sm font-medium text-slate-500">{tr("No reminders for this task")}</div>
                   )}
                 </div>
               )}
@@ -934,13 +935,13 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
             <div className="p-6 border-b border-slate-200 space-y-4">
               <div className="flex items-center gap-2 font-bold text-slate-800">
                 <Users className="h-4 w-4 opacity-70" />
-                Assignees
+                {tr("Assignees")}
               </div>
               <div
                 className="flex items-center justify-between text-sm font-medium text-slate-500 cursor-pointer hover:text-slate-800 transition-colors"
                 onClick={() => setIsEditingAssignees(!isEditingAssignees)}
               >
-                Assign task to
+                {tr("Assign task to")}
                 <ChevronDown className={`h-4 w-4 transition-transform ${isEditingAssignees ? "rotate-180" : ""}`} />
               </div>
               {isEditingAssignees && (
@@ -949,7 +950,7 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
                   value={task.assignees || []}
                   onValueChange={handleToggleAssignee}
                   multiple
-                  placeholder="Select Assignees"
+                  placeholder={tr("Select Assignees")}
                   className="h-10 rounded-xl border-slate-200 shadow-none bg-white"
                 />
               )}
@@ -976,13 +977,13 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
             <div className="p-6 border-b border-slate-200 space-y-4">
               <div className="flex items-center gap-2 font-bold text-slate-800">
                 <Users className="h-4 w-4 opacity-70" />
-                Followers
+                {tr("Followers")}
               </div>
               <div
                 className="flex items-center justify-between text-sm font-medium text-slate-500 cursor-pointer hover:text-slate-800 transition-colors"
                 onClick={() => setIsEditingFollowers(!isEditingFollowers)}
               >
-                Add Followers
+                {tr("Add Followers")}
                 <ChevronDown className={`h-4 w-4 transition-transform ${isEditingFollowers ? "rotate-180" : ""}`} />
               </div>
               {isEditingFollowers && (
@@ -991,7 +992,7 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
                   value={task.followers || []}
                   onValueChange={handleToggleFollower}
                   multiple
-                  placeholder="Select Followers"
+                  placeholder={tr("Select Followers")}
                   className="h-10 rounded-xl border-slate-200 shadow-none bg-white"
                 />
               )}
@@ -1014,7 +1015,7 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
               <div
                 role="button"
                 tabIndex={0}
-                aria-label="Upload files"
+                aria-label={tr("Upload files")}
                 onClick={handleFileClick}
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleFileClick(); } }}
                 onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
@@ -1026,7 +1027,7 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
                 <span className="font-bold text-slate-600 text-sm text-center">
                   {uploadFileMutation.isPending ? "Uploading..." : "Drop files here to upload"}
                 </span>
-                <span className="text-xs text-slate-400">or click to choose</span>
+                <span className="text-xs text-slate-400">{tr("or click to choose")}</span>
               </div>
             </div>
 
@@ -1054,7 +1055,7 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
                 </div>
               )}
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Date to be notified</label>
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">{tr("Date to be notified")}</label>
                 <ReminderQuickTimes onPick={setReminderDate} />
                 <Input
                   type="datetime-local"
@@ -1066,12 +1067,12 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
 
               {isAdmin && (
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Set reminder to</label>
+                  <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">{tr("Set reminder to")}</label>
                   <SearchableSelect
                     options={staffOptions}
                     value={reminderStaffId}
                     onValueChange={(v: string) => setReminderStaffId(v)}
-                    placeholder="Select staff member"
+                    placeholder={tr("Select staff member")}
                     className="h-11 rounded-xl border-slate-200"
                   />
                 </div>
@@ -1079,13 +1080,13 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Description</label>
+                  <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">{tr("Description")}</label>
                   <ReminderReadyText onPick={setReminderDescription} />
                 </div>
                 <Textarea
                   value={reminderDescription}
                   onChange={(e) => setReminderDescription(e.target.value)}
-                  placeholder="What should this reminder be about?"
+                  placeholder={tr("What should this reminder be about?")}
                   className="min-h-[90px] rounded-xl border-slate-200 resize-none"
                 />
               </div>
@@ -1097,12 +1098,12 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
                   onCheckedChange={(c) => setReminderNotifyEmail(!!c)}
                 />
                 <label htmlFor="notify-by-email" className="text-sm font-medium text-slate-600 cursor-pointer">
-                  Send also an email for this reminder
+                  {tr("Send also an email for this reminder")}
                 </label>
               </div>
             </div>
             <DialogFooter>
-              <Button variant="ghost" onClick={closeReminderModal} className="font-bold">Cancel</Button>
+              <Button variant="ghost" onClick={closeReminderModal} className="font-bold">{tr("Cancel")}</Button>
               <Button onClick={handleSaveReminder} disabled={createReminderMutation.isPending || updateReminderMutation.isPending} className="font-bold">
                 {editingReminderId
                   ? (updateReminderMutation.isPending ? "Saving..." : "Save Changes")
@@ -1116,15 +1117,15 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
         <Dialog open={isAddChecklistOpen} onOpenChange={setIsAddChecklistOpen}>
           <DialogContent className="max-w-md">
             <DialogHeader>
-              <DialogTitle>Add Checklist Item</DialogTitle>
+              <DialogTitle>{tr("Add Checklist Item")}</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-2">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Title</label>
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">{tr("Title")}</label>
                 <Input
                   value={checklistTitle}
                   onChange={(e) => setChecklistTitle(e.target.value)}
-                  placeholder="Checklist item title"
+                  placeholder={tr("Checklist item title")}
                   className="h-11 rounded-xl border-slate-200"
                   onKeyDown={(e) => { if (e.key === "Enter") handleAddChecklistItem(); }}
                 />
@@ -1132,19 +1133,19 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
 
               {isAdmin && (
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Assign to</label>
+                  <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">{tr("Assign to")}</label>
                   <SearchableSelect
                     options={staffOptions}
                     value={checklistAssignedTo}
                     onValueChange={(v: string) => setChecklistAssignedTo(v)}
-                    placeholder="Select staff member (optional)"
+                    placeholder={tr("Select staff member (optional)")}
                     className="h-11 rounded-xl border-slate-200"
                   />
                 </div>
               )}
             </div>
             <DialogFooter>
-              <Button variant="ghost" onClick={() => setIsAddChecklistOpen(false)} className="font-bold">Cancel</Button>
+              <Button variant="ghost" onClick={() => setIsAddChecklistOpen(false)} className="font-bold">{tr("Cancel")}</Button>
               <Button onClick={handleAddChecklistItem} disabled={updateMutation.isPending} className="font-bold">
                 {updateMutation.isPending ? "Adding..." : "Add Item"}
               </Button>

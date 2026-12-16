@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Download, FileText, Loader2 } from "lucide-react";
 import { chatService } from "@/api/services/chat.service";
+import { tr } from "@/lib/i18nText";
 
 export interface ChatAttachment {
   _id: string;
@@ -131,7 +132,7 @@ const FileCard = ({ messageId, attachment, onError }: { messageId: string; attac
         type="button"
         onClick={run(() => downloadChatFile(messageId, attachment))}
         className="p-1.5 rounded-full hover:bg-black/10 shrink-0"
-        title="Download"
+        title={tr("Download")}
         aria-label={`Download ${attachment.name}`}
         disabled={busy}
       >

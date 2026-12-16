@@ -16,6 +16,7 @@ import { managingCompanyService, type ManagingCompany } from "@/hrms/services/ma
 import { toast } from "@/hrms/components/ui/use-toast";
 import { useConfirm } from "@/hrms/contexts/ConfirmContext";
 import { cn } from "@/hrms/lib/utils";
+import { tr } from "@/lib/i18nText";
 
 const ManagingCompaniesPage = () => {
   const confirm = useConfirm();
@@ -36,7 +37,7 @@ const ManagingCompaniesPage = () => {
       const data = await managingCompanyService.list();
       setCompanies(data);
     } catch (error) {
-      toast({ title: "Error", description: "Failed to load companies", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Failed to load companies"), variant: "destructive" });
     } finally {
       setIsLoading(false);
     }
@@ -55,7 +56,7 @@ const ManagingCompaniesPage = () => {
 
   const handleSave = async () => {
     if (!formData.name.trim()) {
-      toast({ title: "Error", description: "Company name is required", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Company name is required"), variant: "destructive" });
       return;
     }
 
@@ -63,16 +64,16 @@ const ManagingCompaniesPage = () => {
     try {
       if (editingId) {
         await managingCompanyService.update(editingId, formData);
-        toast({ title: "Success", description: "Company updated" });
+        toast({ title: tr("Success"), description: tr("Company updated") });
       } else {
         await managingCompanyService.create(formData);
-        toast({ title: "Success", description: "Company created" });
+        toast({ title: tr("Success"), description: tr("Company created") });
       }
       setIsDialogOpen(false);
       await loadCompanies();
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error?.message || "Operation failed",
         variant: "destructive",
       });
@@ -93,10 +94,10 @@ const ManagingCompaniesPage = () => {
 
     try {
       await managingCompanyService.deactivate(id);
-      toast({ title: "Success", description: "Company deactivated" });
+      toast({ title: tr("Success"), description: tr("Company deactivated") });
       await loadCompanies();
     } catch (error: any) {
-      toast({ title: "Error", description: error?.message || "Failed to deactivate", variant: "destructive" });
+      toast({ title: tr("Error"), description: error?.message || "Failed to deactivate", variant: "destructive" });
     }
   };
 
@@ -104,17 +105,17 @@ const ManagingCompaniesPage = () => {
     <div className="space-y-6 p-4 md:p-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Managing Companies</h1>
-          <p className="text-sm text-muted-foreground">Configure external companies (LG, Samsung, etc.)</p>
+          <h1 className="text-2xl font-bold">{tr("Managing Companies")}</h1>
+          <p className="text-sm text-muted-foreground">{tr("Configure external companies (LG, Samsung, etc.)")}</p>
         </div>
         <Button onClick={() => handleOpenDialog()} className="gap-2">
-          <Plus className="h-4 w-4" /> Add Company
+          <Plus className="h-4 w-4" /> {tr("Add Company")}
         </Button>
       </div>
 
       <TableContainer>
         <CardHeader className="py-4 border-b">
-          <CardTitle className="text-base">Companies List</CardTitle>
+          <CardTitle className="text-base">{tr("Companies List")}</CardTitle>
         </CardHeader>
         <div>
           {isLoading ? (
@@ -128,13 +129,13 @@ const ManagingCompaniesPage = () => {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="text-left">Name</TableHead>
-                    <TableHead className="text-left">Status</TableHead>
-                    <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
+                    <TableHead className="text-left">{tr("Name")}</TableHead>
+                    <TableHead className="text-left">{tr("Status")}</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>{tr("Actions")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {companies.length === 0 && <TableEmpty colSpan={3}>No companies yet</TableEmpty>}
+                  {companies.length === 0 && <TableEmpty colSpan={3}>{tr("No companies yet")}</TableEmpty>}
                   {companies.map((company) => (
                     <TableRow key={company._id || company.id}>
                       <TableCell><span className="font-medium">{company.name}</span></TableCell>
@@ -153,7 +154,7 @@ const ManagingCompaniesPage = () => {
                           onClick={() => handleOpenDialog(company)}
                           className="gap-1"
                         >
-                          <Edit2 className="h-3.5 w-3.5" /> Edit
+                          <Edit2 className="h-3.5 w-3.5" /> {tr("Edit")}
                         </Button>
                         {company.active && (
                           <Button
@@ -164,7 +165,7 @@ const ManagingCompaniesPage = () => {
                             }
                             className="gap-1 text-amber-600 hover:bg-amber-50"
                           >
-                            <Power className="h-3.5 w-3.5" /> Deactivate
+                            <Power className="h-3.5 w-3.5" /> {tr("Deactivate")}
                           </Button>
                         )}
                       </TableCell>
@@ -186,10 +187,10 @@ const ManagingCompaniesPage = () => {
           <div className="space-y-4 pt-4">
             <div>
               <label className="text-xs font-bold text-muted-foreground uppercase mb-2 block">
-                Company Name
+                {tr("Company Name")}
               </label>
               <Input
-                placeholder="e.g. LG, Samsung"
+                placeholder={tr("e.g. LG, Samsung")}
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 className="rounded-lg"
@@ -202,7 +203,7 @@ const ManagingCompaniesPage = () => {
                 onClick={() => setIsDialogOpen(false)}
                 disabled={isSaving}
               >
-                Cancel
+                {tr("Cancel")}
               </Button>
               <Button
                 className="flex-1 rounded-lg"

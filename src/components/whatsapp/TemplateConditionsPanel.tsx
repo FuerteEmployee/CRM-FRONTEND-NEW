@@ -27,6 +27,7 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { tr } from "@/lib/i18nText";
 
 interface Condition {
   _id: string;
@@ -106,13 +107,13 @@ export function TemplateConditionsPanel() {
       return editingId ? whatsappService.updateCondition(editingId, payload) : whatsappService.createCondition(payload);
     },
     onSuccess: () => {
-      toast({ title: "Audience rule saved" });
+      toast({ title: tr("Audience rule saved") });
       setOpen(false);
       setForm(EMPTY_FORM);
       setEditingId(null);
       queryClient.invalidateQueries({ queryKey: ["whatsapp-conditions"] });
     },
-    onError: (err: any) => toast({ title: "Save failed", description: err.message, variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Save failed"), description: err.message, variant: "destructive" }),
   });
 
   const toggleMutation = useMutation({
@@ -143,10 +144,9 @@ export function TemplateConditionsPanel() {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-4">
         <p className="text-sm text-muted-foreground">
-          Optional limits per template, used by <strong>Leads — by filter</strong> campaigns: how recently a lead was added,
-          how often one person can get this template, and which lead statuses to skip.
+          {tr("Optional limits per template, used by")} <strong>{tr("Leads — by filter")}</strong> {tr("campaigns: how recently a lead was added, how often one person can get this template, and which lead statuses to skip.")}
         </p>
-        <Button size="sm" onClick={openNew}><Plus className="h-4 w-4 mr-1" /> New Rule</Button>
+        <Button size="sm" onClick={openNew}><Plus className="h-4 w-4 mr-1" /> {tr("New Rule")}</Button>
       </div>
 
       <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) { setForm(EMPTY_FORM); setEditingId(null); } }}>
@@ -156,9 +156,9 @@ export function TemplateConditionsPanel() {
           </DialogHeader>
           <div className="space-y-3">
             <div>
-              <Label>Template</Label>
+              <Label>{tr("Template")}</Label>
               <Select value={form.template_id} onValueChange={(v) => setForm({ ...form, template_id: v })}>
-                <SelectTrigger><SelectValue placeholder="Choose a template" /></SelectTrigger>
+                <SelectTrigger><SelectValue placeholder={tr("Choose a template")} /></SelectTrigger>
                 <SelectContent>
                   {templateOptions.map((t) => (
                     <SelectItem key={t} value={t}>{t}</SelectItem>
@@ -167,11 +167,11 @@ export function TemplateConditionsPanel() {
               </Select>
             </div>
             <div>
-              <Label>Label (optional)</Label>
-              <Input value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} placeholder="e.g. Offer limits" />
+              <Label>{tr("Label (optional)")}</Label>
+              <Input value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} placeholder={tr("e.g. Offer limits")} />
             </div>
             <div>
-              <Label>Only leads added in the last (days)</Label>
+              <Label>{tr("Only leads added in the last (days)")}</Label>
               <Input
                 type="number"
                 min={0}
@@ -182,7 +182,7 @@ export function TemplateConditionsPanel() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label>Max messages per person</Label>
+                <Label>{tr("Max messages per person")}</Label>
                 <Input
                   type="number"
                   min={0}
@@ -192,7 +192,7 @@ export function TemplateConditionsPanel() {
                 <p className="text-xs text-muted-foreground mt-1">0 = no limit</p>
               </div>
               <div>
-                <Label>…within (days)</Label>
+                <Label>{tr("…within (days)")}</Label>
                 <Input
                   type="number"
                   min={1}
@@ -202,9 +202,9 @@ export function TemplateConditionsPanel() {
               </div>
             </div>
             <div>
-              <Label>Skip leads with these statuses</Label>
+              <Label>{tr("Skip leads with these statuses")}</Label>
               {statusNames.length === 0 ? (
-                <p className="text-xs text-muted-foreground mt-1">No lead statuses found.</p>
+                <p className="text-xs text-muted-foreground mt-1">{tr("No lead statuses found.")}</p>
               ) : (
                 <div className="flex flex-wrap gap-1.5 mt-1">
                   {statusNames.map((s) => (
@@ -224,16 +224,16 @@ export function TemplateConditionsPanel() {
           <DialogFooter>
             <Button onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending || !form.template_id}>
               {saveMutation.isPending && <Loader2 className="h-4 w-4 mr-1 animate-spin" />}
-              Save
+              {tr("Save")}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">Loading…</p>
+        <p className="text-sm text-muted-foreground">{tr("Loading…")}</p>
       ) : conditions.length === 0 ? (
-        <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">No audience rules yet — none are needed for one-off campaigns.</CardContent></Card>
+        <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">{tr("No audience rules yet — none are needed for one-off campaigns.")}</CardContent></Card>
       ) : (
         <div className="space-y-2">
           {conditions.map((c) => (
@@ -242,7 +242,7 @@ export function TemplateConditionsPanel() {
                 <div>
                   <div className="font-medium">{c.label || c.template_id}</div>
                   <div className="text-xs text-muted-foreground">
-                    {c.template_id} · Leads from last {c.recency_days || "∞"} days · Max {c.frequency_cap?.max_messages || "∞"} per{" "}
+                    {c.template_id} {tr("· Leads from last")} {c.recency_days || "∞"} {tr("days · Max")} {c.frequency_cap?.max_messages || "∞"} per{" "}
                     {c.frequency_cap?.period_days} days
                     {c.exclude_statuses?.length ? ` · Skips: ${c.exclude_statuses.join(", ")}` : ""}
                   </div>

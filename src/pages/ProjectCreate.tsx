@@ -81,6 +81,7 @@ import { cn } from "@/lib/utils";
 import { usePermissions } from "@/hooks/usePermissions";
 import { isTrinetraPilotUser } from "@/lib/trinetraPilot";
 import { hrmsbranchService } from "@/hrms/services/hrmsbranchService";
+import { tr } from "@/lib/i18nText";
 
 const ProjectCreate = () => {
   const { id, clientId } = useParams();
@@ -220,7 +221,7 @@ const ProjectCreate = () => {
       : projectService.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["projects"] });
-      toast({ title: "Success", description: `Project ${isEditing ? 'updated' : 'created'} successfully.` });
+      toast({ title: tr("Success"), description: `Project ${isEditing ? 'updated' : 'created'} successfully.` });
       if (clientIdFromUrl) {
         navigate(`/admin/customers/${clientIdFromUrl}?tab=projects`);
       } else {
@@ -229,7 +230,7 @@ const ProjectCreate = () => {
     },
     onError: (error: any) => {
       const msg = error.response?.data?.message || error.message;
-      toast({ title: "Error", description: msg, variant: "destructive" });
+      toast({ title: tr("Error"), description: msg, variant: "destructive" });
     }
   });
 
@@ -282,11 +283,11 @@ const ProjectCreate = () => {
     
     // Final check for mandatory fields after cleanup
     if (canUseBranch && !formData.branch) {
-      toast({ title: "Error", description: "Branch is required.", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Branch is required."), variant: "destructive" });
       return;
     }
     if (!payload.name || !payload.clientid || !payload.start_date) {
-      toast({ title: "Error", description: "Mandatory fields are missing after data cleanup.", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Mandatory fields are missing after data cleanup."), variant: "destructive" });
       return;
     }
 
@@ -333,7 +334,7 @@ const ProjectCreate = () => {
               {isEditing ? "Edit Project" : "New Project"}
             </h1>
             <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest mt-0.5 italic">
-              Project initialization & configuration
+              {tr("Project initialization & configuration")}
             </p>
           </div>
         </div>
@@ -345,13 +346,13 @@ const ProjectCreate = () => {
                 value="project" 
                 className="flex-1 rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-background data-[state=active]:shadow-sm transition-all"
               >
-                Project
+                {tr("Project")}
               </TabsTrigger>
               <TabsTrigger 
                 value="settings" 
                 className="flex-1 rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-background data-[state=active]:shadow-sm transition-all"
               >
-                Project Settings
+                {tr("Project Settings")}
               </TabsTrigger>
             </TabsList>
 
@@ -364,7 +365,7 @@ const ProjectCreate = () => {
                     {/* Branch — pilot-only, dynamically fetched from HRMS */}
                     {canUseBranch && (
                       <div className="space-y-2">
-                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">* Branch</Label>
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">{tr("* Branch")}</Label>
                         <Select
                           value={formData.branch || "none"}
                           onValueChange={(v) => {
@@ -373,10 +374,10 @@ const ProjectCreate = () => {
                           }}
                         >
                           <SelectTrigger className="rounded-xl h-12 text-sm font-bold border-slate-200">
-                            <SelectValue placeholder="Select Branch" />
+                            <SelectValue placeholder={tr("Select Branch")} />
                           </SelectTrigger>
                           <SelectContent className="rounded-xl border-slate-200 shadow-xl">
-                            <SelectItem value="none">Select Branch</SelectItem>
+                            <SelectItem value="none">{tr("Select Branch")}</SelectItem>
                             {branches.map((b) => (
                               <SelectItem key={b._id} value={b.name}>{b.name}</SelectItem>
                             ))}
@@ -385,17 +386,17 @@ const ProjectCreate = () => {
                       </div>
                     )}
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">* Project Name</Label>
+                      <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">{tr("* Project Name")}</Label>
                       <Input 
                         name="name" 
                         value={formData.name} 
                         onChange={handleInputChange} 
                         className="rounded-xl h-12 text-sm font-bold border-slate-200" 
-                        placeholder="Enter project name..."
+                        placeholder={tr("Enter project name...")}
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">* Customer</Label>
+                      <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">{tr("* Customer")}</Label>
                       <SearchableSelect 
                         options={filteredCustomers.map((c: any) => ({ value: c._id, label: c.company || `${c.firstname || ''} ${c.lastname || ''}`.trim() || c.email }))} 
                         value={formData.clientid?._id || formData.clientid} 
@@ -416,12 +417,12 @@ const ProjectCreate = () => {
                         onCheckedChange={(checked) => handleSelectChange("progress_from_tasks", checked)}
                         className="h-5 w-5 rounded-md"
                       />
-                      <Label htmlFor="progress_from_tasks" className="text-[10px] font-black uppercase tracking-widest text-slate-600 cursor-pointer">Calculate progress through tasks</Label>
+                      <Label htmlFor="progress_from_tasks" className="text-[10px] font-black uppercase tracking-widest text-slate-600 cursor-pointer">{tr("Calculate progress through tasks")}</Label>
                     </div>
                     {!formData.progress_from_tasks && (
                       <div className="space-y-3">
                         <div className="flex justify-between items-center px-1">
-                          <Label className="text-[10px] font-black uppercase tracking-widest text-primary">Progress</Label>
+                          <Label className="text-[10px] font-black uppercase tracking-widest text-primary">{tr("Progress")}</Label>
                           <span className="text-sm font-black text-primary">{formData.progress}%</span>
                         </div>
                         <Input 
@@ -438,7 +439,7 @@ const ProjectCreate = () => {
                     {formData.progress_from_tasks && (
                       <div className="flex flex-col gap-1">
                          <div className="flex justify-between items-center px-1">
-                          <Label className="text-[10px] font-black uppercase tracking-widest text-primary">Progress</Label>
+                          <Label className="text-[10px] font-black uppercase tracking-widest text-primary">{tr("Progress")}</Label>
                           <span className="text-sm font-black text-primary">{formData.progress}%</span>
                         </div>
                         <div className="h-2 bg-slate-200 rounded-full overflow-hidden">
@@ -451,30 +452,30 @@ const ProjectCreate = () => {
                   {/* Billing & Status */}
                   <div className="grid grid-cols-1 gap-8">
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Billing Type</Label>
+                      <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Billing Type")}</Label>
                       <Select value={formData.billing_type.toString()} onValueChange={(val) => handleSelectChange("billing_type", parseInt(val))}>
                         <SelectTrigger className="rounded-xl h-12 text-sm font-bold border-slate-200">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent className="rounded-xl">
-                          <SelectItem value="1">Fixed Rate</SelectItem>
-                          <SelectItem value="2">Project Hours</SelectItem>
-                          <SelectItem value="3">Task Hours Based task hourly rate</SelectItem>
+                          <SelectItem value="1">{tr("Fixed Rate")}</SelectItem>
+                          <SelectItem value="2">{tr("Project Hours")}</SelectItem>
+                          <SelectItem value="3">{tr("Task Hours Based task hourly rate")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Status</Label>
+                      <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Status")}</Label>
                       <Select value={formData.status.toString()} onValueChange={(val) => handleSelectChange("status", parseInt(val))}>
                         <SelectTrigger className="rounded-xl h-12 text-sm font-bold border-slate-200">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent className="rounded-xl">
-                          <SelectItem value="1">Not Started</SelectItem>
-                          <SelectItem value="2">In progress</SelectItem>
-                          <SelectItem value="3">On Hold</SelectItem>
-                          <SelectItem value="5">Cancelled</SelectItem>
-                          <SelectItem value="4">Finished</SelectItem>
+                          <SelectItem value="1">{tr("Not Started")}</SelectItem>
+                          <SelectItem value="2">{tr("In progress")}</SelectItem>
+                          <SelectItem value="3">{tr("On Hold")}</SelectItem>
+                          <SelectItem value="5">{tr("Cancelled")}</SelectItem>
+                          <SelectItem value="4">{tr("Finished")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -483,7 +484,7 @@ const ProjectCreate = () => {
                   {/* Costs & Hours */}
                   <div className="grid grid-cols-1 gap-8">
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Total Rate</Label>
+                      <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Total Rate")}</Label>
                       <div className="relative">
                         <span className="absolute left-4 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">{symbol}</span>
                         <Input 
@@ -497,7 +498,7 @@ const ProjectCreate = () => {
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Estimated Hours</Label>
+                      <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Estimated Hours")}</Label>
                       <Input 
                         type="number" 
                         name="estimated_hours" 
@@ -513,7 +514,7 @@ const ProjectCreate = () => {
                   <div className="space-y-8">
                     <div className="space-y-4 bg-muted/20 p-6 rounded-3xl border border-border/50">
                       <div className="flex justify-between items-center mb-2">
-                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Members</Label>
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Members")}</Label>
                         <div className="flex gap-4">
                           <Button 
                             type="button" 
@@ -521,7 +522,7 @@ const ProjectCreate = () => {
                             className="text-[10px] font-black uppercase tracking-widest text-primary p-0 h-auto"
                             onClick={() => handleToggleAllMembers(true)}
                           >
-                            Select All
+                            {tr("Select All")}
                           </Button>
                           <Button 
                             type="button" 
@@ -529,7 +530,7 @@ const ProjectCreate = () => {
                             className="text-[10px] font-black uppercase tracking-widest text-rose-500 p-0 h-auto"
                             onClick={() => handleToggleAllMembers(false)}
                           >
-                            Deselect All
+                            {tr("Deselect All")}
                           </Button>
                         </div>
                       </div>
@@ -545,7 +546,7 @@ const ProjectCreate = () => {
 
                     <div className="grid grid-cols-1 gap-8">
                       <div className="space-y-2">
-                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">* Start Date</Label>
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">{tr("* Start Date")}</Label>
                         <Input 
                           type="date" 
                           name="start_date" 
@@ -555,7 +556,7 @@ const ProjectCreate = () => {
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Deadline</Label>
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Deadline")}</Label>
                         <Input 
                           type="date" 
                           name="deadline" 
@@ -569,7 +570,7 @@ const ProjectCreate = () => {
 
                   {/* Tags */}
                   <div className="space-y-4">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Tags</Label>
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Tags")}</Label>
                     <TagInput
                       value={formData.tags}
                       onChange={(tags) => handleSelectChange("tags", tags)}
@@ -579,11 +580,11 @@ const ProjectCreate = () => {
 
                   {/* Description */}
                   <div className="space-y-4">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Description</Label>
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Description")}</Label>
                     <RichTextEditor
                       value={formData.description}
                       onChange={(html) => setFormData((prev: any) => ({ ...prev, description: html }))}
-                      placeholder="Start writing project terms and overview..."
+                      placeholder={tr("Start writing project terms and overview...")}
                       minHeight={300}
                     />
                   </div>
@@ -598,7 +599,7 @@ const ProjectCreate = () => {
                   
                   <div className="space-y-4 p-6 rounded-3xl bg-slate-50/50 border border-slate-100">
                     <div className="space-y-1">
-                      <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Send contacts notifications</Label>
+                      <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{tr("Send contacts notifications")}</Label>
                     </div>
                     <Select 
                       value={formData.send_notifications || "none"} 
@@ -608,9 +609,9 @@ const ProjectCreate = () => {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent className="rounded-xl">
-                        <SelectItem value="all">To all contacts with notifications for projects enabled</SelectItem>
-                        <SelectItem value="specific">Specific contacts</SelectItem>
-                        <SelectItem value="none">Do not send notifications</SelectItem>
+                        <SelectItem value="all">{tr("To all contacts with notifications for projects enabled")}</SelectItem>
+                        <SelectItem value="specific">{tr("Specific contacts")}</SelectItem>
+                        <SelectItem value="none">{tr("Do not send notifications")}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -618,7 +619,7 @@ const ProjectCreate = () => {
                   {/* Visible Tabs */}
                   <div className="space-y-6">
                     <div className="flex justify-between items-center mb-2">
-                      <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Visible Tabs</Label>
+                      <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Visible Tabs")}</Label>
                       <div className="flex gap-4">
                         <Button 
                           type="button" 
@@ -626,7 +627,7 @@ const ProjectCreate = () => {
                           className="text-[10px] font-black uppercase tracking-widest text-primary p-0 h-auto"
                           onClick={() => handleToggleAllTabs(true)}
                         >
-                          Select All
+                          {tr("Select All")}
                         </Button>
                         <Button 
                           type="button" 
@@ -634,7 +635,7 @@ const ProjectCreate = () => {
                           className="text-[10px] font-black uppercase tracking-widest text-rose-500 p-0 h-auto"
                           onClick={() => handleToggleAllTabs(false)}
                         >
-                          Deselect All
+                          {tr("Deselect All")}
                         </Button>
                       </div>
                     </div>
@@ -642,7 +643,7 @@ const ProjectCreate = () => {
                       options={visibleTabsOptions.map(opt => ({ value: opt.id, label: opt.label }))}
                       value={formData.visible_tabs}
                       onValueChange={(val) => handleSelectChange("visible_tabs", val)}
-                      placeholder="Select visible tabs..."
+                      placeholder={tr("Select visible tabs...")}
                       multiple
                       className="rounded-xl h-12 text-sm font-bold border-slate-200 shadow-none bg-white"
                     />
@@ -650,7 +651,7 @@ const ProjectCreate = () => {
 
                   {/* Permissions Checklist */}
                   <div className="space-y-6 pt-6 border-t border-slate-100">
-                     <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1 mb-4 block">Customer Permissions</Label>
+                     <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1 mb-4 block">{tr("Customer Permissions")}</Label>
                      <div className="grid grid-cols-1 gap-4">
                         {[
                           { id: "view_tasks", label: "Allow customer to view tasks" },

@@ -31,6 +31,7 @@ import { StateSelect, CitySelect } from "@/hrms/components/common/LocationSelect
 import { MultiSelect } from "@/hrms/components/common/MultiSelect";
 import { quotationTypeService } from "@/api/services/quotationType.service";
 import { customerService } from "@/api/services/customer.service";
+import { tr } from "@/lib/i18nText";
 
 const RADIUS_PRESETS = [
   { label: "100 m",  value: 100   },
@@ -163,7 +164,7 @@ export default function StaffBranchFormPage() {
             setInitialCustomerIds(assigned);
           }
         }
-      } catch { toast.error("Failed to load data"); }
+      } catch { toast.error(tr("Failed to load data")); }
       finally { setLoading(false); }
     })();
   }, [id, isEdit]);
@@ -222,7 +223,7 @@ export default function StaffBranchFormPage() {
       const data = await res.json();
       setLocationResults(data);
       setShowDropdown(true);
-    } catch { toast.error("Location search failed"); }
+    } catch { toast.error(tr("Location search failed")); }
     finally { setLocationSearching(false); }
   };
 
@@ -295,7 +296,7 @@ export default function StaffBranchFormPage() {
 
   /* ── GPS ── */
   const useGPS = () => {
-    if (!navigator.geolocation) return toast.error("Geolocation not supported");
+    if (!navigator.geolocation) return toast.error(tr("Geolocation not supported"));
     setGettingGPS(true);
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
@@ -304,7 +305,7 @@ export default function StaffBranchFormPage() {
         setFormData(prev => ({ ...prev, latitude: lat, longitude: lng }));
         await refreshLocationLabel(lat, lng);
         setGettingGPS(false);
-        toast.success("GPS location captured");
+        toast.success(tr("GPS location captured"));
       },
       (err) => {
         setGettingGPS(false);
@@ -339,29 +340,29 @@ export default function StaffBranchFormPage() {
 
   /* ── Submit ── */
   const handleSubmit = async () => {
-    if (!formData.name?.trim()) return toast.error("Branch Name is required");
+    if (!formData.name?.trim()) return toast.error(tr("Branch Name is required"));
 
     const phoneErr = validatePhone(formData.phone || "");
     const emailErr = validateEmail(formData.email || "");
     if (phoneErr || emailErr) {
       setErrors({ phone: phoneErr, email: emailErr });
-      toast.error("Please fix the validation errors before saving");
+      toast.error(tr("Please fix the validation errors before saving"));
       return;
     }
 
     if (formData.pincode && !/^\d{6}$/.test(String(formData.pincode).trim()))
-      return toast.error("PIN code must be exactly 6 digits");
+      return toast.error(tr("PIN code must be exactly 6 digits"));
     const latNum = Number(formData.latitude);
     const lngNum = Number(formData.longitude);
     if (formData.latitude !== "" && formData.latitude != null && !(latNum >= -90 && latNum <= 90))
-      return toast.error("Latitude must be between -90 and 90");
+      return toast.error(tr("Latitude must be between -90 and 90"));
     if (formData.longitude !== "" && formData.longitude != null && !(lngNum >= -180 && lngNum <= 180))
-      return toast.error("Longitude must be between -180 and 180");
+      return toast.error(tr("Longitude must be between -180 and 180"));
 
     if (formData.geoFenceEnabled && (!formData.latitude || !formData.longitude))
-      return toast.error("Set the branch location before enabling geo-fence");
+      return toast.error(tr("Set the branch location before enabling geo-fence"));
     if (formData.geoFenceEnabled && !(Number(formData.radius) > 0))
-      return toast.error("Geo-fence radius must be greater than 0");
+      return toast.error(tr("Geo-fence radius must be greater than 0"));
     setLoading(true);
     try {
       const { supervisorIds: _loadedSupervisors, ...rest } = formData;
@@ -397,7 +398,7 @@ export default function StaffBranchFormPage() {
           navigate(backDestination());
         }
       }
-    } catch { toast.error("Failed to save branch"); }
+    } catch { toast.error(tr("Failed to save branch")); }
     finally { setLoading(false); }
   };
 
@@ -436,13 +437,13 @@ export default function StaffBranchFormPage() {
             <h1 className="text-[15px] font-bold text-[#1a1a1a] leading-tight">
               {isEdit ? "Edit HRMS Branch" : "New HRMS Branch"}
             </h1>
-            <p className="text-[10px] text-muted-foreground leading-tight">Geo-fence attendance enabled</p>
+            <p className="text-[10px] text-muted-foreground leading-tight">{tr("Geo-fence attendance enabled")}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="sm" onClick={() => navigate(backDestination())}
             className="h-9 px-4 rounded-md text-slate-500 text-xs font-semibold hover:bg-slate-100">
-            Discard
+            {tr("Discard")}
           </Button>
           <Button size="sm" onClick={handleSubmit} disabled={loading}
             className="gradient-primary text-white border-0 rounded-md h-9 px-5 text-xs font-semibold shadow-sm hover:opacity-90 flex items-center gap-1.5">
@@ -457,24 +458,24 @@ export default function StaffBranchFormPage() {
         {/* Row 1: Name + Branch Type */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-x-5 gap-y-4">
           <div className="col-span-2 space-y-1.5">
-            <Label className={lbl}>Branch Name <span className="text-destructive">*</span></Label>
+            <Label className={lbl}>{tr("Branch Name")} <span className="text-destructive">*</span></Label>
             <Input
               value={formData.name}
               onChange={e => set("name", e.target.value)}
-              placeholder="Enter branch name"
+              placeholder={tr("Enter branch name")}
               className={inp}
             />
           </div>
 
           <div className="col-span-2 space-y-1.5">
             <Label className={lbl}>
-              Branch Type
+              {tr("Branch Type")}
               <button type="button" onClick={() => {
                 const basePath = location.pathname.includes("/staff/hrms") ? "/staff/hrms" : "/admin/hrms";
                 navigate(`${basePath}/staff/branches`);
               }}
                 className="ml-1.5 text-[9px] text-primary font-bold underline underline-offset-2 hover:opacity-80 normal-case">
-                Manage
+                {tr("Manage")}
               </button>
             </Label>
             <Select
@@ -482,10 +483,10 @@ export default function StaffBranchFormPage() {
               onValueChange={val => setSelectedBranchTypeId(val === "__none__" ? "" : val)}
             >
               <SelectTrigger className={inp}>
-                <SelectValue placeholder="*None" />
+                <SelectValue placeholder={tr("*None")} />
               </SelectTrigger>
               <SelectContent className="bg-white">
-                <SelectItem value="__none__">*None</SelectItem>
+                <SelectItem value="__none__">{tr("*None")}</SelectItem>
                 {branchTypes.map(bt => (
                   <SelectItem key={bt._id || bt.id} value={(bt._id || bt.id)!}>
                     {bt.name}
@@ -499,27 +500,27 @@ export default function StaffBranchFormPage() {
         {/* Row 1b: Quotation Types + Customers */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-x-5 gap-y-4">
           <div className="col-span-2 space-y-1.5">
-            <Label className={lbl}>Quotation Types</Label>
+            <Label className={lbl}>{tr("Quotation Types")}</Label>
             <MultiSelect
               options={quotationTypeOptions}
               selected={selectedQuotationTypeIds}
               onChange={setSelectedQuotationTypeIds}
-              placeholder="*None"
+              placeholder={tr("*None")}
               className={inp}
             />
           </div>
 
           <div className="col-span-2 space-y-1.5">
-            <Label className={lbl}>Customers</Label>
+            <Label className={lbl}>{tr("Customers")}</Label>
             <MultiSelect
               options={customerOptions}
               selected={selectedCustomerIds}
               onChange={setSelectedCustomerIds}
-              placeholder="No customers assigned"
+              placeholder={tr("No customers assigned")}
               className={inp}
             />
             <p className="text-[10px] text-muted-foreground">
-              These customers will be selectable in Quotation Maker for this branch's quotation type(s).
+              {tr("These customers will be selectable in Quotation Maker for this branch's quotation type(s).")}
             </p>
           </div>
         </div>
@@ -527,12 +528,12 @@ export default function StaffBranchFormPage() {
         {/* Row 1c: Branch supervisors */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-x-5 gap-y-4">
           <div className="col-span-2 space-y-1.5">
-            <Label className={lbl}>Branch Supervisors</Label>
+            <Label className={lbl}>{tr("Branch Supervisors")}</Label>
             <MultiSelect
               options={staffOptions}
               selected={selectedSupervisorIds}
               onChange={setSelectedSupervisorIds}
-              placeholder="No supervisor"
+              placeholder={tr("No supervisor")}
               className={inp}
             />
             <p className="text-[10px] text-muted-foreground">
@@ -545,20 +546,20 @@ export default function StaffBranchFormPage() {
         {/* Row 2: Status + Phone + Email */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-x-5 gap-y-4">
           <div className="space-y-1.5">
-            <Label className={lbl}>Status</Label>
+            <Label className={lbl}>{tr("Status")}</Label>
             <Select value={formData.status} onValueChange={val => set("status", val as "Active" | "Inactive")}>
               <SelectTrigger className={inp}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="bg-white">
-                <SelectItem value="Active">Active</SelectItem>
-                <SelectItem value="Inactive">Inactive</SelectItem>
+                <SelectItem value="Active">{tr("Active")}</SelectItem>
+                <SelectItem value="Inactive">{tr("Inactive")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <div className="space-y-1">
-            <Label className={lbl}>Phone</Label>
+            <Label className={lbl}>{tr("Phone")}</Label>
             <Input
               value={formData.phone}
               onChange={e => handlePhoneChange(e.target.value)}
@@ -573,7 +574,7 @@ export default function StaffBranchFormPage() {
           </div>
 
           <div className="col-span-2 space-y-1">
-            <Label className={lbl}>Email</Label>
+            <Label className={lbl}>{tr("Email")}</Label>
             <Input
               type="email"
               value={formData.email}
@@ -613,19 +614,19 @@ export default function StaffBranchFormPage() {
         <TabsContent value="address" className="m-0 p-5">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-x-5 gap-y-4">
             <div className="col-span-2 space-y-1.5">
-              <Label className={lbl}>Address Line 1</Label>
+              <Label className={lbl}>{tr("Address Line 1")}</Label>
               <Input value={formData.addressLine1} onChange={e => set("addressLine1", e.target.value)} className={inp} />
             </div>
             <div className="col-span-2 space-y-1.5">
-              <Label className={lbl}>Address Line 2</Label>
+              <Label className={lbl}>{tr("Address Line 2")}</Label>
               <Input value={formData.addressLine2} onChange={e => set("addressLine2", e.target.value)} className={inp} />
             </div>
             <div className="col-span-2 space-y-1.5">
-              <Label className={lbl}>Address Line 3</Label>
+              <Label className={lbl}>{tr("Address Line 3")}</Label>
               <Input value={formData.addressLine3} onChange={e => set("addressLine3", e.target.value)} className={inp} />
             </div>
             <div className="space-y-1.5">
-              <Label className={lbl}>State</Label>
+              <Label className={lbl}>{tr("State")}</Label>
               <StateSelect
                 value={formData.state}
                 onValueChange={val => setFormData(prev => ({ ...prev, state: val, city: "" }))}
@@ -633,7 +634,7 @@ export default function StaffBranchFormPage() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label className={lbl}>City / Town</Label>
+              <Label className={lbl}>{tr("City / Town")}</Label>
               <CitySelect
                 stateName={formData.state}
                 value={formData.city}
@@ -642,7 +643,7 @@ export default function StaffBranchFormPage() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label className={lbl}>Pin Code</Label>
+              <Label className={lbl}>{tr("Pin Code")}</Label>
               <Input value={formData.pincode} onChange={e => set("pincode", e.target.value.replace(/\D/g, "").slice(0, 6))}
                 inputMode="numeric" placeholder="360001" className={inp} />
             </div>
@@ -660,7 +661,7 @@ export default function StaffBranchFormPage() {
                   ? <ShieldCheck className="h-5 w-5 text-emerald-500" />
                   : <ShieldOff className="h-5 w-5 text-slate-400" />}
                 <div>
-                  <p className="text-sm font-bold text-[#1a1a1a]">Geo-Fence Attendance</p>
+                  <p className="text-sm font-bold text-[#1a1a1a]">{tr("Geo-Fence Attendance")}</p>
                   <p className="text-[10px] text-muted-foreground">
                     {formData.geoFenceEnabled
                       ? "Employees must be within radius to punch in"
@@ -680,7 +681,7 @@ export default function StaffBranchFormPage() {
 
                   {/* Location search */}
                   <div ref={locationRef} className="space-y-1.5 relative">
-                    <Label className={lbl}>Branch Location</Label>
+                    <Label className={lbl}>{tr("Branch Location")}</Label>
                     <div className="flex gap-2">
                       <div className="relative flex-1">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
@@ -688,7 +689,7 @@ export default function StaffBranchFormPage() {
                           value={locationSearch}
                           onChange={e => setLocationSearch(e.target.value)}
                           onKeyDown={e => e.key === "Enter" && searchLocation(locationSearch)}
-                          placeholder="Search city, area, landmark..."
+                          placeholder={tr("Search city, area, landmark...")}
                           className={`${inp} pl-8`}
                         />
                       </div>
@@ -696,13 +697,13 @@ export default function StaffBranchFormPage() {
                         onClick={() => searchLocation(locationSearch)} disabled={locationSearching}
                         className="h-10 px-3 rounded-xl border-slate-200 text-xs font-bold shrink-0 gap-1">
                         {locationSearching ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
-                        Search
+                        {tr("Search")}
                       </Button>
                       <Button type="button" size="sm" variant="outline"
                         onClick={useGPS} disabled={gettingGPS}
                         className="h-10 px-3 rounded-xl border-primary/30 text-primary hover:bg-primary/5 text-xs font-bold shrink-0 gap-1">
                         {gettingGPS ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Navigation className="h-3.5 w-3.5" />}
-                        GPS
+                        {tr("GPS")}
                       </Button>
                     </div>
 
@@ -740,12 +741,12 @@ export default function StaffBranchFormPage() {
                   {/* Lat / Lng */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <Label className={lbl}>Latitude</Label>
+                      <Label className={lbl}>{tr("Latitude")}</Label>
                       <Input value={String(formData.latitude ?? "")} onChange={e => onManualCoord("latitude", e.target.value)}
                         placeholder="23.022505" className={inp} type="number" step="any" />
                     </div>
                     <div className="space-y-1.5">
-                      <Label className={lbl}>Longitude</Label>
+                      <Label className={lbl}>{tr("Longitude")}</Label>
                       <Input value={String(formData.longitude ?? "")} onChange={e => onManualCoord("longitude", e.target.value)}
                         placeholder="72.571365" className={inp} type="number" step="any" />
                     </div>
@@ -753,7 +754,7 @@ export default function StaffBranchFormPage() {
 
                   {/* Radius presets */}
                   <div className="space-y-2.5">
-                    <Label className={lbl}>Allowed Radius</Label>
+                    <Label className={lbl}>{tr("Allowed Radius")}</Label>
                     <div className="flex flex-wrap gap-2">
                       {RADIUS_PRESETS.map(p => (
                         <button key={p.label} type="button" onClick={() => onPreset(String(p.value))}
@@ -770,7 +771,7 @@ export default function StaffBranchFormPage() {
                     {radiusPreset === "-1" && (
                       <div className="flex items-center gap-2">
                         <Input value={customRadius} onChange={e => onCustomRadius(e.target.value)}
-                          placeholder="Enter value" type="number" min="1"
+                          placeholder={tr("Enter value")} type="number" min="1"
                           className="h-9 rounded-xl border-slate-200 text-sm w-32" />
                         <div className="flex rounded-lg overflow-hidden border border-slate-200">
                           {(["m", "km"] as const).map(u => (
@@ -789,7 +790,7 @@ export default function StaffBranchFormPage() {
                       <div className="flex items-center gap-2 p-3 rounded-xl bg-emerald-50 border border-emerald-100">
                         <ShieldCheck className="h-4 w-4 text-emerald-500 shrink-0" />
                         <p className="text-[11px] font-semibold text-emerald-700">
-                          Employees must be within <span className="font-black">{radiusSummary}</span> of this branch to punch in.
+                          {tr("Employees must be within")} <span className="font-black">{radiusSummary}</span> {tr("of this branch to punch in.")}
                         </p>
                       </div>
                     )}
@@ -799,11 +800,11 @@ export default function StaffBranchFormPage() {
                 {/* Right — Google Maps */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <Label className={lbl}>Map Preview</Label>
+                    <Label className={lbl}>{tr("Map Preview")}</Label>
                     {googleMapsLink && (
                       <a href={googleMapsLink} target="_blank" rel="noopener noreferrer"
                         className="text-[10px] text-primary font-bold hover:opacity-80">
-                        Open in Google Maps ↗
+                        {tr("Open in Google Maps ↗")}
                       </a>
                     )}
                   </div>
@@ -812,7 +813,7 @@ export default function StaffBranchFormPage() {
                     <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-sm">
                       <iframe
                         key={`${lat}-${lng}`}
-                        title="Branch Location"
+                        title={tr("Branch Location")}
                         width="100%"
                         height="420"
                         style={{ border: 0, display: "block" }}
@@ -828,8 +829,8 @@ export default function StaffBranchFormPage() {
                         <MapPin className="h-7 w-7 text-slate-300" />
                       </div>
                       <div>
-                        <p className="text-sm font-bold text-slate-400">No location selected</p>
-                        <p className="text-[11px] text-slate-400 mt-1">Search an address or use GPS to pin the branch location.</p>
+                        <p className="text-sm font-bold text-slate-400">{tr("No location selected")}</p>
+                        <p className="text-[11px] text-slate-400 mt-1">{tr("Search an address or use GPS to pin the branch location.")}</p>
                       </div>
                     </div>
                   )}

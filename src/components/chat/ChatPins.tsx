@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { chatService } from "@/api/services/chat.service";
 import { attachmentSummary, type ChatPerson } from "@/components/chat/MessageExtras";
 import type { ChatAttachment } from "@/components/chat/ChatAttachments";
+import { tr } from "@/lib/i18nText";
 
 export interface PinnedLike {
   _id: string;
@@ -57,7 +58,7 @@ export const PinnedBar = ({
           onJump(current._id);
           setIndex((i + 1) % pins.length);
         }}
-        title="Go to the pinned message"
+        title={tr("Go to the pinned message")}
         aria-label={`Pinned message: ${snippet(current)}`}
       >
         <Pin className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -70,10 +71,10 @@ export const PinnedBar = ({
         type="button"
         onClick={() => onUnpin(current)}
         className="flex shrink-0 items-center gap-1 rounded px-1.5 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
-        title="Unpin"
-        aria-label="Unpin"
+        title={tr("Unpin")}
+        aria-label={tr("Unpin")}
       >
-        <PinOff className="h-3.5 w-3.5" /> Unpin
+        <PinOff className="h-3.5 w-3.5" /> {tr("Unpin")}
       </button>
     </div>
   );
@@ -123,9 +124,9 @@ export const StarredMessagesDialog = ({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Star className="h-4 w-4" /> Starred messages
+            <Star className="h-4 w-4" /> {tr("Starred messages")}
           </DialogTitle>
-          <DialogDescription>Only you can see what you starred.</DialogDescription>
+          <DialogDescription>{tr("Only you can see what you starred.")}</DialogDescription>
         </DialogHeader>
         <div className="max-h-[360px] overflow-y-auto">
           {list === null ? (
@@ -135,7 +136,7 @@ export const StarredMessagesDialog = ({
           ) : error ? (
             <p className="p-4 text-center text-sm text-destructive">{error}</p>
           ) : list.length === 0 ? (
-            <p className="p-4 text-center text-sm text-muted-foreground">No starred messages in this chat. Use Star in a message's menu.</p>
+            <p className="p-4 text-center text-sm text-muted-foreground">{tr("No starred messages in this chat. Use Star in a message's menu.")}</p>
           ) : (
             <ul className="space-y-1 pr-2">
               {list.map((m) => (

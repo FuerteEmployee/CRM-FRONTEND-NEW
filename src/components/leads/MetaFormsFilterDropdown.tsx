@@ -7,6 +7,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
+import { tr } from "@/lib/i18nText";
 
 interface MetaFormsFilterDropdownProps {
   forms: { id: string; name: string }[];
@@ -36,12 +37,12 @@ export const MetaFormsFilterDropdown = ({ forms, value, onChange }: MetaFormsFil
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-56">
         <DropdownMenuItem className="justify-between cursor-pointer" onSelect={() => onChange("all")}>
-          All Leads
+          {tr("All Leads")}
           {value === "all" && <Check className="h-3.5 w-3.5" />}
         </DropdownMenuItem>
         {forms.length === 0 ? (
           <div className="px-2 py-3 text-xs text-slate-400 text-center">
-            No leads imported from a Meta form yet.
+            {tr("No leads imported from a Meta form yet.")}
           </div>
         ) : (
           forms.map((form) => (

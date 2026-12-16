@@ -18,6 +18,7 @@ import {
   formatDateTime,
   isSocialPlatform,
 } from "@/components/social/SocialShared";
+import { tr } from "@/lib/i18nText";
 
 const ACTION_OPTIONS = [
   { value: "all", label: "All Actions" },
@@ -112,7 +113,7 @@ export function SocialActivityTable({
                   setPage(1);
                 }}
               >
-                <SelectTrigger className="w-full sm:w-[190px]" aria-label="Action">
+                <SelectTrigger className="w-full sm:w-[190px]" aria-label={tr("Action")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -124,7 +125,7 @@ export function SocialActivityTable({
                 </SelectContent>
               </Select>
               <Input
-                placeholder="Filter by Employee ID..."
+                placeholder={tr("Filter by Employee ID...")}
                 value={employeeId}
                 onChange={(e) => {
                   setEmployeeId(e.target.value);
@@ -170,12 +171,12 @@ export function SocialActivityTable({
               <table className="w-full min-w-[820px] text-sm">
                 <thead className="bg-muted/40">
                   <tr className="border-b text-left text-xs text-muted-foreground">
-                    <th className="p-3 font-medium">Time</th>
-                    <th className="p-3 font-medium">Employee / Actor</th>
-                    <th className="p-3 font-medium">Action</th>
-                    <th className="p-3 font-medium">Platform</th>
-                    <th className="p-3 font-medium">Source</th>
-                    <th className="p-3 font-medium">Description</th>
+                    <th className="p-3 font-medium">{tr("Time")}</th>
+                    <th className="p-3 font-medium">{tr("Employee / Actor")}</th>
+                    <th className="p-3 font-medium">{tr("Action")}</th>
+                    <th className="p-3 font-medium">{tr("Platform")}</th>
+                    <th className="p-3 font-medium">{tr("Source")}</th>
+                    <th className="p-3 font-medium">{tr("Description")}</th>
                   </tr>
                 </thead>
                 <tbody>

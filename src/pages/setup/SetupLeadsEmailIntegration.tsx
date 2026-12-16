@@ -9,6 +9,7 @@ import { Mail, Loader2, CheckCircle2 } from "lucide-react";
 import { useSettings } from "@/context/SettingsContext";
 import { settingsService } from "@/api/services/settings.service";
 import { useToast } from "@/hooks/use-toast";
+import { tr } from "@/lib/i18nText";
 
 export default function SetupLeadsEmailIntegration() {
   const { getSetting, refreshSettings } = useSettings();
@@ -42,10 +43,10 @@ export default function SetupLeadsEmailIntegration() {
         ],
       });
       await refreshSettings();
-      toast({ title: "Success", description: "Lead email integration settings saved successfully" });
+      toast({ title: tr("Success"), description: tr("Lead email integration settings saved successfully") });
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error?.response?.data?.message || "Failed to save configuration",
         variant: "destructive",
       });
@@ -58,30 +59,30 @@ export default function SetupLeadsEmailIntegration() {
     <DashboardLayout>
       <div className="space-y-5 max-w-2xl">
         <div>
-          <h1 className="text-xl font-bold">Email Integration</h1>
+          <h1 className="text-xl font-bold">{tr("Email Integration")}</h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Automatically create leads from incoming emails.
+            {tr("Automatically create leads from incoming emails.")}
           </p>
         </div>
         <Card>
           <CardHeader>
             <CardTitle className="text-sm flex items-center gap-2">
               <Mail className="h-4 w-4" />
-              IMAP Configuration
+              {tr("IMAP Configuration")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label>IMAP Host</Label>
+                <Label>{tr("IMAP Host")}</Label>
                 <Input
                   value={imapHost}
                   onChange={(e) => setImapHost(e.target.value)}
-                  placeholder="imap.example.com"
+                  placeholder={tr("imap.example.com")}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>Port</Label>
+                <Label>{tr("Port")}</Label>
                 <Input
                   value={imapPort}
                   onChange={(e) => setImapPort(e.target.value)}
@@ -91,7 +92,7 @@ export default function SetupLeadsEmailIntegration() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label>Username</Label>
+                <Label>{tr("Username")}</Label>
                 <Input
                   value={imapUsername}
                   onChange={(e) => setImapUsername(e.target.value)}
@@ -99,7 +100,7 @@ export default function SetupLeadsEmailIntegration() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>Password</Label>
+                <Label>{tr("Password")}</Label>
                 <Input
                   type="password"
                   value={imapPassword}
@@ -110,12 +111,12 @@ export default function SetupLeadsEmailIntegration() {
             </div>
             <div className="flex items-center gap-2 pt-1">
               <Switch checked={enableSsl} onCheckedChange={setEnableSsl} />
-              <Label>Enable SSL</Label>
+              <Label>{tr("Enable SSL")}</Label>
             </div>
             <div className="pt-2">
               <Button onClick={handleSave} disabled={isSaving} size="sm">
                 {isSaving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <CheckCircle2 className="h-4 w-4 mr-2" />}
-                Save Configuration
+                {tr("Save Configuration")}
               </Button>
             </div>
           </CardContent>

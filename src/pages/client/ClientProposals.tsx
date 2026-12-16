@@ -4,6 +4,7 @@ import { Search, FileText, Filter, MoreHorizontal, Send } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { tr } from "@/lib/i18nText";
 
 const proposals = [
   {
@@ -30,10 +31,10 @@ export default function ClientProposals() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div className="space-y-1">
           <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
-            Proposals
+            {tr("Proposals")}
           </h1>
           <p className="text-muted-foreground text-sm font-medium">
-            Review and respond to project proposals.
+            {tr("Review and respond to project proposals.")}
           </p>
         </div>
       </div>
@@ -66,16 +67,16 @@ export default function ClientProposals() {
             <div className="absolute flex flex-col items-center">
               <span className="text-2xl font-black text-slate-800">25%</span>
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                Open
+                {tr("Open")}
               </span>
             </div>
           </div>
           <div className="text-center space-y-1">
             <p className="text-sm font-black text-slate-800">
-              Proposals by Status
+              {tr("Proposals by Status")}
             </p>
             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-              New Proposals Awaiting Review
+              {tr("New Proposals Awaiting Review")}
             </p>
           </div>
         </Card>
@@ -86,7 +87,7 @@ export default function ClientProposals() {
               <div className="relative w-full group">
                 <Search className="absolute left-3.5 top-3 h-4 w-4 text-slate-400 group-focus-within:text-primary transition-colors" />
                 <Input
-                  placeholder="Search proposals..."
+                  placeholder={tr("Search proposals...")}
                   className="pl-10 h-10 border-slate-100 rounded-xl bg-slate-50/50 focus:bg-white focus:ring-4 focus:ring-primary/5 transition-all"
                 />
               </div>
@@ -96,7 +97,7 @@ export default function ClientProposals() {
                 className="h-10 rounded-xl border-slate-100 text-muted-foreground gap-2 font-bold whitespace-nowrap"
               >
                 <Filter className="h-3.5 w-3.5" />
-                Filter
+                {tr("Filter")}
               </Button>
             </div>
 
@@ -104,12 +105,12 @@ export default function ClientProposals() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Proposal #</TableHead>
-                    <TableHead>Subject</TableHead>
-                    <TableHead>Amount</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Open Till</TableHead>
-                    <TableHead className="text-right">Status</TableHead>
+                    <TableHead>{tr("Proposal #")}</TableHead>
+                    <TableHead>{tr("Subject")}</TableHead>
+                    <TableHead>{tr("Amount")}</TableHead>
+                    <TableHead>{tr("Date")}</TableHead>
+                    <TableHead>{tr("Open Till")}</TableHead>
+                    <TableHead className="text-right">{tr("Status")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

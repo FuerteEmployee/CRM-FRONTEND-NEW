@@ -57,6 +57,7 @@ import {
   isAfter,
   isToday,
 } from "date-fns";
+import { tr } from "@/lib/i18nText";
 
 
 const isPdf = (url?: string) => url?.toLowerCase().endsWith('.pdf');
@@ -120,7 +121,7 @@ export default function StaffViewPage() {
         setUser(userData);
         setStores(storesData.data || []);
       } catch (err: any) {
-        toast({ title: "Error", description: "Failed to load employee details", variant: "destructive" });
+        toast({ title: tr("Error"), description: tr("Failed to load employee details"), variant: "destructive" });
         const basePath = location.pathname.includes("/staff/hrms") ? "/staff/hrms" : "/admin/hrms";
         navigate(`${basePath}/staff/users`);
       } finally {
@@ -244,8 +245,8 @@ export default function StaffViewPage() {
     link.click();
   };
 
-  if (isLoading) return <div className="flex items-center justify-center min-h-[400px]">Loading profile...</div>;
-  if (!user) return <div className="p-8 text-center">User not found</div>;
+  if (isLoading) return <div className="flex items-center justify-center min-h-[400px]">{tr("Loading profile...")}</div>;
+  if (!user) return <div className="p-8 text-center">{tr("User not found")}</div>;
 
   const resolvedStoreName = typeof user.storeId === 'object'
     ? (user.storeId as any)?.name ?? stores.find(s => s.id === ((user.storeId as any)?._id || (user.storeId as any)?.id))?.name
@@ -264,16 +265,16 @@ export default function StaffViewPage() {
           </Button>
           <div>
             <h1 className="text-lg font-semibold text-slate-900 tracking-tight flex items-center gap-2">
-              Employee Profile
+              {tr("Employee Profile")}
             </h1>
-            <p className="text-[13px] font-medium text-slate-500">Viewing detailed record for {user.name}</p>
+            <p className="text-[13px] font-medium text-slate-500">{tr("Viewing detailed record for")} {user.name}</p>
           </div>
         </div>
         <Button size="sm" className="rounded-md gradient-primary font-medium shadow-sm flex items-center gap-2 h-9 px-5" onClick={() => {
           const basePath = location.pathname.includes("/staff/hrms") ? "/staff/hrms" : "/admin/hrms";
           navigate(`${basePath}/staff/users/edit/${user.id}`);
         }}>
-          <Edit2 className="h-3.5 w-3.5" /> Edit Profile
+          <Edit2 className="h-3.5 w-3.5" /> {tr("Edit Profile")}
         </Button>
       </div>
 
@@ -334,14 +335,14 @@ export default function StaffViewPage() {
               <div className="flex items-center gap-3 text-left">
                 <div className="h-8 w-8 rounded-md bg-slate-50 flex items-center justify-center text-slate-400"><Mail className="h-4 w-4" /></div>
                 <div>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Email</p>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{tr("Email")}</p>
                   <p className="text-sm font-medium text-slate-700">{user.email}</p>
                 </div>
               </div>
               <div className="flex items-center gap-3 text-left">
                 <div className="h-8 w-8 rounded-md bg-slate-50 flex items-center justify-center text-slate-400"><Phone className="h-4 w-4" /></div>
                 <div>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Mobile</p>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{tr("Mobile")}</p>
                   <WhatsAppQuickChat phone={user.mobile} data={{ customer_name: user.name }} />
                 </div>
               </div>
@@ -357,7 +358,7 @@ export default function StaffViewPage() {
               <div className="space-y-4">
                 <h3 className="text-sm font-semibold text-slate-800 flex items-center gap-2">
                   <div className="h-7 w-7 rounded-md bg-primary/10 text-primary flex items-center justify-center"><Users className="h-3.5 w-3.5" /></div>
-                  Personal & Identity
+                  {tr("Personal & Identity")}
                 </h3>
                 <div className="space-y-4 pl-9">
                   <InfoItem label="Gender" value={user.gender} />
@@ -370,7 +371,7 @@ export default function StaffViewPage() {
               <div className="space-y-4">
                 <h3 className="text-sm font-semibold text-slate-800 flex items-center gap-2">
                   <div className="h-7 w-7 rounded-md bg-emerald-100 text-emerald-600 flex items-center justify-center"><Zap className="h-3.5 w-3.5" /></div>
-                  Employment Record
+                  {tr("Employment Record")}
                 </h3>
                 <div className="space-y-4 pl-9">
                   <InfoItem label="Employee ID" value={user.id?.substring(0, 8).toUpperCase()} />
@@ -385,7 +386,7 @@ export default function StaffViewPage() {
             <div className="space-y-4 pb-10 border-b border-slate-100">
               <h3 className="text-sm font-semibold text-slate-800 flex items-center gap-2">
                 <div className="h-7 w-7 rounded-md bg-amber-100 text-amber-600 flex items-center justify-center"><FileIcon className="h-3.5 w-3.5" /></div>
-                Legal Documents
+                {tr("Legal Documents")}
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pl-9">
                 {user.legalDocuments?.panUrl && (
@@ -397,15 +398,15 @@ export default function StaffViewPage() {
 
                       <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center gap-2 backdrop-blur-[1px]">
                         <Button size="sm" variant="secondary" className="h-7 rounded-md text-[10px] font-bold px-3" onClick={() => setPreviewUrl(getFileUrl(user.legalDocuments?.panUrl))}>
-                          <Eye className="h-3 w-3 mr-1" /> Preview
+                          <Eye className="h-3 w-3 mr-1" /> {tr("Preview")}
                         </Button>
                         <Button size="sm" variant="secondary" className="h-7 rounded-md text-[10px] font-bold px-3" onClick={() => handleDownload(user.legalDocuments?.panUrl!, `PAN_${user.name?.replace(/\s+/g, '_')}`)}>
-                          <Download className="h-3 w-3 mr-1" /> Download
+                          <Download className="h-3 w-3 mr-1" /> {tr("Download")}
                         </Button>
                       </div>
                     </div>
                     <div className="text-center">
-                      <p className="text-[9px] font-semibold text-slate-400 uppercase tracking-wider">PAN Card</p>
+                      <p className="text-[9px] font-semibold text-slate-400 uppercase tracking-wider">{tr("PAN Card")}</p>
                       <p className="text-[10px] font-bold text-slate-700">{user.legalDocuments.panNumber}</p>
                     </div>
                   </div>
@@ -419,15 +420,15 @@ export default function StaffViewPage() {
 
                       <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center gap-2 backdrop-blur-[1px]">
                         <Button size="sm" variant="secondary" className="h-7 rounded-md text-[10px] font-bold px-3" onClick={() => setPreviewUrl(getFileUrl(user.legalDocuments?.aadhaarUrl))}>
-                          <Eye className="h-3 w-3 mr-1" /> Preview
+                          <Eye className="h-3 w-3 mr-1" /> {tr("Preview")}
                         </Button>
                         <Button size="sm" variant="secondary" className="h-7 rounded-md text-[10px] font-bold px-3" onClick={() => handleDownload(user.legalDocuments?.aadhaarUrl!, `Aadhaar_${user.name?.replace(/\s+/g, '_')}`)}>
-                          <Download className="h-3 w-3 mr-1" /> Download
+                          <Download className="h-3 w-3 mr-1" /> {tr("Download")}
                         </Button>
                       </div>
                     </div>
                     <div className="text-center">
-                      <p className="text-[9px] font-semibold text-slate-400 uppercase tracking-wider">Aadhaar Card</p>
+                      <p className="text-[9px] font-semibold text-slate-400 uppercase tracking-wider">{tr("Aadhaar Card")}</p>
                       <p className="text-[10px] font-bold text-slate-700">{user.legalDocuments.aadhaarNumber}</p>
                     </div>
                   </div>
@@ -440,16 +441,16 @@ export default function StaffViewPage() {
                       </div>
                       <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center gap-2 backdrop-blur-[1px]">
                         <Button size="sm" variant="secondary" className="h-7 rounded-md text-[10px] font-bold px-3" onClick={() => setPreviewUrl(getFileUrl(user.legalDocuments?.passportPhotoUrl))}>
-                          <Eye className="h-3 w-3 mr-1" /> Preview
+                          <Eye className="h-3 w-3 mr-1" /> {tr("Preview")}
                         </Button>
                         <Button size="sm" variant="secondary" className="h-7 rounded-md text-[10px] font-bold px-3" onClick={() => handleDownload(user.legalDocuments?.passportPhotoUrl!, `PassportPhoto_${user.name?.replace(/\s+/g, '_')}`)}>
-                          <Download className="h-3 w-3 mr-1" /> Download
+                          <Download className="h-3 w-3 mr-1" /> {tr("Download")}
                         </Button>
                       </div>
                     </div>
                     <div className="text-center">
-                      <p className="text-[9px] font-semibold text-slate-400 uppercase tracking-wider">Passport Photo</p>
-                      <p className="text-[10px] font-bold text-slate-700">Official ID Photo</p>
+                      <p className="text-[9px] font-semibold text-slate-400 uppercase tracking-wider">{tr("Passport Photo")}</p>
+                      <p className="text-[10px] font-bold text-slate-700">{tr("Official ID Photo")}</p>
                     </div>
                   </div>
                 )}
@@ -460,7 +461,7 @@ export default function StaffViewPage() {
             <div className="space-y-4 pb-10 border-b border-slate-100">
               <h3 className="text-sm font-semibold text-slate-800 flex items-center gap-2">
                 <div className="h-7 w-7 rounded-md bg-blue-100 text-blue-600 flex items-center justify-center"><CreditCard className="h-3.5 w-3.5" /></div>
-                Bank Account Information
+                {tr("Bank Account Information")}
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pl-9">
                 <InfoItem label="Bank Name" value={user.bankInfo?.bankName} />
@@ -475,10 +476,10 @@ export default function StaffViewPage() {
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold text-slate-800 flex items-center gap-2">
                   <div className="h-7 w-7 rounded-md bg-emerald-100 text-emerald-600 flex items-center justify-center"><Banknote className="h-3.5 w-3.5" /></div>
-                  Salary Configuration
+                  {tr("Salary Configuration")}
                 </h3>
                 <div className="text-right">
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Total CTC</p>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{tr("Total CTC")}</p>
                   <p className="text-xl font-bold text-emerald-600">₹{user.salaryAmount?.toLocaleString("en-IN")}</p>
                 </div>
               </div>
@@ -492,7 +493,7 @@ export default function StaffViewPage() {
                 <div className="space-y-4">
                   <div className="flex items-center gap-2 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                     <div className="h-4 w-1 rounded-full bg-primary/40" />
-                    Salary Breakdown
+                    {tr("Salary Breakdown")}
                   </div>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
                     <InfoItem label="Basic Salary" value={renderSalaryValue(user.salaryConfig?.basic, user.salaryAmount)} />
@@ -538,7 +539,7 @@ export default function StaffViewPage() {
               className="h-7 px-2.5 rounded-xl text-xs gap-1.5"
               onClick={() => setAttView("list")}
             >
-              <List className="h-3.5 w-3.5" /> List
+              <List className="h-3.5 w-3.5" /> {tr("List")}
             </Button>
             <Button
               variant={attView === "calendar" ? "default" : "ghost"}
@@ -546,12 +547,12 @@ export default function StaffViewPage() {
               className="h-7 px-2.5 rounded-xl text-xs gap-1.5"
               onClick={() => setAttView("calendar")}
             >
-              <LayoutGrid className="h-3.5 w-3.5" /> Calendar
+              <LayoutGrid className="h-3.5 w-3.5" /> {tr("Calendar")}
             </Button>
           </div>
           <Button onClick={handleAttExport} disabled={!fullAttHistory.length}
             size="sm" className="rounded-2xl font-bold text-xs gap-2 h-9 px-4">
-            <Download className="h-3.5 w-3.5" /> Export CSV
+            <Download className="h-3.5 w-3.5" /> {tr("Export CSV")}
           </Button>
         </div>
 
@@ -574,9 +575,9 @@ export default function StaffViewPage() {
           <div className="bg-white rounded-2xl border border-border/40 p-5 shadow-sm">
             <div className="flex items-center justify-between mb-3">
               <div>
-                <p className="text-sm font-semibold text-foreground">Attendance Rate</p>
+                <p className="text-sm font-semibold text-foreground">{tr("Attendance Rate")}</p>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  {attStats.present} of {attStats.present + attStats.absent} days present
+                  {attStats.present} of {attStats.present + attStats.absent} {tr("days present")}
                 </p>
               </div>
               <p className="text-xl font-bold text-emerald-600">
@@ -609,7 +610,7 @@ export default function StaffViewPage() {
           <div className="bg-white rounded-2xl border border-border/40 shadow-sm overflow-hidden">
             <div className="flex items-center gap-3 px-5 py-4 border-b border-border/40">
               <LayoutGrid className="h-4 w-4 text-primary" />
-              <p className="text-sm font-semibold text-foreground">Monthly Calendar</p>
+              <p className="text-sm font-semibold text-foreground">{tr("Monthly Calendar")}</p>
               <span className="text-xs text-muted-foreground ml-auto">{format(attMonth, "MMMM yyyy")}</span>
             </div>
             {attLoading ? (
@@ -713,7 +714,7 @@ export default function StaffViewPage() {
         <div className="bg-white rounded-2xl border border-border/40 shadow-sm overflow-hidden">
           <div className="flex items-center gap-3 px-5 py-4 border-b border-border/40">
             <Calendar className="h-4 w-4 text-primary" />
-            <p className="text-sm font-semibold text-foreground">Daily Records</p>
+            <p className="text-sm font-semibold text-foreground">{tr("Daily Records")}</p>
             <span className="text-xs text-muted-foreground ml-auto">{format(attMonth, "MMMM yyyy")} · {fullAttHistory.length} entries</span>
           </div>
 
@@ -726,7 +727,7 @@ export default function StaffViewPage() {
           ) : fullAttHistory.length === 0 ? (
             <div className="flex flex-col items-center py-16 text-center px-6">
               <Calendar className="h-10 w-10 text-muted-foreground/20 mb-2" />
-              <p className="text-sm text-muted-foreground">No records for this month</p>
+              <p className="text-sm text-muted-foreground">{tr("No records for this month")}</p>
             </div>
           ) : (
             <div className="divide-y divide-border/30">
@@ -769,13 +770,13 @@ export default function StaffViewPage() {
                         </span>
                         {day.lateMinutes > 0 && (
                           <span className="text-[10px] font-medium text-orange-500">
-                            +{Math.floor(day.lateMinutes / 60) > 0 ? `${Math.floor(day.lateMinutes / 60)}h ` : ""}{day.lateMinutes % 60}m late
+                            +{Math.floor(day.lateMinutes / 60) > 0 ? `${Math.floor(day.lateMinutes / 60)}h ` : ""}{day.lateMinutes % 60}{tr("m late")}
                           </span>
                         )}
                       </div>
 
                       {isAbsent ? (
-                        <p className="text-[11px] text-slate-400">No attendance recorded</p>
+                        <p className="text-[11px] text-slate-400">{tr("No attendance recorded")}</p>
                       ) : (
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
                           {punchIn && (
@@ -795,7 +796,7 @@ export default function StaffViewPage() {
                             </span>
                           )}
                           {!punchOut && punchIn && (
-                            <span className="text-[11px] text-muted-foreground/50 italic">Not punched out</span>
+                            <span className="text-[11px] text-muted-foreground/50 italic">{tr("Not punched out")}</span>
                           )}
                           {/* Additional sessions (Session 2+) */}
                           {(day.sessions || []).map((s: any) => (
@@ -808,7 +809,7 @@ export default function StaffViewPage() {
                               <LogIn className="h-3 w-3" />
                               S{s.sessionNumber} {fmtTime(s.punchIn?.time) || "--"}
                               <span className="opacity-30">→</span>
-                              {s.punchOut?.time ? fmtTime(s.punchOut.time) : <span className="text-emerald-500">Live</span>}
+                              {s.punchOut?.time ? fmtTime(s.punchOut.time) : <span className="text-emerald-500">{tr("Live")}</span>}
                             </span>
                           ))}
                         </div>
@@ -839,7 +840,7 @@ export default function StaffViewPage() {
                             onError={e => (e.currentTarget.src = avatarUrl)}
                           />
                         </div>
-                        <span className="text-[8px] font-medium text-muted-foreground uppercase tracking-wide">In</span>
+                        <span className="text-[8px] font-medium text-muted-foreground uppercase tracking-wide">{tr("In")}</span>
                       </div>
                       {/* Punch Out selfie */}
                       <div className="flex flex-col items-center gap-0.5">
@@ -853,7 +854,7 @@ export default function StaffViewPage() {
                             onError={e => (e.currentTarget.src = avatarUrl)}
                           />
                         </div>
-                        <span className="text-[8px] font-medium text-muted-foreground uppercase tracking-wide">Out</span>
+                        <span className="text-[8px] font-medium text-muted-foreground uppercase tracking-wide">{tr("Out")}</span>
                       </div>
                     </div>
                   </div>
@@ -878,7 +879,7 @@ export default function StaffViewPage() {
               <iframe
                 src={`${previewUrl}#toolbar=0`}
                 className="w-full h-full max-w-5xl rounded-md bg-white shadow-2xl border-0"
-                title="PDF Preview"
+                title={tr("PDF Preview")}
               />
             ) : (
               <img src={previewUrl} alt="Preview" className="max-w-full max-h-full object-contain shadow-2xl rounded-md" />

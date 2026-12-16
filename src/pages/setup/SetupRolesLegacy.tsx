@@ -19,6 +19,7 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { hasQuotationApproval, QUOTATION_APPROVE_PERMISSION } from "@/lib/quotationApproval";
 import { hasPurchaseOrders, PURCHASE_ORDERS_PERMISSION } from "@/lib/purchaseOrders";
 import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { tr } from "@/lib/i18nText";
 
 interface Permission {
   feature: string;
@@ -260,12 +261,12 @@ export default function SetupRolesLegacy() {
     mutationFn: (data: any) => staffService.createRole(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["roles"] });
-      toast({ title: "Success", description: "Role created successfully" });
+      toast({ title: tr("Success"), description: tr("Role created successfully") });
       setView("list");
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message || "Failed to create role",
         variant: "destructive",
       });
@@ -277,12 +278,12 @@ export default function SetupRolesLegacy() {
       staffService.updateRole(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["roles"] });
-      toast({ title: "Success", description: "Role updated successfully" });
+      toast({ title: tr("Success"), description: tr("Role updated successfully") });
       setView("list");
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message || "Failed to update role",
         variant: "destructive",
       });
@@ -293,11 +294,11 @@ export default function SetupRolesLegacy() {
     mutationFn: (id: string) => staffService.deleteRole(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["roles"] });
-      toast({ title: "Success", description: "Role removed successfully" });
+      toast({ title: tr("Success"), description: tr("Role removed successfully") });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message || "Failed to remove role",
         variant: "destructive",
       });
@@ -310,10 +311,10 @@ export default function SetupRolesLegacy() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["roles"] });
-      toast({ title: "Deleted", description: "Selected items deleted successfully." });
+      toast({ title: tr("Deleted"), description: tr("Selected items deleted successfully.") });
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message || "Failed to delete selected items", variant: "destructive" });
+      toast({ title: tr("Error"), description: error.message || "Failed to delete selected items", variant: "destructive" });
     },
   });
 
@@ -388,8 +389,8 @@ export default function SetupRolesLegacy() {
   const handleSave = () => {
     if (!formData.name) {
       toast({
-        title: "Error",
-        description: "Role name is required",
+        title: tr("Error"),
+        description: tr("Role name is required"),
         variant: "destructive",
       });
       return;
@@ -438,21 +439,21 @@ export default function SetupRolesLegacy() {
             ) : (
               <Save className="h-4 w-4 mr-2" />
             )}
-            Save
+            {tr("Save")}
           </Button>
         </div>
 
         <div className="bg-white border rounded-lg p-6 shadow-sm space-y-6">
           <div className="space-y-2">
             <label className="text-sm font-semibold text-foreground">
-              <span className="text-red-500 mr-1">*</span>Role Name
+              <span className="text-red-500 mr-1">*</span>{tr("Role Name")}
             </label>
             <Input
               value={formData.name}
               onChange={(e) =>
                 setFormData({ ...formData, name: e.target.value })
               }
-              placeholder="Enter role name"
+              placeholder={tr("Enter role name")}
               className="max-w-md h-10 border-blue-400 focus:ring-blue-500"
               disabled={
                 currentRole
@@ -464,12 +465,10 @@ export default function SetupRolesLegacy() {
 
           <div className="space-y-2">
             <label className="text-sm font-semibold text-foreground">
-              Default Landing Module
+              {tr("Default Landing Module")}
             </label>
             <p className="text-xs text-muted-foreground">
-              Where staff with this role land right after logging in. Add as many as you like, in priority
-              order — a staff member lands on the first one they actually have permission to view (falling
-              through the list if their own overrides restrict an earlier pick).
+              {tr("Where staff with this role land right after logging in. Add as many as you like, in priority order — a staff member lands on the first one they actually have permission to view (falling through the list if their own overrides restrict an earlier pick).")}
             </p>
 
             {(() => {
@@ -501,7 +500,7 @@ export default function SetupRolesLegacy() {
                             onClick={() => handleMoveDefaultModule(index, -1)}
                             disabled={!canEditRole || index === 0}
                             className="p-1 rounded hover:bg-gray-200 disabled:opacity-30 disabled:hover:bg-transparent"
-                            aria-label="Move up"
+                            aria-label={tr("Move up")}
                           >
                             <ChevronUp className="h-4 w-4" />
                           </button>
@@ -510,7 +509,7 @@ export default function SetupRolesLegacy() {
                             onClick={() => handleMoveDefaultModule(index, 1)}
                             disabled={!canEditRole || index === formData.default_modules.length - 1}
                             className="p-1 rounded hover:bg-gray-200 disabled:opacity-30 disabled:hover:bg-transparent"
-                            aria-label="Move down"
+                            aria-label={tr("Move down")}
                           >
                             <ChevronDown className="h-4 w-4" />
                           </button>
@@ -519,7 +518,7 @@ export default function SetupRolesLegacy() {
                             onClick={() => handleRemoveDefaultModule(index)}
                             disabled={!canEditRole}
                             className="p-1 rounded hover:bg-red-100 text-red-600 disabled:opacity-30 disabled:hover:bg-transparent"
-                            aria-label="Remove"
+                            aria-label={tr("Remove")}
                           >
                             <X className="h-4 w-4" />
                           </button>
@@ -528,7 +527,7 @@ export default function SetupRolesLegacy() {
                     })}
                     {formData.default_modules.length === 0 && (
                       <p className="text-xs text-muted-foreground italic">
-                        No modules picked — staff will land on Dashboard by default.
+                        {tr("No modules picked — staff will land on Dashboard by default.")}
                       </p>
                     )}
                   </div>
@@ -539,7 +538,7 @@ export default function SetupRolesLegacy() {
                     disabled={!canEditRole || addableOptions.length === 0}
                   >
                     <SelectTrigger className="max-w-md h-10 border-blue-400 focus:ring-blue-500">
-                      <SelectValue placeholder="Add a module to the priority list..." />
+                      <SelectValue placeholder={tr("Add a module to the priority list...")} />
                     </SelectTrigger>
                     <SelectContent>
                       {addableOptions.map((opt) => (
@@ -562,7 +561,7 @@ export default function SetupRolesLegacy() {
                     features
                   </TableHead>
                   <TableHead>
-                    Capabilities
+                    {tr("Capabilities")}
                   </TableHead>
                 </TableRow>
               </TableHeader>
@@ -652,7 +651,7 @@ export default function SetupRolesLegacy() {
             <div className="flex flex-col">
               <span className="font-semibold text-foreground">{role.name}</span>
               <span className="text-xs text-muted-foreground mt-0.5">
-                Total Users: {role.staffCount}
+                {tr("Total Users:")} {role.staffCount}
               </span>
             </div>
           ),

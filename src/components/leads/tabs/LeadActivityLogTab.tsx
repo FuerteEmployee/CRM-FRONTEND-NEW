@@ -3,6 +3,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Activity } from "lucide-react";
 import { formatDateTime } from "@/lib/dateFormat";
 import { utilityService } from "@/api/services/utility.service";
+import { tr } from "@/lib/i18nText";
 
 export function LeadActivityLogTab({ lead }: { lead: any }) {
   const { data: logs = [], isLoading } = useQuery<any[]>({
@@ -22,7 +23,7 @@ export function LeadActivityLogTab({ lead }: { lead: any }) {
     return (
       <div className="py-16 text-center space-y-2">
         <Activity className="h-8 w-8 mx-auto text-slate-300" />
-        <p className="text-sm text-slate-400 font-medium">No activity recorded yet for this lead</p>
+        <p className="text-sm text-slate-400 font-medium">{tr("No activity recorded yet for this lead")}</p>
       </div>
     );
   }

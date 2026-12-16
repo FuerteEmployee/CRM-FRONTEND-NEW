@@ -216,6 +216,7 @@ import { RichTextEditor } from "@/components/shared/RichTextEditor";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useReminderSettings } from "@/lib/reminderSettings";
 import { ReminderQuickTimes, ReminderReadyText } from "@/components/reminders/ReminderQuickFill";
+import { tr } from "@/lib/i18nText";
 
 export default function CustomerView() {
   const { getSetting } = useSettings();
@@ -457,7 +458,7 @@ export default function CustomerView() {
       queryClient.invalidateQueries({ queryKey: ["contacts", id] });
       queryClient.invalidateQueries({ queryKey: ["customer", id] });
       queryClient.invalidateQueries({ queryKey: ["customers"] });
-      toast({ title: "Success", description: "Contact deleted successfully." });
+      toast({ title: tr("Success"), description: tr("Contact deleted successfully.") });
     },
   });
 
@@ -468,10 +469,10 @@ export default function CustomerView() {
       queryClient.invalidateQueries({ queryKey: ["customer", id] });
       queryClient.invalidateQueries({ queryKey: ["customers"] });
       handleCloseModal();
-      toast({ title: "Success", description: "Contact created successfully." });
+      toast({ title: tr("Success"), description: tr("Contact created successfully.") });
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: error.message, variant: "destructive" });
     }
   });
 
@@ -482,10 +483,10 @@ export default function CustomerView() {
       queryClient.invalidateQueries({ queryKey: ["customer", id] });
       queryClient.invalidateQueries({ queryKey: ["customers"] });
       handleCloseModal();
-      toast({ title: "Success", description: "Contact updated successfully." });
+      toast({ title: tr("Success"), description: tr("Contact updated successfully.") });
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: error.message, variant: "destructive" });
     }
   });
 
@@ -494,10 +495,10 @@ export default function CustomerView() {
       customerService.updateContact(contactId, { active }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["contacts", id] });
-      toast({ title: "Status Updated", description: "Contact status has been updated." });
+      toast({ title: tr("Status Updated"), description: tr("Contact status has been updated.") });
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: error.message, variant: "destructive" });
     }
   });
 
@@ -515,10 +516,10 @@ export default function CustomerView() {
       setNoteDescription("");
       setShowNewNote(false);
       setEditingNoteId(null);
-      toast({ title: "Success", description: "Note added successfully." });
+      toast({ title: tr("Success"), description: tr("Note added successfully.") });
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: error.message, variant: "destructive" });
     }
   });
 
@@ -530,10 +531,10 @@ export default function CustomerView() {
       setNoteDescription("");
       setShowNewNote(false);
       setEditingNoteId(null);
-      toast({ title: "Success", description: "Note updated successfully." });
+      toast({ title: tr("Success"), description: tr("Note updated successfully.") });
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: error.message, variant: "destructive" });
     }
   });
 
@@ -541,7 +542,7 @@ export default function CustomerView() {
     mutationFn: (noteId: string) => noteService.delete(noteId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["notes", id] });
-      toast({ title: "Success", description: "Note deleted successfully." });
+      toast({ title: tr("Success"), description: tr("Note deleted successfully.") });
     },
   });
 
@@ -558,16 +559,16 @@ export default function CustomerView() {
         dateend: "",
         description: "",
       });
-      toast({ title: "Success", description: "Contract created successfully." });
+      toast({ title: tr("Success"), description: tr("Contract created successfully.") });
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message || "Failed to create contract", variant: "destructive" });
+      toast({ title: tr("Error"), description: error.message || "Failed to create contract", variant: "destructive" });
     }
   });
 
   const handleCreateContract = () => {
     if (!contractFormData.subject) {
-      toast({ title: "Error", description: "Subject is required.", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Subject is required."), variant: "destructive" });
       return;
     }
     const dataToSubmit = {
@@ -600,10 +601,10 @@ export default function CustomerView() {
         assignees: [],
         followers: []
       });
-      toast({ title: "Success", description: "Task created successfully." });
+      toast({ title: tr("Success"), description: tr("Task created successfully.") });
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message || "Failed to create task", variant: "destructive" });
+      toast({ title: tr("Error"), description: error.message || "Failed to create task", variant: "destructive" });
     }
   });
 
@@ -632,7 +633,7 @@ export default function CustomerView() {
 
   const handleCreateTask = () => {
     if (!taskFormData.name || !taskFormData.startdate) {
-      toast({ title: "Error", description: "Subject and Start Date are required fields.", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Subject and Start Date are required fields."), variant: "destructive" });
       return;
     }
     const payload = {
@@ -768,10 +769,10 @@ export default function CustomerView() {
         description: "",
         notify_by_email: false
       });
-      toast({ title: "Success", description: "Reminder set successfully" });
+      toast({ title: tr("Success"), description: tr("Reminder set successfully") });
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.message, variant: "destructive" });
     }
   });
 
@@ -779,7 +780,7 @@ export default function CustomerView() {
     mutationFn: (reminderId: string) => apiClient.delete(`/clients/reminders/${reminderId}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["customerReminders", id] });
-      toast({ title: "Success", description: "Reminder removed successfully" });
+      toast({ title: tr("Success"), description: tr("Reminder removed successfully") });
     }
   });
 
@@ -790,10 +791,10 @@ export default function CustomerView() {
     mutationFn: (data: any) => customerService.update(id!, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["customer", id] });
-      toast({ title: "Success", description: "Map coordinates updated successfully" });
+      toast({ title: tr("Success"), description: tr("Map coordinates updated successfully") });
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.message, variant: "destructive" });
     }
   });
 
@@ -816,10 +817,10 @@ export default function CustomerView() {
     mutationFn: (data: FormData) => customerService.uploadFile(id!, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["customerFiles", id] });
-      toast({ title: "Success", description: "File uploaded successfully" });
+      toast({ title: tr("Success"), description: tr("File uploaded successfully") });
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.message, variant: "destructive" });
     }
   });
 
@@ -827,10 +828,10 @@ export default function CustomerView() {
     mutationFn: (fileId: string) => customerService.deleteFile(id!, fileId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["customerFiles", id] });
-      toast({ title: "Success", description: "File deleted successfully" });
+      toast({ title: tr("Success"), description: tr("File deleted successfully") });
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.message, variant: "destructive" });
     }
   });
 
@@ -871,14 +872,14 @@ export default function CustomerView() {
 
   const handleExportInvoices = (type: 'csv' | 'pdf' | 'print') => {
     if (!invoices || invoices.length === 0) {
-      toast({ title: "No data", description: "There are no invoices to export.", variant: "destructive" });
+      toast({ title: tr("No data"), description: tr("There are no invoices to export."), variant: "destructive" });
       return;
     }
 
     if (type === 'print') {
       const printWindow = window.open('', '_blank');
       if (!printWindow) {
-        toast({ title: "Error", description: "Please allow pop-ups to print.", variant: "destructive" });
+        toast({ title: tr("Error"), description: tr("Please allow pop-ups to print."), variant: "destructive" });
         return;
       }
 
@@ -965,12 +966,12 @@ export default function CustomerView() {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      toast({ title: "Export Successful", description: "Invoice CSV has been downloaded." });
+      toast({ title: tr("Export Successful"), description: tr("Invoice CSV has been downloaded.") });
       return;
     }
 
     if (type === 'pdf') {
-      toast({ title: "Generating PDF", description: "Please wait while we prepare your document..." });
+      toast({ title: tr("Generating PDF"), description: tr("Please wait while we prepare your document...") });
 
       const loadScript = (src: string) => new Promise((resolve) => {
         const script = document.createElement('script');
@@ -1109,10 +1110,10 @@ export default function CustomerView() {
 
           pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
           pdf.save(`Invoices_${customer?.company.replace(/\s+/g, '_')}.pdf`);
-          toast({ title: "Success", description: "Invoices PDF downloaded successfully." });
+          toast({ title: tr("Success"), description: tr("Invoices PDF downloaded successfully.") });
         } catch (err) {
           console.error('PDF export failed:', err);
-          toast({ title: "Error", description: "Failed to generate PDF.", variant: "destructive" });
+          toast({ title: tr("Error"), description: tr("Failed to generate PDF."), variant: "destructive" });
         } finally {
           document.body.removeChild(hiddenContainer);
         }
@@ -1349,10 +1350,10 @@ export default function CustomerView() {
       }
 
       pdf.save(`Statement_${(customer?.company || "Customer").replace(/\s+/g, '_')}.pdf`);
-      toast({ title: "Success", description: "Statement PDF downloaded successfully." });
+      toast({ title: tr("Success"), description: tr("Statement PDF downloaded successfully.") });
     } catch (err) {
       console.error('PDF generation failed:', err);
-      toast({ title: "Error", description: "Direct download failed. Please use the Print option.", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Direct download failed. Please use the Print option."), variant: "destructive" });
     } finally {
       document.body.removeChild(hiddenContainer);
     }
@@ -1360,7 +1361,7 @@ export default function CustomerView() {
 
   const handleSendStatementEmail = async () => {
     if (!mailForm.email) {
-      toast({ title: "Required Field", description: "Please enter or select a recipient email.", variant: "destructive" });
+      toast({ title: tr("Required Field"), description: tr("Please enter or select a recipient email."), variant: "destructive" });
       return;
     }
     setIsSendingMail(true);
@@ -1373,11 +1374,11 @@ export default function CustomerView() {
         body: mailForm.body,
         html: htmlContent
       });
-      toast({ title: "Statement Sent", description: `Statement emailed successfully to ${mailForm.email}` });
+      toast({ title: tr("Statement Sent"), description: `Statement emailed successfully to ${mailForm.email}` });
       setIsMailModalOpen(false);
     } catch (err: any) {
       toast({
-        title: "Error Sending Email",
+        title: tr("Error Sending Email"),
         description: err.response?.data?.message || err.message || "Failed to send email. Please check SMTP settings.",
         variant: "destructive"
       });
@@ -1502,10 +1503,10 @@ export default function CustomerView() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["customer", id] });
       queryClient.invalidateQueries({ queryKey: ["customers"] });
-      toast({ title: "Success", description: "Customer updated successfully." });
+      toast({ title: tr("Success"), description: tr("Customer updated successfully.") });
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: error.message, variant: "destructive" });
     }
   });
 
@@ -1526,10 +1527,10 @@ export default function CustomerView() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["customer", id] });
       queryClient.invalidateQueries({ queryKey: ["customers"] });
-      toast({ title: "Success", description: "Admin assigned successfully." });
+      toast({ title: tr("Success"), description: tr("Admin assigned successfully.") });
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: error.message, variant: "destructive" });
     }
   });
 
@@ -1546,7 +1547,7 @@ export default function CustomerView() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["customer", id] });
       queryClient.invalidateQueries({ queryKey: ["customers"] });
-      toast({ title: "Success", description: "Admin removed successfully." });
+      toast({ title: tr("Success"), description: tr("Admin removed successfully.") });
     }
   });
 
@@ -1605,8 +1606,8 @@ export default function CustomerView() {
     return (
       <DashboardLayout>
         <div className="flex flex-col items-center justify-center h-[60vh] gap-4">
-          <h2 className="text-2xl font-bold">Customer not found</h2>
-          <Button onClick={() => navigate("/admin/customers")}>Back to Customers</Button>
+          <h2 className="text-2xl font-bold">{tr("Customer not found")}</h2>
+          <Button onClick={() => navigate("/admin/customers")}>{tr("Back to Customers")}</Button>
         </div>
       </DashboardLayout>
     );
@@ -1641,7 +1642,7 @@ export default function CustomerView() {
                 {customer.phonenumber ? (
                   <WhatsAppQuickChat phone={customer.phonenumber} data={{ customer_name: customer.company }} />
                 ) : (
-                  <span>No phone</span>
+                  <span>{tr("No phone")}</span>
                 )}
               </div>
             </div>
@@ -1685,11 +1686,11 @@ export default function CustomerView() {
                   </div>
                   <div>
                     <h4 className="text-sm font-bold flex items-center gap-2">
-                      Customer Inactive
-                      <Badge variant="destructive" className="text-[10px] uppercase font-bold py-0">Inactive</Badge>
+                      {tr("Customer Inactive")}
+                      <Badge variant="destructive" className="text-[10px] uppercase font-bold py-0">{tr("Inactive")}</Badge>
                     </h4>
                     <p className="text-xs text-amber-800/90 dark:text-amber-300/90 mt-0.5">
-                      This customer is currently inactive. Adding new contacts, invoices, proposals, estimates, contracts, projects, or tasks is restricted.
+                      {tr("This customer is currently inactive. Adding new contacts, invoices, proposals, estimates, contracts, projects, or tasks is restricted.")}
                     </p>
                   </div>
                 </div>
@@ -1714,19 +1715,19 @@ export default function CustomerView() {
                             value="details"
                             className="px-0 py-2 data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-primary border-b-2 border-transparent data-[state=active]:border-primary rounded-none font-semibold text-sm transition-all"
                           >
-                            Customer Details
+                            {tr("Customer Details")}
                           </TabsTrigger>
                           <TabsTrigger
                             value="billing"
                             className="px-0 py-2 data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-primary border-b-2 border-transparent data-[state=active]:border-primary rounded-none font-semibold text-sm transition-all"
                           >
-                            Billing & Shipping
+                            {tr("Billing & Shipping")}
                           </TabsTrigger>
                           <TabsTrigger
                             value="admins"
                             className="px-0 py-2 data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-primary border-b-2 border-transparent data-[state=active]:border-primary rounded-none font-semibold text-sm transition-all"
                           >
-                            Customer Admins
+                            {tr("Customer Admins")}
                           </TabsTrigger>
                         </TabsList>
                       </div>
@@ -1735,53 +1736,53 @@ export default function CustomerView() {
                         <TabsContent value="details" className="mt-0 outline-none">
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                             <section className="space-y-4">
-                              <h3 className="text-xs font-bold uppercase tracking-[0.1em] text-primary mb-4 p-1 bg-primary/5 rounded inline-block">Company Identity</h3>
+                              <h3 className="text-xs font-bold uppercase tracking-[0.1em] text-primary mb-4 p-1 bg-primary/5 rounded inline-block">{tr("Company Identity")}</h3>
                               <div className="space-y-4">
                                 <div className="space-y-1.5">
                                   <Label className="text-xs text-muted-foreground uppercase">
-                                    Company Name <span className="text-red-500 font-bold ml-0.5">*</span>
+                                    {tr("Company Name")} <span className="text-red-500 font-bold ml-0.5">*</span>
                                   </Label>
-                                  <Input name="company" value={formData.company || ""} onChange={handleFormChange} placeholder="Company Name" className="h-9" />
+                                  <Input name="company" value={formData.company || ""} onChange={handleFormChange} placeholder={tr("Company Name")} className="h-9" />
                                 </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                   <div className="space-y-1.5">
-                                    <Label className="text-xs text-muted-foreground uppercase">Contact Person</Label>
-                                    <Input name="contact_person" value={formData.contact_person || ""} onChange={handleFormChange} placeholder="Contact Person" className="h-9" />
+                                    <Label className="text-xs text-muted-foreground uppercase">{tr("Contact Person")}</Label>
+                                    <Input name="contact_person" value={formData.contact_person || ""} onChange={handleFormChange} placeholder={tr("Contact Person")} className="h-9" />
                                   </div>
                                   <div className="space-y-1.5">
-                                    <Label className="text-xs text-muted-foreground uppercase">Primary Email</Label>
+                                    <Label className="text-xs text-muted-foreground uppercase">{tr("Primary Email")}</Label>
                                     <Input name="email" type="email" value={formData.email || ""} onChange={handleFormChange} placeholder="email@example.com" className="h-9" />
                                   </div>
                                 </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                   <div className="space-y-1.5">
-                                    <Label className="text-xs text-muted-foreground uppercase">Phone</Label>
-                                    <Input name="phonenumber" value={formData.phonenumber || ""} onChange={(e) => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 10); handleFormChange(e); }} maxLength={10} inputMode="numeric" placeholder="Phone Number" className="h-9" />
+                                    <Label className="text-xs text-muted-foreground uppercase">{tr("Phone")}</Label>
+                                    <Input name="phonenumber" value={formData.phonenumber || ""} onChange={(e) => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 10); handleFormChange(e); }} maxLength={10} inputMode="numeric" placeholder={tr("Phone Number")} className="h-9" />
                                   </div>
                                   <div className="space-y-1.5">
-                                    <Label className="text-xs text-muted-foreground uppercase">Website</Label>
-                                    <Input name="website" value={formData.website || ""} onChange={handleFormChange} placeholder="Website URL" className="h-9" />
-                                  </div>
-                                </div>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                  <div className="space-y-1.5">
-                                    <Label className="text-xs text-muted-foreground uppercase">PAN Number</Label>
-                                    <Input name="pan_number" value={formData.pan_number || ""} onChange={(e) => { e.target.value = e.target.value.toUpperCase(); handleFormChange(e); }} maxLength={10} placeholder="ABCDE1234F" className="h-9 uppercase" />
-                                  </div>
-                                  <div className="space-y-1.5">
-                                    <Label className="text-xs text-muted-foreground uppercase">GST Number</Label>
-                                    <Input name="gst_number" value={formData.gst_number || ""} onChange={(e) => { e.target.value = e.target.value.toUpperCase(); handleFormChange(e); }} maxLength={15} placeholder="24ABCDE1234F1Z5" className="h-9 uppercase" />
+                                    <Label className="text-xs text-muted-foreground uppercase">{tr("Website")}</Label>
+                                    <Input name="website" value={formData.website || ""} onChange={handleFormChange} placeholder={tr("Website URL")} className="h-9" />
                                   </div>
                                 </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                   <div className="space-y-1.5">
-                                    <Label className="text-xs text-muted-foreground uppercase">VAT Number</Label>
-                                    <Input name="vat" value={formData.vat || ""} onChange={handleFormChange} placeholder="VAT Number" className="h-9" />
+                                    <Label className="text-xs text-muted-foreground uppercase">{tr("PAN Number")}</Label>
+                                    <Input name="pan_number" value={formData.pan_number || ""} onChange={(e) => { e.target.value = e.target.value.toUpperCase(); handleFormChange(e); }} maxLength={10} placeholder={tr("ABCDE1234F")} className="h-9 uppercase" />
                                   </div>
                                   <div className="space-y-1.5">
-                                    <Label className="text-xs text-muted-foreground uppercase">Groups</Label>
+                                    <Label className="text-xs text-muted-foreground uppercase">{tr("GST Number")}</Label>
+                                    <Input name="gst_number" value={formData.gst_number || ""} onChange={(e) => { e.target.value = e.target.value.toUpperCase(); handleFormChange(e); }} maxLength={15} placeholder={tr("24ABCDE1234F1Z5")} className="h-9 uppercase" />
+                                  </div>
+                                </div>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                  <div className="space-y-1.5">
+                                    <Label className="text-xs text-muted-foreground uppercase">{tr("VAT Number")}</Label>
+                                    <Input name="vat" value={formData.vat || ""} onChange={handleFormChange} placeholder={tr("VAT Number")} className="h-9" />
+                                  </div>
+                                  <div className="space-y-1.5">
+                                    <Label className="text-xs text-muted-foreground uppercase">{tr("Groups")}</Label>
                                     <SearchableSelect
-                                      placeholder="Select groups"
+                                      placeholder={tr("Select groups")}
                                       options={groups.map((g: any) => ({ value: g._id, label: g.name }))}
                                       value={formData.groups || []}
                                       onChange={(val) => handleSelectChange("groups", val)}
@@ -1792,13 +1793,13 @@ export default function CustomerView() {
                               </div>
                             </section>
                             <section className="space-y-4">
-                              <h3 className="text-xs font-bold uppercase tracking-[0.1em] text-primary mb-4 p-1 bg-primary/5 rounded inline-block">Local Settings</h3>
+                              <h3 className="text-xs font-bold uppercase tracking-[0.1em] text-primary mb-4 p-1 bg-primary/5 rounded inline-block">{tr("Local Settings")}</h3>
                               <div className="space-y-4">
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                   <div className="space-y-1.5">
-                                    <Label className="text-xs text-muted-foreground uppercase">Currency</Label>
+                                    <Label className="text-xs text-muted-foreground uppercase">{tr("Currency")}</Label>
                                     <Select value={formData.currency} onValueChange={(v) => handleSelectChange("currency", v)}>
-                                      <SelectTrigger className="h-9"><SelectValue placeholder="Currency" /></SelectTrigger>
+                                      <SelectTrigger className="h-9"><SelectValue placeholder={tr("Currency")} /></SelectTrigger>
                                       <SelectContent>
                                         {currencies.map((c: any) => (
                                           <SelectItem key={c._id} value={c.name}>{c.symbol} {c.name}</SelectItem>
@@ -1807,9 +1808,9 @@ export default function CustomerView() {
                                     </Select>
                                   </div>
                                   <div className="space-y-1.5">
-                                    <Label className="text-xs text-muted-foreground uppercase">Language</Label>
+                                    <Label className="text-xs text-muted-foreground uppercase">{tr("Language")}</Label>
                                     <SearchableSelect
-                                      placeholder="Language"
+                                      placeholder={tr("Language")}
                                       options={LANGUAGES}
                                       value={formData.default_language}
                                       onChange={(val) => handleSelectChange("default_language", val)}
@@ -1817,12 +1818,12 @@ export default function CustomerView() {
                                   </div>
                                 </div>
                                 <div className="space-y-1.5">
-                                  <Label className="text-xs text-muted-foreground uppercase">Address</Label>
-                                  <Textarea name="address" value={formData.address || ""} onChange={handleFormChange} placeholder="Address" className="h-20" />
+                                  <Label className="text-xs text-muted-foreground uppercase">{tr("Address")}</Label>
+                                  <Textarea name="address" value={formData.address || ""} onChange={handleFormChange} placeholder={tr("Address")} className="h-20" />
                                 </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                   <div className="space-y-1.5">
-                                    <Label className="text-xs text-muted-foreground uppercase">Branch</Label>
+                                    <Label className="text-xs text-muted-foreground uppercase">{tr("Branch")}</Label>
                                     <Select
                                       value={formData.branch || "none"}
                                       onValueChange={(v) => {
@@ -1835,10 +1836,10 @@ export default function CustomerView() {
                                       }}
                                     >
                                       <SelectTrigger className="h-9">
-                                        <SelectValue placeholder="Select branch" />
+                                        <SelectValue placeholder={tr("Select branch")} />
                                       </SelectTrigger>
                                       <SelectContent>
-                                        <SelectItem value="none">None</SelectItem>
+                                        <SelectItem value="none">{tr("None")}</SelectItem>
                                         {branches.map((b) => (
                                           <SelectItem key={b._id || b.id} value={(b._id || b.id) as string}>{b.name}</SelectItem>
                                         ))}
@@ -1848,13 +1849,13 @@ export default function CustomerView() {
                                 </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                   <div className="space-y-1.5">
-                                    <Label className="text-xs text-muted-foreground uppercase">City</Label>
-                                    <Input name="city" value={formData.city || ""} onChange={handleFormChange} placeholder="City" className="h-9" />
+                                    <Label className="text-xs text-muted-foreground uppercase">{tr("City")}</Label>
+                                    <Input name="city" value={formData.city || ""} onChange={handleFormChange} placeholder={tr("City")} className="h-9" />
                                   </div>
                                   <div className="space-y-1.5">
-                                    <Label className="text-xs text-muted-foreground uppercase">Country</Label>
+                                    <Label className="text-xs text-muted-foreground uppercase">{tr("Country")}</Label>
                                     <SearchableSelect
-                                      placeholder="Country"
+                                      placeholder={tr("Country")}
                                       options={COUNTRIES.map(c => ({ value: c, label: c }))}
                                       value={formData.country}
                                       onChange={(val) => handleSelectChange("country", val)}
@@ -1867,7 +1868,7 @@ export default function CustomerView() {
                           <div className="mt-8 pt-6 border-t border-border/50 flex justify-end">
                             <Button size="sm" onClick={() => updateMutation.mutate(formData)} disabled={updateMutation.isPending} className="gap-2 px-8">
                               <Save className="h-4 w-4" />
-                              Save Changes
+                              {tr("Save Changes")}
                             </Button>
                           </div>
                         </TabsContent>
@@ -1875,31 +1876,31 @@ export default function CustomerView() {
                         <TabsContent value="billing" className="mt-0 outline-none">
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                             <section className="space-y-4">
-                              <h3 className="text-xs font-bold uppercase tracking-[0.1em] text-primary mb-4 p-1 bg-primary/5 rounded inline-block">Billing Address</h3>
+                              <h3 className="text-xs font-bold uppercase tracking-[0.1em] text-primary mb-4 p-1 bg-primary/5 rounded inline-block">{tr("Billing Address")}</h3>
                               <div className="space-y-4">
                                 <div className="space-y-1.5">
-                                  <Label className="text-xs text-muted-foreground uppercase">Street</Label>
-                                  <Textarea name="billing_street" value={formData.billing_street || ""} onChange={handleFormChange} placeholder="Street" className="h-20" />
+                                  <Label className="text-xs text-muted-foreground uppercase">{tr("Street")}</Label>
+                                  <Textarea name="billing_street" value={formData.billing_street || ""} onChange={handleFormChange} placeholder={tr("Street")} className="h-20" />
                                 </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                   <div className="space-y-1.5">
-                                    <Label className="text-xs text-muted-foreground uppercase">City</Label>
-                                    <Input name="billing_city" value={formData.billing_city || ""} onChange={handleFormChange} placeholder="City" className="h-9" />
+                                    <Label className="text-xs text-muted-foreground uppercase">{tr("City")}</Label>
+                                    <Input name="billing_city" value={formData.billing_city || ""} onChange={handleFormChange} placeholder={tr("City")} className="h-9" />
                                   </div>
                                   <div className="space-y-1.5">
-                                    <Label className="text-xs text-muted-foreground uppercase">State</Label>
-                                    <Input name="billing_state" value={formData.billing_state || ""} onChange={handleFormChange} placeholder="State" className="h-9" />
+                                    <Label className="text-xs text-muted-foreground uppercase">{tr("State")}</Label>
+                                    <Input name="billing_state" value={formData.billing_state || ""} onChange={handleFormChange} placeholder={tr("State")} className="h-9" />
                                   </div>
                                 </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                   <div className="space-y-1.5">
-                                    <Label className="text-xs text-muted-foreground uppercase">Zip Code</Label>
-                                    <Input name="billing_zip" value={formData.billing_zip || ""} onChange={handleFormChange} placeholder="Zip Code" className="h-9" />
+                                    <Label className="text-xs text-muted-foreground uppercase">{tr("Zip Code")}</Label>
+                                    <Input name="billing_zip" value={formData.billing_zip || ""} onChange={handleFormChange} placeholder={tr("Zip Code")} className="h-9" />
                                   </div>
                                   <div className="space-y-1.5">
-                                    <Label className="text-xs text-muted-foreground uppercase">Country</Label>
+                                    <Label className="text-xs text-muted-foreground uppercase">{tr("Country")}</Label>
                                     <SearchableSelect
-                                      placeholder="Country"
+                                      placeholder={tr("Country")}
                                       options={COUNTRIES.map(c => ({ value: c, label: c }))}
                                       value={formData.billing_country}
                                       onChange={(val) => handleSelectChange("billing_country", val)}
@@ -1909,31 +1910,31 @@ export default function CustomerView() {
                               </div>
                             </section>
                             <section className="space-y-4">
-                              <h3 className="text-xs font-bold uppercase tracking-[0.1em] text-primary mb-4 p-1 bg-primary/5 rounded inline-block">Shipping Address</h3>
+                              <h3 className="text-xs font-bold uppercase tracking-[0.1em] text-primary mb-4 p-1 bg-primary/5 rounded inline-block">{tr("Shipping Address")}</h3>
                               <div className="space-y-4">
                                 <div className="space-y-1.5">
-                                  <Label className="text-xs text-muted-foreground uppercase">Street</Label>
-                                  <Textarea name="shipping_street" value={formData.shipping_street || ""} onChange={handleFormChange} placeholder="Street" className="h-20" />
+                                  <Label className="text-xs text-muted-foreground uppercase">{tr("Street")}</Label>
+                                  <Textarea name="shipping_street" value={formData.shipping_street || ""} onChange={handleFormChange} placeholder={tr("Street")} className="h-20" />
                                 </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                   <div className="space-y-1.5">
-                                    <Label className="text-xs text-muted-foreground uppercase">City</Label>
-                                    <Input name="shipping_city" value={formData.shipping_city || ""} onChange={handleFormChange} placeholder="City" className="h-9" />
+                                    <Label className="text-xs text-muted-foreground uppercase">{tr("City")}</Label>
+                                    <Input name="shipping_city" value={formData.shipping_city || ""} onChange={handleFormChange} placeholder={tr("City")} className="h-9" />
                                   </div>
                                   <div className="space-y-1.5">
-                                    <Label className="text-xs text-muted-foreground uppercase">State</Label>
-                                    <Input name="shipping_state" value={formData.shipping_state || ""} onChange={handleFormChange} placeholder="State" className="h-9" />
+                                    <Label className="text-xs text-muted-foreground uppercase">{tr("State")}</Label>
+                                    <Input name="shipping_state" value={formData.shipping_state || ""} onChange={handleFormChange} placeholder={tr("State")} className="h-9" />
                                   </div>
                                 </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                   <div className="space-y-1.5">
-                                    <Label className="text-xs text-muted-foreground uppercase">Zip Code</Label>
-                                    <Input name="shipping_zip" value={formData.shipping_zip || ""} onChange={handleFormChange} placeholder="Zip Code" className="h-9" />
+                                    <Label className="text-xs text-muted-foreground uppercase">{tr("Zip Code")}</Label>
+                                    <Input name="shipping_zip" value={formData.shipping_zip || ""} onChange={handleFormChange} placeholder={tr("Zip Code")} className="h-9" />
                                   </div>
                                   <div className="space-y-1.5">
-                                    <Label className="text-xs text-muted-foreground uppercase">Country</Label>
+                                    <Label className="text-xs text-muted-foreground uppercase">{tr("Country")}</Label>
                                     <SearchableSelect
-                                      placeholder="Country"
+                                      placeholder={tr("Country")}
                                       options={COUNTRIES.map(c => ({ value: c, label: c }))}
                                       value={formData.shipping_country}
                                       onChange={(val) => handleSelectChange("shipping_country", val)}
@@ -1946,7 +1947,7 @@ export default function CustomerView() {
                           <div className="mt-8 pt-6 border-t border-border/50 flex justify-end">
                             <Button size="sm" onClick={() => updateMutation.mutate(formData)} disabled={updateMutation.isPending} className="gap-2 px-8">
                               <Save className="h-4 w-4" />
-                              Save Changes
+                              {tr("Save Changes")}
                             </Button>
                           </div>
                         </TabsContent>
@@ -1957,13 +1958,13 @@ export default function CustomerView() {
                               <PopoverTrigger asChild>
                                 <Button size="sm" className="gap-2">
                                   <Plus className="h-4 w-4" />
-                                  Assign Admin
+                                  {tr("Assign Admin")}
                                 </Button>
                               </PopoverTrigger>
                               <PopoverContent className="w-[300px] p-0" align="start">
                                 <Command>
-                                  <CommandInput placeholder="Search staff members..." />
-                                  <CommandEmpty>No staff member found.</CommandEmpty>
+                                  <CommandInput placeholder={tr("Search staff members...")} />
+                                  <CommandEmpty>{tr("No staff member found.")}</CommandEmpty>
                                   <CommandGroup className="max-h-[300px] overflow-auto">
                                     {staff.map((s: any) => (
                                       <CommandItem
@@ -1987,26 +1988,26 @@ export default function CustomerView() {
                                 <DropdownMenuTrigger asChild>
                                   <Button variant="outline" size="sm" className="h-8 gap-2 font-bold uppercase tracking-wider text-[10px]">
                                     <Download className="h-3.5 w-3.5" />
-                                    Export
+                                    {tr("Export")}
                                     <ChevronDown className="h-3 w-3 opacity-50" />
                                   </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end" className="w-40">
                                   <DropdownMenuItem className="gap-3 cursor-pointer">
                                     <FileSpreadsheet className="h-4 w-4 text-green-600" />
-                                    <span>Excel</span>
+                                    <span>{tr("Excel")}</span>
                                   </DropdownMenuItem>
                                   <DropdownMenuItem className="gap-3 cursor-pointer">
                                     <FileJson className="h-4 w-4 text-blue-600" />
-                                    <span>CSV</span>
+                                    <span>{tr("CSV")}</span>
                                   </DropdownMenuItem>
                                   <DropdownMenuItem className="gap-3 cursor-pointer">
                                     <FileType className="h-4 w-4 text-red-600" />
-                                    <span>PDF</span>
+                                    <span>{tr("PDF")}</span>
                                   </DropdownMenuItem>
                                   <DropdownMenuItem className="gap-3 cursor-pointer">
                                     <Printer className="h-4 w-4 text-gray-600" />
-                                    <span>Print</span>
+                                    <span>{tr("Print")}</span>
                                   </DropdownMenuItem>
                                 </DropdownMenuContent>
                               </DropdownMenu>
@@ -2020,7 +2021,7 @@ export default function CustomerView() {
                                   <SelectItem value="25">25</SelectItem>
                                   <SelectItem value="50">50</SelectItem>
                                   <SelectItem value="100">100</SelectItem>
-                                  <SelectItem value="all">All</SelectItem>
+                                  <SelectItem value="all">{tr("All")}</SelectItem>
                                 </SelectContent>
                               </Select>
                             </div>
@@ -2030,14 +2031,14 @@ export default function CustomerView() {
                             <Table>
                               <TableHeader>
                                 <TableRow>
-                                  <TableHead>Staff Member</TableHead>
-                                  <TableHead>Date Assigned</TableHead>
-                                  <TableHead className={STICKY_ACTION_HEAD}>Options</TableHead>
+                                  <TableHead>{tr("Staff Member")}</TableHead>
+                                  <TableHead>{tr("Date Assigned")}</TableHead>
+                                  <TableHead className={STICKY_ACTION_HEAD}>{tr("Options")}</TableHead>
                                 </TableRow>
                               </TableHeader>
                               <TableBody>
                                 {(customer?.admins || []).length === 0 ? (
-                                  <TableEmpty colSpan={3}>No staff members assigned as admins for this customer.</TableEmpty>
+                                  <TableEmpty colSpan={3}>{tr("No staff members assigned as admins for this customer.")}</TableEmpty>
                                 ) : (
                                   paged("admins", itemsPerPage, customer.admins).map((admin: any) => (
                                     <TableRow key={admin.staff?._id || admin.staff} className="group">
@@ -2087,8 +2088,8 @@ export default function CustomerView() {
                             onClick={() => {
                               if (isCustomerInactive) {
                                 toast({
-                                  title: "Customer Inactive",
-                                  description: "Cannot add contacts to an inactive customer. Please reactivate the customer first.",
+                                  title: tr("Customer Inactive"),
+                                  description: tr("Cannot add contacts to an inactive customer. Please reactivate the customer first."),
                                   variant: "destructive"
                                 });
                                 return;
@@ -2106,7 +2107,7 @@ export default function CustomerView() {
                             title={isCustomerInactive ? "Cannot add contact: customer is inactive" : "Add New Contact"}
                           >
                             <Plus className="h-4 w-4" />
-                            New Contact
+                            {tr("New Contact")}
                           </Button>
                         </div>
 
@@ -2121,7 +2122,7 @@ export default function CustomerView() {
                                 <SelectItem value="25">25</SelectItem>
                                 <SelectItem value="50">50</SelectItem>
                                 <SelectItem value="100">100</SelectItem>
-                                <SelectItem value="all">All</SelectItem>
+                                <SelectItem value="all">{tr("All")}</SelectItem>
                               </SelectContent>
                             </Select>
                           </div>
@@ -2131,26 +2132,26 @@ export default function CustomerView() {
                               <DropdownMenuTrigger asChild>
                                 <Button variant="outline" size="sm" className="h-8 gap-2 font-bold uppercase tracking-wider text-[10px]">
                                   <Download className="h-3.5 w-3.5" />
-                                  Export
+                                  {tr("Export")}
                                   <ChevronDown className="h-3 w-3 opacity-50" />
                                 </Button>
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end" className="w-40">
                                 <DropdownMenuItem className="gap-3 cursor-pointer">
                                   <FileSpreadsheet className="h-4 w-4 text-green-600" />
-                                  <span>Excel</span>
+                                  <span>{tr("Excel")}</span>
                                 </DropdownMenuItem>
                                 <DropdownMenuItem className="gap-3 cursor-pointer">
                                   <FileJson className="h-4 w-4 text-blue-600" />
-                                  <span>CSV</span>
+                                  <span>{tr("CSV")}</span>
                                 </DropdownMenuItem>
                                 <DropdownMenuItem className="gap-3 cursor-pointer">
                                   <FileType className="h-4 w-4 text-red-600" />
-                                  <span>PDF</span>
+                                  <span>{tr("PDF")}</span>
                                 </DropdownMenuItem>
                                 <DropdownMenuItem className="gap-3 cursor-pointer">
                                   <Printer className="h-4 w-4 text-gray-600" />
-                                  <span>Print</span>
+                                  <span>{tr("Print")}</span>
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
                             </DropdownMenu>
@@ -2168,7 +2169,7 @@ export default function CustomerView() {
                           <div className="relative">
                             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                             <Input
-                              placeholder="Search contacts..."
+                              placeholder={tr("Search contacts...")}
                               className="h-8 pl-8 w-[200px] text-xs transition-all focus:w-[250px]"
                             />
                           </div>
@@ -2179,13 +2180,13 @@ export default function CustomerView() {
                         <Table>
                           <TableHeader>
                             <TableRow>
-                              <TableHead>Full Name</TableHead>
-                              <TableHead>Email</TableHead>
-                              <TableHead>Position</TableHead>
-                              <TableHead>Phone</TableHead>
-                              <TableHead>Active</TableHead>
-                              <TableHead>Last Login</TableHead>
-                              <TableHead className={STICKY_ACTION_HEAD}>Options</TableHead>
+                              <TableHead>{tr("Full Name")}</TableHead>
+                              <TableHead>{tr("Email")}</TableHead>
+                              <TableHead>{tr("Position")}</TableHead>
+                              <TableHead>{tr("Phone")}</TableHead>
+                              <TableHead>{tr("Active")}</TableHead>
+                              <TableHead>{tr("Last Login")}</TableHead>
+                              <TableHead className={STICKY_ACTION_HEAD}>{tr("Options")}</TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
@@ -2194,7 +2195,7 @@ export default function CustomerView() {
                                 <TableRow key={i}><TableCell colSpan={7}><Skeleton className="h-10 w-full" /></TableCell></TableRow>
                               ))
                             ) : (contacts || []).length === 0 ? (
-                              <TableEmpty colSpan={7}>No contacts found for this customer.</TableEmpty>
+                              <TableEmpty colSpan={7}>{tr("No contacts found for this customer.")}</TableEmpty>
                             ) : (
                               paged("contacts", itemsPerPage, [...(contacts || [])].sort((a: any, b: any) => {
                                 const nameA = `${a.firstname || ""} ${a.lastname || ""}`.toLowerCase();
@@ -2261,13 +2262,13 @@ export default function CustomerView() {
                           size="sm"
                         >
                           <Plus className="h-4 w-4" />
-                          New Note
+                          {tr("New Note")}
                         </Button>
 
                         {showNewNote && (
                           <div className="space-y-3 p-4 bg-muted/20 rounded-xl border border-border/50 animate-in slide-in-from-top-2 duration-300">
                             <Textarea
-                              placeholder="Note description..."
+                              placeholder={tr("Note description...")}
                               value={noteDescription}
                               onChange={(e: any) => setNoteDescription(e.target.value)}
                               className="min-h-[100px] bg-background focus:ring-1 ring-primary/20 pb-12"
@@ -2277,7 +2278,7 @@ export default function CustomerView() {
                                 setShowNewNote(false);
                                 setEditingNoteId(null);
                                 setNoteDescription("");
-                              }}>Cancel</Button>
+                              }}>{tr("Cancel")}</Button>
                               <Button
                                 size="sm"
                                 onClick={() => {
@@ -2308,7 +2309,7 @@ export default function CustomerView() {
                                 <SelectItem value="25">25</SelectItem>
                                 <SelectItem value="50">50</SelectItem>
                                 <SelectItem value="100">100</SelectItem>
-                                <SelectItem value="all">All</SelectItem>
+                                <SelectItem value="all">{tr("All")}</SelectItem>
                               </SelectContent>
                             </Select>
 
@@ -2316,26 +2317,26 @@ export default function CustomerView() {
                               <DropdownMenuTrigger asChild>
                                 <Button variant="outline" size="sm" className="h-8 gap-2 font-bold uppercase tracking-wider text-[10px]">
                                   <Download className="h-3.5 w-3.5" />
-                                  Export
+                                  {tr("Export")}
                                   <ChevronDown className="h-3 w-3 opacity-50" />
                                 </Button>
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end" className="w-40">
                                 <DropdownMenuItem className="gap-3 cursor-pointer">
                                   <FileSpreadsheet className="h-4 w-4 text-green-600" />
-                                  <span>Excel</span>
+                                  <span>{tr("Excel")}</span>
                                 </DropdownMenuItem>
                                 <DropdownMenuItem className="gap-3 cursor-pointer">
                                   <FileJson className="h-4 w-4 text-blue-600" />
-                                  <span>CSV</span>
+                                  <span>{tr("CSV")}</span>
                                 </DropdownMenuItem>
                                 <DropdownMenuItem className="gap-3 cursor-pointer">
                                   <FileType className="h-4 w-4 text-red-600" />
-                                  <span>PDF</span>
+                                  <span>{tr("PDF")}</span>
                                 </DropdownMenuItem>
                                 <DropdownMenuItem className="gap-3 cursor-pointer">
                                   <Printer className="h-4 w-4 text-gray-600" />
-                                  <span>Print</span>
+                                  <span>{tr("Print")}</span>
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
                             </DropdownMenu>
@@ -2344,7 +2345,7 @@ export default function CustomerView() {
                           <div className="relative">
                             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                             <Input
-                              placeholder="Search notes..."
+                              placeholder={tr("Search notes...")}
                               value={noteSearch}
                               onChange={(e: any) => setNoteSearch(e.target.value)}
                               className="h-8 pl-8 w-[200px] text-xs transition-all focus:w-[250px]"
@@ -2356,10 +2357,10 @@ export default function CustomerView() {
                           <Table>
                             <TableHeader>
                               <TableRow>
-                                <TableHead>Description</TableHead>
-                                <TableHead>Added From</TableHead>
-                                <TableHead>Date Added</TableHead>
-                                <TableHead className={STICKY_ACTION_HEAD}>Options</TableHead>
+                                <TableHead>{tr("Description")}</TableHead>
+                                <TableHead>{tr("Added From")}</TableHead>
+                                <TableHead>{tr("Date Added")}</TableHead>
+                                <TableHead className={STICKY_ACTION_HEAD}>{tr("Options")}</TableHead>
                               </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -2368,7 +2369,7 @@ export default function CustomerView() {
                                   <TableRow key={i}><TableCell colSpan={4}><Skeleton className="h-10 w-full" /></TableCell></TableRow>
                                 ))
                               ) : notes.filter((n: any) => n.description?.toLowerCase().includes(noteSearch.toLowerCase())).length === 0 ? (
-                                <TableEmpty colSpan={4}>No notes found.</TableEmpty>
+                                <TableEmpty colSpan={4}>{tr("No notes found.")}</TableEmpty>
                               ) : (
                                 paged("notes", noteItemsPerPage, notes
                                   .filter((n: any) => n.description?.toLowerCase().includes(noteSearch.toLowerCase())))
@@ -2429,17 +2430,17 @@ export default function CustomerView() {
                         <div className="flex flex-wrap items-center gap-3">
                           <Select value={statementPeriod} onValueChange={setStatementPeriod}>
                             <SelectTrigger className="h-9 w-[140px] font-medium shadow-sm">
-                              <SelectValue placeholder="Select Period" />
+                              <SelectValue placeholder={tr("Select Period")} />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="today">Today</SelectItem>
-                              <SelectItem value="this_week">This Week</SelectItem>
-                              <SelectItem value="this_month">This Month</SelectItem>
-                              <SelectItem value="last_month">Last Month</SelectItem>
-                              <SelectItem value="this_year">This Year</SelectItem>
-                              <SelectItem value="last_year">Last Year</SelectItem>
-                              <SelectItem value="all">All Time</SelectItem>
-                              <SelectItem value="period">Period</SelectItem>
+                              <SelectItem value="today">{tr("Today")}</SelectItem>
+                              <SelectItem value="this_week">{tr("This Week")}</SelectItem>
+                              <SelectItem value="this_month">{tr("This Month")}</SelectItem>
+                              <SelectItem value="last_month">{tr("Last Month")}</SelectItem>
+                              <SelectItem value="this_year">{tr("This Year")}</SelectItem>
+                              <SelectItem value="last_year">{tr("Last Year")}</SelectItem>
+                              <SelectItem value="all">{tr("All Time")}</SelectItem>
+                              <SelectItem value="period">{tr("Period")}</SelectItem>
                             </SelectContent>
                           </Select>
 
@@ -2470,7 +2471,7 @@ export default function CustomerView() {
                           <Button variant="outline" size="icon" className="h-9 w-9 shadow-sm hover:bg-primary/5 hover:border-primary/30 transition-colors" onClick={() => handlePrintStatement(true)}>
                             <div className="relative flex flex-col items-center justify-center">
                               <FileText className="h-4 w-4 text-primary" />
-                              <span className="absolute -bottom-1.5 text-[6px] font-bold text-primary bg-background px-0.5 leading-none">PDF</span>
+                              <span className="absolute -bottom-1.5 text-[6px] font-bold text-primary bg-background px-0.5 leading-none">{tr("PDF")}</span>
                             </div>
                           </Button>
 
@@ -2497,14 +2498,14 @@ export default function CustomerView() {
                               {companyAddress && <p className="text-xs text-muted-foreground">{companyAddress}</p>}
                               {(companyCity || companyState) && <p className="text-xs text-muted-foreground">{[companyCity, companyState].filter(Boolean).join(", ")}</p>}
                               {(companyCountry || companyZip) && <p className="text-xs text-muted-foreground">{[companyCountry, companyZip].filter(Boolean).join(" - ")}</p>}
-                              {companyPhone && <p className="text-xs text-muted-foreground">Phone: {companyPhone}</p>}
-                              {companyVat && <p className="text-xs text-muted-foreground">VAT/GSTIN: {companyVat}</p>}
+                              {companyPhone && <p className="text-xs text-muted-foreground">{tr("Phone:")} {companyPhone}</p>}
+                              {companyVat && <p className="text-xs text-muted-foreground">{tr("VAT/GSTIN:")} {companyVat}</p>}
                             </div>
 
                             <div className="space-y-1 pt-6 border-t border-border/30">
                               <div className="flex justify-between items-center text-[10px] font-black uppercase text-muted-foreground tracking-[0.2em]">
-                                <span>To:</span>
-                                <span>Account Summary</span>
+                                <span>{tr("To:")}</span>
+                                <span>{tr("Account Summary")}</span>
                               </div>
                               <div className="flex justify-between items-start">
                                 <div className="space-y-1">
@@ -2516,7 +2517,7 @@ export default function CustomerView() {
                                 </div>
                                 <div className="text-right">
                                   <p className="text-sm font-mono font-bold text-foreground bg-muted/20 px-3 py-1 rounded border border-border/50">
-                                    {formatDate(finalStatementData?.from)} To {formatDate(finalStatementData?.to)}
+                                    {formatDate(finalStatementData?.from)} {tr("To")} {formatDate(finalStatementData?.to)}
                                   </p>
                                 </div>
                               </div>
@@ -2544,24 +2545,24 @@ export default function CustomerView() {
 
                           <div className="space-y-4">
                             <p className="text-sm font-medium text-muted-foreground italic bg-muted/10 p-3 rounded-xl border border-dashed border-border/50">
-                              Showing all invoices and payments between {formatDate(finalStatementData?.from)} and {formatDate(finalStatementData?.to)}
+                              {tr("Showing all invoices and payments between")} {formatDate(finalStatementData?.from)} and {formatDate(finalStatementData?.to)}
                             </p>
 
                             <TableContainer>
                               <Table>
                                 <TableHeader>
                                   <TableRow>
-                                    <TableHead>Date</TableHead>
-                                    <TableHead>Details</TableHead>
-                                    <TableHead className="text-right">Amount</TableHead>
-                                    <TableHead className="text-right">Payments</TableHead>
-                                    <TableHead className="text-right">Balance</TableHead>
+                                    <TableHead>{tr("Date")}</TableHead>
+                                    <TableHead>{tr("Details")}</TableHead>
+                                    <TableHead className="text-right">{tr("Amount")}</TableHead>
+                                    <TableHead className="text-right">{tr("Payments")}</TableHead>
+                                    <TableHead className="text-right">{tr("Balance")}</TableHead>
                                   </TableRow>
                                 </TableHeader>
                                 <TableBody>
                                   <TableRow>
                                     <TableCell className="text-muted-foreground">{formatDate(finalStatementData?.from)}</TableCell>
-                                    <TableCell>Beginning Balance</TableCell>
+                                    <TableCell>{tr("Beginning Balance")}</TableCell>
                                     <TableCell className="text-right">-</TableCell>
                                     <TableCell className="text-right">-</TableCell>
                                     <TableCell className="text-right">
@@ -2584,7 +2585,7 @@ export default function CustomerView() {
                                     </TableRow>
                                   ))}
                                   <TableRow className="bg-primary/[0.03] font-semibold">
-                                    <TableCell colSpan={4} className="text-right text-primary">Balance Due</TableCell>
+                                    <TableCell colSpan={4} className="text-right text-primary">{tr("Balance Due")}</TableCell>
                                     <TableCell className="text-right text-destructive">
                                       {formatAmount(finalStatementData?.balanceDue || 0)}
                                     </TableCell>
@@ -2609,7 +2610,7 @@ export default function CustomerView() {
                             onClick={() => isCustomerInactive ? null : navigate(`/admin/invoices/create/${id}`)}
                           >
                             <Plus className="h-4 w-4" />
-                            Create New Invoice
+                            {tr("Create New Invoice")}
                           </Button>
                           <Button
                             variant="outline"
@@ -2617,7 +2618,7 @@ export default function CustomerView() {
                             onClick={() => setIsZipModalOpen(true)}
                           >
                             <Archive className="h-4 w-4 text-primary" />
-                            Zip Invoice
+                            {tr("Zip Invoice")}
                           </Button>
                         </div>
                       </div>
@@ -2668,7 +2669,7 @@ export default function CustomerView() {
                             <DropdownMenuTrigger asChild>
                               <Button variant="outline" size="sm" className="h-9 rounded-lg font-bold uppercase tracking-wider text-[10px] gap-2 border-none bg-background shadow-sm">
                                 <Download className="h-3.5 w-3.5 text-primary" />
-                                Export
+                                {tr("Export")}
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="start" className="w-40 rounded-xl border-border/50 shadow-xl p-1">
@@ -2677,14 +2678,14 @@ export default function CustomerView() {
                                 onClick={() => handleExportInvoices('pdf')}
                               >
                                 <FileText className="h-4 w-4 text-red-500 group-hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold">PDF</span>
+                                <span className="text-xs font-bold">{tr("PDF")}</span>
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 className="gap-3 py-2 px-3 cursor-pointer rounded-lg hover:bg-primary/5 transition-colors group"
                                 onClick={() => handleExportInvoices('csv')}
                               >
                                 <FileText className="h-4 w-4 text-blue-500 group-hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold">CSV</span>
+                                <span className="text-xs font-bold">{tr("CSV")}</span>
                               </DropdownMenuItem>
                               <div className="h-px bg-border/50 my-1 mx-1" />
                               <DropdownMenuItem
@@ -2692,7 +2693,7 @@ export default function CustomerView() {
                                 onClick={() => handleExportInvoices('print')}
                               >
                                 <Printer className="h-4 w-4 text-primary group-hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold">Print</span>
+                                <span className="text-xs font-bold">{tr("Print")}</span>
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
@@ -2700,7 +2701,7 @@ export default function CustomerView() {
                         <div className="relative w-full md:w-64">
                           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                           <Input
-                            placeholder="Search invoices..."
+                            placeholder={tr("Search invoices...")}
                             className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
                             value={invoiceSearch}
                             onChange={(e: any) => setInvoiceSearch(e.target.value)}
@@ -2724,7 +2725,7 @@ export default function CustomerView() {
                                 <TableRow key={i}><TableCell colSpan={9}><Skeleton className="h-10 w-full" /></TableCell></TableRow>
                               ))
                             ) : invoices.length === 0 ? (
-                              <TableEmpty colSpan={9}>No invoices found for this customer.</TableEmpty>
+                              <TableEmpty colSpan={9}>{tr("No invoices found for this customer.")}</TableEmpty>
                             ) : (
                               paged("invoices", invoiceItemsPerPage, invoices).map((inv: any) => (
                                 <TableRow key={inv._id}>
@@ -2801,8 +2802,8 @@ export default function CustomerView() {
                             <Receipt className="h-6 w-6 text-primary" />
                           </div>
                           <div>
-                            <p className="text-xl font-black text-foreground">{formatAmount(creditNotes.reduce((acc: number, cn: any) => acc + (cn.remaining_amount ?? cn.total), 0))} credits available.</p>
-                            <p className="text-[10px] font-bold text-primary uppercase tracking-widest mt-1">Available balance to apply to invoices</p>
+                            <p className="text-xl font-black text-foreground">{formatAmount(creditNotes.reduce((acc: number, cn: any) => acc + (cn.remaining_amount ?? cn.total), 0))} {tr("credits available.")}</p>
+                            <p className="text-[10px] font-bold text-primary uppercase tracking-widest mt-1">{tr("Available balance to apply to invoices")}</p>
                           </div>
                         </div>
                       </div>
@@ -2815,7 +2816,7 @@ export default function CustomerView() {
                             onClick={() => navigate(`/admin/credit-notes/create/${id}`)}
                           >
                             <Plus className="h-4 w-4" />
-                            New Credit Note
+                            {tr("New Credit Note")}
                           </Button>
                           <Button
                             variant="outline"
@@ -2823,7 +2824,7 @@ export default function CustomerView() {
                             onClick={() => setIsZipCreditNotesModalOpen(true)}
                           >
                             <Archive className="h-4 w-4" />
-                            Zip Credit Notes
+                            {tr("Zip Credit Notes")}
                           </Button>
                         </div>
                       </div>
@@ -2845,7 +2846,7 @@ export default function CustomerView() {
                             <DropdownMenuTrigger asChild>
                               <Button variant="outline" size="sm" className="h-9 rounded-lg font-bold uppercase tracking-wider text-[10px] gap-2 border-none bg-background shadow-sm">
                                 <Download className="h-3.5 w-3.5 text-primary" />
-                                Export
+                                {tr("Export")}
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="start" className="w-40 rounded-xl border-border/50 shadow-xl p-1">
@@ -2861,7 +2862,7 @@ export default function CustomerView() {
                         <div className="relative w-full md:w-64">
                           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                           <Input
-                            placeholder="Search credit notes..."
+                            placeholder={tr("Search credit notes...")}
                             className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
                             value={creditNoteSearch}
                             onChange={(e: any) => setCreditNoteSearch(e.target.value)}
@@ -2885,7 +2886,7 @@ export default function CustomerView() {
                                 <TableRow key={i}><TableCell colSpan={7}><Skeleton className="h-10 w-full" /></TableCell></TableRow>
                               ))
                             ) : creditNotes.length === 0 ? (
-                              <TableEmpty colSpan={7}>No credit notes found for this customer.</TableEmpty>
+                              <TableEmpty colSpan={7}>{tr("No credit notes found for this customer.")}</TableEmpty>
                             ) : (
                               paged("creditNotes", creditNoteItemsPerPage, creditNotes).map((note: any) => (
                                 <TableRow key={note._id}>
@@ -2926,7 +2927,7 @@ export default function CustomerView() {
                             onClick={() => setIsZipPaymentsModalOpen(true)}
                           >
                             <CreditCard className="h-4 w-4" />
-                            Zip Payments
+                            {tr("Zip Payments")}
                           </Button>
                         </div>
                       </div>
@@ -2948,21 +2949,21 @@ export default function CustomerView() {
                             <DropdownMenuTrigger asChild>
                               <Button variant="outline" size="sm" className="h-9 rounded-lg font-bold uppercase tracking-wider text-[10px] gap-2 border-none bg-background shadow-sm">
                                 <Download className="h-3.5 w-3.5 text-primary" />
-                                Export
+                                {tr("Export")}
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="start" className="w-40 rounded-xl border-border/50 shadow-xl p-1">
                               <DropdownMenuItem className="gap-3 py-2 px-3 cursor-pointer rounded-lg hover:bg-primary/5 transition-colors group">
                                 <FileText className="h-4 w-4 text-red-500 group-hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold">PDF</span>
+                                <span className="text-xs font-bold">{tr("PDF")}</span>
                               </DropdownMenuItem>
                               <DropdownMenuItem className="gap-3 py-2 px-3 cursor-pointer rounded-lg hover:bg-primary/5 transition-colors group">
                                 <FileText className="h-4 w-4 text-blue-500 group-hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold">CSV</span>
+                                <span className="text-xs font-bold">{tr("CSV")}</span>
                               </DropdownMenuItem>
                               <DropdownMenuItem className="gap-3 py-2 px-3 cursor-pointer rounded-lg hover:bg-primary/5 transition-colors group">
                                 <FileText className="h-4 w-4 text-green-500 group-hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold">Excel</span>
+                                <span className="text-xs font-bold">{tr("Excel")}</span>
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
@@ -2970,7 +2971,7 @@ export default function CustomerView() {
                         <div className="relative w-full md:w-64">
                           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                           <Input
-                            placeholder="Search payments..."
+                            placeholder={tr("Search payments...")}
                             className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
                             value={paymentSearch}
                             onChange={(e: any) => setPaymentSearch(e.target.value)}
@@ -2994,7 +2995,7 @@ export default function CustomerView() {
                                 <TableRow key={i}><TableCell colSpan={6}><Skeleton className="h-10 w-full" /></TableCell></TableRow>
                               ))
                             ) : payments.length === 0 ? (
-                              <TableEmpty colSpan={6}>No payments found for this customer.</TableEmpty>
+                              <TableEmpty colSpan={6}>{tr("No payments found for this customer.")}</TableEmpty>
                             ) : (
                               paged("payments", paymentItemsPerPage, payments).map((pay: any) => (
                                 <TableRow key={pay._id}>
@@ -3027,7 +3028,7 @@ export default function CustomerView() {
                             onClick={() => isCustomerInactive ? null : navigate(`/admin/proposals/create/${id}`)}
                           >
                             <FilePlus className="h-4 w-4" />
-                            New Proposal
+                            {tr("New Proposal")}
                           </Button>
                         </div>
                       </div>
@@ -3049,7 +3050,7 @@ export default function CustomerView() {
                             <DropdownMenuTrigger asChild>
                               <Button variant="outline" size="sm" className="h-9 rounded-lg font-bold uppercase tracking-wider text-[10px] gap-2 border-none bg-background shadow-sm">
                                 <Download className="h-3.5 w-3.5 text-primary" />
-                                Export
+                                {tr("Export")}
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="start" className="w-40 rounded-xl border-border/50 shadow-xl p-1">
@@ -3065,7 +3066,7 @@ export default function CustomerView() {
                         <div className="relative w-full md:w-64">
                           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                           <Input
-                            placeholder="Search proposals..."
+                            placeholder={tr("Search proposals...")}
                             className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
                             value={proposalSearch}
                             onChange={(e: any) => setProposalSearch(e.target.value)}
@@ -3089,7 +3090,7 @@ export default function CustomerView() {
                                 <TableRow key={i}><TableCell colSpan={8}><Skeleton className="h-10 w-full" /></TableCell></TableRow>
                               ))
                             ) : proposals.length === 0 ? (
-                              <TableEmpty colSpan={8}>No proposals found for this customer.</TableEmpty>
+                              <TableEmpty colSpan={8}>{tr("No proposals found for this customer.")}</TableEmpty>
                             ) : (
                               paged("proposals", proposalItemsPerPage, proposals).map((prop: any) => (
                                 <TableRow key={prop._id}>
@@ -3146,8 +3147,8 @@ export default function CustomerView() {
                             <Target className="h-6 w-6 text-primary" />
                           </div>
                           <div>
-                            <h2 className="text-xl font-black text-slate-900 tracking-tight">Estimates</h2>
-                            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Financial proposal documents</p>
+                            <h2 className="text-xl font-black text-slate-900 tracking-tight">{tr("Estimates")}</h2>
+                            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{tr("Financial proposal documents")}</p>
                           </div>
                         </div>
                         <Button
@@ -3156,7 +3157,7 @@ export default function CustomerView() {
                           onClick={() => isCustomerInactive ? null : navigate(`/admin/estimates/create/${id}`)}
                         >
                           <Plus className="h-4 w-4" />
-                          New Estimate
+                          {tr("New Estimate")}
                         </Button>
                       </div>
 
@@ -3211,22 +3212,22 @@ export default function CustomerView() {
                             <DropdownMenuTrigger asChild>
                               <Button variant="outline" size="sm" className="h-9 rounded-lg font-bold uppercase tracking-wider text-[10px] gap-2 border-none bg-background shadow-sm">
                                 <Download className="h-3.5 w-3.5 text-primary" />
-                                Export
+                                {tr("Export")}
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="start" className="w-40 rounded-xl border-border/50 shadow-xl p-1">
                               <DropdownMenuItem className="gap-3 py-2 px-3 cursor-pointer rounded-lg hover:bg-primary/5 transition-colors group">
                                 <FileText className="h-4 w-4 text-red-500 group-hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold">PDF</span>
+                                <span className="text-xs font-bold">{tr("PDF")}</span>
                               </DropdownMenuItem>
                               <DropdownMenuItem className="gap-3 py-2 px-3 cursor-pointer rounded-lg hover:bg-primary/5 transition-colors group">
                                 <FileText className="h-4 w-4 text-blue-500 group-hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold">CSV</span>
+                                <span className="text-xs font-bold">{tr("CSV")}</span>
                               </DropdownMenuItem>
                               <div className="h-px bg-border/50 my-1 mx-1" />
                               <DropdownMenuItem className="gap-3 py-2 px-3 cursor-pointer rounded-lg hover:bg-primary/5 transition-colors group">
                                 <Printer className="h-4 w-4 text-primary group-hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold">Print</span>
+                                <span className="text-xs font-bold">{tr("Print")}</span>
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
@@ -3234,7 +3235,7 @@ export default function CustomerView() {
                         <div className="relative w-full md:w-64">
                           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                           <Input
-                            placeholder="Search estimates..."
+                            placeholder={tr("Search estimates...")}
                             className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
                             value={estimateSearch}
                             onChange={(e: any) => setEstimateSearch(e.target.value)}
@@ -3258,7 +3259,7 @@ export default function CustomerView() {
                                 <TableRow key={i}><TableCell colSpan={8}><Skeleton className="h-10 w-full" /></TableCell></TableRow>
                               ))
                             ) : estimates.length === 0 ? (
-                              <TableEmpty colSpan={8}>No estimates found for this customer.</TableEmpty>
+                              <TableEmpty colSpan={8}>{tr("No estimates found for this customer.")}</TableEmpty>
                             ) : (
                               paged("estimates", estimateItemsPerPage, estimates).map((est: any) => (
                                 <TableRow key={est._id}>
@@ -3314,7 +3315,7 @@ export default function CustomerView() {
                             onClick={() => navigate(`/admin/subscriptions/create/${id}`)}
                           >
                             <Plus className="h-4 w-4" />
-                            New Subscription
+                            {tr("New Subscription")}
                           </Button>
                         </div>
                       </div>
@@ -3336,22 +3337,22 @@ export default function CustomerView() {
                             <DropdownMenuTrigger asChild>
                               <Button variant="outline" size="sm" className="h-9 rounded-lg font-bold uppercase tracking-wider text-[10px] gap-2 border-none bg-background shadow-sm">
                                 <Download className="h-3.5 w-3.5 text-primary" />
-                                Export
+                                {tr("Export")}
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="start" className="w-40 rounded-xl border-border/50 shadow-xl p-1">
                               <DropdownMenuItem className="gap-3 py-2 px-3 cursor-pointer rounded-lg hover:bg-primary/5 transition-colors group">
                                 <FileText className="h-4 w-4 text-red-500 group-hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold">PDF</span>
+                                <span className="text-xs font-bold">{tr("PDF")}</span>
                               </DropdownMenuItem>
                               <DropdownMenuItem className="gap-3 py-2 px-3 cursor-pointer rounded-lg hover:bg-primary/5 transition-colors group">
                                 <FileText className="h-4 w-4 text-blue-500 group-hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold">CSV</span>
+                                <span className="text-xs font-bold">{tr("CSV")}</span>
                               </DropdownMenuItem>
                               <div className="h-px bg-border/50 my-1 mx-1" />
                               <DropdownMenuItem className="gap-3 py-2 px-3 cursor-pointer rounded-lg hover:bg-primary/5 transition-colors group">
                                 <Printer className="h-4 w-4 text-primary group-hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold">Print</span>
+                                <span className="text-xs font-bold">{tr("Print")}</span>
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
@@ -3359,7 +3360,7 @@ export default function CustomerView() {
                         <div className="relative w-full md:w-64">
                           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                           <Input
-                            placeholder="Search subscriptions..."
+                            placeholder={tr("Search subscriptions...")}
                             className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
                             value={subscriptionSearch}
                             onChange={(e: any) => setSubscriptionSearch(e.target.value)}
@@ -3383,7 +3384,7 @@ export default function CustomerView() {
                                 <TableRow key={i}><TableCell colSpan={7}><Skeleton className="h-10 w-full" /></TableCell></TableRow>
                               ))
                             ) : subscriptions.length === 0 ? (
-                              <TableEmpty colSpan={7}>No entries found</TableEmpty>
+                              <TableEmpty colSpan={7}>{tr("No entries found")}</TableEmpty>
                             ) : (
                               paged("subscriptions", subscriptionItemsPerPage, subscriptions).map((s: any, index: number) => (
                                 <TableRow key={s._id}>
@@ -3420,8 +3421,8 @@ export default function CustomerView() {
                             <Wallet className="h-6 w-6 text-primary" />
                           </div>
                           <div>
-                            <h2 className="text-xl font-black text-slate-900 tracking-tight">Expenses</h2>
-                            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Client related expenditures</p>
+                            <h2 className="text-xl font-black text-slate-900 tracking-tight">{tr("Expenses")}</h2>
+                            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{tr("Client related expenditures")}</p>
                           </div>
                         </div>
                         <Button
@@ -3429,7 +3430,7 @@ export default function CustomerView() {
                           onClick={() => navigate(`/admin/expenses/create?clientId=${id}`)}
                         >
                           <Plus className="h-4 w-4" />
-                          Record Expense
+                          {tr("Record Expense")}
                         </Button>
                       </div>
 
@@ -3479,22 +3480,22 @@ export default function CustomerView() {
                             <DropdownMenuTrigger asChild>
                               <Button variant="outline" size="sm" className="h-9 rounded-lg font-bold uppercase tracking-wider text-[10px] gap-2 border-none bg-background shadow-sm">
                                 <Download className="h-3.5 w-3.5 text-primary" />
-                                Export
+                                {tr("Export")}
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="start" className="w-40 rounded-xl border-border/50 shadow-xl p-1">
                               <DropdownMenuItem className="gap-3 py-2 px-3 cursor-pointer rounded-lg hover:bg-primary/5 transition-colors group">
                                 <FileText className="h-4 w-4 text-rose-500 group-hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold">PDF</span>
+                                <span className="text-xs font-bold">{tr("PDF")}</span>
                               </DropdownMenuItem>
                               <DropdownMenuItem className="gap-3 py-2 px-3 cursor-pointer rounded-lg hover:bg-primary/5 transition-colors group">
                                 <FileText className="h-4 w-4 text-blue-500 group-hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold">CSV</span>
+                                <span className="text-xs font-bold">{tr("CSV")}</span>
                               </DropdownMenuItem>
                               <div className="h-px bg-border/50 my-1 mx-1" />
                               <DropdownMenuItem className="gap-3 py-2 px-3 cursor-pointer rounded-lg hover:bg-primary/5 transition-colors group">
                                 <Printer className="h-4 w-4 text-primary group-hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold">Print</span>
+                                <span className="text-xs font-bold">{tr("Print")}</span>
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
@@ -3502,7 +3503,7 @@ export default function CustomerView() {
                         <div className="relative w-full md:w-64">
                           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                           <Input
-                            placeholder="Search expenses..."
+                            placeholder={tr("Search expenses...")}
                             className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
                             value={expenseSearch}
                             onChange={(e: any) => setExpenseSearch(e.target.value)}
@@ -3526,7 +3527,7 @@ export default function CustomerView() {
                                 <TableRow key={i}><TableCell colSpan={9}><Skeleton className="h-10 w-full" /></TableCell></TableRow>
                               ))
                             ) : filteredExpenses.length === 0 ? (
-                              <TableEmpty colSpan={9}>No expenses found for this customer.</TableEmpty>
+                              <TableEmpty colSpan={9}>{tr("No expenses found for this customer.")}</TableEmpty>
                             ) : (
                               paged("expenses", expenseItemsPerPage, filteredExpenses).map((exp: any) => (
                                 <TableRow key={exp._id}>
@@ -3543,7 +3544,7 @@ export default function CustomerView() {
                                         <Eye className="h-3.5 w-3.5" />
                                       </Button>
                                     ) : (
-                                      <span className="text-[9px] font-bold text-muted-foreground/30 uppercase">None</span>
+                                      <span className="text-[9px] font-bold text-muted-foreground/30 uppercase">{tr("None")}</span>
                                     )}
                                   </TableCell>
                                   <TableCell className="text-muted-foreground">{exp.date ? formatDate(exp.date) : "-"}</TableCell>
@@ -3582,60 +3583,60 @@ export default function CustomerView() {
                             <FileSignature className="h-6 w-6 text-primary" />
                           </div>
                           <div>
-                            <h2 className="text-xl font-black text-slate-900 tracking-tight">Contracts</h2>
-                            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Legal agreements and signatures</p>
+                            <h2 className="text-xl font-black text-slate-900 tracking-tight">{tr("Contracts")}</h2>
+                            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{tr("Legal agreements and signatures")}</p>
                           </div>
                         </div>
                         <Dialog open={isContractModalOpen} onOpenChange={(open) => { setIsContractModalOpen(open); if (!open) setContractFormData({ subject: "", contract_value: "", contract_type: "", datestart: "", dateend: "", description: "" }); }}>
                           <DialogTrigger asChild>
                             <Button disabled={isCustomerInactive} className="rounded-xl font-black gap-2 shadow-lg shadow-primary/20 px-6 h-11 uppercase text-xs tracking-widest" title={isCustomerInactive ? "Customer is inactive" : "New Contract"}>
                               <Plus className="h-4 w-4" />
-                              New Contract
+                              {tr("New Contract")}
                             </Button>
                           </DialogTrigger>
                           <DialogContent>
                             <DialogHeader>
-                              <DialogTitle>Add Contract</DialogTitle>
+                              <DialogTitle>{tr("Add Contract")}</DialogTitle>
                             </DialogHeader>
                             <div className="space-y-4 pt-2 max-h-[70vh] overflow-y-auto">
                               <div className="space-y-2">
-                                <Label>Subject *</Label>
-                                <Input placeholder="Contract subject" value={contractFormData.subject} onChange={(e) => setContractFormData({ ...contractFormData, subject: e.target.value })} />
+                                <Label>{tr("Subject *")}</Label>
+                                <Input placeholder={tr("Contract subject")} value={contractFormData.subject} onChange={(e) => setContractFormData({ ...contractFormData, subject: e.target.value })} />
                               </div>
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                  <Label>Contract Value</Label>
+                                  <Label>{tr("Contract Value")}</Label>
                                   <Input type="number" placeholder="0.00" value={contractFormData.contract_value} onChange={(e) => setContractFormData({ ...contractFormData, contract_value: e.target.value })} />
                                 </div>
                                 <div className="space-y-2">
-                                  <Label>Contract Type</Label>
+                                  <Label>{tr("Contract Type")}</Label>
                                   <Select value={contractFormData.contract_type} onValueChange={(val) => setContractFormData({ ...contractFormData, contract_type: val })}>
                                     <SelectTrigger>
-                                      <SelectValue placeholder="Select type" />
+                                      <SelectValue placeholder={tr("Select type")} />
                                     </SelectTrigger>
                                     <SelectContent>
-                                      <SelectItem value="Fixed">Fixed Price</SelectItem>
-                                      <SelectItem value="Hourly">Hourly</SelectItem>
-                                      <SelectItem value="Retainer">Retainer</SelectItem>
+                                      <SelectItem value="Fixed">{tr("Fixed Price")}</SelectItem>
+                                      <SelectItem value="Hourly">{tr("Hourly")}</SelectItem>
+                                      <SelectItem value="Retainer">{tr("Retainer")}</SelectItem>
                                     </SelectContent>
                                   </Select>
                                 </div>
                               </div>
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                  <Label>Start Date</Label>
+                                  <Label>{tr("Start Date")}</Label>
                                   <Input type="date" value={contractFormData.datestart} onChange={(e) => setContractFormData({ ...contractFormData, datestart: e.target.value })} />
                                 </div>
                                 <div className="space-y-2">
-                                  <Label>End Date</Label>
+                                  <Label>{tr("End Date")}</Label>
                                   <Input type="date" value={contractFormData.dateend} onChange={(e) => setContractFormData({ ...contractFormData, dateend: e.target.value })} />
                                 </div>
                               </div>
                               <div className="space-y-2">
-                                <Label>Description</Label>
-                                <Textarea placeholder="Contract description..." rows={3} value={contractFormData.description} onChange={(e) => setContractFormData({ ...contractFormData, description: e.target.value })} />
+                                <Label>{tr("Description")}</Label>
+                                <Textarea placeholder={tr("Contract description...")} rows={3} value={contractFormData.description} onChange={(e) => setContractFormData({ ...contractFormData, description: e.target.value })} />
                               </div>
-                              <Button className="w-full" onClick={handleCreateContract}>Save Contract</Button>
+                              <Button className="w-full" onClick={handleCreateContract}>{tr("Save Contract")}</Button>
                             </div>
                           </DialogContent>
                         </Dialog>
@@ -3658,22 +3659,22 @@ export default function CustomerView() {
                             <DropdownMenuTrigger asChild>
                               <Button variant="outline" size="sm" className="h-9 rounded-lg font-bold uppercase tracking-wider text-[10px] gap-2 border-none bg-background shadow-sm">
                                 <Download className="h-3.5 w-3.5 text-primary" />
-                                Export
+                                {tr("Export")}
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="start" className="w-40 rounded-xl border-border/50 shadow-xl p-1">
                               <DropdownMenuItem className="gap-3 py-2 px-3 cursor-pointer rounded-lg hover:bg-primary/5 transition-colors group">
                                 <FileText className="h-4 w-4 text-rose-500 group-hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold">PDF</span>
+                                <span className="text-xs font-bold">{tr("PDF")}</span>
                               </DropdownMenuItem>
                               <DropdownMenuItem className="gap-3 py-2 px-3 cursor-pointer rounded-lg hover:bg-primary/5 transition-colors group">
                                 <FileText className="h-4 w-4 text-blue-500 group-hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold">CSV</span>
+                                <span className="text-xs font-bold">{tr("CSV")}</span>
                               </DropdownMenuItem>
                               <div className="h-px bg-border/50 my-1 mx-1" />
                               <DropdownMenuItem className="gap-3 py-2 px-3 cursor-pointer rounded-lg hover:bg-primary/5 transition-colors group">
                                 <Printer className="h-4 w-4 text-primary group-hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold">Print</span>
+                                <span className="text-xs font-bold">{tr("Print")}</span>
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
@@ -3681,7 +3682,7 @@ export default function CustomerView() {
                         <div className="relative w-full md:w-64">
                           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                           <Input
-                            placeholder="Search contracts..."
+                            placeholder={tr("Search contracts...")}
                             className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
                             value={contractSearch}
                             onChange={(e: any) => setContractSearch(e.target.value)}
@@ -3705,7 +3706,7 @@ export default function CustomerView() {
                                 <TableRow key={i}><TableCell colSpan={8}><Skeleton className="h-10 w-full" /></TableCell></TableRow>
                               ))
                             ) : filteredContracts.length === 0 ? (
-                              <TableEmpty colSpan={8}>No contracts found for this customer.</TableEmpty>
+                              <TableEmpty colSpan={8}>{tr("No contracts found for this customer.")}</TableEmpty>
                             ) : (
                               paged("contracts", contractItemsPerPage, filteredContracts).map((c: any, idx: number) => (
                                 <TableRow key={c._id}>
@@ -3723,11 +3724,11 @@ export default function CustomerView() {
                                   <TableCell>
                                     {c.is_signed ? (
                                       <Badge className="bg-emerald-50 text-emerald-600 border-none font-black text-[9px] tracking-widest rounded-md px-2">
-                                        SIGNED
+                                        {tr("SIGNED")}
                                       </Badge>
                                     ) : (
                                       <Badge className="bg-amber-50 text-amber-600 border-none font-black text-[9px] tracking-widest rounded-md px-2">
-                                        PENDING
+                                        {tr("PENDING")}
                                       </Badge>
                                     )}
                                   </TableCell>
@@ -3750,8 +3751,8 @@ export default function CustomerView() {
                             <Folder className="h-6 w-6 text-primary" />
                           </div>
                           <div>
-                            <h2 className="text-xl font-black text-slate-900 tracking-tight">Projects</h2>
-                            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Customer projects and development</p>
+                            <h2 className="text-xl font-black text-slate-900 tracking-tight">{tr("Projects")}</h2>
+                            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{tr("Customer projects and development")}</p>
                           </div>
                         </div>
                       </div>
@@ -3791,22 +3792,22 @@ export default function CustomerView() {
                             <DropdownMenuTrigger asChild>
                               <Button variant="outline" size="sm" className="h-9 rounded-lg font-bold uppercase tracking-wider text-[10px] gap-2 border-none bg-background shadow-sm">
                                 <Download className="h-3.5 w-3.5 text-primary" />
-                                Export
+                                {tr("Export")}
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="start" className="w-40 rounded-xl border-border/50 shadow-xl p-1">
                               <DropdownMenuItem className="gap-3 py-2 px-3 cursor-pointer rounded-lg hover:bg-primary/5 transition-colors group">
                                 <FileText className="h-4 w-4 text-rose-500 group-hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold">PDF</span>
+                                <span className="text-xs font-bold">{tr("PDF")}</span>
                               </DropdownMenuItem>
                               <DropdownMenuItem className="gap-3 py-2 px-3 cursor-pointer rounded-lg hover:bg-primary/5 transition-colors group">
                                 <FileText className="h-4 w-4 text-blue-500 group-hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold">CSV</span>
+                                <span className="text-xs font-bold">{tr("CSV")}</span>
                               </DropdownMenuItem>
                               <div className="h-px bg-border/50 my-1 mx-1" />
                               <DropdownMenuItem className="gap-3 py-2 px-3 cursor-pointer rounded-lg hover:bg-primary/5 transition-colors group">
                                 <Printer className="h-4 w-4 text-primary group-hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold">Print</span>
+                                <span className="text-xs font-bold">{tr("Print")}</span>
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
@@ -3814,7 +3815,7 @@ export default function CustomerView() {
                         <div className="relative w-full md:w-64">
                           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                           <Input
-                            placeholder="Search projects..."
+                            placeholder={tr("Search projects...")}
                             className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
                             value={projectSearch}
                             onChange={(e: any) => setProjectSearch(e.target.value)}
@@ -3838,7 +3839,7 @@ export default function CustomerView() {
                                 <TableRow key={i}><TableCell colSpan={7}><Skeleton className="h-10 w-full" /></TableCell></TableRow>
                               ))
                             ) : filteredProjects.length === 0 ? (
-                              <TableEmpty colSpan={7}>No projects found for this customer.</TableEmpty>
+                              <TableEmpty colSpan={7}>{tr("No projects found for this customer.")}</TableEmpty>
                             ) : (
                               paged("projects", projectItemsPerPage, filteredProjects).map((p: any, idx: number) => (
                                 <TableRow key={p._id}>
@@ -3899,129 +3900,129 @@ export default function CustomerView() {
                             <CheckSquare className="h-6 w-6 text-primary" />
                           </div>
                           <div>
-                            <h2 className="text-xl font-black text-slate-900 tracking-tight">Tasks</h2>
-                            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Management and execution pipeline</p>
+                            <h2 className="text-xl font-black text-slate-900 tracking-tight">{tr("Tasks")}</h2>
+                            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{tr("Management and execution pipeline")}</p>
                           </div>
                         </div>
                         <Dialog open={isTaskModalOpen} onOpenChange={(open) => (open ? setIsTaskModalOpen(true) : closeTaskModal())}>
                           <DialogTrigger asChild>
                             <Button disabled={isCustomerInactive} className="rounded-xl font-black gap-2 shadow-lg shadow-primary/20 px-6 h-11 uppercase text-xs tracking-widest" title={isCustomerInactive ? "Customer is inactive" : "New Task"}>
                               <Plus className="h-4 w-4" />
-                              New Task
+                              {tr("New Task")}
                             </Button>
                           </DialogTrigger>
                           <DialogContent className="max-w-4xl max-h-[90vh] p-0 overflow-hidden flex flex-col bg-white">
                             <DialogHeader className="p-6 bg-white border-b border-slate-100 flex-shrink-0">
                               <DialogTitle className="text-xl font-bold text-slate-800">
-                                Add new task
+                                {tr("Add new task")}
                               </DialogTitle>
                             </DialogHeader>
                             <div className="flex-1 overflow-y-auto p-6 space-y-8">
                               <div className="flex items-center gap-6 pb-2 border-b border-slate-200">
                                 <div className="flex items-center space-x-2">
                                   <Checkbox id="task_public" checked={taskFormData.public} onCheckedChange={(checked) => handleTaskInputChange({ target: { id: 'public', type: 'checkbox', checked } })} className="border-slate-300 data-[state=checked]:bg-primary h-5 w-5" />
-                                  <Label htmlFor="task_public" className="font-bold text-sm text-slate-700 cursor-pointer">Public</Label>
+                                  <Label htmlFor="task_public" className="font-bold text-sm text-slate-700 cursor-pointer">{tr("Public")}</Label>
                                 </div>
                                 <div className="flex items-center space-x-2">
                                   <Checkbox id="task_billable" checked={taskFormData.billable} onCheckedChange={(checked) => handleTaskInputChange({ target: { id: 'billable', type: 'checkbox', checked } })} className="border-slate-300 data-[state=checked]:bg-primary h-5 w-5" />
-                                  <Label htmlFor="task_billable" className="font-bold text-sm text-slate-700 cursor-pointer">Billable</Label>
+                                  <Label htmlFor="task_billable" className="font-bold text-sm text-slate-700 cursor-pointer">{tr("Billable")}</Label>
                                 </div>
                               </div>
                               <div className="space-y-6">
                                 <div className="space-y-4">
                                   <span className="text-primary text-sm font-bold flex items-center gap-2 cursor-pointer hover:underline w-fit transition-colors" onClick={() => setShowTaskAttachment(!showTaskAttachment)}>
-                                    <Plus className="h-4 w-4" /> Attach Files
+                                    <Plus className="h-4 w-4" /> {tr("Attach Files")}
                                   </span>
                                   {showTaskAttachment && (
                                     <div className="space-y-1 animate-in fade-in slide-in-from-top-2 duration-300">
-                                      <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Attachment</Label>
+                                      <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{tr("Attachment")}</Label>
                                       <Input type="file" className="h-12 bg-white rounded-xl border-slate-200 text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20 transition-all cursor-pointer" />
                                     </div>
                                   )}
                                 </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                                   <div className="col-span-2 space-y-1">
-                                    <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex gap-1"><span className="text-red-500">*</span> Subject</Label>
+                                    <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex gap-1"><span className="text-red-500">*</span> {tr("Subject")}</Label>
                                     <Input id="name" value={taskFormData.name} onChange={handleTaskInputChange} className="h-12 bg-white rounded-xl border-slate-200 font-medium" />
                                   </div>
                                   <div className="space-y-1">
-                                    <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Hourly Rate</Label>
+                                    <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{tr("Hourly Rate")}</Label>
                                     <Input id="hourly_rate" value={taskFormData.hourly_rate} onChange={handleTaskInputChange} type="number" className="h-12 bg-white rounded-xl border-slate-200 font-medium" />
                                   </div>
                                   <div className="space-y-1">
-                                    <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Related To</Label>
+                                    <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{tr("Related To")}</Label>
                                     <Select value={taskFormData.related_to} onValueChange={(v) => handleTaskSelectChange('related_to', v)}>
-                                      <SelectTrigger className="h-12 bg-white rounded-xl border-slate-200 font-medium"><SelectValue placeholder="Nothing Selected" /></SelectTrigger>
+                                      <SelectTrigger className="h-12 bg-white rounded-xl border-slate-200 font-medium"><SelectValue placeholder={tr("Nothing Selected")} /></SelectTrigger>
                                       <SelectContent>
-                                        <SelectItem value="project">Project</SelectItem>
-                                        <SelectItem value="invoice">Invoice</SelectItem>
-                                        <SelectItem value="customer">Customer</SelectItem>
+                                        <SelectItem value="project">{tr("Project")}</SelectItem>
+                                        <SelectItem value="invoice">{tr("Invoice")}</SelectItem>
+                                        <SelectItem value="customer">{tr("Customer")}</SelectItem>
                                       </SelectContent>
                                     </Select>
                                   </div>
                                   {taskFormData.related_to === 'customer' && (
                                     <div className="space-y-1">
-                                      <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex gap-1"><span className="text-red-500">*</span> Customer</Label>
-                                      <SearchableSelect options={customerOptions} value={taskFormData.rel_id} onValueChange={(v) => handleTaskSelectChange('rel_id', v)} placeholder="Search customer..." className="h-12 rounded-xl border-slate-200 shadow-none bg-white" />
+                                      <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex gap-1"><span className="text-red-500">*</span> {tr("Customer")}</Label>
+                                      <SearchableSelect options={customerOptions} value={taskFormData.rel_id} onValueChange={(v) => handleTaskSelectChange('rel_id', v)} placeholder={tr("Search customer...")} className="h-12 rounded-xl border-slate-200 shadow-none bg-white" />
                                     </div>
                                   )}
                                   <div className="space-y-1">
-                                    <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex gap-1"><span className="text-red-500">*</span> Start Date</Label>
+                                    <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex gap-1"><span className="text-red-500">*</span> {tr("Start Date")}</Label>
                                     <Input id="startdate" value={taskFormData.startdate} onChange={handleTaskInputChange} type="date" className="h-12 bg-white rounded-xl border-slate-200 font-medium" />
                                   </div>
                                   <div className="space-y-1">
-                                    <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Due Date</Label>
+                                    <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{tr("Due Date")}</Label>
                                     <Input id="duedate" value={taskFormData.duedate} onChange={handleTaskInputChange} type="date" className="h-12 bg-white rounded-xl border-slate-200 font-medium" />
                                   </div>
                                   <div className="space-y-1">
-                                    <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Priority</Label>
+                                    <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{tr("Priority")}</Label>
                                     <Select value={taskFormData.priority.toString()} onValueChange={(v) => handleTaskSelectChange('priority', v)}>
-                                      <SelectTrigger className="h-12 bg-white rounded-xl border-slate-200 font-medium"><SelectValue placeholder="Select Priority" /></SelectTrigger>
+                                      <SelectTrigger className="h-12 bg-white rounded-xl border-slate-200 font-medium"><SelectValue placeholder={tr("Select Priority")} /></SelectTrigger>
                                       <SelectContent>
-                                        <SelectItem value="1">Low</SelectItem>
-                                        <SelectItem value="2">Medium</SelectItem>
-                                        <SelectItem value="3">High</SelectItem>
-                                        <SelectItem value="4">Urgent</SelectItem>
+                                        <SelectItem value="1">{tr("Low")}</SelectItem>
+                                        <SelectItem value="2">{tr("Medium")}</SelectItem>
+                                        <SelectItem value="3">{tr("High")}</SelectItem>
+                                        <SelectItem value="4">{tr("Urgent")}</SelectItem>
                                       </SelectContent>
                                     </Select>
                                   </div>
                                   <div className="space-y-1">
-                                    <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Repeat Every</Label>
+                                    <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{tr("Repeat Every")}</Label>
                                     <Select value={taskFormData.repeat_every} onValueChange={(v) => handleTaskSelectChange('repeat_every', v)}>
-                                      <SelectTrigger className="h-12 bg-white rounded-xl border-slate-200 font-medium"><SelectValue placeholder="None" /></SelectTrigger>
+                                      <SelectTrigger className="h-12 bg-white rounded-xl border-slate-200 font-medium"><SelectValue placeholder={tr("None")} /></SelectTrigger>
                                       <SelectContent>
-                                        <SelectItem value="none">None</SelectItem>
-                                        <SelectItem value="1_week">1 Week</SelectItem>
-                                        <SelectItem value="1_month">1 Month</SelectItem>
-                                        <SelectItem value="1_year">1 Year</SelectItem>
+                                        <SelectItem value="none">{tr("None")}</SelectItem>
+                                        <SelectItem value="1_week">{tr("1 Week")}</SelectItem>
+                                        <SelectItem value="1_month">{tr("1 Month")}</SelectItem>
+                                        <SelectItem value="1_year">{tr("1 Year")}</SelectItem>
                                       </SelectContent>
                                     </Select>
                                   </div>
                                   <div className="space-y-1">
-                                    <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Assignees</Label>
-                                    <SearchableSelect options={staffOptions} value={taskFormData.assignees} onValueChange={(v) => handleTaskSelectChange('assignees', v)} multiple placeholder="Select Assignees" className="h-12 rounded-xl border-slate-200 shadow-none" />
+                                    <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{tr("Assignees")}</Label>
+                                    <SearchableSelect options={staffOptions} value={taskFormData.assignees} onValueChange={(v) => handleTaskSelectChange('assignees', v)} multiple placeholder={tr("Select Assignees")} className="h-12 rounded-xl border-slate-200 shadow-none" />
                                   </div>
                                   <div className="space-y-1">
-                                    <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Followers</Label>
-                                    <SearchableSelect options={staffOptions} value={taskFormData.followers} onValueChange={(v) => handleTaskSelectChange('followers', v)} multiple placeholder="Select Followers" className="h-12 rounded-xl border-slate-200 shadow-none" />
+                                    <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{tr("Followers")}</Label>
+                                    <SearchableSelect options={staffOptions} value={taskFormData.followers} onValueChange={(v) => handleTaskSelectChange('followers', v)} multiple placeholder={tr("Select Followers")} className="h-12 rounded-xl border-slate-200 shadow-none" />
                                   </div>
                                   <div className="col-span-2 space-y-1">
-                                    <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Tags</Label>
+                                    <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{tr("Tags")}</Label>
                                     <TagInput id="tags" value={splitTags(taskFormData.tags)} onChange={(tags) => setTaskFormData((prev: any) => ({ ...prev, tags: joinTags(tags) }))} className="min-h-12 bg-white rounded-xl border-slate-200" />
                                   </div>
                                 </div>
                                 <div className="space-y-2">
-                                  <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Task Description</Label>
-                                  <Textarea id="description" value={taskFormData.description} onChange={handleTaskInputChange} className="min-h-[150px] p-4 text-sm bg-white rounded-xl border-slate-200 resize-none" placeholder="Task description..." />
+                                  <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{tr("Task Description")}</Label>
+                                  <Textarea id="description" value={taskFormData.description} onChange={handleTaskInputChange} className="min-h-[150px] p-4 text-sm bg-white rounded-xl border-slate-200 resize-none" placeholder={tr("Task description...")} />
                                 </div>
                               </div>
                             </div>
                             <DialogFooter className="p-6 bg-slate-50 border-t border-slate-100 flex-shrink-0">
                               <DialogClose asChild>
-                                <Button variant="outline" onClick={closeTaskModal} className="font-bold uppercase tracking-wider text-xs px-4 h-9 bg-white hover:bg-slate-100 border-slate-300">Close</Button>
+                                <Button variant="outline" onClick={closeTaskModal} className="font-bold uppercase tracking-wider text-xs px-4 h-9 bg-white hover:bg-slate-100 border-slate-300">{tr("Close")}</Button>
                               </DialogClose>
                               <Button onClick={handleCreateTask} className="font-bold uppercase tracking-wider text-xs px-4 h-9 bg-primary text-white hover:bg-primary/90 shadow-sm shadow-primary/20">
-                                Save
+                                {tr("Save")}
                               </Button>
                             </DialogFooter>
                           </DialogContent>
@@ -4030,7 +4031,7 @@ export default function CustomerView() {
 
                       {/* Related To Filters */}
                       <div className="space-y-4">
-                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Related To:</Label>
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Related To:")}</Label>
                         <div className="flex flex-wrap gap-6 items-center bg-slate-50/50 p-6 rounded-3xl border border-slate-100">
                           {Object.entries(taskRelatedFilter).map(([key, value]) => (
                             <div key={key} className="flex items-center space-x-3">
@@ -4063,22 +4064,22 @@ export default function CustomerView() {
                             <DropdownMenuTrigger asChild>
                               <Button variant="outline" size="sm" className="h-9 rounded-lg font-bold uppercase tracking-wider text-[10px] gap-2 border-none bg-background shadow-sm">
                                 <Download className="h-3.5 w-3.5 text-primary" />
-                                Export
+                                {tr("Export")}
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="start" className="w-40 rounded-xl border-border/50 shadow-xl p-1">
                               <DropdownMenuItem className="gap-3 py-2 px-3 cursor-pointer rounded-lg hover:bg-primary/5 transition-colors group">
                                 <FileText className="h-4 w-4 text-rose-500 group-hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold">PDF</span>
+                                <span className="text-xs font-bold">{tr("PDF")}</span>
                               </DropdownMenuItem>
                               <DropdownMenuItem className="gap-3 py-2 px-3 cursor-pointer rounded-lg hover:bg-primary/5 transition-colors group">
                                 <FileText className="h-4 w-4 text-blue-500 group-hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold">CSV</span>
+                                <span className="text-xs font-bold">{tr("CSV")}</span>
                               </DropdownMenuItem>
                               <div className="h-px bg-border/50 my-1 mx-1" />
                               <DropdownMenuItem className="gap-3 py-2 px-3 cursor-pointer rounded-lg hover:bg-primary/5 transition-colors group">
                                 <Printer className="h-4 w-4 text-primary group-hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold">Print</span>
+                                <span className="text-xs font-bold">{tr("Print")}</span>
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
@@ -4086,7 +4087,7 @@ export default function CustomerView() {
                         <div className="relative w-full md:w-64">
                           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                           <Input
-                            placeholder="Search tasks..."
+                            placeholder={tr("Search tasks...")}
                             className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
                             value={taskSearch}
                             onChange={(e: any) => setTaskSearch(e.target.value)}
@@ -4110,7 +4111,7 @@ export default function CustomerView() {
                                 <TableRow key={i}><TableCell colSpan={8}><Skeleton className="h-10 w-full" /></TableCell></TableRow>
                               ))
                             ) : filteredTasks.length === 0 ? (
-                              <TableEmpty colSpan={8}>No tasks found for this customer.</TableEmpty>
+                              <TableEmpty colSpan={8}>{tr("No tasks found for this customer.")}</TableEmpty>
                             ) : (
                               paged("tasks", taskItemsPerPage, filteredTasks).map((t: any, idx: number) => (
                                 <TableRow key={t._id}>
@@ -4185,8 +4186,8 @@ export default function CustomerView() {
                             <HelpCircle className="h-6 w-6 text-primary" />
                           </div>
                           <div>
-                            <h2 className="text-xl font-black text-slate-900 tracking-tight">Tickets</h2>
-                            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Support and communication channel</p>
+                            <h2 className="text-xl font-black text-slate-900 tracking-tight">{tr("Tickets")}</h2>
+                            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{tr("Support and communication channel")}</p>
                           </div>
                         </div>
                         <Button
@@ -4194,7 +4195,7 @@ export default function CustomerView() {
                           className="rounded-xl font-black gap-2 shadow-lg shadow-primary/20 px-6 h-11 uppercase text-xs tracking-widest"
                         >
                           <Plus className="h-4 w-4" />
-                          New Ticket
+                          {tr("New Ticket")}
                         </Button>
                       </div>
 
@@ -4215,22 +4216,22 @@ export default function CustomerView() {
                             <DropdownMenuTrigger asChild>
                               <Button variant="outline" size="sm" className="h-9 rounded-lg font-bold uppercase tracking-wider text-[10px] gap-2 border-none bg-background shadow-sm">
                                 <Download className="h-3.5 w-3.5 text-primary" />
-                                Export
+                                {tr("Export")}
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="start" className="w-40 rounded-xl border-border/50 shadow-xl p-1">
                               <DropdownMenuItem className="gap-3 py-2 px-3 cursor-pointer rounded-lg hover:bg-primary/5 transition-colors group">
                                 <FileText className="h-4 w-4 text-rose-500 group-hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold">PDF</span>
+                                <span className="text-xs font-bold">{tr("PDF")}</span>
                               </DropdownMenuItem>
                               <DropdownMenuItem className="gap-3 py-2 px-3 cursor-pointer rounded-lg hover:bg-primary/5 transition-colors group">
                                 <FileText className="h-4 w-4 text-blue-500 group-hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold">CSV</span>
+                                <span className="text-xs font-bold">{tr("CSV")}</span>
                               </DropdownMenuItem>
                               <div className="h-px bg-border/50 my-1 mx-1" />
                               <DropdownMenuItem className="gap-3 py-2 px-3 cursor-pointer rounded-lg hover:bg-primary/5 transition-colors group">
                                 <Printer className="h-4 w-4 text-primary group-hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold">Print</span>
+                                <span className="text-xs font-bold">{tr("Print")}</span>
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
@@ -4238,7 +4239,7 @@ export default function CustomerView() {
                         <div className="relative w-full md:w-64">
                           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                           <Input
-                            placeholder="Search tickets..."
+                            placeholder={tr("Search tickets...")}
                             className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
                             value={ticketSearch}
                             onChange={(e: any) => setTicketSearch(e.target.value)}
@@ -4262,7 +4263,7 @@ export default function CustomerView() {
                                 <TableRow key={i}><TableCell colSpan={10}><Skeleton className="h-10 w-full" /></TableCell></TableRow>
                               ))
                             ) : filteredTickets.length === 0 ? (
-                              <TableEmpty colSpan={10}>No tickets found for this customer.</TableEmpty>
+                              <TableEmpty colSpan={10}>{tr("No tickets found for this customer.")}</TableEmpty>
                             ) : (
                               paged("tickets", ticketItemsPerPage, filteredTickets).map((t: any, idx: number) => (
                                 <TableRow key={t._id}>
@@ -4321,8 +4322,8 @@ export default function CustomerView() {
                             <Paperclip className="h-6 w-6 text-primary" />
                           </div>
                           <div>
-                            <h2 className="text-xl font-black text-slate-900 tracking-tight">Files</h2>
-                            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Manage customer documents</p>
+                            <h2 className="text-xl font-black text-slate-900 tracking-tight">{tr("Files")}</h2>
+                            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{tr("Manage customer documents")}</p>
                           </div>
                         </div>
                       </div>
@@ -4332,7 +4333,7 @@ export default function CustomerView() {
                         <div className="p-2 bg-amber-500/10 rounded-xl">
                           <HelpCircle className="h-5 w-5 text-amber-500" />
                         </div>
-                        <p className="text-sm font-bold text-amber-700">Files from projects and tasks linked to the customer are not shown on this table.</p>
+                        <p className="text-sm font-bold text-amber-700">{tr("Files from projects and tasks linked to the customer are not shown on this table.")}</p>
                       </div>
 
                       {/* Dropzone */}
@@ -4356,8 +4357,8 @@ export default function CustomerView() {
                               <Plus className="h-8 w-8 text-primary" />
                             </div>
                             <div className="space-y-1">
-                              <p className="text-lg font-black text-slate-700">Drop files here to upload</p>
-                              <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">or click to browse from your computer</p>
+                              <p className="text-lg font-black text-slate-700">{tr("Drop files here to upload")}</p>
+                              <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">{tr("or click to browse from your computer")}</p>
                             </div>
                           </div>
                         </div>
@@ -4380,17 +4381,17 @@ export default function CustomerView() {
                             <DropdownMenuTrigger asChild>
                               <Button variant="outline" size="sm" className="h-9 rounded-lg font-bold uppercase tracking-wider text-[10px] gap-2 border-none bg-background shadow-sm">
                                 <Download className="h-3.5 w-3.5 text-primary" />
-                                Export
+                                {tr("Export")}
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="start" className="w-40 rounded-xl border-border/50 shadow-xl p-1">
                               <DropdownMenuItem className="gap-3 py-2 px-3 cursor-pointer rounded-lg hover:bg-primary/5 transition-colors group">
                                 <FileText className="h-4 w-4 text-rose-500 group-hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold">PDF</span>
+                                <span className="text-xs font-bold">{tr("PDF")}</span>
                               </DropdownMenuItem>
                               <DropdownMenuItem className="gap-3 py-2 px-3 cursor-pointer rounded-lg hover:bg-primary/5 transition-colors group">
                                 <FileText className="h-4 w-4 text-blue-500 group-hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold">CSV</span>
+                                <span className="text-xs font-bold">{tr("CSV")}</span>
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
@@ -4398,7 +4399,7 @@ export default function CustomerView() {
                         <div className="relative w-full md:w-64">
                           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                           <Input
-                            placeholder="Search files..."
+                            placeholder={tr("Search files...")}
                             className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
                             value={fileSearch}
                             onChange={(e: any) => setFileSearch(e.target.value)}
@@ -4422,7 +4423,7 @@ export default function CustomerView() {
                                 <TableRow key={i}><TableCell colSpan={5}><Skeleton className="h-10 w-full" /></TableCell></TableRow>
                               ))
                             ) : filteredFiles.length === 0 ? (
-                              <TableEmpty colSpan={5}>No files found for this customer.</TableEmpty>
+                              <TableEmpty colSpan={5}>{tr("No files found for this customer.")}</TableEmpty>
                             ) : (
                               paged("files", fileItemsPerPage, filteredFiles).map((f: any, idx: number) => (
                                 <TableRow key={f._id}>
@@ -4472,7 +4473,7 @@ export default function CustomerView() {
                           <Lock className="h-6 w-6 text-primary" />
                         </div>
                         <div>
-                          <h2 className="text-xl font-black text-slate-900 tracking-tight">Vault</h2>
+                          <h2 className="text-xl font-black text-slate-900 tracking-tight">{tr("Vault")}</h2>
                           <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">This customer's credentials (also in Utilities &gt; Credentials)</p>
                         </div>
                       </div>
@@ -4489,8 +4490,8 @@ export default function CustomerView() {
                             <Bell className="h-6 w-6 text-primary" />
                           </div>
                           <div>
-                            <h2 className="text-xl font-black text-slate-900 tracking-tight">Reminders</h2>
-                            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Manage notifications</p>
+                            <h2 className="text-xl font-black text-slate-900 tracking-tight">{tr("Reminders")}</h2>
+                            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{tr("Manage notifications")}</p>
                           </div>
                         </div>
                         <Button
@@ -4503,7 +4504,7 @@ export default function CustomerView() {
                           className="rounded-xl font-black gap-2 shadow-lg shadow-primary/20 px-6 h-11 uppercase text-xs tracking-widest"
                         >
                           <Plus className="h-4 w-4" />
-                          Set Reminder
+                          {tr("Set Reminder")}
                         </Button>
                       </div>
 
@@ -4524,17 +4525,17 @@ export default function CustomerView() {
                             <DropdownMenuTrigger asChild>
                               <Button variant="outline" size="sm" className="h-9 rounded-lg font-bold uppercase tracking-wider text-[10px] gap-2 border-none bg-background shadow-sm">
                                 <Download className="h-3.5 w-3.5 text-primary" />
-                                Export
+                                {tr("Export")}
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="start" className="w-40 rounded-xl border-border/50 shadow-xl p-1">
                               <DropdownMenuItem className="gap-3 py-2 px-3 cursor-pointer rounded-lg hover:bg-primary/5 transition-colors group">
                                 <FileText className="h-4 w-4 text-rose-500 group-hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold">PDF</span>
+                                <span className="text-xs font-bold">{tr("PDF")}</span>
                               </DropdownMenuItem>
                               <DropdownMenuItem className="gap-3 py-2 px-3 cursor-pointer rounded-lg hover:bg-primary/5 transition-colors group">
                                 <FileText className="h-4 w-4 text-blue-500 group-hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold">CSV</span>
+                                <span className="text-xs font-bold">{tr("CSV")}</span>
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
@@ -4542,7 +4543,7 @@ export default function CustomerView() {
                         <div className="relative w-full md:w-64">
                           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                           <Input
-                            placeholder="Search reminders..."
+                            placeholder={tr("Search reminders...")}
                             className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
                             value={reminderSearch}
                             onChange={(e: any) => setReminderSearch(e.target.value)}
@@ -4566,7 +4567,7 @@ export default function CustomerView() {
                                 <TableRow key={i}><TableCell colSpan={6}><Skeleton className="h-10 w-full" /></TableCell></TableRow>
                               ))
                             ) : filteredReminders.length === 0 ? (
-                              <TableEmpty colSpan={6}>No reminders found for this customer.</TableEmpty>
+                              <TableEmpty colSpan={6}>{tr("No reminders found for this customer.")}</TableEmpty>
                             ) : (
                               paged("reminders", reminderItemsPerPage, filteredReminders).map((r: any, idx: number) => (
                                 <TableRow key={r._id}>
@@ -4609,8 +4610,8 @@ export default function CustomerView() {
                           <MapPin className="h-6 w-6 text-primary" />
                         </div>
                         <div>
-                          <h2 className="text-xl font-black text-slate-900 tracking-tight">Customer Map</h2>
-                          <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Geolocation coordinates</p>
+                          <h2 className="text-xl font-black text-slate-900 tracking-tight">{tr("Customer Map")}</h2>
+                          <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{tr("Geolocation coordinates")}</p>
                         </div>
                       </div>
 
@@ -4618,7 +4619,7 @@ export default function CustomerView() {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                           <div className="space-y-3">
                             <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">
-                              Latitude (Google Maps)
+                              {tr("Latitude (Google Maps)")}
                             </Label>
                             <Input
                               placeholder="e.g. 23.0225"
@@ -4629,7 +4630,7 @@ export default function CustomerView() {
                           </div>
                           <div className="space-y-3">
                             <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">
-                              Longitude (Google Maps)
+                              {tr("Longitude (Google Maps)")}
                             </Label>
                             <Input
                               placeholder="e.g. 72.5714"
@@ -4643,7 +4644,7 @@ export default function CustomerView() {
                         <div className="p-4 rounded-2xl bg-amber-50 border border-amber-100 flex items-start gap-3">
                           <Info className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
                           <p className="text-sm font-medium text-amber-700">
-                            Setup google api key in order to view to customer map
+                            {tr("Setup google api key in order to view to customer map")}
                           </p>
                         </div>
 
@@ -4672,9 +4673,9 @@ export default function CustomerView() {
                             })()}
                           </div>
                         </div>
-                        <p className="text-xl font-bold text-foreground">No {activeTab} data yet.</p>
-                        <p className="text-sm mt-3 font-mono opacity-60">Module integration in progress...</p>
-                        <Button className="mt-8 scale-95 hover:scale-100 transition-transform shadow-lg">Load Module Template</Button>
+                        <p className="text-xl font-bold text-foreground">{tr("No")} {activeTab} {tr("data yet.")}</p>
+                        <p className="text-sm mt-3 font-mono opacity-60">{tr("Module integration in progress...")}</p>
+                        <Button className="mt-8 scale-95 hover:scale-100 transition-transform shadow-lg">{tr("Load Module Template")}</Button>
                       </div>
                     </div>
                   )}
@@ -4688,7 +4689,7 @@ export default function CustomerView() {
         <DialogContent className="max-w-4xl p-0 overflow-hidden rounded-3xl border-none shadow-2xl">
           <div className="bg-gradient-to-r from-primary to-primary/80 px-6 py-4 flex items-center justify-between">
             <DialogHeader>
-              <DialogTitle className="text-xl font-bold text-foreground">Account Summary</DialogTitle>
+              <DialogTitle className="text-xl font-bold text-foreground">{tr("Account Summary")}</DialogTitle>
             </DialogHeader>
           </div>
 
@@ -4696,7 +4697,7 @@ export default function CustomerView() {
             {/* Header / Fields Section */}
             <div className="p-6 space-y-4 bg-background border-b border-border/50">
               <div className="space-y-2">
-                <Label className="text-sm font-bold text-foreground">Email to</Label>
+                <Label className="text-sm font-bold text-foreground">{tr("Email to")}</Label>
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button
@@ -4719,8 +4720,8 @@ export default function CustomerView() {
                   </PopoverTrigger>
                   <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
                     <Command className="rounded-xl border shadow-md">
-                      <CommandInput placeholder="Search contacts..." className="h-9" />
-                      <CommandEmpty>No contact found.</CommandEmpty>
+                      <CommandInput placeholder={tr("Search contacts...")} className="h-9" />
+                      <CommandEmpty>{tr("No contact found.")}</CommandEmpty>
                       <CommandGroup className="max-h-[300px] overflow-y-auto p-1">
                         {/* Dynamic Contacts */}
                         {contacts.map((contact: any) => {
@@ -4756,7 +4757,7 @@ export default function CustomerView() {
               </div>
 
               <div className="space-y-2">
-                <Label className="text-sm font-bold text-foreground">CC</Label>
+                <Label className="text-sm font-bold text-foreground">{tr("CC")}</Label>
                 <Input
                   placeholder=""
                   className="w-full h-10 rounded-lg border-border/50 bg-muted/5"
@@ -4766,7 +4767,7 @@ export default function CustomerView() {
               </div>
 
               <div className="pt-2">
-                <Label className="text-sm font-bold text-foreground uppercase tracking-tight">Preview Email Template</Label>
+                <Label className="text-sm font-bold text-foreground uppercase tracking-tight">{tr("Preview Email Template")}</Label>
               </div>
             </div>
 
@@ -4775,14 +4776,14 @@ export default function CustomerView() {
               <RichTextEditor
                 value={mailForm.body}
                 onChange={(html) => setMailForm((p: any) => ({ ...p, body: html }))}
-                placeholder="Write your email..."
+                placeholder={tr("Write your email...")}
                 minHeight={360}
               />
             </div>
 
             {/* Footer */}
             <div className="p-4 bg-background border-t border-border/50 flex items-center justify-end gap-3">
-              <Button variant="outline" onClick={() => { setIsMailModalOpen(false); setMailForm({ email: "", cc: "", subject: "Statement", body: "Please find your account statement attached." }); }} className="rounded-lg h-9 w-24">Close</Button>
+              <Button variant="outline" onClick={() => { setIsMailModalOpen(false); setMailForm({ email: "", cc: "", subject: "Statement", body: "Please find your account statement attached." }); }} className="rounded-lg h-9 w-24">{tr("Close")}</Button>
               <Button disabled={isSendingMail || !mailForm.email} onClick={handleSendStatementEmail} className="rounded-lg h-9 min-w-24 bg-[#1E293B] hover:bg-[#0F172A] text-white flex items-center justify-center gap-1.5">
                 {isSendingMail ? <Loader2 className="h-4 w-4 animate-spin" /> : "Send"}
               </Button>
@@ -4799,14 +4800,14 @@ export default function CustomerView() {
                 <div className="p-2 shrink-0 bg-primary/10 rounded-xl">
                   <FileSpreadsheet className="h-5 w-5 shrink-0 text-primary" />
                 </div>
-                ZIP Invoices
+                {tr("ZIP Invoices")}
               </DialogTitle>
             </DialogHeader>
           </div>
 
           <div className="p-8 space-y-8 bg-white flex-1 overflow-y-auto no-scrollbar">
             <div className="space-y-4">
-              <Label className="text-sm font-bold text-foreground">Status</Label>
+              <Label className="text-sm font-bold text-foreground">{tr("Status")}</Label>
               <RadioGroup
                 value={zipForm.status}
                 onValueChange={(v) => setZipForm(p => ({ ...p, status: v }))}
@@ -4831,7 +4832,7 @@ export default function CustomerView() {
 
             <div className="space-y-6">
               <div className="space-y-2">
-                <Label className="text-sm font-bold text-foreground">From Date:</Label>
+                <Label className="text-sm font-bold text-foreground">{tr("From Date:")}</Label>
                 <div className="relative group">
                   <Input
                     type="date"
@@ -4843,7 +4844,7 @@ export default function CustomerView() {
               </div>
 
               <div className="space-y-2">
-                <Label className="text-sm font-bold text-foreground">To Date:</Label>
+                <Label className="text-sm font-bold text-foreground">{tr("To Date:")}</Label>
                 <div className="relative group">
                   <Input
                     type="date"
@@ -4862,7 +4863,7 @@ export default function CustomerView() {
               onClick={() => setIsZipModalOpen(false)}
               className="rounded-lg h-9 px-4 font-bold text-xs"
             >
-              Close
+              {tr("Close")}
             </Button>
             <Button
               className="rounded-lg h-9 px-6 gradient-primary text-white font-bold text-xs shadow-lg flex items-center gap-2 hover:opacity-95"
@@ -4881,8 +4882,8 @@ export default function CustomerView() {
                 }
                 if (filtered.length === 0) {
                   toast({
-                    title: "No Invoices Found",
-                    description: "No invoices match the selected status and date range.",
+                    title: tr("No Invoices Found"),
+                    description: tr("No invoices match the selected status and date range."),
                     variant: "destructive"
                   });
                   return;
@@ -4905,12 +4906,12 @@ export default function CustomerView() {
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
-                toast({ title: "Export Successful", description: `${filtered.length} invoices downloaded.` });
+                toast({ title: tr("Export Successful"), description: `${filtered.length} invoices downloaded.` });
                 setIsZipModalOpen(false);
               }}
             >
               <Download className="h-3.5 w-3.5" />
-              Download ZIP / Export
+              {tr("Download ZIP / Export")}
             </Button>
           </div>
         </DialogContent>
@@ -4974,8 +4975,8 @@ function ZipCreditNotesModal({ open, onOpenChange, formData, setFormData, credit
 
     if (filtered.length === 0) {
       toast({
-        title: "No records found",
-        description: "No credit notes found for the selected date range.",
+        title: tr("No records found"),
+        description: tr("No credit notes found for the selected date range."),
         variant: "destructive"
       });
       return;
@@ -5002,7 +5003,7 @@ function ZipCreditNotesModal({ open, onOpenChange, formData, setFormData, credit
     document.body.removeChild(link);
 
     toast({
-      title: "Export Successful",
+      title: tr("Export Successful"),
       description: `${filtered.length} credit notes downloaded.`
     });
     onOpenChange(false);
@@ -5017,7 +5018,7 @@ function ZipCreditNotesModal({ open, onOpenChange, formData, setFormData, credit
               <div className="p-2 shrink-0 bg-primary/10 rounded-xl">
                 <Receipt className="h-5 w-5 shrink-0 text-primary" />
               </div>
-              ZIP Credit Notes
+              {tr("ZIP Credit Notes")}
             </DialogTitle>
           </DialogHeader>
         </div>
@@ -5025,7 +5026,7 @@ function ZipCreditNotesModal({ open, onOpenChange, formData, setFormData, credit
         <div className="p-6 space-y-6">
           <div className="grid grid-cols-1 gap-6">
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-[0.2em]">From Date</Label>
+              <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-[0.2em]">{tr("From Date")}</Label>
               <Input
                 type="date"
                 value={formData.from_date || formData.fromDate || ""}
@@ -5034,7 +5035,7 @@ function ZipCreditNotesModal({ open, onOpenChange, formData, setFormData, credit
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-[0.2em]">To Date</Label>
+              <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-[0.2em]">{tr("To Date")}</Label>
               <Input
                 type="date"
                 value={formData.to_date || formData.toDate || ""}
@@ -5051,14 +5052,14 @@ function ZipCreditNotesModal({ open, onOpenChange, formData, setFormData, credit
             onClick={() => onOpenChange(false)}
             className="rounded-xl font-bold h-10 px-6 hover:bg-background transition-all"
           >
-            Cancel
+            {tr("Cancel")}
           </Button>
           <Button
             className="rounded-xl px-6 h-10 gradient-primary text-white shadow-lg shadow-primary/20 font-bold uppercase text-[11px] tracking-wider flex items-center gap-2 hover:opacity-95"
             onClick={handleDownload}
           >
             <Download className="h-4 w-4" />
-            Download ZIP / Export
+            {tr("Download ZIP / Export")}
           </Button>
         </div>
       </DialogContent>
@@ -5085,8 +5086,8 @@ function ZipPaymentsModal({ open, onOpenChange, formData, setFormData, payments 
 
     if (filtered.length === 0) {
       toast({
-        title: "No records found",
-        description: "No payments match the selected criteria.",
+        title: tr("No records found"),
+        description: tr("No payments match the selected criteria."),
         variant: "destructive"
       });
       return;
@@ -5112,7 +5113,7 @@ function ZipPaymentsModal({ open, onOpenChange, formData, setFormData, payments 
     document.body.removeChild(link);
 
     toast({
-      title: "Export Successful",
+      title: tr("Export Successful"),
       description: `${filtered.length} payment records downloaded.`
     });
     onOpenChange(false);
@@ -5127,34 +5128,34 @@ function ZipPaymentsModal({ open, onOpenChange, formData, setFormData, payments 
               <div className="p-2 shrink-0 bg-primary/10 rounded-xl">
                 <CreditCard className="h-5 w-5 shrink-0 text-primary" />
               </div>
-              ZIP Payments
+              {tr("ZIP Payments")}
             </DialogTitle>
           </DialogHeader>
         </div>
 
         <div className="p-6 space-y-6">
           <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-[0.2em]">Payment made by</Label>
+            <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-[0.2em]">{tr("Payment made by")}</Label>
             <Select
               value={formData.payment_made_by}
               onValueChange={(v) => setFormData((p: any) => ({ ...p, payment_made_by: v }))}
             >
               <SelectTrigger className="h-11 bg-muted/40 border border-slate-200 shadow-none focus:ring-2 ring-primary/20 rounded-xl font-semibold">
-                <SelectValue placeholder="Select payment mode" />
+                <SelectValue placeholder={tr("Select payment mode")} />
               </SelectTrigger>
               <SelectContent className="rounded-xl border-border/50 shadow-2xl">
-                <SelectItem value="all" className="rounded-lg py-2.5">All Payment Modes</SelectItem>
-                <SelectItem value="bank" className="rounded-lg py-2.5">Bank Transfer</SelectItem>
-                <SelectItem value="cash" className="rounded-lg py-2.5">Cash</SelectItem>
-                <SelectItem value="cheque" className="rounded-lg py-2.5">Cheque</SelectItem>
-                <SelectItem value="online" className="rounded-lg py-2.5">Online Payment</SelectItem>
+                <SelectItem value="all" className="rounded-lg py-2.5">{tr("All Payment Modes")}</SelectItem>
+                <SelectItem value="bank" className="rounded-lg py-2.5">{tr("Bank Transfer")}</SelectItem>
+                <SelectItem value="cash" className="rounded-lg py-2.5">{tr("Cash")}</SelectItem>
+                <SelectItem value="cheque" className="rounded-lg py-2.5">{tr("Cheque")}</SelectItem>
+                <SelectItem value="online" className="rounded-lg py-2.5">{tr("Online Payment")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-[0.2em]">From Date</Label>
+              <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-[0.2em]">{tr("From Date")}</Label>
               <Input
                 type="date"
                 value={formData.from_date}
@@ -5163,7 +5164,7 @@ function ZipPaymentsModal({ open, onOpenChange, formData, setFormData, payments 
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-[0.2em]">To Date</Label>
+              <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-[0.2em]">{tr("To Date")}</Label>
               <Input
                 type="date"
                 value={formData.to_date}
@@ -5180,14 +5181,14 @@ function ZipPaymentsModal({ open, onOpenChange, formData, setFormData, payments 
             onClick={() => onOpenChange(false)}
             className="rounded-xl font-bold h-10 px-6 hover:bg-background transition-all"
           >
-            Cancel
+            {tr("Cancel")}
           </Button>
           <Button
             className="rounded-xl px-6 h-10 gradient-primary text-white shadow-lg shadow-primary/20 font-bold uppercase text-[11px] tracking-wider flex items-center gap-2 hover:opacity-95"
             onClick={handleDownload}
           >
             <Download className="h-4 w-4" />
-            Download ZIP / Export
+            {tr("Download ZIP / Export")}
           </Button>
         </div>
       </DialogContent>
@@ -5206,7 +5207,7 @@ function ReminderModal({ open, onOpenChange, formData, setFormData, staff, onSav
               <div className="p-2 shrink-0 bg-primary/10 rounded-xl">
                 <Bell className="h-5 w-5 shrink-0 text-primary" />
               </div>
-              Set Reminder
+              {tr("Set Reminder")}
             </DialogTitle>
           </DialogHeader>
         </div>
@@ -5219,7 +5220,7 @@ function ReminderModal({ open, onOpenChange, formData, setFormData, staff, onSav
           )}
           <div className="space-y-2">
             <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">
-              Date to be notified <span className="text-rose-500">*</span>
+              {tr("Date to be notified")} <span className="text-rose-500">*</span>
             </Label>
             <ReminderQuickTimes onPick={(v) => setFormData((p: any) => ({ ...p, date: v }))} />
             <Input
@@ -5232,14 +5233,14 @@ function ReminderModal({ open, onOpenChange, formData, setFormData, staff, onSav
 
           <div className="space-y-2">
             <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">
-              Set reminder to <span className="text-rose-500">*</span>
+              {tr("Set reminder to")} <span className="text-rose-500">*</span>
             </Label>
             <Select
               value={formData.staff}
               onValueChange={(val) => setFormData((p: any) => ({ ...p, staff: val }))}
             >
               <SelectTrigger className="h-11 rounded-xl border-slate-200 bg-slate-50/50 px-4 font-bold">
-                <SelectValue placeholder="Select staff member" />
+                <SelectValue placeholder={tr("Select staff member")} />
               </SelectTrigger>
               <SelectContent className="rounded-xl border-slate-100 shadow-xl">
                 {staff.map((s: any) => (
@@ -5254,12 +5255,12 @@ function ReminderModal({ open, onOpenChange, formData, setFormData, staff, onSav
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">
-                Description <span className="text-rose-500">*</span>
+                {tr("Description")} <span className="text-rose-500">*</span>
               </Label>
               <ReminderReadyText onPick={(t) => setFormData((p: any) => ({ ...p, description: t }))} />
             </div>
             <Textarea
-              placeholder="Enter reminder details..."
+              placeholder={tr("Enter reminder details...")}
               value={formData.description}
               onChange={(e: any) => setFormData((p: any) => ({ ...p, description: e.target.value }))}
               className="min-h-[120px] rounded-xl border-slate-200 bg-slate-50/50 p-4 font-medium"
@@ -5274,7 +5275,7 @@ function ReminderModal({ open, onOpenChange, formData, setFormData, staff, onSav
               className="rounded-md border-primary/30"
             />
             <Label htmlFor="notify_by_email" className="text-xs font-black text-slate-700 cursor-pointer">
-              Send also an email for this reminder
+              {tr("Send also an email for this reminder")}
             </Label>
           </div>
         </div>
@@ -5285,7 +5286,7 @@ function ReminderModal({ open, onOpenChange, formData, setFormData, staff, onSav
             onClick={() => onOpenChange(false)}
             className="rounded-xl font-bold h-10 px-6 hover:bg-white transition-all"
           >
-            Close
+            {tr("Close")}
           </Button>
           <Button
             className="rounded-xl px-8 h-10 shadow-lg shadow-primary/20 font-black uppercase text-[10px] tracking-widest"
@@ -5336,7 +5337,7 @@ function ContactModal({ open, onOpenChange, formData, setFormData, onSave, isPen
             </div>
             <div className="flex flex-col">
               <span className="leading-tight">{isEditing ? "Edit Contact" : "Add New Contact"}</span>
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Contact Management</span>
+              <span className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">{tr("Contact Management")}</span>
             </div>
           </DialogTitle>
         </div>
@@ -5346,16 +5347,16 @@ function ContactModal({ open, onOpenChange, formData, setFormData, onSave, isPen
           <div className="space-y-6">
             <div className="flex items-center gap-3">
               <div className="h-6 w-1.5 bg-blue-600 rounded-full" />
-              <h3 className="text-sm font-black uppercase tracking-widest text-slate-900">General Information</h3>
+              <h3 className="text-sm font-black uppercase tracking-widest text-slate-900">{tr("General Information")}</h3>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
                 <Label className="text-xs font-bold uppercase text-slate-600">
-                  First Name <span className="text-destructive">*</span>
+                  {tr("First Name")} <span className="text-destructive">*</span>
                 </Label>
                 <Input
-                  placeholder="e.g. John"
+                  placeholder={tr("e.g. John")}
                   value={formData.firstname || ""}
                   onChange={(e) => setFormData((p: any) => ({ ...p, firstname: e.target.value }))}
                   className="h-11 rounded-xl"
@@ -5363,10 +5364,10 @@ function ContactModal({ open, onOpenChange, formData, setFormData, onSave, isPen
               </div>
               <div className="space-y-2">
                 <Label className="text-xs font-bold uppercase text-slate-600">
-                  Last Name <span className="text-destructive">*</span>
+                  {tr("Last Name")} <span className="text-destructive">*</span>
                 </Label>
                 <Input
-                  placeholder="e.g. Doe"
+                  placeholder={tr("e.g. Doe")}
                   value={formData.lastname || ""}
                   onChange={(e) => setFormData((p: any) => ({ ...p, lastname: e.target.value }))}
                   className="h-11 rounded-xl"
@@ -5377,7 +5378,7 @@ function ContactModal({ open, onOpenChange, formData, setFormData, onSave, isPen
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
                 <Label className="text-xs font-bold uppercase text-slate-600">
-                  Email Address <span className="text-destructive">*</span>
+                  {tr("Email Address")} <span className="text-destructive">*</span>
                 </Label>
                 <Input
                   type="email"
@@ -5388,7 +5389,7 @@ function ContactModal({ open, onOpenChange, formData, setFormData, onSave, isPen
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-xs font-bold uppercase text-slate-600">Phone Number</Label>
+                <Label className="text-xs font-bold uppercase text-slate-600">{tr("Phone Number")}</Label>
                 <Input
                   placeholder="+91 9876543210"
                   value={formData.phonenumber || ""}
@@ -5402,9 +5403,9 @@ function ContactModal({ open, onOpenChange, formData, setFormData, onSave, isPen
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
-                <Label className="text-xs font-bold uppercase text-slate-600">Position / Title</Label>
+                <Label className="text-xs font-bold uppercase text-slate-600">{tr("Position / Title")}</Label>
                 <Input
-                  placeholder="e.g. Project Manager"
+                  placeholder={tr("e.g. Project Manager")}
                   value={formData.title || ""}
                   onChange={(e) => setFormData((p: any) => ({ ...p, title: e.target.value }))}
                   className="h-11 rounded-xl"
@@ -5412,7 +5413,7 @@ function ContactModal({ open, onOpenChange, formData, setFormData, onSave, isPen
               </div>
               <div className="space-y-2">
                 <Label className="text-xs font-bold uppercase text-slate-600">
-                  Account Password {isEditing && <span className="text-slate-400 lowercase font-medium italic ml-1">(Leave blank to keep current)</span>}
+                  {tr("Account Password")} {isEditing && <span className="text-slate-400 lowercase font-medium italic ml-1">{tr("(Leave blank to keep current)")}</span>}
                 </Label>
                 <div className="relative">
                   <Input
@@ -5449,8 +5450,8 @@ function ContactModal({ open, onOpenChange, formData, setFormData, onSave, isPen
                     <CheckCircle2 className="h-4 w-4" />
                   </div>
                   <div>
-                    <Label className="text-xs font-bold text-slate-900 cursor-pointer">Primary Contact</Label>
-                    <p className="text-[10px] text-slate-500">Main point of contact</p>
+                    <Label className="text-xs font-bold text-slate-900 cursor-pointer">{tr("Primary Contact")}</Label>
+                    <p className="text-[10px] text-slate-500">{tr("Main point of contact")}</p>
                   </div>
                 </div>
                 <Checkbox checked={formData.is_primary} className="rounded-full" />
@@ -5468,8 +5469,8 @@ function ContactModal({ open, onOpenChange, formData, setFormData, onSave, isPen
                     <CheckCircle2 className="h-4 w-4" />
                   </div>
                   <div>
-                    <Label className="text-xs font-bold text-slate-900 cursor-pointer">Active Status</Label>
-                    <p className="text-[10px] text-slate-500">Login access enabled</p>
+                    <Label className="text-xs font-bold text-slate-900 cursor-pointer">{tr("Active Status")}</Label>
+                    <p className="text-[10px] text-slate-500">{tr("Login access enabled")}</p>
                   </div>
                 </div>
                 <Checkbox checked={formData.active !== false} className="rounded-full" />
@@ -5483,7 +5484,7 @@ function ContactModal({ open, onOpenChange, formData, setFormData, onSave, isPen
           <div className="space-y-6">
             <div className="flex items-center gap-3">
               <div className="h-6 w-1.5 bg-indigo-600 rounded-full" />
-              <h3 className="text-sm font-black uppercase tracking-widest text-slate-900">Module Permissions</h3>
+              <h3 className="text-sm font-black uppercase tracking-widest text-slate-900">{tr("Module Permissions")}</h3>
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
@@ -5515,7 +5516,7 @@ function ContactModal({ open, onOpenChange, formData, setFormData, onSave, isPen
           <div className="space-y-6">
             <div className="flex items-center gap-3">
               <div className="h-6 w-1.5 bg-rose-600 rounded-full" />
-              <h3 className="text-sm font-black uppercase tracking-widest text-slate-900">Email Notifications</h3>
+              <h3 className="text-sm font-black uppercase tracking-widest text-slate-900">{tr("Email Notifications")}</h3>
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
@@ -5549,7 +5550,7 @@ function ContactModal({ open, onOpenChange, formData, setFormData, onSave, isPen
             onClick={() => onOpenChange(false)}
             className="rounded-xl px-6"
           >
-            Cancel
+            {tr("Cancel")}
           </Button>
           <Button
             className="rounded-xl px-8 shadow-lg shadow-primary/20 bg-primary hover:bg-primary/90 text-primary-foreground font-bold tracking-wide"

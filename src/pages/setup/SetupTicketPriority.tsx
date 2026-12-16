@@ -15,6 +15,7 @@ import { supportService } from "@/api/services/support.service";
 import { toast } from "sonner";
 import { usePermissions } from "@/hooks/usePermissions";
 import { Loader2, Zap } from "lucide-react";
+import { tr } from "@/lib/i18nText";
 
 export default function SetupTicketPriority() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -47,40 +48,40 @@ export default function SetupTicketPriority() {
     mutationFn: (items: string[]) => supportService.bulkCreatePriority({ items }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ticket-priorities"] });
-      toast.success("Bulk create successful");
+      toast.success(tr("Bulk create successful"));
       setIsBulkModalOpen(false);
       setBulkNames("");
     },
-    onError: () => toast.error("Failed to bulk create"),
+    onError: () => toast.error(tr("Failed to bulk create")),
   });
 
   const createMutation = useMutation({
     mutationFn: (data: any) => supportService.createPriority(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ticket-priorities"] });
-      toast.success("Priority created successfully");
+      toast.success(tr("Priority created successfully"));
       closeModal();
     },
-    onError: () => toast.error("Failed to create priority")
+    onError: () => toast.error(tr("Failed to create priority"))
   });
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: any }) =>
       supportService.updatePriority(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ticket-priorities"] });
-      toast.success("Priority updated successfully");
+      toast.success(tr("Priority updated successfully"));
       closeModal();
     },
-    onError: () => toast.error("Failed to update priority"),
+    onError: () => toast.error(tr("Failed to update priority")),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => supportService.deletePriority(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ticket-priorities"] });
-      toast.success("Priority deleted successfully");
+      toast.success(tr("Priority deleted successfully"));
     },
-    onError: () => toast.error("Failed to delete priority"),
+    onError: () => toast.error(tr("Failed to delete priority")),
   });
 
   const bulkDeleteMutation = useMutation({
@@ -89,9 +90,9 @@ export default function SetupTicketPriority() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ticket-priorities"] });
-      toast.success("Selected items deleted successfully.");
+      toast.success(tr("Selected items deleted successfully."));
     },
-    onError: () => toast.error("Failed to delete selected items"),
+    onError: () => toast.error(tr("Failed to delete selected items")),
   });
 
   const openModal = (priority?: any) => {
@@ -116,7 +117,7 @@ export default function SetupTicketPriority() {
 
   const handleSave = () => {
     if (!formData.name) {
-      toast.error("Priority name is required");
+      toast.error(tr("Priority name is required"));
       return;
     }
 
@@ -129,7 +130,7 @@ export default function SetupTicketPriority() {
 
   const handleBulkSave = () => {
     if (!bulkNames.trim()) {
-      toast.error("Please enter at least one item");
+      toast.error(tr("Please enter at least one item"));
       return;
     }
     const names = bulkNames.split(/[\n,]+/).map(n => n.trim()).filter(n => n);
@@ -154,7 +155,7 @@ export default function SetupTicketPriority() {
               className="flex items-center gap-2 h-11 px-6 rounded-xl border-border hover:border-primary/50 hover:bg-primary/5 text-muted-foreground hover:text-primary transition-all duration-200 font-black text-[10px] uppercase tracking-widest"
             >
               <Zap className="h-4 w-4" />
-              Bulk Actions
+              {tr("Bulk Actions")}
             </Button>
           )
         }
@@ -205,7 +206,7 @@ export default function SetupTicketPriority() {
           <div className="p-6 space-y-4">
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-foreground">
-                <span className="text-red-500 mr-1">*</span>Priority Name
+                <span className="text-red-500 mr-1">*</span>{tr("Priority Name")}
               </label>
               <Input
                 value={formData.name}
@@ -213,7 +214,7 @@ export default function SetupTicketPriority() {
                   setFormData({ ...formData, name: e.target.value })
                 }
                 className="h-10 border-gray-300 focus:ring-1 focus:ring-primary text-gray-800"
-                placeholder="e.g. Critical"
+                placeholder={tr("e.g. Critical")}
                 disabled={
                   editingId
                     ? !can("Support", "Edit")
@@ -228,7 +229,7 @@ export default function SetupTicketPriority() {
               onClick={closeModal}
               className="bg-white border-gray-300 text-foreground hover:bg-gray-100 px-6 h-10 font-medium"
             >
-              Close
+              {tr("Close")}
             </Button>
             <Button
               onClick={handleSave}
@@ -256,19 +257,19 @@ export default function SetupTicketPriority() {
         <DialogContent className="sm:max-w-[500px] p-0 overflow-hidden rounded-xl">
           <DialogHeader className="px-6 py-4 border-b">
             <DialogTitle className="text-lg font-semibold text-gray-800">
-              Bulk Create Ticket Priorities
+              {tr("Bulk Create Ticket Priorities")}
             </DialogTitle>
           </DialogHeader>
           <div className="p-6 space-y-4">
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-foreground">
-                <span className="text-red-500 mr-1">*</span>Item Names (comma or newline separated)
+                <span className="text-red-500 mr-1">*</span>{tr("Item Names (comma or newline separated)")}
               </label>
               <Textarea
                 value={bulkNames}
                 onChange={(e) => setBulkNames(e.target.value)}
                 className="w-full min-h-[120px] p-3 border border-gray-300 rounded-md focus:ring-1 focus:ring-primary focus:outline-none text-gray-800 pb-12"
-                placeholder="Item A, Item B\nItem C"
+                placeholder={tr("Item A, Item B\\nItem C")}
                 disabled={!can("Support", "Create")}
               />
             </div>
@@ -279,7 +280,7 @@ export default function SetupTicketPriority() {
               onClick={() => setIsBulkModalOpen(false)}
               className="bg-white border-gray-300 text-foreground hover:bg-gray-100 px-6 h-10 font-medium"
             >
-              Close
+              {tr("Close")}
             </Button>
             <Button
               onClick={handleBulkSave}

@@ -6,6 +6,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { chatService } from "@/api/services/chat.service";
 import { downloadChatFile, formatFileSize, isImageFile, openChatFile, type ChatAttachment } from "./ChatAttachments";
+import { tr } from "@/lib/i18nText";
 
 interface SharedFile extends ChatAttachment {
   messageId: string;
@@ -52,8 +53,8 @@ export const SharedFilesDialog = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Shared files</DialogTitle>
-          <DialogDescription>Files sent in your chat with {title}.</DialogDescription>
+          <DialogTitle>{tr("Shared files")}</DialogTitle>
+          <DialogDescription>{tr("Files sent in your chat with")} {title}.</DialogDescription>
         </DialogHeader>
         <ScrollArea className="h-[360px] border rounded-md">
           {loading ? (
@@ -61,7 +62,7 @@ export const SharedFilesDialog = ({
               <Loader2 className="h-5 w-5 animate-spin" />
             </div>
           ) : files.length === 0 ? (
-            <div className="flex items-center justify-center h-40 text-sm text-muted-foreground">No files shared yet.</div>
+            <div className="flex items-center justify-center h-40 text-sm text-muted-foreground">{tr("No files shared yet.")}</div>
           ) : (
             <ul className="divide-y">
               {files.map((f) => (

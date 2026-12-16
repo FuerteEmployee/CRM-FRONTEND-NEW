@@ -22,6 +22,7 @@ import { Card } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { notificationService } from "@/api/services/notification.service";
 import { useNotificationContext, type NotificationItem } from "@/context/NotificationContext";
+import { tr } from "@/lib/i18nText";
 
 // Bell > "View All Notifications": every saved notification of the logged-in
 // person (kept 1 year), newest first, PAGE_SIZE at a time with "Load more".
@@ -172,20 +173,20 @@ export default function NotificationsPage() {
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2">
               <Bell className="h-6 w-6 text-primary" />
-              Notifications
+              {tr("Notifications")}
               {unreadCount > 0 && (
                 <Badge variant="destructive" aria-label={`${unreadCount} unread`}>{unreadCount > 999 ? "999+" : unreadCount} unread</Badge>
               )}
             </h1>
-            <p className="text-sm text-muted-foreground">All your notifications from the last 1 year, newest first.</p>
+            <p className="text-sm text-muted-foreground">{tr("All your notifications from the last 1 year, newest first.")}</p>
           </div>
           <Button variant="outline" size="sm" className="gap-1.5" onClick={readAll} disabled={unreadCount === 0}>
-            <CheckCheck className="h-4 w-4" /> Mark all as read
+            <CheckCheck className="h-4 w-4" /> {tr("Mark all as read")}
           </Button>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg border p-0.5" role="tablist" aria-label="Show">
+          <div className="inline-flex rounded-lg border p-0.5" role="tablist" aria-label={tr("Show")}>
             {(["all", "unread"] as const).map((v) => (
               <button
                 key={v}
@@ -200,7 +201,7 @@ export default function NotificationsPage() {
             ))}
           </div>
           <Select value={type} onValueChange={setType}>
-            <SelectTrigger className="h-9 w-44" aria-label="Type">
+            <SelectTrigger className="h-9 w-44" aria-label={tr("Type")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -212,7 +213,7 @@ export default function NotificationsPage() {
         {error && (
           <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive flex items-center justify-between gap-2">
             {error}
-            <Button size="sm" variant="ghost" onClick={loadFirst}>Try again</Button>
+            <Button size="sm" variant="ghost" onClick={loadFirst}>{tr("Try again")}</Button>
           </div>
         )}
 
@@ -249,7 +250,7 @@ export default function NotificationsPage() {
                         </button>
                         {!n.read && (
                           <Button variant="ghost" size="sm" className="h-7 px-2 text-xs shrink-0" onClick={() => readOne(n)} aria-label={`Mark "${n.title}" as read`}>
-                            <span className="mr-1.5 h-2 w-2 rounded-full bg-primary" /> Mark read
+                            <span className="mr-1.5 h-2 w-2 rounded-full bg-primary" /> {tr("Mark read")}
                           </Button>
                         )}
                       </div>
@@ -263,10 +264,10 @@ export default function NotificationsPage() {
               {hasMore ? (
                 <Button variant="outline" onClick={loadMore} disabled={loadingMore} className="gap-2">
                   {loadingMore && <Loader2 className="h-4 w-4 animate-spin" />}
-                  Load more
+                  {tr("Load more")}
                 </Button>
               ) : (
-                <p className="text-xs text-muted-foreground">That's everything from the last 1 year.</p>
+                <p className="text-xs text-muted-foreground">{tr("That's everything from the last 1 year.")}</p>
               )}
             </div>
           </div>

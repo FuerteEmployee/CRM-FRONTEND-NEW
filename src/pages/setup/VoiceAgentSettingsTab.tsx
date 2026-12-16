@@ -20,6 +20,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { AudioLines, CalendarClock, Copy, KeyRound, Loader2, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { voiceAgentService } from "@/api/services/voiceAgent.service";
+import { tr } from "@/lib/i18nText";
 
 type Day = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
 type Hours = { open: string; close: string } | null;
@@ -86,7 +87,7 @@ export function VoiceAgentSettingsTab() {
     setSaving(true);
     try {
       await voiceAgentService.saveSettings(form);
-      toast.success("Appointment settings saved");
+      toast.success(tr("Appointment settings saved"));
       await refresh();
     } catch (err: any) {
       toast.error(err.message || "Couldn't save the settings");
@@ -110,7 +111,7 @@ export function VoiceAgentSettingsTab() {
     setConfirmRevoke(false);
     try {
       await voiceAgentService.revokeToken();
-      toast.success("Token revoked. The voice agent can't reach the CRM until a new token is set.");
+      toast.success(tr("Token revoked. The voice agent can't reach the CRM until a new token is set."));
       await refresh();
     } catch (err: any) {
       toast.error(err.message || "Couldn't revoke the token");
@@ -121,9 +122,9 @@ export function VoiceAgentSettingsTab() {
     if (!shownToken) return;
     try {
       await navigator.clipboard.writeText(shownToken);
-      toast.success("Token copied");
+      toast.success(tr("Token copied"));
     } catch {
-      toast.error("Couldn't copy. Select the token and copy it manually.");
+      toast.error(tr("Couldn't copy. Select the token and copy it manually."));
     }
   };
 
@@ -136,12 +137,12 @@ export function VoiceAgentSettingsTab() {
   if (isLoading || (!form && !error)) {
     return (
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin" /> Loading…
+        <Loader2 className="h-4 w-4 animate-spin" /> {tr("Loading…")}
       </div>
     );
   }
   if (error || !form) {
-    return <p className="text-sm text-destructive">Couldn't load the voice agent settings. Only company admins can manage them.</p>;
+    return <p className="text-sm text-destructive">{tr("Couldn't load the voice agent settings. Only company admins can manage them.")}</p>;
   }
 
   const token = data?.token;
@@ -152,27 +153,27 @@ export function VoiceAgentSettingsTab() {
         <CardHeader className="border-b bg-muted/30">
           <div className="flex items-center gap-2">
             <CalendarClock className="h-5 w-5 text-primary" />
-            <CardTitle className="text-lg">Appointment Settings</CardTitle>
+            <CardTitle className="text-lg">{tr("Appointment Settings")}</CardTitle>
           </div>
           <p className="text-sm text-muted-foreground">
-            The AI voice agent only offers times that fit these hours. Booked appointments appear in Leads, the Calendar and Reminders.
+            {tr("The AI voice agent only offers times that fit these hours. Booked appointments appear in Leads, the Calendar and Reminders.")}
           </p>
         </CardHeader>
         <CardContent className="p-6 space-y-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="va-slot">Appointment length (minutes)</Label>
+              <Label htmlFor="va-slot">{tr("Appointment length (minutes)")}</Label>
               <Input id="va-slot" type="number" min={5} max={240} value={form.slot_minutes} onChange={(e) => set("slot_minutes", Number(e.target.value))} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="va-capacity">Patients at the same time</Label>
+              <Label htmlFor="va-capacity">{tr("Patients at the same time")}</Label>
               <Input id="va-capacity" type="number" min={1} max={50} value={form.capacity} onChange={(e) => set("capacity", Number(e.target.value))} />
               <p className="text-xs text-muted-foreground">Number of chairs or rooms. 1 = one patient per time slot.</p>
             </div>
           </div>
 
           <div className="space-y-3">
-            <p className="font-semibold">Opening hours</p>
+            <p className="font-semibold">{tr("Opening hours")}</p>
             <div className="divide-y rounded-md border">
               {DAYS.map(({ key, label }) => {
                 const hours = form.weekly_hours[key];
@@ -191,7 +192,7 @@ export function VoiceAgentSettingsTab() {
                         <Input type="time" className="w-32" value={hours.close} onChange={(e) => setDay(key, { ...hours, close: e.target.value })} aria-label={`${label} closes`} />
                       </div>
                     ) : (
-                      <span className="text-sm text-muted-foreground">Closed</span>
+                      <span className="text-sm text-muted-foreground">{tr("Closed")}</span>
                     )}
                   </div>
                 );
@@ -201,20 +202,20 @@ export function VoiceAgentSettingsTab() {
 
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <p className="font-semibold">Breaks (e.g. lunch)</p>
+              <p className="font-semibold">{tr("Breaks (e.g. lunch)")}</p>
               <Button variant="outline" size="sm" onClick={() => set("breaks", [...form.breaks, { start: "13:00", end: "14:00" }])}>
-                <Plus className="h-4 w-4 mr-1" /> Add break
+                <Plus className="h-4 w-4 mr-1" /> {tr("Add break")}
               </Button>
             </div>
             {form.breaks.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No breaks.</p>
+              <p className="text-sm text-muted-foreground">{tr("No breaks.")}</p>
             ) : (
               form.breaks.map((b, i) => (
                 <div key={i} className="flex items-center gap-2">
-                  <Input type="time" className="w-32" value={b.start} onChange={(e) => set("breaks", form.breaks.map((x, j) => (j === i ? { ...x, start: e.target.value } : x)))} aria-label="Break starts" />
+                  <Input type="time" className="w-32" value={b.start} onChange={(e) => set("breaks", form.breaks.map((x, j) => (j === i ? { ...x, start: e.target.value } : x)))} aria-label={tr("Break starts")} />
                   <span className="text-muted-foreground">to</span>
-                  <Input type="time" className="w-32" value={b.end} onChange={(e) => set("breaks", form.breaks.map((x, j) => (j === i ? { ...x, end: e.target.value } : x)))} aria-label="Break ends" />
-                  <Button variant="ghost" size="icon" onClick={() => set("breaks", form.breaks.filter((_, j) => j !== i))} aria-label="Remove break">
+                  <Input type="time" className="w-32" value={b.end} onChange={(e) => set("breaks", form.breaks.map((x, j) => (j === i ? { ...x, end: e.target.value } : x)))} aria-label={tr("Break ends")} />
+                  <Button variant="ghost" size="icon" onClick={() => set("breaks", form.breaks.filter((_, j) => j !== i))} aria-label={tr("Remove break")}>
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
@@ -223,15 +224,15 @@ export function VoiceAgentSettingsTab() {
           </div>
 
           <div className="space-y-3">
-            <p className="font-semibold">Holidays</p>
+            <p className="font-semibold">{tr("Holidays")}</p>
             <div className="flex items-center gap-2">
-              <Input type="date" className="w-44" value={newHoliday} onChange={(e) => setNewHoliday(e.target.value)} aria-label="Holiday date" />
+              <Input type="date" className="w-44" value={newHoliday} onChange={(e) => setNewHoliday(e.target.value)} aria-label={tr("Holiday date")} />
               <Button variant="outline" size="sm" onClick={addHoliday} disabled={!newHoliday}>
-                <Plus className="h-4 w-4 mr-1" /> Add
+                <Plus className="h-4 w-4 mr-1" /> {tr("Add")}
               </Button>
             </div>
             <div className="flex flex-wrap gap-2">
-              {form.holidays.length === 0 && <p className="text-sm text-muted-foreground">No holidays.</p>}
+              {form.holidays.length === 0 && <p className="text-sm text-muted-foreground">{tr("No holidays.")}</p>}
               {form.holidays.map((d) => (
                 <Badge key={d} variant="secondary" className="gap-1 pr-1">
                   {d}
@@ -245,39 +246,39 @@ export function VoiceAgentSettingsTab() {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="va-notice">Minimum notice (minutes)</Label>
+              <Label htmlFor="va-notice">{tr("Minimum notice (minutes)")}</Label>
               <Input id="va-notice" type="number" min={0} value={form.min_notice_minutes} onChange={(e) => set("min_notice_minutes", Number(e.target.value))} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="va-ahead">Book up to (days ahead)</Label>
+              <Label htmlFor="va-ahead">{tr("Book up to (days ahead)")}</Label>
               <Input id="va-ahead" type="number" min={1} max={365} value={form.max_days_ahead} onChange={(e) => set("max_days_ahead", Number(e.target.value))} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="va-reminder">Staff reminder, day before at</Label>
+              <Label htmlFor="va-reminder">{tr("Staff reminder, day before at")}</Label>
               <Input id="va-reminder" type="time" value={form.reminder_time} onChange={(e) => set("reminder_time", e.target.value)} />
             </div>
           </div>
 
           <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="font-semibold">Calendar events block a seat</p>
-              <p className="text-sm text-muted-foreground">Staff events in the Calendar (e.g. a meeting) take one seat in the slots they overlap.</p>
+              <p className="font-semibold">{tr("Calendar events block a seat")}</p>
+              <p className="text-sm text-muted-foreground">{tr("Staff events in the Calendar (e.g. a meeting) take one seat in the slots they overlap.")}</p>
             </div>
-            <Switch checked={form.count_calendar_events} onCheckedChange={(v) => set("count_calendar_events", v)} aria-label="Calendar events block a seat" />
+            <Switch checked={form.count_calendar_events} onCheckedChange={(v) => set("count_calendar_events", v)} aria-label={tr("Calendar events block a seat")} />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="va-template">WhatsApp confirmation template (optional)</Label>
+            <Label htmlFor="va-template">{tr("WhatsApp confirmation template (optional)")}</Label>
             <Input id="va-template" placeholder="appointment_confirmation" value={form.whatsapp_template_name} onChange={(e) => set("whatsapp_template_name", e.target.value)} />
             <p className="text-xs text-muted-foreground">
-              Approved WhatsApp template name, used when a plain message can't be sent (outside WhatsApp's 24-hour window). Body: {"{{1}}"} name,{" "}
-              {"{{2}}"} date, {"{{3}}"} time.
+              {tr("Approved WhatsApp template name, used when a plain message can't be sent (outside WhatsApp's 24-hour window). Body:")} {"{{1}}"} {tr("name,")}{" "}
+              {"{{2}}"} {tr("date,")} {"{{3}}"} {tr("time.")}
             </p>
           </div>
 
           <div className="flex justify-end">
             <Button onClick={save} disabled={saving}>
-              {saving && <Loader2 className="h-4 w-4 mr-1 animate-spin" />} Save appointment settings
+              {saving && <Loader2 className="h-4 w-4 mr-1 animate-spin" />} {tr("Save appointment settings")}
             </Button>
           </div>
         </CardContent>
@@ -287,11 +288,11 @@ export function VoiceAgentSettingsTab() {
         <CardHeader className="border-b bg-muted/30">
           <div className="flex items-center gap-2">
             <AudioLines className="h-5 w-5 text-primary" />
-            <CardTitle className="text-lg">Voice agent connection</CardTitle>
+            <CardTitle className="text-lg">{tr("Voice agent connection")}</CardTitle>
           </div>
           <p className="text-sm text-muted-foreground">
-            The voice agent server uses this secret token to read free slots and book appointments for this company. Put it in the server's{" "}
-            <code>CRM_VOICE_TOKEN</code> setting.
+            {tr("The voice agent server uses this secret token to read free slots and book appointments for this company. Put it in the server's")}{" "}
+            <code>{tr("CRM_VOICE_TOKEN")}</code> {tr("setting.")}
           </p>
         </CardHeader>
         <CardContent className="p-6 space-y-4">
@@ -299,7 +300,7 @@ export function VoiceAgentSettingsTab() {
             <div className="flex flex-wrap items-center gap-3 text-sm">
               <KeyRound className="h-4 w-4 text-muted-foreground" />
               <span>
-                Token ending in <code>…{token.hint}</code>
+                {tr("Token ending in")} <code>…{token.hint}</code>
               </span>
               <Badge variant={token.active ? "default" : "secondary"}>{token.active ? "Active" : "Revoked"}</Badge>
               <span className="text-muted-foreground">
@@ -307,7 +308,7 @@ export function VoiceAgentSettingsTab() {
               </span>
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">No token yet. Create one to connect the voice agent.</p>
+            <p className="text-sm text-muted-foreground">{tr("No token yet. Create one to connect the voice agent.")}</p>
           )}
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => (token?.exists ? setConfirmGenerate(true) : generate())}>
@@ -315,7 +316,7 @@ export function VoiceAgentSettingsTab() {
             </Button>
             {token?.exists && token.active && (
               <Button variant="outline" onClick={() => setConfirmRevoke(true)}>
-                Revoke token
+                {tr("Revoke token")}
               </Button>
             )}
           </div>
@@ -325,14 +326,14 @@ export function VoiceAgentSettingsTab() {
       <AlertDialog open={confirmGenerate} onOpenChange={setConfirmGenerate}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Create a new token?</AlertDialogTitle>
+            <AlertDialogTitle>{tr("Create a new token?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              The current token stops working right away. The voice agent can't reach the CRM until its server has the new token.
+              {tr("The current token stops working right away. The voice agent can't reach the CRM until its server has the new token.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={generate}>Create new token</AlertDialogAction>
+            <AlertDialogCancel>{tr("Cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={generate}>{tr("Create new token")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -340,12 +341,12 @@ export function VoiceAgentSettingsTab() {
       <AlertDialog open={confirmRevoke} onOpenChange={setConfirmRevoke}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Revoke the voice agent token?</AlertDialogTitle>
-            <AlertDialogDescription>The voice agent stops booking appointments for this company until you create a new token.</AlertDialogDescription>
+            <AlertDialogTitle>{tr("Revoke the voice agent token?")}</AlertDialogTitle>
+            <AlertDialogDescription>{tr("The voice agent stops booking appointments for this company until you create a new token.")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={revoke}>Revoke</AlertDialogAction>
+            <AlertDialogCancel>{tr("Cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={revoke}>{tr("Revoke")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -353,15 +354,15 @@ export function VoiceAgentSettingsTab() {
       <Dialog open={Boolean(shownToken)} onOpenChange={(open) => !open && setShownToken(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Copy your new token now</DialogTitle>
+            <DialogTitle>{tr("Copy your new token now")}</DialogTitle>
           </DialogHeader>
-          <p className="text-sm text-muted-foreground">This is the only time it's shown. Store it in the voice agent server's settings, not in chat or email.</p>
+          <p className="text-sm text-muted-foreground">{tr("This is the only time it's shown. Store it in the voice agent server's settings, not in chat or email.")}</p>
           <code className="block break-all rounded-md border bg-muted/40 px-3 py-2 text-sm">{shownToken}</code>
           <DialogFooter>
             <Button variant="outline" onClick={copyToken}>
-              <Copy className="h-4 w-4 mr-1" /> Copy
+              <Copy className="h-4 w-4 mr-1" /> {tr("Copy")}
             </Button>
-            <Button onClick={() => setShownToken(null)}>Done</Button>
+            <Button onClick={() => setShownToken(null)}>{tr("Done")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

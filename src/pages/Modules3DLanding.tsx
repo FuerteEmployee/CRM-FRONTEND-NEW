@@ -35,6 +35,7 @@ import {
   type ThemeId,
 } from "@/data/crmModulesCatalog";
 import { ModuleDetailModal } from "@/components/landing/ModuleDetailModal";
+import { tr } from "@/lib/i18nText";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -394,7 +395,7 @@ export default function Modules3DLanding({
         isLight ? "border-purple-200 bg-[#F7F5FF] text-[#6938EF]" : "border-slate-800 bg-slate-900 text-purple-300"
       }`}
     >
-      Loading 3D Experience...
+      {tr("Loading 3D Experience...")}
     </div>
   );
 
@@ -449,7 +450,7 @@ export default function Modules3DLanding({
               className={`hidden sm:inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 ${
                 isLight ? "border-purple-100 bg-[#F7F5FF]" : "border-slate-700/80 bg-slate-900/90"
               }`}
-              title="Color Theme"
+              title={tr("Color Theme")}
             >
               <Palette className="h-3.5 w-3.5 text-slate-400" />
               {(Object.keys(LANDING_THEMES) as ThemeId[]).map((id) => (
@@ -478,7 +479,7 @@ export default function Modules3DLanding({
                 isLight ? "border-purple-100 bg-[#F7F5FF]" : "border-slate-700 bg-slate-900"
               }`}
               role="group"
-              aria-label="Language toggle"
+              aria-label={tr("Language toggle")}
             >
               <button
                 type="button"
@@ -491,7 +492,7 @@ export default function Modules3DLanding({
                     : "text-slate-400 hover:text-white"
                 }`}
               >
-                EN
+                {tr("EN")}
               </button>
               <button
                 type="button"
@@ -670,7 +671,7 @@ export default function Modules3DLanding({
                       <div className={`p-2.5 rounded-xl border ${s.color}`}>
                         <Icon className="h-4 w-4" />
                       </div>
-                      <span className="text-xs font-mono font-bold text-slate-400">STEP {s.step}</span>
+                      <span className="text-xs font-mono font-bold text-slate-400">{tr("STEP")} {s.step}</span>
                     </div>
                     <h3 className={`text-base font-bold ${isLight ? "text-[#0F172A]" : "text-white"}`}>{s.title[lang]}</h3>
                     <p className={`text-xs leading-relaxed ${isLight ? "text-slate-600" : "text-slate-300"}`}>{s.desc[lang]}</p>

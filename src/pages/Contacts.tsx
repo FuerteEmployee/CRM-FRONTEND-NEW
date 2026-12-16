@@ -62,6 +62,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmp
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { ImportDialog, type ImportColumn } from "@/components/ui/import-dialog";
 import { useTableSort, sortRows } from "@/lib/tableSort";
+import { tr } from "@/lib/i18nText";
 
 // Columns of the contacts table that have a header sort arrow (backend:
 // client_controller CONTACT_SORT_COLUMNS).
@@ -185,13 +186,13 @@ const Contacts = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["contacts"] });
       toast({
-        title: "Deleted",
-        description: "Contact has been removed successfully.",
+        title: tr("Deleted"),
+        description: tr("Contact has been removed successfully."),
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message || "Failed to delete contact",
         variant: "destructive",
       });
@@ -204,13 +205,13 @@ const Contacts = () => {
       queryClient.invalidateQueries({ queryKey: ["contacts"] });
       setEditContact(null);
       toast({
-        title: "Updated",
-        description: "Contact has been updated successfully.",
+        title: tr("Updated"),
+        description: tr("Contact has been updated successfully."),
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message || "Failed to update contact",
         variant: "destructive",
       });
@@ -230,7 +231,7 @@ const Contacts = () => {
       });
     },
     onError: (err: any) => {
-      toast({ title: "Import Failed", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Import Failed"), description: err.response?.data?.message || err.message, variant: "destructive" });
     },
   });
 
@@ -284,7 +285,7 @@ const Contacts = () => {
         if (!mapped.some((r) => r.email)) missing.push("'Email'");
         if (!mapped.some((r) => r.company)) missing.push("'Company' (or 'Customer/Company')");
         toast({
-          title: "Error",
+          title: tr("Error"),
           description: `No valid rows found. Missing column(s): ${missing.join(", ") || "check First Name, Email, Company"}. The company must match an existing customer.`,
           variant: "destructive",
         });
@@ -292,7 +293,7 @@ const Contacts = () => {
       }
       const dropped = mapped.length - valid.length;
       if (dropped > 0) {
-        toast({ title: "Note", description: `${dropped} row(s) skipped — missing name, email, or company.` });
+        toast({ title: tr("Note"), description: `${dropped} row(s) skipped — missing name, email, or company.` });
       }
       importMutation.mutate(valid as any);
   };
@@ -329,7 +330,7 @@ const Contacts = () => {
   const handleExport = async (type: "xlsx" | "csv" | "pdf" | "print") => {
     const exportRows = itemsPerPage === "All" ? filtered : await loadAllFilteredContacts();
     if (exportRows.length === 0) {
-      toast({ title: "Error", description: "No data to export", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("No data to export"), variant: "destructive" });
       return;
     }
 
@@ -364,11 +365,11 @@ const Contacts = () => {
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
       }
-      toast({ title: "Success", description: `Exported successfully as ${type.toUpperCase()}` });
+      toast({ title: tr("Success"), description: `Exported successfully as ${type.toUpperCase()}` });
     } else if (type === "print") {
       window.print();
     } else if (type === "pdf") {
-      toast({ title: "Print Mode", description: "Ready to save - choose Save as PDF in print options" });
+      toast({ title: tr("Print Mode"), description: tr("Ready to save - choose Save as PDF in print options") });
       window.print();
     }
   };
@@ -378,13 +379,13 @@ const Contacts = () => {
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Contacts</h1>
-          <p className="text-sm text-muted-foreground">Manage customer contacts and portal access</p>
+          <h1 className="text-2xl font-bold">{tr("Contacts")}</h1>
+          <p className="text-sm text-muted-foreground">{tr("Manage customer contacts and portal access")}</p>
         </div>
         {(statusParam || filterParam) && (
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-primary/10 text-primary flex items-center gap-1.5 border border-primary/20">
-              Filter: {statusParam === "active" ? "Active Contacts" : statusParam === "inactive" ? "Inactive Contacts" : "Logged In Contacts"}
+              {tr("Filter:")} {statusParam === "active" ? "Active Contacts" : statusParam === "inactive" ? "Inactive Contacts" : "Logged In Contacts"}
               <button
                 onClick={() => setSearchParams((prev) => {
                   // Clear only the filter — keep the header sort (?sort=&dir=).
@@ -394,7 +395,7 @@ const Contacts = () => {
                   return next;
                 })}
                 className="hover:bg-primary/20 rounded-full p-0.5 ml-1 transition-colors"
-                title="Clear filter"
+                title={tr("Clear filter")}
               >
                 <X className="h-3 w-3" />
               </button>
@@ -422,26 +423,26 @@ const Contacts = () => {
                   <DropdownMenuTrigger asChild>
                     <Button variant="outline" size="sm" className="h-8 gap-2 text-xs font-bold uppercase tracking-wider">
                       <Download className="h-3.5 w-3.5" />
-                      Export
+                      {tr("Export")}
                       <ChevronDown className="h-3 w-3 opacity-50" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-40">
                     <DropdownMenuItem onClick={() => handleExport("xlsx")} className="gap-3 cursor-pointer">
                       <FileSpreadsheet className="h-4 w-4 text-green-600" />
-                      <span>Excel</span>
+                      <span>{tr("Excel")}</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => handleExport("csv")} className="gap-3 cursor-pointer">
                       <FileJson className="h-4 w-4 text-blue-600" />
-                      <span>CSV</span>
+                      <span>{tr("CSV")}</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => handleExport("pdf")} className="gap-3 cursor-pointer">
                       <FileType className="h-4 w-4 text-red-600" />
-                      <span>PDF</span>
+                      <span>{tr("PDF")}</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => handleExport("print")} className="gap-3 cursor-pointer">
                       <Printer className="h-4 w-4 text-gray-600" />
-                      <span>Print</span>
+                      <span>{tr("Print")}</span>
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -452,7 +453,7 @@ const Contacts = () => {
               <div className="relative w-full sm:w-auto">
                 <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-muted-foreground" />
                 <Input
-                  placeholder="Search contacts..."
+                  placeholder={tr("Search contacts...")}
                   className="pl-8 h-8 w-full sm:w-[200px] text-xs"
                   value={search}
                   onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
@@ -464,14 +465,14 @@ const Contacts = () => {
               <Table className="min-w-[900px]">
                 <TableHeader>
                   <TableRow>
-                    <TableHead {...tableSort.headProps("name")}>Full Name</TableHead>
-                    <TableHead {...tableSort.headProps("customer")}>Customer</TableHead>
-                    <TableHead {...tableSort.headProps("email")}>Email</TableHead>
-                    <TableHead {...tableSort.headProps("position")}>Position</TableHead>
-                    <TableHead {...tableSort.headProps("phone")}>Phone</TableHead>
-                    <TableHead {...tableSort.headProps("active")}>Active</TableHead>
-                    <TableHead {...tableSort.headProps("lastLogin")}>Last Login</TableHead>
-                    <TableHead className={STICKY_ACTION_HEAD}>Options</TableHead>
+                    <TableHead {...tableSort.headProps("name")}>{tr("Full Name")}</TableHead>
+                    <TableHead {...tableSort.headProps("customer")}>{tr("Customer")}</TableHead>
+                    <TableHead {...tableSort.headProps("email")}>{tr("Email")}</TableHead>
+                    <TableHead {...tableSort.headProps("position")}>{tr("Position")}</TableHead>
+                    <TableHead {...tableSort.headProps("phone")}>{tr("Phone")}</TableHead>
+                    <TableHead {...tableSort.headProps("active")}>{tr("Active")}</TableHead>
+                    <TableHead {...tableSort.headProps("lastLogin")}>{tr("Last Login")}</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>{tr("Options")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -484,7 +485,7 @@ const Contacts = () => {
                       </TableRow>
                     ))
                   ) : filtered.length === 0 ? (
-                    <TableEmpty colSpan={8}>No contacts found.</TableEmpty>
+                    <TableEmpty colSpan={8}>{tr("No contacts found.")}</TableEmpty>
                   ) : (
                     paginatedContacts.map((contact) => (
                       <TableRow
@@ -567,14 +568,14 @@ const Contacts = () => {
         <Dialog open={!!editContact} onOpenChange={(open) => !open && setEditContact(null)}>
           <DialogContent className="max-w-4xl">
             <DialogHeader>
-              <DialogTitle className="text-xl font-black">Edit Contact</DialogTitle>
+              <DialogTitle className="text-xl font-black">{tr("Edit Contact")}</DialogTitle>
             </DialogHeader>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6 py-4 overflow-y-auto max-h-[70vh] px-1">
               {/* Left Column */}
               <div className="space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <Label htmlFor="firstname" className="text-[11px] font-bold uppercase text-muted-foreground">First Name <span className="text-destructive">*</span></Label>
+                    <Label htmlFor="firstname" className="text-[11px] font-bold uppercase text-muted-foreground">{tr("First Name")} <span className="text-destructive">*</span></Label>
                     <Input
                       id="firstname"
                       value={editContact?.firstname || ""}
@@ -582,7 +583,7 @@ const Contacts = () => {
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="lastname" className="text-[11px] font-bold uppercase text-muted-foreground">Last Name <span className="text-destructive">*</span></Label>
+                    <Label htmlFor="lastname" className="text-[11px] font-bold uppercase text-muted-foreground">{tr("Last Name")} <span className="text-destructive">*</span></Label>
                     <Input
                       id="lastname"
                       value={editContact?.lastname || ""}
@@ -592,7 +593,7 @@ const Contacts = () => {
                 </div>
                 
                 <div className="space-y-1.5">
-                  <Label htmlFor="title" className="text-[11px] font-bold uppercase text-muted-foreground">Position</Label>
+                  <Label htmlFor="title" className="text-[11px] font-bold uppercase text-muted-foreground">{tr("Position")}</Label>
                   <Input
                     id="title"
                     value={editContact?.title || ""}
@@ -601,7 +602,7 @@ const Contacts = () => {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="email" className="text-[11px] font-bold uppercase text-muted-foreground">Email <span className="text-destructive">*</span></Label>
+                  <Label htmlFor="email" className="text-[11px] font-bold uppercase text-muted-foreground">{tr("Email")} <span className="text-destructive">*</span></Label>
                   <Input
                     id="email"
                     type="email"
@@ -611,7 +612,7 @@ const Contacts = () => {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="phonenumber" className="text-[11px] font-bold uppercase text-muted-foreground">Phone</Label>
+                  <Label htmlFor="phonenumber" className="text-[11px] font-bold uppercase text-muted-foreground">{tr("Phone")}</Label>
                   <Input
                     id="phonenumber"
                     value={editContact?.phonenumber || ""}
@@ -622,18 +623,18 @@ const Contacts = () => {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="text-[11px] font-bold uppercase text-muted-foreground">Direction</Label>
+                  <Label className="text-[11px] font-bold uppercase text-muted-foreground">{tr("Direction")}</Label>
                   <Select value={editContact?.direction || "ltr"} onValueChange={(v) => setEditContact({ ...editContact, direction: v })}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="ltr">LTR</SelectItem>
-                      <SelectItem value="rtl">RTL</SelectItem>
+                      <SelectItem value="ltr">{tr("LTR")}</SelectItem>
+                      <SelectItem value="rtl">{tr("RTL")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="password" title="Password" className="text-[11px] font-bold uppercase text-muted-foreground">Password</Label>
+                  <Label htmlFor="password" title="Password" className="text-[11px] font-bold uppercase text-muted-foreground">{tr("Password")}</Label>
                   <div className="relative">
                     <Input 
                       id="password"
@@ -659,7 +660,7 @@ const Contacts = () => {
                       checked={editContact?.is_primary} 
                       onCheckedChange={(v) => setEditContact({ ...editContact, is_primary: v })} 
                     />
-                    <Label htmlFor="is_primary" className="text-sm cursor-pointer">Primary Contact</Label>
+                    <Label htmlFor="is_primary" className="text-sm cursor-pointer">{tr("Primary Contact")}</Label>
                   </div>
                   <div className="flex items-center gap-3">
                     <Checkbox 
@@ -667,7 +668,7 @@ const Contacts = () => {
                       checked={editContact?.donotsendwelcomeemail} 
                       onCheckedChange={(v) => setEditContact({ ...editContact, donotsendwelcomeemail: v })} 
                     />
-                    <Label htmlFor="donotsendwelcomeemail" className="text-sm cursor-pointer">Do not send welcome email</Label>
+                    <Label htmlFor="donotsendwelcomeemail" className="text-sm cursor-pointer">{tr("Do not send welcome email")}</Label>
                   </div>
                   <div className="flex items-center gap-3">
                     <Checkbox 
@@ -675,7 +676,7 @@ const Contacts = () => {
                       checked={editContact?.send_set_password_email} 
                       onCheckedChange={(v) => setEditContact({ ...editContact, send_set_password_email: v })} 
                     />
-                    <Label htmlFor="send_set_password_email" className="text-sm cursor-pointer">Send SET password email</Label>
+                    <Label htmlFor="send_set_password_email" className="text-sm cursor-pointer">{tr("Send SET password email")}</Label>
                   </div>
                 </div>
               </div>
@@ -684,14 +685,14 @@ const Contacts = () => {
               <div className="space-y-8">
                 <section>
                   <div className="flex items-center gap-2 mb-4">
-                    <Label className="text-[11px] font-bold uppercase text-primary tracking-wider">Permissions</Label>
+                    <Label className="text-[11px] font-bold uppercase text-primary tracking-wider">{tr("Permissions")}</Label>
                     <TooltipProvider>
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <Info className="h-3 w-3 text-muted-foreground cursor-help" />
                         </TooltipTrigger>
                         <TooltipContent>
-                          <p className="text-xs">Appropriate permissions for this contact</p>
+                          <p className="text-xs">{tr("Appropriate permissions for this contact")}</p>
                         </TooltipContent>
                       </Tooltip>
                     </TooltipProvider>
@@ -712,7 +713,7 @@ const Contacts = () => {
 
                 <section>
                   <div className="flex items-center gap-2 mb-4">
-                    <Label className="text-[11px] font-bold uppercase text-primary tracking-wider">Email Notifications</Label>
+                    <Label className="text-[11px] font-bold uppercase text-primary tracking-wider">{tr("Email Notifications")}</Label>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-muted/20 p-4 rounded-xl border border-border/50">
                     {["Invoice", "Estimate", "Credit Note", "Project", "Tickets", "Task", "Contract"].map((n) => (
@@ -731,7 +732,7 @@ const Contacts = () => {
             </div>
             <DialogFooter className="bg-muted/30 -mx-6 -mb-6 p-6 mt-4 border-t">
               <Button variant="outline" onClick={() => setEditContact(null)}>
-                Cancel
+                {tr("Cancel")}
               </Button>
               <Button onClick={() => updateMutation.mutate(editContact)} disabled={updateMutation.isPending}>
                 {updateMutation.isPending ? "Saving..." : "Save Changes"}

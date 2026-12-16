@@ -8,6 +8,7 @@ import { fileService } from "@/api/services/file.service";
 import { uploadFileUrl } from "@/lib/uploadUrl";
 import { toast } from "sonner";
 import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
+import { tr } from "@/lib/i18nText";
 
 const ALLOWED_TYPES = [
   "application/pdf",
@@ -42,7 +43,7 @@ export function LeadAttachmentsTab({ lead }: { lead: any }) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["lead-files", lead._id] });
       queryClient.invalidateQueries({ queryKey: ["lead-activity-log", lead._id] });
-      toast.success("File(s) uploaded successfully");
+      toast.success(tr("File(s) uploaded successfully"));
     },
     onError: (err: any) => toast.error(err.message || "Failed to upload file(s)"),
   });
@@ -51,7 +52,7 @@ export function LeadAttachmentsTab({ lead }: { lead: any }) {
     mutationFn: (fileId: string) => fileService.deleteFile(fileId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["lead-files", lead._id] });
-      toast.success("File deleted successfully");
+      toast.success(tr("File deleted successfully"));
     },
     onError: (err: any) => toast.error(err.message || "Failed to delete file"),
   });
@@ -93,7 +94,7 @@ export function LeadAttachmentsTab({ lead }: { lead: any }) {
           {uploadMutation.isPending ? "Uploading..." : "Drag & drop files here, or click to browse"}
         </p>
         <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mt-1">
-          {ALLOWED_LABEL} · up to 500MB
+          {ALLOWED_LABEL} {tr("· up to 500MB")}
         </p>
         <input
           ref={inputRef}
@@ -111,18 +112,18 @@ export function LeadAttachmentsTab({ lead }: { lead: any }) {
       ) : files.length === 0 ? (
         <div className="py-12 text-center space-y-2">
           <Paperclip className="h-8 w-8 mx-auto text-slate-300" />
-          <p className="text-sm text-slate-400 font-medium">No attachments yet for this lead</p>
+          <p className="text-sm text-slate-400 font-medium">{tr("No attachments yet for this lead")}</p>
         </div>
       ) : (
         <TableContainer>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>File</TableHead>
-                <TableHead>Uploaded By</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Size</TableHead>
-                <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
+                <TableHead>{tr("File")}</TableHead>
+                <TableHead>{tr("Uploaded By")}</TableHead>
+                <TableHead>{tr("Date")}</TableHead>
+                <TableHead>{tr("Size")}</TableHead>
+                <TableHead className={STICKY_ACTION_HEAD}>{tr("Actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

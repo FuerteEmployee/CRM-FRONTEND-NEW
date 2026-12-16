@@ -35,6 +35,7 @@ import { formatDate } from "@/lib/dateFormat";
 import { formatHours } from "@/lib/duration";
 import { exportReport, type ExportKind, type ReportExportInput } from "@/lib/reportExport";
 import { REPORT_RULES, reportAllowed, viewLevel } from "@/lib/reportAccess";
+import { tr } from "@/lib/i18nText";
 
 // ════════════════════════════════════════════════════════════════════════════
 // Shared helpers
@@ -162,14 +163,14 @@ function ExportMenu({ onExport, disabled }: { onExport: (k: ExportKind) => void;
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" className="h-9 gap-2 text-xs font-bold rounded-lg" disabled={disabled}>
-          <Download className="h-4 w-4" /> Export <ChevronDown className="h-3 w-3 opacity-50" />
+          <Download className="h-4 w-4" /> {tr("Export")} <ChevronDown className="h-3 w-3 opacity-50" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-40">
-        <DropdownMenuItem onClick={() => onExport("pdf")} className="gap-3 cursor-pointer"><FileType className="h-4 w-4 text-red-600" />PDF</DropdownMenuItem>
-        <DropdownMenuItem onClick={() => onExport("xlsx")} className="gap-3 cursor-pointer"><FileSpreadsheet className="h-4 w-4 text-green-600" />Excel</DropdownMenuItem>
-        <DropdownMenuItem onClick={() => onExport("csv")} className="gap-3 cursor-pointer"><FileJson className="h-4 w-4 text-blue-600" />CSV</DropdownMenuItem>
-        <DropdownMenuItem onClick={() => onExport("print")} className="gap-3 cursor-pointer"><Printer className="h-4 w-4 text-gray-600" />Print</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => onExport("pdf")} className="gap-3 cursor-pointer"><FileType className="h-4 w-4 text-red-600" />{tr("PDF")}</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => onExport("xlsx")} className="gap-3 cursor-pointer"><FileSpreadsheet className="h-4 w-4 text-green-600" />{tr("Excel")}</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => onExport("csv")} className="gap-3 cursor-pointer"><FileJson className="h-4 w-4 text-blue-600" />{tr("CSV")}</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => onExport("print")} className="gap-3 cursor-pointer"><Printer className="h-4 w-4 text-gray-600" />{tr("Print")}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -181,7 +182,7 @@ const runExport = async (kind: ExportKind, input: ReportExportInput) => {
     if (kind !== "print") toast.success(`Exported as ${kind === "xlsx" ? "Excel" : kind.toUpperCase()}`);
   } catch (e) {
     console.error(e);
-    toast.error("Could not create the export file");
+    toast.error(tr("Could not create the export file"));
   }
 };
 
@@ -198,19 +199,19 @@ function PeriodFilter({
   return (
     <>
       <div className="flex flex-col gap-1.5">
-        <FilterLabel>Period</FilterLabel>
+        <FilterLabel>{tr("Period")}</FilterLabel>
         <Select value={period} onValueChange={(v) => { setPeriod(v); if (v === "date" && !from) setFrom(todayYmd()); }}>
           <SelectTrigger className="w-[150px] h-9 rounded-lg text-xs font-bold"><SelectValue /></SelectTrigger>
           <SelectContent>{options.map((p) => <SelectItem key={p.value} value={p.value} className="text-xs">{p.label}</SelectItem>)}</SelectContent>
         </Select>
       </div>
       {period === "date" && (
-        <div className="flex flex-col gap-1.5"><FilterLabel>Date</FilterLabel><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="h-9 w-[150px] text-xs rounded-lg" /></div>
+        <div className="flex flex-col gap-1.5"><FilterLabel>{tr("Date")}</FilterLabel><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="h-9 w-[150px] text-xs rounded-lg" /></div>
       )}
       {period === "custom" && (
         <>
-          <div className="flex flex-col gap-1.5"><FilterLabel>From</FilterLabel><Input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} className="h-9 w-[140px] text-xs rounded-lg" /></div>
-          <div className="flex flex-col gap-1.5"><FilterLabel>To</FilterLabel><Input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} className="h-9 w-[140px] text-xs rounded-lg" /></div>
+          <div className="flex flex-col gap-1.5"><FilterLabel>{tr("From")}</FilterLabel><Input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} className="h-9 w-[140px] text-xs rounded-lg" /></div>
+          <div className="flex flex-col gap-1.5"><FilterLabel>{tr("To")}</FilterLabel><Input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} className="h-9 w-[140px] text-xs rounded-lg" /></div>
         </>
       )}
     </>
@@ -251,7 +252,7 @@ function Kpi({ label, value, hint, tone = "text-foreground", onClick }: { label:
     <CardContent className="p-4">
       <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground flex items-center justify-between gap-1">
         <span>{label}</span>
-        {onClick && <span className="text-[9px] font-bold normal-case tracking-normal text-primary opacity-0 group-hover:opacity-100 transition-opacity">View →</span>}
+        {onClick && <span className="text-[9px] font-bold normal-case tracking-normal text-primary opacity-0 group-hover:opacity-100 transition-opacity">{tr("View →")}</span>}
       </p>
       <p className={`text-xl font-black mt-1 ${tone}`}>{value}</p>
       {hint && <p className="text-[11px] text-muted-foreground mt-0.5">{hint}</p>}
@@ -278,7 +279,7 @@ function ChartCard({ title, children, empty, height = 300 }: { title: string; ch
       <CardHeader className="border-b border-border/40 py-3 px-5"><CardTitle className="text-sm font-bold">{title}</CardTitle></CardHeader>
       <CardContent className="p-4">
         {empty ? (
-          <div className="flex items-center justify-center text-sm text-muted-foreground" style={{ height }}>No data for the selected filters</div>
+          <div className="flex items-center justify-center text-sm text-muted-foreground" style={{ height }}>{tr("No data for the selected filters")}</div>
         ) : (
           <div style={{ height }}><ResponsiveContainer width="100%" height="100%">{children as any}</ResponsiveContainer></div>
         )}
@@ -299,7 +300,7 @@ function LoadError({ error, what }: { error: any; what: string }) {
       </div>
     );
   }
-  return <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">Could not load {what}.</div>;
+  return <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{tr("Could not load")} {what}.</div>;
 }
 
 const Loading = () => (
@@ -310,7 +311,7 @@ const Loading = () => (
 export function OwnRecordsNote({ what }: { what: string }) {
   return (
     <div className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-xs font-medium text-blue-800">
-      You see only your own records for: {what} (your role's permission).
+      {tr("You see only your own records for:")} {what} {tr("(your role's permission).")}
     </div>
   );
 }
@@ -331,7 +332,7 @@ export function ReportGate({ slug, title, children }: { slug: string; title: str
         <ReportHeader title={title} description="" />
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 flex items-start gap-2">
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-          <span>You do not have permission to see the {title}{needs ? ` (it needs the ${needs} permission)` : ""}. Ask your admin to give you the permission in Setup &gt; Roles.</span>
+          <span>{tr("You do not have permission to see the")} {title}{needs ? ` (it needs the ${needs} permission)` : ""}. Ask your admin to give you the permission in Setup &gt; Roles.</span>
         </div>
       </div>
     </DashboardLayout>
@@ -466,7 +467,7 @@ export const ReportSales = () => {
       <div className="space-y-6 animate-fade-in pb-12">
         <ReportHeader title="Sales Report" description="Invoices, items, payments, credit notes, proposals, estimates and customers — your company's data only">
           <div className="flex flex-col gap-1.5">
-            <FilterLabel>Currency</FilterLabel>
+            <FilterLabel>{tr("Currency")}</FilterLabel>
             <Select value={activeCurrency || ""} onValueChange={setCurrency} disabled={usedCurrencies.length === 0}>
               <SelectTrigger className="w-[120px] h-9 rounded-lg text-xs font-bold"><SelectValue placeholder="—" /></SelectTrigger>
               <SelectContent>
@@ -476,8 +477,8 @@ export const ReportSales = () => {
           </div>
           <PeriodFilter period={period} setPeriod={setPeriod} from={from} setFrom={setFrom} to={to} setTo={setTo} />
           <div className="flex flex-col gap-1.5">
-            <FilterLabel>Search</FilterLabel>
-            <SearchBox value={search} onChange={setSearch} placeholder="Number, customer, status" />
+            <FilterLabel>{tr("Search")}</FilterLabel>
+            <SearchBox value={search} onChange={setSearch} placeholder={tr("Number, customer, status")} />
           </div>
           <ExportMenu onExport={onExport} disabled={isLoading} />
         </ReportHeader>
@@ -486,7 +487,7 @@ export const ReportSales = () => {
         {customIncomplete && <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">{period === "date" ? "Choose the date." : "Choose a From or To date for the custom period."}</div>}
         {ownNote.length > 0 && (
           <div className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-xs font-medium text-blue-800">
-            You see only your own records for: {ownNote.join(", ")} (your role's permission).
+            {tr("You see only your own records for:")} {ownNote.join(", ")} {tr("(your role's permission).")}
           </div>
         )}
 
@@ -497,8 +498,8 @@ export const ReportSales = () => {
         </div>
 
         <div className="flex gap-2">
-          <Button size="sm" variant={view === "tables" ? "default" : "outline"} className="rounded-lg" onClick={() => setView("tables")}>Sales Report</Button>
-          <Button size="sm" variant={view === "charts" ? "default" : "outline"} className="rounded-lg" onClick={() => setView("charts")}>Charts Based Report</Button>
+          <Button size="sm" variant={view === "tables" ? "default" : "outline"} className="rounded-lg" onClick={() => setView("tables")}>{tr("Sales Report")}</Button>
+          <Button size="sm" variant={view === "charts" ? "default" : "outline"} className="rounded-lg" onClick={() => setView("charts")}>{tr("Charts Based Report")}</Button>
         </div>
 
         {isLoading ? <Loading /> : view === "tables" ? (
@@ -517,7 +518,7 @@ export const ReportSales = () => {
                 <Table>
                   <TableHeader><TableRow>{t.headers.map((h) => <TableHead key={h}>{h}</TableHead>)}</TableRow></TableHeader>
                   <TableBody>
-                    {t.rows.length === 0 ? <TableEmpty colSpan={t.headers.length}>No records for the selected filters.</TableEmpty> : (
+                    {t.rows.length === 0 ? <TableEmpty colSpan={t.headers.length}>{tr("No records for the selected filters.")}</TableEmpty> : (
                       <>
                         {t.rows.map((r, i) => (
                           <TableRow key={i}>
@@ -629,19 +630,19 @@ export const ReportExpenses = () => {
       <div className="space-y-6 animate-fade-in pb-12">
         <ReportHeader title="Expenses Report" description="Your company's expenses by category and month">
           <div className="flex flex-col gap-1.5">
-            <FilterLabel>Year</FilterLabel>
+            <FilterLabel>{tr("Year")}</FilterLabel>
             <Select value={String(year)} onValueChange={(v) => setYear(parseInt(v, 10))}>
               <SelectTrigger className="w-[100px] h-9 rounded-lg text-xs font-bold"><SelectValue /></SelectTrigger>
               <SelectContent>{years.map((y) => <SelectItem key={y} value={String(y)} className="text-xs">{y}</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <label className="flex items-center gap-2 h-9 cursor-pointer text-xs font-bold text-muted-foreground select-none">
-            <input type="checkbox" checked={excludeBillable} onChange={(e) => setExcludeBillable(e.target.checked)} className="h-4 w-4" /> Exclude billable
+            <input type="checkbox" checked={excludeBillable} onChange={(e) => setExcludeBillable(e.target.checked)} className="h-4 w-4" /> {tr("Exclude billable")}
           </label>
-          <Button variant={showDetails ? "default" : "outline"} className="h-9 rounded-lg text-xs font-bold" onClick={() => setShowDetails(!showDetails)}>Detailed Report</Button>
+          <Button variant={showDetails ? "default" : "outline"} className="h-9 rounded-lg text-xs font-bold" onClick={() => setShowDetails(!showDetails)}>{tr("Detailed Report")}</Button>
           <div className="flex flex-col gap-1.5">
-            <FilterLabel>Search</FilterLabel>
-            <SearchBox value={search} onChange={setSearch} placeholder="Name, category, customer" />
+            <FilterLabel>{tr("Search")}</FilterLabel>
+            <SearchBox value={search} onChange={setSearch} placeholder={tr("Name, category, customer")} />
           </div>
           <ExportMenu onExport={onExport} disabled={isLoading} />
         </ReportHeader>
@@ -658,12 +659,12 @@ export const ReportExpenses = () => {
         {isLoading ? <Loading /> : (
           <>
             <Card className="rounded-2xl overflow-hidden">
-              <CardHeader className="border-b py-3 px-5"><CardTitle className="text-sm font-bold">Expenses by Category — {year}</CardTitle></CardHeader>
+              <CardHeader className="border-b py-3 px-5"><CardTitle className="text-sm font-bold">{tr("Expenses by Category —")} {year}</CardTitle></CardHeader>
               <div className="overflow-x-auto">
                 <Table className="min-w-[1100px]">
                   <TableHeader><TableRow>{matrix.headers.map((h, i) => <TableHead key={h} className={i ? "text-right" : ""}>{h}</TableHead>)}</TableRow></TableHeader>
                   <TableBody>
-                    {matrix.rows.length === 0 ? <TableEmpty colSpan={matrix.headers.length}>No expenses in {year}.</TableEmpty> : (
+                    {matrix.rows.length === 0 ? <TableEmpty colSpan={matrix.headers.length}>{tr("No expenses in")} {year}.</TableEmpty> : (
                       <>
                         {matrix.rows.map((r, i) => <TableRow key={i}>{r.map((c, j) => <TableCell key={j} className={j ? "text-right text-muted-foreground" : "font-medium"}>{c}</TableCell>)}</TableRow>)}
                         <TableRow className="bg-primary/5 font-bold">{matrix.footer.map((c, j) => <TableCell key={j} className={j ? "text-right" : ""}>{c}</TableCell>)}</TableRow>
@@ -700,12 +701,12 @@ export const ReportExpenses = () => {
 
             {showDetails && (
               <Card className="rounded-2xl overflow-hidden">
-                <CardHeader className="border-b py-3 px-5"><CardTitle className="text-sm font-bold">Expense Details ({shownExpenses.length}{search.trim() ? ` of ${expenses.length}` : ""})</CardTitle></CardHeader>
+                <CardHeader className="border-b py-3 px-5"><CardTitle className="text-sm font-bold">{tr("Expense Details (")}{shownExpenses.length}{search.trim() ? ` of ${expenses.length}` : ""})</CardTitle></CardHeader>
                 <div className="overflow-x-auto">
                   <Table>
                     <TableHeader><TableRow>{details.headers.map((h) => <TableHead key={h}>{h}</TableHead>)}</TableRow></TableHeader>
                     <TableBody>
-                      {details.rows.length === 0 ? <TableEmpty colSpan={details.headers.length}>No expenses.</TableEmpty> :
+                      {details.rows.length === 0 ? <TableEmpty colSpan={details.headers.length}>{tr("No expenses.")}</TableEmpty> :
                         details.rows.map((r, i) => <TableRow key={i}>{r.map((c, j) => <TableCell key={j} className={j === 8 ? "text-right font-semibold" : ""}>{c}</TableCell>)}</TableRow>)}
                     </TableBody>
                   </Table>
@@ -778,7 +779,7 @@ export const ReportExpensesVsIncome = () => {
         <ReportHeader title="Expenses vs Income" description="Money received (payments) compared with money spent (expenses), by month or by day">
           <PeriodFilter period={period} setPeriod={setPeriod} from={from} setFrom={setFrom} to={to} setTo={setTo} options={EVI_PERIODS} />
           {yearMode && <div className="flex flex-col gap-1.5">
-            <FilterLabel>Year</FilterLabel>
+            <FilterLabel>{tr("Year")}</FilterLabel>
             <Select value={String(year)} onValueChange={(v) => setYear(parseInt(v, 10))}>
               <SelectTrigger className="w-[100px] h-9 rounded-lg text-xs font-bold"><SelectValue /></SelectTrigger>
               <SelectContent>{years.map((y) => <SelectItem key={y} value={String(y)} className="text-xs">{y}</SelectItem>)}</SelectContent>
@@ -789,7 +790,7 @@ export const ReportExpensesVsIncome = () => {
 
         <div className="bg-amber-50 border border-amber-200 text-amber-800 p-3 rounded-xl flex items-start gap-2 text-xs font-medium">
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-          Income = payments actually received in that {yearMode || !data.daily ? "month" : "day"}. Amounts are added as they are stored, so use this report when payments and expenses are in one currency.
+          Income = payments actually received in that {yearMode || !data.daily ? "month" : "day"}{tr(". Amounts are added as they are stored, so use this report when payments and expenses are in one currency.")}
         </div>
         <LoadError error={loadError} what="Expenses vs Income (it needs both Payments and Expenses permission)" />
         {waiting && <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">{period === "date" ? "Choose the date." : "Choose a From or To date for the custom period."}</div>}
@@ -954,31 +955,31 @@ export const ReportLeads = () => {
         <ReportHeader title={`Leads Conversions Report${mode === "staff" ? " (Staff)" : ""}`} description="How many leads came in, from where, and how many became customers">
           <PeriodFilter period={period} setPeriod={setPeriod} from={from} setFrom={setFrom} to={to} setTo={setTo} />
           <div className="flex flex-col gap-1.5">
-            <FilterLabel>Staff</FilterLabel>
+            <FilterLabel>{tr("Staff")}</FilterLabel>
             <Select value={staffId} onValueChange={setStaffId}>
               <SelectTrigger className="w-[160px] h-9 rounded-lg text-xs font-bold"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="all" className="text-xs">All Staff</SelectItem>
+                <SelectItem value="all" className="text-xs">{tr("All Staff")}</SelectItem>
                 {staff.map((s: any) => <SelectItem key={s._id} value={String(s._id)} className="text-xs">{personName(s)}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
           <div className="flex flex-col gap-1.5">
-            <FilterLabel>Source</FilterLabel>
+            <FilterLabel>{tr("Source")}</FilterLabel>
             <Select value={sourceId} onValueChange={setSourceId}>
               <SelectTrigger className="w-[150px] h-9 rounded-lg text-xs font-bold"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="all" className="text-xs">All Sources</SelectItem>
+                <SelectItem value="all" className="text-xs">{tr("All Sources")}</SelectItem>
                 {sources.map((s: any) => <SelectItem key={s._id} value={String(s._id)} className="text-xs">{s.name}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
           <Button variant="outline" className="h-9 rounded-lg text-xs font-bold gap-2" onClick={() => setMode(mode === "general" ? "staff" : "general")}>
-            {mode === "general" ? <><User className="h-3.5 w-3.5" />Staff Report</> : <><TrendingUp className="h-3.5 w-3.5" />General Report</>}
+            {mode === "general" ? <><User className="h-3.5 w-3.5" />{tr("Staff Report")}</> : <><TrendingUp className="h-3.5 w-3.5" />{tr("General Report")}</>}
           </Button>
           <div className="flex flex-col gap-1.5">
-            <FilterLabel>Search</FilterLabel>
-            <SearchBox value={search} onChange={setSearch} placeholder="Name, company, email, phone" />
+            <FilterLabel>{tr("Search")}</FilterLabel>
+            <SearchBox value={search} onChange={setSearch} placeholder={tr("Name, company, email, phone")} />
           </div>
           <ExportMenu onExport={onExport} disabled={leadsQ.isLoading} />
         </ReportHeader>
@@ -1020,11 +1021,11 @@ export const ReportLeads = () => {
             </ChartCard>
             <ChartCard title="Leads by Status" empty={!byStatus.length}><SimplePie data={byStatus} /></ChartCard>
             <Card className="rounded-2xl overflow-hidden lg:col-span-2">
-              <CardHeader className="border-b py-3 px-5"><CardTitle className="text-sm font-bold">Conversion by Source</CardTitle></CardHeader>
+              <CardHeader className="border-b py-3 px-5"><CardTitle className="text-sm font-bold">{tr("Conversion by Source")}</CardTitle></CardHeader>
               <Table>
                 <TableHeader><TableRow>{["Source", "Leads", "Converted", "Lost", "Conversion %"].map((h) => <TableHead key={h}>{h}</TableHead>)}</TableRow></TableHeader>
                 <TableBody>
-                  {bySource.length === 0 ? <TableEmpty colSpan={5}>No leads for the selected filters.</TableEmpty> :
+                  {bySource.length === 0 ? <TableEmpty colSpan={5}>{tr("No leads for the selected filters.")}</TableEmpty> :
                     bySource.map((r) => <TableRow key={r.name}><TableCell className="font-medium">{r.name}</TableCell><TableCell>{r.created}</TableCell><TableCell className="text-emerald-700 font-bold">{r.converted}</TableCell><TableCell>{r.lost}</TableCell><TableCell>{r.rate}%</TableCell></TableRow>)}
                 </TableBody>
               </Table>
@@ -1048,7 +1049,7 @@ export const ReportLeads = () => {
               <Table>
                 <TableHeader><TableRow>{["Staff", "Leads", "Converted", "Lost", "Junk", "Conversion %"].map((h) => <TableHead key={h}>{h}</TableHead>)}</TableRow></TableHeader>
                 <TableBody>
-                  {byStaff.length === 0 ? <TableEmpty colSpan={6}>No leads for the selected filters.</TableEmpty> :
+                  {byStaff.length === 0 ? <TableEmpty colSpan={6}>{tr("No leads for the selected filters.")}</TableEmpty> :
                     byStaff.map((r) => <TableRow key={r.name}><TableCell className="font-medium">{r.name}</TableCell><TableCell>{r.created}</TableCell><TableCell className="text-emerald-700 font-bold">{r.converted}</TableCell><TableCell>{r.lost}</TableCell><TableCell>{r.junk}</TableCell><TableCell>{r.rate}%</TableCell></TableRow>)}
                 </TableBody>
               </Table>
@@ -1214,40 +1215,40 @@ export const ReportTimesheets = () => {
           <PeriodFilter period={period} setPeriod={setPeriod} from={from} setFrom={setFrom} to={to} setTo={setTo} options={TIMESHEET_PERIODS} />
           {mode === "overview" && allStaff && (
             <div className="flex flex-col gap-1.5">
-              <FilterLabel>Staff</FilterLabel>
+              <FilterLabel>{tr("Staff")}</FilterLabel>
               <Select value={staffKey} onValueChange={setStaffKey}>
                 <SelectTrigger className="w-[160px] h-9 rounded-lg text-xs font-bold"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all" className="text-xs">All Staff</SelectItem>
+                  <SelectItem value="all" className="text-xs">{tr("All Staff")}</SelectItem>
                   {staffOptions.map(([k, n]) => <SelectItem key={k} value={k} className="text-xs">{n}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
           )}
           <div className="flex flex-col gap-1.5">
-            <FilterLabel>Project</FilterLabel>
+            <FilterLabel>{tr("Project")}</FilterLabel>
             <Select value={projectKey} onValueChange={setProjectKey}>
               <SelectTrigger className="w-[160px] h-9 rounded-lg text-xs font-bold"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="all" className="text-xs">All Projects</SelectItem>
+                <SelectItem value="all" className="text-xs">{tr("All Projects")}</SelectItem>
                 {projectOptions.map(([k, n]) => <SelectItem key={k} value={k} className="text-xs">{n}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
           <div className="flex flex-col gap-1.5">
-            <FilterLabel>Billable</FilterLabel>
+            <FilterLabel>{tr("Billable")}</FilterLabel>
             <Select value={billable} onValueChange={setBillable}>
               <SelectTrigger className="w-[120px] h-9 rounded-lg text-xs font-bold"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="all" className="text-xs">All</SelectItem>
-                <SelectItem value="yes" className="text-xs">Billable</SelectItem>
-                <SelectItem value="no" className="text-xs">Not billable</SelectItem>
+                <SelectItem value="all" className="text-xs">{tr("All")}</SelectItem>
+                <SelectItem value="yes" className="text-xs">{tr("Billable")}</SelectItem>
+                <SelectItem value="no" className="text-xs">{tr("Not billable")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div className="flex flex-col gap-1.5">
-            <FilterLabel>Search task</FilterLabel>
-            <div className="relative"><Search className="h-3.5 w-3.5 absolute left-2.5 top-2.5 text-muted-foreground" /><Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Task or project" className="h-9 w-[170px] pl-8 text-xs rounded-lg" /></div>
+            <FilterLabel>{tr("Search task")}</FilterLabel>
+            <div className="relative"><Search className="h-3.5 w-3.5 absolute left-2.5 top-2.5 text-muted-foreground" /><Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tr("Task or project")} className="h-9 w-[170px] pl-8 text-xs rounded-lg" /></div>
           </div>
           {allStaff && (
             <Button variant="outline" className="h-9 rounded-lg text-xs font-bold" onClick={() => setMode(mode === "overview" ? "mine" : "overview")}>
@@ -1297,12 +1298,12 @@ export const ReportTimesheets = () => {
               <ChartCard title="Hours by Project" empty={!byProject.length}><SimplePie data={byProject.slice(0, 10).map((r) => ({ name: r.name, value: r.hours }))} money={hm} /></ChartCard>
             </div>
             <Card className="rounded-2xl overflow-hidden">
-              <CardHeader className="border-b py-3 px-5"><CardTitle className="text-sm font-bold">Time Entries ({filtered.length})</CardTitle></CardHeader>
+              <CardHeader className="border-b py-3 px-5"><CardTitle className="text-sm font-bold">{tr("Time Entries (")}{filtered.length})</CardTitle></CardHeader>
               <div className="overflow-x-auto">
                 <Table>
                   <TableHeader><TableRow>{["Date", "Start – End", "Staff", "Task", "Project", "Billable", "Time"].map((h) => <TableHead key={h}>{h}</TableHead>)}</TableRow></TableHeader>
                   <TableBody>
-                    {filtered.length === 0 ? <TableEmpty colSpan={7}>No time logged for the selected filters.</TableEmpty> : (
+                    {filtered.length === 0 ? <TableEmpty colSpan={7}>{tr("No time logged for the selected filters.")}</TableEmpty> : (
                       <>
                         {filtered.map((e) => (
                           <TableRow key={e.id}>
@@ -1311,11 +1312,11 @@ export const ReportTimesheets = () => {
                             <TableCell className="font-medium">{e.staff}</TableCell>
                             <TableCell>{e.task}</TableCell>
                             <TableCell className="text-muted-foreground">{e.project}</TableCell>
-                            <TableCell>{e.billable ? <Badge variant="outline" className="text-emerald-700 border-emerald-200">Yes</Badge> : <span className="text-muted-foreground">No</span>}</TableCell>
+                            <TableCell>{e.billable ? <Badge variant="outline" className="text-emerald-700 border-emerald-200">{tr("Yes")}</Badge> : <span className="text-muted-foreground">{tr("No")}</span>}</TableCell>
                             <TableCell className="font-bold">{hm(e.hours)}</TableCell>
                           </TableRow>
                         ))}
-                        <TableRow className="bg-muted/40 font-bold"><TableCell colSpan={6}>Total</TableCell><TableCell>{hm(total)}</TableCell></TableRow>
+                        <TableRow className="bg-muted/40 font-bold"><TableCell colSpan={6}>{tr("Total")}</TableCell><TableCell>{hm(total)}</TableCell></TableRow>
                       </>
                     )}
                   </TableBody>
@@ -1406,30 +1407,30 @@ export const ReportKBArticles = () => {
       <div className="space-y-6 animate-fade-in pb-12">
         <ReportHeader title="KB Articles Report" description="Knowledge Base articles by group, status and when they were written">
           <div className="flex flex-col gap-1.5">
-            <FilterLabel>Group</FilterLabel>
+            <FilterLabel>{tr("Group")}</FilterLabel>
             <Select value={groupId} onValueChange={setGroupId}>
               <SelectTrigger className="w-[160px] h-9 rounded-lg text-xs font-bold"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="all" className="text-xs">All Groups</SelectItem>
+                <SelectItem value="all" className="text-xs">{tr("All Groups")}</SelectItem>
                 {groups.map((g: any) => <SelectItem key={g._id} value={String(g._id)} className="text-xs">{g.name}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
           <div className="flex flex-col gap-1.5">
-            <FilterLabel>Status</FilterLabel>
+            <FilterLabel>{tr("Status")}</FilterLabel>
             <Select value={status} onValueChange={setStatus}>
               <SelectTrigger className="w-[130px] h-9 rounded-lg text-xs font-bold"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="all" className="text-xs">All</SelectItem>
-                <SelectItem value="published" className="text-xs">Published</SelectItem>
-                <SelectItem value="draft" className="text-xs">Draft / Inactive</SelectItem>
+                <SelectItem value="all" className="text-xs">{tr("All")}</SelectItem>
+                <SelectItem value="published" className="text-xs">{tr("Published")}</SelectItem>
+                <SelectItem value="draft" className="text-xs">{tr("Draft / Inactive")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <PeriodFilter period={period} setPeriod={setPeriod} from={from} setFrom={setFrom} to={to} setTo={setTo} />
           <div className="flex flex-col gap-1.5">
-            <FilterLabel>Search</FilterLabel>
-            <div className="relative"><Search className="h-3.5 w-3.5 absolute left-2.5 top-2.5 text-muted-foreground" /><Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Article title" className="h-9 w-[170px] pl-8 text-xs rounded-lg" /></div>
+            <FilterLabel>{tr("Search")}</FilterLabel>
+            <div className="relative"><Search className="h-3.5 w-3.5 absolute left-2.5 top-2.5 text-muted-foreground" /><Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tr("Article title")} className="h-9 w-[170px] pl-8 text-xs rounded-lg" /></div>
           </div>
           <ExportMenu onExport={onExport} disabled={articlesQ.isLoading} />
         </ReportHeader>
@@ -1469,12 +1470,12 @@ export const ReportKBArticles = () => {
               </ChartCard>
             </div>
             <Card className="rounded-2xl overflow-hidden">
-              <CardHeader className="border-b py-3 px-5"><CardTitle className="text-sm font-bold">Articles ({filtered.length})</CardTitle></CardHeader>
+              <CardHeader className="border-b py-3 px-5"><CardTitle className="text-sm font-bold">{tr("Articles (")}{filtered.length})</CardTitle></CardHeader>
               <div className="overflow-x-auto">
                 <Table>
                   <TableHeader><TableRow>{["Title", "Group", "Status", "Visible to", "Created", "Last Updated"].map((h) => <TableHead key={h}>{h}</TableHead>)}</TableRow></TableHeader>
                   <TableBody>
-                    {filtered.length === 0 ? <TableEmpty colSpan={6}>No articles for the selected filters.</TableEmpty> :
+                    {filtered.length === 0 ? <TableEmpty colSpan={6}>{tr("No articles for the selected filters.")}</TableEmpty> :
                       filtered.map((a) => (
                         <TableRow key={a.id}>
                           <TableCell className="font-medium">{a.title}</TableCell>
@@ -1555,18 +1556,18 @@ export const ReportPurchase = () => {
         <ReportHeader title="Purchase Report" description="Purchase bills, suppliers and payment status">
           <PeriodFilter period={period} setPeriod={setPeriod} from={from} setFrom={setFrom} to={to} setTo={setTo} />
           <div className="flex flex-col gap-1.5">
-            <FilterLabel>Payment Status</FilterLabel>
+            <FilterLabel>{tr("Payment Status")}</FilterLabel>
             <Select value={payStatus} onValueChange={setPayStatus}>
               <SelectTrigger className="w-[140px] h-9 rounded-lg text-xs font-bold"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="all" className="text-xs">All</SelectItem>
+                <SelectItem value="all" className="text-xs">{tr("All")}</SelectItem>
                 {statuses.map((s) => <SelectItem key={s} value={s} className="text-xs">{s}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
           <div className="flex flex-col gap-1.5">
-            <FilterLabel>Search</FilterLabel>
-            <div className="relative"><Search className="h-3.5 w-3.5 absolute left-2.5 top-2.5 text-muted-foreground" /><Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Bill no or supplier" className="h-9 w-[170px] pl-8 text-xs rounded-lg" /></div>
+            <FilterLabel>{tr("Search")}</FilterLabel>
+            <div className="relative"><Search className="h-3.5 w-3.5 absolute left-2.5 top-2.5 text-muted-foreground" /><Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tr("Bill no or supplier")} className="h-9 w-[170px] pl-8 text-xs rounded-lg" /></div>
           </div>
           <ExportMenu onExport={onExport} disabled={isLoading} />
         </ReportHeader>
@@ -1607,12 +1608,12 @@ export const ReportPurchase = () => {
               </BarChart>
             </ChartCard>
             <Card className="rounded-2xl overflow-hidden">
-              <CardHeader className="border-b py-3 px-5"><CardTitle className="text-sm font-bold">Purchase Bills ({list.length})</CardTitle></CardHeader>
+              <CardHeader className="border-b py-3 px-5"><CardTitle className="text-sm font-bold">{tr("Purchase Bills (")}{list.length})</CardTitle></CardHeader>
               <div className="overflow-x-auto">
                 <Table className="min-w-[1000px]">
                   <TableHeader><TableRow>{table.headers.map((h) => <TableHead key={h}>{h}</TableHead>)}</TableRow></TableHeader>
                   <TableBody>
-                    {table.rows.length === 0 ? <TableEmpty colSpan={table.headers.length}>No purchase bills for the selected filters.</TableEmpty> : (
+                    {table.rows.length === 0 ? <TableEmpty colSpan={table.headers.length}>{tr("No purchase bills for the selected filters.")}</TableEmpty> : (
                       <>
                         {table.rows.map((r, i) => <TableRow key={i}>{r.map((c, j) => <TableCell key={j} className={j === 0 ? "font-medium" : ""}>{j === 9 ? <StatusBadge s={String(c)} /> : c}</TableCell>)}</TableRow>)}
                         <TableRow className="bg-muted/40 font-bold">{table.footer.map((c, j) => <TableCell key={j}>{c}</TableCell>)}</TableRow>

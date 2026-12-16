@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { resolveImageUrl } from "@/lib/resolveImageUrl";
+import { tr } from "@/lib/i18nText";
 
 interface ImageSettingFieldProps {
   label: string;
@@ -42,7 +43,7 @@ export const ImageSettingField = ({
   const pickFile = (file?: File) => {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      toast.error("Please choose an image file.");
+      toast.error(tr("Please choose an image file."));
       return;
     }
     if (file.size > maxSizeMB * 1024 * 1024) {
@@ -101,13 +102,13 @@ export const ImageSettingField = ({
           {value && (
             <Button type="button" variant="outline" size="sm" className="h-9 gap-1.5 text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700" onClick={remove}>
               <Trash2 className="h-3.5 w-3.5" />
-              Delete
+              {tr("Delete")}
             </Button>
           )}
           {!value && removed !== null && (
             <Button type="button" variant="ghost" size="sm" className="h-9 gap-1.5" onClick={undo}>
               <Undo2 className="h-3.5 w-3.5" />
-              Undo
+              {tr("Undo")}
             </Button>
           )}
         </div>

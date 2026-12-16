@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowLeft, Mail } from "lucide-react";
+import { tr } from "@/lib/i18nText";
 
 const ForgotPassword = () => {
   const [submitted, setSubmitted] = useState(false);
@@ -16,8 +17,8 @@ const ForgotPassword = () => {
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground font-bold text-xl mb-4">
             C
           </div>
-          <h1 className="text-2xl font-bold text-foreground">Reset Password</h1>
-          <p className="text-muted-foreground mt-1">Enter your email to receive a reset link</p>
+          <h1 className="text-2xl font-bold text-foreground">{tr("Reset Password")}</h1>
+          <p className="text-muted-foreground mt-1">{tr("Enter your email to receive a reset link")}</p>
         </div>
 
         <Card>
@@ -28,15 +29,15 @@ const ForgotPassword = () => {
                   <Mail className="h-6 w-6 text-primary" />
                 </div>
                 <div>
-                  <p className="font-medium">Check your email</p>
+                  <p className="font-medium">{tr("Check your email")}</p>
                   <p className="text-sm text-muted-foreground mt-1">
-                    We've sent a password reset link to your email address.
+                    {tr("We've sent a password reset link to your email address.")}
                   </p>
                 </div>
                 <Link to="/">
                   <Button variant="outline" className="mt-2">
                     <ArrowLeft className="mr-2 h-4 w-4" />
-                    Back to Sign In
+                    {tr("Back to Sign In")}
                   </Button>
                 </Link>
               </div>
@@ -49,16 +50,16 @@ const ForgotPassword = () => {
                 className="space-y-4"
               >
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email address</Label>
+                  <Label htmlFor="email">{tr("Email address")}</Label>
                   <Input id="email" type="email" placeholder="john@company.com" />
                 </div>
                 <Button type="submit" className="w-full">
-                  Send Reset Link
+                  {tr("Send Reset Link")}
                 </Button>
                 <div className="text-center">
                   <Link to="/" className="text-sm text-primary hover:underline inline-flex items-center gap-1">
                     <ArrowLeft className="h-3 w-3" />
-                    Back to Sign In
+                    {tr("Back to Sign In")}
                   </Link>
                 </div>
               </form>

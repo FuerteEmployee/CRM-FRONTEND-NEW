@@ -5,6 +5,7 @@ import { Plus, SmilePlus, X } from "lucide-react";
 import EmojiPicker from "emoji-picker-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { ChatAttachment } from "@/components/chat/ChatAttachments";
+import { tr } from "@/lib/i18nText";
 
 export interface ChatPerson {
   _id: string;
@@ -77,7 +78,7 @@ export const ReplyQuote = ({
       className={`mb-1 block w-full rounded-md border-l-4 px-2 py-1 text-left text-xs ${
         mine ? "border-primary-foreground/70 bg-primary-foreground/15" : "border-primary bg-background/60"
       }`}
-      title="Go to the original message"
+      title={tr("Go to the original message")}
       data-testid="reply-quote"
     >
       <span className={`block font-semibold ${mine ? "" : "text-primary"}`}>{who}</span>
@@ -90,10 +91,10 @@ export const ReplyQuote = ({
 export const ReplyBar = ({ name, text, onCancel }: { name: string; text: string; onCancel: () => void }) => (
   <div className="mb-2 flex items-start gap-2 rounded-md border-l-4 border-primary bg-muted/60 px-3 py-1.5" data-testid="reply-bar">
     <div className="min-w-0 flex-1 text-xs">
-      <span className="block font-semibold text-primary">Replying to {name}</span>
+      <span className="block font-semibold text-primary">{tr("Replying to")} {name}</span>
       <span className="block truncate text-muted-foreground">{text}</span>
     </div>
-    <button type="button" onClick={onCancel} className="rounded p-0.5 hover:bg-muted" title="Cancel reply" aria-label="Cancel reply">
+    <button type="button" onClick={onCancel} className="rounded p-0.5 hover:bg-muted" title={tr("Cancel reply")} aria-label={tr("Cancel reply")}>
       <X className="h-3.5 w-3.5" />
     </button>
   </div>
@@ -111,7 +112,7 @@ export const ReactionPicker = ({ current, onPick, className = "" }: { current?: 
   return (
     <Popover open={open} onOpenChange={(o) => { setOpen(o); if (!o) setMore(false); }}>
       <PopoverTrigger asChild>
-        <button type="button" className={className} title="React" aria-label="React">
+        <button type="button" className={className} title={tr("React")} aria-label={tr("React")}>
           <SmilePlus className="h-4 w-4" />
         </button>
       </PopoverTrigger>
@@ -132,8 +133,8 @@ export const ReactionPicker = ({ current, onPick, className = "" }: { current?: 
             type="button"
             onClick={() => setMore((v) => !v)}
             className="ml-0.5 rounded-full p-1.5 hover:bg-muted"
-            title="More emojis"
-            aria-label="More emojis"
+            title={tr("More emojis")}
+            aria-label={tr("More emojis")}
           >
             <Plus className="h-4 w-4" />
           </button>
@@ -175,7 +176,7 @@ export const ReactionChips = ({
           type="button"
           className="-mt-1.5 flex items-center gap-1 rounded-full border bg-background px-1.5 py-0.5 text-xs shadow-sm hover:bg-muted"
           title={groups.map((g) => `${g.emoji} ${g.people.map(label).join(", ")}`).join("\n")}
-          aria-label="Reactions"
+          aria-label={tr("Reactions")}
           data-testid="reaction-chips"
         >
           {groups.map((g) => (
@@ -188,7 +189,7 @@ export const ReactionChips = ({
         </button>
       </PopoverTrigger>
       <PopoverContent className="w-56 p-2" side="top">
-        <p className="mb-1 text-xs font-semibold text-muted-foreground">Reactions</p>
+        <p className="mb-1 text-xs font-semibold text-muted-foreground">{tr("Reactions")}</p>
         <ul className="space-y-1">
           {reactions.map((r) => (
             <li key={`${r.user?._id}-${r.emoji}`} className="flex items-center justify-between gap-2 text-sm">
@@ -203,7 +204,7 @@ export const ReactionChips = ({
             onClick={() => onRemoveMine(mine.emoji)}
             className="mt-2 w-full rounded border px-2 py-1 text-xs hover:bg-muted"
           >
-            Remove my reaction
+            {tr("Remove my reaction")}
           </button>
         )}
       </PopoverContent>

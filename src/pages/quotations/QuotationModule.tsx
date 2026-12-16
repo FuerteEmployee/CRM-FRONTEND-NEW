@@ -58,6 +58,7 @@ import {
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { defaultPageSize } from "@/lib/tablePageSize";
+import { tr } from "@/lib/i18nText";
 
 
 type Stats = { totalThisMonth: number; acceptedThisMonth: number; totalValue: number };
@@ -593,10 +594,10 @@ export default function QuotationModule() {
       setClientId(newCustomer._id);
       setIsAddingCustomer(false);
       setNewCustomerForm(emptyNewCustomer);
-      toast({ title: "Customer added", description: `"${newCustomer.company}" is now saved and selected.` });
+      toast({ title: tr("Customer added"), description: `"${newCustomer.company}" is now saved and selected.` });
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message || "Failed to add customer", variant: "destructive" });
+      toast({ title: tr("Error"), description: error.message || "Failed to add customer", variant: "destructive" });
     },
   });
 
@@ -706,7 +707,7 @@ export default function QuotationModule() {
       // data (shared or dedicated); resolveImageUrl adds the current backend origin.
       return filename ? `/uploads/media/quotations/${filename}` : null;
     } catch {
-      toast({ title: "Upload failed", description: "Could not upload the file. Please try again.", variant: "destructive" });
+      toast({ title: tr("Upload failed"), description: tr("Could not upload the file. Please try again."), variant: "destructive" });
       return null;
     } finally {
       setUploadingKey(null);
@@ -829,13 +830,13 @@ export default function QuotationModule() {
       queryClient.invalidateQueries({ queryKey: ["quotation-stats"] });
       queryClient.invalidateQueries({ queryKey: ["quotations-recent"] });
       queryClient.invalidateQueries({ queryKey: ["quotations-list"] });
-      toast({ title: "Quotation saved", description: "Your quotation has been saved successfully." });
+      toast({ title: tr("Quotation saved"), description: tr("Your quotation has been saved successfully.") });
       resetForm();
       setActiveTab("dashboard");
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error?.response?.data?.message || "Failed to save quotation",
         variant: "destructive",
       });
@@ -849,13 +850,13 @@ export default function QuotationModule() {
       queryClient.invalidateQueries({ queryKey: ["quotation-stats"] });
       queryClient.invalidateQueries({ queryKey: ["quotations-recent"] });
       queryClient.invalidateQueries({ queryKey: ["quotations-list"] });
-      toast({ title: "Quotation updated", description: "Your quotation has been updated successfully." });
+      toast({ title: tr("Quotation updated"), description: tr("Your quotation has been updated successfully.") });
       resetForm();
       setActiveTab("list");
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error?.response?.data?.message || "Failed to update quotation",
         variant: "destructive",
       });
@@ -868,7 +869,7 @@ export default function QuotationModule() {
       queryClient.invalidateQueries({ queryKey: ["quotation-stats"] });
       queryClient.invalidateQueries({ queryKey: ["quotations-recent"] });
       queryClient.invalidateQueries({ queryKey: ["quotations-list"] });
-      toast({ title: "Deleted", description: "Quotation deleted successfully." });
+      toast({ title: tr("Deleted"), description: tr("Quotation deleted successfully.") });
     },
   });
 
@@ -892,13 +893,13 @@ export default function QuotationModule() {
     queryClient.invalidateQueries({ queryKey: ["quotation-approvals"] });
   };
   const approvalError = (error: any) =>
-    toast({ title: "Error", description: error?.response?.data?.message || error?.message || "Something went wrong", variant: "destructive" });
+    toast({ title: tr("Error"), description: error?.response?.data?.message || error?.message || "Something went wrong", variant: "destructive" });
 
   const requestApprovalMutation = useMutation({
     mutationFn: (id: string) => quotationService.requestApproval(id),
     onSuccess: () => {
       refreshQuotationLists();
-      toast({ title: "Approval requested", description: "An approver will review this quotation." });
+      toast({ title: tr("Approval requested"), description: tr("An approver will review this quotation.") });
     },
     onError: approvalError,
   });
@@ -907,7 +908,7 @@ export default function QuotationModule() {
     mutationFn: (id: string) => quotationService.approve(id),
     onSuccess: () => {
       refreshQuotationLists();
-      toast({ title: "Approved", description: "The quotation can now be sent to the client." });
+      toast({ title: tr("Approved"), description: tr("The quotation can now be sent to the client.") });
     },
     onError: approvalError,
   });
@@ -916,7 +917,7 @@ export default function QuotationModule() {
     mutationFn: ({ id, comment }: { id: string; comment: string }) => quotationService.reject(id, comment),
     onSuccess: () => {
       refreshQuotationLists();
-      toast({ title: "Rejected", description: "The maker can edit it and request approval again." });
+      toast({ title: tr("Rejected"), description: tr("The maker can edit it and request approval again.") });
     },
     onError: approvalError,
   });
@@ -925,7 +926,7 @@ export default function QuotationModule() {
     const comment = window.prompt("Reason for rejecting (the maker will see this):");
     if (comment === null) return;
     if (!comment.trim()) {
-      toast({ title: "Reason required", description: "Please enter a reason for rejecting.", variant: "destructive" });
+      toast({ title: tr("Reason required"), description: tr("Please enter a reason for rejecting."), variant: "destructive" });
       return;
     }
     rejectMutation.mutate({ id, comment: comment.trim() });
@@ -1033,15 +1034,15 @@ export default function QuotationModule() {
   const validate = (isDraft = false) => {
     if (isDraft) return true;
     if (!clientId) {
-      toast({ title: "Validation Error", description: "Please select a customer.", variant: "destructive" });
+      toast({ title: tr("Validation Error"), description: tr("Please select a customer."), variant: "destructive" });
       return false;
     }
     if (format === "simple" && !items.some((i) => i.description.trim())) {
-      toast({ title: "Validation Error", description: "Add at least one item.", variant: "destructive" });
+      toast({ title: tr("Validation Error"), description: tr("Add at least one item."), variant: "destructive" });
       return false;
     }
     if (format === "pro" && !rooms.some((r) => r.items.some((i) => i.description.trim()))) {
-      toast({ title: "Validation Error", description: "Add at least one item to a room.", variant: "destructive" });
+      toast({ title: tr("Validation Error"), description: tr("Add at least one item to a room."), variant: "destructive" });
       return false;
     }
     return true;
@@ -1054,7 +1055,7 @@ export default function QuotationModule() {
       onSuccess: () => {
         toast({
           title: editingId ? "Draft updated" : "Draft saved",
-          description: "Your quotation has been saved as a draft.",
+          description: tr("Your quotation has been saved as a draft."),
         });
       },
     });
@@ -1088,7 +1089,7 @@ export default function QuotationModule() {
     setIsPreviewOpen(false);
     const mut = editingId ? updateMutation : createMutation;
     mut.mutate("sent", {
-      onSuccess: () => toast({ title: editingId ? "Quotation updated" : "Quotation saved", description: "Your quotation has been saved successfully." }),
+      onSuccess: () => toast({ title: editingId ? "Quotation updated" : "Quotation saved", description: tr("Your quotation has been saved successfully.") }),
     });
   };
 
@@ -1110,7 +1111,7 @@ export default function QuotationModule() {
     if (!isCleared(q) && !canApprove) {
       const status = (q as any).approval?.status;
       toast({
-        title: "Approval needed",
+        title: tr("Approval needed"),
         description:
           status === "pending"
             ? "This quotation is awaiting approval. You can download it once it is approved."
@@ -1684,27 +1685,27 @@ export default function QuotationModule() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <Card className="rounded-2xl border-border/50 shadow-sm">
                     <CardContent className="p-6">
-                      <p className="text-sm text-muted-foreground mb-1">Total Quotations</p>
+                      <p className="text-sm text-muted-foreground mb-1">{tr("Total Quotations")}</p>
                       <div className="flex items-baseline gap-2">
                         <span className="text-3xl font-bold text-slate-900">{totalThisMonth}</span>
-                        <span className="text-xs text-muted-foreground">this month</span>
+                        <span className="text-xs text-muted-foreground">{tr("this month")}</span>
                       </div>
                     </CardContent>
                   </Card>
 
                   <Card className="rounded-2xl border-border/50 shadow-sm">
                     <CardContent className="p-6">
-                      <p className="text-sm text-muted-foreground mb-1">Total Value</p>
+                      <p className="text-sm text-muted-foreground mb-1">{tr("Total Value")}</p>
                       <div className="flex items-baseline gap-2">
                         <span className="text-3xl font-bold text-slate-900">{formatValue(totalValue)}</span>
-                        <span className="text-xs text-muted-foreground">incl. GST</span>
+                        <span className="text-xs text-muted-foreground">{tr("incl. GST")}</span>
                       </div>
                     </CardContent>
                   </Card>
 
                   <Card className="rounded-2xl border-border/50 shadow-sm">
                     <CardContent className="p-6">
-                      <p className="text-sm text-muted-foreground mb-1">Accepted</p>
+                      <p className="text-sm text-muted-foreground mb-1">{tr("Accepted")}</p>
                       <div className="flex items-baseline gap-2">
                         <span className="text-3xl font-bold text-slate-900">{acceptedThisMonth}</span>
                         <span className="text-xs text-muted-foreground">of {totalThisMonth}</span>
@@ -1715,27 +1716,27 @@ export default function QuotationModule() {
 
                 <Card className="rounded-2xl border-border/50 shadow-sm overflow-hidden">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-6 py-4 border-b border-border/50">
-                    <h3 className="text-sm font-bold text-foreground">Recent Quotations</h3>
+                    <h3 className="text-sm font-bold text-foreground">{tr("Recent Quotations")}</h3>
                     <Button onClick={() => setActiveTab("create")} className="rounded-xl font-semibold gap-2">
-                      <Plus className="h-4 w-4" /> New Quotation
+                      <Plus className="h-4 w-4" /> {tr("New Quotation")}
                     </Button>
                   </div>
                   <CardContent className="p-0">
                     {isLoading ? (
-                      <p className="text-sm text-muted-foreground italic text-center py-12">Loading quotations...</p>
+                      <p className="text-sm text-muted-foreground italic text-center py-12">{tr("Loading quotations...")}</p>
                     ) : recent.length === 0 ? (
                       <div className="flex flex-col items-center justify-center py-16 gap-2">
                         <FileBarChart className="h-8 w-8 text-muted-foreground/40" />
-                        <p className="text-sm text-muted-foreground italic">No quotations yet.</p>
+                        <p className="text-sm text-muted-foreground italic">{tr("No quotations yet.")}</p>
                       </div>
                     ) : (
                         <Table className="min-w-[640px]">
                           <TableHeader>
                             <TableRow>
                               <TableHead>#</TableHead>
-                              <TableHead>Client</TableHead>
-                              <TableHead>Date</TableHead>
-                              <TableHead>Amount</TableHead>
+                              <TableHead>{tr("Client")}</TableHead>
+                              <TableHead>{tr("Date")}</TableHead>
+                              <TableHead>{tr("Amount")}</TableHead>
                               <TableHead className="w-24"/>
                             </TableRow>
                           </TableHeader>
@@ -1750,10 +1751,10 @@ export default function QuotationModule() {
                                 <TableCell>₹{(q.total || 0).toLocaleString("en-IN")}</TableCell>
                                 <TableCell className="text-right">
                                   <div className="flex items-center justify-end gap-1">
-                                    <button onClick={() => handleDownloadPDF(q)} className="p-1.5 rounded-lg hover:bg-muted/60 text-muted-foreground hover:text-primary transition-colors" title="Download PDF">
+                                    <button onClick={() => handleDownloadPDF(q)} className="p-1.5 rounded-lg hover:bg-muted/60 text-muted-foreground hover:text-primary transition-colors" title={tr("Download PDF")}>
                                       <Download className="h-3.5 w-3.5" />
                                     </button>
-                                    <button onClick={() => handleEdit(q)} className="p-1.5 rounded-lg hover:bg-muted/60 text-muted-foreground hover:text-primary transition-colors" title="Edit">
+                                    <button onClick={() => handleEdit(q)} className="p-1.5 rounded-lg hover:bg-muted/60 text-muted-foreground hover:text-primary transition-colors" title={tr("Edit")}>
                                       <Edit className="h-3.5 w-3.5" />
                                     </button>
                                     <button onClick={() => { if (window.confirm('Delete this quotation?')) deleteMutation.mutate(q._id) }} className="p-1.5 rounded-lg hover:red-50 text-muted-foreground hover:text-red-600 transition-colors">
@@ -1776,22 +1777,22 @@ export default function QuotationModule() {
                 {/* Format toggle + theme toggle bar */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Quotation Type</p>
+                    <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{tr("Quotation Type")}</p>
                     <p className="text-sm font-semibold">{currentType?.name || "General"}</p>
                   </div>
                   <div className="flex items-center gap-3">
                     {allowedFormat === "both" && (
                       <div className="inline-flex rounded-xl border border-border/50 p-1 bg-muted/30">
                         <button type="button" onClick={() => setFormat("simple")} className={segBtnClass(format === "simple")}>
-                          Simple
+                          {tr("Simple")}
                         </button>
                         <button type="button" onClick={() => setFormat("pro")} className={segBtnClass(format === "pro")}>
-                          <Star className="h-3.5 w-3.5" /> Pro Format
+                          <Star className="h-3.5 w-3.5" /> {tr("Pro Format")}
                         </button>
                       </div>
                     )}
                     <Button type="button" variant="outline" size="sm" className="gap-2 rounded-xl" onClick={() => setShowThemeColors((v) => !v)}>
-                      <Palette className="h-3.5 w-3.5" /> {showThemeColors ? "Hide" : "Show"} Theme Colors
+                      <Palette className="h-3.5 w-3.5" /> {showThemeColors ? "Hide" : "Show"} {tr("Theme Colors")}
                     </Button>
                   </div>
                 </div>
@@ -1800,7 +1801,7 @@ export default function QuotationModule() {
                   <Card className="rounded-2xl border-border/50 shadow-sm">
                     <CardContent className="p-6 space-y-4">
                       <div className="flex items-center justify-between">
-                        <h3 className="text-sm font-bold">PDF Theme Customization</h3>
+                        <h3 className="text-sm font-bold">{tr("PDF Theme Customization")}</h3>
                         <Button
                           type="button"
                           size="sm"
@@ -1808,7 +1809,7 @@ export default function QuotationModule() {
                           className="rounded-xl gap-2"
                           onClick={() => setTheme(currentType?.theme ? { ...DEFAULT_THEME, ...currentType.theme } : DEFAULT_THEME)}
                         >
-                          <RotateCcw className="h-3.5 w-3.5" /> Reset to Defaults
+                          <RotateCcw className="h-3.5 w-3.5" /> {tr("Reset to Defaults")}
                         </Button>
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1845,10 +1846,10 @@ export default function QuotationModule() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                       {canUseBranch && (
                         <div className="space-y-1.5">
-                          <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Branch</Label>
+                          <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{tr("Branch")}</Label>
                           <div className="space-y-1">
                             <SearchableSelect
-                              placeholder="Select branch"
+                              placeholder={tr("Select branch")}
                               options={branchesForType.map((b: any) => ({ value: idOf(b), label: b.name }))}
                               value={selectedBranchId}
                               onValueChange={(val) => { setSelectedBranchId(val); setClientId(""); }}
@@ -1861,13 +1862,13 @@ export default function QuotationModule() {
                                 navigate(`/admin/hrms/staff/branches/new?returnTo=${encodeURIComponent(here)}`);
                               }}
                             >
-                              + Add new branch
+                              {tr("+ Add new branch")}
                             </button>
                           </div>
                         </div>
                       )}
                       <div className="space-y-1.5">
-                        <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Customer</Label>
+                        <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{tr("Customer")}</Label>
                         <div className="space-y-1">
                           <SearchableSelect
                             placeholder={!canUseBranch || selectedBranchId ? "Select customer" : "Select a branch first"}
@@ -1882,17 +1883,17 @@ export default function QuotationModule() {
                               className="text-xs font-bold text-primary hover:underline"
                               onClick={() => { setNewCustomerForm({ ...emptyNewCustomer, branch: selectedBranchId }); setIsAddingCustomer(true); }}
                             >
-                              + Add new customer manually
+                              {tr("+ Add new customer manually")}
                             </button>
                           )}
                         </div>
                       </div>
                       <div className="space-y-1.5">
-                        <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Quotation Date</Label>
+                        <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{tr("Quotation Date")}</Label>
                         <Input type="date" value={quotationDate} onChange={(e) => setQuotationDate(e.target.value)} className="h-11" />
                       </div>
                       <div className="space-y-1.5">
-                        <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Contact Number</Label>
+                        <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{tr("Contact Number")}</Label>
                         <Input
                           type="tel"
                           maxLength={10}
@@ -1903,14 +1904,14 @@ export default function QuotationModule() {
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Valid Until</Label>
+                        <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{tr("Valid Until")}</Label>
                         <Input type="date" value={validUntil} onChange={(e) => setValidUntil(e.target.value)} className="h-11" />
                       </div>
                     </div>
                     <div className="space-y-1.5">
-                      <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Client Address</Label>
+                      <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{tr("Client Address")}</Label>
                       <Textarea
-                        placeholder="Full address..."
+                        placeholder={tr("Full address...")}
                         value={address}
                         onChange={(e) => setAddress(e.target.value)}
                         className="min-h-[90px]"
@@ -1920,16 +1921,16 @@ export default function QuotationModule() {
                     {format === "pro" && (
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-2 border-t border-border/40">
                         <div className="space-y-1.5">
-                          <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Project / Building</Label>
-                          <Input placeholder="e.g. Ramdut Heights" value={projectBuilding} onChange={(e) => setProjectBuilding(e.target.value)} className="h-11" />
+                          <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{tr("Project / Building")}</Label>
+                          <Input placeholder={tr("e.g. Ramdut Heights")} value={projectBuilding} onChange={(e) => setProjectBuilding(e.target.value)} className="h-11" />
                         </div>
                         <div className="space-y-1.5">
-                          <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Unit No.</Label>
+                          <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{tr("Unit No.")}</Label>
                           <Input placeholder="e.g. A-402" value={unitNo} onChange={(e) => setUnitNo(e.target.value)} className="h-11" />
                         </div>
                         <div className="space-y-1.5">
-                          <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Flat Type</Label>
-                          <Input placeholder="e.g. 2 BHK" value={flatType} onChange={(e) => setFlatType(e.target.value)} className="h-11" />
+                          <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{tr("Flat Type")}</Label>
+                          <Input placeholder={tr("e.g. 2 BHK")} value={flatType} onChange={(e) => setFlatType(e.target.value)} className="h-11" />
                         </div>
                       </div>
                     )}
@@ -1938,21 +1939,21 @@ export default function QuotationModule() {
                   <Dialog open={isAddingCustomer} onOpenChange={setIsAddingCustomer}>
                     <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
                       <DialogHeader>
-                        <DialogTitle>Add New Customer</DialogTitle>
+                        <DialogTitle>{tr("Add New Customer")}</DialogTitle>
                       </DialogHeader>
                       <div className="space-y-4 pt-2">
                         <div className="space-y-2">
-                          <Label>Company <span className="text-destructive">*</span></Label>
+                          <Label>{tr("Company")} <span className="text-destructive">*</span></Label>
                           <Input
-                            placeholder="Company name"
+                            placeholder={tr("Company name")}
                             value={newCustomerForm.company}
                             onChange={(e) => setNewCustomerForm((f) => ({ ...f, company: e.target.value }))}
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label>Branch</Label>
+                          <Label>{tr("Branch")}</Label>
                           <SearchableSelect
-                            placeholder="Select branch"
+                            placeholder={tr("Select branch")}
                             options={branchesForType.map((b: any) => ({ value: idOf(b), label: b.name }))}
                             value={newCustomerForm.branch}
                             onValueChange={(val) => setNewCustomerForm((f) => ({ ...f, branch: val }))}
@@ -1960,17 +1961,17 @@ export default function QuotationModule() {
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div className="space-y-2">
-                            <Label>Customer Reference</Label>
+                            <Label>{tr("Customer Reference")}</Label>
                             <Input
-                              placeholder="Customer reference"
+                              placeholder={tr("Customer reference")}
                               value={newCustomerForm.customer_reference}
                               onChange={(e) => setNewCustomerForm((f) => ({ ...f, customer_reference: e.target.value }))}
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label>Connect Person</Label>
+                            <Label>{tr("Connect Person")}</Label>
                             <Input
-                              placeholder="Contact person name"
+                              placeholder={tr("Contact person name")}
                               value={newCustomerForm.contact_person}
                               onChange={(e) => setNewCustomerForm((f) => ({ ...f, contact_person: e.target.value }))}
                             />
@@ -1978,15 +1979,15 @@ export default function QuotationModule() {
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div className="space-y-2">
-                            <Label>VAT Number</Label>
+                            <Label>{tr("VAT Number")}</Label>
                             <Input
-                              placeholder="VAT number"
+                              placeholder={tr("VAT number")}
                               value={newCustomerForm.vat}
                               onChange={(e) => setNewCustomerForm((f) => ({ ...f, vat: e.target.value }))}
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label>Phone</Label>
+                            <Label>{tr("Phone")}</Label>
                             <Input
                               type="tel"
                               placeholder="+1 555-0100"
@@ -1999,7 +2000,7 @@ export default function QuotationModule() {
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div className="space-y-2">
-                            <Label>Email</Label>
+                            <Label>{tr("Email")}</Label>
                             <Input
                               type="email"
                               placeholder="company@example.com"
@@ -2008,7 +2009,7 @@ export default function QuotationModule() {
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label>Website</Label>
+                            <Label>{tr("Website")}</Label>
                             <Input
                               type="url"
                               placeholder="https://example.com"
@@ -2019,35 +2020,35 @@ export default function QuotationModule() {
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div className="space-y-2">
-                            <Label>PAN Number</Label>
+                            <Label>{tr("PAN Number")}</Label>
                             <Input
-                              placeholder="PAN number"
+                              placeholder={tr("PAN number")}
                               value={newCustomerForm.pan_number}
                               onChange={(e) => setNewCustomerForm((f) => ({ ...f, pan_number: e.target.value }))}
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label>GST Number</Label>
+                            <Label>{tr("GST Number")}</Label>
                             <Input
-                              placeholder="GST number"
+                              placeholder={tr("GST number")}
                               value={newCustomerForm.gst_number}
                               onChange={(e) => setNewCustomerForm((f) => ({ ...f, gst_number: e.target.value }))}
                             />
                           </div>
                         </div>
                         <div className="space-y-2">
-                          <Label>Account Details</Label>
+                          <Label>{tr("Account Details")}</Label>
                           <Textarea
-                            placeholder="Bank name, account number, IFSC, etc."
+                            placeholder={tr("Bank name, account number, IFSC, etc.")}
                             rows={2}
                             value={newCustomerForm.account_details}
                             onChange={(e) => setNewCustomerForm((f) => ({ ...f, account_details: e.target.value }))}
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label>Address</Label>
+                          <Label>{tr("Address")}</Label>
                           <Textarea
-                            placeholder="Full address"
+                            placeholder={tr("Full address")}
                             rows={2}
                             value={newCustomerForm.address}
                             onChange={(e) => setNewCustomerForm((f) => ({ ...f, address: e.target.value }))}
@@ -2055,17 +2056,17 @@ export default function QuotationModule() {
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div className="space-y-2">
-                            <Label>City</Label>
+                            <Label>{tr("City")}</Label>
                             <Input
-                              placeholder="City"
+                              placeholder={tr("City")}
                               value={newCustomerForm.city}
                               onChange={(e) => setNewCustomerForm((f) => ({ ...f, city: e.target.value }))}
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label>State</Label>
+                            <Label>{tr("State")}</Label>
                             <Input
-                              placeholder="State"
+                              placeholder={tr("State")}
                               value={newCustomerForm.state}
                               onChange={(e) => setNewCustomerForm((f) => ({ ...f, state: e.target.value }))}
                             />
@@ -2073,17 +2074,17 @@ export default function QuotationModule() {
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div className="space-y-2">
-                            <Label>Zip Code</Label>
+                            <Label>{tr("Zip Code")}</Label>
                             <Input
-                              placeholder="Zip code"
+                              placeholder={tr("Zip code")}
                               value={newCustomerForm.zip}
                               onChange={(e) => setNewCustomerForm((f) => ({ ...f, zip: e.target.value }))}
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label>Country</Label>
+                            <Label>{tr("Country")}</Label>
                             <Input
-                              placeholder="Country"
+                              placeholder={tr("Country")}
                               value={newCustomerForm.country}
                               onChange={(e) => setNewCustomerForm((f) => ({ ...f, country: e.target.value }))}
                             />
@@ -2096,9 +2097,9 @@ export default function QuotationModule() {
                             onClick={() => createCustomerMutation.mutate(newCustomerForm)}
                           >
                             {createCustomerMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                            Save
+                            {tr("Save")}
                           </Button>
-                          <Button variant="outline" onClick={() => setIsAddingCustomer(false)}>Cancel</Button>
+                          <Button variant="outline" onClick={() => setIsAddingCustomer(false)}>{tr("Cancel")}</Button>
                         </div>
                       </div>
                     </DialogContent>
@@ -2112,23 +2113,23 @@ export default function QuotationModule() {
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                       <div className="space-y-1.5">
                         <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-                          <Building2 className="h-3.5 w-3.5" /> Company / Brand Name
+                          <Building2 className="h-3.5 w-3.5" /> {tr("Company / Brand Name")}
                         </Label>
-                        <Input placeholder="e.g. TRINETRA" value={companyName} onChange={(e) => setCompanyName(e.target.value)} className="h-11" />
+                        <Input placeholder={tr("e.g. TRINETRA")} value={companyName} onChange={(e) => setCompanyName(e.target.value)} className="h-11" />
                       </div>
                       <div className="space-y-1.5">
-                        <Label className="text-xs font-medium text-muted-foreground">Full Company Name</Label>
+                        <Label className="text-xs font-medium text-muted-foreground">{tr("Full Company Name")}</Label>
                         <Input
-                          placeholder="Your Company Pvt. Ltd."
+                          placeholder={tr("Your Company Pvt. Ltd.")}
                           value={fullCompanyName}
                           onChange={(e) => setFullCompanyName(e.target.value)}
                           className="h-11"
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <Label className="text-xs font-medium text-muted-foreground">Tagline</Label>
+                        <Label className="text-xs font-medium text-muted-foreground">{tr("Tagline")}</Label>
                         <Input
-                          placeholder="e.g. From innovation to infinity"
+                          placeholder={tr("e.g. From innovation to infinity")}
                           value={tagline}
                           onChange={(e) => setTagline(e.target.value)}
                           className="h-11"
@@ -2136,16 +2137,16 @@ export default function QuotationModule() {
                       </div>
                       <div className="space-y-1.5 md:col-span-2">
                         <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-                          <Phone className="h-3.5 w-3.5" /> Contact / Address
+                          <Phone className="h-3.5 w-3.5" /> {tr("Contact / Address")}
                         </Label>
-                        <Textarea placeholder="Company contact address" value={brandAddress} onChange={(e) => setBrandAddress(e.target.value)} className="min-h-[44px]" />
+                        <Textarea placeholder={tr("Company contact address")} value={brandAddress} onChange={(e) => setBrandAddress(e.target.value)} className="min-h-[44px]" />
                       </div>
                       <div className="space-y-1.5">
-                        <Label className="text-xs font-medium text-muted-foreground">Default Contact Number</Label>
+                        <Label className="text-xs font-medium text-muted-foreground">{tr("Default Contact Number")}</Label>
                         <Input
                           type="tel"
                           maxLength={10}
-                          placeholder="e.g. 9876543210 (10 digits)"
+                          placeholder={tr("e.g. 9876543210 (10 digits)")}
                           value={defaultContactNumber}
                           onChange={(e) => setDefaultContactNumber(e.target.value.replace(/\D/g, "").slice(0, 10))}
                           className="h-11"
@@ -2156,7 +2157,7 @@ export default function QuotationModule() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                          <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Brand Logo</Label>
+                          <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{tr("Brand Logo")}</Label>
                           {brandLogoUrl && (
                             <Button
                               type="button"
@@ -2165,7 +2166,7 @@ export default function QuotationModule() {
                               onClick={() => setBrandLogoUrl(null)}
                               className="h-6 px-2 text-[11px] font-semibold text-red-600 hover:text-red-700 hover:bg-red-50 gap-1 rounded-md"
                             >
-                              <Trash2 className="h-3 w-3" /> Remove Logo
+                              <Trash2 className="h-3 w-3" /> {tr("Remove Logo")}
                             </Button>
                           )}
                         </div>
@@ -2178,7 +2179,7 @@ export default function QuotationModule() {
                             ) : (
                               <>
                                 <ImagePlus className="h-6 w-6 text-muted-foreground" />
-                                <span className="text-xs text-muted-foreground">Upload brand logo</span>
+                                <span className="text-xs text-muted-foreground">{tr("Upload brand logo")}</span>
                               </>
                             )}
                             <input
@@ -2191,7 +2192,7 @@ export default function QuotationModule() {
                           {brandLogoUrl && (
                             <button
                               type="button"
-                              title="Remove Brand Logo"
+                              title={tr("Remove Brand Logo")}
                               onClick={(e) => {
                                 e.preventDefault();
                                 e.stopPropagation();
@@ -2207,7 +2208,7 @@ export default function QuotationModule() {
 
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                          <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Client Logo</Label>
+                          <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{tr("Client Logo")}</Label>
                           {clientLogoUrl && (
                             <Button
                               type="button"
@@ -2216,7 +2217,7 @@ export default function QuotationModule() {
                               onClick={() => setClientLogoUrl(null)}
                               className="h-6 px-2 text-[11px] font-semibold text-red-600 hover:text-red-700 hover:bg-red-50 gap-1 rounded-md"
                             >
-                              <Trash2 className="h-3 w-3" /> Remove Logo
+                              <Trash2 className="h-3 w-3" /> {tr("Remove Logo")}
                             </Button>
                           )}
                         </div>
@@ -2229,7 +2230,7 @@ export default function QuotationModule() {
                             ) : (
                               <>
                                 <ImagePlus className="h-6 w-6 text-muted-foreground" />
-                                <span className="text-xs text-muted-foreground">Upload client logo</span>
+                                <span className="text-xs text-muted-foreground">{tr("Upload client logo")}</span>
                               </>
                             )}
                             <input
@@ -2242,7 +2243,7 @@ export default function QuotationModule() {
                           {clientLogoUrl && (
                             <button
                               type="button"
-                              title="Remove Client Logo"
+                              title={tr("Remove Client Logo")}
                               onClick={(e) => {
                                 e.preventDefault();
                                 e.stopPropagation();
@@ -2261,7 +2262,7 @@ export default function QuotationModule() {
                       <div className="flex items-center gap-2">
                         <Checkbox id="saveDefaults" checked={saveBrandingDefault} onCheckedChange={(c) => setSaveBrandingDefault(c as boolean)} />
                         <Label htmlFor="saveDefaults" className="text-xs font-medium text-blue-800 cursor-pointer">
-                          Save branding details as default for future quotations
+                          {tr("Save branding details as default for future quotations")}
                         </Label>
                       </div>
                       <div className="flex items-center gap-2 border-t sm:border-t-0 sm:border-l border-blue-200 pt-2 sm:pt-0 sm:pl-4">
@@ -2285,10 +2286,10 @@ export default function QuotationModule() {
                             <TableHeader>
                               <TableRow>
                                 <TableHead className="w-8">#</TableHead>
-                                <TableHead>Description</TableHead>
-                                <TableHead className="w-24">Qty</TableHead>
-                                <TableHead className="w-32">Unit Price (₹)</TableHead>
-                                <TableHead className="w-32">Amount (₹)</TableHead>
+                                <TableHead>{tr("Description")}</TableHead>
+                                <TableHead className="w-24">{tr("Qty")}</TableHead>
+                                <TableHead className="w-32">{tr("Unit Price (₹)")}</TableHead>
+                                <TableHead className="w-32">{tr("Amount (₹)")}</TableHead>
                                 <TableHead className="w-8"/>
                               </TableRow>
                             </TableHeader>
@@ -2300,7 +2301,7 @@ export default function QuotationModule() {
                                     <div className="flex items-center gap-2">
                                       <div className="relative group shrink-0">
                                         <label
-                                          title="Upload or Change item photo"
+                                          title={tr("Upload or Change item photo")}
                                           className="flex flex-col items-center justify-center h-10 w-10 rounded-lg border border-dashed border-border/60 cursor-pointer hover:border-primary/50 overflow-hidden bg-background shrink-0 relative group"
                                         >
                                           {uploadingKey === `simple-${item.id}` ? (
@@ -2325,7 +2326,7 @@ export default function QuotationModule() {
                                         {item.photoUrl && (
                                           <button
                                             type="button"
-                                            title="Remove Image"
+                                            title={tr("Remove Image")}
                                             onClick={(e) => {
                                               e.preventDefault();
                                               e.stopPropagation();
@@ -2338,7 +2339,7 @@ export default function QuotationModule() {
                                         )}
                                       </div>
                                       <Input
-                                        placeholder="Item description..."
+                                        placeholder={tr("Item description...")}
                                         value={item.description}
                                         onChange={(e) => updateItem(item.id, "description", e.target.value)}
                                         className="h-10 flex-1"
@@ -2382,7 +2383,7 @@ export default function QuotationModule() {
                         </TableContainer>
 
                         <Button variant="outline" size="sm" onClick={addItemRow} className="gap-2 rounded-xl">
-                          <Plus className="h-3.5 w-3.5" /> Add item
+                          <Plus className="h-3.5 w-3.5" /> {tr("Add item")}
                         </Button>
                       </CardContent>
                     </>
@@ -2405,7 +2406,7 @@ export default function QuotationModule() {
                                 className="h-9 max-w-xs font-bold uppercase tracking-wide bg-transparent border-none focus-visible:ring-1 px-2"
                               />
                               <Button variant="outline" size="sm" className="rounded-lg" onClick={() => removeRoom(room.id)}>
-                                Remove Room
+                                {tr("Remove Room")}
                               </Button>
                             </div>
 
@@ -2415,7 +2416,7 @@ export default function QuotationModule() {
                                   <div className="flex items-start gap-3">
                                     <div className="relative group shrink-0">
                                       <label
-                                        title="Upload or Change item photo"
+                                        title={tr("Upload or Change item photo")}
                                         className="flex flex-col items-center justify-center gap-1 h-16 w-16 rounded-lg border-2 border-dashed border-border/60 cursor-pointer hover:border-primary/50 transition-colors overflow-hidden relative group"
                                       >
                                         {uploadingKey === `room-${room.id}-${it.id}` ? (
@@ -2425,13 +2426,13 @@ export default function QuotationModule() {
                                             <img src={resolveImageUrl(it.photoUrl)} alt="" className="h-full w-full object-cover" />
                                             <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-opacity">
                                               <Edit className="h-4 w-4 text-white" />
-                                              <span className="text-[9px] text-white font-medium">Edit</span>
+                                              <span className="text-[9px] text-white font-medium">{tr("Edit")}</span>
                                             </div>
                                           </>
                                         ) : (
                                           <>
                                             <Plus className="h-4 w-4 text-muted-foreground" />
-                                            <span className="text-[10px] text-muted-foreground">Photo</span>
+                                            <span className="text-[10px] text-muted-foreground">{tr("Photo")}</span>
                                           </>
                                         )}
                                         <input
@@ -2444,7 +2445,7 @@ export default function QuotationModule() {
                                       {it.photoUrl && (
                                         <button
                                           type="button"
-                                          title="Remove Image"
+                                          title={tr("Remove Image")}
                                           onClick={(e) => {
                                             e.preventDefault();
                                             e.stopPropagation();
@@ -2457,9 +2458,9 @@ export default function QuotationModule() {
                                       )}
                                     </div>
                                     <div className="flex-1 space-y-1.5">
-                                      <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Description</Label>
+                                      <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{tr("Description")}</Label>
                                       <Input
-                                        placeholder="What are we installing?"
+                                        placeholder={tr("What are we installing?")}
                                         value={it.description}
                                         onChange={(e) => updateRoomItem(room.id, it.id, "description", e.target.value)}
                                         className="h-10"
@@ -2475,15 +2476,15 @@ export default function QuotationModule() {
 
                                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                                     <div className="space-y-1">
-                                      <Label className="text-[11px] font-bold uppercase text-muted-foreground">Series</Label>
-                                      <Input placeholder="e.g. Zen" value={it.series} onChange={(e) => updateRoomItem(room.id, it.id, "series", e.target.value)} className="h-9" />
+                                      <Label className="text-[11px] font-bold uppercase text-muted-foreground">{tr("Series")}</Label>
+                                      <Input placeholder={tr("e.g. Zen")} value={it.series} onChange={(e) => updateRoomItem(room.id, it.id, "series", e.target.value)} className="h-9" />
                                     </div>
                                     <div className="space-y-1">
-                                      <Label className="text-[11px] font-bold uppercase text-muted-foreground">Model No.</Label>
-                                      <Input placeholder="e.g. ZN-01" value={it.model_no} onChange={(e) => updateRoomItem(room.id, it.id, "model_no", e.target.value)} className="h-9" />
+                                      <Label className="text-[11px] font-bold uppercase text-muted-foreground">{tr("Model No.")}</Label>
+                                      <Input placeholder={tr("e.g. ZN-01")} value={it.model_no} onChange={(e) => updateRoomItem(room.id, it.id, "model_no", e.target.value)} className="h-9" />
                                     </div>
                                     <div className="space-y-1">
-                                      <Label className="text-[11px] font-bold uppercase text-muted-foreground">Unit Price</Label>
+                                      <Label className="text-[11px] font-bold uppercase text-muted-foreground">{tr("Unit Price")}</Label>
                                       <Input type="number" min={0} value={it.unit_price} onChange={(e) => updateRoomItem(room.id, it.id, "unit_price", Number(e.target.value))} className="h-9" />
                                     </div>
                                   </div>
@@ -2496,28 +2497,28 @@ export default function QuotationModule() {
                                       </div>
                                     ))}
                                     <div className="space-y-1">
-                                      <Label className="text-[11px] font-bold uppercase text-muted-foreground">Qty</Label>
+                                      <Label className="text-[11px] font-bold uppercase text-muted-foreground">{tr("Qty")}</Label>
                                       <Input type="number" min={0} value={it.qty} onChange={(e) => updateRoomItem(room.id, it.id, "qty", Number(e.target.value))} className="h-9" />
                                     </div>
                                     <div className="space-y-1">
-                                      <Label className="text-[11px] font-bold uppercase text-muted-foreground">Disc%</Label>
+                                      <Label className="text-[11px] font-bold uppercase text-muted-foreground">{tr("Disc%")}</Label>
                                       <Input type="number" min={0} max={100} value={it.disc_percent} onChange={(e) => updateRoomItem(room.id, it.id, "disc_percent", Number(e.target.value))} className="h-9" />
                                     </div>
                                   </div>
 
                                   <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-muted/30 text-sm">
-                                    <span className="font-medium text-muted-foreground">Estimated Item Total Amount</span>
+                                    <span className="font-medium text-muted-foreground">{tr("Estimated Item Total Amount")}</span>
                                     <span className="font-bold text-primary">₹{roomItemTotal(it).toFixed(2)}</span>
                                   </div>
                                 </div>
                               ))}
 
                               <Button variant="outline" size="sm" className="gap-2 rounded-xl" onClick={() => addItemToRoom(room.id)}>
-                                <Plus className="h-3.5 w-3.5" /> Add Item to {room.name.toUpperCase()}
+                                <Plus className="h-3.5 w-3.5" /> {tr("Add Item to")} {room.name.toUpperCase()}
                               </Button>
 
                               <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-muted/50 text-sm font-bold">
-                                <span>Room Total</span>
+                                <span>{tr("Room Total")}</span>
                                 <span>₹{roomTotal(room).toFixed(2)}</span>
                               </div>
                             </div>
@@ -2525,7 +2526,7 @@ export default function QuotationModule() {
                         ))}
 
                         <Button variant="outline" className="w-full gap-2 rounded-xl border-dashed" onClick={addRoom}>
-                          <Home className="h-4 w-4" /> Add New Room Section
+                          <Home className="h-4 w-4" /> {tr("Add New Room Section")}
                         </Button>
                       </CardContent>
                     </>
@@ -2544,13 +2545,13 @@ export default function QuotationModule() {
 
                       {canUseBankDetails && (
                         <div className="space-y-1.5">
-                          <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Bank Details</Label>
+                          <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{tr("Bank Details")}</Label>
                           <Select value={bankDetailId || "none"} onValueChange={(v) => setBankDetailId(v === "none" ? "" : v)}>
                             <SelectTrigger className="h-10 rounded-xl">
-                              <SelectValue placeholder="Select Bank Account" />
+                              <SelectValue placeholder={tr("Select Bank Account")} />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="none">None</SelectItem>
+                              <SelectItem value="none">{tr("None")}</SelectItem>
                               {activeBankDetails.map((bd: any) => (
                                 <SelectItem key={bd._id} value={bd._id}>
                                   {bd.bankName} — {bd.accountNumber}
@@ -2564,10 +2565,10 @@ export default function QuotationModule() {
                       {format === "pro" && (
                         <div className="space-y-3">
                           <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
-                            Quotation Attachments (Full Page Images)
+                            {tr("Quotation Attachments (Full Page Images)")}
                           </Label>
                           <div className="space-y-1.5">
-                            <p className="text-xs font-medium text-muted-foreground">Images BEFORE Quotation ({beforeImages.length} Pages)</p>
+                            <p className="text-xs font-medium text-muted-foreground">{tr("Images BEFORE Quotation (")}{beforeImages.length} {tr("Pages)")}</p>
                             <div className="flex flex-wrap gap-2">
                               {beforeImages.map((url, i) => (
                                 <div key={i} className="relative h-16 w-16 rounded-lg overflow-hidden border border-border/40">
@@ -2582,13 +2583,13 @@ export default function QuotationModule() {
                               ))}
                               <label className="flex flex-col items-center justify-center h-16 w-16 rounded-lg border-2 border-dashed border-border/60 cursor-pointer hover:border-primary/50 transition-colors">
                                 <Plus className="h-4 w-4 text-muted-foreground" />
-                                <span className="text-[9px] text-muted-foreground">Add Image</span>
+                                <span className="text-[9px] text-muted-foreground">{tr("Add Image")}</span>
                                 <input type="file" accept="image/*" className="hidden" onChange={(e) => handleAddBeforeImage(e.target.files?.[0])} />
                               </label>
                             </div>
                           </div>
                           <div className="space-y-1.5">
-                            <p className="text-xs font-medium text-muted-foreground">Images AFTER Quotation ({afterImages.length} Pages)</p>
+                            <p className="text-xs font-medium text-muted-foreground">{tr("Images AFTER Quotation (")}{afterImages.length} {tr("Pages)")}</p>
                             <div className="flex flex-wrap gap-2">
                               {afterImages.map((url, i) => (
                                 <div key={i} className="relative h-16 w-16 rounded-lg overflow-hidden border border-border/40">
@@ -2603,7 +2604,7 @@ export default function QuotationModule() {
                               ))}
                               <label className="flex flex-col items-center justify-center h-16 w-16 rounded-lg border-2 border-dashed border-border/60 cursor-pointer hover:border-primary/50 transition-colors">
                                 <Plus className="h-4 w-4 text-muted-foreground" />
-                                <span className="text-[9px] text-muted-foreground">Add Image</span>
+                                <span className="text-[9px] text-muted-foreground">{tr("Add Image")}</span>
                                 <input type="file" accept="image/*" className="hidden" onChange={(e) => handleAddAfterImage(e.target.files?.[0])} />
                               </label>
                             </div>
@@ -2613,11 +2614,11 @@ export default function QuotationModule() {
 
                       <div className="space-y-2">
                         <div className="flex items-center justify-between text-sm">
-                          <span className="text-muted-foreground">Subtotal</span>
+                          <span className="text-muted-foreground">{tr("Subtotal")}</span>
                           <span className="font-medium">₹{subtotal.toFixed(2)}</span>
                         </div>
                         <div className="flex items-center justify-between text-sm">
-                          <span className="text-muted-foreground">Discount (%)</span>
+                          <span className="text-muted-foreground">{tr("Discount (%)")}</span>
                           <Input
                             type="number"
                             min={0}
@@ -2629,12 +2630,12 @@ export default function QuotationModule() {
                         </div>
                         {discountPercent > 0 && (
                           <div className="flex items-center justify-between text-sm text-destructive font-medium">
-                            <span>Discount Amount</span>
+                            <span>{tr("Discount Amount")}</span>
                             <span>-₹{discountAmount.toFixed(2)}</span>
                           </div>
                         )}
                         <div className="flex items-center justify-between text-sm">
-                          <span className="text-muted-foreground">GST Rate (%)</span>
+                          <span className="text-muted-foreground">{tr("GST Rate (%)")}</span>
                           <Input
                             type="number"
                             min={0}
@@ -2644,7 +2645,7 @@ export default function QuotationModule() {
                           />
                         </div>
                         <div className="flex items-center justify-between pt-2 border-t border-border/40">
-                          <span className="font-bold">Grand Total</span>
+                          <span className="font-bold">{tr("Grand Total")}</span>
                           <span className="font-bold text-primary text-lg">₹{grandTotal.toFixed(2)}</span>
                         </div>
                       </div>
@@ -2661,7 +2662,7 @@ export default function QuotationModule() {
                           setActiveTab("dashboard");
                         }}
                       >
-                        Cancel
+                        {tr("Cancel")}
                       </Button>
                       <Button
                         type="button"
@@ -2671,7 +2672,7 @@ export default function QuotationModule() {
                         onClick={handleSaveDraft}
                       >
                         <FileText className="h-4 w-4" />
-                        Save as Draft
+                        {tr("Save as Draft")}
                       </Button>
                       {approvalOn && !canApprove ? (
                         <Button
@@ -2715,33 +2716,33 @@ export default function QuotationModule() {
             {activeTab === "list" && (
               <Card className="rounded-2xl border-border/50 shadow-sm overflow-hidden">
                 <div className="flex items-center justify-between px-6 py-4 border-b border-border/50">
-                  <h3 className="text-sm font-bold text-foreground">All Quotations</h3>
+                  <h3 className="text-sm font-bold text-foreground">{tr("All Quotations")}</h3>
                   <Button onClick={() => setActiveTab("create")} className="rounded-xl font-semibold gap-2">
-                    <Plus className="h-4 w-4" /> New Quotation
+                    <Plus className="h-4 w-4" /> {tr("New Quotation")}
                   </Button>
                 </div>
                 <CardContent className="p-0">
                   {isLoadingList ? (
-                    <p className="text-sm text-muted-foreground italic text-center py-12">Loading all quotations...</p>
+                    <p className="text-sm text-muted-foreground italic text-center py-12">{tr("Loading all quotations...")}</p>
                   ) : quotationsList.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-16 gap-2">
                       <FileBarChart className="h-8 w-8 text-muted-foreground/40" />
-                      <p className="text-sm text-muted-foreground italic">No quotations found.</p>
+                      <p className="text-sm text-muted-foreground italic">{tr("No quotations found.")}</p>
                     </div>
                   ) : (
                       <Table className="whitespace-nowrap">
                         <TableHeader>
                           <TableRow>
                             <TableHead {...tableSort.headProps("number")}>#</TableHead>
-                            <TableHead {...tableSort.headProps("client")}>Client</TableHead>
-                            <TableHead {...tableSort.headProps("format")}>Format</TableHead>
-                            <TableHead {...tableSort.headProps("date")}>Date</TableHead>
-                            <TableHead {...tableSort.headProps("items")}>Items</TableHead>
-                            <TableHead {...tableSort.headProps("amount")}>Amount</TableHead>
-                            <TableHead {...tableSort.headProps("total")}>Grand Total</TableHead>
-                            <TableHead {...tableSort.headProps("status")}>Status</TableHead>
-                            {canUseBankDetails && <TableHead {...tableSort.headProps("bank")}>Bank Details</TableHead>}
-                            <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
+                            <TableHead {...tableSort.headProps("client")}>{tr("Client")}</TableHead>
+                            <TableHead {...tableSort.headProps("format")}>{tr("Format")}</TableHead>
+                            <TableHead {...tableSort.headProps("date")}>{tr("Date")}</TableHead>
+                            <TableHead {...tableSort.headProps("items")}>{tr("Items")}</TableHead>
+                            <TableHead {...tableSort.headProps("amount")}>{tr("Amount")}</TableHead>
+                            <TableHead {...tableSort.headProps("total")}>{tr("Grand Total")}</TableHead>
+                            <TableHead {...tableSort.headProps("status")}>{tr("Status")}</TableHead>
+                            {canUseBankDetails && <TableHead {...tableSort.headProps("bank")}>{tr("Bank Details")}</TableHead>}
+                            <TableHead className={STICKY_ACTION_HEAD}>{tr("Actions")}</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -2776,7 +2777,7 @@ export default function QuotationModule() {
                                     </span>
                                     {q.approval.status === "rejected" && q.approval.comment && (
                                       <p className="text-[11px] text-red-600 mt-1 max-w-[220px] truncate" title={q.approval.comment}>
-                                        Reason: {q.approval.comment}
+                                        {tr("Reason:")} {q.approval.comment}
                                       </p>
                                     )}
                                   </div>
@@ -2794,7 +2795,7 @@ export default function QuotationModule() {
                                       onClick={() => requestApprovalMutation.mutate(q._id)}
                                       disabled={approvalBusy}
                                       className="p-1.5 rounded-lg hover:bg-amber-50 text-muted-foreground hover:text-amber-700 transition-colors disabled:opacity-50"
-                                      title="Request approval"
+                                      title={tr("Request approval")}
                                     >
                                       <Send className="h-3.5 w-3.5" />
                                     </button>
@@ -2804,7 +2805,7 @@ export default function QuotationModule() {
                                       onClick={() => approveMutation.mutate(q._id)}
                                       disabled={approvalBusy}
                                       className="p-1.5 rounded-lg hover:bg-green-50 text-muted-foreground hover:text-green-700 transition-colors disabled:opacity-50"
-                                      title="Approve"
+                                      title={tr("Approve")}
                                     >
                                       <CheckCircle2 className="h-3.5 w-3.5" />
                                     </button>
@@ -2814,7 +2815,7 @@ export default function QuotationModule() {
                                       onClick={() => handleReject(q._id)}
                                       disabled={approvalBusy}
                                       className="p-1.5 rounded-lg hover:bg-red-50 text-muted-foreground hover:text-red-600 transition-colors disabled:opacity-50"
-                                      title="Reject"
+                                      title={tr("Reject")}
                                     >
                                       <XCircle className="h-3.5 w-3.5" />
                                     </button>
@@ -2823,7 +2824,7 @@ export default function QuotationModule() {
                                     <button
                                       onClick={() => setHistoryFor(q)}
                                       className="p-1.5 rounded-lg hover:bg-muted/60 text-muted-foreground hover:text-primary transition-colors"
-                                      title="Approval history"
+                                      title={tr("Approval history")}
                                     >
                                       <HistoryIcon className="h-3.5 w-3.5" />
                                     </button>
@@ -2835,10 +2836,10 @@ export default function QuotationModule() {
                                   >
                                     <Download className="h-3.5 w-3.5" />
                                   </button>
-                                  <button onClick={() => handleEdit(q)} className="p-1.5 rounded-lg hover:bg-muted/60 text-muted-foreground hover:text-primary transition-colors" title="Edit">
+                                  <button onClick={() => handleEdit(q)} className="p-1.5 rounded-lg hover:bg-muted/60 text-muted-foreground hover:text-primary transition-colors" title={tr("Edit")}>
                                     <Edit className="h-3.5 w-3.5" />
                                   </button>
-                                  <button onClick={() => { if (window.confirm('Delete this quotation?')) deleteMutation.mutate(q._id) }} className="p-1.5 rounded-lg hover:bg-red-50 text-muted-foreground hover:text-red-600 transition-colors" title="Delete">
+                                  <button onClick={() => { if (window.confirm('Delete this quotation?')) deleteMutation.mutate(q._id) }} className="p-1.5 rounded-lg hover:bg-red-50 text-muted-foreground hover:text-red-600 transition-colors" title={tr("Delete")}>
                                     <Trash2 className="h-3.5 w-3.5" />
                                   </button>
                                 </div>
@@ -2852,7 +2853,7 @@ export default function QuotationModule() {
                   {/* Pagination Footer */}
                   <div className="flex flex-col md:flex-row md:items-center border-t bg-muted/30">
                     <div className="flex items-center gap-3 px-6 pt-4 md:pt-0">
-                      <span className="text-xs font-bold text-muted-foreground whitespace-nowrap">Rows per page</span>
+                      <span className="text-xs font-bold text-muted-foreground whitespace-nowrap">{tr("Rows per page")}</span>
                       <Select value={itemsPerPage} onValueChange={(v) => { setItemsPerPage(v); setCurrentPage(1); }}>
                         <SelectTrigger className="h-9 w-[80px] bg-background border-none shadow-sm rounded-lg text-xs font-bold">
                           <SelectValue />
@@ -2879,28 +2880,28 @@ export default function QuotationModule() {
             {activeTab === "approvals" && canApprove && (
               <Card className="rounded-2xl border-border/50 shadow-sm overflow-hidden">
                 <div className="flex items-center justify-between px-6 py-4 border-b border-border/50">
-                  <h3 className="text-sm font-bold text-foreground">Awaiting Approval</h3>
+                  <h3 className="text-sm font-bold text-foreground">{tr("Awaiting Approval")}</h3>
                   <span className="text-xs text-muted-foreground">{pendingApprovals.length} pending</span>
                 </div>
                 <CardContent className="p-0">
                   {isLoadingApprovals ? (
-                    <p className="text-sm text-muted-foreground italic text-center py-12">Loading...</p>
+                    <p className="text-sm text-muted-foreground italic text-center py-12">{tr("Loading...")}</p>
                   ) : pendingApprovals.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-16 gap-2">
                       <ShieldCheck className="h-8 w-8 text-muted-foreground/40" />
-                      <p className="text-sm text-muted-foreground italic">Nothing waiting for approval.</p>
+                      <p className="text-sm text-muted-foreground italic">{tr("Nothing waiting for approval.")}</p>
                     </div>
                   ) : (
                     <Table className="whitespace-nowrap">
                       <TableHeader>
                         <TableRow>
                           <TableHead {...tableSort.headProps("ap_number")}>#</TableHead>
-                          <TableHead {...tableSort.headProps("ap_client")}>Client</TableHead>
-                          <TableHead {...tableSort.headProps("ap_type")}>Type</TableHead>
-                          <TableHead {...tableSort.headProps("ap_by")}>Requested By</TableHead>
-                          <TableHead {...tableSort.headProps("ap_on")}>Requested On</TableHead>
-                          <TableHead {...tableSort.headProps("ap_total")}>Grand Total</TableHead>
-                          <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
+                          <TableHead {...tableSort.headProps("ap_client")}>{tr("Client")}</TableHead>
+                          <TableHead {...tableSort.headProps("ap_type")}>{tr("Type")}</TableHead>
+                          <TableHead {...tableSort.headProps("ap_by")}>{tr("Requested By")}</TableHead>
+                          <TableHead {...tableSort.headProps("ap_on")}>{tr("Requested On")}</TableHead>
+                          <TableHead {...tableSort.headProps("ap_total")}>{tr("Grand Total")}</TableHead>
+                          <TableHead className={STICKY_ACTION_HEAD}>{tr("Actions")}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -2919,20 +2920,20 @@ export default function QuotationModule() {
                               <TableCell className="font-medium">₹{(q.total || 0).toLocaleString("en-IN")}</TableCell>
                               <TableCell className={STICKY_ACTION_CELL}>
                                 <div className="flex items-center justify-end gap-2">
-                                  <button onClick={() => handleDownloadPDF(q)} className="p-1.5 rounded-lg hover:bg-muted/60 text-muted-foreground hover:text-primary transition-colors" title="View PDF">
+                                  <button onClick={() => handleDownloadPDF(q)} className="p-1.5 rounded-lg hover:bg-muted/60 text-muted-foreground hover:text-primary transition-colors" title={tr("View PDF")}>
                                     <Download className="h-3.5 w-3.5" />
                                   </button>
-                                  <button onClick={() => handleEdit(q)} className="p-1.5 rounded-lg hover:bg-muted/60 text-muted-foreground hover:text-primary transition-colors" title="Open">
+                                  <button onClick={() => handleEdit(q)} className="p-1.5 rounded-lg hover:bg-muted/60 text-muted-foreground hover:text-primary transition-colors" title={tr("Open")}>
                                     <Eye className="h-3.5 w-3.5" />
                                   </button>
-                                  <button onClick={() => setHistoryFor(q)} className="p-1.5 rounded-lg hover:bg-muted/60 text-muted-foreground hover:text-primary transition-colors" title="Approval history">
+                                  <button onClick={() => setHistoryFor(q)} className="p-1.5 rounded-lg hover:bg-muted/60 text-muted-foreground hover:text-primary transition-colors" title={tr("Approval history")}>
                                     <HistoryIcon className="h-3.5 w-3.5" />
                                   </button>
                                   <Button size="sm" variant="outline" disabled={approvalBusy} onClick={() => handleReject(q._id)} className="h-8 rounded-lg gap-1 text-red-600 border-red-200 hover:bg-red-50">
-                                    <XCircle className="h-3.5 w-3.5" /> Reject
+                                    <XCircle className="h-3.5 w-3.5" /> {tr("Reject")}
                                   </Button>
                                   <Button size="sm" disabled={approvalBusy} onClick={() => approveMutation.mutate(q._id)} className="h-8 rounded-lg gap-1">
-                                    <CheckCircle2 className="h-3.5 w-3.5" /> Approve
+                                    <CheckCircle2 className="h-3.5 w-3.5" /> {tr("Approve")}
                                   </Button>
                                 </div>
                               </TableCell>
@@ -2953,14 +2954,14 @@ export default function QuotationModule() {
         <DialogContent className="sm:max-w-[480px] p-0 overflow-hidden rounded-2xl max-h-[80vh] flex flex-col">
           <DialogHeader className="px-6 py-4 border-b bg-muted/30 flex-shrink-0">
             <DialogTitle className="text-lg font-semibold flex items-center gap-2">
-              <HistoryIcon className="h-4 w-4" /> Approval History — {historyFor?.number}
+              <HistoryIcon className="h-4 w-4" /> {tr("Approval History —")} {historyFor?.number}
             </DialogTitle>
           </DialogHeader>
           <div className="p-6 overflow-y-auto flex-1">
             {isLoadingHistory ? (
-              <p className="text-sm text-muted-foreground italic text-center py-6">Loading...</p>
+              <p className="text-sm text-muted-foreground italic text-center py-6">{tr("Loading...")}</p>
             ) : !historyData?.history?.length ? (
-              <p className="text-sm text-muted-foreground italic text-center py-6">No approval steps recorded yet.</p>
+              <p className="text-sm text-muted-foreground italic text-center py-6">{tr("No approval steps recorded yet.")}</p>
             ) : (
               <ol className="relative border-l border-border ml-2 space-y-5">
                 {historyData.history.map((h: any, idx: number) => {
@@ -3041,7 +3042,7 @@ function QuotationPreviewDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[640px] p-0 overflow-hidden rounded-2xl max-h-[85vh] flex flex-col">
         <DialogHeader className="px-6 py-4 border-b bg-muted/30 flex-shrink-0">
-          <DialogTitle className="text-lg font-semibold">Quotation Preview</DialogTitle>
+          <DialogTitle className="text-lg font-semibold">{tr("Quotation Preview")}</DialogTitle>
         </DialogHeader>
 
         <div className="p-6 space-y-6 overflow-y-auto flex-1">
@@ -3060,7 +3061,7 @@ function QuotationPreviewDialog({
           {/* Client info */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
             <div>
-              <p className="text-xs text-muted-foreground uppercase tracking-widest mb-0.5">Client</p>
+              <p className="text-xs text-muted-foreground uppercase tracking-widest mb-0.5">{tr("Client")}</p>
               <p className="font-medium">{clientLabel || "—"}</p>
               {contactNumber ? (
                 <WhatsAppQuickChat phone={contactNumber} data={{ customer_name: clientLabel }} />
@@ -3070,9 +3071,9 @@ function QuotationPreviewDialog({
               <p className="text-muted-foreground">{address || "—"}</p>
             </div>
             <div className="text-right">
-              <p className="text-xs text-muted-foreground uppercase tracking-widest mb-0.5">Date</p>
+              <p className="text-xs text-muted-foreground uppercase tracking-widest mb-0.5">{tr("Date")}</p>
               <p className="font-medium">{quotationDate}</p>
-              <p className="text-xs text-muted-foreground uppercase tracking-widest mt-2 mb-0.5">Valid Until</p>
+              <p className="text-xs text-muted-foreground uppercase tracking-widest mt-2 mb-0.5">{tr("Valid Until")}</p>
               <p className="font-medium">{validUntil}</p>
             </div>
           </div>
@@ -3082,10 +3083,10 @@ function QuotationPreviewDialog({
             <table className="w-full text-sm table-layout-fixed border-collapse">
               <thead>
                 <tr className="border-b border-border/45 text-left text-xs text-muted-foreground uppercase tracking-widest bg-muted/20">
-                  <th className="py-2.5 px-4 text-left">Description</th>
-                  <th className="py-2.5 px-4 text-right w-20">Qty</th>
-                  <th className="py-2.5 px-4 text-right w-28">Rate</th>
-                  <th className="py-2.5 px-4 text-right w-32">Amount</th>
+                  <th className="py-2.5 px-4 text-left">{tr("Description")}</th>
+                  <th className="py-2.5 px-4 text-right w-20">{tr("Qty")}</th>
+                  <th className="py-2.5 px-4 text-right w-28">{tr("Rate")}</th>
+                  <th className="py-2.5 px-4 text-right w-32">{tr("Amount")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/20">
@@ -3116,10 +3117,10 @@ function QuotationPreviewDialog({
                   <table className="w-full text-sm table-layout-fixed border-collapse">
                     <thead>
                       <tr className="border-b border-border/45 text-left text-xs text-muted-foreground uppercase tracking-widest bg-muted/20">
-                        <th className="py-2.5 px-4 text-left">Description</th>
-                        <th className="py-2.5 px-4 text-right w-20">Qty</th>
-                        <th className="py-2.5 px-4 text-right w-24">Disc%</th>
-                        <th className="py-2.5 px-4 text-right w-32">Amount</th>
+                        <th className="py-2.5 px-4 text-left">{tr("Description")}</th>
+                        <th className="py-2.5 px-4 text-right w-20">{tr("Qty")}</th>
+                        <th className="py-2.5 px-4 text-right w-24">{tr("Disc%")}</th>
+                        <th className="py-2.5 px-4 text-right w-32">{tr("Amount")}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border/20">
@@ -3149,21 +3150,21 @@ function QuotationPreviewDialog({
           <div className="flex justify-end">
             <div className="w-full max-w-xs space-y-1.5 text-sm">
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Subtotal</span>
+                <span className="text-muted-foreground">{tr("Subtotal")}</span>
                 <span>₹{subtotal.toFixed(2)}</span>
               </div>
               {discountPercent > 0 && (
                 <div className="flex justify-between text-destructive font-medium">
-                  <span>Discount ({discountPercent}%)</span>
+                  <span>{tr("Discount (")}{discountPercent}%)</span>
                   <span>-₹{discountAmount.toFixed(2)}</span>
                 </div>
               )}
               <div className="flex justify-between">
-                <span className="text-muted-foreground">GST ({gstPercent}%)</span>
+                <span className="text-muted-foreground">{tr("GST (")}{gstPercent}%)</span>
                 <span>₹{gstAmount.toFixed(2)}</span>
               </div>
               <div className="flex justify-between pt-1.5 border-t border-border/40 font-bold">
-                <span>Grand Total</span>
+                <span>{tr("Grand Total")}</span>
                 <span className="text-primary">₹{grandTotal.toFixed(2)}</span>
               </div>
             </div>
@@ -3172,7 +3173,7 @@ function QuotationPreviewDialog({
 
         <div className="px-6 py-4 bg-muted/30 border-t flex items-center justify-end gap-3 flex-shrink-0">
           <Button variant="ghost" onClick={() => onOpenChange(false)} className="rounded-xl font-semibold">
-            Back to Edit
+            {tr("Back to Edit")}
           </Button>
           <Button onClick={onConfirm} disabled={isSaving} className="rounded-xl font-semibold gap-2">
             {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}

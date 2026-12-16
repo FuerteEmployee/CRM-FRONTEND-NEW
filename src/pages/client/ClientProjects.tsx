@@ -8,6 +8,7 @@ import {
   LayoutGrid,
   ListFilter,
 } from "lucide-react";
+import { tr } from "@/lib/i18nText";
 
 const projects = [
   {
@@ -43,10 +44,10 @@ export default function ClientProjects() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div className="space-y-1">
           <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
-            Your Projects
+            {tr("Your Projects")}
           </h1>
           <p className="text-muted-foreground text-sm font-medium">
-            Detailed view of your project structure and progress.
+            {tr("Detailed view of your project structure and progress.")}
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -56,7 +57,7 @@ export default function ClientProjects() {
             className="bg-white/50 backdrop-blur-sm border-white/20 shadow-sm hover:shadow-md transition-all gap-2 text-foreground font-semibold h-9 rounded-full px-4"
           >
             <LayoutGrid className="h-3.5 w-3.5" />
-            Grid
+            {tr("Grid")}
           </Button>
           <Button
             variant="outline"
@@ -64,7 +65,7 @@ export default function ClientProjects() {
             className="bg-white/50 backdrop-blur-sm border-white/20 shadow-sm hover:shadow-md transition-all gap-2 text-foreground font-semibold h-9 rounded-full px-4"
           >
             <ListFilter className="h-3.5 w-3.5" />
-            Filter
+            {tr("Filter")}
           </Button>
         </div>
       </div>
@@ -86,7 +87,7 @@ export default function ClientProjects() {
                     <span className="text-slate-300">•</span>
                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
                       <Calendar className="h-3 w-3" />
-                      Due {project.due}
+                      {tr("Due")} {project.due}
                     </span>
                   </div>
                   <CardTitle className="text-xl font-bold text-slate-900 group-hover:text-primary transition-colors">
@@ -108,7 +109,7 @@ export default function ClientProjects() {
                     size="sm"
                     className="rounded-full h-9 px-5 bg-slate-50 text-foreground hover:bg-slate-100 gap-1.5 font-bold text-xs transition-all flex-1 sm:flex-none"
                   >
-                    Details{" "}
+                    {tr("Details")}{" "}
                     <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
                   </Button>
                 </div>
@@ -118,7 +119,7 @@ export default function ClientProjects() {
               <div className="space-y-4">
                 <div className="flex justify-between items-end">
                   <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                    Project Completion
+                    {tr("Project Completion")}
                   </span>
                   <span className="text-lg font-black text-slate-900 tracking-tighter">
                     {project.progress}%

@@ -35,6 +35,7 @@ import {
 import { Badge } from "@/hrms/components/ui/badge";
 import { Separator } from "@/hrms/components/ui/separator";
 import { Textarea } from "@/hrms/components/ui/textarea";
+import { tr } from "@/lib/i18nText";
 
 const profileSchema = z.object({
     name: z.string().min(2, "Name must be at least 2 characters"),
@@ -132,11 +133,11 @@ export function ProfileDialog({ isOpen, onOpenChange }: ProfileDialogProps) {
             await staffService.update(user.id, formData as any);
             await refreshUser();
             setAvatarFile(null);
-            toast({ title: "Profile Updated", description: "Your profile has been successfully updated." });
+            toast({ title: tr("Profile Updated"), description: tr("Your profile has been successfully updated.") });
             onOpenChange(false);
         } catch (error: any) {
             toast({
-                title: "Update Failed",
+                title: tr("Update Failed"),
                 description: error.response?.data?.message || "Failed to update profile",
                 variant: "destructive",
             });
@@ -171,7 +172,7 @@ export function ProfileDialog({ isOpen, onOpenChange }: ProfileDialogProps) {
                             </Avatar>
                             <label className="absolute inset-0 flex flex-col items-center justify-center gap-0.5 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer rounded-[1.25rem]">
                                 <Camera className="text-white h-4 w-4" />
-                                <span className="text-white text-[8px] font-bold">CHANGE</span>
+                                <span className="text-white text-[8px] font-bold">{tr("CHANGE")}</span>
                                 <input type="file" className="hidden" accept="image/*" onChange={handleAvatarChange} />
                             </label>
                         </div>
@@ -197,9 +198,9 @@ export function ProfileDialog({ isOpen, onOpenChange }: ProfileDialogProps) {
                     <div className="pt-14 px-8 pb-4">
                         {/* Header */}
                         <DialogHeader className="mb-5 space-y-0.5">
-                            <DialogTitle className="text-2xl font-black tracking-tight">Profile Details</DialogTitle>
+                            <DialogTitle className="text-2xl font-black tracking-tight">{tr("Profile Details")}</DialogTitle>
                             <DialogDescription className="text-xs text-muted-foreground font-medium">
-                                Manage your personal information and contact details.
+                                {tr("Manage your personal information and contact details.")}
                             </DialogDescription>
                         </DialogHeader>
 
@@ -208,13 +209,13 @@ export function ProfileDialog({ isOpen, onOpenChange }: ProfileDialogProps) {
 
                                 {/* ── Section: Primary Info ── */}
                                 <div className="space-y-3">
-                                    <SectionLabel>Primary Info</SectionLabel>
+                                    <SectionLabel>{tr("Primary Info")}</SectionLabel>
                                     <FormField
                                         control={form.control}
                                         name="name"
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel className="field-label">Full Name</FormLabel>
+                                                <FormLabel className="field-label">{tr("Full Name")}</FormLabel>
                                                 <FormControl>
                                                     <div className="relative">
                                                         <UserCircle className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-primary/60" />
@@ -231,7 +232,7 @@ export function ProfileDialog({ isOpen, onOpenChange }: ProfileDialogProps) {
                                             name="email"
                                             render={({ field }) => (
                                                 <FormItem>
-                                                    <FormLabel className="field-label">Email</FormLabel>
+                                                    <FormLabel className="field-label">{tr("Email")}</FormLabel>
                                                     <FormControl>
                                                         <div className="relative">
                                                             <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
@@ -247,7 +248,7 @@ export function ProfileDialog({ isOpen, onOpenChange }: ProfileDialogProps) {
                                             name="mobile"
                                             render={({ field }) => (
                                                 <FormItem>
-                                                    <FormLabel className="field-label">Mobile</FormLabel>
+                                                    <FormLabel className="field-label">{tr("Mobile")}</FormLabel>
                                                     <FormControl>
                                                         <div className="relative">
                                                             <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-primary/60" />
@@ -271,14 +272,14 @@ export function ProfileDialog({ isOpen, onOpenChange }: ProfileDialogProps) {
 
                                 {/* ── Section: Bio Data ── */}
                                 <div className="space-y-3">
-                                    <SectionLabel>Bio Data</SectionLabel>
+                                    <SectionLabel>{tr("Bio Data")}</SectionLabel>
                                     <div className="grid grid-cols-3 gap-3">
                                         <FormField
                                             control={form.control}
                                             name="dob"
                                             render={({ field }) => (
                                                 <FormItem>
-                                                    <FormLabel className="field-label">Date of Birth</FormLabel>
+                                                    <FormLabel className="field-label">{tr("Date of Birth")}</FormLabel>
                                                     <FormControl>
                                                         <Input type="date" {...field} className="h-10 rounded-xl bg-white/50 border-0 focus-visible:ring-primary/20 font-bold text-xs" />
                                                     </FormControl>
@@ -291,11 +292,11 @@ export function ProfileDialog({ isOpen, onOpenChange }: ProfileDialogProps) {
                                             name="gender"
                                             render={({ field }) => (
                                                 <FormItem>
-                                                    <FormLabel className="field-label">Gender</FormLabel>
+                                                    <FormLabel className="field-label">{tr("Gender")}</FormLabel>
                                                     <Select onValueChange={field.onChange} value={field.value}>
                                                         <FormControl>
                                                             <SelectTrigger className="h-10 rounded-xl bg-white/50 border-0 focus:ring-primary/20 font-bold text-xs">
-                                                                <SelectValue placeholder="Select" />
+                                                                <SelectValue placeholder={tr("Select")} />
                                                             </SelectTrigger>
                                                         </FormControl>
                                                         <SelectContent className="rounded-xl border-0 glass-deep">
@@ -313,11 +314,11 @@ export function ProfileDialog({ isOpen, onOpenChange }: ProfileDialogProps) {
                                             name="bloodGroup"
                                             render={({ field }) => (
                                                 <FormItem>
-                                                    <FormLabel className="field-label">Blood Group</FormLabel>
+                                                    <FormLabel className="field-label">{tr("Blood Group")}</FormLabel>
                                                     <Select onValueChange={field.onChange} value={field.value}>
                                                         <FormControl>
                                                             <SelectTrigger className="h-10 rounded-xl bg-white/50 border-0 focus:ring-primary/20 font-bold text-xs">
-                                                                <SelectValue placeholder="Select" />
+                                                                <SelectValue placeholder={tr("Select")} />
                                                             </SelectTrigger>
                                                         </FormControl>
                                                         <SelectContent className="rounded-xl border-0 glass-deep">
@@ -337,15 +338,15 @@ export function ProfileDialog({ isOpen, onOpenChange }: ProfileDialogProps) {
 
                                 {/* ── Section: Contact & Address ── */}
                                 <div className="space-y-3">
-                                    <SectionLabel>Contact & Address</SectionLabel>
+                                    <SectionLabel>{tr("Contact & Address")}</SectionLabel>
                                     <FormField
                                         control={form.control}
                                         name="residentialPhone"
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel className="field-label">Residential Phone</FormLabel>
+                                                <FormLabel className="field-label">{tr("Residential Phone")}</FormLabel>
                                                 <FormControl>
-                                                    <Input {...field} placeholder="Home telephone number" className="h-10 rounded-xl bg-white/50 border-0 focus-visible:ring-primary/20 font-bold text-xs" />
+                                                    <Input {...field} placeholder={tr("Home telephone number")} className="h-10 rounded-xl bg-white/50 border-0 focus-visible:ring-primary/20 font-bold text-xs" />
                                                 </FormControl>
                                                 <FormMessage className="text-[9px]" />
                                             </FormItem>
@@ -357,9 +358,9 @@ export function ProfileDialog({ isOpen, onOpenChange }: ProfileDialogProps) {
                                             name="address.current"
                                             render={({ field }) => (
                                                 <FormItem>
-                                                    <FormLabel className="field-label">Current Address</FormLabel>
+                                                    <FormLabel className="field-label">{tr("Current Address")}</FormLabel>
                                                     <FormControl>
-                                                        <Textarea {...field} placeholder="City, State, Country" className="min-h-[90px] rounded-xl bg-white/50 border-0 focus-visible:ring-primary/20 font-bold resize-none text-xs" />
+                                                        <Textarea {...field} placeholder={tr("City, State, Country")} className="min-h-[90px] rounded-xl bg-white/50 border-0 focus-visible:ring-primary/20 font-bold resize-none text-xs" />
                                                     </FormControl>
                                                     <FormMessage className="text-[9px]" />
                                                 </FormItem>
@@ -370,9 +371,9 @@ export function ProfileDialog({ isOpen, onOpenChange }: ProfileDialogProps) {
                                             name="address.permanent"
                                             render={({ field }) => (
                                                 <FormItem>
-                                                    <FormLabel className="field-label">Permanent Address</FormLabel>
+                                                    <FormLabel className="field-label">{tr("Permanent Address")}</FormLabel>
                                                     <FormControl>
-                                                        <Textarea {...field} placeholder="Permanent residence details" className="min-h-[90px] rounded-xl bg-white/50 border-0 focus-visible:ring-primary/20 font-bold resize-none text-xs" />
+                                                        <Textarea {...field} placeholder={tr("Permanent residence details")} className="min-h-[90px] rounded-xl bg-white/50 border-0 focus-visible:ring-primary/20 font-bold resize-none text-xs" />
                                                     </FormControl>
                                                     <FormMessage className="text-[9px]" />
                                                 </FormItem>
@@ -391,7 +392,7 @@ export function ProfileDialog({ isOpen, onOpenChange }: ProfileDialogProps) {
                                         {isSubmitting ? (
                                             <>
                                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                                Saving Changes...
+                                                {tr("Saving Changes...")}
                                             </>
                                         ) : (
                                             "Update Profile"

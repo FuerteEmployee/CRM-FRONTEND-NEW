@@ -9,97 +9,98 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Building, Globe, Mail, Palette, Shield, Bell } from "lucide-react";
+import { tr } from "@/lib/i18nText";
 
 const Setup = () => {
   return (
     <DashboardLayout>
       <div className="space-y-6 max-w-4xl">
         <div>
-          <h1 className="text-2xl font-bold">Setup</h1>
-          <p className="text-muted-foreground">Configure your CRM settings</p>
+          <h1 className="text-2xl font-bold">{tr("Setup")}</h1>
+          <p className="text-muted-foreground">{tr("Configure your CRM settings")}</p>
         </div>
 
         <Tabs defaultValue="general" className="space-y-4">
           <TabsList className="flex-wrap">
-            <TabsTrigger value="general">General</TabsTrigger>
-            <TabsTrigger value="company">Company</TabsTrigger>
-            <TabsTrigger value="email">Email</TabsTrigger>
-            <TabsTrigger value="security">Security</TabsTrigger>
-            <TabsTrigger value="notifications">Notifications</TabsTrigger>
+            <TabsTrigger value="general">{tr("General")}</TabsTrigger>
+            <TabsTrigger value="company">{tr("Company")}</TabsTrigger>
+            <TabsTrigger value="email">{tr("Email")}</TabsTrigger>
+            <TabsTrigger value="security">{tr("Security")}</TabsTrigger>
+            <TabsTrigger value="notifications">{tr("Notifications")}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="general" className="space-y-4">
             <Card>
-              <CardHeader><CardTitle className="text-base flex items-center gap-2"><Globe className="h-4 w-4" />General Settings</CardTitle></CardHeader>
+              <CardHeader><CardTitle className="text-base flex items-center gap-2"><Globe className="h-4 w-4" />{tr("General Settings")}</CardTitle></CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-2"><Label>Application Name</Label><Input defaultValue="CRMPro" /></div>
-                  <div className="space-y-2"><Label>Language</Label>
+                  <div className="space-y-2"><Label>{tr("Application Name")}</Label><Input defaultValue="CRMPro" /></div>
+                  <div className="space-y-2"><Label>{tr("Language")}</Label>
                     <Select defaultValue="en"><SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent><SelectItem value="en">English</SelectItem><SelectItem value="es">Spanish</SelectItem><SelectItem value="fr">French</SelectItem></SelectContent>
+                      <SelectContent><SelectItem value="en">{tr("English")}</SelectItem><SelectItem value="es">{tr("Spanish")}</SelectItem><SelectItem value="fr">{tr("French")}</SelectItem></SelectContent>
                     </Select>
                   </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-2"><Label>Timezone</Label>
+                  <div className="space-y-2"><Label>{tr("Timezone")}</Label>
                     <Select defaultValue="utc-8"><SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent><SelectItem value="utc-8">PST (UTC-8)</SelectItem><SelectItem value="utc-5">EST (UTC-5)</SelectItem><SelectItem value="utc">UTC</SelectItem></SelectContent>
+                      <SelectContent><SelectItem value="utc-8">{tr("PST (UTC-8)")}</SelectItem><SelectItem value="utc-5">{tr("EST (UTC-5)")}</SelectItem><SelectItem value="utc">{tr("UTC")}</SelectItem></SelectContent>
                     </Select>
                   </div>
-                  <div className="space-y-2"><Label>Date Format</Label>
+                  <div className="space-y-2"><Label>{tr("Date Format")}</Label>
                     <Select defaultValue="mdy"><SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent><SelectItem value="mdy">MM/DD/YYYY</SelectItem><SelectItem value="dmy">DD/MM/YYYY</SelectItem><SelectItem value="ymd">YYYY-MM-DD</SelectItem></SelectContent>
+                      <SelectContent><SelectItem value="mdy">{tr("MM/DD/YYYY")}</SelectItem><SelectItem value="dmy">{tr("DD/MM/YYYY")}</SelectItem><SelectItem value="ymd">{tr("YYYY-MM-DD")}</SelectItem></SelectContent>
                     </Select>
                   </div>
                 </div>
-                <div className="space-y-2"><Label>Currency</Label>
+                <div className="space-y-2"><Label>{tr("Currency")}</Label>
                   <Select defaultValue="usd"><SelectTrigger className="w-[200px]"><SelectValue /></SelectTrigger>
-                    <SelectContent><SelectItem value="usd">USD ($)</SelectItem><SelectItem value="eur">EUR (€)</SelectItem><SelectItem value="gbp">GBP (£)</SelectItem><SelectItem value="inr">INR (₹)</SelectItem></SelectContent>
+                    <SelectContent><SelectItem value="usd">{tr("USD ($)")}</SelectItem><SelectItem value="eur">{tr("EUR (€)")}</SelectItem><SelectItem value="gbp">{tr("GBP (£)")}</SelectItem><SelectItem value="inr">{tr("INR (₹)")}</SelectItem></SelectContent>
                   </Select>
                 </div>
-                <Button>Save Settings</Button>
+                <Button>{tr("Save Settings")}</Button>
               </CardContent>
             </Card>
           </TabsContent>
 
           <TabsContent value="company" className="space-y-4">
             <Card>
-              <CardHeader><CardTitle className="text-base flex items-center gap-2"><Building className="h-4 w-4" />Company Information</CardTitle></CardHeader>
+              <CardHeader><CardTitle className="text-base flex items-center gap-2"><Building className="h-4 w-4" />{tr("Company Information")}</CardTitle></CardHeader>
               <CardContent className="space-y-4">
-                <div className="space-y-2"><Label>Company Name</Label><Input defaultValue="CRMPro Inc" /></div>
-                <div className="space-y-2"><Label>Address</Label><Textarea defaultValue="123 Business Ave, San Francisco, CA 94102" /></div>
+                <div className="space-y-2"><Label>{tr("Company Name")}</Label><Input defaultValue="CRMPro Inc" /></div>
+                <div className="space-y-2"><Label>{tr("Address")}</Label><Textarea defaultValue="123 Business Ave, San Francisco, CA 94102" /></div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-2"><Label>Phone</Label><Input defaultValue="+1 555-0100" /></div>
-                  <div className="space-y-2"><Label>Website</Label><Input defaultValue="https://crmpro.com" /></div>
+                  <div className="space-y-2"><Label>{tr("Phone")}</Label><Input defaultValue="+1 555-0100" /></div>
+                  <div className="space-y-2"><Label>{tr("Website")}</Label><Input defaultValue="https://crmpro.com" /></div>
                 </div>
-                <div className="space-y-2"><Label>Tax ID</Label><Input defaultValue="XX-XXXXXXX" /></div>
-                <Button>Update Company</Button>
+                <div className="space-y-2"><Label>{tr("Tax ID")}</Label><Input defaultValue="XX-XXXXXXX" /></div>
+                <Button>{tr("Update Company")}</Button>
               </CardContent>
             </Card>
           </TabsContent>
 
           <TabsContent value="email" className="space-y-4">
             <Card>
-              <CardHeader><CardTitle className="text-base flex items-center gap-2"><Mail className="h-4 w-4" />Email Configuration</CardTitle></CardHeader>
+              <CardHeader><CardTitle className="text-base flex items-center gap-2"><Mail className="h-4 w-4" />{tr("Email Configuration")}</CardTitle></CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-2"><Label>SMTP Host</Label><Input placeholder="smtp.example.com" /></div>
-                  <div className="space-y-2"><Label>SMTP Port</Label><Input placeholder="587" /></div>
+                  <div className="space-y-2"><Label>{tr("SMTP Host")}</Label><Input placeholder={tr("smtp.example.com")} /></div>
+                  <div className="space-y-2"><Label>{tr("SMTP Port")}</Label><Input placeholder="587" /></div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-2"><Label>Username</Label><Input placeholder="user@example.com" /></div>
-                  <div className="space-y-2"><Label>Password</Label><Input type="password" placeholder="••••••••" /></div>
+                  <div className="space-y-2"><Label>{tr("Username")}</Label><Input placeholder="user@example.com" /></div>
+                  <div className="space-y-2"><Label>{tr("Password")}</Label><Input type="password" placeholder="••••••••" /></div>
                 </div>
-                <div className="space-y-2"><Label>From Email</Label><Input defaultValue="noreply@crmpro.com" /></div>
-                <div className="flex items-center gap-2"><Switch defaultChecked /><Label>Enable SSL/TLS</Label></div>
-                <Button>Save Email Settings</Button>
+                <div className="space-y-2"><Label>{tr("From Email")}</Label><Input defaultValue="noreply@crmpro.com" /></div>
+                <div className="flex items-center gap-2"><Switch defaultChecked /><Label>{tr("Enable SSL/TLS")}</Label></div>
+                <Button>{tr("Save Email Settings")}</Button>
               </CardContent>
             </Card>
           </TabsContent>
 
           <TabsContent value="security" className="space-y-4">
             <Card>
-              <CardHeader><CardTitle className="text-base flex items-center gap-2"><Shield className="h-4 w-4" />Security Settings</CardTitle></CardHeader>
+              <CardHeader><CardTitle className="text-base flex items-center gap-2"><Shield className="h-4 w-4" />{tr("Security Settings")}</CardTitle></CardHeader>
               <CardContent className="space-y-4">
                 {[
                   { label: "Two-Factor Authentication", desc: "Require 2FA for all users", checked: true },
@@ -113,15 +114,15 @@ const Setup = () => {
                   </div>
                 ))}
                 <Separator />
-                <div className="space-y-2"><Label>Session Timeout (minutes)</Label><Input type="number" defaultValue="30" className="w-[120px]" /></div>
-                <Button>Save Security Settings</Button>
+                <div className="space-y-2"><Label>{tr("Session Timeout (minutes)")}</Label><Input type="number" defaultValue="30" className="w-[120px]" /></div>
+                <Button>{tr("Save Security Settings")}</Button>
               </CardContent>
             </Card>
           </TabsContent>
 
           <TabsContent value="notifications" className="space-y-4">
             <Card>
-              <CardHeader><CardTitle className="text-base flex items-center gap-2"><Bell className="h-4 w-4" />Notification Settings</CardTitle></CardHeader>
+              <CardHeader><CardTitle className="text-base flex items-center gap-2"><Bell className="h-4 w-4" />{tr("Notification Settings")}</CardTitle></CardHeader>
               <CardContent className="space-y-4">
                 {[
                   { label: "New lead assigned", checked: true },
@@ -136,7 +137,7 @@ const Setup = () => {
                     <Switch defaultChecked={item.checked} />
                   </div>
                 ))}
-                <Button>Save Notification Settings</Button>
+                <Button>{tr("Save Notification Settings")}</Button>
               </CardContent>
             </Card>
           </TabsContent>

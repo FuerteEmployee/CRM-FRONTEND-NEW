@@ -27,6 +27,7 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from "@/hrms/components/ui/alert-dialog";
+import { tr } from "@/lib/i18nText";
 
 interface DeviceRequest {
     _id: string;
@@ -57,7 +58,7 @@ export default function DeviceApprovalsPage() {
             const res = await apiClient.get("/users/device-approvals");
             setRequests(res?.data || []);
         } catch {
-            toast({ title: "Error", description: "Failed to load device requests", variant: "destructive" });
+            toast({ title: tr("Error"), description: tr("Failed to load device requests"), variant: "destructive" });
         } finally {
             setIsLoading(false);
         }
@@ -72,9 +73,9 @@ export default function DeviceApprovalsPage() {
             setRequests((prev) =>
                 prev.map((r) => r._id === req._id ? { ...r, status: "approved" } : r)
             );
-            toast({ title: "Device Approved", description: `${req.userId?.name || "User"} can now log in from this device.` });
+            toast({ title: tr("Device Approved"), description: `${req.userId?.name || "User"} can now log in from this device.` });
         } catch (e: any) {
-            toast({ title: "Error", description: e.message || "Failed to approve", variant: "destructive" });
+            toast({ title: tr("Error"), description: e.message || "Failed to approve", variant: "destructive" });
         } finally {
             setActionLoading(null);
         }
@@ -87,9 +88,9 @@ export default function DeviceApprovalsPage() {
             setRequests((prev) =>
                 prev.map((r) => r._id === req._id ? { ...r, status: "rejected" } : r)
             );
-            toast({ title: "Device Rejected", description: "The login request has been rejected.", variant: "destructive" });
+            toast({ title: tr("Device Rejected"), description: tr("The login request has been rejected."), variant: "destructive" });
         } catch (e: any) {
-            toast({ title: "Error", description: e.message || "Failed to reject", variant: "destructive" });
+            toast({ title: tr("Error"), description: e.message || "Failed to reject", variant: "destructive" });
         } finally {
             setActionLoading(null);
         }
@@ -103,11 +104,11 @@ export default function DeviceApprovalsPage() {
                 prev.map((r) => r._id === req._id ? { ...r, status: "revoked" } : r)
             );
             toast({
-                title: "Device Removed",
+                title: tr("Device Removed"),
                 description: `${req.userId?.name || "This user"} can no longer log in from this device until it is re-approved.`,
             });
         } catch (e: any) {
-            toast({ title: "Error", description: e.message || "Failed to remove device", variant: "destructive" });
+            toast({ title: tr("Error"), description: e.message || "Failed to remove device", variant: "destructive" });
         } finally {
             setActionLoading(null);
             setRevokeTarget(null);
@@ -149,7 +150,7 @@ export default function DeviceApprovalsPage() {
                     disabled={isLoading}
                 >
                     <RefreshCw className={cn("h-3.5 w-3.5", isLoading && "animate-spin")} />
-                    Refresh
+                    {tr("Refresh")}
                 </Button>
             </div>
 
@@ -161,7 +162,7 @@ export default function DeviceApprovalsPage() {
                     </div>
                     <div>
                         <p className="text-2xl font-bold text-amber-700">{counts.pending}</p>
-                        <p className="text-xs font-semibold text-amber-600">Pending</p>
+                        <p className="text-xs font-semibold text-amber-600">{tr("Pending")}</p>
                     </div>
                 </div>
                 <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex items-center gap-3">
@@ -170,7 +171,7 @@ export default function DeviceApprovalsPage() {
                     </div>
                     <div>
                         <p className="text-2xl font-bold text-emerald-700">{counts.approved}</p>
-                        <p className="text-xs font-semibold text-emerald-600">Approved</p>
+                        <p className="text-xs font-semibold text-emerald-600">{tr("Approved")}</p>
                     </div>
                 </div>
                 <div className="bg-red-50 border border-red-200 rounded-2xl p-4 flex items-center gap-3">
@@ -179,7 +180,7 @@ export default function DeviceApprovalsPage() {
                     </div>
                     <div>
                         <p className="text-2xl font-bold text-red-700">{counts.rejected}</p>
-                        <p className="text-xs font-semibold text-red-600">Rejected</p>
+                        <p className="text-xs font-semibold text-red-600">{tr("Rejected")}</p>
                     </div>
                 </div>
             </div>
@@ -219,9 +220,9 @@ export default function DeviceApprovalsPage() {
                         <Shield className="h-5 w-5" />
                     </div>
                     <div>
-                        <h2 className="text-xl font-bold tracking-tight">Device Requests</h2>
+                        <h2 className="text-xl font-bold tracking-tight">{tr("Device Requests")}</h2>
                         <p className="text-[10px] font-bold text-muted-foreground tracking-widest uppercase">
-                            {filtered.length} {filter === "all" ? "Total" : filter} Requests
+                            {filtered.length} {filter === "all" ? "Total" : filter} {tr("Requests")}
                         </p>
                     </div>
                 </div>
@@ -250,7 +251,7 @@ export default function DeviceApprovalsPage() {
                                     <div>
                                         <p className="text-sm font-semibold text-foreground">{deviceLabel(r)}</p>
                                         <p className="text-[10px] text-muted-foreground font-mono">
-                                            ID: {r.requestedDeviceId?.slice(0, 16)}…
+                                            {tr("ID:")} {r.requestedDeviceId?.slice(0, 16)}…
                                         </p>
                                     </div>
                                 </div>
@@ -267,12 +268,12 @@ export default function DeviceApprovalsPage() {
                                                 {r.userId.registeredDeviceName || "Registered Device"}
                                             </p>
                                             <p className="text-[10px] text-muted-foreground font-mono">
-                                                ID: {r.userId.registeredDeviceId?.slice(0, 16)}…
+                                                {tr("ID:")} {r.userId.registeredDeviceId?.slice(0, 16)}…
                                             </p>
                                         </div>
                                     </div>
                                 ) : (
-                                    <span className="text-xs text-muted-foreground italic">No device registered</span>
+                                    <span className="text-xs text-muted-foreground italic">{tr("No device registered")}</span>
                                 )
                             ),
                         },
@@ -315,7 +316,7 @@ export default function DeviceApprovalsPage() {
                                                 className="h-8 text-xs font-medium bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5 rounded-md shadow-sm transition-all"
                                                 onClick={() => handleApprove(r)}
                                             >
-                                                <CheckCircle2 className="h-3.5 w-3.5" /> Approve
+                                                <CheckCircle2 className="h-3.5 w-3.5" /> {tr("Approve")}
                                             </Button>
                                             <Button
                                                 size="sm"
@@ -324,13 +325,13 @@ export default function DeviceApprovalsPage() {
                                                 className="h-8 text-xs font-medium border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300 gap-1.5 rounded-md transition-all"
                                                 onClick={() => handleReject(r)}
                                             >
-                                                <XCircle className="h-3.5 w-3.5" /> Reject
+                                                <XCircle className="h-3.5 w-3.5" /> {tr("Reject")}
                                             </Button>
                                         </>
                                     )}
                                     {r.status === "approved" && (
                                         <>
-                                            <span className="text-xs text-emerald-600 font-semibold">Approved ✓</span>
+                                            <span className="text-xs text-emerald-600 font-semibold">{tr("Approved ✓")}</span>
                                             <Button
                                                 size="sm"
                                                 variant="outline"
@@ -338,15 +339,15 @@ export default function DeviceApprovalsPage() {
                                                 className="h-8 text-xs font-medium border-slate-200 text-rose-600 hover:bg-rose-50 hover:border-rose-200 gap-1.5 rounded-md transition-all"
                                                 onClick={() => setRevokeTarget(r)}
                                             >
-                                                <Trash2 className="h-3.5 w-3.5" /> Remove
+                                                <Trash2 className="h-3.5 w-3.5" /> {tr("Remove")}
                                             </Button>
                                         </>
                                     )}
                                     {r.status === "rejected" && (
-                                        <span className="text-xs text-red-500 font-semibold">Rejected ✗</span>
+                                        <span className="text-xs text-red-500 font-semibold">{tr("Rejected ✗")}</span>
                                     )}
                                     {r.status === "revoked" && (
-                                        <span className="text-xs text-slate-500 font-semibold">Removed</span>
+                                        <span className="text-xs text-slate-500 font-semibold">{tr("Removed")}</span>
                                     )}
                                 </div>
                             ),
@@ -358,16 +359,13 @@ export default function DeviceApprovalsPage() {
             <AlertDialog open={!!revokeTarget} onOpenChange={(open) => !open && setRevokeTarget(null)}>
                 <AlertDialogContent>
                     <AlertDialogHeader>
-                        <AlertDialogTitle>Remove this device?</AlertDialogTitle>
+                        <AlertDialogTitle>{tr("Remove this device?")}</AlertDialogTitle>
                         <AlertDialogDescription>
-                            {revokeTarget?.userId?.name || "This user"} will no longer be able to log in
-                            from <span className="font-semibold">{revokeTarget ? deviceLabel(revokeTarget) : "this device"}</span>.
-                            If it is their currently registered device, they will need a fresh approval to log in again.
-                            This keeps each employee locked to a single device.
+                            {revokeTarget?.userId?.name || "This user"} {tr("will no longer be able to log in from")} <span className="font-semibold">{revokeTarget ? deviceLabel(revokeTarget) : "this device"}</span>{tr(". If it is their currently registered device, they will need a fresh approval to log in again. This keeps each employee locked to a single device.")}
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                        <AlertDialogCancel disabled={actionLoading === revokeTarget?._id}>Cancel</AlertDialogCancel>
+                        <AlertDialogCancel disabled={actionLoading === revokeTarget?._id}>{tr("Cancel")}</AlertDialogCancel>
                         <AlertDialogAction
                             className="bg-red-600 hover:bg-red-700"
                             disabled={actionLoading === revokeTarget?._id}

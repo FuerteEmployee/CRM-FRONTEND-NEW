@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { tr } from "@/lib/i18nText";
 
 export interface LeadColumnOption {
   id: string;
@@ -98,7 +99,7 @@ export function LeadColumnSettings({ columns, hiddenColumns, onReorder, onToggle
           type="button"
           variant="outline"
           size="icon"
-          aria-label="Table column settings"
+          aria-label={tr("Table column settings")}
           className="h-10 w-10 shrink-0 rounded-xl border-slate-200 bg-white"
         >
           <Settings className="h-4 w-4 text-slate-500" />
@@ -106,17 +107,17 @@ export function LeadColumnSettings({ columns, hiddenColumns, onReorder, onToggle
       </PopoverTrigger>
       <PopoverContent align="start" className="w-64 max-w-[calc(100vw-2rem)] rounded-2xl p-3 space-y-2">
         <div className="flex items-center justify-between px-1">
-          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Table Columns</p>
+          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">{tr("Table Columns")}</p>
           <button
             type="button"
             onClick={onReset}
             className="flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-primary hover:underline"
           >
-            <RotateCcw className="h-3 w-3" /> Reset
+            <RotateCcw className="h-3 w-3" /> {tr("Reset")}
           </button>
         </div>
         <p className="px-1 text-[9px] font-bold text-slate-400 leading-snug">
-          Drag to reorder. Uncheck to hide a column. Saved for your account on this browser.
+          {tr("Drag to reorder. Uncheck to hide a column. Saved for your account on this browser.")}
         </p>
         <div className="max-h-80 overflow-y-auto no-scrollbar space-y-1">
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>

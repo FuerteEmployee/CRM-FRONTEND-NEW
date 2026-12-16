@@ -1,5 +1,6 @@
 import { useSearchParams } from "react-router-dom";
 import { Ban, LockKeyhole } from "lucide-react";
+import { tr } from "@/lib/i18nText";
 
 const ALLOWED_LOGINS = ["/admin/login", "/staff/login", "/super-admin/login", "/client/login"];
 
@@ -39,7 +40,7 @@ const SessionExpired = () => {
             href={loginPath}
             className="inline-flex w-full items-center justify-center rounded-md border px-4 py-2 text-sm font-medium hover:bg-muted"
           >
-            Back to login
+            {tr("Back to login")}
           </a>
         </div>
       </div>
@@ -53,15 +54,15 @@ const SessionExpired = () => {
           <LockKeyhole className="h-7 w-7 text-destructive" />
         </div>
         <h1 className="mb-1 text-3xl font-bold">401</h1>
-        <p className="mb-2 text-xl font-semibold">Session expired</p>
+        <p className="mb-2 text-xl font-semibold">{tr("Session expired")}</p>
         <p className="mb-6 text-sm text-muted-foreground">
-          For your security you were signed out. Please log in again to continue.
+          {tr("For your security you were signed out. Please log in again to continue.")}
         </p>
         <a
           href={loginPath}
           className="inline-flex w-full items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
         >
-          Log in again
+          {tr("Log in again")}
         </a>
       </div>
     </div>

@@ -21,6 +21,7 @@ import { formatDate } from "@/lib/dateFormat";
 import { ChevronLeft, Download, PenLine, CheckCircle2, Undo2, Eraser } from "lucide-react";
 import { jsPDF } from "jspdf";
 import { Linkify } from "@/components/chat/LinkifiedText";
+import { tr } from "@/lib/i18nText";
 
 const statusColors: Record<string, string> = {
   Active: "bg-green-50 text-green-700 border-green-200",
@@ -144,21 +145,21 @@ export default function ContractView() {
     mutationFn: (data: any) => contractService.signContract(id!, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["contract", id] });
-      toast({ title: "Signed", description: "Contract signed successfully." });
+      toast({ title: tr("Signed"), description: tr("Contract signed successfully.") });
       setIsSignOpen(false);
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message, variant: "destructive" });
     },
   });
 
   const handleSign = () => {
     if (!signerFirstName.trim() || !signerLastName.trim() || !signerEmail.trim()) {
-      toast({ title: "Error", description: "First name, last name, and email are required.", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("First name, last name, and email are required."), variant: "destructive" });
       return;
     }
     if (!hasDrawn) {
-      toast({ title: "Error", description: "Please draw your signature before signing.", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Please draw your signature before signing."), variant: "destructive" });
       return;
     }
     const signature_data = canvasRef.current?.toDataURL("image/png");
@@ -250,7 +251,7 @@ export default function ContractView() {
   if (isLoading) {
     return (
       <DashboardLayout>
-        <div className="p-10 text-center text-muted-foreground">Loading contract...</div>
+        <div className="p-10 text-center text-muted-foreground">{tr("Loading contract...")}</div>
       </DashboardLayout>
     );
   }
@@ -258,7 +259,7 @@ export default function ContractView() {
   if (!contract) {
     return (
       <DashboardLayout>
-        <div className="p-10 text-center text-muted-foreground">Contract not found.</div>
+        <div className="p-10 text-center text-muted-foreground">{tr("Contract not found.")}</div>
       </DashboardLayout>
     );
   }
@@ -271,15 +272,15 @@ export default function ContractView() {
       <div className="space-y-6 max-w-4xl mx-auto">
         <div className="flex items-center justify-between">
           <Button variant="ghost" size="sm" className="gap-2 font-bold" onClick={() => navigate("/admin/contracts")}>
-            <ChevronLeft className="h-4 w-4" /> Back to Contracts
+            <ChevronLeft className="h-4 w-4" /> {tr("Back to Contracts")}
           </Button>
           <div className="flex gap-2">
             <Button variant="outline" className="gap-2 font-bold rounded-xl" onClick={handleGeneratePDF}>
-              <Download className="h-4 w-4" /> Generate PDF
+              <Download className="h-4 w-4" /> {tr("Generate PDF")}
             </Button>
             {!contract.is_signed && (
               <Button className="gap-2 font-bold rounded-xl shadow-lg shadow-primary/20" onClick={openSignModal}>
-                <PenLine className="h-4 w-4" /> Sign
+                <PenLine className="h-4 w-4" /> {tr("Sign")}
               </Button>
             )}
           </div>
@@ -289,7 +290,7 @@ export default function ContractView() {
           <CardHeader className="flex flex-row items-start justify-between gap-4 border-b border-border/40 pb-5">
             <div>
               <CardTitle className="text-2xl font-black">{contract.subject}</CardTitle>
-              <p className="text-sm text-muted-foreground mt-1">Client: {clientName}</p>
+              <p className="text-sm text-muted-foreground mt-1">{tr("Client:")} {clientName}</p>
             </div>
             <Badge variant="outline" className={statusColors[status] || statusColors.Active}>
               {status === "Signed" && <CheckCircle2 className="h-3.5 w-3.5 mr-1" />}
@@ -299,40 +300,40 @@ export default function ContractView() {
           <CardContent className="pt-6 space-y-6">
             <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
               <div>
-                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Contract Value</p>
+                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{tr("Contract Value")}</p>
                 <p className="text-sm font-bold mt-1">{formatAmount(contract.contract_value || 0)}</p>
               </div>
               <div>
-                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Contract Type</p>
+                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{tr("Contract Type")}</p>
                 <p className="text-sm font-bold mt-1">{contract.contract_type || "-"}</p>
               </div>
               <div>
-                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Start Date</p>
+                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{tr("Start Date")}</p>
                 <p className="text-sm font-bold mt-1">{contract.datestart ? formatDate(contract.datestart) : "-"}</p>
               </div>
               <div>
-                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">End Date</p>
+                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{tr("End Date")}</p>
                 <p className="text-sm font-bold mt-1">{contract.dateend ? formatDate(contract.dateend) : "-"}</p>
               </div>
             </div>
 
             {contract.description && (
               <div>
-                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-2">Description</p>
+                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-2">{tr("Description")}</p>
                 <p className="text-sm text-foreground/80 whitespace-pre-wrap break-words"><Linkify text={contract.description} /></p>
               </div>
             )}
 
             {contract.content && (
               <div>
-                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-2">Terms</p>
+                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-2">{tr("Terms")}</p>
                 <div className="prose prose-sm max-w-none text-foreground/80" dangerouslySetInnerHTML={{ __html: contract.content }} />
               </div>
             )}
 
             {contract.is_signed && (
               <div className="border-t border-border/40 pt-6">
-                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-3">Signature</p>
+                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-3">{tr("Signature")}</p>
                 <div className="flex items-center gap-4">
                   {contract.signature_data && (
                     <img src={contract.signature_data} alt="Signature" className="h-16 border border-border/40 rounded-lg bg-white px-2" />
@@ -340,7 +341,7 @@ export default function ContractView() {
                   <div className="text-sm">
                     <p className="font-bold">{contract.signer_firstname} {contract.signer_lastname}</p>
                     <p className="text-muted-foreground">{contract.signer_email}</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">Signed on {contract.signed_at ? formatDate(contract.signed_at) : "-"}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">{tr("Signed on")} {contract.signed_at ? formatDate(contract.signed_at) : "-"}</p>
                   </div>
                 </div>
               </div>
@@ -353,32 +354,32 @@ export default function ContractView() {
       <Dialog open={isSignOpen} onOpenChange={setIsSignOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Sign Contract</DialogTitle>
+            <DialogTitle>{tr("Sign Contract")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">First Name</Label>
-                <Input value={signerFirstName} onChange={(e) => setSignerFirstName(e.target.value)} placeholder="First name" className="h-11 rounded-xl" />
+                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{tr("First Name")}</Label>
+                <Input value={signerFirstName} onChange={(e) => setSignerFirstName(e.target.value)} placeholder={tr("First name")} className="h-11 rounded-xl" />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Last Name</Label>
-                <Input value={signerLastName} onChange={(e) => setSignerLastName(e.target.value)} placeholder="Last name" className="h-11 rounded-xl" />
+                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{tr("Last Name")}</Label>
+                <Input value={signerLastName} onChange={(e) => setSignerLastName(e.target.value)} placeholder={tr("Last name")} className="h-11 rounded-xl" />
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Email</Label>
+              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{tr("Email")}</Label>
               <Input type="email" value={signerEmail} onChange={(e) => setSignerEmail(e.target.value)} placeholder="you@example.com" className="h-11 rounded-xl" />
             </div>
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Signature</Label>
+                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{tr("Signature")}</Label>
                 <div className="flex gap-1">
                   <Button type="button" variant="ghost" size="sm" className="h-7 gap-1 text-xs font-bold" onClick={handleUndoSignature}>
-                    <Undo2 className="h-3.5 w-3.5" /> Undo
+                    <Undo2 className="h-3.5 w-3.5" /> {tr("Undo")}
                   </Button>
                   <Button type="button" variant="ghost" size="sm" className="h-7 gap-1 text-xs font-bold" onClick={handleClearSignature}>
-                    <Eraser className="h-3.5 w-3.5" /> Clear
+                    <Eraser className="h-3.5 w-3.5" /> {tr("Clear")}
                   </Button>
                 </div>
               </div>
@@ -392,11 +393,11 @@ export default function ContractView() {
                 onMouseUp={handleMouseUp}
                 onMouseLeave={handleMouseUp}
               />
-              <p className="text-[10px] text-muted-foreground italic">Draw your signature above using your mouse.</p>
+              <p className="text-[10px] text-muted-foreground italic">{tr("Draw your signature above using your mouse.")}</p>
             </div>
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setIsSignOpen(false)} className="font-bold">Cancel</Button>
+            <Button variant="ghost" onClick={() => setIsSignOpen(false)} className="font-bold">{tr("Cancel")}</Button>
             <Button onClick={handleSign} disabled={signMutation.isPending} className="font-bold">
               {signMutation.isPending ? "Signing..." : "Sign"}
             </Button>

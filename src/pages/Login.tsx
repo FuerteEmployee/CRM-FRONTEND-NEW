@@ -32,6 +32,7 @@ import { usePanelBranding, useApplyPanelBranding, isPanelBrandedLogin } from "@/
 import { AlreadyLoggedInBanner } from "@/components/auth/AlreadyLoggedInBanner";
 import { TwoFactorCodeForm } from "@/components/auth/TwoFactorCodeForm";
 import { getDeviceInfo, getLoginLocation } from "@/hrms/utils/deviceId";
+import { tr } from "@/lib/i18nText";
 
 const features = [
   { icon: BarChart3, label: "Real-time Analytics" },
@@ -68,7 +69,7 @@ const Login = () => {
   useApplyPanelBranding(panelBranding, [settings], usePanelBrand, isSuperAdminLogin ? undefined : panelBranding.panelName);
 
   const completeLogin = (response: any) => {
-    toast.success("Welcome back!");
+    toast.success(tr("Welcome back!"));
     setFromLoginResponse(response.user, response.permissions, response.plan_modules);
     // Reload settings with the new auth token so this admin's own
     // branding (logo, favicon, company name) applies immediately
@@ -151,7 +152,7 @@ const Login = () => {
               <span className="text-2xl font-extrabold text-primary">{brand.name?.charAt(0) || "C"}</span>
             )}
           </div>
-          <span className="text-2xl font-bold tracking-tight">CRM</span>
+          <span className="text-2xl font-bold tracking-tight">{tr("CRM")}</span>
         </div>
 
         {/* Hero Text */}
@@ -159,16 +160,15 @@ const Login = () => {
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-medium backdrop-blur-sm">
               <Zap className="h-3 w-3" />
-              Powered by AI-driven insights
+              {tr("Powered by AI-driven insights")}
             </div>
             <h1 className="text-4xl font-extrabold leading-tight tracking-tight">
-              Manage your team
+              {tr("Manage your team")}
               <br />
-              <span className="text-white/80">like never before.</span>
+              <span className="text-white/80">{tr("like never before.")}</span>
             </h1>
             <p className="text-base text-white/70 max-w-sm leading-relaxed">
-              The all-in-one CRM platform that helps you close more deals,
-              retain customers, and grow your revenue.
+              {tr("The all-in-one CRM platform that helps you close more deals, retain customers, and grow your revenue.")}
             </p>
           </div>
 
@@ -190,10 +190,10 @@ const Login = () => {
         {/* Footer quote */}
         <div className="relative z-10 border-t border-white/20 pt-6">
           <p className="text-sm italic text-white/60">
-            "CRMPro transformed the way our team collaborates and closes deals."
+            {tr("\"CRMPro transformed the way our team collaborates and closes deals.\"")}
           </p>
           <p className="mt-2 text-xs text-white/40 font-medium">
-            — Sarah K., VP of Sales at TechCorp
+            {tr("— Sarah K., VP of Sales at TechCorp")}
           </p>
         </div>
       </div>
@@ -210,7 +210,7 @@ const Login = () => {
                 {brand.name?.charAt(0) || "C"}
               </div>
             )}
-            <span className="text-xl font-bold">CRM</span>
+            <span className="text-xl font-bold">{tr("CRM")}</span>
           </div>
 
           {stage === "otp" ? (
@@ -226,10 +226,10 @@ const Login = () => {
               {/* Header */}
               <div className="space-y-1">
                 <h2 className="text-2xl font-bold tracking-tight text-foreground">
-                  Welcome back
+                  {tr("Welcome back")}
                 </h2>
                 <p className="text-sm text-muted-foreground">
-                  Sign in to your account to continue
+                  {tr("Sign in to your account to continue")}
                 </p>
               </div>
 
@@ -240,12 +240,12 @@ const Login = () => {
                 {/* Email */}
                 <div className="space-y-1.5">
                   <Label htmlFor="email" className="text-sm font-medium">
-                    Email address
+                    {tr("Email address")}
                   </Label>
                   <Input
                     id="email"
                     type="email"
-                    placeholder="Enter Your Email"
+                    placeholder={tr("Enter Your Email")}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="h-10 bg-muted/40 border-border/60 focus-visible:bg-background transition-colors"
@@ -256,13 +256,13 @@ const Login = () => {
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
                     <Label htmlFor="password" className="text-sm font-medium">
-                      Password
+                      {tr("Password")}
                     </Label>
                     <Link
                       to="/admin/forgot-password"
                       className="text-xs text-primary hover:text-primary/80 font-medium transition-colors"
                     >
-                      Forgot password?
+                      {tr("Forgot password?")}
                     </Link>
                   </div>
                   <div className="relative">
@@ -270,7 +270,7 @@ const Login = () => {
                       id="password"
                       type={showPassword ? "text" : "password"}
                       disableVoice
-                      placeholder="Enter Your Password"
+                      placeholder={tr("Enter Your Password")}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       className="h-10 pr-10 bg-muted/40 border-border/60 focus-visible:bg-background transition-colors"
@@ -316,11 +316,11 @@ const Login = () => {
                           d="M4 12a8 8 0 018-8v8H4z"
                         />
                       </svg>
-                      Signing in...
+                      {tr("Signing in...")}
                     </span>
                   ) : (
                     <>
-                      Sign In
+                      {tr("Sign In")}
                       <ArrowRight className="h-4 w-4" />
                     </>
                   )}
@@ -331,7 +331,7 @@ const Login = () => {
               <p className="text-sm text-center text-muted-foreground">
                 Don&apos;t have an account?{" "}
                 <Link to="/welcome" className="text-primary font-medium hover:underline">
-                  Sign up
+                  {tr("Sign up")}
                 </Link>
               </p>
             </>

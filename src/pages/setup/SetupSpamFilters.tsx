@@ -24,6 +24,7 @@ import {
 import { Loader2 } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { usePermissions } from "@/hooks/usePermissions";
+import { tr } from "@/lib/i18nText";
 
 interface SpamFilter {
   _id: string;
@@ -59,12 +60,12 @@ export default function SetupSpamFilters() {
     mutationFn: (data: any) => spamService.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["spam-filters"] });
-      toast({ title: "Success", description: "Filter added successfully" });
+      toast({ title: tr("Success"), description: tr("Filter added successfully") });
       setIsOpen(false);
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -76,12 +77,12 @@ export default function SetupSpamFilters() {
       spamService.update(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["spam-filters"] });
-      toast({ title: "Success", description: "Filter updated successfully" });
+      toast({ title: tr("Success"), description: tr("Filter updated successfully") });
       setIsOpen(false);
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -92,11 +93,11 @@ export default function SetupSpamFilters() {
     mutationFn: (id: string) => spamService.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["spam-filters"] });
-      toast({ title: "Success", description: "Filter removed successfully" });
+      toast({ title: tr("Success"), description: tr("Filter removed successfully") });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -124,8 +125,8 @@ export default function SetupSpamFilters() {
   const handleSave = () => {
     if (!formData.value) {
       toast({
-        title: "Error",
-        description: "Content is required",
+        title: tr("Error"),
+        description: tr("Content is required"),
         variant: "destructive",
       });
       return;
@@ -164,19 +165,19 @@ export default function SetupSpamFilters() {
                 value="sender"
                 className="rounded-md px-4 py-1.5 text-sm font-medium transition-all data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm"
               >
-                Blocked Senders
+                {tr("Blocked Senders")}
               </TabsTrigger>
               <TabsTrigger
                 value="subject"
                 className="rounded-md px-4 py-1.5 text-sm font-medium transition-all data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm"
               >
-                Blocked Subjects
+                {tr("Blocked Subjects")}
               </TabsTrigger>
               <TabsTrigger
                 value="phrase"
                 className="rounded-md px-4 py-1.5 text-sm font-medium transition-all data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm"
               >
-                Blocked Phrases
+                {tr("Blocked Phrases")}
               </TabsTrigger>
             </TabsList>
           </Tabs>
@@ -200,7 +201,7 @@ export default function SetupSpamFilters() {
             <div className="p-6 space-y-6">
               <div className="space-y-2">
                 <Label className="text-[13px] font-bold text-slate-700 flex items-center gap-1">
-                  <span className="text-red-500">*</span> Type
+                  <span className="text-red-500">*</span> {tr("Type")}
                 </Label>
                 <Select
                   value={formData.type}
@@ -209,26 +210,26 @@ export default function SetupSpamFilters() {
                   }
                 >
                   <SelectTrigger className="h-11 border-slate-200 focus:ring-primary/20 transition-all rounded-lg">
-                    <SelectValue placeholder="Select type" />
+                    <SelectValue placeholder={tr("Select type")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="sender">Sender</SelectItem>
-                    <SelectItem value="subject">Subject</SelectItem>
-                    <SelectItem value="phrase">Phrase</SelectItem>
+                    <SelectItem value="sender">{tr("Sender")}</SelectItem>
+                    <SelectItem value="subject">{tr("Subject")}</SelectItem>
+                    <SelectItem value="phrase">{tr("Phrase")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="space-y-2">
                 <Label className="text-[13px] font-bold text-slate-700 flex items-center gap-1">
-                  <span className="text-red-500">*</span> Content
+                  <span className="text-red-500">*</span> {tr("Content")}
                 </Label>
                 <Textarea
                   value={formData.value}
                   onChange={(e) =>
                     setFormData({ ...formData, value: e.target.value })
                   }
-                  placeholder="Enter email address, subject or phrase to block..."
+                  placeholder={tr("Enter email address, subject or phrase to block...")}
                   className="min-h-[120px] border-slate-200 focus:ring-primary/20 transition-all rounded-lg resize-none p-3"
                   disabled={
                     currentFilter
@@ -246,7 +247,7 @@ export default function SetupSpamFilters() {
                 onClick={() => setIsOpen(false)}
                 className="px-6 h-10 border-slate-200 hover:bg-slate-100 text-foreground font-semibold rounded-lg transition-all"
               >
-                Close
+                {tr("Close")}
               </Button>
               <Button
                 type="submit"

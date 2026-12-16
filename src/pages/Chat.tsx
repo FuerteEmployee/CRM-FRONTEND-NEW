@@ -97,6 +97,7 @@ import { createAppSocket } from "@/lib/appSocket";
 import EmojiPicker from "emoji-picker-react";
 import { useNotificationContext } from "@/context/NotificationContext";
 import { useCall } from "@/context/CallContext";
+import { tr } from "@/lib/i18nText";
 
 interface ChatContact {
   _id: string;
@@ -652,7 +653,7 @@ const Chat = () => {
 
   const showError = (error: unknown) =>
     toast({
-      title: "Something went wrong",
+      title: tr("Something went wrong"),
       description: error instanceof Error ? error.message : "Please try again.",
       variant: "destructive",
     });
@@ -700,7 +701,7 @@ const Chat = () => {
     dragDepth.current = 0;
     setDragActive(false);
     if (!selectedContact) {
-      toast({ title: "Open a chat first", description: "Choose who to send the files to, then drop them again." });
+      toast({ title: tr("Open a chat first"), description: tr("Choose who to send the files to, then drop them again.") });
       return;
     }
     addPendingFiles(e.dataTransfer.files);
@@ -851,7 +852,7 @@ const Chat = () => {
       applyPinEvent({ ...res, messageId: m._id, pinned: pin });
       if (Array.isArray(res?.pins)) setPins(res.pins);
       else refreshPins();
-      if (pin && res?.unpinnedId) toast({ title: "Message pinned", description: "Only 3 messages can be pinned, so the oldest pin was removed." });
+      if (pin && res?.unpinnedId) toast({ title: tr("Message pinned"), description: tr("Only 3 messages can be pinned, so the oldest pin was removed.") });
     } catch (error) {
       showError(error);
     }
@@ -955,7 +956,7 @@ const Chat = () => {
   const forwardSelected = () => {
     if (!selectedForwardable.length) return;
     if (selectedForwardable.length > 20) {
-      toast({ title: "You can forward up to 20 messages at once", variant: "destructive" });
+      toast({ title: tr("You can forward up to 20 messages at once"), variant: "destructive" });
       return;
     }
     setForwardIds(selectedForwardable.map((m) => m._id));
@@ -994,7 +995,7 @@ const Chat = () => {
 
   const copyMessage = (m: ChatMessage) => {
     navigator.clipboard?.writeText(m.message).then(
-      () => toast({ title: "Message copied" }),
+      () => toast({ title: tr("Message copied") }),
       () => showError(new Error("Could not copy the message")),
     );
   };
@@ -1003,7 +1004,7 @@ const Chat = () => {
   const jumpToMessage = (id: string) => {
     const el = scrollRef.current?.querySelector(`[data-message-id="${id}"]`) as HTMLElement | null;
     if (!el) {
-      toast({ title: "Original message not loaded", description: 'Use "Load previous messages" to see older messages.' });
+      toast({ title: tr("Original message not loaded"), description: tr("Use \"Load previous messages\" to see older messages.") });
       return;
     }
     el.scrollIntoView?.({ behavior: "smooth", block: "center" });
@@ -1025,7 +1026,7 @@ const Chat = () => {
       const wasUnread = contacts.find((c) => c._id === selectedContact._id)?.unreadCount || 0;
       if (wasUnread > 0) setChatUnreadCount((prev) => Math.max(0, prev - wasUnread));
       setContacts((prev) => prev.map((c) => (c._id === selectedContact._id ? { ...c, unreadCount: 0 } : c)));
-      toast({ title: "Chat cleared", description: "Messages are hidden for you. The other person still sees them." });
+      toast({ title: tr("Chat cleared"), description: tr("Messages are hidden for you. The other person still sees them.") });
     } catch (error) {
       showError(error);
     } finally {
@@ -1126,7 +1127,7 @@ const Chat = () => {
       <span
         role="checkbox"
         aria-checked={isSelected}
-        aria-label="Select message"
+        aria-label={tr("Select message")}
         className={`mr-2 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
           isSelected ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground/50"
         } ${isNote ? "invisible" : ""}`}
@@ -1187,12 +1188,12 @@ const Chat = () => {
           <div className="flex flex-1 justify-center">
           <span className="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full border bg-muted px-3 py-1 text-xs text-muted-foreground">
             <ClipboardList className="h-3.5 w-3.5 text-primary" />
-            <span>{isMe ? "You" : msg.sender.firstname} created a task:</span>
+            <span>{isMe ? "You" : msg.sender.firstname} {tr("created a task:")}</span>
             <button
               type="button"
               onClick={() => openTask(taskId)}
               className="font-semibold text-primary underline underline-offset-2 hover:opacity-80"
-              title="Open task"
+              title={tr("Open task")}
             >
               {msg.task.name}
             </button>
@@ -1271,7 +1272,7 @@ const Chat = () => {
               <>
                 {msg.forwarded && (
                   <span className="mb-0.5 flex items-center gap-1 pr-5 text-[11px] italic opacity-75" data-testid="forwarded-label">
-                    <Forward className="h-3 w-3" /> Forwarded
+                    <Forward className="h-3 w-3" /> {tr("Forwarded")}
                   </span>
                 )}
                 {msg.replyTo && <ReplyQuote replyTo={msg.replyTo} meId={currentUser?._id} mine={isMe} onOpen={jumpToMessage} />}
@@ -1290,8 +1291,8 @@ const Chat = () => {
             <p
               className={`flex items-center justify-end gap-1 text-[10px] mt-0.5 ${isMe && !isDeleted ? "text-primary-foreground/80" : "text-muted-foreground"}`}
             >
-              {!isDeleted && msg.starred && <Star className="h-3 w-3 fill-current" aria-label="Starred" data-testid="starred-icon" />}
-              {!isDeleted && msg.pinned && <Pin className="h-3 w-3" aria-label="Pinned" data-testid="pinned-icon" />}
+              {!isDeleted && msg.starred && <Star className="h-3 w-3 fill-current" aria-label={tr("Starred")} data-testid="starred-icon" />}
+              {!isDeleted && msg.pinned && <Pin className="h-3 w-3" aria-label={tr("Pinned")} data-testid="pinned-icon" />}
               {format(new Date(msg.createdAt), "hh:mm a")}
               {isMe && !isDeleted && (
                 msg.read ? <CheckCheck className="h-3.5 w-3.5 text-[#34B7F1]" /> : <Check className="h-3.5 w-3.5 text-primary-foreground/50" />
@@ -1329,7 +1330,7 @@ const Chat = () => {
               <p className="text-base font-semibold">
                 {selectedContact ? `Drop files to send to ${contactTitle}` : "Open a chat first, then drop files here"}
               </p>
-              {selectedContact && <p className="text-xs text-muted-foreground">Up to {MAX_PENDING_FILES} files · you can add a caption before sending</p>}
+              {selectedContact && <p className="text-xs text-muted-foreground">{tr("Up to")} {MAX_PENDING_FILES} {tr("files · you can add a caption before sending")}</p>}
             </div>
           )}
           {/* Contacts sidebar — on a phone it is the whole screen until a chat is opened */}
@@ -1337,16 +1338,16 @@ const Chat = () => {
             <div className="p-3 border-b">
               <div className="flex items-center justify-between mb-2">
                 <h2 className="font-semibold">
-                  Messages
+                  {tr("Messages")}
                 </h2>
                 <Button variant="outline" size="sm" className="h-7 text-xs px-2" onClick={() => setIsCreateGroupOpen(true)}>
-                  Create Group
+                  {tr("Create Group")}
                 </Button>
               </div>
               <div className="relative">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search contacts..."
+                  placeholder={tr("Search contacts...")}
                   className="pl-9 h-9"
                   value={searchContacts}
                   onChange={(e) => setSearchContacts(e.target.value)}
@@ -1379,7 +1380,7 @@ const Chat = () => {
                 contactRows.map((contact) =>
                   contact === "other-header" ? (
                     <div key="other-staff-header" className="px-3 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground border-t">
-                      Other staff
+                      {tr("Other staff")}
                     </div>
                   ) : (
                   <button
@@ -1444,7 +1445,7 @@ const Chat = () => {
                       className="h-8 w-8 shrink-0 md:hidden"
                       onClick={() => setSelectedContact(null)}
                       title="Back to contacts"
-                      aria-label="Back to contacts"
+                      aria-label={tr("Back to contacts")}
                     >
                       <ArrowLeft className="h-4 w-4" />
                     </Button>
@@ -1482,7 +1483,7 @@ const Chat = () => {
                       onClick={() => handleStartCall("voice")}
                       disabled={!canCall}
                       title={callDisabledReason || "Voice call"}
-                      aria-label="Voice call"
+                      aria-label={tr("Voice call")}
                     >
                       <Phone className="h-4 w-4" />
                     </Button>
@@ -1493,47 +1494,47 @@ const Chat = () => {
                       onClick={() => handleStartCall("video")}
                       disabled={!canCall}
                       title={callDisabledReason || "Video call"}
-                      aria-label="Video call"
+                      aria-label={tr("Video call")}
                     >
                       <Video className="h-4 w-4" />
                     </Button>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-8 w-8" title="More options" aria-label="More options">
+                        <Button variant="ghost" size="icon" className="h-8 w-8" title="More options" aria-label={tr("More options")}>
                           <MoreVertical className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-48">
                         {selectedContact.isGroup ? (
                           <DropdownMenuItem onClick={() => setIsViewMembersOpen(true)}>
-                            <UsersIcon className="h-4 w-4 mr-2" /> View Members
+                            <UsersIcon className="h-4 w-4 mr-2" /> {tr("View Members")}
                           </DropdownMenuItem>
                         ) : (
                           <DropdownMenuItem onClick={() => setIsProfileOpen(true)}>
-                            <UserRound className="h-4 w-4 mr-2" /> View Profile
+                            <UserRound className="h-4 w-4 mr-2" /> {tr("View Profile")}
                           </DropdownMenuItem>
                         )}
                         <DropdownMenuItem onClick={() => setChatSearchOpen(true)}>
-                          <Search className="h-4 w-4 mr-2" /> Search in chat
+                          <Search className="h-4 w-4 mr-2" /> {tr("Search in chat")}
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => setIsSharedFilesOpen(true)}>
-                          <FolderOpen className="h-4 w-4 mr-2" /> Shared files
+                          <FolderOpen className="h-4 w-4 mr-2" /> {tr("Shared files")}
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => setIsStarredOpen(true)}>
-                          <Star className="h-4 w-4 mr-2" /> Starred messages
+                          <Star className="h-4 w-4 mr-2" /> {tr("Starred messages")}
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem onClick={() => setIsClearOpen(true)}>
-                          <Eraser className="h-4 w-4 mr-2" /> Clear chat
+                          <Eraser className="h-4 w-4 mr-2" /> {tr("Clear chat")}
                         </DropdownMenuItem>
                         {selectedContact.isGroup &&
                           (selectedContact.groupAdmin === currentUser?._id ? (
                             <DropdownMenuItem className="text-destructive" onClick={() => setGroupAction("delete")}>
-                              <Trash2 className="h-4 w-4 mr-2" /> Delete Group
+                              <Trash2 className="h-4 w-4 mr-2" /> {tr("Delete Group")}
                             </DropdownMenuItem>
                           ) : (
                             <DropdownMenuItem className="text-destructive" onClick={() => setGroupAction("exit")}>
-                              <X className="h-4 w-4 mr-2" /> Exit Group
+                              <X className="h-4 w-4 mr-2" /> {tr("Exit Group")}
                             </DropdownMenuItem>
                           ))}
                       </DropdownMenuContent>
@@ -1553,9 +1554,9 @@ const Chat = () => {
                       value={chatSearch}
                       onChange={(e) => setChatSearch(e.target.value)}
                       onKeyDown={(e) => e.key === "Escape" && (setChatSearch(""), setChatSearchOpen(false))}
-                      placeholder="Search messages and file names..."
+                      placeholder={tr("Search messages and file names...")}
                       className="h-8"
-                      aria-label="Search in chat"
+                      aria-label={tr("Search in chat")}
                     />
                     {searchTerm && (
                       <span className="text-xs text-muted-foreground whitespace-nowrap">
@@ -1571,7 +1572,7 @@ const Chat = () => {
                         setChatSearchOpen(false);
                       }}
                       title="Close search"
-                      aria-label="Close search"
+                      aria-label={tr("Close search")}
                     >
                       <X className="h-4 w-4" />
                     </Button>
@@ -1608,13 +1609,13 @@ const Chat = () => {
                               {loadingMore ? (
                                 <Loader2 className="h-3 w-3 animate-spin mr-1" />
                               ) : null}
-                              Load previous messages
+                              {tr("Load previous messages")}
                             </Button>
                           </div>
                         )}
                         {searchTerm && visibleMessages.length === 0 && (
                           <div className="text-center text-sm text-muted-foreground py-8">
-                            No messages match "{chatSearch.trim()}". Only loaded messages are searched — use "Load previous messages" to search older ones.
+                            {tr("No messages match \"")}{chatSearch.trim()}{tr("\". Only loaded messages are searched — use \"Load previous messages\" to search older ones.")}
                           </div>
                         )}
                         {visibleMessages.map((msg, idx) => {
@@ -1641,7 +1642,7 @@ const Chat = () => {
                 {/* "Select" mode: this bar replaces the message box */}
                 {selectMode ? (
                   <div className="flex items-center gap-1 border-t p-3" data-testid="select-bar">
-                    <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0" onClick={exitSelect} title="Cancel" aria-label="Cancel selection">
+                    <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0" onClick={exitSelect} title="Cancel" aria-label={tr("Cancel selection")}>
                       <X className="h-4 w-4" />
                     </Button>
                     <span className="flex-1 text-sm font-medium">{selectedIds.length} selected</span>
@@ -1652,7 +1653,7 @@ const Chat = () => {
                       onClick={copySelected}
                       disabled={!selectedCopyable.length}
                       title="Copy"
-                      aria-label="Copy selected"
+                      aria-label={tr("Copy selected")}
                     >
                       <Copy className="h-4 w-4" />
                     </Button>
@@ -1674,7 +1675,7 @@ const Chat = () => {
                       onClick={forwardSelected}
                       disabled={!selectedForwardable.length}
                       title="Forward"
-                      aria-label="Forward selected"
+                      aria-label={tr("Forward selected")}
                     >
                       <Forward className="h-4 w-4" />
                     </Button>
@@ -1685,7 +1686,7 @@ const Chat = () => {
                       onClick={() => setBulkDeleteOpen(true)}
                       disabled={!selectedIds.length}
                       title="Delete"
-                      aria-label="Delete selected"
+                      aria-label={tr("Delete selected")}
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
@@ -1713,7 +1714,7 @@ const Chat = () => {
                             type="button"
                             onClick={() => setPendingFiles((prev) => prev.filter((_, j) => j !== i))}
                             className="p-0.5 rounded hover:bg-muted shrink-0"
-                            title="Remove"
+                            title={tr("Remove")}
                             aria-label={`Remove ${f.name}`}
                             disabled={sending}
                           >
@@ -1726,9 +1727,9 @@ const Chat = () => {
                   {sendFailed && (
                     <div className="flex items-center gap-2 mb-2 text-xs text-destructive" role="alert">
                       <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-                      <span className="flex-1">Message not sent. Check your connection — your text is kept.</span>
+                      <span className="flex-1">{tr("Message not sent. Check your connection — your text is kept.")}</span>
                       <Button variant="ghost" size="sm" className="h-6 px-2 text-xs gap-1 text-destructive" onClick={handleSend} disabled={sending}>
-                        <RotateCw className="h-3 w-3" /> Retry
+                        <RotateCw className="h-3 w-3" /> {tr("Retry")}
                       </Button>
                     </div>
                   )}
@@ -1750,7 +1751,7 @@ const Chat = () => {
                       onClick={() => fileInputRef.current?.click()}
                       disabled={sending}
                       title="Attach files"
-                      aria-label="Attach files"
+                      aria-label={tr("Attach files")}
                     >
                       <Paperclip className="h-4 w-4" />
                     </Button>
@@ -1772,7 +1773,7 @@ const Chat = () => {
                         }
                       }}
                       onPaste={handlePaste}
-                      aria-label="Message"
+                      aria-label={tr("Message")}
                       className="flex-1 min-h-9 max-h-32 resize-none rounded-md border border-input bg-background px-3 py-2 text-sm leading-5 ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     />
                     {/* 🎤 voice typing + its language */}
@@ -1794,8 +1795,8 @@ const Chat = () => {
                           <button
                             type="button"
                             className="h-9 px-1 text-[11px] font-semibold text-muted-foreground hover:text-foreground rounded"
-                            title="Voice typing language"
-                            aria-label="Voice typing language"
+                            title={tr("Voice typing language")}
+                            aria-label={tr("Voice typing language")}
                           >
                             {currentVoiceLang.short}
                           </button>
@@ -1831,7 +1832,7 @@ const Chat = () => {
                       onClick={handleSend}
                       disabled={sending || (!message.trim() && pendingFiles.length === 0)}
                       title="Send"
-                      aria-label="Send"
+                      aria-label={tr("Send")}
                     >
                       {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                     </Button>
@@ -1842,7 +1843,7 @@ const Chat = () => {
               </>
             ) : (
               <div className="flex-1 flex items-center justify-center text-muted-foreground p-8 text-center italic">
-                Select a staff member from the list to start chatting.
+                {tr("Select a staff member from the list to start chatting.")}
               </div>
             )}
           </div>
@@ -1864,7 +1865,7 @@ const Chat = () => {
       <Dialog open={isProfileOpen} onOpenChange={setIsProfileOpen}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle>Profile</DialogTitle>
+            <DialogTitle>{tr("Profile")}</DialogTitle>
           </DialogHeader>
           {selectedContact && !selectedContact.isGroup && (
             <div className="flex flex-col items-center gap-3 py-2 text-center">
@@ -1906,15 +1907,15 @@ const Chat = () => {
       <AlertDialog open={isClearOpen} onOpenChange={setIsClearOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Clear this chat?</AlertDialogTitle>
+            <AlertDialogTitle>{tr("Clear this chat?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              All messages with {contactTitle} will be hidden for you. {selectedContact?.isGroup ? "Other members" : "They"} will still see them. This cannot be undone.
+              {tr("All messages with")} {contactTitle} {tr("will be hidden for you.")} {selectedContact?.isGroup ? "Other members" : "They"} {tr("will still see them. This cannot be undone.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{tr("Cancel")}</AlertDialogCancel>
             <AlertDialogAction onClick={handleClearChat} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-              Clear chat
+              {tr("Clear chat")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -1924,7 +1925,7 @@ const Chat = () => {
       <AlertDialog open={!!deleteMsgId} onOpenChange={(open) => !open && setDeleteMsgId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete this message?</AlertDialogTitle>
+            <AlertDialogTitle>{tr("Delete this message?")}</AlertDialogTitle>
             <AlertDialogDescription>
               {deleteTarget && canDeleteForEveryone(deleteTarget)
                 ? '"Delete for everyone" leaves "This message was deleted" in the chat for all. "Delete for me" hides it only for you.'
@@ -1932,19 +1933,19 @@ const Chat = () => {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{tr("Cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => deleteMsgId && handleDeleteMessage(deleteMsgId, "me")}
               className="bg-secondary text-secondary-foreground hover:bg-secondary/80"
             >
-              Delete for me
+              {tr("Delete for me")}
             </AlertDialogAction>
             {deleteTarget && canDeleteForEveryone(deleteTarget) && (
               <AlertDialogAction
                 onClick={() => deleteMsgId && handleDeleteMessage(deleteMsgId, "everyone")}
                 className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               >
-                Delete for everyone
+                {tr("Delete for everyone")}
               </AlertDialogAction>
             )}
           </AlertDialogFooter>
@@ -1956,7 +1957,7 @@ const Chat = () => {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              Delete {selectedMessages.length === 1 ? "this message" : `${selectedMessages.length} messages`}?
+              {tr("Delete")} {selectedMessages.length === 1 ? "this message" : `${selectedMessages.length} messages`}?
             </AlertDialogTitle>
             <AlertDialogDescription>
               {selectedMessages.length > 0 && selectedMessages.every(canDeleteForEveryone)
@@ -1965,19 +1966,19 @@ const Chat = () => {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{tr("Cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => handleBulkDelete("me")}
               className="bg-secondary text-secondary-foreground hover:bg-secondary/80"
             >
-              Delete for me
+              {tr("Delete for me")}
             </AlertDialogAction>
             {selectedMessages.length > 0 && selectedMessages.every(canDeleteForEveryone) && (
               <AlertDialogAction
                 onClick={() => handleBulkDelete("everyone")}
                 className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               >
-                Delete for everyone
+                {tr("Delete for everyone")}
               </AlertDialogAction>
             )}
           </AlertDialogFooter>
@@ -2017,7 +2018,7 @@ const Chat = () => {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{tr("Cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={groupAction === "delete" ? handleDeleteGroup : handleExitGroup}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
@@ -2035,16 +2036,16 @@ const Chat = () => {
       }}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Create Group</DialogTitle>
+            <DialogTitle>{tr("Create Group")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <label className="text-sm font-medium">Group Name</label>
-              <Input value={groupName} onChange={(e) => setGroupName(e.target.value)} placeholder="Enter group name" />
+              <label className="text-sm font-medium">{tr("Group Name")}</label>
+              <Input value={groupName} onChange={(e) => setGroupName(e.target.value)} placeholder={tr("Enter group name")} />
             </div>
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="text-sm font-medium">Select Participants</label>
+                <label className="text-sm font-medium">{tr("Select Participants")}</label>
                 {selectedParticipants.length > 0 && (
                   <span className="text-xs text-muted-foreground">{selectedParticipants.length} selected</span>
                 )}
@@ -2055,9 +2056,9 @@ const Chat = () => {
                 <Input
                   value={groupSearch}
                   onChange={(e) => setGroupSearch(e.target.value)}
-                  placeholder="Search staff..."
+                  placeholder={tr("Search staff...")}
                   className="pl-9 h-9"
-                  aria-label="Search staff"
+                  aria-label={tr("Search staff")}
                 />
               </div>
               <ScrollArea className="h-[200px] border rounded-md p-2">
@@ -2104,7 +2105,7 @@ const Chat = () => {
               }}
               disabled={!groupName.trim() || selectedParticipants.length === 0}
             >
-              Create Group
+              {tr("Create Group")}
             </Button>
           </div>
         </DialogContent>
@@ -2114,7 +2115,7 @@ const Chat = () => {
       <Dialog open={isAddMemberOpen} onOpenChange={(open) => { setIsAddMemberOpen(open); if (!open) setMemberSearch(""); }}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Add Member</DialogTitle>
+            <DialogTitle>{tr("Add Member")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-3 py-4">
             {/* Search by name or e-mail */}
@@ -2123,9 +2124,9 @@ const Chat = () => {
               <Input
                 value={memberSearch}
                 onChange={(e) => setMemberSearch(e.target.value)}
-                placeholder="Search staff..."
+                placeholder={tr("Search staff...")}
                 className="pl-9 h-9"
-                aria-label="Search staff to add"
+                aria-label={tr("Search staff to add")}
               />
             </div>
             <ScrollArea className="h-[300px] border rounded-md p-2">
@@ -2153,7 +2154,7 @@ const Chat = () => {
                       }
                     }}
                   >
-                    Add
+                    {tr("Add")}
                   </Button>
                 </div>
               ))}
@@ -2173,7 +2174,7 @@ const Chat = () => {
       <Dialog open={isViewMembersOpen} onOpenChange={setIsViewMembersOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Group Members</DialogTitle>
+            <DialogTitle>{tr("Group Members")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <ScrollArea className="h-[300px] border rounded-md p-2">
@@ -2190,7 +2191,7 @@ const Chat = () => {
                         </AvatarFallback>
                       </Avatar>
                       <span className="text-sm font-medium">
-                        {contact.firstname} {contact.lastname} {isAdmin && <span className="text-xs text-muted-foreground ml-1">(Admin)</span>}
+                        {contact.firstname} {contact.lastname} {isAdmin && <span className="text-xs text-muted-foreground ml-1">{tr("(Admin)")}</span>}
                       </span>
                     </div>
                   </div>

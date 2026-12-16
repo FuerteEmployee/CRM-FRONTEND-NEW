@@ -15,6 +15,7 @@ import { settingsService } from "@/api/services/settings.service";
 import { useToast } from "@/hooks/use-toast";
 import { LANGUAGE_NAMES } from "@/lib/languages";
 import { getMergeFieldGroups } from "@/lib/emailMergeFields";
+import { tr } from "@/lib/i18nText";
 
 type Translation = { subject: string; message: string };
 
@@ -63,14 +64,14 @@ export default function EmailTemplateEdit() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["email-template", id] });
       queryClient.invalidateQueries({ queryKey: ["email-templates"] });
-      toast({ title: "Success", description: "Template saved successfully", className: "bg-green-600 text-white font-bold rounded-2xl" });
+      toast({ title: tr("Success"), description: tr("Template saved successfully"), className: "bg-green-600 text-white font-bold rounded-2xl" });
     },
-    onError: (err: any) => toast({ title: "Error", description: err?.response?.data?.message || "Failed to save template", variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Error"), description: err?.response?.data?.message || "Failed to save template", variant: "destructive" }),
   });
 
   const handleSave = () => {
     if (!name.trim() || !subject.trim() || !message.trim()) {
-      toast({ title: "Error", description: "Template Title, Subject and English message are required", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Template Title, Subject and English message are required"), variant: "destructive" });
       return;
     }
     // Only persist languages that actually have content, to avoid storing
@@ -100,7 +101,7 @@ export default function EmailTemplateEdit() {
 
   const copyTag = (tag: string) => {
     navigator.clipboard.writeText(tag);
-    toast({ title: "Copied", description: `${tag} copied to clipboard` });
+    toast({ title: tr("Copied"), description: `${tag} copied to clipboard` });
   };
 
   if (isLoading || !template) {
@@ -132,39 +133,39 @@ export default function EmailTemplateEdit() {
             <CardContent className="p-6 space-y-5">
               <div className="space-y-1.5">
                 <Label className="text-sm font-semibold">
-                  <span className="text-red-500 mr-1">*</span>Template Title
+                  <span className="text-red-500 mr-1">*</span>{tr("Template Title")}
                 </Label>
                 <Input value={name} onChange={(e) => setName(e.target.value)} className="h-10" />
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-sm font-semibold">Subject</Label>
+                <Label className="text-sm font-semibold">{tr("Subject")}</Label>
                 <Input value={subject} onChange={(e) => setSubject(e.target.value)} className="h-10" />
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-sm font-semibold">From Name</Label>
+                <Label className="text-sm font-semibold">{tr("From Name")}</Label>
                 <Input value={fromName} onChange={(e) => setFromName(e.target.value)} className="h-10" />
               </div>
 
               <div className="flex items-center gap-6">
                 <div className="flex items-center space-x-2">
                   <Checkbox id="plaintext" checked={plaintext} onCheckedChange={(v) => setPlaintext(!!v)} />
-                  <label htmlFor="plaintext" className="text-sm cursor-pointer select-none">Send as Plaintext</label>
+                  <label htmlFor="plaintext" className="text-sm cursor-pointer select-none">{tr("Send as Plaintext")}</label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <Checkbox id="disabled" checked={disabled} onCheckedChange={(v) => setDisabled(!!v)} />
-                  <label htmlFor="disabled" className="text-sm cursor-pointer select-none">Disabled</label>
+                  <label htmlFor="disabled" className="text-sm cursor-pointer select-none">{tr("Disabled")}</label>
                 </div>
               </div>
 
               <div className="space-y-2 pt-2">
-                <Label className="text-sm font-bold">English</Label>
+                <Label className="text-sm font-bold">{tr("English")}</Label>
                 <Textarea
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   className="min-h-[280px] font-mono text-sm"
-                  placeholder="Email message body..."
+                  placeholder={tr("Email message body...")}
                 />
               </div>
 
@@ -175,7 +176,7 @@ export default function EmailTemplateEdit() {
                       <AccordionTrigger className="text-sm font-bold hover:no-underline py-3">{lang}</AccordionTrigger>
                       <AccordionContent className="space-y-3 pb-4">
                         <div className="space-y-1.5">
-                          <Label className="text-xs font-semibold">Subject</Label>
+                          <Label className="text-xs font-semibold">{tr("Subject")}</Label>
                           <Input
                             value={translations[lang]?.subject || ""}
                             onChange={(e) => setTranslation(lang, "subject", e.target.value)}
@@ -183,7 +184,7 @@ export default function EmailTemplateEdit() {
                           />
                         </div>
                         <div className="space-y-1.5">
-                          <Label className="text-xs font-semibold">Email message</Label>
+                          <Label className="text-xs font-semibold">{tr("Email message")}</Label>
                           <Textarea
                             value={translations[lang]?.message || ""}
                             onChange={(e) => setTranslation(lang, "message", e.target.value)}
@@ -201,9 +202,9 @@ export default function EmailTemplateEdit() {
           {/* Right column — merge fields reference */}
           <Card className="rounded-2xl border-border/50 shadow-sm sticky top-4">
             <CardContent className="p-6 space-y-5">
-              <h3 className="text-sm font-black text-foreground">Available merge fields</h3>
+              <h3 className="text-sm font-black text-foreground">{tr("Available merge fields")}</h3>
               <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800">
-                If ticket is imported with email piping and the contact does not exist in the CRM the fields won't be replaced.
+                {tr("If ticket is imported with email piping and the contact does not exist in the CRM the fields won't be replaced.")}
               </div>
               {mergeFieldGroups.map((group) => (
                 <div key={group.title} className="space-y-2">
@@ -214,7 +215,7 @@ export default function EmailTemplateEdit() {
                         key={f.tag}
                         onClick={() => copyTag(f.tag)}
                         className="w-full flex items-center justify-between gap-2 text-xs px-2 py-1.5 rounded-lg hover:bg-muted/40 transition-colors group text-left"
-                        title="Click to copy"
+                        title={tr("Click to copy")}
                       >
                         <span className="text-foreground">{f.label}</span>
                         <span className="flex items-center gap-1 text-primary font-mono">
@@ -238,7 +239,7 @@ export default function EmailTemplateEdit() {
           className="rounded-xl px-8 h-11 font-bold shadow-2xl bg-slate-900 hover:bg-slate-800 text-white"
         >
           {updateMutation.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
-          Save
+          {tr("Save")}
         </Button>
       </div>
     </DashboardLayout>

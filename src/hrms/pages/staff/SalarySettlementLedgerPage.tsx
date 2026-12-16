@@ -27,6 +27,7 @@ import { staffService } from "@/hrms/services/staffService";
 import { toast } from "@/hrms/components/ui/use-toast";
 import { useConfirm } from "@/hrms/contexts/ConfirmContext";
 import { cn } from "@/hrms/lib/utils";
+import { tr } from "@/lib/i18nText";
 
 // managingCompanyId / employeeId come back populated (objects) from list/history reads
 const companyName = (val: string | { _id: string; name: string } | undefined) =>
@@ -76,7 +77,7 @@ const SalarySettlementLedgerPage = () => {
       setCompanies(companiesData);
       setEmployees(employeesData);
     } catch (error) {
-      toast({ title: "Error", description: "Failed to load data", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Failed to load data"), variant: "destructive" });
     } finally {
       setIsLoading(false);
     }
@@ -131,20 +132,20 @@ const SalarySettlementLedgerPage = () => {
 
   const handleAddToSettlement = async () => {
     if (!addEmployeeId) {
-      toast({ title: "Error", description: "Select an employee"});
+      toast({ title: tr("Error"), description: tr("Select an employee")});
       return;
     }
 
     setIsCalculating(true);
     try {
       await salarySettlementService.calculateEstimate(addEmployeeId, Number(month), Number(year));
-      toast({ title: "Success", description: "Settlement estimate calculated" });
+      toast({ title: tr("Success"), description: tr("Settlement estimate calculated") });
       setIsAddOpen(false);
       setAddEmployeeId("");
       await loadData();
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error?.message || "Failed to calculate estimate",
         variant: "destructive",
       });
@@ -157,12 +158,12 @@ const SalarySettlementLedgerPage = () => {
     setIsSaving(true);
     try {
       await salarySettlementService.setBrandSlipAmount(id, amount);
-      toast({ title: "Success", description: "Brand slip amount updated" });
+      toast({ title: tr("Success"), description: tr("Brand slip amount updated") });
       setEditingId(null);
       await loadData();
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error?.message || "Failed to update",
         variant: "destructive",
       });
@@ -189,11 +190,11 @@ const SalarySettlementLedgerPage = () => {
 
     try {
       await salarySettlementService.markSettled(id);
-      toast({ title: "Success", description: "Settlement marked as settled" });
+      toast({ title: tr("Success"), description: tr("Settlement marked as settled") });
       await loadData();
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error?.message || "Failed to mark settled",
         variant: "destructive",
       });
@@ -215,11 +216,11 @@ const SalarySettlementLedgerPage = () => {
 
     try {
       await salarySettlementService.remove(id, isSettled);
-      toast({ title: "Deleted", description: "Settlement record removed" });
+      toast({ title: tr("Deleted"), description: tr("Settlement record removed") });
       await loadData();
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error?.message || "Failed to delete record",
         variant: "destructive",
       });
@@ -228,7 +229,7 @@ const SalarySettlementLedgerPage = () => {
 
   const handleExportExcel = () => {
     if (!settlements.length) {
-      toast({ title: "Error", description: "No data to export", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("No data to export"), variant: "destructive" });
       return;
     }
 
@@ -259,7 +260,7 @@ const SalarySettlementLedgerPage = () => {
       ws["!cols"] = colWidths;
       XLSX.writeFile(wb, `Salary_Settlements_${month}_${year}.xlsx`);
     } catch (error) {
-      toast({ title: "Error", description: "Export failed", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Export failed"), variant: "destructive" });
     }
   };
 
@@ -267,15 +268,15 @@ const SalarySettlementLedgerPage = () => {
     <div className="space-y-6 p-4 md:p-6">
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Salary Settlement Ledger</h1>
-          <p className="text-sm text-muted-foreground">Track employee↔Company salary settlements</p>
+          <h1 className="text-2xl font-bold">{tr("Salary Settlement Ledger")}</h1>
+          <p className="text-sm text-muted-foreground">{tr("Track employee↔Company salary settlements")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button onClick={() => setIsAddOpen(true)} className="rounded-md gradient-primary text-white border-0 shadow-sm hover:opacity-95 font-medium text-xs h-9 px-4 flex items-center gap-2">
-            <Plus className="h-4 w-4" /> Add to Settlement
+            <Plus className="h-4 w-4" /> {tr("Add to Settlement")}
           </Button>
           <Button onClick={handleExportExcel} variant="outline" className="rounded-md h-9 px-4 font-medium border-slate-200 bg-white shadow-sm hover:bg-primary/5 hover:border-primary/40 hover:text-primary transition-all flex items-center gap-2">
-            <FileSpreadsheet className="h-4 w-4" /> Export Excel
+            <FileSpreadsheet className="h-4 w-4" /> {tr("Export Excel")}
           </Button>
         </div>
       </div>
@@ -287,7 +288,7 @@ const SalarySettlementLedgerPage = () => {
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">
-                  Employee → Company Incoming
+                  {tr("Employee → Company Incoming")}
                 </p>
                 <p className="text-3xl font-bold text-blue-700">
                   ₹{summary.totalEmployeeToGE.toLocaleString("en-IN")}
@@ -303,7 +304,7 @@ const SalarySettlementLedgerPage = () => {
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">
-                  Company → Employee Outgoing
+                  {tr("Company → Employee Outgoing")}
                 </p>
                 <p className="text-3xl font-bold text-emerald-700">
                   ₹{summary.totalGEToEmployee.toLocaleString("en-IN")}
@@ -319,7 +320,7 @@ const SalarySettlementLedgerPage = () => {
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">
-                  Net Settlement
+                  {tr("Net Settlement")}
                 </p>
                 <p className={cn(
                   "text-3xl font-bold",
@@ -336,12 +337,12 @@ const SalarySettlementLedgerPage = () => {
       {/* Filters */}
       <Card className="border-slate-200 bg-white shadow-sm">
         <CardHeader className="py-4 border-b">
-          <CardTitle className="text-base">Filters</CardTitle>
+          <CardTitle className="text-base">{tr("Filters")}</CardTitle>
         </CardHeader>
         <CardContent className="pt-4">
           <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
             <div>
-              <label className="text-xs font-bold text-muted-foreground block mb-1">Month</label>
+              <label className="text-xs font-bold text-muted-foreground block mb-1">{tr("Month")}</label>
               <Input
                 type="number"
                 min="1"
@@ -352,7 +353,7 @@ const SalarySettlementLedgerPage = () => {
               />
             </div>
             <div>
-              <label className="text-xs font-bold text-muted-foreground block mb-1">Year</label>
+              <label className="text-xs font-bold text-muted-foreground block mb-1">{tr("Year")}</label>
               <Input
                 type="number"
                 value={year}
@@ -361,13 +362,13 @@ const SalarySettlementLedgerPage = () => {
               />
             </div>
             <div>
-              <label className="text-xs font-bold text-muted-foreground block mb-1">Company</label>
+              <label className="text-xs font-bold text-muted-foreground block mb-1">{tr("Company")}</label>
               <Select value={managingCompanyId} onValueChange={setManagingCompanyId}>
                 <SelectTrigger className="h-9 text-sm rounded-lg">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Companies</SelectItem>
+                  <SelectItem value="all">{tr("All Companies")}</SelectItem>
                   {companies.map((c) => (
                     <SelectItem key={c._id || c.id} value={c._id || c.id || ""}>
                       {c.name}
@@ -377,30 +378,30 @@ const SalarySettlementLedgerPage = () => {
               </Select>
             </div>
             <div>
-              <label className="text-xs font-bold text-muted-foreground block mb-1">Status</label>
+              <label className="text-xs font-bold text-muted-foreground block mb-1">{tr("Status")}</label>
               <Select value={status} onValueChange={setStatus}>
                 <SelectTrigger className="h-9 text-sm rounded-lg">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="pending_slip">Pending Slip</SelectItem>
-                  <SelectItem value="pending_settlement">Pending Settlement</SelectItem>
-                  <SelectItem value="settled">Settled</SelectItem>
+                  <SelectItem value="all">{tr("All Status")}</SelectItem>
+                  <SelectItem value="pending_slip">{tr("Pending Slip")}</SelectItem>
+                  <SelectItem value="pending_settlement">{tr("Pending Settlement")}</SelectItem>
+                  <SelectItem value="settled">{tr("Settled")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div>
-              <label className="text-xs font-bold text-muted-foreground block mb-1">Direction</label>
+              <label className="text-xs font-bold text-muted-foreground block mb-1">{tr("Direction")}</label>
               <Select value={direction} onValueChange={setDirection}>
                 <SelectTrigger className="h-9 text-sm rounded-lg">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Directions</SelectItem>
-                  <SelectItem value="employee_to_ge">Employee → Company</SelectItem>
-                  <SelectItem value="ge_to_employee">Company → Employee</SelectItem>
-                  <SelectItem value="none">None</SelectItem>
+                  <SelectItem value="all">{tr("All Directions")}</SelectItem>
+                  <SelectItem value="employee_to_ge">{tr("Employee → Company")}</SelectItem>
+                  <SelectItem value="ge_to_employee">{tr("Company → Employee")}</SelectItem>
+                  <SelectItem value="none">{tr("None")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -411,7 +412,7 @@ const SalarySettlementLedgerPage = () => {
       {/* Table */}
       <TableContainer>
         <CardHeader className="py-4 border-b">
-          <CardTitle className="text-base">Settlements ({settlements.length})</CardTitle>
+          <CardTitle className="text-base">{tr("Settlements (")}{settlements.length})</CardTitle>
         </CardHeader>
         <div>
           {isLoading ? (
@@ -424,21 +425,21 @@ const SalarySettlementLedgerPage = () => {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="text-left">Employee</TableHead>
-                  <TableHead className="text-left">Company</TableHead>
-                  <TableHead className="text-right">Decided</TableHead>
-                  <TableHead className="text-right">Est.</TableHead>
-                  <TableHead className="text-right">Brand Slip</TableHead>
-                  <TableHead className="text-right">Settlement</TableHead>
-                  <TableHead className="text-center">Direction</TableHead>
-                  <TableHead className="text-center">Status</TableHead>
-                  <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
+                  <TableHead className="text-left">{tr("Employee")}</TableHead>
+                  <TableHead className="text-left">{tr("Company")}</TableHead>
+                  <TableHead className="text-right">{tr("Decided")}</TableHead>
+                  <TableHead className="text-right">{tr("Est.")}</TableHead>
+                  <TableHead className="text-right">{tr("Brand Slip")}</TableHead>
+                  <TableHead className="text-right">{tr("Settlement")}</TableHead>
+                  <TableHead className="text-center">{tr("Direction")}</TableHead>
+                  <TableHead className="text-center">{tr("Status")}</TableHead>
+                  <TableHead className={STICKY_ACTION_HEAD}>{tr("Actions")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {settlements.length === 0 && (
                   <TableEmpty colSpan={9}>
-                    No settlements found. Click "Add to Settlement" to calculate one for an employee.
+                    {tr("No settlements found. Click \"Add to Settlement\" to calculate one for an employee.")}
                   </TableEmpty>
                 )}
                 {settlements.map((s) => {
@@ -453,7 +454,7 @@ const SalarySettlementLedgerPage = () => {
                       <TableCell className="text-right font-semibold">₹{s.decidedSalary.toLocaleString("en-IN")}</TableCell>
                       <TableCell className="text-right">
                         {s.flags?.noTargetSet ? (
-                          <span className="text-amber-600 font-semibold">No target</span>
+                          <span className="text-amber-600 font-semibold">{tr("No target")}</span>
                         ) : (
                           s.computedActualSalary ? `₹${s.computedActualSalary.toLocaleString("en-IN")}` : "—"
                         )}
@@ -551,7 +552,7 @@ const SalarySettlementLedgerPage = () => {
                               disabled={isSaving || editValue === null}
                               className="h-7 text-xs"
                             >
-                              Save
+                              {tr("Save")}
                             </Button>
                             <Button
                               size="sm"
@@ -559,7 +560,7 @@ const SalarySettlementLedgerPage = () => {
                               onClick={() => setEditingId(null)}
                               className="h-7 text-xs text-slate-400"
                             >
-                              Cancel
+                              {tr("Cancel")}
                             </Button>
                           </>
                         ) : (
@@ -572,7 +573,7 @@ const SalarySettlementLedgerPage = () => {
                                 disabled={s.brandSlipAmount === null || s.brandSlipAmount === undefined}
                                 className="h-7 text-xs text-emerald-600"
                               >
-                                Settle
+                                {tr("Settle")}
                               </Button>
                             )}
                             <Button
@@ -600,25 +601,24 @@ const SalarySettlementLedgerPage = () => {
       <Dialog open={isAddOpen} onOpenChange={(open) => (open ? setIsAddOpen(true) : closeAddDialog())}>
         <DialogContent className="rounded-2xl max-w-sm">
           <DialogHeader>
-            <DialogTitle>Add to Settlement</DialogTitle>
+            <DialogTitle>{tr("Add to Settlement")}</DialogTitle>
             <DialogDescription>
-              Calculate a settlement estimate for {month}/{year}
+              {tr("Calculate a settlement estimate for")} {month}/{year}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 pt-2">
             <div>
               <label className="text-xs font-bold text-muted-foreground uppercase mb-2 block">
-                <span className="text-red-500 mr-1">*</span>Employee (branch-managed only)
+                <span className="text-red-500 mr-1">*</span>{tr("Employee (branch-managed only)")}
               </label>
               <Select value={addEmployeeId} onValueChange={setAddEmployeeId}>
                 <SelectTrigger className="h-10 rounded-lg">
-                  <SelectValue placeholder="Select employee" />
+                  <SelectValue placeholder={tr("Select employee")} />
                 </SelectTrigger>
                 <SelectContent>
                   {eligibleEmployees.length === 0 ? (
                     <div className="px-3 py-2 text-xs text-muted-foreground">
-                      No eligible employees for this period — assign "Branch Managed" +
-                      a Managing Company on the staff form first.
+                      {tr("No eligible employees for this period — assign \"Branch Managed\" + a Managing Company on the staff form first.")}
                     </div>
                   ) : (
                     eligibleEmployees.map((e: any) => (
@@ -637,7 +637,7 @@ const SalarySettlementLedgerPage = () => {
                 onClick={closeAddDialog}
                 disabled={isCalculating}
               >
-                Cancel
+                {tr("Cancel")}
               </Button>
               <Button
                 className="flex-1 rounded-lg"

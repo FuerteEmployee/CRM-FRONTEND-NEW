@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
 import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
+import { tr } from "@/lib/i18nText";
 
 export default function SetupEstimateRequestFormFields() {
   const navigate = useNavigate();
@@ -37,7 +38,7 @@ export default function SetupEstimateRequestFormFields() {
     mutationFn: (id: string) => estimateService.deleteEstimateRequestForm(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["estimate-request-forms"] });
-      toast.success("Form deleted successfully");
+      toast.success(tr("Form deleted successfully"));
     },
   });
 
@@ -52,12 +53,12 @@ export default function SetupEstimateRequestFormFields() {
       <div className="p-6 space-y-6">
         <div className="flex justify-between items-center">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Estimate Request Forms</h1>
-            <p className="text-slate-500">Manage your public estimate request forms</p>
+            <h1 className="text-2xl font-bold text-slate-900">{tr("Estimate Request Forms")}</h1>
+            <p className="text-slate-500">{tr("Manage your public estimate request forms")}</p>
           </div>
           <Button onClick={() => navigate("new")} className="gap-2">
             <Plus className="h-4 w-4" />
-            New Form
+            {tr("New Form")}
           </Button>
         </div>
 
@@ -65,9 +66,9 @@ export default function SetupEstimateRequestFormFields() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Form Name</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
+                  <TableHead>{tr("Form Name")}</TableHead>
+                  <TableHead>{tr("Status")}</TableHead>
+                  <TableHead className={STICKY_ACTION_HEAD}>{tr("Actions")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -78,7 +79,7 @@ export default function SetupEstimateRequestFormFields() {
                     </TableCell>
                   </TableRow>
                 ) : forms.length === 0 ? (
-                  <TableEmpty colSpan={3}>No forms found. Create your first form to get started.</TableEmpty>
+                  <TableEmpty colSpan={3}>{tr("No forms found. Create your first form to get started.")}</TableEmpty>
                 ) : (
                   forms.map((form: any) => (
                     <TableRow key={form._id}>

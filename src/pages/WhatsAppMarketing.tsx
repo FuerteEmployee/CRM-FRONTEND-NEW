@@ -17,6 +17,7 @@ import { CampaignForm } from "@/components/whatsapp/CampaignForm";
 import { TemplateConditionsPanel } from "@/components/whatsapp/TemplateConditionsPanel";
 import { WhatsAppChat } from "@/components/whatsapp/WhatsAppChat";
 import { WhatsAppLogs } from "@/components/whatsapp/WhatsAppLogs";
+import { tr } from "@/lib/i18nText";
 
 const AUDIENCE_LABELS: Record<string, string> = {
   leads: "Leads (filter)",
@@ -63,10 +64,10 @@ function CampaignsTab({ onOpenLogs }: { onOpenLogs: (status: string) => void }) 
   const triggerMutation = useMutation({
     mutationFn: (id: string) => whatsappCampaignService.triggerCampaign(id),
     onSuccess: () => {
-      toast({ title: "Campaign triggered" });
+      toast({ title: tr("Campaign triggered") });
       queryClient.invalidateQueries({ queryKey: ["whatsapp-campaigns"] });
     },
-    onError: (err: any) => toast({ title: "Trigger failed", description: err.message, variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Trigger failed"), description: err.message, variant: "destructive" }),
   });
 
   // Sends are real WhatsApp messages, so always show who will get them first.
@@ -89,7 +90,7 @@ function CampaignsTab({ onOpenLogs }: { onOpenLogs: (status: string) => void }) 
     }
     const who = count === null ? "its audience" : `${count} ${count === 1 ? "person" : "people"}`;
     if (count === 0) {
-      toast({ title: "Nobody to send to", description: "This campaign's audience has no valid numbers.", variant: "destructive" });
+      toast({ title: tr("Nobody to send to"), description: tr("This campaign's audience has no valid numbers."), variant: "destructive" });
       return;
     }
     if (window.confirm(`Send "${c.name}" to ${who} now?`)) triggerMutation.mutate(c._id);
@@ -103,16 +104,16 @@ function CampaignsTab({ onOpenLogs }: { onOpenLogs: (status: string) => void }) 
   const resetMutation = useMutation({
     mutationFn: (id: string) => whatsappCampaignService.resetCampaign(id),
     onSuccess: () => {
-      toast({ title: "Campaign reset", description: "You can edit or trigger it again." });
+      toast({ title: tr("Campaign reset"), description: tr("You can edit or trigger it again.") });
       queryClient.invalidateQueries({ queryKey: ["whatsapp-campaigns"] });
     },
-    onError: (err: any) => toast({ title: "Reset failed", description: err.message, variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Reset failed"), description: err.message, variant: "destructive" }),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => whatsappCampaignService.deleteCampaign(id),
     onSuccess: () => {
-      toast({ title: "Campaign deleted" });
+      toast({ title: tr("Campaign deleted") });
       queryClient.invalidateQueries({ queryKey: ["whatsapp-campaigns"] });
     },
   });
@@ -121,22 +122,22 @@ function CampaignsTab({ onOpenLogs }: { onOpenLogs: (status: string) => void }) 
     <div className="space-y-4">
       {funnel && (
         <div className="grid grid-cols-4 gap-4">
-          <Card className="cursor-pointer transition-colors hover:border-primary/50 hover:bg-muted/40" title="Show all sent messages" onClick={() => onOpenLogs("all")}><CardContent className="py-4"><div className="text-2xl font-semibold">{funnel.sent + funnel.delivered + funnel.read + funnel.failed}</div><div className="text-xs text-muted-foreground">Total Sent</div></CardContent></Card>
-          <Card className="cursor-pointer transition-colors hover:border-primary/50 hover:bg-muted/40" title="Show delivered messages" onClick={() => onOpenLogs("Delivered")}><CardContent className="py-4"><div className="text-2xl font-semibold">{funnel.delivered + funnel.read}</div><div className="text-xs text-muted-foreground">Delivered ({funnel.deliveredRate}%)</div></CardContent></Card>
-          <Card className="cursor-pointer transition-colors hover:border-primary/50 hover:bg-muted/40" title="Show read messages" onClick={() => onOpenLogs("Read")}><CardContent className="py-4"><div className="text-2xl font-semibold">{funnel.read}</div><div className="text-xs text-muted-foreground">Read ({funnel.readRate}%)</div></CardContent></Card>
-          <Card className="cursor-pointer transition-colors hover:border-primary/50 hover:bg-muted/40" title="Show failed messages and their reasons" onClick={() => onOpenLogs("Failed")}><CardContent className="py-4"><div className="text-2xl font-semibold text-red-600">{funnel.failed}</div><div className="text-xs text-muted-foreground">Failed</div></CardContent></Card>
+          <Card className="cursor-pointer transition-colors hover:border-primary/50 hover:bg-muted/40" title="Show all sent messages" onClick={() => onOpenLogs("all")}><CardContent className="py-4"><div className="text-2xl font-semibold">{funnel.sent + funnel.delivered + funnel.read + funnel.failed}</div><div className="text-xs text-muted-foreground">{tr("Total Sent")}</div></CardContent></Card>
+          <Card className="cursor-pointer transition-colors hover:border-primary/50 hover:bg-muted/40" title="Show delivered messages" onClick={() => onOpenLogs("Delivered")}><CardContent className="py-4"><div className="text-2xl font-semibold">{funnel.delivered + funnel.read}</div><div className="text-xs text-muted-foreground">{tr("Delivered (")}{funnel.deliveredRate}%)</div></CardContent></Card>
+          <Card className="cursor-pointer transition-colors hover:border-primary/50 hover:bg-muted/40" title="Show read messages" onClick={() => onOpenLogs("Read")}><CardContent className="py-4"><div className="text-2xl font-semibold">{funnel.read}</div><div className="text-xs text-muted-foreground">{tr("Read (")}{funnel.readRate}%)</div></CardContent></Card>
+          <Card className="cursor-pointer transition-colors hover:border-primary/50 hover:bg-muted/40" title="Show failed messages and their reasons" onClick={() => onOpenLogs("Failed")}><CardContent className="py-4"><div className="text-2xl font-semibold text-red-600">{funnel.failed}</div><div className="text-xs text-muted-foreground">{tr("Failed")}</div></CardContent></Card>
         </div>
       )}
 
       <div className="flex justify-end">
         <Button size="sm" onClick={() => { setEditing(null); setFormOpen(true); }}>
-          <Plus className="h-4 w-4 mr-1" /> New Campaign
+          <Plus className="h-4 w-4 mr-1" /> {tr("New Campaign")}
         </Button>
       </div>
 
       <div className="space-y-2">
         {campaigns.length === 0 ? (
-          <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">No campaigns yet</CardContent></Card>
+          <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">{tr("No campaigns yet")}</CardContent></Card>
         ) : (
           campaigns.map((c: any) => (
             <Card key={c._id}>
@@ -144,10 +145,10 @@ function CampaignsTab({ onOpenLogs }: { onOpenLogs: (status: string) => void }) 
                 <div>
                   <div className="font-medium flex items-center gap-2">
                     {c.name}
-                    {c.recurring && <Badge variant="outline">Monthly</Badge>}
+                    {c.recurring && <Badge variant="outline">{tr("Monthly")}</Badge>}
                   </div>
                   <div className="text-xs text-muted-foreground">
-                    {c.template_id} · {AUDIENCE_LABELS[c.audience_source] || "Leads"} · Sent {c.sent_count || 0}
+                    {c.template_id} · {AUDIENCE_LABELS[c.audience_source] || "Leads"} {tr("· Sent")} {c.sent_count || 0}
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
@@ -155,7 +156,7 @@ function CampaignsTab({ onOpenLogs }: { onOpenLogs: (status: string) => void }) 
                   {c.status === "InProgress" ? (
                     <>
                       <Button variant="outline" size="sm" onClick={() => stopMutation.mutate(c._id)}>
-                        <Square className="h-3.5 w-3.5 mr-1" /> Stop
+                        <Square className="h-3.5 w-3.5 mr-1" /> {tr("Stop")}
                       </Button>
                       <Button
                         variant="ghost"
@@ -163,7 +164,7 @@ function CampaignsTab({ onOpenLogs }: { onOpenLogs: (status: string) => void }) 
                         title="Use only if this campaign is stuck (e.g. after a server restart)"
                         onClick={() => window.confirm("Reset this campaign? Use this only if it is stuck in InProgress.") && resetMutation.mutate(c._id)}
                       >
-                        Reset
+                        {tr("Reset")}
                       </Button>
                     </>
                   ) : (
@@ -203,21 +204,21 @@ const WhatsAppMarketing = () => {
       <div className="p-6 space-y-4">
         <div>
           <h1 className="text-2xl font-semibold flex items-center gap-2">
-            <MessageCircle className="h-6 w-6 text-emerald-600" /> WhatsApp Marketing
+            <MessageCircle className="h-6 w-6 text-emerald-600" /> {tr("WhatsApp Marketing")}
           </h1>
-          <p className="text-sm text-muted-foreground">Campaigns, conversations and delivery tracking over WhatsApp Business Cloud API.</p>
+          <p className="text-sm text-muted-foreground">{tr("Campaigns, conversations and delivery tracking over WhatsApp Business Cloud API.")}</p>
         </div>
 
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList>
-            <TabsTrigger value="campaigns">Campaigns</TabsTrigger>
-            <TabsTrigger value="templates">Templates</TabsTrigger>
+            <TabsTrigger value="campaigns">{tr("Campaigns")}</TabsTrigger>
+            <TabsTrigger value="templates">{tr("Templates")}</TabsTrigger>
             <TabsTrigger value="inbox">
-              Inbox {unreadCount > 0 && <Badge variant="destructive" className="ml-1.5">{unreadCount}</Badge>}
+              {tr("Inbox")} {unreadCount > 0 && <Badge variant="destructive" className="ml-1.5">{unreadCount}</Badge>}
             </TabsTrigger>
-            <TabsTrigger value="logs">Sent Messages</TabsTrigger>
-            <TabsTrigger value="conditions">Audience Rules</TabsTrigger>
-            <TabsTrigger value="connect">Connect</TabsTrigger>
+            <TabsTrigger value="logs">{tr("Sent Messages")}</TabsTrigger>
+            <TabsTrigger value="conditions">{tr("Audience Rules")}</TabsTrigger>
+            <TabsTrigger value="connect">{tr("Connect")}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="campaigns"><CampaignsTab onOpenLogs={openLogs} /></TabsContent>

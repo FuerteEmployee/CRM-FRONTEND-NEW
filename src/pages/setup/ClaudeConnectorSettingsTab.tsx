@@ -17,6 +17,7 @@ import {
 import { Bot, Copy, Loader2, Unplug } from "lucide-react";
 import { toast } from "sonner";
 import { claudeConnectorService } from "@/api/services/claudeConnector.service";
+import { tr } from "@/lib/i18nText";
 
 interface Connection {
   id: string;
@@ -65,7 +66,7 @@ export function ClaudeConnectorSettingsTab() {
   const revokeOne = async (id: string) => {
     try {
       await claudeConnectorService.revokeConnection(id);
-      toast.success("Disconnected");
+      toast.success(tr("Disconnected"));
       await refresh();
     } catch (err: any) {
       toast.error(err.message || "Couldn't disconnect");
@@ -88,9 +89,9 @@ export function ClaudeConnectorSettingsTab() {
     if (!data?.mcp_url) return;
     try {
       await navigator.clipboard.writeText(data.mcp_url);
-      toast.success("Connector URL copied");
+      toast.success(tr("Connector URL copied"));
     } catch {
-      toast.error("Couldn't copy. Select the URL and copy it manually.");
+      toast.error(tr("Couldn't copy. Select the URL and copy it manually."));
     }
   };
 
@@ -100,43 +101,42 @@ export function ClaudeConnectorSettingsTab() {
         <CardHeader className="border-b bg-muted/30">
           <div className="flex items-center gap-2">
             <Bot className="h-5 w-5 text-primary" />
-            <CardTitle className="text-lg">Claude Connector</CardTitle>
+            <CardTitle className="text-lg">{tr("Claude Connector")}</CardTitle>
           </div>
           <p className="text-sm text-muted-foreground">
-            Lets your staff use the CRM from Claude (claude.ai). Each person signs in with their own CRM account, and Claude can only see and change what
-            their role allows. Invoices, payments and other money records are read-only through Claude.
+            {tr("Lets your staff use the CRM from Claude (claude.ai). Each person signs in with their own CRM account, and Claude can only see and change what their role allows. Invoices, payments and other money records are read-only through Claude.")}
           </p>
         </CardHeader>
         <CardContent className="p-6 space-y-6">
           {isLoading ? (
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" /> Loading…
+              <Loader2 className="h-4 w-4 animate-spin" /> {tr("Loading…")}
             </div>
           ) : error ? (
-            <p className="text-sm text-destructive">Couldn't load the connector status. Only company admins can manage it.</p>
+            <p className="text-sm text-destructive">{tr("Couldn't load the connector status. Only company admins can manage it.")}</p>
           ) : !data?.mcp_url ? (
             <p className="text-sm text-muted-foreground">
-              The Claude connector isn't set up on this server yet (MCP_PUBLIC_URL is not configured). Please contact support.
+              {tr("The Claude connector isn't set up on this server yet (MCP_PUBLIC_URL is not configured). Please contact support.")}
             </p>
           ) : (
             <>
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <p className="font-semibold">Allow Claude for this company</p>
-                  <p className="text-sm text-muted-foreground">Switching this off disconnects every Claude connection immediately.</p>
+                  <p className="font-semibold">{tr("Allow Claude for this company")}</p>
+                  <p className="text-sm text-muted-foreground">{tr("Switching this off disconnects every Claude connection immediately.")}</p>
                 </div>
-                <Switch checked={data.enabled} disabled={saving} onCheckedChange={toggle} aria-label="Allow Claude for this company" />
+                <Switch checked={data.enabled} disabled={saving} onCheckedChange={toggle} aria-label={tr("Allow Claude for this company")} />
               </div>
 
               <div className="space-y-2">
-                <p className="font-semibold">Connector URL</p>
+                <p className="font-semibold">{tr("Connector URL")}</p>
                 <p className="text-sm text-muted-foreground">
-                  In Claude, open Settings → Connectors → Add custom connector and paste this URL.
+                  {tr("In Claude, open Settings → Connectors → Add custom connector and paste this URL.")}
                 </p>
                 <div className="flex gap-2">
                   <code className="flex-1 min-w-0 truncate rounded-md border bg-muted/40 px-3 py-2 text-sm">{data.mcp_url}</code>
                   <Button variant="outline" size="sm" onClick={copyUrl}>
-                    <Copy className="h-4 w-4 mr-1" /> Copy
+                    <Copy className="h-4 w-4 mr-1" /> {tr("Copy")}
                   </Button>
                 </div>
               </div>
@@ -149,25 +149,25 @@ export function ClaudeConnectorSettingsTab() {
         <Card className="border shadow-sm">
           <CardHeader className="border-b bg-muted/30">
             <div className="flex items-center justify-between gap-4">
-              <CardTitle className="text-lg">Connected staff</CardTitle>
+              <CardTitle className="text-lg">{tr("Connected staff")}</CardTitle>
               <Button variant="destructive" size="sm" disabled={!data.connections.length} onClick={() => setConfirmRevokeAll(true)}>
-                <Unplug className="h-4 w-4 mr-1" /> Disconnect everyone
+                <Unplug className="h-4 w-4 mr-1" /> {tr("Disconnect everyone")}
               </Button>
             </div>
           </CardHeader>
           <CardContent className="p-0">
             {data.connections.length === 0 ? (
-              <p className="p-6 text-sm text-muted-foreground">Nobody has connected Claude yet.</p>
+              <p className="p-6 text-sm text-muted-foreground">{tr("Nobody has connected Claude yet.")}</p>
             ) : (
               <TableContainer>
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Staff</TableHead>
-                      <TableHead>App</TableHead>
-                      <TableHead>Connected</TableHead>
-                      <TableHead>Last used</TableHead>
-                      <TableHead className={STICKY_ACTION_HEAD}>Action</TableHead>
+                      <TableHead>{tr("Staff")}</TableHead>
+                      <TableHead>{tr("App")}</TableHead>
+                      <TableHead>{tr("Connected")}</TableHead>
+                      <TableHead>{tr("Last used")}</TableHead>
+                      <TableHead className={STICKY_ACTION_HEAD}>{tr("Action")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -182,7 +182,7 @@ export function ClaudeConnectorSettingsTab() {
                         <TableCell>{formatDate(c.last_used_at)}</TableCell>
                         <TableCell className={STICKY_ACTION_CELL}>
                           <Button variant="outline" size="sm" onClick={() => revokeOne(c.id)}>
-                            Disconnect
+                            {tr("Disconnect")}
                           </Button>
                         </TableCell>
                       </TableRow>
@@ -198,15 +198,14 @@ export function ClaudeConnectorSettingsTab() {
       <AlertDialog open={confirmRevokeAll} onOpenChange={setConfirmRevokeAll}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Disconnect everyone from Claude?</AlertDialogTitle>
+            <AlertDialogTitle>{tr("Disconnect everyone from Claude?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              Every staff member's Claude connection to this CRM stops working right away. They can sign in again from Claude while the connector is
-              switched on.
+              {tr("Every staff member's Claude connection to this CRM stops working right away. They can sign in again from Claude while the connector is switched on.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={revokeAll}>Disconnect everyone</AlertDialogAction>
+            <AlertDialogCancel>{tr("Cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={revokeAll}>{tr("Disconnect everyone")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

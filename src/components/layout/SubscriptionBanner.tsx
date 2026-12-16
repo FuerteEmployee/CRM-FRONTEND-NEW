@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { usePermissionContext } from "@/context/PermissionContext";
 import { bannerWarningDays, getDaysLeft, graceDaysLeft } from "@/lib/tenantExpiry";
+import { tr } from "@/lib/i18nText";
 
 // "Plan expiring soon" banner shown on every CRM page. It starts showing the
 // number of days before expiry that Super Admin set on the plan
@@ -47,7 +48,7 @@ export function SubscriptionBanner() {
       </div>
       {isAdmin && (
         <Button size="sm" onClick={() => navigate("/admin/pricing")} className="gap-2 self-start md:self-auto">
-          Renew Plan <ArrowRight className="h-4 w-4" />
+          {tr("Renew Plan")} <ArrowRight className="h-4 w-4" />
         </Button>
       )}
     </div>

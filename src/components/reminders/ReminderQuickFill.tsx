@@ -1,6 +1,7 @@
 import { Clock, MessageSquareText } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { quickTimeToDate, toLocalInputValue, useReminderSettings } from "@/lib/reminderSettings";
+import { tr } from "@/lib/i18nText";
 
 // Pieces every "Set Reminder" form shares, filled from Setup > Settings > Reminders.
 
@@ -9,7 +10,7 @@ export function ReminderQuickTimes({ onPick }: { onPick: (localValue: string) =>
   const { quickTimes } = useReminderSettings();
   if (quickTimes.length === 0) return null;
   return (
-    <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick reminder times">
+    <div className="flex flex-wrap gap-1.5" role="group" aria-label={tr("Quick reminder times")}>
       {quickTimes.map((q, i) => (
         <button
           key={`${q.label}-${i}`}
@@ -31,9 +32,9 @@ export function ReminderReadyText({ onPick }: { onPick: (text: string) => void }
   if (texts.length === 0) return null;
   return (
     <Select value="" onValueChange={(v) => onPick(texts[Number(v)] ?? "")}>
-      <SelectTrigger className="h-8 w-auto gap-1.5 rounded-lg text-xs" aria-label="Ready text">
+      <SelectTrigger className="h-8 w-auto gap-1.5 rounded-lg text-xs" aria-label={tr("Ready text")}>
         <MessageSquareText className="h-3.5 w-3.5 text-primary" />
-        <SelectValue placeholder="Ready text" />
+        <SelectValue placeholder={tr("Ready text")} />
       </SelectTrigger>
       <SelectContent>
         {texts.map((t, i) => (

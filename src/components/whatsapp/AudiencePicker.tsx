@@ -8,6 +8,7 @@ import { customerService } from "@/api/services/customer.service";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
+import { tr } from "@/lib/i18nText";
 
 interface Props {
   kind: "leads" | "customers";
@@ -80,7 +81,7 @@ export function AudiencePicker({ kind, selected, onChange }: Props) {
           <strong className="text-foreground">{selected.length}</strong> selected
           {selected.length > 0 && (
             <button type="button" className="ml-2 hover:underline" onClick={() => onChange([])}>
-              Clear
+              {tr("Clear")}
             </button>
           )}
         </span>
@@ -88,7 +89,7 @@ export function AudiencePicker({ kind, selected, onChange }: Props) {
 
       <div className="max-h-56 overflow-y-auto">
         {rows.length === 0 && !isFetching && (
-          <p className="text-sm text-muted-foreground text-center py-6">No {kind} found</p>
+          <p className="text-sm text-muted-foreground text-center py-6">{tr("No")} {kind} found</p>
         )}
         {rows.map((r) => {
           const hasPhone = String(r.phonenumber || "").replace(/\D/g, "").length >= 10;
@@ -108,13 +109,13 @@ export function AudiencePicker({ kind, selected, onChange }: Props) {
       {pages > 1 && (
         <div className="flex items-center justify-between px-3 py-1.5 border-t text-xs text-muted-foreground">
           <Button type="button" variant="ghost" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-            Prev
+            {tr("Prev")}
           </Button>
           <span>
-            Page {page} / {pages} · {total} {kind}
+            {tr("Page")} {page} / {pages} · {total} {kind}
           </span>
           <Button type="button" variant="ghost" size="sm" disabled={page >= pages} onClick={() => setPage(page + 1)}>
-            Next
+            {tr("Next")}
           </Button>
         </div>
       )}

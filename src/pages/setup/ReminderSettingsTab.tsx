@@ -19,6 +19,7 @@ import {
   type QuickTime,
   type QuickTimeUnit,
 } from "@/lib/reminderSettings";
+import { tr } from "@/lib/i18nText";
 
 // Setup > Settings > Other > Reminders. Saved per company:
 //  - reminderQuickTimes / reminderTemplates / reminderDefaultStaff: the "Set Reminder" forms
@@ -88,7 +89,7 @@ export function ReminderSettingsTab() {
         ],
       });
       await refreshSettings();
-      toast.success("Reminder settings saved");
+      toast.success(tr("Reminder settings saved"));
     } catch (err: any) {
       toast.error(err?.message || "Failed to save reminder settings");
     } finally {
@@ -103,36 +104,36 @@ export function ReminderSettingsTab() {
         <CardHeader className="border-b bg-muted/30">
           <div className="flex items-center gap-2">
             <Clock className="h-5 w-5 text-primary" />
-            <CardTitle className="text-lg">Quick time buttons</CardTitle>
+            <CardTitle className="text-lg">{tr("Quick time buttons")}</CardTitle>
           </div>
-          <CardDescription>Shown above the date in every "Set Reminder" form. One click fills the date and time.</CardDescription>
+          <CardDescription>{tr("Shown above the date in every \"Set Reminder\" form. One click fills the date and time.")}</CardDescription>
         </CardHeader>
         <CardContent className="p-6 space-y-3">
-          {form.quickTimes.length === 0 && <p className="text-sm text-muted-foreground">No buttons — the date is picked by hand.</p>}
+          {form.quickTimes.length === 0 && <p className="text-sm text-muted-foreground">{tr("No buttons — the date is picked by hand.")}</p>}
           {form.quickTimes.map((q, i) => (
             <div key={i} className="flex flex-wrap items-end gap-2 rounded-lg border p-3">
               <div className="space-y-1 flex-1 min-w-[160px]">
-                <Label className="text-xs">Button text</Label>
+                <Label className="text-xs">{tr("Button text")}</Label>
                 <Input value={q.label} maxLength={40} onChange={(e) => setQuick(i, { label: e.target.value })} disabled={!canEdit} />
               </div>
               <div className="space-y-1 w-24">
-                <Label className="text-xs">After</Label>
+                <Label className="text-xs">{tr("After")}</Label>
                 <Input type="number" min={1} value={q.amount} onChange={(e) => setQuick(i, { amount: Number(e.target.value) })} disabled={!canEdit} />
               </div>
               <div className="space-y-1 w-32">
-                <Label className="text-xs">Unit</Label>
+                <Label className="text-xs">{tr("Unit")}</Label>
                 <Select value={q.unit} onValueChange={(v) => setQuick(i, { unit: v as QuickTimeUnit })} disabled={!canEdit}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="minutes">Minutes</SelectItem>
-                    <SelectItem value="hours">Hours</SelectItem>
-                    <SelectItem value="days">Days</SelectItem>
+                    <SelectItem value="minutes">{tr("Minutes")}</SelectItem>
+                    <SelectItem value="hours">{tr("Hours")}</SelectItem>
+                    <SelectItem value="days">{tr("Days")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               {q.unit === "days" && (
                 <div className="space-y-1 w-32">
-                  <Label className="text-xs">At (time)</Label>
+                  <Label className="text-xs">{tr("At (time)")}</Label>
                   <Input type="time" value={q.at || ""} onChange={(e) => setQuick(i, { at: e.target.value })} disabled={!canEdit} />
                 </div>
               )}
@@ -145,10 +146,10 @@ export function ReminderSettingsTab() {
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" className="gap-1.5" disabled={!canEdit || form.quickTimes.length >= MAX_ITEMS}
               onClick={() => set("quickTimes", [...form.quickTimes, { label: "In 2 hours", amount: 2, unit: "hours" }])}>
-              <Plus className="h-4 w-4" /> Add button
+              <Plus className="h-4 w-4" /> {tr("Add button")}
             </Button>
             <Button variant="ghost" size="sm" className="gap-1.5" disabled={!canEdit} onClick={() => set("quickTimes", DEFAULT_QUICK_TIMES)}>
-              <RotateCcw className="h-4 w-4" /> Reset to default
+              <RotateCcw className="h-4 w-4" /> {tr("Reset to default")}
             </Button>
           </div>
         </CardContent>
@@ -159,7 +160,7 @@ export function ReminderSettingsTab() {
         <CardHeader className="border-b bg-muted/30">
           <div className="flex items-center gap-2">
             <MessageSquareText className="h-5 w-5 text-primary" />
-            <CardTitle className="text-lg">Ready descriptions</CardTitle>
+            <CardTitle className="text-lg">{tr("Ready descriptions")}</CardTitle>
           </div>
           <CardDescription>Picked from the "Ready text" list in the form; the text can still be edited.</CardDescription>
         </CardHeader>
@@ -175,7 +176,7 @@ export function ReminderSettingsTab() {
             </div>
           ))}
           <div className="flex items-center gap-2">
-            <Input placeholder="New ready text, e.g. Send the brochure" value={newText} maxLength={200} disabled={!canEdit || form.texts.length >= MAX_ITEMS * 2}
+            <Input placeholder={tr("New ready text, e.g. Send the brochure")} value={newText} maxLength={200} disabled={!canEdit || form.texts.length >= MAX_ITEMS * 2}
               onChange={(e) => setNewText(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && newText.trim()) {
@@ -185,10 +186,10 @@ export function ReminderSettingsTab() {
               }} />
             <Button variant="outline" size="sm" className="gap-1.5 shrink-0" disabled={!canEdit || !newText.trim()}
               onClick={() => { set("texts", [...form.texts, newText.trim()]); setNewText(""); }}>
-              <Plus className="h-4 w-4" /> Add
+              <Plus className="h-4 w-4" /> {tr("Add")}
             </Button>
             <Button variant="ghost" size="sm" className="gap-1.5 shrink-0" disabled={!canEdit} onClick={() => set("texts", DEFAULT_REMINDER_TEXTS)}>
-              <RotateCcw className="h-4 w-4" /> Default
+              <RotateCcw className="h-4 w-4" /> {tr("Default")}
             </Button>
           </div>
         </CardContent>
@@ -199,51 +200,51 @@ export function ReminderSettingsTab() {
         <CardHeader className="border-b bg-muted/30">
           <div className="flex items-center gap-2">
             <Bell className="h-5 w-5 text-primary" />
-            <CardTitle className="text-lg">Delivery</CardTitle>
+            <CardTitle className="text-lg">{tr("Delivery")}</CardTitle>
           </div>
-          <CardDescription>How and when people are notified (bell + popup).</CardDescription>
+          <CardDescription>{tr("How and when people are notified (bell + popup).")}</CardDescription>
         </CardHeader>
         <CardContent className="p-6 space-y-6">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label>"Set reminder to" by default</Label>
+              <Label>{tr("\"Set reminder to\" by default")}</Label>
               <Select value={form.defaultStaff} onValueChange={(v) => set("defaultStaff", v as "me" | "assigned")} disabled={!canEdit}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="me">Me (the person setting it)</SelectItem>
-                  <SelectItem value="assigned">The record's assigned staff</SelectItem>
+                  <SelectItem value="me">{tr("Me (the person setting it)")}</SelectItem>
+                  <SelectItem value="assigned">{tr("The record's assigned staff")}</SelectItem>
                 </SelectContent>
               </Select>
               <p className="text-xs text-muted-foreground">Assigned = the lead's assigned staff, the task's first assignee, the customer's first Customer Admin. If there is none, it is you.</p>
             </div>
             <div className="space-y-1.5">
-              <Label>Early alert</Label>
+              <Label>{tr("Early alert")}</Label>
               <Select value={String(form.before)} onValueChange={(v) => set("before", Number(v))} disabled={!canEdit}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {BEFORE_OPTIONS.map((m) => <SelectItem key={m} value={String(m)}>{beforeLabel(m)}</SelectItem>)}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-muted-foreground">An extra "coming up" notification before the reminder time.</p>
+              <p className="text-xs text-muted-foreground">{tr("An extra \"coming up\" notification before the reminder time.")}</p>
             </div>
           </div>
 
           <div className="rounded-lg border p-4 space-y-3">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <Label htmlFor="rem-repeat">Remind again until done</Label>
-                <p className="text-xs text-muted-foreground">While a reminder is not marked Completed or Dismissed, notify again.</p>
+                <Label htmlFor="rem-repeat">{tr("Remind again until done")}</Label>
+                <p className="text-xs text-muted-foreground">{tr("While a reminder is not marked Completed or Dismissed, notify again.")}</p>
               </div>
               <Switch id="rem-repeat" checked={form.repeatEnabled} onCheckedChange={(v) => set("repeatEnabled", v)} disabled={!canEdit} />
             </div>
             {form.repeatEnabled && (
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Every (hours)</Label>
+                  <Label className="text-xs">{tr("Every (hours)")}</Label>
                   <Input type="number" min={0.5} step={0.5} value={form.repeatHours} onChange={(e) => set("repeatHours", Number(e.target.value))} disabled={!canEdit} />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-xs">At most (times, 1–10)</Label>
+                  <Label className="text-xs">{tr("At most (times, 1–10)")}</Label>
                   <Input type="number" min={1} max={10} value={form.repeatMax} onChange={(e) => set("repeatMax", Number(e.target.value))} disabled={!canEdit} />
                 </div>
               </div>
@@ -251,7 +252,7 @@ export function ReminderSettingsTab() {
           </div>
 
           <div className="space-y-2">
-            <Label>Send reminder notifications for</Label>
+            <Label>{tr("Send reminder notifications for")}</Label>
             <div className="grid gap-2 sm:grid-cols-2">
               {REMINDER_MODULES.map((m) => (
                 <div key={m.type} className="flex items-center justify-between rounded-lg border px-3 py-2">
@@ -261,7 +262,7 @@ export function ReminderSettingsTab() {
                 </div>
               ))}
             </div>
-            <p className="text-xs text-muted-foreground">Turned off: reminders can still be set, but nobody is notified when they are due.</p>
+            <p className="text-xs text-muted-foreground">{tr("Turned off: reminders can still be set, but nobody is notified when they are due.")}</p>
           </div>
         </CardContent>
       </Card>
@@ -269,7 +270,7 @@ export function ReminderSettingsTab() {
       <div className="flex justify-end">
         <Button onClick={save} disabled={!canEdit || saving} className="gap-2">
           {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-          Save reminder settings
+          {tr("Save reminder settings")}
         </Button>
       </div>
       {!canEdit && <p className="text-xs text-muted-foreground text-right">You can view these settings; changing them needs Settings &gt; Edit permission.</p>}

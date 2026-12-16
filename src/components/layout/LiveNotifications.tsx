@@ -16,6 +16,7 @@ import {
 import { useNotificationContext, type NotificationItem } from "@/context/NotificationContext";
 import { usePermissionContext } from "@/context/PermissionContext";
 import { useStartupPopups } from "@/lib/startupPopups";
+import { tr } from "@/lib/i18nText";
 
 const ICONS: Record<string, typeof Bell> = {
   chat: MessageSquare,
@@ -72,7 +73,7 @@ export const LiveNotifications = ({ durationMs = 7000 }: { durationMs?: number }
     <div
       className="fixed right-4 top-16 z-[90] flex w-[min(360px,calc(100vw-2rem))] flex-col gap-2 pointer-events-none"
       role="region"
-      aria-label="New notifications"
+      aria-label={tr("New notifications")}
     >
       {live.slice(0, ON_SCREEN).map((n) => (
         <LiveCard key={n.id} n={n} durationMs={durationMs} onOpen={() => open(n)} onClose={() => dismissLive(n.id)} />
@@ -115,7 +116,7 @@ const LiveCard = ({ n, durationMs, onOpen, onClose }: { n: NotificationItem; dur
       <button
         type="button"
         onClick={onClose}
-        aria-label="Dismiss"
+        aria-label={tr("Dismiss")}
         className="absolute right-2 top-2 rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
       >
         <X className="h-3.5 w-3.5" />

@@ -49,6 +49,7 @@ import { hrmsbranchService } from "@/hrms/services/hrmsbranchService";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty } from "@/components/ui/table";
 import { useSettings } from "@/context/SettingsContext";
 import { useTableSort, sortRows } from "@/lib/tableSort";
+import { tr } from "@/lib/i18nText";
 
 const memberLabel = (m: any) =>
   typeof m === "string" ? m : [m?.firstname, m?.lastname].filter(Boolean).join(" ") || m?.email || m?._id;
@@ -456,11 +457,11 @@ export default function Meetings() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["meetings"] });
-      toast({ title: "Success", description: "Meeting created successfully" });
+      toast({ title: tr("Success"), description: tr("Meeting created successfully") });
       handleCloseModal();
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message, variant: "destructive" });
     },
   });
 
@@ -471,11 +472,11 @@ export default function Meetings() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["meetings"] });
-      toast({ title: "Success", description: "Meeting updated successfully" });
+      toast({ title: tr("Success"), description: tr("Meeting updated successfully") });
       handleCloseModal();
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message, variant: "destructive" });
     },
   });
 
@@ -483,10 +484,10 @@ export default function Meetings() {
     mutationFn: (id: string) => meetingService.deleteMeeting(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["meetings"] });
-      toast({ title: "Success", description: "Meeting deleted successfully" });
+      toast({ title: tr("Success"), description: tr("Meeting deleted successfully") });
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message, variant: "destructive" });
     },
   });
 
@@ -503,7 +504,7 @@ export default function Meetings() {
       });
     },
     onError: (err: any) => {
-      toast({ title: "Import Failed", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Import Failed"), description: err.response?.data?.message || err.message, variant: "destructive" });
     },
   });
 
@@ -579,12 +580,12 @@ export default function Meetings() {
 
   const handleSave = () => {
     if (!formData.topic.trim() || !formData.date) {
-      toast({ title: "Validation Error", description: "Topic and Date are required", variant: "destructive" });
+      toast({ title: tr("Validation Error"), description: tr("Topic and Date are required"), variant: "destructive" });
       return;
     }
     
     if (!formData.meeting_link) {
-      toast({ title: "Validation Error", description: "Please provide a Google Meet link", variant: "destructive" });
+      toast({ title: tr("Validation Error"), description: tr("Please provide a Google Meet link"), variant: "destructive" });
       return;
     }
 
@@ -749,10 +750,10 @@ export default function Meetings() {
         if (scribeMeetingRef.current?._id === meetingId) setScribeMeeting(fresh);
         if (status === "done") {
           mergeRecordingTranscript(meetingId, rec);
-          toast({ title: "Recording transcribed", description: "What every participant said was added to the transcript." });
+          toast({ title: tr("Recording transcribed"), description: tr("What every participant said was added to the transcript.") });
           return true;
         }
-        toast({ title: "Recording not transcribed", description: rec?.transcription?.error || "The recording could not be transcribed.", variant: "destructive" });
+        toast({ title: tr("Recording not transcribed"), description: rec?.transcription?.error || "The recording could not be transcribed.", variant: "destructive" });
         return false;
       }
       return false;
@@ -778,11 +779,11 @@ export default function Meetings() {
           },
         );
       }
-      toast({ title: "Transcribing the recording…", description: "Long meetings take a few minutes. The text is added to the transcript when ready." });
+      toast({ title: tr("Transcribing the recording…"), description: tr("Long meetings take a few minutes. The text is added to the transcript when ready.") });
       return await waitForTranscription(meeting._id, recordingId);
     } catch (err: any) {
       if (err?.response?.data?.status === "processing") return waitForTranscription(meeting._id, recordingId);
-      toast({ title: "Could not transcribe the recording", description: err?.response?.data?.message || err?.message, variant: "destructive" });
+      toast({ title: tr("Could not transcribe the recording"), description: err?.response?.data?.message || err?.message, variant: "destructive" });
       return false;
     }
   };
@@ -902,7 +903,7 @@ export default function Meetings() {
       );
       setDiagnosticResult(result);
     } catch (err: any) {
-      toast({ title: "Diagnostic failed", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Diagnostic failed"), description: err.response?.data?.message || err.message, variant: "destructive" });
     } finally {
       setIsDiagnosing(false);
     }
@@ -911,9 +912,9 @@ export default function Meetings() {
   const toggleScribeRecording = () => {
     if (isScribing) {
       stopScribe({ saveAfter: true });
-      toast({ title: "AI Scribe Paused", description: "Stopped recording meeting speech. The transcript is being saved." });
+      toast({ title: tr("AI Scribe Paused"), description: tr("Stopped recording meeting speech. The transcript is being saved.") });
     } else if (startScribe(scribeLanguage)) {
-      toast({ title: "AI Scribe Recording", description: `Listening in ${scribeLanguageLabel(scribeLanguage)}…` });
+      toast({ title: tr("AI Scribe Recording"), description: `Listening in ${scribeLanguageLabel(scribeLanguage)}…` });
     }
   };
 
@@ -944,7 +945,7 @@ export default function Meetings() {
     try {
       await meetingService.setRecordingConsent(meeting._id, true);
     } catch (err: any) {
-      toast({ title: "Could not save consent", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Could not save consent"), description: err.response?.data?.message || err.message, variant: "destructive" });
       return;
     }
 
@@ -956,13 +957,13 @@ export default function Meetings() {
 
       if (capture.warnings.includes("no-tab-audio")) {
         toast({
-          title: "Only your microphone is being recorded",
-          description: "To include the other participants, stop and share the Google Meet tab (Chrome Tab) with “Share tab audio” ticked.",
+          title: tr("Only your microphone is being recorded"),
+          description: tr("To include the other participants, stop and share the Google Meet tab (Chrome Tab) with “Share tab audio” ticked."),
         });
       } else if (capture.warnings.includes("no-mic")) {
-        toast({ title: "Your own voice is not in the recording", description: "Microphone access was blocked — only the other participants are recorded." });
+        toast({ title: tr("Your own voice is not in the recording"), description: tr("Microphone access was blocked — only the other participants are recorded.") });
       } else {
-        toast({ title: "Recording started", description: `Capturing ${recordVideo ? "audio + video" : "audio"}: the meeting tab and your microphone.` });
+        toast({ title: tr("Recording started"), description: `Capturing ${recordVideo ? "audio + video" : "audio"}: the meeting tab and your microphone.` });
       }
 
       // The browser's own "Stop sharing" control ends the share directly —
@@ -1002,7 +1003,7 @@ export default function Meetings() {
       // The dialog may have been closed while uploading — don't reopen it.
       if (scribeMeetingRef.current?._id === meeting._id) setScribeMeeting(updated);
       queryClient.invalidateQueries({ queryKey: ["meetings"] });
-      toast({ title: "Recording saved", description: "Uploaded and stored securely — now turning it into text so every participant is in the transcript." });
+      toast({ title: tr("Recording saved"), description: tr("Uploaded and stored securely — now turning it into text so every participant is in the transcript.") });
       // The newest recording is the one just uploaded: transcribe it (added to the end of the transcript).
       const recs = Array.isArray(updated?.recordings) ? updated.recordings : [];
       const newest = recs[recs.length - 1];
@@ -1018,7 +1019,7 @@ export default function Meetings() {
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
       toast({
-        title: "Upload failed — recording downloaded instead",
+        title: tr("Upload failed — recording downloaded instead"),
         description: `${err.response?.data?.message || err.message}. The file “${fileName}” was saved to your Downloads so the meeting is not lost.`,
         variant: "destructive",
       });
@@ -1035,7 +1036,7 @@ export default function Meetings() {
       const { url } = await meetingService.getRecordingUrl(meeting._id, recordingId);
       setRecordingUrls((prev) => ({ ...prev, [recordingId]: url }));
     } catch (err: any) {
-      toast({ title: "Could not load recording", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Could not load recording"), description: err.response?.data?.message || err.message, variant: "destructive" });
     } finally {
       setLoadingRecordingId(null);
     }
@@ -1053,9 +1054,9 @@ export default function Meetings() {
         return next;
       });
       queryClient.invalidateQueries({ queryKey: ["meetings"] });
-      toast({ title: "Recording deleted" });
+      toast({ title: tr("Recording deleted") });
     } catch (err: any) {
-      toast({ title: "Could not delete recording", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Could not delete recording"), description: err.response?.data?.message || err.message, variant: "destructive" });
     } finally {
       setLoadingRecordingId(null);
     }
@@ -1069,7 +1070,7 @@ export default function Meetings() {
     const meeting = scribeMeetingRef.current;
     if (!meeting || isSummarizing) return;
     if (!scribeTextRef.current.trim() && !captureRef.current) {
-      toast({ title: "No Transcript", description: "Please record or type meeting notes first.", variant: "destructive" });
+      toast({ title: tr("No Transcript"), description: tr("Please record or type meeting notes first."), variant: "destructive" });
       return;
     }
     setIsSummarizing(true);
@@ -1082,11 +1083,11 @@ export default function Meetings() {
           setSummarizeStage("Transcribing the recording…");
           // Wait at most 5 minutes; a slower transcript is still added to the meeting later.
           const ok = await Promise.race([upload.transcription, new Promise<boolean>((r) => setTimeout(() => r(false), 5 * 60 * 1000))]);
-          if (!ok) toast({ title: "Summarizing without the recording", description: "The recording could not be turned into text in time — the summary uses the live transcript." });
+          if (!ok) toast({ title: tr("Summarizing without the recording"), description: tr("The recording could not be turned into text in time — the summary uses the live transcript.") });
         }
       }
       if (!scribeTextRef.current.trim()) {
-        toast({ title: "No Transcript", description: "Nothing was heard or typed for this meeting yet.", variant: "destructive" });
+        toast({ title: tr("No Transcript"), description: tr("Nothing was heard or typed for this meeting yet."), variant: "destructive" });
         return;
       }
       setSummarizeStage("AI summarizing…");
@@ -1095,9 +1096,9 @@ export default function Meetings() {
       markScribeSaved();
       if (scribeMeetingRef.current?._id === meeting._id) setScribeMeeting(updated);
       queryClient.invalidateQueries({ queryKey: ["meetings"] });
-      toast({ title: "AI Scribe Complete!", description: "Summary saved — see Meeting Summary in this window." });
+      toast({ title: tr("AI Scribe Complete!"), description: tr("Summary saved — see Meeting Summary in this window.") });
     } catch (err: any) {
-      toast({ title: "Summarization Error", description: err?.response?.data?.message || err?.message, variant: "destructive" });
+      toast({ title: tr("Summarization Error"), description: err?.response?.data?.message || err?.message, variant: "destructive" });
     } finally {
       setIsSummarizing(false);
       setSummarizeStage("");
@@ -1110,8 +1111,8 @@ export default function Meetings() {
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex flex-col">
-            <h1 className="text-2xl font-bold">Meetings</h1>
-            <p className="text-sm text-muted-foreground">Manage your team and client meetings</p>
+            <h1 className="text-2xl font-bold">{tr("Meetings")}</h1>
+            <p className="text-sm text-muted-foreground">{tr("Manage your team and client meetings")}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <ExportButton
@@ -1144,7 +1145,7 @@ export default function Meetings() {
                 <DialogTrigger asChild>
                   <Button onClick={() => setEditingMeeting(null)} className="rounded-xl font-black gap-2 shadow-lg shadow-primary/20 px-6 h-11 uppercase text-xs tracking-widest">
                     <Plus className="mr-2 h-4 w-4" />
-                    New Meeting
+                    {tr("New Meeting")}
                   </Button>
                 </DialogTrigger>
               )}
@@ -1154,28 +1155,28 @@ export default function Meetings() {
               </DialogHeader>
               <div className="space-y-4 py-4">
                 <div className="space-y-2">
-                  <Label htmlFor="topic" className="text-xs font-bold uppercase tracking-wider">Topic <span className="text-red-500">*</span></Label>
-                  <Input id="topic" value={formData.topic} onChange={handleInputChange} placeholder="E.g. Weekly Sync" />
+                  <Label htmlFor="topic" className="text-xs font-bold uppercase tracking-wider">{tr("Topic")} <span className="text-red-500">*</span></Label>
+                  <Input id="topic" value={formData.topic} onChange={handleInputChange} placeholder={tr("E.g. Weekly Sync")} />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="date" className="text-xs font-bold uppercase tracking-wider">Date <span className="text-red-500">*</span></Label>
+                    <Label htmlFor="date" className="text-xs font-bold uppercase tracking-wider">{tr("Date")} <span className="text-red-500">*</span></Label>
                     <Input id="date" type="date" value={formData.date} onChange={handleInputChange} />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="time" className="text-xs font-bold uppercase tracking-wider">Time</Label>
+                    <Label htmlFor="time" className="text-xs font-bold uppercase tracking-wider">{tr("Time")}</Label>
                     <Input id="time" type="time" value={formData.time} onChange={handleInputChange} />
                   </div>
                 </div>
                 {canUseBranch && (
                   <div className="space-y-2">
-                    <Label className="text-xs font-bold uppercase tracking-wider">Branch</Label>
+                    <Label className="text-xs font-bold uppercase tracking-wider">{tr("Branch")}</Label>
                     <Select value={formData.branch || "none"} onValueChange={(v) => handleSelectChange('branch', v === "none" ? "" : v)}>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select Branch" />
+                        <SelectValue placeholder={tr("Select Branch")} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="none">Select Branch</SelectItem>
+                        <SelectItem value="none">{tr("Select Branch")}</SelectItem>
                         {branches.map((b) => (
                           <SelectItem key={b._id} value={b.name}>{b.name}</SelectItem>
                         ))}
@@ -1184,10 +1185,10 @@ export default function Meetings() {
                   </div>
                 )}
                 <div className="space-y-2">
-                  <Label className="text-xs font-bold uppercase tracking-wider">Members</Label>
+                  <Label className="text-xs font-bold uppercase tracking-wider">{tr("Members")}</Label>
                   <div className="max-h-40 overflow-y-auto border rounded-lg divide-y">
                     {staffList.length === 0 ? (
-                      <div className="p-3 text-xs text-muted-foreground">No staff found.</div>
+                      <div className="p-3 text-xs text-muted-foreground">{tr("No staff found.")}</div>
                     ) : (
                       staffList.map((s: any) => (
                         <label key={s._id} className="flex items-center gap-2 px-3 py-2 text-sm cursor-pointer hover:bg-slate-50">
@@ -1206,55 +1207,55 @@ export default function Meetings() {
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="status" className="text-xs font-bold uppercase tracking-wider">Status</Label>
+                    <Label htmlFor="status" className="text-xs font-bold uppercase tracking-wider">{tr("Status")}</Label>
                     <Select value={formData.status} onValueChange={(v) => handleSelectChange('status', v)}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="Scheduled">Scheduled</SelectItem>
-                        <SelectItem value="Completed">Completed</SelectItem>
-                        <SelectItem value="Cancelled">Cancelled</SelectItem>
+                        <SelectItem value="Scheduled">{tr("Scheduled")}</SelectItem>
+                        <SelectItem value="Completed">{tr("Completed")}</SelectItem>
+                        <SelectItem value="Cancelled">{tr("Cancelled")}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="reminder_time" className="text-xs font-bold uppercase tracking-wider">Reminder Alert</Label>
+                    <Label htmlFor="reminder_time" className="text-xs font-bold uppercase tracking-wider">{tr("Reminder Alert")}</Label>
                     <Select value={formData.reminder_time} onValueChange={(v) => handleSelectChange('reminder_time', v)}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="0">At time of meeting</SelectItem>
-                        <SelectItem value="5">5 minutes before</SelectItem>
-                        <SelectItem value="10">10 minutes before</SelectItem>
-                        <SelectItem value="15">15 minutes before</SelectItem>
-                        <SelectItem value="30">30 minutes before</SelectItem>
-                        <SelectItem value="60">1 hour before</SelectItem>
+                        <SelectItem value="0">{tr("At time of meeting")}</SelectItem>
+                        <SelectItem value="5">{tr("5 minutes before")}</SelectItem>
+                        <SelectItem value="10">{tr("10 minutes before")}</SelectItem>
+                        <SelectItem value="15">{tr("15 minutes before")}</SelectItem>
+                        <SelectItem value="30">{tr("30 minutes before")}</SelectItem>
+                        <SelectItem value="60">{tr("1 hour before")}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                 </div>
                 
                 <div className="space-y-2 p-4 bg-blue-50/50 border border-blue-100 rounded-xl">
-                  <Label htmlFor="meeting_link" className="text-xs font-bold uppercase tracking-wider text-blue-700">Google Meet Link <span className="text-red-500">*</span></Label>
+                  <Label htmlFor="meeting_link" className="text-xs font-bold uppercase tracking-wider text-blue-700">{tr("Google Meet Link")} <span className="text-red-500">*</span></Label>
                   <Input id="meeting_link" value={formData.meeting_link} onChange={handleInputChange} placeholder="https://meet.google.com/xxx-xxxx-xxx" className="bg-white" />
                   <p className="text-[10px] text-blue-600/80 font-semibold mt-1">
-                    Go to <a href="https://meet.google.com/new" target="_blank" rel="noopener noreferrer" className="underline">meet.google.com/new</a> to create a real meeting, then paste its link here.
+                    {tr("Go to")} <a href="https://meet.google.com/new" target="_blank" rel="noopener noreferrer" className="underline">{tr("meet.google.com/new")}</a> {tr("to create a real meeting, then paste its link here.")}
                   </p>
                 </div>
                 
 
                 <div className="space-y-2">
-                  <Label htmlFor="agenda" className="text-xs font-bold uppercase tracking-wider">Agenda</Label>
-                  <Textarea id="agenda" value={formData.agenda} onChange={handleInputChange} placeholder="What will be discussed?" className="min-h-[80px]" />
+                  <Label htmlFor="agenda" className="text-xs font-bold uppercase tracking-wider">{tr("Agenda")}</Label>
+                  <Textarea id="agenda" value={formData.agenda} onChange={handleInputChange} placeholder={tr("What will be discussed?")} className="min-h-[80px]" />
                 </div>
                 {editingMeeting && (
                   <div className="space-y-2">
-                    <Label htmlFor="summary" className="text-xs font-bold uppercase tracking-wider">Live Summary</Label>
-                    <Textarea id="summary" value={formData.summary} onChange={handleInputChange} placeholder="Meeting notes and outcome..." className="min-h-[80px] border-primary/20 bg-primary/5 focus-visible:ring-primary/20" />
+                    <Label htmlFor="summary" className="text-xs font-bold uppercase tracking-wider">{tr("Live Summary")}</Label>
+                    <Textarea id="summary" value={formData.summary} onChange={handleInputChange} placeholder={tr("Meeting notes and outcome...")} className="min-h-[80px] border-primary/20 bg-primary/5 focus-visible:ring-primary/20" />
                   </div>
                 )}
               </div>
               <DialogFooter>
                 <DialogClose asChild>
-                  <Button variant="outline" onClick={handleCloseModal}>Cancel</Button>
+                  <Button variant="outline" onClick={handleCloseModal}>{tr("Cancel")}</Button>
                 </DialogClose>
                 <Button onClick={handleSave} disabled={createMutation.isPending || updateMutation.isPending}>
                   {editingMeeting ? "Update" : "Save"}
@@ -1271,7 +1272,7 @@ export default function Meetings() {
               <div className="relative w-full max-w-sm">
                 <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                 <Input
-                  placeholder="Search meetings..."
+                  placeholder={tr("Search meetings...")}
                   className="pl-9 h-9 w-full text-sm bg-white"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
@@ -1282,12 +1283,12 @@ export default function Meetings() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead {...tableSort.headProps("topic")}>Topic</TableHead>
-                    <TableHead {...tableSort.headProps("datetime")}>Date & Time</TableHead>
-                    <TableHead {...tableSort.headProps("members")}>Members</TableHead>
-                    <TableHead {...tableSort.headProps("status")}>Status</TableHead>
-                    <TableHead>Summary</TableHead>
-                    <TableHead className="text-right sticky right-0 bg-card z-10">Actions</TableHead>
+                    <TableHead {...tableSort.headProps("topic")}>{tr("Topic")}</TableHead>
+                    <TableHead {...tableSort.headProps("datetime")}>{tr("Date & Time")}</TableHead>
+                    <TableHead {...tableSort.headProps("members")}>{tr("Members")}</TableHead>
+                    <TableHead {...tableSort.headProps("status")}>{tr("Status")}</TableHead>
+                    <TableHead>{tr("Summary")}</TableHead>
+                    <TableHead className="text-right sticky right-0 bg-card z-10">{tr("Actions")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -1302,15 +1303,15 @@ export default function Meetings() {
                     <TableRow>
                       <TableCell colSpan={6} className="text-center py-8">
                         <p className="text-sm text-destructive font-medium">
-                          Could not load meetings{(meetingsError as any)?.message ? `: ${(meetingsError as any).message}` : "."}
+                          {tr("Could not load meetings")}{(meetingsError as any)?.message ? `: ${(meetingsError as any).message}` : "."}
                         </p>
                         <Button variant="outline" size="sm" className="mt-3" onClick={() => refetchMeetings()}>
-                          Try again
+                          {tr("Try again")}
                         </Button>
                       </TableCell>
                     </TableRow>
                   ) : filteredMeetings.length === 0 ? (
-                    <TableEmpty colSpan={6}>No meetings found.</TableEmpty>
+                    <TableEmpty colSpan={6}>{tr("No meetings found.")}</TableEmpty>
                   ) : (
                     sortedMeetings.map((meeting: any) => (
                       <TableRow key={meeting._id}>
@@ -1350,14 +1351,14 @@ export default function Meetings() {
                         </TableCell>
                         <TableCell>
                           <div className="text-xs text-slate-600 line-clamp-2 max-w-xs italic">
-                            {meeting.summary || <span className="text-slate-400">No summary yet</span>}
+                            {meeting.summary || <span className="text-slate-400">{tr("No summary yet")}</span>}
                           </div>
                         </TableCell>
                         <TableCell className="text-right sticky right-0 bg-card z-10">
                           <div className="flex items-center justify-end gap-2">
                             <Button variant="outline" size="sm" className="h-8 gap-1.5 text-green-600 border-green-200 hover:bg-green-50" onClick={() => handleJoinAndScribe(meeting)}>
                               <Video className="h-3.5 w-3.5" />
-                              Join Meet
+                              {tr("Join Meet")}
                             </Button>
                             <Button
                               variant="outline"
@@ -1367,16 +1368,16 @@ export default function Meetings() {
                               title="AI Meeting Scribe"
                             >
                               <Sparkles className="h-3.5 w-3.5" />
-                              AI Scribe
+                              {tr("AI Scribe")}
                             </Button>
                             
                             <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-500 hover:bg-slate-100" onClick={() => {
                               const link = meeting.meeting_link || "";
                               if (link) {
                                 navigator.clipboard.writeText(link);
-                                toast({ title: "Copied!", description: "Meeting link copied to clipboard." });
+                                toast({ title: tr("Copied!"), description: tr("Meeting link copied to clipboard.") });
                               } else {
-                                toast({ title: "Error", description: "No link available to copy.", variant: "destructive" });
+                                toast({ title: tr("Error"), description: tr("No link available to copy."), variant: "destructive" });
                               }
                             }} title="Copy Link">
                               <Copy className="h-4 w-4" />
@@ -1408,10 +1409,10 @@ export default function Meetings() {
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2 text-purple-700">
                 <Sparkles className="h-5 w-5 shrink-0" />
-                <span className="truncate">AI Meeting Scribe — {scribeMeeting?.topic}</span>
+                <span className="truncate">{tr("AI Meeting Scribe —")} {scribeMeeting?.topic}</span>
               </DialogTitle>
               <DialogDescription>
-                Live {scribeLanguageLabel(scribeLanguage)} transcript for this meeting (saved automatically) and the {aiAgentName} Q&amp;A log — listening starts automatically on Join Meet.
+                {tr("Live")} {scribeLanguageLabel(scribeLanguage)} {tr("transcript for this meeting (saved automatically) and the")} {aiAgentName} Q&amp;A log — listening starts automatically on Join Meet.
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-3">
@@ -1425,7 +1426,7 @@ export default function Meetings() {
                         <div>
                           <p className="text-xs font-bold uppercase tracking-wider text-purple-900 flex items-center gap-1.5" data-testid="scribe-status">
                             {live ? "Listening…" : isScribing ? "Starting microphone…" : "Not listening"}
-                            {isScribeThinking && <span className="text-purple-500 normal-case font-semibold animate-pulse">{aiAgentName} is answering…</span>}
+                            {isScribeThinking && <span className="text-purple-500 normal-case font-semibold animate-pulse">{aiAgentName} {tr("is answering…")}</span>}
                           </p>
                           <p className="text-xs text-purple-700/80">
                             {live
@@ -1439,7 +1440,7 @@ export default function Meetings() {
                 </div>
                 <div className="flex items-center gap-2">
                   <Select value={scribeLanguage} onValueChange={handleScribeLanguageChange}>
-                    <SelectTrigger className="h-9 w-[130px] text-xs bg-white" aria-label="Scribe language"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="h-9 w-[130px] text-xs bg-white" aria-label={tr("Scribe language")}><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {SCRIBE_LANGUAGES.map((l) => (
                         <SelectItem key={l.value} value={l.value}>{l.label}</SelectItem>
@@ -1467,7 +1468,7 @@ export default function Meetings() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <Label htmlFor="scribe-transcript" className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                    Live Meeting Transcript / Notes
+                    {tr("Live Meeting Transcript / Notes")}
                   </Label>
                   <span className="text-[11px] text-muted-foreground" data-testid="scribe-save-state">
                     {saveState.status === "saving"
@@ -1475,7 +1476,7 @@ export default function Meetings() {
                       : saveState.status === "saved"
                         ? `Saved ${saveState.at ? saveState.at.toLocaleTimeString() : ""}`
                         : saveState.status === "error"
-                          ? <span className="text-red-600">Not saved — {saveState.message}. Retrying on the next change.</span>
+                          ? <span className="text-red-600">{tr("Not saved —")} {saveState.message}{tr(". Retrying on the next change.")}</span>
                           : "Saved automatically · you can also type or paste notes"}
                   </span>
                 </div>
@@ -1483,7 +1484,7 @@ export default function Meetings() {
                   id="scribe-transcript"
                   value={scribeText}
                   onChange={(e) => setScribeText(e.target.value)}
-                  placeholder="Your speech appears here while listening. You can also type or paste notes."
+                  placeholder={tr("Your speech appears here while listening. You can also type or paste notes.")}
                   className="min-h-[180px] font-mono text-xs leading-relaxed border-purple-200 focus-visible:ring-purple-400"
                 />
                 {isScribing && interimTranscript && (
@@ -1494,7 +1495,7 @@ export default function Meetings() {
               {scribeQa.length > 0 && (
                 <div className="space-y-2 p-3 bg-indigo-50/50 border border-indigo-200 rounded-xl" data-testid="scribe-qa">
                   <Label className="text-xs font-bold uppercase tracking-wider text-indigo-800">Live CRM Q&amp;A ({aiAgentName})</Label>
-                  <p className="text-[11px] text-muted-foreground">Kept separate — not part of the transcript or the summary.</p>
+                  <p className="text-[11px] text-muted-foreground">{tr("Kept separate — not part of the transcript or the summary.")}</p>
                   <ul className="space-y-1.5 text-xs max-h-48 overflow-y-auto">
                     {scribeQa.map((e, i) => (
                       <li key={i} className="bg-white border rounded-lg px-2.5 py-1.5">
@@ -1512,16 +1513,16 @@ export default function Meetings() {
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <div>
                     <Label className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                      Meeting Recording (Audio/Video)
+                      {tr("Meeting Recording (Audio/Video)")}
                     </Label>
                     <p className="text-[11px] text-muted-foreground">
-                      Separate from the text transcript above — records the shared tab itself. Requires your confirmation that participants were informed.
+                      {tr("Separate from the text transcript above — records the shared tab itself. Requires your confirmation that participants were informed.")}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
                     <label className="flex items-center gap-1.5 text-xs text-slate-600">
                       <Checkbox checked={recordVideo} onCheckedChange={(v) => setRecordVideo(!!v)} disabled={isCapturingMedia} />
-                      Include video
+                      {tr("Include video")}
                     </label>
                     {isCapturingMedia ? (
                       <Button
@@ -1543,14 +1544,14 @@ export default function Meetings() {
                         disabled={isUploadingRecording}
                       >
                         <Video className="h-4 w-4" />
-                        Start Recording
+                        {tr("Start Recording")}
                       </Button>
                     )}
                   </div>
                 </div>
                 {isCapturingMedia && (
                   <p className="text-[11px] text-red-600 flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" /> Recording in progress — captured from the shared tab/screen.
+                    <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" /> {tr("Recording in progress — captured from the shared tab/screen.")}
                   </p>
                 )}
                 {scribeMeeting?.recordings?.length > 0 && (
@@ -1559,8 +1560,8 @@ export default function Meetings() {
                       <div key={rec._id} className="flex items-center justify-between gap-2 text-xs bg-white border rounded-lg px-2.5 py-1.5">
                         <span className="text-slate-600">
                           {rec.type === "video" ? "Video" : "Audio"} — {rec.duration_seconds ? `${Math.round(rec.duration_seconds / 60)} min` : "duration n/a"} · {rec.created_at ? new Date(rec.created_at).toLocaleString() : ""}
-                          {rec.transcription?.status === "processing" && <span className="block text-amber-600">Transcribing…</span>}
-                          {rec.transcription?.status === "done" && <span className="block text-emerald-600">Transcribed — in the transcript</span>}
+                          {rec.transcription?.status === "processing" && <span className="block text-amber-600">{tr("Transcribing…")}</span>}
+                          {rec.transcription?.status === "done" && <span className="block text-emerald-600">{tr("Transcribed — in the transcript")}</span>}
                           {rec.transcription?.status === "failed" && <span className="block text-red-600">{rec.transcription.error || "Transcription failed"}</span>}
                         </span>
                         <div className="flex items-center gap-1.5">
@@ -1613,17 +1614,17 @@ export default function Meetings() {
 
               <div className="space-y-2 p-3 bg-slate-50 border border-slate-200 rounded-xl">
                 <Label className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                  Manual Diagnostic Test
+                  {tr("Manual Diagnostic Test")}
                 </Label>
                 <p className="text-[11px] text-muted-foreground">
-                  Type a line (no live meeting needed) — always returns a full verdict + reason, never a silent "nothing happened."
+                  {tr("Type a line (no live meeting needed) — always returns a full verdict + reason, never a silent \"nothing happened.\"")}
                 </p>
                 <div className="flex items-center gap-2">
                   <Input
                     value={diagnosticInput}
                     onChange={(e) => setDiagnosticInput(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && handleRunDiagnostic()}
-                    placeholder="e.g. Sharma Construction ka payment aaya ya nahi?"
+                    placeholder={tr("e.g. Sharma Construction ka payment aaya ya nahi?")}
                     className="text-sm bg-white"
                   />
                   <Button
@@ -1638,20 +1639,20 @@ export default function Meetings() {
                 </div>
                 {diagnosticResult && (
                   <div className="mt-2 p-3 bg-white border rounded-lg text-xs space-y-1 font-mono">
-                    <div><span className="text-slate-500">verdict:</span> <span className="font-bold">{diagnosticResult.verdict}</span></div>
-                    {diagnosticResult.reply_hi && <div><span className="text-slate-500">reply_hi:</span> {diagnosticResult.reply_hi}</div>}
-                    <div><span className="text-slate-500">reason:</span> {diagnosticResult.reason}</div>
-                    <div><span className="text-slate-500">had_question_word:</span> {String(diagnosticResult.had_question_word)}</div>
-                    {diagnosticResult.name_heard && <div><span className="text-slate-500">name_heard → searched:</span> {diagnosticResult.name_heard} → {diagnosticResult.name_searched}</div>}
-                    <div><span className="text-slate-500">records_found:</span> {diagnosticResult.records_found} <span className="text-slate-500 ml-2">confidence:</span> {diagnosticResult.confidence}</div>
-                    {diagnosticResult.answer_key && <div><span className="text-slate-500">answer_key:</span> {diagnosticResult.answer_key}</div>}
+                    <div><span className="text-slate-500">{tr("verdict:")}</span> <span className="font-bold">{diagnosticResult.verdict}</span></div>
+                    {diagnosticResult.reply_hi && <div><span className="text-slate-500">{tr("reply_hi:")}</span> {diagnosticResult.reply_hi}</div>}
+                    <div><span className="text-slate-500">{tr("reason:")}</span> {diagnosticResult.reason}</div>
+                    <div><span className="text-slate-500">{tr("had_question_word:")}</span> {String(diagnosticResult.had_question_word)}</div>
+                    {diagnosticResult.name_heard && <div><span className="text-slate-500">{tr("name_heard → searched:")}</span> {diagnosticResult.name_heard} → {diagnosticResult.name_searched}</div>}
+                    <div><span className="text-slate-500">{tr("records_found:")}</span> {diagnosticResult.records_found} <span className="text-slate-500 ml-2">{tr("confidence:")}</span> {diagnosticResult.confidence}</div>
+                    {diagnosticResult.answer_key && <div><span className="text-slate-500">{tr("answer_key:")}</span> {diagnosticResult.answer_key}</div>}
                   </div>
                 )}
               </div>
             </div>
             <DialogFooter className="flex items-center justify-between sm:justify-between border-t pt-3">
               <Button variant="outline" onClick={() => closeScribe()}>
-                Close
+                {tr("Close")}
               </Button>
               <Button
                 onClick={handleSummarizeScribe}

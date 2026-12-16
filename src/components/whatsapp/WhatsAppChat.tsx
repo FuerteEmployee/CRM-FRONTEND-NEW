@@ -26,6 +26,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { tr } from "@/lib/i18nText";
 
 interface Conversation {
   _id: string; // mobile
@@ -128,7 +129,7 @@ export function WhatsAppChat({ onUnreadChange }: Props) {
     // The backend now refuses (instead of faking "sent") when Meta rejects the
     // reply, e.g. after the 24-hour window closed.
     onError: (err: any) => {
-      toast({ title: "Not sent", description: err.message, variant: "destructive" });
+      toast({ title: tr("Not sent"), description: err.message, variant: "destructive" });
       queryClient.invalidateQueries({ queryKey: ["whatsapp-window", activeMobile] });
     },
   });
@@ -145,12 +146,12 @@ export function WhatsAppChat({ onUnreadChange }: Props) {
       return whatsappInboxService.sendTemplateToConversation(activeMobile as string, { templateId, bodyParams: params });
     },
     onSuccess: () => {
-      toast({ title: "Template sent" });
+      toast({ title: tr("Template sent") });
       setTemplateOpen(false);
       setTemplateId("");
       refreshThread();
     },
-    onError: (err: any) => toast({ title: "Template not sent", description: err.message, variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Template not sent"), description: err.message, variant: "destructive" }),
   });
 
   const canSendText = (!!draft.trim() || !!attachment) && !replyMutation.isPending && !windowClosed;
@@ -165,7 +166,7 @@ export function WhatsAppChat({ onUnreadChange }: Props) {
       <div className="border rounded-md overflow-hidden">
         <ScrollArea className="h-full">
           {conversations.length === 0 ? (
-            <p className="text-sm text-muted-foreground p-4">No conversations yet</p>
+            <p className="text-sm text-muted-foreground p-4">{tr("No conversations yet")}</p>
           ) : (
             conversations.map((c) => (
               <button
@@ -190,7 +191,7 @@ export function WhatsAppChat({ onUnreadChange }: Props) {
       <div className="border rounded-md flex flex-col min-h-0">
         {!activeMobile ? (
           <div className="flex-1 flex items-center justify-center text-sm text-muted-foreground">
-            <User className="h-4 w-4 mr-2" /> Select a conversation
+            <User className="h-4 w-4 mr-2" /> {tr("Select a conversation")}
           </div>
         ) : (
           <>
@@ -211,7 +212,7 @@ export function WhatsAppChat({ onUnreadChange }: Props) {
                           </a>
                         ) : (
                           <a href={m.media_url} target="_blank" rel="noreferrer" className="mb-1 flex items-center gap-1 underline">
-                            <FileText className="h-4 w-4" /> Attachment
+                            <FileText className="h-4 w-4" /> {tr("Attachment")}
                           </a>
                         ))}
                       {m.message}
@@ -227,10 +228,10 @@ export function WhatsAppChat({ onUnreadChange }: Props) {
             {windowClosed ? (
               <div className="border-t p-2 flex items-center justify-between gap-2">
                 <span className="text-xs text-amber-600">
-                  The 24-hour reply window is closed — only an approved template can be sent now.
+                  {tr("The 24-hour reply window is closed — only an approved template can be sent now.")}
                 </span>
                 <Button size="sm" onClick={() => setTemplateOpen(true)}>
-                  Send template
+                  {tr("Send template")}
                 </Button>
               </div>
             ) : (
@@ -258,7 +259,7 @@ export function WhatsAppChat({ onUnreadChange }: Props) {
                     <Paperclip className="h-4 w-4" />
                   </Button>
                   <Input
-                    placeholder="Type a message…"
+                    placeholder={tr("Type a message…")}
                     value={draft}
                     onChange={(e) => setDraft(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && canSendText && replyMutation.mutate()}
@@ -276,13 +277,13 @@ export function WhatsAppChat({ onUnreadChange }: Props) {
       <Dialog open={templateOpen} onOpenChange={(o) => { setTemplateOpen(o); if (!o) setTemplateId(""); }}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Send template to {activeConversation?.senderName || activeMobile}</DialogTitle>
+            <DialogTitle>{tr("Send template to")} {activeConversation?.senderName || activeMobile}</DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
             <div>
-              <Label>Approved template</Label>
+              <Label>{tr("Approved template")}</Label>
               <Select value={templateId} onValueChange={setTemplateId}>
-                <SelectTrigger><SelectValue placeholder="Choose a template" /></SelectTrigger>
+                <SelectTrigger><SelectValue placeholder={tr("Choose a template")} /></SelectTrigger>
                 <SelectContent>
                   {templates.map((t) => (
                     <SelectItem key={t.id} value={t.id}>{t.label}</SelectItem>
@@ -295,7 +296,7 @@ export function WhatsAppChat({ onUnreadChange }: Props) {
             </div>
             {selectedTemplate?.requiresImage && (
               <div>
-                <Label>Header image</Label>
+                <Label>{tr("Header image")}</Label>
                 <Input type="file" accept="image/jpeg,image/png" onChange={(e) => setTemplateImage(e.target.files?.[0] || null)} />
               </div>
             )}
@@ -309,7 +310,7 @@ export function WhatsAppChat({ onUnreadChange }: Props) {
           <DialogFooter>
             <Button onClick={() => templateMutation.mutate()} disabled={!canSendTemplate}>
               {templateMutation.isPending && <Loader2 className="h-4 w-4 mr-1 animate-spin" />}
-              Send
+              {tr("Send")}
             </Button>
           </DialogFooter>
         </DialogContent>

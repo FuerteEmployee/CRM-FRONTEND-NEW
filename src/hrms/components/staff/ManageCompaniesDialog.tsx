@@ -13,6 +13,7 @@ import { Plus, Pencil, Trash2, Check, X, Building2 } from "lucide-react";
 import { managingCompanyService, type ManagingCompany } from "@/hrms/services/managingCompanyService";
 import { toast } from "@/hrms/hooks/use-toast";
 import { useConfirm } from "@/hrms/contexts/ConfirmContext";
+import { tr } from "@/lib/i18nText";
 
 interface ManageCompaniesDialogProps {
   open: boolean;
@@ -42,9 +43,9 @@ export function ManageCompaniesDialog({
       await managingCompanyService.create({ name, active: true });
       setNewName("");
       onChanged();
-      toast({ title: "Added", description: `"${name}" created` });
+      toast({ title: tr("Added"), description: `"${name}" created` });
     } catch (e: any) {
-      toast({ title: "Error", description: e?.message || "Failed to add company", variant: "destructive" });
+      toast({ title: tr("Error"), description: e?.message || "Failed to add company", variant: "destructive" });
     } finally {
       setBusy(false);
     }
@@ -59,7 +60,7 @@ export function ManageCompaniesDialog({
       setEditingId(null);
       onChanged();
     } catch (e: any) {
-      toast({ title: "Error", description: e?.message || "Failed to rename", variant: "destructive" });
+      toast({ title: tr("Error"), description: e?.message || "Failed to rename", variant: "destructive" });
     } finally {
       setBusy(false);
     }
@@ -78,9 +79,9 @@ export function ManageCompaniesDialog({
     try {
       await managingCompanyService.remove(c._id || c.id || "");
       onChanged();
-      toast({ title: "Deleted", description: `"${c.name}" removed` });
+      toast({ title: tr("Deleted"), description: `"${c.name}" removed` });
     } catch (e: any) {
-      toast({ title: "Cannot delete", description: e?.message || "Failed to delete", variant: "destructive" });
+      toast({ title: tr("Cannot delete"), description: e?.message || "Failed to delete", variant: "destructive" });
     } finally {
       setBusy(false);
     }
@@ -102,10 +103,10 @@ export function ManageCompaniesDialog({
       <DialogContent className="rounded-2xl max-w-sm">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Building2 className="h-4 w-4 shrink-0 text-primary" /> Managing Companies
+            <Building2 className="h-4 w-4 shrink-0 text-primary" /> {tr("Managing Companies")}
           </DialogTitle>
           <DialogDescription>
-            Add, rename or delete the external companies (LG, Samsung, …)
+            {tr("Add, rename or delete the external companies (LG, Samsung, …)")}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3 pt-1">
@@ -114,7 +115,7 @@ export function ManageCompaniesDialog({
             <Input
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              placeholder="New company name"
+              placeholder={tr("New company name")}
               className="h-9 rounded-lg text-sm"
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
@@ -130,14 +131,14 @@ export function ManageCompaniesDialog({
               onClick={handleAdd}
               disabled={busy || !newName.trim()}
             >
-              <Plus className="h-3.5 w-3.5" /> Add
+              <Plus className="h-3.5 w-3.5" /> {tr("Add")}
             </Button>
           </div>
           {/* Company list */}
           <div className="divide-y rounded-xl border border-slate-200 max-h-64 overflow-y-auto">
             {companies.length === 0 ? (
               <p className="p-4 text-xs text-muted-foreground text-center">
-                No companies yet — add one above.
+                {tr("No companies yet — add one above.")}
               </p>
             ) : (
               companies.map((c) => {
@@ -182,7 +183,7 @@ export function ManageCompaniesDialog({
                       <>
                         <span className="flex-1 text-sm font-medium truncate">{c.name}</span>
                         {!c.active && (
-                          <Badge variant="secondary" className="text-[9px]">Inactive</Badge>
+                          <Badge variant="secondary" className="text-[9px]">{tr("Inactive")}</Badge>
                         )}
                         <Button
                           type="button"

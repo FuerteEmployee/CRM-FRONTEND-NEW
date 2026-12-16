@@ -4,6 +4,7 @@ import { Button } from "@/hrms/components/ui/button";
 import { toast } from "@/hrms/hooks/use-toast";
 import { cn } from "@/hrms/lib/utils";
 import { faceService, captureFrame } from "@/hrms/services/faceService";
+import { tr } from "@/lib/i18nText";
 
 /* Enrol an employee's face for Face Attendance: 3 guided camera shots (or
  * uploaded photos, up to 5). Each photo must show only this employee. */
@@ -74,7 +75,7 @@ export function FaceEnrollPanel({ employee, enrolled = false, enrolledPhotoUrl, 
     setError("");
     try {
       const res: any = await faceService.enroll(employee._id, shots.map((s) => s.blob));
-      toast({ title: "Face enrolled", description: res?.message || `Face enrolled for ${employee.name}` });
+      toast({ title: tr("Face enrolled"), description: res?.message || `Face enrolled for ${employee.name}` });
       shots.forEach((s) => URL.revokeObjectURL(s.url));
       setShots([]);
       onChanged?.();
@@ -89,10 +90,10 @@ export function FaceEnrollPanel({ employee, enrolled = false, enrolledPhotoUrl, 
     if (!window.confirm(`Remove ${employee.name}'s face enrolment? The kiosk will stop recognising them and their selfies won't be face-checked.`)) return;
     try {
       await faceService.removeEnrollment(employee._id);
-      toast({ title: "Enrolment removed", description: `${employee.name} is no longer enrolled` });
+      toast({ title: tr("Enrolment removed"), description: `${employee.name} is no longer enrolled` });
       onChanged?.();
     } catch (err: any) {
-      toast({ title: "Could not remove", description: err?.responseData?.message || err?.message, variant: "destructive" });
+      toast({ title: tr("Could not remove"), description: err?.responseData?.message || err?.message, variant: "destructive" });
     }
   };
 
@@ -108,10 +109,10 @@ export function FaceEnrollPanel({ employee, enrolled = false, enrolledPhotoUrl, 
             ) : (
               <CheckCircle2 className="h-4 w-4" />
             )}
-            <span><b>{employee.name}</b> is enrolled. New photos below will replace the current ones.</span>
+            <span><b>{employee.name}</b> {tr("is enrolled. New photos below will replace the current ones.")}</span>
           </div>
           <Button size="sm" variant="ghost" className="h-8 gap-1 text-red-600 hover:text-red-700 hover:bg-red-50" onClick={remove}>
-            <Trash2 className="h-3.5 w-3.5" /> Remove
+            <Trash2 className="h-3.5 w-3.5" /> {tr("Remove")}
           </Button>
         </div>
       )}
@@ -158,8 +159,8 @@ export function FaceEnrollPanel({ employee, enrolled = false, enrolledPhotoUrl, 
       ) : (
         <label className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 py-8 text-xs text-slate-500 hover:border-slate-300">
           <Upload className="h-5 w-5" />
-          <span className="font-semibold">Choose 1–{MAX_PHOTOS} clear photos of {employee.name}'s face</span>
-          <span>Only this employee in each photo, face clearly visible</span>
+          <span className="font-semibold">{tr("Choose 1–")}{MAX_PHOTOS} {tr("clear photos of")} {employee.name}{tr("'s face")}</span>
+          <span>{tr("Only this employee in each photo, face clearly visible")}</span>
           <input
             type="file"
             accept="image/*"
@@ -193,7 +194,7 @@ export function FaceEnrollPanel({ employee, enrolled = false, enrolledPhotoUrl, 
       )}
 
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[11px] text-slate-400">3 photos from slightly different angles work best.</p>
+        <p className="text-[11px] text-slate-400">{tr("3 photos from slightly different angles work best.")}</p>
         <Button onClick={save} disabled={!shots.length || saving} className="gap-2">
           {saving ? <RefreshCw className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
           {enrolled ? "Replace enrolment" : "Save enrolment"}
@@ -220,13 +221,13 @@ export function EmployeeFaceCard({ employee }: { employee: { _id: string; name: 
   return (
     <div className="max-w-2xl bg-white rounded-lg border border-slate-200 p-5 shadow-sm space-y-3">
       <div>
-        <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2"><ScanFace className="h-4 w-4 text-indigo-500" /> Face Attendance</h3>
-        <p className="text-xs text-slate-400 mt-0.5">The office kiosk recognises enrolled staff, and their own punch selfies are checked against this face.</p>
+        <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2"><ScanFace className="h-4 w-4 text-indigo-500" /> {tr("Face Attendance")}</h3>
+        <p className="text-xs text-slate-400 mt-0.5">{tr("The office kiosk recognises enrolled staff, and their own punch selfies are checked against this face.")}</p>
       </div>
       {error ? (
         <p className="text-xs text-red-500">{error}</p>
       ) : !info ? (
-        <p className="text-xs text-slate-400 flex items-center gap-2"><RefreshCw className="h-3.5 w-3.5 animate-spin" /> Loading...</p>
+        <p className="text-xs text-slate-400 flex items-center gap-2"><RefreshCw className="h-3.5 w-3.5 animate-spin" /> {tr("Loading...")}</p>
       ) : (
         <FaceEnrollPanel employee={employee} enrolled={info.enrolled} enrolledPhotoUrl={info.photoUrl} onChanged={load} />
       )}

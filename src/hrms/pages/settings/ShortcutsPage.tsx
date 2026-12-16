@@ -17,6 +17,7 @@ import {
   Info,
   ArrowLeft
 } from "lucide-react";
+import { tr } from "@/lib/i18nText";
 
 interface ShortcutItem {
   keyCombo: string;
@@ -93,7 +94,7 @@ export default function ShortcutsPage() {
             onClick={() => navigate("/settings")}
             className="rounded-md border-slate-200 bg-white shadow-sm hover:bg-slate-50 transition-all px-4 h-9 font-medium text-xs flex items-center gap-2 text-slate-700"
           >
-            <ArrowLeft className="h-3.5 w-3.5 text-primary" /> Back to Settings
+            <ArrowLeft className="h-3.5 w-3.5 text-primary" /> {tr("Back to Settings")}
           </Button>
         }
       />
@@ -102,8 +103,8 @@ export default function ShortcutsPage() {
       <div className="flex items-start gap-3 p-4 rounded-xl bg-primary/10 border border-primary/20 text-primary text-sm">
         <Info className="h-5 w-5 shrink-0 mt-0.5" />
         <div>
-          <span className="font-bold">Pro Tip: </span>
-          These shortcuts are global and can be triggered at any time. When typing in an input field, only <kbd className="px-1.5 py-0.5 rounded bg-white/20 border border-white/30 text-xs font-mono font-bold shadow-sm">F2</kbd>, <kbd className="px-1.5 py-0.5 rounded bg-white/20 border border-white/30 text-xs font-mono font-bold shadow-sm">F8</kbd>, and <kbd className="px-1.5 py-0.5 rounded bg-white/20 border border-white/30 text-xs font-mono font-bold shadow-sm">F9</kbd> (and their Alt-combinations) are enabled to prevent navigation while typing values.
+          <span className="font-bold">{tr("Pro Tip:")} </span>
+          {tr("These shortcuts are global and can be triggered at any time. When typing in an input field, only")} <kbd className="px-1.5 py-0.5 rounded bg-white/20 border border-white/30 text-xs font-mono font-bold shadow-sm">F2</kbd>, <kbd className="px-1.5 py-0.5 rounded bg-white/20 border border-white/30 text-xs font-mono font-bold shadow-sm">F8</kbd>{tr(", and")} <kbd className="px-1.5 py-0.5 rounded bg-white/20 border border-white/30 text-xs font-mono font-bold shadow-sm">F9</kbd> {tr("(and their Alt-combinations) are enabled to prevent navigation while typing values.")}
         </div>
       </div>
 
@@ -114,7 +115,7 @@ export default function ShortcutsPage() {
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by action name or key (e.g. 'F2' or 'Purchase')..."
+            placeholder={tr("Search by action name or key (e.g. 'F2' or 'Purchase')...")}
             className="h-11 pl-11 w-full border-slate-200 bg-white/50 backdrop-blur-md rounded-xl"
           />
         </div>
@@ -170,7 +171,7 @@ export default function ShortcutsPage() {
                   <div className="space-y-1">
                     <p className="font-extrabold text-[#1a1a1a] text-[15px]">{s.action}</p>
                     <p className="text-xs text-slate-500 font-medium cursor-pointer hover:underline" onClick={() => navigate(s.route)}>
-                      Navigate to page
+                      {tr("Navigate to page")}
                     </p>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
@@ -192,8 +193,8 @@ export default function ShortcutsPage() {
         <div className="text-center py-20 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-4">
           <Keyboard className="h-12 w-12 text-slate-300 mx-auto" />
           <div className="space-y-1">
-            <p className="font-bold text-slate-800 text-lg">No shortcuts found</p>
-            <p className="text-sm text-slate-500">Try adjusting your search keywords or filter category.</p>
+            <p className="font-bold text-slate-800 text-lg">{tr("No shortcuts found")}</p>
+            <p className="text-sm text-slate-500">{tr("Try adjusting your search keywords or filter category.")}</p>
           </div>
         </div>
       )}

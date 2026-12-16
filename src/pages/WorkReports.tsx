@@ -23,6 +23,7 @@ import {
 } from "./ReportPages";
 import { StaffWorkReportDialog } from "@/components/reports/StaffWorkReportDialog";
 import { WorkDetailDialog, type WorkDetailKind } from "@/components/reports/WorkDetailDialog";
+import { tr } from "@/lib/i18nText";
 
 // ── Small shared pieces ─────────────────────────────────────────────────────
 
@@ -83,7 +84,7 @@ export function WorkReportLinks({ current }: { current: WorkPage }) {
   const base = useBase();
   const { canView } = usePermissions();
   return (
-    <nav className="flex flex-wrap gap-2" aria-label="Work reports">
+    <nav className="flex flex-wrap gap-2" aria-label={tr("Work reports")}>
       {WORK_PAGES.filter((p) => reportAllowed(p.slug, canView)).map((p) => {
         const Icon = p.icon;
         const active = p.key === current;
@@ -126,10 +127,10 @@ function WorkPageHeader({
           <div className="flex flex-wrap items-end gap-3" role="search" aria-label={`${title} filters`}>
             {children}
             <div className="flex flex-col gap-1.5 flex-1 min-w-[220px]">
-              <FilterLabel>Search</FilterLabel>
+              <FilterLabel>{tr("Search")}</FilterLabel>
               <div className="relative">
                 <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none z-10" />
-                <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={searchPlaceholder} aria-label="Search" className="h-9 w-full pl-9 text-xs rounded-lg" />
+                <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={searchPlaceholder} aria-label={tr("Search")} className="h-9 w-full pl-9 text-xs rounded-lg" />
               </div>
             </div>
           </div>
@@ -250,7 +251,7 @@ export const ReportProjectWork = () => {
         >
             <PeriodFilter period={period} setPeriod={setPeriod} from={from} setFrom={setFrom} to={to} setTo={setTo} />
             <div className="flex flex-col gap-1.5">
-              <FilterLabel>Status</FilterLabel>
+              <FilterLabel>{tr("Status")}</FilterLabel>
               <Select value={status} onValueChange={setStatus}>
                 <SelectTrigger className="w-[140px] h-9 rounded-lg text-xs font-bold"><SelectValue /></SelectTrigger>
                 <SelectContent>{PROJECT_STATUSES.map((x) => <SelectItem key={x.value} value={x.value} className="text-xs">{x.label}</SelectItem>)}</SelectContent>
@@ -274,9 +275,9 @@ export const ReportProjectWork = () => {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <Button size="sm" variant={view === "projects" ? "default" : "outline"} className="rounded-lg" onClick={() => setView("projects")}><FolderKanban className="h-4 w-4 mr-1.5" />Projects</Button>
-              <Button size="sm" variant={view === "staff" ? "default" : "outline"} className="rounded-lg" onClick={() => setView("staff")}><Users className="h-4 w-4 mr-1.5" />By Staff</Button>
-              <Button size="sm" variant={view === "timeline" ? "default" : "outline"} className="rounded-lg" onClick={() => setView("timeline")}><Clock className="h-4 w-4 mr-1.5" />Who did what, when</Button>
+              <Button size="sm" variant={view === "projects" ? "default" : "outline"} className="rounded-lg" onClick={() => setView("projects")}><FolderKanban className="h-4 w-4 mr-1.5" />{tr("Projects")}</Button>
+              <Button size="sm" variant={view === "staff" ? "default" : "outline"} className="rounded-lg" onClick={() => setView("staff")}><Users className="h-4 w-4 mr-1.5" />{tr("By Staff")}</Button>
+              <Button size="sm" variant={view === "timeline" ? "default" : "outline"} className="rounded-lg" onClick={() => setView("timeline")}><Clock className="h-4 w-4 mr-1.5" />{tr("Who did what, when")}</Button>
               {view === "projects" && projects.length > 0 && (
                 <Button size="sm" variant="ghost" className="rounded-lg ml-auto text-xs" onClick={toggleAll}>{allOpen ? "Collapse all" : "Show staff for all"}</Button>
               )}
@@ -284,7 +285,7 @@ export const ReportProjectWork = () => {
 
             {q.isLoading ? <Loading /> : view === "staff" ? (
               staffShown.length === 0 ? (
-                <Card className="rounded-2xl"><CardContent className="p-10 text-center text-sm text-muted-foreground">No staff on these projects.</CardContent></Card>
+                <Card className="rounded-2xl"><CardContent className="p-10 text-center text-sm text-muted-foreground">{tr("No staff on these projects.")}</CardContent></Card>
               ) : (
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
                   {staffShown.map((r) => (
@@ -294,7 +295,7 @@ export const ReportProjectWork = () => {
                           <div className="h-10 w-10 rounded-full bg-primary/10 text-primary flex items-center justify-center text-sm font-black shrink-0">{initials(r.name)}</div>
                           <div className="min-w-0 flex-1">
                             <p className="font-bold text-sm">{r.name}</p>
-                            <p className="text-[11px] text-muted-foreground">{r.projects.length} project{r.projects.length === 1 ? "" : "s"} · {r.open} task{r.open === 1 ? "" : "s"} pending · {r.completedInPeriod} done in period · {hm(r.hours)}</p>
+                            <p className="text-[11px] text-muted-foreground">{r.projects.length} project{r.projects.length === 1 ? "" : "s"} · {r.open} task{r.open === 1 ? "" : "s"} {tr("pending ·")} {r.completedInPeriod} {tr("done in period ·")} {hm(r.hours)}</p>
                           </div>
                         </div>
                         <ProgressBar value={r.progress} label="Their tasks on these projects" sub={r.completed + " / " + r.tasks + " done"} />
@@ -305,10 +306,10 @@ export const ReportProjectWork = () => {
                                 <Link to={base + "/projects/view/" + x.project._id} className="font-bold hover:underline truncate">{x.project.name}</Link>
                                 <Badge variant="outline" className={"rounded-full text-[9px] font-bold " + (statusTone[x.project.status] || "")}>{x.project.statusLabel}</Badge>
                                 <span className="text-muted-foreground truncate">{x.project.client}</span>
-                                <span className="ml-auto whitespace-nowrap text-muted-foreground">their tasks <b className="text-foreground">{x.completed}/{x.tasks}</b> · {hm(x.hours)}</span>
+                                <span className="ml-auto whitespace-nowrap text-muted-foreground">{tr("their tasks")} <b className="text-foreground">{x.completed}/{x.tasks}</b> · {hm(x.hours)}</span>
                               </div>
                               <ProgressBar size="sm" value={x.project.progress} />
-                              <p className="text-[10px] text-muted-foreground">Project {x.project.progress}% complete{x.project.overdueTasks ? " · " + x.project.overdueTasks + " overdue" : ""}</p>
+                              <p className="text-[10px] text-muted-foreground">{tr("Project")} {x.project.progress}{tr("% complete")}{x.project.overdueTasks ? " · " + x.project.overdueTasks + " overdue" : ""}</p>
                             </div>
                           ))}
                         </div>
@@ -319,7 +320,7 @@ export const ReportProjectWork = () => {
               )
             ) : view === "projects" ? (
               projects.length === 0 ? (
-                <Card className="rounded-2xl"><CardContent className="p-10 text-center text-sm text-muted-foreground">No projects for the selected filters.</CardContent></Card>
+                <Card className="rounded-2xl"><CardContent className="p-10 text-center text-sm text-muted-foreground">{tr("No projects for the selected filters.")}</CardContent></Card>
               ) : (
                 <div className="space-y-3">
                   {projects.map((p) => {
@@ -348,12 +349,12 @@ export const ReportProjectWork = () => {
                               <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-[11px] text-muted-foreground">
                                 <span><b className="text-foreground">{p.openTasks}</b> open</span>
                                 <span className={p.overdueTasks ? "text-red-600 font-bold" : ""}><b>{p.overdueTasks}</b> overdue</span>
-                                <span><b className="text-foreground">{p.completedInPeriod}</b> done in period</span>
+                                <span><b className="text-foreground">{p.completedInPeriod}</b> {tr("done in period")}</span>
                                 <span><b className="text-foreground">{hm(p.hours)}</b> logged{p.estimatedHours ? ` / ${hm(p.estimatedHours)} estimated` : ""}</span>
                               </div>
                             </div>
                             <Button variant="outline" size="sm" className="rounded-lg text-xs shrink-0" onClick={() => setOpen({ ...open, [p._id]: !isOpen })}>
-                              {isOpen ? <ChevronDown className="h-4 w-4 mr-1" /> : <ChevronRight className="h-4 w-4 mr-1" />}Staff ({p.staff.length})
+                              {isOpen ? <ChevronDown className="h-4 w-4 mr-1" /> : <ChevronRight className="h-4 w-4 mr-1" />}{tr("Staff (")}{p.staff.length})
                             </Button>
                           </div>
 
@@ -366,7 +367,7 @@ export const ReportProjectWork = () => {
                                   </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                  {p.staff.length === 0 ? <TableEmpty colSpan={6}>No one has tasks or logged time on this project yet.</TableEmpty> : p.staff.map((m: any) => (
+                                  {p.staff.length === 0 ? <TableEmpty colSpan={6}>{tr("No one has tasks or logged time on this project yet.")}</TableEmpty> : p.staff.map((m: any) => (
                                     <TableRow key={m.staffId}>
                                       <TableCell className="font-medium whitespace-nowrap">{m.name}</TableCell>
                                       <TableCell className="min-w-[160px]"><ProgressBar size="sm" value={m.progress} /><span className="text-[10px] text-muted-foreground">{m.progress}%</span></TableCell>
@@ -388,10 +389,10 @@ export const ReportProjectWork = () => {
               )
             ) : (
               <Card className="rounded-2xl overflow-hidden">
-                <CardHeader className="border-b py-3 px-5"><CardTitle className="text-sm font-bold">Who did what, when — {periodLabel(period, from, to)}</CardTitle></CardHeader>
+                <CardHeader className="border-b py-3 px-5"><CardTitle className="text-sm font-bold">{tr("Who did what, when —")} {periodLabel(period, from, to)}</CardTitle></CardHeader>
                 <CardContent className="p-0">
                   {timelineByDay.length === 0 ? (
-                    <div className="p-10 text-center text-sm text-muted-foreground">No tasks completed and no time logged in this period.</div>
+                    <div className="p-10 text-center text-sm text-muted-foreground">{tr("No tasks completed and no time logged in this period.")}</div>
                   ) : timelineByDay.map(([day, items]) => (
                     <div key={day} className="border-b last:border-b-0">
                       <div className="px-5 py-2 bg-muted/40 text-xs font-black uppercase tracking-wider text-muted-foreground">{day}</div>
@@ -516,24 +517,24 @@ export const ReportStaffWork = () => {
             <PeriodFilter period={period} setPeriod={setPeriod} from={from} setFrom={setFrom} to={to} setTo={setTo} options={STAFF_PERIODS} />
             {data.access?.allStaff && (
               <div className="flex flex-col gap-1.5">
-                <FilterLabel>Staff</FilterLabel>
+                <FilterLabel>{tr("Staff")}</FilterLabel>
                 <Select value={staffId} onValueChange={setStaffId}>
                   <SelectTrigger className="w-[170px] h-9 rounded-lg text-xs font-bold"><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all" className="text-xs">All Staff</SelectItem>
+                    <SelectItem value="all" className="text-xs">{tr("All Staff")}</SelectItem>
                     {allStaffRows.map((r) => <SelectItem key={r.staffId} value={r.staffId} className="text-xs">{r.name}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
             )}
             <div className="flex flex-col gap-1.5">
-              <FilterLabel>Show</FilterLabel>
+              <FilterLabel>{tr("Show")}</FilterLabel>
               <Select value={show} onValueChange={(v) => setShow(v as any)}>
                 <SelectTrigger className="w-[170px] h-9 rounded-lg text-xs font-bold"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all" className="text-xs">Everyone</SelectItem>
-                  <SelectItem value="pending" className="text-xs">With pending tasks</SelectItem>
-                  <SelectItem value="idle" className="text-xs">No work recorded</SelectItem>
+                  <SelectItem value="all" className="text-xs">{tr("Everyone")}</SelectItem>
+                  <SelectItem value="pending" className="text-xs">{tr("With pending tasks")}</SelectItem>
+                  <SelectItem value="idle" className="text-xs">{tr("No work recorded")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -555,7 +556,7 @@ export const ReportStaffWork = () => {
             </div>
 
             {q.isLoading ? <Loading /> : rows.length === 0 ? (
-              <Card className="rounded-2xl"><CardContent className="p-10 text-center text-sm text-muted-foreground">No staff for the selected filters.</CardContent></Card>
+              <Card className="rounded-2xl"><CardContent className="p-10 text-center text-sm text-muted-foreground">{tr("No staff for the selected filters.")}</CardContent></Card>
             ) : (
               <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
                 {rows.map((r) => {
@@ -568,19 +569,19 @@ export const ReportStaffWork = () => {
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className="font-bold text-sm">{r.name}</span>
-                              {r.isAdmin && <Badge variant="outline" className="text-[10px] rounded-full">Admin</Badge>}
-                              {r.noWork && <Badge variant="outline" className="text-[10px] rounded-full bg-red-50 text-red-700 border-red-200">No work recorded</Badge>}
-                              {r.pendingCount > 0 && <Badge variant="outline" className="text-[10px] rounded-full bg-amber-50 text-amber-700 border-amber-200">{r.pendingCount} due / overdue</Badge>}
+                              {r.isAdmin && <Badge variant="outline" className="text-[10px] rounded-full">{tr("Admin")}</Badge>}
+                              {r.noWork && <Badge variant="outline" className="text-[10px] rounded-full bg-red-50 text-red-700 border-red-200">{tr("No work recorded")}</Badge>}
+                              {r.pendingCount > 0 && <Badge variant="outline" className="text-[10px] rounded-full bg-amber-50 text-amber-700 border-amber-200">{r.pendingCount} {tr("due / overdue")}</Badge>}
                             </div>
                             <p className="text-xs text-muted-foreground truncate">{r.email}</p>
                           </div>
                         </div>
 
                         <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-[11px]">
-                          <span className="flex items-center gap-1.5 text-muted-foreground"><LogIn className="h-3.5 w-3.5" />First login: <b className="text-foreground">{r.firstLogin ? (singleDay ? clockTime(r.firstLogin) : dateTime(r.firstLogin)) : "-"}</b></span>
-                          <span className="flex items-center gap-1.5 text-muted-foreground"><LogOut className="h-3.5 w-3.5" />Last logout: <b className="text-foreground">{r.lastLogout ? (singleDay ? clockTime(r.lastLogout) : dateTime(r.lastLogout)) : "-"}</b></span>
-                          <span className="flex items-center gap-1.5 text-muted-foreground"><Clock className="h-3.5 w-3.5" />Active: <b className="text-foreground">{r.firstActivity ? `${singleDay ? clockTime(r.firstActivity) : dateTime(r.firstActivity)} – ${singleDay ? clockTime(r.lastActivity) : dateTime(r.lastActivity)}` : "-"}</b></span>
-                          <span className="flex items-center gap-1.5 text-muted-foreground"><ListTodo className="h-3.5 w-3.5" />CRM actions: <b className="text-foreground">{r.actions}</b></span>
+                          <span className="flex items-center gap-1.5 text-muted-foreground"><LogIn className="h-3.5 w-3.5" />{tr("First login:")} <b className="text-foreground">{r.firstLogin ? (singleDay ? clockTime(r.firstLogin) : dateTime(r.firstLogin)) : "-"}</b></span>
+                          <span className="flex items-center gap-1.5 text-muted-foreground"><LogOut className="h-3.5 w-3.5" />{tr("Last logout:")} <b className="text-foreground">{r.lastLogout ? (singleDay ? clockTime(r.lastLogout) : dateTime(r.lastLogout)) : "-"}</b></span>
+                          <span className="flex items-center gap-1.5 text-muted-foreground"><Clock className="h-3.5 w-3.5" />{tr("Active:")} <b className="text-foreground">{r.firstActivity ? `${singleDay ? clockTime(r.firstActivity) : dateTime(r.firstActivity)} – ${singleDay ? clockTime(r.lastActivity) : dateTime(r.lastActivity)}` : "-"}</b></span>
+                          <span className="flex items-center gap-1.5 text-muted-foreground"><ListTodo className="h-3.5 w-3.5" />{tr("CRM actions:")} <b className="text-foreground">{r.actions}</b></span>
                         </div>
 
                         <div className="rounded-lg border bg-muted/20 px-3 py-2 text-[11px] flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -617,8 +618,8 @@ export const ReportStaffWork = () => {
                         {isOpen && (
                           <div className="space-y-4 text-xs">
                             <div>
-                              <p className="font-black uppercase tracking-wider text-[10px] text-muted-foreground mb-1.5">Work log</p>
-                              {r.entries.length === 0 ? <p className="text-muted-foreground">No time logged.</p> : (
+                              <p className="font-black uppercase tracking-wider text-[10px] text-muted-foreground mb-1.5">{tr("Work log")}</p>
+                              {r.entries.length === 0 ? <p className="text-muted-foreground">{tr("No time logged.")}</p> : (
                                 <div className="rounded-lg border divide-y">
                                   {r.entries.map((e: any, i: number) => (
                                     <div key={i} className="flex items-center gap-3 px-3 py-2">
@@ -631,8 +632,8 @@ export const ReportStaffWork = () => {
                               )}
                             </div>
                             <div>
-                              <p className="font-black uppercase tracking-wider text-[10px] text-muted-foreground mb-1.5">Tasks completed</p>
-                              {r.completed.length === 0 ? <p className="text-muted-foreground">None.</p> : (
+                              <p className="font-black uppercase tracking-wider text-[10px] text-muted-foreground mb-1.5">{tr("Tasks completed")}</p>
+                              {r.completed.length === 0 ? <p className="text-muted-foreground">{tr("None.")}</p> : (
                                 <div className="rounded-lg border divide-y">
                                   {r.completed.map((c: any, i: number) => (
                                     <div key={i} className="flex items-center gap-3 px-3 py-2">
@@ -645,14 +646,14 @@ export const ReportStaffWork = () => {
                               )}
                             </div>
                             <div>
-                              <p className="font-black uppercase tracking-wider text-[10px] text-muted-foreground mb-1.5">Due today or overdue (not complete)</p>
-                              {r.pending.length === 0 ? <p className="text-muted-foreground">Nothing pending.</p> : (
+                              <p className="font-black uppercase tracking-wider text-[10px] text-muted-foreground mb-1.5">{tr("Due today or overdue (not complete)")}</p>
+                              {r.pending.length === 0 ? <p className="text-muted-foreground">{tr("Nothing pending.")}</p> : (
                                 <div className="rounded-lg border divide-y">
                                   {r.pending.map((x: any) => (
                                     <div key={x._id} className="flex items-center gap-3 px-3 py-2">
                                       <AlertCircle className="h-3.5 w-3.5 text-amber-600 shrink-0" />
                                       <span className="flex-1 min-w-0 truncate"><b>{x.task}</b>{x.project ? <span className="text-muted-foreground"> · {x.project}</span> : null}</span>
-                                      <span className="text-muted-foreground whitespace-nowrap">Due {fmtDate(x.duedate)} · {x.status}</span>
+                                      <span className="text-muted-foreground whitespace-nowrap">{tr("Due")} {fmtDate(x.duedate)} · {x.status}</span>
                                     </div>
                                   ))}
                                 </div>
@@ -750,14 +751,14 @@ export const ReportCustomerWork = () => {
         >
             <PeriodFilter period={period} setPeriod={setPeriod} from={from} setFrom={setFrom} to={to} setTo={setTo} />
             <div className="flex flex-col gap-1.5">
-              <FilterLabel>Show</FilterLabel>
+              <FilterLabel>{tr("Show")}</FilterLabel>
               <Select value={show} onValueChange={(v) => setShow(v as any)}>
                 <SelectTrigger className="w-[200px] h-9 rounded-lg text-xs font-bold"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all" className="text-xs">All customers with work</SelectItem>
-                  <SelectItem value="pending" className="text-xs">With pending work</SelectItem>
-                  <SelectItem value="overdue" className="text-xs">With overdue tasks</SelectItem>
-                  <SelectItem value="done" className="text-xs">All work done</SelectItem>
+                  <SelectItem value="all" className="text-xs">{tr("All customers with work")}</SelectItem>
+                  <SelectItem value="pending" className="text-xs">{tr("With pending work")}</SelectItem>
+                  <SelectItem value="overdue" className="text-xs">{tr("With overdue tasks")}</SelectItem>
+                  <SelectItem value="done" className="text-xs">{tr("All work done")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -781,7 +782,7 @@ export const ReportCustomerWork = () => {
             <Card className="rounded-2xl"><CardContent className="p-4"><ProgressBar size="lg" value={overall} label="All customer work (project + customer tasks)" sub={`${overall}% · ${s.completed || 0} of ${s.totalTasks || 0} tasks complete`} /></CardContent></Card>
 
             {q.isLoading ? <Loading /> : rows.length === 0 ? (
-              <Card className="rounded-2xl"><CardContent className="p-10 text-center text-sm text-muted-foreground">No customers for the selected filters.</CardContent></Card>
+              <Card className="rounded-2xl"><CardContent className="p-10 text-center text-sm text-muted-foreground">{tr("No customers for the selected filters.")}</CardContent></Card>
             ) : (
               <div className="space-y-3">
                 {rows.map((c) => {
@@ -794,8 +795,8 @@ export const ReportCustomerWork = () => {
                             <div className="h-9 w-9 rounded-lg bg-violet-500/10 text-violet-600 flex items-center justify-center shrink-0"><Building2 className="h-4 w-4" /></div>
                             <div className="min-w-0">
                               <Link to={`${base}/customers/${c._id}`} className="font-bold text-sm hover:underline truncate block">{c.name}</Link>
-                              <p className="text-[11px] text-muted-foreground">{c.projects} project{c.projects === 1 ? "" : "s"} ({c.activeProjects} active) · {c.staff.length} staff</p>
-                              {c.lastWork && <p className="text-[11px] text-muted-foreground">Last work: {dateTime(c.lastWork)}</p>}
+                              <p className="text-[11px] text-muted-foreground">{c.projects} project{c.projects === 1 ? "" : "s"} ({c.activeProjects} {tr("active) ·")} {c.staff.length} staff</p>
+                              {c.lastWork && <p className="text-[11px] text-muted-foreground">{tr("Last work:")} {dateTime(c.lastWork)}</p>}
                             </div>
                           </div>
                           <div className="flex-1 min-w-0">
@@ -803,20 +804,20 @@ export const ReportCustomerWork = () => {
                             <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-[11px] text-muted-foreground">
                               <span><b className="text-foreground">{c.open}</b> pending</span>
                               <span className={c.overdue ? "text-red-600 font-bold" : ""}><b>{c.overdue}</b> overdue</span>
-                              <span><b className="text-foreground">{c.dueToday}</b> due today</span>
-                              <span><b className="text-foreground">{c.completedInPeriod}</b> done in period</span>
+                              <span><b className="text-foreground">{c.dueToday}</b> {tr("due today")}</span>
+                              <span><b className="text-foreground">{c.completedInPeriod}</b> {tr("done in period")}</span>
                               <span><b className="text-foreground">{hm(c.hours)}</b> logged</span>
                             </div>
                           </div>
                           <Button variant="outline" size="sm" className="rounded-lg text-xs shrink-0" onClick={() => setOpen({ ...open, [c._id]: !isOpen })}>
-                            {isOpen ? <ChevronDown className="h-4 w-4 mr-1" /> : <ChevronRight className="h-4 w-4 mr-1" />}Details
+                            {isOpen ? <ChevronDown className="h-4 w-4 mr-1" /> : <ChevronRight className="h-4 w-4 mr-1" />}{tr("Details")}
                           </Button>
                         </div>
                         {isOpen && (
                           <div className="mt-4 border-t pt-3 grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
                             <div>
-                              <p className="font-black uppercase tracking-wider text-[10px] text-muted-foreground mb-1.5">Projects</p>
-                              {c.projectList.length === 0 ? <p className="text-muted-foreground">No projects — tasks are on the customer directly.</p> : (
+                              <p className="font-black uppercase tracking-wider text-[10px] text-muted-foreground mb-1.5">{tr("Projects")}</p>
+                              {c.projectList.length === 0 ? <p className="text-muted-foreground">{tr("No projects — tasks are on the customer directly.")}</p> : (
                                 <div className="rounded-lg border divide-y">
                                   {c.projectList.map((p: any) => (
                                     <div key={p._id} className="px-3 py-2 space-y-1.5">
@@ -833,8 +834,8 @@ export const ReportCustomerWork = () => {
                               )}
                             </div>
                             <div>
-                              <p className="font-black uppercase tracking-wider text-[10px] text-muted-foreground mb-1.5">Staff working for this customer</p>
-                              {c.staff.length === 0 ? <p className="text-muted-foreground">No tasks are assigned to anyone yet.</p> : (
+                              <p className="font-black uppercase tracking-wider text-[10px] text-muted-foreground mb-1.5">{tr("Staff working for this customer")}</p>
+                              {c.staff.length === 0 ? <p className="text-muted-foreground">{tr("No tasks are assigned to anyone yet.")}</p> : (
                                 <div className="rounded-lg border divide-y">
                                   {c.staff.map((m: any) => {
                                     const t = m.open + m.completed;
@@ -842,7 +843,7 @@ export const ReportCustomerWork = () => {
                                       <div key={m.staffId} className="px-3 py-2 space-y-1">
                                         <div className="flex items-center gap-2">
                                           <span className="font-bold truncate">{m.name}</span>
-                                          <span className="ml-auto text-muted-foreground whitespace-nowrap">{m.completed} done · {m.open} pending</span>
+                                          <span className="ml-auto text-muted-foreground whitespace-nowrap">{m.completed} {tr("done ·")} {m.open} pending</span>
                                         </div>
                                         <ProgressBar size="sm" value={t ? (m.completed / t) * 100 : 0} />
                                       </div>
@@ -969,16 +970,16 @@ export function WorkOverview({ period, from = "", to = "", registerExport }: { p
         <div className={`grid grid-cols-1 ${data.access?.customers ? "2xl:grid-cols-5" : ""} gap-4`}>
           <Card className={`rounded-2xl overflow-hidden ${data.access?.customers ? "2xl:col-span-3" : ""}`}>
             <CardHeader className="border-b py-3 px-5 flex flex-row flex-wrap items-center gap-2 space-y-0">
-              <CardTitle className="text-sm font-bold mr-auto">Staff — work done vs pending ({staff.length})</CardTitle>
+              <CardTitle className="text-sm font-bold mr-auto">{tr("Staff — work done vs pending (")}{staff.length})</CardTitle>
               <Select value={staffShow} onValueChange={(v) => setStaffShow(v as any)}>
                 <SelectTrigger className="w-[140px] h-8 rounded-lg text-xs"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all" className="text-xs">All staff</SelectItem>
-                  <SelectItem value="pending" className="text-xs">With pending</SelectItem>
-                  <SelectItem value="overdue" className="text-xs">With overdue</SelectItem>
+                  <SelectItem value="all" className="text-xs">{tr("All staff")}</SelectItem>
+                  <SelectItem value="pending" className="text-xs">{tr("With pending")}</SelectItem>
+                  <SelectItem value="overdue" className="text-xs">{tr("With overdue")}</SelectItem>
                 </SelectContent>
               </Select>
-              <div className="relative"><Search className="h-3.5 w-3.5 absolute left-2.5 top-2 text-muted-foreground" /><Input value={staffSearch} onChange={(e) => setStaffSearch(e.target.value)} placeholder="Search staff" className="h-8 w-[150px] pl-8 text-xs rounded-lg" /></div>
+              <div className="relative"><Search className="h-3.5 w-3.5 absolute left-2.5 top-2 text-muted-foreground" /><Input value={staffSearch} onChange={(e) => setStaffSearch(e.target.value)} placeholder={tr("Search staff")} className="h-8 w-[150px] pl-8 text-xs rounded-lg" /></div>
             </CardHeader>
             <div className="overflow-x-auto max-h-[560px] overflow-y-auto">
               <Table>
@@ -988,17 +989,17 @@ export function WorkOverview({ period, from = "", to = "", registerExport }: { p
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {staff.length === 0 ? <TableEmpty colSpan={11}>No staff for the selected filters.</TableEmpty> : staff.map((r) => (
+                  {staff.length === 0 ? <TableEmpty colSpan={11}>{tr("No staff for the selected filters.")}</TableEmpty> : staff.map((r) => (
                     <TableRow key={r.staffId}>
                       <TableCell className="font-medium whitespace-nowrap">
                         <span className="inline-flex items-center gap-1.5">
                           <span title={r.workNow === "running" ? "Working now" : r.workNow === "paused" ? "On a break" : "Not working now"} className={`h-2 w-2 rounded-full ${r.workNow === "running" ? "bg-emerald-500" : r.workNow === "paused" ? "bg-amber-500" : "bg-slate-300"}`} />
-                          <button type="button" onClick={() => openReport(r.staffId, r.name)} className="hover:underline hover:text-primary text-left" title="Open this staff member's report">
+                          <button type="button" onClick={() => openReport(r.staffId, r.name)} className="hover:underline hover:text-primary text-left" title={tr("Open this staff member's report")}>
                             {r.name}
                           </button>
                         </span>
                       </TableCell>
-                      <TableCell className="min-w-[150px]"><ProgressBar size="sm" value={r.progress} /><span className="text-[10px] text-muted-foreground">{r.completed} / {r.total} done · {r.progress}%</span></TableCell>
+                      <TableCell className="min-w-[150px]"><ProgressBar size="sm" value={r.progress} /><span className="text-[10px] text-muted-foreground">{r.completed} / {r.total} {tr("done ·")} {r.progress}%</span></TableCell>
                       <TableCell className="font-bold">{r.open}</TableCell>
                       <TableCell className={r.overdue ? "text-red-600 font-bold" : "text-muted-foreground"}>{r.overdue}</TableCell>
                       <TableCell className={r.dueToday ? "text-amber-600 font-bold" : "text-muted-foreground"}>{r.dueToday}</TableCell>
@@ -1008,8 +1009,8 @@ export function WorkOverview({ period, from = "", to = "", registerExport }: { p
                       <TableCell>{r.activeProjects}</TableCell>
                       <TableCell className="text-muted-foreground whitespace-nowrap text-xs">{r.lastActivity ? dateTime(r.lastActivity) : "-"}</TableCell>
                       <TableCell className="whitespace-nowrap">
-                        <Button variant="outline" size="sm" className="h-7 text-xs rounded-lg" onClick={() => openReport(r.staffId, r.name)}>Report</Button>
-                        <Button asChild variant="ghost" size="sm" className="h-7 text-xs ml-1" title="Today's timeline in Staff Work"><Link to={`${base}/reports/staff-work?date=${todayStr}&staff=${r.staffId}`}>Today</Link></Button>
+                        <Button variant="outline" size="sm" className="h-7 text-xs rounded-lg" onClick={() => openReport(r.staffId, r.name)}>{tr("Report")}</Button>
+                        <Button asChild variant="ghost" size="sm" className="h-7 text-xs ml-1" title="Today's timeline in Staff Work"><Link to={`${base}/reports/staff-work?date=${todayStr}&staff=${r.staffId}`}>{tr("Today")}</Link></Button>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -1021,19 +1022,19 @@ export function WorkOverview({ period, from = "", to = "", registerExport }: { p
           {data.access?.customers && (
             <Card className="rounded-2xl overflow-hidden 2xl:col-span-2">
               <CardHeader className="border-b py-3 px-5 flex flex-row flex-wrap items-center gap-2 space-y-0">
-                <CardTitle className="text-sm font-bold mr-auto">Customers — work done vs pending ({customers.length})</CardTitle>
-                <div className="relative"><Search className="h-3.5 w-3.5 absolute left-2.5 top-2 text-muted-foreground" /><Input value={custSearch} onChange={(e) => setCustSearch(e.target.value)} placeholder="Search customer" className="h-8 w-[150px] pl-8 text-xs rounded-lg" /></div>
+                <CardTitle className="text-sm font-bold mr-auto">{tr("Customers — work done vs pending (")}{customers.length})</CardTitle>
+                <div className="relative"><Search className="h-3.5 w-3.5 absolute left-2.5 top-2 text-muted-foreground" /><Input value={custSearch} onChange={(e) => setCustSearch(e.target.value)} placeholder={tr("Search customer")} className="h-8 w-[150px] pl-8 text-xs rounded-lg" /></div>
               </CardHeader>
               <div className="max-h-[560px] overflow-y-auto divide-y">
-                {customers.length === 0 ? <p className="p-8 text-center text-sm text-muted-foreground">No customers with projects or tasks.</p> : customers.map((c) => (
+                {customers.length === 0 ? <p className="p-8 text-center text-sm text-muted-foreground">{tr("No customers with projects or tasks.")}</p> : customers.map((c) => (
                   <div key={c._id} className="px-5 py-3 space-y-1.5">
                     <div className="flex items-center gap-2 text-xs">
                       <Link to={`${base}/customers/${c._id}`} className="font-bold hover:underline truncate">{c.name}</Link>
-                      <span className="text-muted-foreground whitespace-nowrap">{c.projects} proj · {c.staff.length} staff</span>
+                      <span className="text-muted-foreground whitespace-nowrap">{c.projects} {tr("proj ·")} {c.staff.length} staff</span>
                       <span className="ml-auto whitespace-nowrap"><b>{c.open}</b> pending{c.overdue ? <span className="text-red-600 font-bold"> · {c.overdue} overdue</span> : null}</span>
                     </div>
                     <ProgressBar size="sm" value={c.progress} />
-                    <p className="text-[10px] text-muted-foreground">{c.completed} of {c.totalTasks} tasks complete · {c.progress}%</p>
+                    <p className="text-[10px] text-muted-foreground">{c.completed} of {c.totalTasks} {tr("tasks complete ·")} {c.progress}%</p>
                   </div>
                 ))}
               </div>

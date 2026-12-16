@@ -5,6 +5,7 @@ import { Input } from "@/hrms/components/ui/input";
 import { Label } from "@/hrms/components/ui/label";
 import { Eye, EyeOff, Mail, Lock, AlertCircle, ArrowRight, Loader2 } from "lucide-react";
 import { cn } from "@/hrms/lib/utils";
+import { tr } from "@/lib/i18nText";
 
 const PARTICLES = [
   { size: 5, left: 8,  delay: 0.0, dur: 3.8 },
@@ -210,7 +211,7 @@ const LoginPage = () => {
                 <div className="anim-underline h-[3px] rounded-full bg-white/50" style={{ width: 0 }} />
               </div>
               <p className="anim-sub text-white/60 text-sm tracking-[0.18em] font-semibold" style={{ animationDelay: "2.1s" }}>
-                By General Electronics
+                {tr("By General Electronics")}
               </p>
             </div>
 
@@ -229,14 +230,14 @@ const LoginPage = () => {
                 <div className="w-20 h-20 rounded-2xl bg-white border border-slate-100 shadow-md flex items-center justify-center mb-3">
                   <img src="/logo-half-2.png" alt="Logo" className="w-14 h-14 object-contain" />
                 </div>
-                <p className="text-base font-bold text-slate-800">Screen Time Digital</p>
-                <p className="text-xs text-slate-400 mt-0.5 tracking-wide">By General Electronics</p>
+                <p className="text-base font-bold text-slate-800">{tr("Screen Time Digital")}</p>
+                <p className="text-xs text-slate-400 mt-0.5 tracking-wide">{tr("By General Electronics")}</p>
               </div>
 
               {/* Heading */}
               <div className="mb-7">
-                <h1 className="text-[22px] font-bold text-slate-900 leading-snug">Welcome back</h1>
-                <p className="text-slate-500 text-sm mt-1">Sign in to your account to continue</p>
+                <h1 className="text-[22px] font-bold text-slate-900 leading-snug">{tr("Welcome back")}</h1>
+                <p className="text-slate-500 text-sm mt-1">{tr("Sign in to your account to continue")}</p>
               </div>
 
               {/* Form */}
@@ -244,7 +245,7 @@ const LoginPage = () => {
 
                 <div className="space-y-1.5">
                   <Label htmlFor="email" className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest">
-                    Email Address
+                    {tr("Email Address")}
                   </Label>
                   <div className="relative">
                     <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
@@ -260,12 +261,12 @@ const LoginPage = () => {
 
                 <div className="space-y-1.5">
                   <Label htmlFor="password" className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest">
-                    Password
+                    {tr("Password")}
                   </Label>
                   <div className="relative">
                     <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
                     <Input
-                      id="password" type={showPwd ? "text" : "password"} placeholder="Enter your password"
+                      id="password" type={showPwd ? "text" : "password"} placeholder={tr("Enter your password")}
                       autoComplete="current-password" value={password}
                       onChange={(e) => { setPassword(e.target.value); setError(""); }}
                       className={cn("h-11 pl-10 pr-12 rounded-xl border-slate-200 bg-white text-sm font-medium placeholder:text-slate-400", isPasswordError && "border-red-300 bg-red-50")}
@@ -290,11 +291,10 @@ const LoginPage = () => {
                   <div className="px-4 py-4 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
                     <div className="flex items-center gap-2">
                       <AlertCircle className="h-5 w-5 text-amber-500 shrink-0" />
-                      <p className="text-sm font-bold text-amber-800">New Device Detected</p>
+                      <p className="text-sm font-bold text-amber-800">{tr("New Device Detected")}</p>
                     </div>
                     <p className="text-xs text-amber-700 leading-relaxed">
-                      A login request from this device has been sent to your administrator.
-                      You will be able to sign in once they approve this device.
+                      {tr("A login request from this device has been sent to your administrator. You will be able to sign in once they approve this device.")}
                     </p>
                   </div>
                 )}
@@ -303,14 +303,14 @@ const LoginPage = () => {
                   className="w-full h-11 rounded-xl gradient-button text-white font-semibold text-[15px] border-0 hover:opacity-90 active:scale-[0.98] transition-all"
                   disabled={loading}>
                   {loading
-                    ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Signing in...</>
-                    : <>Sign In <ArrowRight className="h-4 w-4 ml-2" /></>}
+                    ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />{tr("Signing in...")}</>
+                    : <>{tr("Sign In")} <ArrowRight className="h-4 w-4 ml-2" /></>}
                 </Button>
 
               </form>
 
               <p className="text-center text-xs text-slate-400 mt-7">
-                Having trouble? Contact your administrator.
+                {tr("Having trouble? Contact your administrator.")}
               </p>
 
             </div>
@@ -319,12 +319,12 @@ const LoginPage = () => {
           {/* Branding — pinned to the very bottom */}
           <div className="text-center pb-6 select-none space-y-1">
             <p className="text-sm text-slate-400">
-              Powered By{" "}
-              <a href="https://billingsphere.com/" target="_blank" rel="noopener noreferrer" className="font-bold text-slate-500 hover:text-slate-700 transition-colors">Billing Sphere</a>
+              {tr("Powered By")}{" "}
+              <a href="https://billingsphere.com/" target="_blank" rel="noopener noreferrer" className="font-bold text-slate-500 hover:text-slate-700 transition-colors">{tr("Billing Sphere")}</a>
             </p>
             <p className="text-sm text-slate-400">
               Design &amp; Development By{" "}
-              <a href="https://fuertedevelopers.com/" target="_blank" rel="noopener noreferrer" className="font-bold text-slate-500 hover:text-slate-700 transition-colors">Fuerte Developers</a>
+              <a href="https://fuertedevelopers.com/" target="_blank" rel="noopener noreferrer" className="font-bold text-slate-500 hover:text-slate-700 transition-colors">{tr("Fuerte Developers")}</a>
             </p>
           </div>
 

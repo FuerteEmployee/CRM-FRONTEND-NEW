@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { usePermissionContext } from "@/context/PermissionContext";
 import { estimateService } from "@/api/services/estimate.service";
 import { useToast } from "@/hooks/use-toast";
+import { tr } from "@/lib/i18nText";
 
 type QuoteForm = { _id: string; name: string };
 
@@ -30,7 +31,7 @@ export function ShareMenuContent({ open }: { open: boolean }) {
   const copyLink = async (link: string, label: string) => {
     try {
       await navigator.clipboard.writeText(link);
-      toast({ title: "Link copied", description: label });
+      toast({ title: tr("Link copied"), description: label });
     } catch {
       window.prompt("Copy this link:", link);
     }
@@ -51,26 +52,26 @@ export function ShareMenuContent({ open }: { open: boolean }) {
   return (
     <PopoverContent align="end" className="w-80 p-0">
       <div className="border-b p-3">
-        <h4 className="font-semibold text-sm">Share this page</h4>
-        <p className="text-xs text-muted-foreground mt-0.5">Teammates will need to log in to open it.</p>
+        <h4 className="font-semibold text-sm">{tr("Share this page")}</h4>
+        <p className="text-xs text-muted-foreground mt-0.5">{tr("Teammates will need to log in to open it.")}</p>
       </div>
       <div className="p-2 space-y-0.5">
         <Button variant="ghost" size="sm" className="w-full justify-start gap-2.5" onClick={() => copyLink(pageUrl, "Page link copied to clipboard.")}>
           <Copy className="h-4 w-4" />
-          Copy link
+          {tr("Copy link")}
         </Button>
         <Button variant="ghost" size="sm" className="w-full justify-start gap-2.5" onClick={shareOnWhatsApp}>
           <MessageCircle className="h-4 w-4 text-emerald-500" />
-          Send on WhatsApp
+          {tr("Send on WhatsApp")}
         </Button>
         <Button variant="ghost" size="sm" className="w-full justify-start gap-2.5" onClick={shareByEmail}>
           <Mail className="h-4 w-4 text-blue-500" />
-          Send by email
+          {tr("Send by email")}
         </Button>
         {canNativeShare && (
           <Button variant="ghost" size="sm" className="w-full justify-start gap-2.5" onClick={nativeShare}>
             <Share2 className="h-4 w-4" />
-            More options…
+            {tr("More options…")}
           </Button>
         )}
       </div>
@@ -78,15 +79,15 @@ export function ShareMenuContent({ open }: { open: boolean }) {
       {canSeeQuoteForms && (
         <>
           <div className="border-t px-3 pt-3 pb-1">
-            <h4 className="font-semibold text-sm">Public quote forms</h4>
-            <p className="text-xs text-muted-foreground mt-0.5">Customers can open these without logging in.</p>
+            <h4 className="font-semibold text-sm">{tr("Public quote forms")}</h4>
+            <p className="text-xs text-muted-foreground mt-0.5">{tr("Customers can open these without logging in.")}</p>
           </div>
           <div className="p-2 max-h-56 overflow-y-auto">
             {isLoading ? (
-              <p className="px-2 py-3 text-xs text-muted-foreground">Loading forms…</p>
+              <p className="px-2 py-3 text-xs text-muted-foreground">{tr("Loading forms…")}</p>
             ) : quoteForms.length === 0 ? (
               <p className="px-2 py-3 text-xs text-muted-foreground">
-                No quote forms yet — create one in Setup › Estimate Request › Forms.
+                {tr("No quote forms yet — create one in Setup › Estimate Request › Forms.")}
               </p>
             ) : (
               quoteForms.map((form) => (

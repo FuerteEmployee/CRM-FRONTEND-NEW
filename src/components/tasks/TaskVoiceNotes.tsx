@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { formatDate } from "@/lib/dateFormat";
 import { useToast } from "@/hooks/use-toast";
+import { tr } from "@/lib/i18nText";
 
 export interface TaskFileItem {
   _id: string;
@@ -284,7 +285,7 @@ export const VoiceNotePlayer = ({
             href={fileUrl}
             download={file.file_name || "voice-note.webm"}
             className="p-1.5 rounded-lg text-slate-400 hover:text-primary hover:bg-slate-100 transition-colors"
-            title="Download Voice Note"
+            title={tr("Download Voice Note")}
           >
             <Download className="h-3.5 w-3.5" />
           </a>
@@ -438,8 +439,8 @@ export const TaskVoiceNotes = ({
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         toast({
-          title: "Not Supported",
-          description: "Your browser does not support audio recording.",
+          title: tr("Not Supported"),
+          description: tr("Your browser does not support audio recording."),
           variant: "destructive",
         });
         return;
@@ -485,9 +486,9 @@ export const TaskVoiceNotes = ({
     } catch (err: unknown) {
       console.error("Mic access error:", err);
       toast({
-        title: "Microphone Access Denied",
+        title: tr("Microphone Access Denied"),
         description:
-          "Please allow microphone permission in your browser settings to record voice notes.",
+          tr("Please allow microphone permission in your browser settings to record voice notes."),
         variant: "destructive",
       });
     }
@@ -555,15 +556,15 @@ export const TaskVoiceNotes = ({
       await onUpload(voiceNoteFile(recordedBlob));
 
       toast({
-        title: "Voice Note Added",
-        description: "Your voice note was uploaded to this task.",
+        title: tr("Voice Note Added"),
+        description: tr("Your voice note was uploaded to this task."),
       });
 
       discardPreview();
     } catch (err: unknown) {
       const errorMsg = err instanceof Error ? err.message : "Could not save voice note.";
       toast({
-        title: "Upload Failed",
+        title: tr("Upload Failed"),
         description: errorMsg,
         variant: "destructive",
       });
@@ -595,7 +596,7 @@ export const TaskVoiceNotes = ({
           </div>
           <div>
             <h3 className="font-bold text-slate-800 text-base flex items-center gap-2">
-              Voice Notes
+              {tr("Voice Notes")}
               {voiceNotes.length > 0 && (
                 <Badge
                   variant="secondary"
@@ -617,7 +618,7 @@ export const TaskVoiceNotes = ({
             className="rounded-xl font-bold bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white shadow-md shadow-purple-200 gap-1.5 h-9"
           >
             <Mic className="h-4 w-4" />
-            Record Voice Note
+            {tr("Record Voice Note")}
           </Button>
         )}
       </div>
@@ -635,7 +636,7 @@ export const TaskVoiceNotes = ({
 
               <div>
                 <p className="text-xs font-black uppercase tracking-wider text-red-600 flex items-center gap-1.5">
-                  Recording Audio...
+                  {tr("Recording Audio...")}
                 </p>
                 <p className="text-xl font-black font-mono text-slate-800">
                   {formatDuration(recordSeconds)}
@@ -662,7 +663,7 @@ export const TaskVoiceNotes = ({
                 className="h-9 rounded-xl border-slate-300 text-slate-600 hover:bg-slate-100 font-bold gap-1.5"
               >
                 <X className="h-4 w-4" />
-                Cancel
+                {tr("Cancel")}
               </Button>
 
               <Button
@@ -672,7 +673,7 @@ export const TaskVoiceNotes = ({
                 className="h-9 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black shadow-md shadow-red-200 gap-1.5 px-4"
               >
                 <Square className="h-3.5 w-3.5 fill-current" />
-                Stop & Review
+                {tr("Stop & Review")}
               </Button>
             </div>
           </div>
@@ -691,9 +692,9 @@ export const TaskVoiceNotes = ({
           <div className="flex items-center justify-between">
             <span className="text-xs font-black uppercase tracking-wider text-purple-700 flex items-center gap-1.5">
               <Check className="h-4 w-4 text-emerald-600" />
-              Recording Captured ({formatDuration(recordSeconds)})
+              {tr("Recording Captured (")}{formatDuration(recordSeconds)})
             </span>
-            <span className="text-xs text-slate-500 font-medium">Listen before saving</span>
+            <span className="text-xs text-slate-500 font-medium">{tr("Listen before saving")}</span>
           </div>
 
           <div className="flex items-center gap-3 bg-white/90 p-3 rounded-xl border border-purple-100 shadow-sm">
@@ -707,8 +708,8 @@ export const TaskVoiceNotes = ({
             </Button>
 
             <div className="flex-1">
-              <p className="text-xs font-bold text-slate-700">Preview Voice Note</p>
-              <p className="text-[10px] text-slate-400 font-medium">Click play to review audio</p>
+              <p className="text-xs font-bold text-slate-700">{tr("Preview Voice Note")}</p>
+              <p className="text-[10px] text-slate-400 font-medium">{tr("Click play to review audio")}</p>
             </div>
 
             <Button
@@ -720,7 +721,7 @@ export const TaskVoiceNotes = ({
               className="rounded-xl border-slate-200 text-slate-600 hover:bg-red-50 hover:text-red-600 font-bold gap-1 text-xs"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              Retake
+              {tr("Retake")}
             </Button>
 
             <Button
@@ -733,12 +734,12 @@ export const TaskVoiceNotes = ({
               {isSaving || isUploading ? (
                 <>
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  Saving...
+                  {tr("Saving...")}
                 </>
               ) : (
                 <>
                   <Check className="h-3.5 w-3.5" />
-                  Save to Task
+                  {tr("Save to Task")}
                 </>
               )}
             </Button>
@@ -771,10 +772,10 @@ export const TaskVoiceNotes = ({
                 <Mic className="h-5 w-5" />
               </div>
               <p className="text-xs font-bold text-slate-600 group-hover:text-purple-700 transition-colors">
-                No voice notes recorded yet
+                {tr("No voice notes recorded yet")}
               </p>
               <p className="text-[11px] text-slate-400 text-center max-w-xs">
-                Click here or tap "Record Voice Note" to capture and attach audio instructions to this task.
+                {tr("Click here or tap \"Record Voice Note\" to capture and attach audio instructions to this task.")}
               </p>
             </div>
           )
@@ -813,7 +814,7 @@ export const InlineVoiceRecorder = ({ onRecorded, className = "" }: InlineVoiceR
   const start = async () => {
     try {
       if (!navigator.mediaDevices?.getUserMedia) {
-        toast({ title: "Error", description: "Audio recording not supported in this browser.", variant: "destructive" });
+        toast({ title: tr("Error"), description: tr("Audio recording not supported in this browser."), variant: "destructive" });
         return;
       }
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -846,8 +847,8 @@ export const InlineVoiceRecorder = ({ onRecorded, className = "" }: InlineVoiceR
       timerRef.current = setInterval(() => setSeconds((s) => s + 1), 1000);
     } catch {
       toast({
-        title: "Microphone Access Denied",
-        description: "Please allow microphone permissions to record a voice note.",
+        title: tr("Microphone Access Denied"),
+        description: tr("Please allow microphone permissions to record a voice note."),
         variant: "destructive",
       });
     }
@@ -929,7 +930,7 @@ export const InlineVoiceRecorder = ({ onRecorded, className = "" }: InlineVoiceR
           {formatDuration(seconds)}
         </span>
         <span className="text-[10px] text-slate-500 font-medium hidden sm:inline">
-          (Preview Voice)
+          {tr("(Preview Voice)")}
         </span>
         <Button
           type="button"
@@ -939,7 +940,7 @@ export const InlineVoiceRecorder = ({ onRecorded, className = "" }: InlineVoiceR
           className="h-7 px-2 text-xs font-bold text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg gap-1"
           title="Discard and retake"
         >
-          <RotateCcw className="h-3 w-3" /> Retake
+          <RotateCcw className="h-3 w-3" /> {tr("Retake")}
         </Button>
         <Button
           type="button"
@@ -948,7 +949,7 @@ export const InlineVoiceRecorder = ({ onRecorded, className = "" }: InlineVoiceR
           className="h-7 px-3 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg gap-1 shadow-sm"
           title="Attach this voice note to task"
         >
-          <Check className="h-3.5 w-3.5" /> Attach
+          <Check className="h-3.5 w-3.5" /> {tr("Attach")}
         </Button>
       </div>
     );
@@ -967,7 +968,7 @@ export const InlineVoiceRecorder = ({ onRecorded, className = "" }: InlineVoiceR
           className="h-7 px-2.5 text-xs font-bold bg-red-600 hover:bg-red-700 text-white rounded-lg gap-1"
           title="Stop and review recording"
         >
-          <Square className="h-3 w-3 fill-current" /> Stop & Review
+          <Square className="h-3 w-3 fill-current" /> {tr("Stop & Review")}
         </Button>
         <Button
           type="button"
@@ -992,7 +993,7 @@ export const InlineVoiceRecorder = ({ onRecorded, className = "" }: InlineVoiceR
       className={`rounded-xl border-purple-200 text-purple-700 hover:bg-purple-50 font-bold gap-1.5 text-xs h-9 ${className}`}
     >
       <Mic className="h-4 w-4 text-purple-600" />
-      Record Voice Note
+      {tr("Record Voice Note")}
     </Button>
   );
 };
@@ -1039,7 +1040,7 @@ export const AttachedVoicePreview = ({
         </Button>
         <div className="min-w-0">
           <p className="text-xs font-bold text-slate-700 truncate">{file.name}</p>
-          <span className="text-[10px] font-bold text-purple-600">Voice Note (Tap to preview)</span>
+          <span className="text-[10px] font-bold text-purple-600">{tr("Voice Note (Tap to preview)")}</span>
         </div>
       </div>
       <Button

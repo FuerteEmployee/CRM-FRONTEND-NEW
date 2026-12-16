@@ -15,6 +15,7 @@ import { customerService } from "@/api/services/customer.service";
 import { toast } from "sonner";
 import { usePermissions } from "@/hooks/usePermissions";
 import { Loader2, Zap } from "lucide-react";
+import { tr } from "@/lib/i18nText";
 
 export default function SetupCustomerGroups() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -47,7 +48,7 @@ export default function SetupCustomerGroups() {
     mutationFn: (name: string) => customerService.createGroup({ name }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["customer-groups"] });
-      toast.success("Customer group created successfully");
+      toast.success(tr("Customer group created successfully"));
       setIsModalOpen(false);
       setNewGroupName("");
     },
@@ -59,7 +60,7 @@ export default function SetupCustomerGroups() {
     mutationFn: (groups: string[]) => customerService.bulkCreateGroup({ groups }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["customer-groups"] });
-      toast.success("Customer groups created successfully");
+      toast.success(tr("Customer groups created successfully"));
       setIsBulkModalOpen(false);
       setBulkGroupNames("");
     },
@@ -72,7 +73,7 @@ export default function SetupCustomerGroups() {
       customerService.updateGroup(id, { name }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["customer-groups"] });
-      toast.success("Customer group updated successfully");
+      toast.success(tr("Customer group updated successfully"));
       setIsModalOpen(false);
       setEditingGroupId(null);
       setNewGroupName("");
@@ -85,7 +86,7 @@ export default function SetupCustomerGroups() {
     mutationFn: (id: string) => customerService.deleteGroup(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["customer-groups"] });
-      toast.success("Customer group deleted successfully");
+      toast.success(tr("Customer group deleted successfully"));
     },
     onError: (err: any) =>
       toast.error(err?.response?.data?.message || "Failed to delete customer group"),
@@ -97,7 +98,7 @@ export default function SetupCustomerGroups() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["customer-groups"] });
-      toast.success("Selected items deleted successfully.");
+      toast.success(tr("Selected items deleted successfully."));
     },
     onError: (err: any) =>
       toast.error(err?.response?.data?.message || "Failed to delete selected items"),
@@ -105,7 +106,7 @@ export default function SetupCustomerGroups() {
 
   const handleSave = () => {
     if (!newGroupName.trim()) {
-      toast.error("Group name is required");
+      toast.error(tr("Group name is required"));
       return;
     }
 
@@ -118,12 +119,12 @@ export default function SetupCustomerGroups() {
 
   const handleBulkSave = () => {
     if (!bulkGroupNames.trim()) {
-      toast.error("Please enter at least one group name");
+      toast.error(tr("Please enter at least one group name"));
       return;
     }
     const names = bulkGroupNames.split(/[\n,]+/).map(n => n.trim()).filter(n => n);
     if (names.length === 0) {
-      toast.error("No valid group names found");
+      toast.error(tr("No valid group names found"));
       return;
     }
     bulkCreateMutation.mutate(names);
@@ -146,7 +147,7 @@ export default function SetupCustomerGroups() {
               className="flex items-center gap-2 h-11 px-6 rounded-xl border-border hover:border-primary/50 hover:bg-primary/5 text-muted-foreground hover:text-primary transition-all duration-200 font-black text-[10px] uppercase tracking-widest"
             >
               <Zap className="h-4 w-4" />
-              Bulk Actions
+              {tr("Bulk Actions")}
             </Button>
           )
         }
@@ -216,13 +217,13 @@ export default function SetupCustomerGroups() {
           <div className="p-6 space-y-4">
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-foreground">
-                <span className="text-red-500 mr-1">*</span>Name
+                <span className="text-red-500 mr-1">*</span>{tr("Name")}
               </label>
               <Input
                 value={newGroupName}
                 onChange={(e) => setNewGroupName(e.target.value)}
                 className="h-10 border-gray-300 focus:ring-1 focus:ring-primary text-gray-800"
-                placeholder="Enter group name"
+                placeholder={tr("Enter group name")}
                 disabled={
                   editingGroupId
                     ? !can("Customers", "Edit")
@@ -237,7 +238,7 @@ export default function SetupCustomerGroups() {
               onClick={() => setIsModalOpen(false)}
               className="bg-white border-gray-300 text-foreground hover:bg-gray-100 px-6 h-10 font-medium"
             >
-              Close
+              {tr("Close")}
             </Button>
             <Button
               onClick={handleSave}
@@ -265,13 +266,13 @@ export default function SetupCustomerGroups() {
         <DialogContent className="sm:max-w-[500px] p-0 overflow-hidden rounded-xl">
           <DialogHeader className="px-6 py-4 border-b">
             <DialogTitle className="text-lg font-semibold text-gray-800">
-              Bulk Create Customer Groups
+              {tr("Bulk Create Customer Groups")}
             </DialogTitle>
           </DialogHeader>
           <div className="p-6 space-y-4">
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-foreground">
-                <span className="text-red-500 mr-1">*</span>Group Names (comma or newline separated)
+                <span className="text-red-500 mr-1">*</span>{tr("Group Names (comma or newline separated)")}
               </label>
               <Textarea
                 value={bulkGroupNames}
@@ -288,7 +289,7 @@ export default function SetupCustomerGroups() {
               onClick={() => setIsBulkModalOpen(false)}
               className="bg-white border-gray-300 text-foreground hover:bg-gray-100 px-6 h-10 font-medium"
             >
-              Close
+              {tr("Close")}
             </Button>
             <Button
               onClick={handleBulkSave}

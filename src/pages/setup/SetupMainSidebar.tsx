@@ -45,6 +45,7 @@ import {
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { mainSidebarService } from "@/api/services/mainsidebar.service";
 import { toast } from "sonner";
+import { tr } from "@/lib/i18nText";
 
 const SortableRow = ({ id, canDrag, children }: { id: string; canDrag: boolean; children: React.ReactNode }) => {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id, disabled: !canDrag });
@@ -132,7 +133,7 @@ const SetupMainSidebar = () => {
     mutationFn: (data: any) => mainSidebarService.createSidebarItem(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["mainsidebar"] });
-      toast.success("Menu item created successfully");
+      toast.success(tr("Menu item created successfully"));
       setIsModalOpen(false);
     },
     onError: (err: any) => toast.error(err.message || "Failed to create menu item")
@@ -142,7 +143,7 @@ const SetupMainSidebar = () => {
     mutationFn: ({ id, data }: { id: string, data: any }) => mainSidebarService.updateSidebarItem(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["mainsidebar"] });
-      toast.success("Menu item updated successfully");
+      toast.success(tr("Menu item updated successfully"));
       setIsModalOpen(false);
     },
     onError: (err: any) => toast.error(err.message || "Failed to update menu item")
@@ -152,7 +153,7 @@ const SetupMainSidebar = () => {
     mutationFn: (id: string) => mainSidebarService.deleteSidebarItem(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["mainsidebar"] });
-      toast.success("Menu item deleted successfully");
+      toast.success(tr("Menu item deleted successfully"));
     },
     onError: (err: any) => toast.error(err.message || "Failed to delete menu item")
   });
@@ -176,7 +177,7 @@ const SetupMainSidebar = () => {
       setBulkActionOpen(false);
       setBulkState({ massDelete: false });
     } catch (err: any) {
-      toast.error("Failed to perform bulk action.");
+      toast.error(tr("Failed to perform bulk action."));
     } finally {
       setIsBulkLoading(false);
     }
@@ -236,15 +237,15 @@ const SetupMainSidebar = () => {
       <div className="space-y-6 animate-fade-in pb-10">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Main Sidebar Setup</h1>
-            <p className="text-muted-foreground text-sm font-medium">Manage navigation menu items</p>
+            <h1 className="text-2xl font-bold tracking-tight">{tr("Main Sidebar Setup")}</h1>
+            <p className="text-muted-foreground text-sm font-medium">{tr("Manage navigation menu items")}</p>
           </div>
           <Button 
             className="rounded-xl font-black gap-2 shadow-lg shadow-primary/20 px-6 h-11 uppercase text-xs tracking-widest"
             onClick={() => openModal()}
           >
             <Plus className="h-4 w-4" />
-            New Menu Item
+            {tr("New Menu Item")}
           </Button>
         </div>
 
@@ -254,7 +255,7 @@ const SetupMainSidebar = () => {
               <div className="flex items-center gap-3">
                 <Dialog open={bulkActionOpen} onOpenChange={(open) => {
                   if (open && selectedItems.length === 0) {
-                    toast.error("Please select at least one item first.");
+                    toast.error(tr("Please select at least one item first."));
                     return;
                   }
                   // Clear the "Mass Delete" tick when the dialog is dismissed without confirming
@@ -264,12 +265,12 @@ const SetupMainSidebar = () => {
                   <DialogTrigger asChild>
                     <Button variant="outline" className="h-9 px-4 gap-2 rounded-lg font-bold text-xs uppercase tracking-wider hover:bg-transparent border-border/40">
                       <Zap className="h-3.5 w-3.5 text-primary" />
-                      Bulk Actions
+                      {tr("Bulk Actions")}
                     </Button>
                   </DialogTrigger>
                   <DialogContent className="max-w-md">
                     <DialogHeader>
-                      <DialogTitle>Bulk Actions</DialogTitle>
+                      <DialogTitle>{tr("Bulk Actions")}</DialogTitle>
                     </DialogHeader>
                     <div className="space-y-5 pt-4">
                       <div className="flex items-center space-x-2">
@@ -279,7 +280,7 @@ const SetupMainSidebar = () => {
                           checked={bulkState.massDelete}
                           onCheckedChange={(checked) => setBulkState({...bulkState, massDelete: checked as boolean})}
                         />
-                        <Label htmlFor="massDelete" className="text-red-600 font-bold">Mass Delete</Label>
+                        <Label htmlFor="massDelete" className="text-red-600 font-bold">{tr("Mass Delete")}</Label>
                       </div>
                       <Button 
                         onClick={handleBulkAction} 
@@ -296,7 +297,7 @@ const SetupMainSidebar = () => {
               <div className="flex-1 max-w-sm relative group">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                 <Input 
-                  placeholder="Search menu items..." 
+                  placeholder={tr("Search menu items...")} 
                   className="pl-10 h-9 rounded-lg border-border/40 bg-background focus-visible:ring-primary/20"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -317,12 +318,12 @@ const SetupMainSidebar = () => {
                         className="border-muted-foreground/30"
                       />
                     </TableHead>
-                    <TableHead>Icon</TableHead>
-                    <TableHead>Title</TableHead>
-                    <TableHead>URL</TableHead>
-                    <TableHead>Group</TableHead>
-                    <TableHead>Order</TableHead>
-                    <TableHead className={STICKY_ACTION_HEAD}>Options</TableHead>
+                    <TableHead>{tr("Icon")}</TableHead>
+                    <TableHead>{tr("Title")}</TableHead>
+                    <TableHead>{tr("URL")}</TableHead>
+                    <TableHead>{tr("Group")}</TableHead>
+                    <TableHead>{tr("Order")}</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>{tr("Options")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
@@ -397,7 +398,7 @@ const SetupMainSidebar = () => {
                           <div className="p-4 rounded-full bg-accent/10 text-muted-foreground/40">
                             <Menu className="h-8 w-8" />
                           </div>
-                          <p>No menu items found</p>
+                          <p>{tr("No menu items found")}</p>
                         </div>
                     </TableEmpty>
                   )}
@@ -417,7 +418,7 @@ const SetupMainSidebar = () => {
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4 pt-4">
             <div className="space-y-2">
-              <Label>Title</Label>
+              <Label>{tr("Title")}</Label>
               <Input 
                 value={formData.title} 
                 onChange={(e) => setFormData({...formData, title: e.target.value})}
@@ -425,7 +426,7 @@ const SetupMainSidebar = () => {
               />
             </div>
             <div className="space-y-2">
-              <Label>URL</Label>
+              <Label>{tr("URL")}</Label>
               <Input 
                 value={formData.url} 
                 onChange={(e) => setFormData({...formData, url: e.target.value})}
@@ -433,16 +434,16 @@ const SetupMainSidebar = () => {
               />
             </div>
             <div className="space-y-2">
-              <Label>Icon (Lucide Component Name)</Label>
+              <Label>{tr("Icon (Lucide Component Name)")}</Label>
               <Input 
                 value={formData.icon} 
                 onChange={(e) => setFormData({...formData, icon: e.target.value})}
                 required 
-                placeholder="e.g. Users, LayoutDashboard"
+                placeholder={tr("e.g. Users, LayoutDashboard")}
               />
             </div>
             <div className="space-y-2">
-              <Label>Group</Label>
+              <Label>{tr("Group")}</Label>
               <Select 
                 value={formData.group} 
                 onValueChange={(val) => setFormData({...formData, group: val})}
@@ -458,14 +459,14 @@ const SetupMainSidebar = () => {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Permission Key (Optional)</Label>
+              <Label>{tr("Permission Key (Optional)")}</Label>
               <Input 
                 value={formData.permission} 
                 onChange={(e) => setFormData({...formData, permission: e.target.value})}
               />
             </div>
             <div className="space-y-2">
-              <Label>Order</Label>
+              <Label>{tr("Order")}</Label>
               <Input 
                 type="number"
                 value={formData.order} 
@@ -478,11 +479,11 @@ const SetupMainSidebar = () => {
                 checked={formData.active} 
                 onCheckedChange={(checked) => setFormData({...formData, active: checked as boolean})}
               />
-              <Label htmlFor="active">Active</Label>
+              <Label htmlFor="active">{tr("Active")}</Label>
             </div>
             <div className="pt-4 flex justify-end gap-2">
-              <Button type="button" variant="outline" onClick={() => setIsModalOpen(false)}>Cancel</Button>
-              <Button type="submit">Save</Button>
+              <Button type="button" variant="outline" onClick={() => setIsModalOpen(false)}>{tr("Cancel")}</Button>
+              <Button type="submit">{tr("Save")}</Button>
             </div>
           </form>
         </DialogContent>

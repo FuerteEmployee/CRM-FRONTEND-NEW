@@ -48,6 +48,7 @@ import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 import { isProcurementTypesEnabled, PROCUREMENT_TYPES } from "@/lib/procurement";
 import { procurementService } from "@/api/services/procurement.service";
+import { tr } from "@/lib/i18nText";
 
 const PURCHASE_IMPORT_COLUMNS: ImportColumn[] = [
   { key: "Bill Date", sample: "27-08-2026", core: true },
@@ -315,11 +316,11 @@ const Purchases = () => {
     mutationFn: purchaseService.create,
     onSuccess: () => {
       invalidate();
-      toast({ title: "Success", description: "Purchase bill saved successfully" });
+      toast({ title: tr("Success"), description: tr("Purchase bill saved successfully") });
       handleCloseModal();
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message, variant: "destructive" });
     },
   });
 
@@ -327,11 +328,11 @@ const Purchases = () => {
     mutationFn: ({ id, data }: { id: string; data: any }) => purchaseService.update(id, data),
     onSuccess: () => {
       invalidate();
-      toast({ title: "Success", description: "Purchase bill updated successfully" });
+      toast({ title: tr("Success"), description: tr("Purchase bill updated successfully") });
       handleCloseModal();
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message, variant: "destructive" });
     },
   });
 
@@ -339,10 +340,10 @@ const Purchases = () => {
     mutationFn: purchaseService.delete,
     onSuccess: () => {
       invalidate();
-      toast({ title: "Success", description: "Purchase bill deleted" });
+      toast({ title: tr("Success"), description: tr("Purchase bill deleted") });
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message, variant: "destructive" });
     },
   });
 
@@ -357,7 +358,7 @@ const Purchases = () => {
       });
     },
     onError: (err: any) => {
-      toast({ title: "Import Failed", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Import Failed"), description: err.response?.data?.message || err.message, variant: "destructive" });
     },
   });
 
@@ -441,7 +442,7 @@ const Purchases = () => {
       if (!purchasesData.some((p) => p.amount > 0 || (p.quantity > 0 && p.rate > 0))) missing.push("Amount (or Quantity + Rate)");
       const foundHeaders = rows[0] ? Object.keys(rows[0]).join(", ") : "(file appears empty)";
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: `Missing or unreadable: ${missing.join(", ")}. Columns found in the file: ${foundHeaders}`,
         variant: "destructive",
       });
@@ -581,8 +582,8 @@ const Purchases = () => {
 
     if (purchasesData.length === 0) {
       toast({
-        title: "Error",
-        description: "No item rows found under any bill in this Purchase Register.",
+        title: tr("Error"),
+        description: tr("No item rows found under any bill in this Purchase Register."),
         variant: "destructive",
       });
       return;
@@ -697,7 +698,7 @@ const Purchases = () => {
     }));
 
     if (hadDifferentVendor && parseFloat(formData.amount) > 0) {
-      toast({ title: "Vendor changed", description: "GST/IGST split has been recalculated for the new vendor's state." });
+      toast({ title: tr("Vendor changed"), description: tr("GST/IGST split has been recalculated for the new vendor's state.") });
     }
   };
 
@@ -739,7 +740,7 @@ const Purchases = () => {
   const addLineItem = () => {
     const amt = parseFloat(formData.amount) || 0;
     if (!(amt > 0)) {
-      toast({ title: "Error", description: "Enter a price (or Qty × Rate) before adding the item", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Enter a price (or Qty × Rate) before adding the item"), variant: "destructive" });
       return;
     }
     setLineItems((items) => [...items, {
@@ -753,7 +754,7 @@ const Purchases = () => {
       freight_charge: parseFloat(formData.freight_charge) || 0,
       gst_rate: parseFloat(formData.gst_rate) || 0,
     }]);
-    toast({ title: "Item added", description: formData.product ? `"${formData.product}" added to the bill.` : "Item added to the bill." });
+    toast({ title: tr("Item added"), description: formData.product ? `"${formData.product}" added to the bill.` : "Item added to the bill." });
     setFormData((f: any) => ({
       ...f,
       item_id: "",
@@ -772,15 +773,15 @@ const Purchases = () => {
 
   const handleSave = () => {
     if (canUseBranch && !formData.branch) {
-      toast({ title: "Error", description: "Branch is required", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Branch is required"), variant: "destructive" });
       return;
     }
     if (!formData.bill_no || !formData.supplier_name) {
-      toast({ title: "Error", description: "Bill Reference and Company Name are required", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Bill Reference and Company Name are required"), variant: "destructive" });
       return;
     }
     if (vendorLinkageEnabled && !formData.vendor_id) {
-      toast({ title: "Error", description: "Please select a vendor", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Please select a vendor"), variant: "destructive" });
       return;
     }
 
@@ -793,7 +794,7 @@ const Purchases = () => {
     if (simplifiedRegister) {
       // Unchanged legacy single-amount flow — always one flat line, no items table.
       if (!(parseFloat(formData.amount) > 0)) {
-        toast({ title: "Error", description: "Amount is required", variant: "destructive" });
+        toast({ title: tr("Error"), description: tr("Amount is required"), variant: "destructive" });
         return;
       }
       payload.quantity = parseFloat(formData.quantity) || 0;
@@ -821,7 +822,7 @@ const Purchases = () => {
         : lineItems;
 
       if (items.length === 0) {
-        toast({ title: "Error", description: "Add at least one product with a price", variant: "destructive" });
+        toast({ title: tr("Error"), description: tr("Add at least one product with a price"), variant: "destructive" });
         return;
       }
 
@@ -980,33 +981,33 @@ const Purchases = () => {
 
   const handleBulkAction = async () => {
     if (selectedIds.length === 0) {
-      toast({ title: "Error", description: "No purchase bills selected." });
+      toast({ title: tr("Error"), description: tr("No purchase bills selected.") });
       return;
     }
     setIsBulkLoading(true);
     try {
       if (bulkState.massDelete) {
         const { data } = await purchaseService.bulkDelete(selectedIds);
-        toast({ title: "Success", description: data?.message || `Deleted ${selectedIds.length} purchase bills.` });
+        toast({ title: tr("Success"), description: data?.message || `Deleted ${selectedIds.length} purchase bills.` });
       } else {
         const updates: any = {};
         if (bulkState.payment_status) updates.payment_status = bulkState.payment_status;
         if (bulkState.payment_date) updates.payment_date = bulkState.payment_date;
         if (bulkState.paymentmode) updates.paymentmode = bulkState.paymentmode;
         if (Object.keys(updates).length === 0) {
-          toast({ title: "Error", description: "Choose Mass Delete or at least one field to update.", variant: "destructive" });
+          toast({ title: tr("Error"), description: tr("Choose Mass Delete or at least one field to update."), variant: "destructive" });
           setIsBulkLoading(false);
           return;
         }
         await Promise.all(selectedIds.map((id) => purchaseService.update(id, updates)));
-        toast({ title: "Success", description: `Updated ${selectedIds.length} purchase bills.` });
+        toast({ title: tr("Success"), description: `Updated ${selectedIds.length} purchase bills.` });
       }
       setSelectedIds([]);
       setBulkActionOpen(false);
       setBulkState({ massDelete: false, payment_status: "", payment_date: "", paymentmode: "" });
       invalidate();
     } catch (err: any) {
-      toast({ title: "Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message, variant: "destructive" });
     } finally {
       setIsBulkLoading(false);
     }
@@ -1051,7 +1052,7 @@ const Purchases = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <ShoppingCart className="h-6 w-6 text-primary" />
-            <h1 className="text-2xl font-bold">Purchases</h1>
+            <h1 className="text-2xl font-bold">{tr("Purchases")}</h1>
           </div>
           <div className="flex flex-wrap gap-2 items-center">
             {can("Purchases", "Create") && (
@@ -1074,7 +1075,7 @@ const Purchases = () => {
                 className="rounded-xl font-bold gap-2 shadow-sm px-4 h-11 text-xs border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
               >
                 <Layers className="h-4 w-4 text-primary" />
-                Categories & Setup
+                {tr("Categories & Setup")}
               </Button>
             )}
             {can("Purchases", "Create") && (
@@ -1083,7 +1084,7 @@ const Purchases = () => {
                 className="rounded-xl font-black gap-2 shadow-lg shadow-primary/20 px-6 h-11 uppercase text-xs tracking-widest"
               >
                 <Plus className="h-4 w-4" />
-                New Purchase
+                {tr("New Purchase")}
               </Button>
             )}
           </div>
@@ -1113,7 +1114,7 @@ const Purchases = () => {
 
             {factoryLocations.length > 0 && (
               <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-slate-400">Factory:</span>
+                <span className="text-xs font-semibold text-slate-400">{tr("Factory:")}</span>
                 <Select
                   value={factoryLocationFilter}
                   onValueChange={(val) => {
@@ -1122,10 +1123,10 @@ const Purchases = () => {
                   }}
                 >
                   <SelectTrigger className="w-[150px] h-9 text-xs font-bold bg-slate-50 border-slate-200">
-                    <SelectValue placeholder="All Factories" />
+                    <SelectValue placeholder={tr("All Factories")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Factories</SelectItem>
+                    <SelectItem value="all">{tr("All Factories")}</SelectItem>
                     {factoryLocations.map((loc: any) => (
                       <SelectItem key={loc._id} value={loc._id}>
                         {loc.name}
@@ -1176,15 +1177,15 @@ const Purchases = () => {
                     <SelectItem value="25">25</SelectItem>
                     <SelectItem value="50">50</SelectItem>
                     <SelectItem value="100">100</SelectItem>
-                    <SelectItem value="all">All</SelectItem>
+                    <SelectItem value="all">{tr("All")}</SelectItem>
                   </SelectContent>
                 </Select>
-                <span className="text-xs font-medium text-slate-400">per page</span>
+                <span className="text-xs font-medium text-slate-400">{tr("per page")}</span>
 
                 {(can("Purchases", "Edit") || can("Purchases", "Delete")) && (
                   <Dialog open={bulkActionOpen} onOpenChange={(open) => {
                     if (open && selectedIds.length === 0) {
-                      toast({ title: "Error", description: "Please select at least one purchase bill first." });
+                      toast({ title: tr("Error"), description: tr("Please select at least one purchase bill first.") });
                       return;
                     }
                     setBulkState({ massDelete: false, payment_status: "", payment_date: "", paymentmode: "" }); // clear unsaved bulk choices on open/close
@@ -1192,12 +1193,12 @@ const Purchases = () => {
                   }}>
                     <DialogTrigger asChild>
                       <Button variant="outline" size="sm" className="h-9 px-4 rounded-lg gap-2 font-black uppercase text-[10px] tracking-widest bg-slate-50 border-slate-200 text-slate-700">
-                        Bulk Actions{selectedIds.length > 0 ? ` (${selectedIds.length})` : ""}
+                        {tr("Bulk Actions")}{selectedIds.length > 0 ? ` (${selectedIds.length})` : ""}
                       </Button>
                     </DialogTrigger>
                     <DialogContent className="max-w-md">
                       <DialogHeader>
-                        <DialogTitle>Bulk Actions — {selectedIds.length} selected</DialogTitle>
+                        <DialogTitle>{tr("Bulk Actions —")} {selectedIds.length} selected</DialogTitle>
                       </DialogHeader>
                       <div className="space-y-5 pt-4">
                         {can("Purchases", "Delete") && (
@@ -1208,23 +1209,23 @@ const Purchases = () => {
                               checked={bulkState.massDelete}
                               onCheckedChange={(checked) => setBulkState({ ...bulkState, massDelete: checked as boolean })}
                             />
-                            <Label htmlFor="massDelete" className="text-red-600 font-bold">Mass Delete</Label>
+                            <Label htmlFor="massDelete" className="text-red-600 font-bold">{tr("Mass Delete")}</Label>
                           </div>
                         )}
                         <div className="grid grid-cols-1 gap-5 pt-5 border-t">
                           <div className="space-y-2">
-                            <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">Payment Status</Label>
+                            <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">{tr("Payment Status")}</Label>
                             <Select value={bulkState.payment_status} onValueChange={(v) => setBulkState({ ...bulkState, payment_status: v })} disabled={bulkState.massDelete}>
-                              <SelectTrigger className="h-10"><SelectValue placeholder="Select Status" /></SelectTrigger>
+                              <SelectTrigger className="h-10"><SelectValue placeholder={tr("Select Status")} /></SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="Unpaid">Unpaid</SelectItem>
-                                <SelectItem value="Partially Paid">Partially Paid</SelectItem>
-                                <SelectItem value="Paid">Paid</SelectItem>
+                                <SelectItem value="Unpaid">{tr("Unpaid")}</SelectItem>
+                                <SelectItem value="Partially Paid">{tr("Partially Paid")}</SelectItem>
+                                <SelectItem value="Paid">{tr("Paid")}</SelectItem>
                               </SelectContent>
                             </Select>
                           </div>
                           <div className="space-y-2">
-                            <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">Payment Date</Label>
+                            <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">{tr("Payment Date")}</Label>
                             <Input
                               type="date"
                               className="h-10"
@@ -1234,9 +1235,9 @@ const Purchases = () => {
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">Payment Method</Label>
+                            <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">{tr("Payment Method")}</Label>
                             <Input
-                              placeholder="e.g. Bank Transfer, UPI, Cash"
+                              placeholder={tr("e.g. Bank Transfer, UPI, Cash")}
                               className="h-10"
                               value={bulkState.paymentmode}
                               onChange={(e) => setBulkState({ ...bulkState, paymentmode: e.target.value })}
@@ -1247,7 +1248,7 @@ const Purchases = () => {
                       </div>
                       <DialogFooter className="mt-6 border-t pt-4">
                         <DialogClose asChild>
-                          <Button variant="outline" className="font-bold uppercase tracking-wider text-xs">Close</Button>
+                          <Button variant="outline" className="font-bold uppercase tracking-wider text-xs">{tr("Close")}</Button>
                         </DialogClose>
                         <Button
                           className={`font-bold uppercase tracking-wider text-xs ${bulkState.massDelete ? "bg-red-600 hover:bg-red-700" : "bg-slate-900 hover:bg-slate-800"} text-white`}
@@ -1271,17 +1272,17 @@ const Purchases = () => {
                     ).map((v) => ({ label: v.company_name, value: v._id }))}
                     value={vendorFilter}
                     onValueChange={(v) => { setVendorFilter(v); setCurrentPage(1); }}
-                    placeholder="Filter by vendor"
+                    placeholder={tr("Filter by vendor")}
                     className="h-9 w-full sm:w-[200px] text-sm bg-slate-50 border-slate-200"
                   />
                 )}
                 {canUseBranch && (
                   <Select value={branchFilter} onValueChange={(v) => { setBranchFilter(v); setCurrentPage(1); }}>
                     <SelectTrigger className="h-9 w-full sm:w-[180px] text-sm bg-slate-50 border-slate-200">
-                      <SelectValue placeholder="All Branches" />
+                      <SelectValue placeholder={tr("All Branches")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All Branches</SelectItem>
+                      <SelectItem value="all">{tr("All Branches")}</SelectItem>
                       {branches.map((b: any) => (
                         <SelectItem key={b._id || b.id} value={b.name}>{b.name}</SelectItem>
                       ))}
@@ -1291,7 +1292,7 @@ const Purchases = () => {
                 <div className="relative w-full sm:w-auto">
                   <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                   <Input
-                    placeholder="Search bill, company, product, HSN, GSTIN..."
+                    placeholder={tr("Search bill, company, product, HSN, GSTIN...")}
                     className="pl-9 h-9 w-full sm:w-[280px] text-sm bg-slate-50 border-slate-200 focus-visible:ring-primary/20"
                     value={search}
                     onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
@@ -1309,31 +1310,31 @@ const Purchases = () => {
                     </TableHead>
                     {/* Fixed 15-column Tally-style Purchase Day Book layout — kept in sync
                         with exportColumns above; no simplifiedRegister toggle here anymore. */}
-                    <TableHead {...tableSort.headProps("billDate")}>Bill Date</TableHead>
-                    <TableHead {...tableSort.headProps("supplier")}>Particulars</TableHead>
-                    <TableHead {...tableSort.headProps("voucherType")}>Voucher Type</TableHead>
-                    <TableHead {...tableSort.headProps("billNo")}>Voucher No.</TableHead>
-                    {isPilot && <TableHead {...tableSort.headProps("salesPerson")}>Sales Person</TableHead>}
-                    <TableHead {...tableSort.headProps("quantity")}>Quantity</TableHead>
-                    <TableHead {...tableSort.headProps("rate")}>Rate</TableHead>
-                    <TableHead {...tableSort.headProps("amount")}>Amount</TableHead>
-                    <TableHead {...tableSort.headProps("total")}>Total</TableHead>
-                    <TableHead {...tableSort.headProps("purchaseGst")}>PURCHASE GST</TableHead>
-                    <TableHead {...tableSort.headProps("cgst")}>CGST 9%</TableHead>
-                    <TableHead {...tableSort.headProps("sgst")}>SGST 9%</TableHead>
-                    <TableHead {...tableSort.headProps("igst")}>PURCHASE IGST</TableHead>
-                    <TableHead {...tableSort.headProps("freight")}>Freight</TableHead>
-                    <TableHead {...tableSort.headProps("igst18")}>IGST 18%</TableHead>
-                    <TableHead {...tableSort.headProps("roundOff")}>Round off</TableHead>
-                    {canUseBranch && <TableHead {...tableSort.headProps("branch")}>Branch</TableHead>}
-                    <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
+                    <TableHead {...tableSort.headProps("billDate")}>{tr("Bill Date")}</TableHead>
+                    <TableHead {...tableSort.headProps("supplier")}>{tr("Particulars")}</TableHead>
+                    <TableHead {...tableSort.headProps("voucherType")}>{tr("Voucher Type")}</TableHead>
+                    <TableHead {...tableSort.headProps("billNo")}>{tr("Voucher No.")}</TableHead>
+                    {isPilot && <TableHead {...tableSort.headProps("salesPerson")}>{tr("Sales Person")}</TableHead>}
+                    <TableHead {...tableSort.headProps("quantity")}>{tr("Quantity")}</TableHead>
+                    <TableHead {...tableSort.headProps("rate")}>{tr("Rate")}</TableHead>
+                    <TableHead {...tableSort.headProps("amount")}>{tr("Amount")}</TableHead>
+                    <TableHead {...tableSort.headProps("total")}>{tr("Total")}</TableHead>
+                    <TableHead {...tableSort.headProps("purchaseGst")}>{tr("PURCHASE GST")}</TableHead>
+                    <TableHead {...tableSort.headProps("cgst")}>{tr("CGST 9%")}</TableHead>
+                    <TableHead {...tableSort.headProps("sgst")}>{tr("SGST 9%")}</TableHead>
+                    <TableHead {...tableSort.headProps("igst")}>{tr("PURCHASE IGST")}</TableHead>
+                    <TableHead {...tableSort.headProps("freight")}>{tr("Freight")}</TableHead>
+                    <TableHead {...tableSort.headProps("igst18")}>{tr("IGST 18%")}</TableHead>
+                    <TableHead {...tableSort.headProps("roundOff")}>{tr("Round off")}</TableHead>
+                    {canUseBranch && <TableHead {...tableSort.headProps("branch")}>{tr("Branch")}</TableHead>}
+                    <TableHead className={STICKY_ACTION_HEAD}>{tr("Actions")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {isLoading ? (
                     <SkeletonTableRows rows={6} colSpan={tableColSpan} />
                   ) : paginatedPurchases.length === 0 ? (
-                    <TableEmpty colSpan={tableColSpan}>No purchase bills found. Create one or import from Excel.</TableEmpty>
+                    <TableEmpty colSpan={tableColSpan}>{tr("No purchase bills found. Create one or import from Excel.")}</TableEmpty>
                   ) : (
                     paginatedPurchases.map((p: any) => (
                       <TableRow key={p._id} className={`${selectedIds.includes(p._id) ? "bg-primary/5" : ""}`}>
@@ -1417,13 +1418,13 @@ const Purchases = () => {
               {/* Branch Selection (Top of form, required for pilot) */}
               {canUseBranch && (
                 <div className="space-y-1.5">
-                  <Label className={labelCls}>* Branch</Label>
+                  <Label className={labelCls}>{tr("* Branch")}</Label>
                   <Select value={formData.branch || "none"} onValueChange={(val) => setField("branch", val === "none" ? "" : val)}>
                     <SelectTrigger className={inputCls}>
-                      <SelectValue placeholder="Select branch..." />
+                      <SelectValue placeholder={tr("Select branch...")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="none">Select Branch</SelectItem>
+                      <SelectItem value="none">{tr("Select Branch")}</SelectItem>
                       {branches.map((b: any) => (
                         <SelectItem key={b._id} value={b.name}>
                           {b.name}
@@ -1438,32 +1439,32 @@ const Purchases = () => {
               {isKiran && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50/70 p-4 rounded-xl border border-slate-100">
                   <div className="space-y-1.5">
-                    <Label className={labelCls}>* Procurement Type</Label>
+                    <Label className={labelCls}>{tr("* Procurement Type")}</Label>
                     <Select
                       value={formData.procurementType || "READY"}
                       onValueChange={(val) => setField("procurementType", val)}
                     >
                       <SelectTrigger className={inputCls}>
-                        <SelectValue placeholder="Select type..." />
+                        <SelectValue placeholder={tr("Select type...")} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="READY">Ready to Use</SelectItem>
-                        <SelectItem value="JOBWORK">Job Work</SelectItem>
-                        <SelectItem value="MANUFACTURE">Manufacturing by Self</SelectItem>
+                        <SelectItem value="READY">{tr("Ready to Use")}</SelectItem>
+                        <SelectItem value="JOBWORK">{tr("Job Work")}</SelectItem>
+                        <SelectItem value="MANUFACTURE">{tr("Manufacturing by Self")}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   <div className="space-y-1.5">
-                    <Label className={labelCls}>* Receiving Factory Location</Label>
+                    <Label className={labelCls}>{tr("* Receiving Factory Location")}</Label>
                     <Select
                       value={formData.locationId || "none"}
                       onValueChange={(val) => setField("locationId", val === "none" ? "" : val)}
                     >
                       <SelectTrigger className={inputCls}>
-                        <SelectValue placeholder="Select receiving factory..." />
+                        <SelectValue placeholder={tr("Select receiving factory...")} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="none">Select Factory</SelectItem>
+                        <SelectItem value="none">{tr("Select Factory")}</SelectItem>
                         {factoryLocations.map((loc: any) => (
                           <SelectItem key={loc._id} value={loc._id}>
                             {loc.name} {loc.code ? `(${loc.code})` : ""}
@@ -1477,36 +1478,36 @@ const Purchases = () => {
 
               {/* Supplier */}
               <div>
-                <div className="text-xs font-black uppercase tracking-widest text-primary mb-3">Supplier</div>
+                <div className="text-xs font-black uppercase tracking-widest text-primary mb-3">{tr("Supplier")}</div>
                 {vendorLinkageEnabled ? (
                   <div className="space-y-1.5">
-                    <Label className={labelCls}>* Vendor</Label>
+                    <Label className={labelCls}>{tr("* Vendor")}</Label>
                     <VendorSelect value={formData.vendor_id} onChange={handleVendorChange} />
                   </div>
                 ) : simplifiedRegister ? (
                   <div className="space-y-1.5">
-                    <Label className={labelCls}>* Particulars (Party Name)</Label>
-                    <Input value={formData.supplier_name} onChange={(e) => setField("supplier_name", e.target.value)} placeholder="Supplier / party name" className={inputCls} />
+                    <Label className={labelCls}>{tr("* Particulars (Party Name)")}</Label>
+                    <Input value={formData.supplier_name} onChange={(e) => setField("supplier_name", e.target.value)} placeholder={tr("Supplier / party name")} className={inputCls} />
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <Label className={labelCls}>* Company Name</Label>
-                      <Input value={formData.supplier_name} onChange={(e) => setField("supplier_name", e.target.value)} placeholder="Supplier / company name" className={inputCls} />
+                      <Label className={labelCls}>{tr("* Company Name")}</Label>
+                      <Input value={formData.supplier_name} onChange={(e) => setField("supplier_name", e.target.value)} placeholder={tr("Supplier / company name")} className={inputCls} />
                     </div>
                     <div className="space-y-1.5">
-                      <Label className={labelCls}>GST Number</Label>
-                      <Input value={formData.supplier_gstin} onChange={(e) => setField("supplier_gstin", e.target.value.toUpperCase())} placeholder="e.g. 24ABCDE1234F1Z5" className={`${inputCls} uppercase`} />
+                      <Label className={labelCls}>{tr("GST Number")}</Label>
+                      <Input value={formData.supplier_gstin} onChange={(e) => setField("supplier_gstin", e.target.value.toUpperCase())} placeholder={tr("e.g. 24ABCDE1234F1Z5")} className={`${inputCls} uppercase`} />
                     </div>
                     <div className="space-y-1.5">
-                      <Label className={labelCls}>Address with State</Label>
-                      <Input value={formData.supplier_address} onChange={(e) => setField("supplier_address", e.target.value)} placeholder="Full address including state" className={inputCls} />
+                      <Label className={labelCls}>{tr("Address with State")}</Label>
+                      <Input value={formData.supplier_address} onChange={(e) => setField("supplier_address", e.target.value)} placeholder={tr("Full address including state")} className={inputCls} />
                     </div>
                     <div className="space-y-1.5">
-                      <Label className={labelCls}>State (for GST/IGST)</Label>
+                      <Label className={labelCls}>{tr("State (for GST/IGST)")}</Label>
                       <Select value={formData.supplier_state} onValueChange={(v) => setField("supplier_state", v)}>
                         <SelectTrigger className={`${inputCls} bg-white font-medium`}>
-                          <SelectValue placeholder="Select state" />
+                          <SelectValue placeholder={tr("Select state")} />
                         </SelectTrigger>
                         <SelectContent className="max-h-64">
                           {INDIAN_STATES.map((s) => (
@@ -1521,46 +1522,46 @@ const Purchases = () => {
 
               {/* Bill */}
               <div>
-                <div className="text-xs font-black uppercase tracking-widest text-primary mb-3">Bill</div>
+                <div className="text-xs font-black uppercase tracking-widest text-primary mb-3">{tr("Bill")}</div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="space-y-1.5">
                     <Label className={labelCls}>{simplifiedRegister ? "* Voucher No." : "* Bill Reference"}</Label>
                     <Input value={formData.bill_no} onChange={(e) => setField("bill_no", e.target.value)} placeholder={simplifiedRegister ? "e.g. 1648" : "e.g. PB-1024"} className={inputCls} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className={labelCls}>Bill Date</Label>
+                    <Label className={labelCls}>{tr("Bill Date")}</Label>
                     <Input type="date" value={formData.bill_date} onChange={(e) => setField("bill_date", e.target.value)} className={inputCls} />
                   </div>
                   {simplifiedRegister ? (
                     <div className="space-y-1.5">
-                      <Label className={labelCls}>Voucher Type</Label>
-                      <Input value={formData.voucher_type} onChange={(e) => setField("voucher_type", e.target.value)} placeholder="e.g. Purchase" className={inputCls} />
+                      <Label className={labelCls}>{tr("Voucher Type")}</Label>
+                      <Input value={formData.voucher_type} onChange={(e) => setField("voucher_type", e.target.value)} placeholder={tr("e.g. Purchase")} className={inputCls} />
                     </div>
                   ) : (
                     <>
                       <div className="space-y-1.5">
-                        <Label className={labelCls}>Due Date</Label>
+                        <Label className={labelCls}>{tr("Due Date")}</Label>
                         <Input type="date" value={formData.due_date} onChange={(e) => setField("due_date", e.target.value)} className={inputCls} />
                       </div>
                       <div className="space-y-1.5">
-                        <Label className={labelCls}>Journal</Label>
-                        <Input value={formData.journal} onChange={(e) => setField("journal", e.target.value)} placeholder="Journal entry / ledger" className={inputCls} />
+                        <Label className={labelCls}>{tr("Journal")}</Label>
+                        <Input value={formData.journal} onChange={(e) => setField("journal", e.target.value)} placeholder={tr("Journal entry / ledger")} className={inputCls} />
                       </div>
                       {!canUseBranch && (
                         <div className="space-y-1.5">
-                          <Label className={labelCls}>Branch</Label>
-                          <Input value={formData.branch} onChange={(e) => setField("branch", e.target.value)} placeholder="e.g. Sparkling Techo Tools" className={inputCls} />
+                          <Label className={labelCls}>{tr("Branch")}</Label>
+                          <Input value={formData.branch} onChange={(e) => setField("branch", e.target.value)} placeholder={tr("e.g. Sparkling Techo Tools")} className={inputCls} />
                         </div>
                       )}
                       <div className="space-y-1.5">
-                        <Label className={labelCls}>Sales Person</Label>
+                        <Label className={labelCls}>{tr("Sales Person")}</Label>
                         {isPilot ? (
                           <Select value={formData.sales_person || "none"} onValueChange={(val) => setField("sales_person", val === "none" ? "" : val)}>
                             <SelectTrigger className={inputCls}>
-                              <SelectValue placeholder="Select sales person..." />
+                              <SelectValue placeholder={tr("Select sales person...")} />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="none">None</SelectItem>
+                              <SelectItem value="none">{tr("None")}</SelectItem>
                               {staff.map((s: any) => {
                                 const fullName = `${s.firstname || ""} ${s.lastname || ""}`.trim() || s.name || s.email;
                                 return (
@@ -1572,7 +1573,7 @@ const Purchases = () => {
                             </SelectContent>
                           </Select>
                         ) : (
-                          <Input value={formData.sales_person} onChange={(e) => setField("sales_person", e.target.value)} placeholder="Supplier's sales person" className={inputCls} />
+                          <Input value={formData.sales_person} onChange={(e) => setField("sales_person", e.target.value)} placeholder={tr("Supplier's sales person")} className={inputCls} />
                         )}
                       </div>
                     </>
@@ -1582,14 +1583,14 @@ const Purchases = () => {
 
               {/* Product & Amount */}
               <div>
-                <div className="text-xs font-black uppercase tracking-widest text-primary mb-3">Product & Amount</div>
+                <div className="text-xs font-black uppercase tracking-widest text-primary mb-3">{tr("Product & Amount")}</div>
                 {(isPilot || !simplifiedRegister) && (
                   <div className="mb-4 space-y-1.5">
-                    <Label className={labelCls}>Pick from catalog (optional)</Label>
+                    <Label className={labelCls}>{tr("Pick from catalog (optional)")}</Label>
                     <ItemSelect
                       value={formData.item_id}
                       onChange={handleItemChange}
-                      placeholder="Search catalog items, or just type below..."
+                      placeholder={tr("Search catalog items, or just type below...")}
                     />
                   </div>
                 )}
@@ -1599,20 +1600,20 @@ const Purchases = () => {
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   <div className="space-y-1.5 col-span-2">
                     <Label className={labelCls}>{simplifiedRegister ? "* Particulars (Item)" : "* 1. Product"}</Label>
-                    <Input value={formData.product} onChange={(e) => setField("product", e.target.value)} placeholder="Product / goods description" className={inputCls} />
+                    <Input value={formData.product} onChange={(e) => setField("product", e.target.value)} placeholder={tr("Product / goods description")} className={inputCls} />
                   </div>
                   {!simplifiedRegister && (
                     <div className="space-y-1.5">
-                      <Label className={labelCls}>HSN/SAC Code</Label>
+                      <Label className={labelCls}>{tr("HSN/SAC Code")}</Label>
                       <Input value={formData.hsn_code} onChange={(e) => setField("hsn_code", e.target.value)} placeholder="e.g. 8471" className={inputCls} />
                     </div>
                   )}
                   <div className="space-y-1.5">
-                    <Label className={labelCls}>* 2. Quantity</Label>
+                    <Label className={labelCls}>{tr("* 2. Quantity")}</Label>
                     <Input type="number" value={formData.quantity} onChange={(e) => setQtyRate("quantity", e.target.value)} placeholder="1" className={inputCls} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className={labelCls}>* 3. Rate</Label>
+                    <Label className={labelCls}>{tr("* 3. Rate")}</Label>
                     <div className="relative">
                       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">{symbol}</span>
                       <Input type="number" value={formData.rate} onChange={(e) => setQtyRate("rate", e.target.value)} placeholder="0.00" className={`${inputCls} pl-7`} />
@@ -1627,7 +1628,7 @@ const Purchases = () => {
                   </div>
                   {!simplifiedRegister && (
                     <div className="space-y-1.5">
-                      <Label className={labelCls}>5. Freight %</Label>
+                      <Label className={labelCls}>{tr("5. Freight %")}</Label>
                       <div className="relative">
                         <Input type="number" value={freightPercent} onChange={(e) => setFreightPercent(e.target.value)} placeholder="1" className={`${inputCls} pr-7`} />
                         <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">%</span>
@@ -1637,7 +1638,7 @@ const Purchases = () => {
                   )}
                   {!simplifiedRegister && (
                     <div className="space-y-1.5">
-                      <Label className={labelCls}>6. GST Rate % → CGST/SGST</Label>
+                      <Label className={labelCls}>{tr("6. GST Rate % → CGST/SGST")}</Label>
                       <Select value={formData.gst_rate} onValueChange={(v) => setField("gst_rate", v)}>
                         <SelectTrigger className={`${inputCls} bg-white font-medium`}>
                           <SelectValue />
@@ -1660,7 +1661,7 @@ const Purchases = () => {
                         : `${lineItems.length} item${lineItems.length > 1 ? "s" : ""} added so far. Fill the fields above for another product, or Save Purchase to finish.`}
                     </p>
                     <Button type="button" onClick={addLineItem} className="gap-2 font-bold shrink-0">
-                      <Plus className="h-4 w-4" /> Add Another Product
+                      <Plus className="h-4 w-4" /> {tr("Add Another Product")}
                     </Button>
                   </div>
                 )}
@@ -1670,15 +1671,15 @@ const Purchases = () => {
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead>Product</TableHead>
-                          <TableHead>HSN</TableHead>
-                          <TableHead>Qty</TableHead>
-                          <TableHead>Rate</TableHead>
-                          <TableHead>Sub Total</TableHead>
-                          <TableHead>Freight</TableHead>
-                          <TableHead>GST %</TableHead>
-                          <TableHead>Tax Amount</TableHead>
-                          <TableHead>Amount</TableHead>
+                          <TableHead>{tr("Product")}</TableHead>
+                          <TableHead>{tr("HSN")}</TableHead>
+                          <TableHead>{tr("Qty")}</TableHead>
+                          <TableHead>{tr("Rate")}</TableHead>
+                          <TableHead>{tr("Sub Total")}</TableHead>
+                          <TableHead>{tr("Freight")}</TableHead>
+                          <TableHead>{tr("GST %")}</TableHead>
+                          <TableHead>{tr("Tax Amount")}</TableHead>
+                          <TableHead>{tr("Amount")}</TableHead>
                           <TableHead />
                         </TableRow>
                       </TableHeader>
@@ -1715,33 +1716,33 @@ const Purchases = () => {
               {simplifiedRegister ? (
                 <div className="space-y-1.5">
                   <div className="rounded-xl border p-4 text-sm font-bold bg-slate-50 border-slate-200 text-slate-800">
-                    <span>Total: {money(taxPreview.total)}</span>
+                    <span>{tr("Total:")} {money(taxPreview.total)}</span>
                   </div>
                 </div>
               ) : (
                 <div className="space-y-1.5">
-                  <Label className={labelCls}>GST / IGST (Automatic)</Label>
+                  <Label className={labelCls}>{tr("GST / IGST (Automatic)")}</Label>
                   <div className={`rounded-xl border p-4 text-sm font-bold flex flex-wrap items-center gap-x-6 gap-y-1 ${taxPreview.intra ? "bg-blue-50/50 border-blue-200 text-blue-800" : "bg-violet-50/50 border-violet-200 text-violet-800"}`}>
                     {(lineItems.length > 0 || taxPreview.freightTotal > 0) && (
                       <>
-                        <span>Sub Total: {money(taxPreview.subtotal)}</span>
-                        {taxPreview.freightTotal > 0 && <span>Freight: {money(taxPreview.freightTotal)}</span>}
+                        <span>{tr("Sub Total:")} {money(taxPreview.subtotal)}</span>
+                        {taxPreview.freightTotal > 0 && <span>{tr("Freight:")} {money(taxPreview.freightTotal)}</span>}
                       </>
                     )}
                     {taxPreview.intra ? (
                       <>
-                        <span>Within Gujarat → GST</span>
-                        <span>CGST: {money(taxPreview.cgst)}</span>
-                        <span>SGST: {money(taxPreview.sgst)}</span>
+                        <span>{tr("Within Gujarat → GST")}</span>
+                        <span>{tr("CGST:")} {money(taxPreview.cgst)}</span>
+                        <span>{tr("SGST:")} {money(taxPreview.sgst)}</span>
                       </>
                     ) : (
                       <>
-                        <span>Outside Gujarat → IGST</span>
-                        <span>IGST: {money(taxPreview.igst)}</span>
+                        <span>{tr("Outside Gujarat → IGST")}</span>
+                        <span>{tr("IGST:")} {money(taxPreview.igst)}</span>
                       </>
                     )}
-                    <span className="text-slate-500">Round Off: {taxPreview.roundOff > 0 ? "+" : ""}{taxPreview.roundOff.toFixed(2)}</span>
-                    <span className="ml-auto text-slate-800">Total: {money(taxPreview.total)}</span>
+                    <span className="text-slate-500">{tr("Round Off:")} {taxPreview.roundOff > 0 ? "+" : ""}{taxPreview.roundOff.toFixed(2)}</span>
+                    <span className="ml-auto text-slate-800">{tr("Total:")} {money(taxPreview.total)}</span>
                   </div>
                 </div>
               )}
@@ -1749,44 +1750,44 @@ const Purchases = () => {
               {/* Payment */}
               {!simplifiedRegister && (
                 <div>
-                  <div className="text-xs font-black uppercase tracking-widest text-primary mb-3">Payment</div>
+                  <div className="text-xs font-black uppercase tracking-widest text-primary mb-3">{tr("Payment")}</div>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div className="space-y-1.5">
-                      <Label className={labelCls}>Payment Status</Label>
+                      <Label className={labelCls}>{tr("Payment Status")}</Label>
                       <Select value={formData.payment_status} onValueChange={(v) => setField("payment_status", v)}>
                         <SelectTrigger className={`${inputCls} bg-white font-medium`}>
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="Unpaid">Unpaid</SelectItem>
-                          <SelectItem value="Partially Paid">Partially Paid</SelectItem>
-                          <SelectItem value="Paid">Paid</SelectItem>
+                          <SelectItem value="Unpaid">{tr("Unpaid")}</SelectItem>
+                          <SelectItem value="Partially Paid">{tr("Partially Paid")}</SelectItem>
+                          <SelectItem value="Paid">{tr("Paid")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-1.5">
-                      <Label className={labelCls}>Payment Date</Label>
+                      <Label className={labelCls}>{tr("Payment Date")}</Label>
                       <Input type="date" value={formData.payment_date} onChange={(e) => setField("payment_date", e.target.value)} className={inputCls} />
                     </div>
                     <div className="space-y-1.5">
-                      <Label className={labelCls}>Payment Method</Label>
-                      <Input value={formData.paymentmode} onChange={(e) => setField("paymentmode", e.target.value)} placeholder="e.g. Bank Transfer, UPI, Cash" className={inputCls} />
+                      <Label className={labelCls}>{tr("Payment Method")}</Label>
+                      <Input value={formData.paymentmode} onChange={(e) => setField("paymentmode", e.target.value)} placeholder={tr("e.g. Bank Transfer, UPI, Cash")} className={inputCls} />
                     </div>
                     <div className="space-y-1.5 md:col-span-3">
-                      <Label className={labelCls}>Bank Details</Label>
-                      <Input value={formData.bank_details} onChange={(e) => setField("bank_details", e.target.value)} placeholder="Bank name / account / IFSC" className={inputCls} />
+                      <Label className={labelCls}>{tr("Bank Details")}</Label>
+                      <Input value={formData.bank_details} onChange={(e) => setField("bank_details", e.target.value)} placeholder={tr("Bank name / account / IFSC")} className={inputCls} />
                     </div>
                   </div>
                 </div>
               )}
 
               <div className="space-y-1.5">
-                <Label className={labelCls}>Note</Label>
-                <Textarea value={formData.note} onChange={(e) => setField("note", e.target.value)} placeholder="Optional note..." className="rounded-xl border-slate-200 resize-none min-h-[70px]" />
+                <Label className={labelCls}>{tr("Note")}</Label>
+                <Textarea value={formData.note} onChange={(e) => setField("note", e.target.value)} placeholder={tr("Optional note...")} className="rounded-xl border-slate-200 resize-none min-h-[70px]" />
               </div>
             </div>
             <DialogFooter>
-              <Button variant="ghost" onClick={handleCloseModal} className="font-bold">Cancel</Button>
+              <Button variant="ghost" onClick={handleCloseModal} className="font-bold">{tr("Cancel")}</Button>
               <Button
                 onClick={handleSave}
                 disabled={createMutation.isPending || updateMutation.isPending}

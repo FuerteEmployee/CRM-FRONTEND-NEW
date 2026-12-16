@@ -30,6 +30,7 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { formatDate, goalTypeLabel } from "@/lib/goalTypes";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 import { Linkify } from "@/components/chat/LinkifiedText";
+import { tr } from "@/lib/i18nText";
 
 const clampProgress = (p: any) => Math.min(100, Math.max(0, Number(p) || 0));
 const staffName = (g: any) => `${g.staff_member?.firstname || ""} ${g.staff_member?.lastname || ""}`.trim();
@@ -89,7 +90,7 @@ const Goals = () => {
     mutationFn: goalService.deleteGoal,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["goals"] });
-      toast.success("Goal deleted successfully");
+      toast.success(tr("Goal deleted successfully"));
     },
     onError: (error: any) => {
       toast.error(errorText(error, "Failed to delete goal"));
@@ -104,7 +105,7 @@ const Goals = () => {
 
   const handleBulkAction = async () => {
     if (selectedItems.length === 0) {
-      toast.error("No goals selected.");
+      toast.error(tr("No goals selected."));
       return;
     }
     setIsBulkLoading(true);
@@ -147,13 +148,13 @@ const Goals = () => {
       <div className="space-y-4 pb-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-xl font-semibold">Goals</h1>
-            <p className="text-sm text-muted-foreground">Set and track targets for your staff</p>
+            <h1 className="text-xl font-semibold">{tr("Goals")}</h1>
+            <p className="text-sm text-muted-foreground">{tr("Set and track targets for your staff")}</p>
           </div>
           {canCreate && (
             <Button onClick={() => navigate(`${base}/new`)}>
               <Plus className="h-4 w-4 mr-1" />
-              New Goal
+              {tr("New Goal")}
             </Button>
           )}
         </div>
@@ -193,21 +194,21 @@ const Goals = () => {
                   className="h-9"
                   onClick={() => {
                     if (selectedItems.length === 0) {
-                      toast.error("Please select at least one goal first.");
+                      toast.error(tr("Please select at least one goal first."));
                       return;
                     }
                     setMassDelete(false);
                     setBulkActionOpen(true);
                   }}
                 >
-                  Bulk Actions
+                  {tr("Bulk Actions")}
                 </Button>
               )}
 
               <div className="relative w-full sm:w-64 sm:ml-auto">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search goals..."
+                  placeholder={tr("Search goals...")}
                   className="pl-9 h-9"
                   value={searchTerm}
                   onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
@@ -224,18 +225,18 @@ const Goals = () => {
                       <Checkbox
                         checked={displayData.length > 0 && displayData.every((g: any) => selectedItems.includes(g._id))}
                         onCheckedChange={(c) => handleSelectAll(c === true)}
-                        aria-label="Select all"
+                        aria-label={tr("Select all")}
                       />
                     </TableHead>
                   )}
-                  <TableHead {...tableSort.headProps("subject")}>Subject</TableHead>
-                  <TableHead {...tableSort.headProps("staff")}>Staff Member</TableHead>
-                  <TableHead {...tableSort.headProps("achievement")}>Achievement</TableHead>
-                  <TableHead {...tableSort.headProps("start_date")}>Start Date</TableHead>
-                  <TableHead {...tableSort.headProps("end_date")}>End Date</TableHead>
-                  <TableHead {...tableSort.headProps("goal_type")}>Goal Type</TableHead>
-                  <TableHead {...tableSort.headProps("progress")}>Progress</TableHead>
-                  <TableHead className={STICKY_ACTION_HEAD}>Options</TableHead>
+                  <TableHead {...tableSort.headProps("subject")}>{tr("Subject")}</TableHead>
+                  <TableHead {...tableSort.headProps("staff")}>{tr("Staff Member")}</TableHead>
+                  <TableHead {...tableSort.headProps("achievement")}>{tr("Achievement")}</TableHead>
+                  <TableHead {...tableSort.headProps("start_date")}>{tr("Start Date")}</TableHead>
+                  <TableHead {...tableSort.headProps("end_date")}>{tr("End Date")}</TableHead>
+                  <TableHead {...tableSort.headProps("goal_type")}>{tr("Goal Type")}</TableHead>
+                  <TableHead {...tableSort.headProps("progress")}>{tr("Progress")}</TableHead>
+                  <TableHead className={STICKY_ACTION_HEAD}>{tr("Options")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -282,16 +283,16 @@ const Goals = () => {
                       </TableCell>
                       <TableCell className={STICKY_ACTION_CELL}>
                         <div className="flex items-center justify-end gap-1">
-                          <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="View" onClick={() => setSelectedGoal(goal)}>
+                          <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={tr("View")} onClick={() => setSelectedGoal(goal)}>
                             <Eye className="h-4 w-4" />
                           </Button>
                           {canEdit && (
-                            <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Edit" onClick={() => navigate(`${base}/edit/${goal._id}`)}>
+                            <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={tr("Edit")} onClick={() => navigate(`${base}/edit/${goal._id}`)}>
                               <Edit2 className="h-4 w-4" />
                             </Button>
                           )}
                           {canDelete && (
-                            <Button variant="ghost" size="icon" className="h-8 w-8 hover:text-destructive" aria-label="Delete" onClick={() => handleDelete(goal._id)}>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 hover:text-destructive" aria-label={tr("Delete")} onClick={() => handleDelete(goal._id)}>
                               <Trash2 className="h-4 w-4" />
                             </Button>
                           )}
@@ -314,13 +315,13 @@ const Goals = () => {
       <Dialog open={bulkActionOpen} onOpenChange={(open) => { setBulkActionOpen(open); setMassDelete(false); }}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle>Bulk Actions</DialogTitle>
-            <DialogDescription>{selectedItems.length} goal(s) selected</DialogDescription>
+            <DialogTitle>{tr("Bulk Actions")}</DialogTitle>
+            <DialogDescription>{selectedItems.length} {tr("goal(s) selected")}</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 pt-2">
             <div className="flex items-center gap-2">
               <Checkbox id="massDelete" checked={massDelete} onCheckedChange={(c) => setMassDelete(c === true)} />
-              <Label htmlFor="massDelete" className="text-destructive">Mass Delete</Label>
+              <Label htmlFor="massDelete" className="text-destructive">{tr("Mass Delete")}</Label>
             </div>
             <Button onClick={handleBulkAction} disabled={!massDelete || isBulkLoading} className="w-full">
               {isBulkLoading ? "Processing..." : "Confirm"}
@@ -340,12 +341,12 @@ const Goals = () => {
             <div className="space-y-4 text-sm">
               <div className="space-y-2 rounded-md border p-3">
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Current Progress</span>
+                  <span className="text-muted-foreground">{tr("Current Progress")}</span>
                   <span className="font-medium">{clampProgress(selectedGoal.progress)}%</span>
                 </div>
                 <Progress value={clampProgress(selectedGoal.progress)} className="h-2" />
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Target Achievement</span>
+                  <span className="text-muted-foreground">{tr("Target Achievement")}</span>
                   <span className="font-medium">
                     {selectedGoal.current_value !== undefined ? `${selectedGoal.current_value} / ` : ""}{selectedGoal.achievement}
                   </span>
@@ -354,33 +355,33 @@ const Goals = () => {
 
               <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
                 <div>
-                  <dt className="text-muted-foreground">Staff Member</dt>
+                  <dt className="text-muted-foreground">{tr("Staff Member")}</dt>
                   <dd className="font-medium">{staffName(selectedGoal) || "—"}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Goal Type</dt>
+                  <dt className="text-muted-foreground">{tr("Goal Type")}</dt>
                   <dd className="font-medium">{goalTypeLabel(selectedGoal.goal_type)}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Start Date</dt>
+                  <dt className="text-muted-foreground">{tr("Start Date")}</dt>
                   <dd className="font-medium">{formatDate(selectedGoal.start_date, "MMMM dd, yyyy")}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">End Date</dt>
+                  <dt className="text-muted-foreground">{tr("End Date")}</dt>
                   <dd className="font-medium">{formatDate(selectedGoal.end_date, "MMMM dd, yyyy")}</dd>
                 </div>
               </dl>
 
               {selectedGoal.description && (
                 <div>
-                  <div className="text-muted-foreground">Goal Description</div>
+                  <div className="text-muted-foreground">{tr("Goal Description")}</div>
                   <p className="whitespace-pre-wrap break-words max-h-48 overflow-y-auto"><Linkify text={selectedGoal.description} /></p>
                 </div>
               )}
 
               <div className="border-t pt-3 text-muted-foreground">
-                <div>Notify on Achievement: {selectedGoal.notify_on_achieve ? "Yes" : "No"}</div>
-                <div>Notify on Failure: {selectedGoal.notify_on_fail ? "Yes" : "No"}</div>
+                <div>{tr("Notify on Achievement:")} {selectedGoal.notify_on_achieve ? "Yes" : "No"}</div>
+                <div>{tr("Notify on Failure:")} {selectedGoal.notify_on_fail ? "Yes" : "No"}</div>
               </div>
             </div>
           )}

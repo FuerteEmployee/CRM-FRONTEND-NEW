@@ -9,6 +9,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { tr } from "@/lib/i18nText";
 
 const projectStats = [
   {
@@ -90,7 +91,7 @@ const ClientDashboard = () => {
           className="bg-white/50 backdrop-blur-sm border-white/20 shadow-sm hover:shadow-md transition-all gap-2 text-foreground font-semibold h-9 rounded-full px-4"
         >
           <Paperclip className="h-3.5 w-3.5" />
-          Files
+          {tr("Files")}
         </Button>
         <Button
           variant="outline"
@@ -98,16 +99,16 @@ const ClientDashboard = () => {
           className="bg-white/50 backdrop-blur-sm border-white/20 shadow-sm hover:shadow-md transition-all gap-2 text-foreground font-semibold h-9 rounded-full px-4"
         >
           <Calendar className="h-3.5 w-3.5" />
-          Calendar
+          {tr("Calendar")}
         </Button>
       </div>
 
       <div className="space-y-1">
         <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
-          Good Afternoon <span className="text-primary">klllkm!</span>
+          {tr("Good Afternoon")} <span className="text-primary">{tr("klllkm!")}</span>
         </h1>
         <p className="text-muted-foreground text-sm font-medium">
-          Here's what's happening with your projects today.
+          {tr("Here's what's happening with your projects today.")}
         </p>
       </div>
 
@@ -115,7 +116,7 @@ const ClientDashboard = () => {
       <section className="space-y-6">
         <div className="flex items-center gap-2">
           <div className="h-6 w-1 rounded-full bg-primary/40" />
-          <h2 className="text-lg font-bold text-slate-800">Projects Summary</h2>
+          <h2 className="text-lg font-bold text-slate-800">{tr("Projects Summary")}</h2>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
           {projectStats.map((stat) => (
@@ -151,14 +152,14 @@ const ClientDashboard = () => {
           <div className="flex items-center gap-2">
             <div className="h-6 w-1 rounded-full bg-indigo-400/40" />
             <h2 className="text-lg font-bold text-slate-800">
-              Quick Invoices Info
+              {tr("Quick Invoices Info")}
             </h2>
           </div>
           <Button
             variant="link"
             className="text-primary text-xs font-bold hover:no-underline hover:text-primary/80 transition-colors uppercase tracking-widest"
           >
-            View Account Statement
+            {tr("View Account Statement")}
           </Button>
         </div>
 
@@ -186,7 +187,7 @@ const ClientDashboard = () => {
                   </div>
                   <div className="flex items-center justify-between">
                     <p className="text-[10px] font-black text-slate-400 uppercase tracking-tighter">
-                      Completion
+                      {tr("Completion")}
                     </p>
                     <p className="text-xs font-black text-slate-700">
                       {stat.percentage}%

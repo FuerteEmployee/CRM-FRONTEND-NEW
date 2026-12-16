@@ -55,6 +55,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuCheckboxItem,
 } from "@/components/ui/dropdown-menu";
+import { tr } from "@/lib/i18nText";
 
 const gdprTabs = [
   { id: "general", label: "General" },
@@ -165,9 +166,9 @@ export default function SetupGDPR() {
     mutationFn: (data: any) => settingsService.updateGdprSettings(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["gdpr-settings"] });
-      toast({ title: "Success", description: "GDPR settings saved" });
+      toast({ title: tr("Success"), description: tr("GDPR settings saved") });
     },
-    onError: (err: any) => toast({ title: "Error", description: err?.response?.data?.message || "Failed to save settings", variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Error"), description: err?.response?.data?.message || "Failed to save settings", variant: "destructive" }),
   });
 
   const handleSaveGdpr = () => {
@@ -205,29 +206,29 @@ export default function SetupGDPR() {
     mutationFn: (data: any) => settingsService.createConsentPurpose(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["consent-purposes"] });
-      toast({ title: "Success", description: "Purpose created successfully" });
+      toast({ title: tr("Success"), description: tr("Purpose created successfully") });
       closePurposeModal();
     },
-    onError: (err: any) => toast({ title: "Error", description: err?.response?.data?.message || "Failed to create purpose", variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Error"), description: err?.response?.data?.message || "Failed to create purpose", variant: "destructive" }),
   });
 
   const updatePurposeMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: any }) => settingsService.updateConsentPurpose(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["consent-purposes"] });
-      toast({ title: "Success", description: "Purpose updated successfully" });
+      toast({ title: tr("Success"), description: tr("Purpose updated successfully") });
       closePurposeModal();
     },
-    onError: (err: any) => toast({ title: "Error", description: err?.response?.data?.message || "Failed to update purpose", variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Error"), description: err?.response?.data?.message || "Failed to update purpose", variant: "destructive" }),
   });
 
   const deletePurposeMutation = useMutation({
     mutationFn: (id: string) => settingsService.deleteConsentPurpose(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["consent-purposes"] });
-      toast({ title: "Success", description: "Purpose deleted successfully" });
+      toast({ title: tr("Success"), description: tr("Purpose deleted successfully") });
     },
-    onError: () => toast({ title: "Error", description: "Failed to delete purpose", variant: "destructive" }),
+    onError: () => toast({ title: tr("Error"), description: tr("Failed to delete purpose"), variant: "destructive" }),
   });
 
   const openPurposeModal = (purpose?: any) => {
@@ -248,7 +249,7 @@ export default function SetupGDPR() {
 
   const handleSavePurpose = () => {
     if (!purposeForm.name.trim()) {
-      toast({ title: "Error", description: "Name / Purpose is required", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Name / Purpose is required"), variant: "destructive" });
       return;
     }
     if (editingPurposeId) {
@@ -276,9 +277,9 @@ export default function SetupGDPR() {
     <DashboardLayout>
       <div className="space-y-5 max-w-6xl mx-auto">
         <div>
-          <h1 className="text-xl font-bold">GDPR Settings</h1>
+          <h1 className="text-xl font-bold">{tr("GDPR Settings")}</h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Configure data protection and privacy settings.
+            {tr("Configure data protection and privacy settings.")}
           </p>
         </div>
 
@@ -308,13 +309,13 @@ export default function SetupGDPR() {
             {activeTab === "general" && (
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-sm">General Settings</CardTitle>
+                  <CardTitle className="text-sm">{tr("General Settings")}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-6">
                   
                   {/* Enable GDPR */}
                   <div className="flex flex-col gap-2">
-                    <Label className="text-sm font-semibold">Enable GDPR</Label>
+                    <Label className="text-sm font-semibold">{tr("Enable GDPR")}</Label>
                     <div className="flex items-center space-x-6 pt-1">
                       <div className="flex items-center space-x-2">
                         <Checkbox 
@@ -323,7 +324,7 @@ export default function SetupGDPR() {
                           onCheckedChange={() => setEnableGdpr(true)}
                         />
                         <label htmlFor="enable-gdpr-yes" className="text-sm cursor-pointer select-none">
-                          Yes
+                          {tr("Yes")}
                         </label>
                       </div>
                       <div className="flex items-center space-x-2">
@@ -333,7 +334,7 @@ export default function SetupGDPR() {
                           onCheckedChange={() => setEnableGdpr(false)}
                         />
                         <label htmlFor="enable-gdpr-no" className="text-sm cursor-pointer select-none">
-                          No
+                          {tr("No")}
                         </label>
                       </div>
                     </div>
@@ -341,7 +342,7 @@ export default function SetupGDPR() {
 
                   {/* Show GDPR link in customers area navigation */}
                   <div className="flex flex-col gap-2 border-t pt-4">
-                    <Label className="text-sm font-semibold">Show GDPR link in customers area navigation</Label>
+                    <Label className="text-sm font-semibold">{tr("Show GDPR link in customers area navigation")}</Label>
                     <div className="flex items-center space-x-6 pt-1">
                       <div className="flex items-center space-x-2">
                         <Checkbox 
@@ -350,7 +351,7 @@ export default function SetupGDPR() {
                           onCheckedChange={() => setShowNav(true)}
                         />
                         <label htmlFor="show-nav-yes" className="text-sm cursor-pointer select-none">
-                          Yes
+                          {tr("Yes")}
                         </label>
                       </div>
                       <div className="flex items-center space-x-2">
@@ -360,7 +361,7 @@ export default function SetupGDPR() {
                           onCheckedChange={() => setShowNav(false)}
                         />
                         <label htmlFor="show-nav-no" className="text-sm cursor-pointer select-none">
-                          No
+                          {tr("No")}
                         </label>
                       </div>
                     </div>
@@ -368,7 +369,7 @@ export default function SetupGDPR() {
 
                   {/* Show GDPR link in customers area footer */}
                   <div className="flex flex-col gap-2 border-t pt-4">
-                    <Label className="text-sm font-semibold">Show GDPR link in customers area footer</Label>
+                    <Label className="text-sm font-semibold">{tr("Show GDPR link in customers area footer")}</Label>
                     <div className="flex items-center space-x-6 pt-1">
                       <div className="flex items-center space-x-2">
                         <Checkbox 
@@ -377,7 +378,7 @@ export default function SetupGDPR() {
                           onCheckedChange={() => setShowFooter(true)}
                         />
                         <label htmlFor="show-footer-yes" className="text-sm cursor-pointer select-none">
-                          Yes
+                          {tr("Yes")}
                         </label>
                       </div>
                       <div className="flex items-center space-x-2">
@@ -387,7 +388,7 @@ export default function SetupGDPR() {
                           onCheckedChange={() => setShowFooter(false)}
                         />
                         <label htmlFor="show-footer-no" className="text-sm cursor-pointer select-none">
-                          No
+                          {tr("No")}
                         </label>
                       </div>
                     </div>
@@ -395,7 +396,7 @@ export default function SetupGDPR() {
 
                   {/* GDPR page top information block - Google Docs style */}
                   <div className="space-y-3 border-t pt-4">
-                    <Label className="text-sm font-semibold">GDPR page top information block</Label>
+                    <Label className="text-sm font-semibold">{tr("GDPR page top information block")}</Label>
                     <RichTextEditor minHeight={250} value={generalInfoHtml} onChange={setGeneralInfoHtml} />
                   </div>
 
@@ -412,11 +413,11 @@ export default function SetupGDPR() {
               <div className="space-y-6">
                 <Card>
                   <CardHeader>
-                    <CardTitle className="text-base font-semibold">Contacts</CardTitle>
+                    <CardTitle className="text-base font-semibold">{tr("Contacts")}</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-6">
                     <div className="flex flex-col gap-2">
-                      <Label className="text-sm font-semibold">Enable contact to export data (JSON)</Label>
+                      <Label className="text-sm font-semibold">{tr("Enable contact to export data (JSON)")}</Label>
                       <div className="flex items-center space-x-6 pt-1">
                         <div className="flex items-center space-x-2">
                           <Checkbox 
@@ -425,7 +426,7 @@ export default function SetupGDPR() {
                             onCheckedChange={() => setExportContactJson(true)}
                           />
                           <label htmlFor="export-contacts-yes" className="text-sm cursor-pointer select-none">
-                            Yes
+                            {tr("Yes")}
                           </label>
                         </div>
                         <div className="flex items-center space-x-2">
@@ -435,19 +436,19 @@ export default function SetupGDPR() {
                             onCheckedChange={() => setExportContactJson(false)}
                           />
                           <label htmlFor="export-contacts-no" className="text-sm cursor-pointer select-none">
-                            No
+                            {tr("No")}
                           </label>
                         </div>
                       </div>
                     </div>
                     
                     <div className="space-y-3">
-                      <Label className="text-sm font-semibold">On export, export the following data</Label>
+                      <Label className="text-sm font-semibold">{tr("On export, export the following data")}</Label>
                       
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <Button variant="outline" className="w-full justify-between text-left font-normal bg-background">
-                            Select data fields...
+                            {tr("Select data fields...")}
                             <ChevronDown className="h-4 w-4 opacity-50" />
                           </Button>
                         </DropdownMenuTrigger>
@@ -456,25 +457,25 @@ export default function SetupGDPR() {
                             checked={contactFields.includes("personal")} 
                             onCheckedChange={() => toggleField(setContactFields, "personal")}
                           >
-                            Personal Info (Name, Email, Phone)
+                            {tr("Personal Info (Name, Email, Phone)")}
                           </DropdownMenuCheckboxItem>
                           <DropdownMenuCheckboxItem 
                             checked={contactFields.includes("address")} 
                             onCheckedChange={() => toggleField(setContactFields, "address")}
                           >
-                            Address Details
+                            {tr("Address Details")}
                           </DropdownMenuCheckboxItem>
                           <DropdownMenuCheckboxItem 
                             checked={contactFields.includes("communication")} 
                             onCheckedChange={() => toggleField(setContactFields, "communication")}
                           >
-                            Communication History
+                            {tr("Communication History")}
                           </DropdownMenuCheckboxItem>
                           <DropdownMenuCheckboxItem 
                             checked={contactFields.includes("notes")} 
                             onCheckedChange={() => toggleField(setContactFields, "notes")}
                           >
-                            Notes & Tags
+                            {tr("Notes & Tags")}
                           </DropdownMenuCheckboxItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -482,10 +483,10 @@ export default function SetupGDPR() {
                       {/* Selected options displayed below, each on a new row */}
                       {contactFields.length > 0 && (
                         <div className="flex flex-col gap-1.5 pt-1">
-                          {contactFields.includes("personal") && <div className="text-sm text-muted-foreground bg-muted/50 w-full px-3 py-1.5 rounded border border-border/50">Personal Info (Name, Email, Phone)</div>}
-                          {contactFields.includes("address") && <div className="text-sm text-muted-foreground bg-muted/50 w-full px-3 py-1.5 rounded border border-border/50">Address Details</div>}
-                          {contactFields.includes("communication") && <div className="text-sm text-muted-foreground bg-muted/50 w-full px-3 py-1.5 rounded border border-border/50">Communication History</div>}
-                          {contactFields.includes("notes") && <div className="text-sm text-muted-foreground bg-muted/50 w-full px-3 py-1.5 rounded border border-border/50">Notes & Tags</div>}
+                          {contactFields.includes("personal") && <div className="text-sm text-muted-foreground bg-muted/50 w-full px-3 py-1.5 rounded border border-border/50">{tr("Personal Info (Name, Email, Phone)")}</div>}
+                          {contactFields.includes("address") && <div className="text-sm text-muted-foreground bg-muted/50 w-full px-3 py-1.5 rounded border border-border/50">{tr("Address Details")}</div>}
+                          {contactFields.includes("communication") && <div className="text-sm text-muted-foreground bg-muted/50 w-full px-3 py-1.5 rounded border border-border/50">{tr("Communication History")}</div>}
+                          {contactFields.includes("notes") && <div className="text-sm text-muted-foreground bg-muted/50 w-full px-3 py-1.5 rounded border border-border/50">{tr("Notes & Tags")}</div>}
                         </div>
                       )}
                     </div>
@@ -494,11 +495,11 @@ export default function SetupGDPR() {
 
                 <Card>
                   <CardHeader>
-                    <CardTitle className="text-base font-semibold">Leads</CardTitle>
+                    <CardTitle className="text-base font-semibold">{tr("Leads")}</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-6">
                     <div className="flex flex-col gap-2">
-                      <Label className="text-sm font-semibold">Enable leads to export data (JSON)</Label>
+                      <Label className="text-sm font-semibold">{tr("Enable leads to export data (JSON)")}</Label>
                       <div className="flex items-center space-x-6 pt-1">
                         <div className="flex items-center space-x-2">
                           <Checkbox 
@@ -507,7 +508,7 @@ export default function SetupGDPR() {
                             onCheckedChange={() => setExportLeadJson(true)}
                           />
                           <label htmlFor="export-leads-yes" className="text-sm cursor-pointer select-none">
-                            Yes
+                            {tr("Yes")}
                           </label>
                         </div>
                         <div className="flex items-center space-x-2">
@@ -517,19 +518,19 @@ export default function SetupGDPR() {
                             onCheckedChange={() => setExportLeadJson(false)}
                           />
                           <label htmlFor="export-leads-no" className="text-sm cursor-pointer select-none">
-                            No
+                            {tr("No")}
                           </label>
                         </div>
                       </div>
                     </div>
                     
                     <div className="space-y-3">
-                      <Label className="text-sm font-semibold">On export, export the following data</Label>
+                      <Label className="text-sm font-semibold">{tr("On export, export the following data")}</Label>
                       
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <Button variant="outline" className="w-full justify-between text-left font-normal bg-background">
-                            Select data fields...
+                            {tr("Select data fields...")}
                             <ChevronDown className="h-4 w-4 opacity-50" />
                           </Button>
                         </DropdownMenuTrigger>
@@ -538,25 +539,25 @@ export default function SetupGDPR() {
                             checked={leadFields.includes("source")} 
                             onCheckedChange={() => toggleField(setLeadFields, "source")}
                           >
-                            Lead Source Data
+                            {tr("Lead Source Data")}
                           </DropdownMenuCheckboxItem>
                           <DropdownMenuCheckboxItem 
                             checked={leadFields.includes("contact")} 
                             onCheckedChange={() => toggleField(setLeadFields, "contact")}
                           >
-                            Contact Information
+                            {tr("Contact Information")}
                           </DropdownMenuCheckboxItem>
                           <DropdownMenuCheckboxItem 
                             checked={leadFields.includes("interaction")} 
                             onCheckedChange={() => toggleField(setLeadFields, "interaction")}
                           >
-                            Interaction History
+                            {tr("Interaction History")}
                           </DropdownMenuCheckboxItem>
                           <DropdownMenuCheckboxItem 
                             checked={leadFields.includes("custom")} 
                             onCheckedChange={() => toggleField(setLeadFields, "custom")}
                           >
-                            Custom Fields
+                            {tr("Custom Fields")}
                           </DropdownMenuCheckboxItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -564,10 +565,10 @@ export default function SetupGDPR() {
                       {/* Selected options displayed below, each on a new row */}
                       {leadFields.length > 0 && (
                         <div className="flex flex-col gap-1.5 pt-1">
-                          {leadFields.includes("source") && <div className="text-sm text-muted-foreground bg-muted/50 w-full px-3 py-1.5 rounded border border-border/50">Lead Source Data</div>}
-                          {leadFields.includes("contact") && <div className="text-sm text-muted-foreground bg-muted/50 w-full px-3 py-1.5 rounded border border-border/50">Contact Information</div>}
-                          {leadFields.includes("interaction") && <div className="text-sm text-muted-foreground bg-muted/50 w-full px-3 py-1.5 rounded border border-border/50">Interaction History</div>}
-                          {leadFields.includes("custom") && <div className="text-sm text-muted-foreground bg-muted/50 w-full px-3 py-1.5 rounded border border-border/50">Custom Fields</div>}
+                          {leadFields.includes("source") && <div className="text-sm text-muted-foreground bg-muted/50 w-full px-3 py-1.5 rounded border border-border/50">{tr("Lead Source Data")}</div>}
+                          {leadFields.includes("contact") && <div className="text-sm text-muted-foreground bg-muted/50 w-full px-3 py-1.5 rounded border border-border/50">{tr("Contact Information")}</div>}
+                          {leadFields.includes("interaction") && <div className="text-sm text-muted-foreground bg-muted/50 w-full px-3 py-1.5 rounded border border-border/50">{tr("Interaction History")}</div>}
+                          {leadFields.includes("custom") && <div className="text-sm text-muted-foreground bg-muted/50 w-full px-3 py-1.5 rounded border border-border/50">{tr("Custom Fields")}</div>}
                         </div>
                       )}
                     </div>
@@ -589,13 +590,13 @@ export default function SetupGDPR() {
                     className={cn("px-5 py-2.5 text-sm font-medium border-b-2 transition-colors", erasureTab === "config" ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}
                     onClick={() => setErasureTab("config")}
                   >
-                    Config
+                    {tr("Config")}
                   </button>
                   <button
                     className={cn("px-5 py-2.5 text-sm font-medium border-b-2 transition-colors", erasureTab === "requests" ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}
                     onClick={() => setErasureTab("requests")}
                   >
-                    Removal Request
+                    {tr("Removal Request")}
                   </button>
                 </div>
 
@@ -603,47 +604,47 @@ export default function SetupGDPR() {
                   <div className="space-y-6">
                     <Card>
                       <CardHeader>
-                        <CardTitle className="text-base font-semibold">Contacts</CardTitle>
+                        <CardTitle className="text-base font-semibold">{tr("Contacts")}</CardTitle>
                       </CardHeader>
                       <CardContent className="space-y-6">
                         <div className="flex flex-col gap-2">
-                          <Label className="text-sm font-semibold">Enable contact to request data removal</Label>
+                          <Label className="text-sm font-semibold">{tr("Enable contact to request data removal")}</Label>
                           <div className="flex items-center space-x-6 pt-1">
                             <div className="flex items-center space-x-2">
                               <Checkbox id="enable-contact-removal-yes" checked={enableContactRemoval === true} onCheckedChange={() => setEnableContactRemoval(true)} />
-                              <label htmlFor="enable-contact-removal-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                              <label htmlFor="enable-contact-removal-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                             </div>
                             <div className="flex items-center space-x-2">
                               <Checkbox id="enable-contact-removal-no" checked={enableContactRemoval === false} onCheckedChange={() => setEnableContactRemoval(false)} />
-                              <label htmlFor="enable-contact-removal-no" className="text-sm cursor-pointer select-none">No</label>
+                              <label htmlFor="enable-contact-removal-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                             </div>
                           </div>
                         </div>
 
                         <div className="flex flex-col gap-2">
-                          <Label className="text-sm font-semibold">When deleting customer, delete also invoices and credit notes related to this customer.</Label>
+                          <Label className="text-sm font-semibold">{tr("When deleting customer, delete also invoices and credit notes related to this customer.")}</Label>
                           <div className="flex items-center space-x-6 pt-1">
                             <div className="flex items-center space-x-2">
                               <Checkbox id="delete-invoices-yes" checked={deleteInvoices === true} onCheckedChange={() => setDeleteInvoices(true)} />
-                              <label htmlFor="delete-invoices-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                              <label htmlFor="delete-invoices-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                             </div>
                             <div className="flex items-center space-x-2">
                               <Checkbox id="delete-invoices-no" checked={deleteInvoices === false} onCheckedChange={() => setDeleteInvoices(false)} />
-                              <label htmlFor="delete-invoices-no" className="text-sm cursor-pointer select-none">No</label>
+                              <label htmlFor="delete-invoices-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                             </div>
                           </div>
                         </div>
 
                         <div className="flex flex-col gap-2">
-                          <Label className="text-sm font-semibold">When deleting customer, delete also estimates related to this customer.</Label>
+                          <Label className="text-sm font-semibold">{tr("When deleting customer, delete also estimates related to this customer.")}</Label>
                           <div className="flex items-center space-x-6 pt-1">
                             <div className="flex items-center space-x-2">
                               <Checkbox id="delete-estimates-yes" checked={deleteEstimates === true} onCheckedChange={() => setDeleteEstimates(true)} />
-                              <label htmlFor="delete-estimates-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                              <label htmlFor="delete-estimates-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                             </div>
                             <div className="flex items-center space-x-2">
                               <Checkbox id="delete-estimates-no" checked={deleteEstimates === false} onCheckedChange={() => setDeleteEstimates(false)} />
-                              <label htmlFor="delete-estimates-no" className="text-sm cursor-pointer select-none">No</label>
+                              <label htmlFor="delete-estimates-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                             </div>
                           </div>
                         </div>
@@ -652,33 +653,33 @@ export default function SetupGDPR() {
 
                     <Card>
                       <CardHeader>
-                        <CardTitle className="text-base font-semibold">Leads</CardTitle>
+                        <CardTitle className="text-base font-semibold">{tr("Leads")}</CardTitle>
                       </CardHeader>
                       <CardContent className="space-y-6">
                         <div className="flex flex-col gap-2">
-                          <Label className="text-sm font-semibold">Enable lead to request data removal (via public form)</Label>
+                          <Label className="text-sm font-semibold">{tr("Enable lead to request data removal (via public form)")}</Label>
                           <div className="flex items-center space-x-6 pt-1">
                             <div className="flex items-center space-x-2">
                               <Checkbox id="enable-lead-removal-yes" checked={enableLeadRemoval === true} onCheckedChange={() => setEnableLeadRemoval(true)} />
-                              <label htmlFor="enable-lead-removal-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                              <label htmlFor="enable-lead-removal-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                             </div>
                             <div className="flex items-center space-x-2">
                               <Checkbox id="enable-lead-removal-no" checked={enableLeadRemoval === false} onCheckedChange={() => setEnableLeadRemoval(false)} />
-                              <label htmlFor="enable-lead-removal-no" className="text-sm cursor-pointer select-none">No</label>
+                              <label htmlFor="enable-lead-removal-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                             </div>
                           </div>
                         </div>
 
                         <div className="flex flex-col gap-2">
-                          <Label className="text-sm font-semibold">After lead is converted to customer, delete all lead data</Label>
+                          <Label className="text-sm font-semibold">{tr("After lead is converted to customer, delete all lead data")}</Label>
                           <div className="flex items-center space-x-6 pt-1">
                             <div className="flex items-center space-x-2">
                               <Checkbox id="delete-lead-data-yes" checked={deleteLeadData === true} onCheckedChange={() => setDeleteLeadData(true)} />
-                              <label htmlFor="delete-lead-data-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                              <label htmlFor="delete-lead-data-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                             </div>
                             <div className="flex items-center space-x-2">
                               <Checkbox id="delete-lead-data-no" checked={deleteLeadData === false} onCheckedChange={() => setDeleteLeadData(false)} />
-                              <label htmlFor="delete-lead-data-no" className="text-sm cursor-pointer select-none">No</label>
+                              <label htmlFor="delete-lead-data-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                             </div>
                           </div>
                         </div>
@@ -699,10 +700,10 @@ export default function SetupGDPR() {
                       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                         <div className="flex items-center gap-2 border rounded-md px-3 bg-background focus-within:ring-1 focus-within:ring-primary w-full sm:w-[300px]">
                           <Search className="h-4 w-4 text-muted-foreground shrink-0" />
-                          <Input type="text" placeholder="Search..." className="flex-1 bg-transparent border-none text-sm py-2 px-1 focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 pr-8" />
+                          <Input type="text" placeholder={tr("Search...")} className="flex-1 bg-transparent border-none text-sm py-2 px-1 focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 pr-8" />
                         </div>
                         <div className="flex items-center space-x-2 text-sm text-muted-foreground">
-                          <span className="whitespace-nowrap">Show</span>
+                          <span className="whitespace-nowrap">{tr("Show")}</span>
                           <Select defaultValue="10">
                             <SelectTrigger className="w-[70px] h-9">
                               <SelectValue />
@@ -712,7 +713,7 @@ export default function SetupGDPR() {
                               <SelectItem value="25">25</SelectItem>
                               <SelectItem value="50">50</SelectItem>
                               <SelectItem value="100">100</SelectItem>
-                              <SelectItem value="all">All</SelectItem>
+                              <SelectItem value="all">{tr("All")}</SelectItem>
                             </SelectContent>
                           </Select>
                           <span className="whitespace-nowrap">entries</span>
@@ -723,15 +724,15 @@ export default function SetupGDPR() {
                         <Table>
                           <TableHeader>
                             <TableRow>
-                              <TableHead>Request ID</TableHead>
-                              <TableHead>Request Form</TableHead>
-                              <TableHead>Description</TableHead>
-                              <TableHead>Request Status</TableHead>
-                              <TableHead className="text-right">Request Date</TableHead>
+                              <TableHead>{tr("Request ID")}</TableHead>
+                              <TableHead>{tr("Request Form")}</TableHead>
+                              <TableHead>{tr("Description")}</TableHead>
+                              <TableHead>{tr("Request Status")}</TableHead>
+                              <TableHead className="text-right">{tr("Request Date")}</TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
-                            <TableEmpty colSpan={5}>No removal requests found.</TableEmpty>
+                            <TableEmpty colSpan={5}>{tr("No removal requests found.")}</TableEmpty>
                           </TableBody>
                         </Table>
                       </TableContainer>
@@ -744,88 +745,88 @@ export default function SetupGDPR() {
             {activeTab === "informed" && (
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-sm">Right to be Informed</CardTitle>
+                  <CardTitle className="text-sm">{tr("Right to be Informed")}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-6">
                   
                   <div className="flex flex-col gap-2">
-                    <Label className="text-sm font-semibold">Enable Terms & Conditions for registration and customers portal</Label>
+                    <Label className="text-sm font-semibold">{tr("Enable Terms & Conditions for registration and customers portal")}</Label>
                     <div className="flex items-center space-x-6 pt-1">
                       <div className="flex items-center space-x-2">
                         <Checkbox id="terms-reg-yes" checked={enableTermsReg === true} onCheckedChange={() => setEnableTermsReg(true)} />
-                        <label htmlFor="terms-reg-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                        <label htmlFor="terms-reg-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                       </div>
                       <div className="flex items-center space-x-2">
                         <Checkbox id="terms-reg-no" checked={enableTermsReg === false} onCheckedChange={() => setEnableTermsReg(false)} />
-                        <label htmlFor="terms-reg-no" className="text-sm cursor-pointer select-none">No</label>
+                        <label htmlFor="terms-reg-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                       </div>
                     </div>
                   </div>
 
                   <div className="flex flex-col gap-2">
-                    <Label className="text-sm font-semibold">Enable Terms & Conditions for web to lead forms</Label>
+                    <Label className="text-sm font-semibold">{tr("Enable Terms & Conditions for web to lead forms")}</Label>
                     <div className="flex items-center space-x-6 pt-1">
                       <div className="flex items-center space-x-2">
                         <Checkbox id="terms-lead-yes" checked={enableTermsLead === true} onCheckedChange={() => setEnableTermsLead(true)} />
-                        <label htmlFor="terms-lead-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                        <label htmlFor="terms-lead-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                       </div>
                       <div className="flex items-center space-x-2">
                         <Checkbox id="terms-lead-no" checked={enableTermsLead === false} onCheckedChange={() => setEnableTermsLead(false)} />
-                        <label htmlFor="terms-lead-no" className="text-sm cursor-pointer select-none">No</label>
+                        <label htmlFor="terms-lead-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                       </div>
                     </div>
                   </div>
 
                   <div className="flex flex-col gap-2">
-                    <Label className="text-sm font-semibold">Enable Terms & Conditions for ticket form</Label>
+                    <Label className="text-sm font-semibold">{tr("Enable Terms & Conditions for ticket form")}</Label>
                     <div className="flex items-center space-x-6 pt-1">
                       <div className="flex items-center space-x-2">
                         <Checkbox id="terms-ticket-yes" checked={enableTermsTicket === true} onCheckedChange={() => setEnableTermsTicket(true)} />
-                        <label htmlFor="terms-ticket-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                        <label htmlFor="terms-ticket-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                       </div>
                       <div className="flex items-center space-x-2">
                         <Checkbox id="terms-ticket-no" checked={enableTermsTicket === false} onCheckedChange={() => setEnableTermsTicket(false)} />
-                        <label htmlFor="terms-ticket-no" className="text-sm cursor-pointer select-none">No</label>
+                        <label htmlFor="terms-ticket-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                       </div>
                     </div>
                   </div>
 
                   <div className="flex flex-col gap-2">
-                    <Label className="text-sm font-semibold">Show Terms & Conditions in customers area footer</Label>
+                    <Label className="text-sm font-semibold">{tr("Show Terms & Conditions in customers area footer")}</Label>
                     <div className="flex items-center space-x-6 pt-1">
                       <div className="flex items-center space-x-2">
                         <Checkbox id="terms-footer-yes" checked={showTermsFooter === true} onCheckedChange={() => setShowTermsFooter(true)} />
-                        <label htmlFor="terms-footer-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                        <label htmlFor="terms-footer-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                       </div>
                       <div className="flex items-center space-x-2">
                         <Checkbox id="terms-footer-no" checked={showTermsFooter === false} onCheckedChange={() => setShowTermsFooter(false)} />
-                        <label htmlFor="terms-footer-no" className="text-sm cursor-pointer select-none">No</label>
+                        <label htmlFor="terms-footer-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                       </div>
                     </div>
                   </div>
 
                   <div className="flex flex-col gap-2">
-                    <Label className="text-sm font-semibold">Enable Terms & Conditions for estimate request form</Label>
+                    <Label className="text-sm font-semibold">{tr("Enable Terms & Conditions for estimate request form")}</Label>
                     <div className="flex items-center space-x-6 pt-1">
                       <div className="flex items-center space-x-2">
                         <Checkbox id="terms-estimate-yes" checked={enableTermsEstimate === true} onCheckedChange={() => setEnableTermsEstimate(true)} />
-                        <label htmlFor="terms-estimate-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                        <label htmlFor="terms-estimate-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                       </div>
                       <div className="flex items-center space-x-2">
                         <Checkbox id="terms-estimate-no" checked={enableTermsEstimate === false} onCheckedChange={() => setEnableTermsEstimate(false)} />
-                        <label htmlFor="terms-estimate-no" className="text-sm cursor-pointer select-none">No</label>
+                        <label htmlFor="terms-estimate-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                       </div>
                     </div>
                   </div>
 
                   <div className="space-y-3 pt-6 border-t">
-                    <Label className="text-sm font-semibold">Terms & Conditions</Label>
-                    <RichTextEditor minHeight={250} placeholder="Enter Terms & Conditions here..." value={termsHtml} onChange={setTermsHtml} />
+                    <Label className="text-sm font-semibold">{tr("Terms & Conditions")}</Label>
+                    <RichTextEditor minHeight={250} placeholder={tr("Enter Terms & Conditions here...")} value={termsHtml} onChange={setTermsHtml} />
                   </div>
 
                   <div className="space-y-3 pt-4">
-                    <Label className="text-sm font-semibold">Privacy Policy</Label>
-                    <RichTextEditor minHeight={250} placeholder="Enter Privacy Policy here..." value={privacyHtml} onChange={setPrivacyHtml} />
+                    <Label className="text-sm font-semibold">{tr("Privacy Policy")}</Label>
+                    <RichTextEditor minHeight={250} placeholder={tr("Enter Privacy Policy here...")} value={privacyHtml} onChange={setPrivacyHtml} />
                   </div>
 
                   <div className="pt-2">
@@ -841,48 +842,48 @@ export default function SetupGDPR() {
               <div className="space-y-6">
                 <Card>
                   <CardHeader>
-                    <CardTitle className="text-base font-semibold">Contacts</CardTitle>
+                    <CardTitle className="text-base font-semibold">{tr("Contacts")}</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-6">
                     <div className="space-y-3 bg-muted/30 p-4 rounded-md border border-border/50">
                       <p className="text-sm text-muted-foreground leading-relaxed">
-                        The customers area gives your customers access to login and view their personal information. Also the customers area provide with access to update their personal information like first name, last name, email address, phone etc...
+                        {tr("The customers area gives your customers access to login and view their personal information. Also the customers area provide with access to update their personal information like first name, last name, email address, phone etc...")}
                       </p>
                       <p className="text-sm text-muted-foreground leading-relaxed">
-                        Below you can find additional options you may want to allow the contacts to modify.
+                        {tr("Below you can find additional options you may want to allow the contacts to modify.")}
                       </p>
                     </div>
 
                     <div className="space-y-6 pt-2">
-                      <h3 className="font-semibold text-sm border-b pb-2">Profile/Contact</h3>
+                      <h3 className="font-semibold text-sm border-b pb-2">{tr("Profile/Contact")}</h3>
                       
                       <div className="flex flex-col gap-2">
-                        <Label className="text-sm font-semibold">Allow primary contact to view/edit billing & shipping details</Label>
+                        <Label className="text-sm font-semibold">{tr("Allow primary contact to view/edit billing & shipping details")}</Label>
                         <div className="flex items-center space-x-6 pt-1">
                           <div className="flex items-center space-x-2">
                             <Checkbox id="acc-billing-yes" checked={accessBilling === true} onCheckedChange={() => setAccessBilling(true)} />
-                            <label htmlFor="acc-billing-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                            <label htmlFor="acc-billing-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                           </div>
                           <div className="flex items-center space-x-2">
                             <Checkbox id="acc-billing-no" checked={accessBilling === false} onCheckedChange={() => setAccessBilling(false)} />
-                            <label htmlFor="acc-billing-no" className="text-sm cursor-pointer select-none">No</label>
+                            <label htmlFor="acc-billing-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                           </div>
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
-                          Updating billing and shipping details from customers area won't affect already created invoices, estimates, credit notes.
+                          {tr("Updating billing and shipping details from customers area won't affect already created invoices, estimates, credit notes.")}
                         </p>
                       </div>
 
                       <div className="flex flex-col gap-2 border-t pt-4">
-                        <Label className="text-sm font-semibold">Allow contacts to delete own files uploaded from customers area</Label>
+                        <Label className="text-sm font-semibold">{tr("Allow contacts to delete own files uploaded from customers area")}</Label>
                         <div className="flex items-center space-x-6 pt-1">
                           <div className="flex items-center space-x-2">
                             <Checkbox id="acc-delfiles-yes" checked={accessDeleteFiles === true} onCheckedChange={() => setAccessDeleteFiles(true)} />
-                            <label htmlFor="acc-delfiles-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                            <label htmlFor="acc-delfiles-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                           </div>
                           <div className="flex items-center space-x-2">
                             <Checkbox id="acc-delfiles-no" checked={accessDeleteFiles === false} onCheckedChange={() => setAccessDeleteFiles(false)} />
-                            <label htmlFor="acc-delfiles-no" className="text-sm cursor-pointer select-none">No</label>
+                            <label htmlFor="acc-delfiles-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                           </div>
                         </div>
                       </div>
@@ -892,47 +893,47 @@ export default function SetupGDPR() {
 
                 <Card>
                   <CardHeader>
-                    <CardTitle className="text-base font-semibold">Leads</CardTitle>
+                    <CardTitle className="text-base font-semibold">{tr("Leads")}</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-6">
                     <div className="flex flex-col gap-2">
-                      <Label className="text-sm font-semibold">Enable public form for leads</Label>
+                      <Label className="text-sm font-semibold">{tr("Enable public form for leads")}</Label>
                       <div className="flex items-center space-x-6 pt-1">
                         <div className="flex items-center space-x-2">
                           <Checkbox id="acc-leadform-yes" checked={accessLeadPublicForm === true} onCheckedChange={() => setAccessLeadPublicForm(true)} />
-                          <label htmlFor="acc-leadform-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                          <label htmlFor="acc-leadform-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                         </div>
                         <div className="flex items-center space-x-2">
                           <Checkbox id="acc-leadform-no" checked={accessLeadPublicForm === false} onCheckedChange={() => setAccessLeadPublicForm(false)} />
-                          <label htmlFor="acc-leadform-no" className="text-sm cursor-pointer select-none">No</label>
+                          <label htmlFor="acc-leadform-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                         </div>
                       </div>
                     </div>
 
                     <div className="flex flex-col gap-2 border-t pt-4">
-                      <Label className="text-sm font-semibold">Show lead custom fields on public form</Label>
+                      <Label className="text-sm font-semibold">{tr("Show lead custom fields on public form")}</Label>
                       <div className="flex items-center space-x-6 pt-1">
                         <div className="flex items-center space-x-2">
                           <Checkbox id="acc-leadcustom-yes" checked={accessLeadCustomFields === true} onCheckedChange={() => setAccessLeadCustomFields(true)} />
-                          <label htmlFor="acc-leadcustom-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                          <label htmlFor="acc-leadcustom-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                         </div>
                         <div className="flex items-center space-x-2">
                           <Checkbox id="acc-leadcustom-no" checked={accessLeadCustomFields === false} onCheckedChange={() => setAccessLeadCustomFields(false)} />
-                          <label htmlFor="acc-leadcustom-no" className="text-sm cursor-pointer select-none">No</label>
+                          <label htmlFor="acc-leadcustom-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                         </div>
                       </div>
                     </div>
 
                     <div className="flex flex-col gap-2 border-t pt-4">
-                      <Label className="text-sm font-semibold">Show lead attachments on public form and allow attachments to removed by the lead</Label>
+                      <Label className="text-sm font-semibold">{tr("Show lead attachments on public form and allow attachments to removed by the lead")}</Label>
                       <div className="flex items-center space-x-6 pt-1">
                         <div className="flex items-center space-x-2">
                           <Checkbox id="acc-leadattach-yes" checked={accessLeadAttachments === true} onCheckedChange={() => setAccessLeadAttachments(true)} />
-                          <label htmlFor="acc-leadattach-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                          <label htmlFor="acc-leadattach-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                         </div>
                         <div className="flex items-center space-x-2">
                           <Checkbox id="acc-leadattach-no" checked={accessLeadAttachments === false} onCheckedChange={() => setAccessLeadAttachments(false)} />
-                          <label htmlFor="acc-leadattach-no" className="text-sm cursor-pointer select-none">No</label>
+                          <label htmlFor="acc-leadattach-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                         </div>
                       </div>
                     </div>
@@ -951,49 +952,49 @@ export default function SetupGDPR() {
               <div className="space-y-6">
                 <Card>
                   <CardHeader>
-                    <CardTitle className="text-base font-semibold">Consent Management</CardTitle>
+                    <CardTitle className="text-base font-semibold">{tr("Consent Management")}</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-6">
                     <div className="flex flex-col gap-2">
-                      <Label className="text-sm font-semibold">Enable consent for contacts</Label>
+                      <Label className="text-sm font-semibold">{tr("Enable consent for contacts")}</Label>
                       <div className="flex items-center space-x-6 pt-1">
                         <div className="flex items-center space-x-2">
                           <Checkbox id="consent-contacts-yes" checked={consentContacts === true} onCheckedChange={() => setConsentContacts(true)} />
-                          <label htmlFor="consent-contacts-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                          <label htmlFor="consent-contacts-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                         </div>
                         <div className="flex items-center space-x-2">
                           <Checkbox id="consent-contacts-no" checked={consentContacts === false} onCheckedChange={() => setConsentContacts(false)} />
-                          <label htmlFor="consent-contacts-no" className="text-sm cursor-pointer select-none">No</label>
+                          <label htmlFor="consent-contacts-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                         </div>
                       </div>
                     </div>
 
                     <div className="flex flex-col gap-2 border-t pt-4">
-                      <Label className="text-sm font-semibold">Enable consent for leads</Label>
+                      <Label className="text-sm font-semibold">{tr("Enable consent for leads")}</Label>
                       <div className="flex items-center space-x-6 pt-1">
                         <div className="flex items-center space-x-2">
                           <Checkbox id="consent-leads-yes" checked={consentLeads === true} onCheckedChange={() => setConsentLeads(true)} />
-                          <label htmlFor="consent-leads-yes" className="text-sm cursor-pointer select-none">Yes</label>
+                          <label htmlFor="consent-leads-yes" className="text-sm cursor-pointer select-none">{tr("Yes")}</label>
                         </div>
                         <div className="flex items-center space-x-2">
                           <Checkbox id="consent-leads-no" checked={consentLeads === false} onCheckedChange={() => setConsentLeads(false)} />
-                          <label htmlFor="consent-leads-no" className="text-sm cursor-pointer select-none">No</label>
+                          <label htmlFor="consent-leads-no" className="text-sm cursor-pointer select-none">{tr("No")}</label>
                         </div>
                       </div>
                     </div>
 
                     <div className="space-y-3 border-t pt-6">
-                      <Label className="text-sm font-semibold">Public page consent information block</Label>
-                      <RichTextEditor minHeight={250} placeholder="Enter consent information here..." value={consentInfoHtml} onChange={setConsentInfoHtml} />
+                      <Label className="text-sm font-semibold">{tr("Public page consent information block")}</Label>
+                      <RichTextEditor minHeight={250} placeholder={tr("Enter consent information here...")} value={consentInfoHtml} onChange={setConsentInfoHtml} />
                     </div>
                   </CardContent>
                 </Card>
 
                 <Card>
                   <CardHeader className="flex flex-row items-center justify-between space-y-0">
-                    <CardTitle className="text-base font-semibold">Purposes of consent</CardTitle>
+                    <CardTitle className="text-base font-semibold">{tr("Purposes of consent")}</CardTitle>
                     {can("GDPR", "Create") && (
-                      <Button size="sm" onClick={() => openPurposeModal()}>New Purpose</Button>
+                      <Button size="sm" onClick={() => openPurposeModal()}>{tr("New Purpose")}</Button>
                     )}
                   </CardHeader>
                   <CardContent className="space-y-4">
@@ -1002,14 +1003,14 @@ export default function SetupGDPR() {
                         <Search className="h-4 w-4 text-muted-foreground shrink-0" />
                         <Input
                           type="text"
-                          placeholder="Search..."
+                          placeholder={tr("Search...")}
                           className="flex-1 bg-transparent border-none text-sm py-2 px-1 focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 pr-8"
                           value={purposeSearch}
                           onChange={(e) => { setPurposeSearch(e.target.value); setPurposePage(1); }}
                         />
                       </div>
                       <div className="flex items-center space-x-2 text-sm text-muted-foreground">
-                        <span className="whitespace-nowrap">Show</span>
+                        <span className="whitespace-nowrap">{tr("Show")}</span>
                         <Select value={purposePageSize} onValueChange={(v) => { setPurposePageSize(v); setPurposePage(1); }}>
                           <SelectTrigger className="w-[70px] h-9">
                             <SelectValue />
@@ -1019,7 +1020,7 @@ export default function SetupGDPR() {
                             <SelectItem value="25">25</SelectItem>
                             <SelectItem value="50">50</SelectItem>
                             <SelectItem value="100">100</SelectItem>
-                            <SelectItem value="all">All</SelectItem>
+                            <SelectItem value="all">{tr("All")}</SelectItem>
                           </SelectContent>
                         </Select>
                         <span className="whitespace-nowrap">entries</span>
@@ -1030,20 +1031,20 @@ export default function SetupGDPR() {
                       <Table>
                         <TableHeader>
                           <TableRow>
-                            <TableHead>Name</TableHead>
-                            <TableHead>Description</TableHead>
-                            <TableHead>Created</TableHead>
-                            <TableHead>Last Update</TableHead>
-                            <TableHead className={STICKY_ACTION_HEAD}>Option</TableHead>
+                            <TableHead>{tr("Name")}</TableHead>
+                            <TableHead>{tr("Description")}</TableHead>
+                            <TableHead>{tr("Created")}</TableHead>
+                            <TableHead>{tr("Last Update")}</TableHead>
+                            <TableHead className={STICKY_ACTION_HEAD}>{tr("Option")}</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
                           {isPurposesLoading ? (
                             <TableRow>
-                              <TableCell colSpan={5} className="text-center text-muted-foreground">Loading...</TableCell>
+                              <TableCell colSpan={5} className="text-center text-muted-foreground">{tr("Loading...")}</TableCell>
                             </TableRow>
                           ) : purposePageData.length === 0 ? (
-                            <TableEmpty colSpan={5}>No purposes found.</TableEmpty>
+                            <TableEmpty colSpan={5}>{tr("No purposes found.")}</TableEmpty>
                           ) : (
                             purposePageData.map((p: any) => (
                               <TableRow key={p._id}>
@@ -1103,28 +1104,28 @@ export default function SetupGDPR() {
           <div className="p-6 space-y-4">
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-foreground">
-                <span className="text-red-500 mr-1">*</span>Name / Purpose
+                <span className="text-red-500 mr-1">*</span>{tr("Name / Purpose")}
               </label>
               <Input
                 value={purposeForm.name}
                 onChange={(e) => setPurposeForm({ ...purposeForm, name: e.target.value })}
                 className="h-10 border-gray-300 focus:ring-1 focus:ring-primary text-gray-800"
-                placeholder="e.g. Marketing Emails"
+                placeholder={tr("e.g. Marketing Emails")}
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-foreground">Description</label>
+              <label className="text-sm font-medium text-foreground">{tr("Description")}</label>
               <Textarea
                 value={purposeForm.description}
                 onChange={(e) => setPurposeForm({ ...purposeForm, description: e.target.value })}
                 className="min-h-[100px] border-gray-300 focus:ring-1 focus:ring-primary text-gray-800"
-                placeholder="Describe what this consent purpose covers..."
+                placeholder={tr("Describe what this consent purpose covers...")}
               />
             </div>
           </div>
           <DialogFooter className="px-6 py-4 bg-gray-50 flex items-center justify-end gap-3">
             <Button variant="outline" onClick={closePurposeModal} className="bg-white border-gray-300 text-foreground hover:bg-gray-100 px-6 h-10 font-medium">
-              Close
+              {tr("Close")}
             </Button>
             <Button
               onClick={handleSavePurpose}

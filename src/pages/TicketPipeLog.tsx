@@ -53,6 +53,7 @@ import { utilityService } from "@/api/services/utility.service";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { Linkify } from "@/components/chat/LinkifiedText";
+import { tr } from "@/lib/i18nText";
 
 const TicketPipeLog = () => {
   const [pageSize, setPageSize] = useState("10");
@@ -126,20 +127,20 @@ const TicketPipeLog = () => {
   const clearDate = () => {
     setFilterDate("");
     setCurrentPage(1);
-    toast.success("Date filter cleared");
+    toast.success(tr("Date filter cleared"));
   };
 
   // Helper to get status badges
   const getStatusBadge = (status: string) => {
     const s = status?.toLowerCase();
     if (s === "success") {
-      return <Badge className="bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 rounded-full font-bold text-xs uppercase px-2.5 py-0.5 shadow-none hover:bg-emerald-500/20">Success</Badge>;
+      return <Badge className="bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 rounded-full font-bold text-xs uppercase px-2.5 py-0.5 shadow-none hover:bg-emerald-500/20">{tr("Success")}</Badge>;
     }
     if (s === "spam") {
-      return <Badge className="bg-amber-500/10 text-amber-600 border border-amber-500/20 rounded-full font-bold text-xs uppercase px-2.5 py-0.5 shadow-none hover:bg-amber-500/20">Spam</Badge>;
+      return <Badge className="bg-amber-500/10 text-amber-600 border border-amber-500/20 rounded-full font-bold text-xs uppercase px-2.5 py-0.5 shadow-none hover:bg-amber-500/20">{tr("Spam")}</Badge>;
     }
     if (s === "blocked") {
-      return <Badge className="bg-red-500/10 text-red-600 border border-red-500/20 rounded-full font-bold text-xs uppercase px-2.5 py-0.5 shadow-none hover:bg-red-500/20">Blocked</Badge>;
+      return <Badge className="bg-red-500/10 text-red-600 border border-red-500/20 rounded-full font-bold text-xs uppercase px-2.5 py-0.5 shadow-none hover:bg-red-500/20">{tr("Blocked")}</Badge>;
     }
     return <Badge className="bg-gray-500/10 text-gray-600 border border-gray-500/20 rounded-full font-bold text-xs uppercase px-2.5 py-0.5 shadow-none hover:bg-gray-500/20">{status || "Unknown"}</Badge>;
   };
@@ -151,8 +152,8 @@ const TicketPipeLog = () => {
         {/* Header Title Section */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Ticket Pipe Log</h1>
-            <p className="text-muted-foreground text-sm font-medium">Log of emails imported into support tickets</p>
+            <h1 className="text-2xl font-bold tracking-tight">{tr("Ticket Pipe Log")}</h1>
+            <p className="text-muted-foreground text-sm font-medium">{tr("Log of emails imported into support tickets")}</p>
           </div>
         </div>
 
@@ -163,7 +164,7 @@ const TicketPipeLog = () => {
             {/* Filter by Date controls */}
             <div className="flex flex-wrap items-center gap-4">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">Filter by date:</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">{tr("Filter by date:")}</span>
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 <div className="relative">
@@ -187,7 +188,7 @@ const TicketPipeLog = () => {
                     className="h-9 gap-1 text-xs text-destructive hover:bg-destructive/10 rounded-lg"
                   >
                     <X className="h-3.5 w-3.5" />
-                    Clear
+                    {tr("Clear")}
                   </Button>
                 )}
               </div>
@@ -210,7 +211,7 @@ const TicketPipeLog = () => {
                     <SelectItem value="25" className="text-xs font-medium">25</SelectItem>
                     <SelectItem value="50" className="text-xs font-medium">50</SelectItem>
                     <SelectItem value="100" className="text-xs font-medium">100</SelectItem>
-                    <SelectItem value="All" className="text-xs font-medium">All</SelectItem>
+                    <SelectItem value="All" className="text-xs font-medium">{tr("All")}</SelectItem>
                   </SelectContent>
                 </Select>
 
@@ -234,7 +235,7 @@ const TicketPipeLog = () => {
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground opacity-60" />
                 <Input 
                   type="text" 
-                  placeholder="Search..." 
+                  placeholder={tr("Search...")} 
                   className="h-9 rounded-lg border-border/45 bg-background pl-9 text-xs focus-visible:ring-primary/20 w-full"
                   value={searchTerm}
                   onChange={(e) => {
@@ -252,14 +253,14 @@ const TicketPipeLog = () => {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>From Name</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>To</TableHead>
-                    <TableHead>From Email</TableHead>
-                    <TableHead>Subject</TableHead>
-                    <TableHead>Message</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className={STICKY_ACTION_HEAD}>Action</TableHead>
+                    <TableHead>{tr("From Name")}</TableHead>
+                    <TableHead>{tr("Date")}</TableHead>
+                    <TableHead>{tr("To")}</TableHead>
+                    <TableHead>{tr("From Email")}</TableHead>
+                    <TableHead>{tr("Subject")}</TableHead>
+                    <TableHead>{tr("Message")}</TableHead>
+                    <TableHead>{tr("Status")}</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>{tr("Action")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -308,7 +309,7 @@ const TicketPipeLog = () => {
                       </TableRow>
                     ))
                   ) : (
-                    <TableEmpty colSpan={8}>No ticket pipe logs found</TableEmpty>
+                    <TableEmpty colSpan={8}>{tr("No ticket pipe logs found")}</TableEmpty>
                   )}
                 </TableBody>
               </Table>
@@ -334,14 +335,14 @@ const TicketPipeLog = () => {
             <div className="flex items-center justify-between gap-4 flex-wrap">
               <DialogTitle className="text-xl font-bold flex items-center gap-2">
                 <Mail className="h-5 w-5 text-primary" />
-                Email Import Details
+                {tr("Email Import Details")}
               </DialogTitle>
               <div>
                 {selectedLog && getStatusBadge(selectedLog.status)}
               </div>
             </div>
             <DialogDescription className="text-xs font-medium text-muted-foreground mt-1">
-              Complete metadata and contents of the imported email pipeline event.
+              {tr("Complete metadata and contents of the imported email pipeline event.")}
             </DialogDescription>
           </DialogHeader>
 
@@ -350,7 +351,7 @@ const TicketPipeLog = () => {
               {/* Metadata Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-accent/5 p-4 rounded-xl border border-border/30">
                 <div className="space-y-1.5">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground block">Sender Details</span>
+                  <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground block">{tr("Sender Details")}</span>
                   <p className="font-bold text-gray-800">{selectedLog.from_name}</p>
                   <p className="text-xs text-muted-foreground font-semibold flex items-center gap-1.5 mt-0.5">
                     <Send className="h-3 w-3" />
@@ -359,7 +360,7 @@ const TicketPipeLog = () => {
                 </div>
                 
                 <div className="space-y-1.5">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground block">Recipient Details</span>
+                  <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground block">{tr("Recipient Details")}</span>
                   <p className="font-bold text-gray-800">{selectedLog.to}</p>
                   <p className="text-xs text-muted-foreground font-semibold flex items-center gap-1.5 mt-0.5">
                     <Clock className="h-3 w-3" />
@@ -370,7 +371,7 @@ const TicketPipeLog = () => {
 
               {/* Subject */}
               <div className="space-y-1">
-                <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">Subject</span>
+                <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">{tr("Subject")}</span>
                 <p className="font-extrabold text-gray-900 border-l-2 border-primary pl-2.5 py-0.5 text-base">
                   {selectedLog.subject}
                 </p>
@@ -378,7 +379,7 @@ const TicketPipeLog = () => {
 
               {/* Message Body */}
               <div className="space-y-1.5">
-                <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">Message Body</span>
+                <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">{tr("Message Body")}</span>
                 <div className="p-4 bg-muted/20 border border-border/40 rounded-xl max-h-64 overflow-y-auto text-sm text-gray-700 font-medium leading-relaxed whitespace-pre-wrap">
                   <Linkify text={selectedLog.message} />
                 </div>

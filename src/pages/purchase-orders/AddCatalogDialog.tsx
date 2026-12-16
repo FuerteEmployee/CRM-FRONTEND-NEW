@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { purchaseOrderService } from "@/api/services/purchaseOrder.service";
 import { formatInr } from "./poCalc";
 import { ALREADY, catalogsFromRows, NO_REFERENCE, NOT_IN_REFERENCE, parseCatalogPaste, RESULT_LABEL, type FindResult } from "./catalogAdd";
+import { tr } from "@/lib/i18nText";
 
 // Round 30 (S6): PO Items → "+ Add Catalog No.". Type (or paste several)
 // catalog nos. / Y codes / obsolete catalogs → Find in the uploaded price list
@@ -109,7 +110,7 @@ export const AddCatalogDialog = ({ open, onOpenChange, onAdded, onOpenItem, onAd
       if (res.added) onAdded();
     } catch (err: any) {
       if (err?.response?.data?.code === "no_reference") fail(err);
-      else toast({ title: "Could not add", description: err.message, variant: "destructive" });
+      else toast({ title: tr("Could not add"), description: err.message, variant: "destructive" });
     } finally {
       setBusy("");
     }
@@ -119,24 +120,24 @@ export const AddCatalogDialog = ({ open, onOpenChange, onAdded, onOpenItem, onAd
     <Dialog open={open} onOpenChange={(o) => { if (!o) reset(); onOpenChange(o); }}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto grid-cols-1">
         <DialogHeader>
-          <DialogTitle>Add Catalog No. from the price list</DialogTitle>
+          <DialogTitle>{tr("Add Catalog No. from the price list")}</DialogTitle>
           <DialogDescription>
-            Find a catalog no. in the uploaded Brady price list and add it to PO Items with its series and prices.
-            {reference && reference.count > 0 && <> The price list has {reference.count.toLocaleString("en-IN")} catalog nos.{reference.file_name ? ` (${reference.file_name})` : ""}.</>}
+            {tr("Find a catalog no. in the uploaded Brady price list and add it to PO Items with its series and prices.")}
+            {reference && reference.count > 0 && <> {tr("The price list has")} {reference.count.toLocaleString("en-IN")} {tr("catalog nos.")}{reference.file_name ? ` (${reference.file_name})` : ""}.</>}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-1.5 min-w-0">
-          <Label htmlFor="po-add-catalog">Catalog No. *</Label>
+          <Label htmlFor="po-add-catalog">{tr("Catalog No. *")}</Label>
           <Textarea id="po-add-catalog" rows={3} value={text} aria-invalid={!!inputError} placeholder={"M7-84-499\nM21-500-423, Y4900609"}
             onChange={(e) => { setText(e.target.value); setResults(null); setProblem(""); }}
             onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) find(); }} />
           {inputError
             ? <p className="text-[11px] text-red-700" role="alert">{inputError}</p>
-            : <p className="text-[11px] text-muted-foreground">Catalog no., Y code or an obsolete catalog no. Paste several — one per line or separated by commas (up to 200).</p>}
+            : <p className="text-[11px] text-muted-foreground">{tr("Catalog no., Y code or an obsolete catalog no. Paste several — one per line or separated by commas (up to 200).")}</p>}
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <Label htmlFor="po-add-catalog-file" className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border px-3 text-xs font-medium hover:bg-muted">
-              <FileSpreadsheet className="h-3.5 w-3.5 text-green-600" /> Or choose an Excel / CSV list
+              <FileSpreadsheet className="h-3.5 w-3.5 text-green-600" /> {tr("Or choose an Excel / CSV list")}
             </Label>
             <input id="po-add-catalog-file" type="file" accept=".xlsx,.xls,.csv" className="sr-only"
               onChange={(e) => { readListFile(e.target.files?.[0]); e.target.value = ""; }} />
@@ -146,7 +147,7 @@ export const AddCatalogDialog = ({ open, onOpenChange, onAdded, onOpenItem, onAd
 
         {problem && (
           <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800" role="alert" data-testid="add-catalog-problem">
-            {problem}{problem === NO_REFERENCE && <> — use <b>Upload items (Excel)</b> on PO Items. The whole file is kept as the price list.</>}
+            {problem}{problem === NO_REFERENCE && <> {tr("— use")} <b>{tr("Upload items (Excel)")}</b> {tr("on PO Items. The whole file is kept as the price list.")}</>}
           </div>
         )}
 
@@ -154,22 +155,22 @@ export const AddCatalogDialog = ({ open, onOpenChange, onAdded, onOpenItem, onAd
           <div className="space-y-2 min-w-0">
             <div className="flex flex-wrap gap-2 text-xs" data-testid="add-catalog-summary">
               <Badge variant="outline" className={STATUS_CLASS.found}>{found.length} found</Badge>
-              <Badge variant="outline" className={STATUS_CLASS.already}>{results.filter((r) => r.status === "already" || r.status === "added").length} in PO Items</Badge>
-              <Badge variant="outline" className={STATUS_CLASS.not_found}>{results.filter((r) => r.status === "not_found").length} not in the price list</Badge>
+              <Badge variant="outline" className={STATUS_CLASS.already}>{results.filter((r) => r.status === "already" || r.status === "added").length} {tr("in PO Items")}</Badge>
+              <Badge variant="outline" className={STATUS_CLASS.not_found}>{results.filter((r) => r.status === "not_found").length} {tr("not in the price list")}</Badge>
             </div>
             <div className="rounded-md border overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Typed</TableHead>
-                    <TableHead>Result</TableHead>
-                    <TableHead>Series (sheet)</TableHead>
-                    <TableHead>Y code</TableHead>
-                    <TableHead className="text-right">MDP</TableHead>
-                    <TableHead className="text-right">DP</TableHead>
-                    <TableHead className="text-right">EP</TableHead>
-                    <TableHead>Lead time</TableHead>
-                    <TableHead className={STICKY_ACTION_HEAD}><span className="sr-only">Action</span></TableHead>
+                    <TableHead>{tr("Typed")}</TableHead>
+                    <TableHead>{tr("Result")}</TableHead>
+                    <TableHead>{tr("Series (sheet)")}</TableHead>
+                    <TableHead>{tr("Y code")}</TableHead>
+                    <TableHead className="text-right">{tr("MDP")}</TableHead>
+                    <TableHead className="text-right">{tr("DP")}</TableHead>
+                    <TableHead className="text-right">{tr("EP")}</TableHead>
+                    <TableHead>{tr("Lead time")}</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}><span className="sr-only">{tr("Action")}</span></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -183,7 +184,7 @@ export const AddCatalogDialog = ({ open, onOpenChange, onAdded, onOpenItem, onAd
                       </TableCell>
                       <TableCell className="text-xs">
                         {r.entry?.category || r.item?.category || "—"}
-                        {r.entry?.price_sheet && r.entry.price_sheet !== r.entry.category && <div className="text-[10px] text-muted-foreground">Price from sheet: {r.entry.price_sheet}</div>}
+                        {r.entry?.price_sheet && r.entry.price_sheet !== r.entry.category && <div className="text-[10px] text-muted-foreground">{tr("Price from sheet:")} {r.entry.price_sheet}</div>}
                       </TableCell>
                       <TableCell className="font-mono text-xs">{r.entry?.y_code || "—"}</TableCell>
                       <TableCell className="text-right text-xs whitespace-nowrap">{r.entry ? formatInr(r.entry.master_price) : "—"}</TableCell>
@@ -193,17 +194,17 @@ export const AddCatalogDialog = ({ open, onOpenChange, onAdded, onOpenItem, onAd
                       <TableCell className={`${STICKY_ACTION_CELL} whitespace-nowrap`}>
                         {r.status === "found" && (
                           <Button size="sm" className="h-7 gap-1" disabled={!!busy} onClick={() => add([r.query])} aria-label={`Add ${r.entry?.item_code || r.query} to PO Items`}>
-                            <Plus className="h-3.5 w-3.5" /> Add to PO Items
+                            <Plus className="h-3.5 w-3.5" /> {tr("Add to PO Items")}
                           </Button>
                         )}
                         {(r.status === "already" || r.status === "added") && r.item && (
                           <Button size="sm" variant="link" className="h-7 px-1" onClick={() => { onOpenItem(r.item!.item_code || r.item!.name); reset(); onOpenChange(false); }}>
-                            Open {r.item.item_code || r.item.name}
+                            {tr("Open")} {r.item.item_code || r.item.name}
                           </Button>
                         )}
                         {r.status === "not_found" && (
                           <Button size="sm" variant="outline" className="h-7" onClick={() => { onAddByHand(r.query); reset(); onOpenChange(false); }}>
-                            Add by hand
+                            {tr("Add by hand")}
                           </Button>
                         )}
                       </TableCell>
@@ -216,14 +217,14 @@ export const AddCatalogDialog = ({ open, onOpenChange, onAdded, onOpenItem, onAd
         )}
 
         <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={() => { reset(); onOpenChange(false); }}>Close</Button>
+          <Button variant="outline" onClick={() => { reset(); onOpenChange(false); }}>{tr("Close")}</Button>
           {found.length > 1 && (
             <Button variant="outline" className="gap-1" disabled={!!busy} onClick={() => add(found.map((r) => r.query))}>
-              {busy === "add" && <Loader2 className="h-4 w-4 animate-spin" />} Add all found ({found.length})
+              {busy === "add" && <Loader2 className="h-4 w-4 animate-spin" />} {tr("Add all found (")}{found.length})
             </Button>
           )}
           <Button className="gap-1" disabled={!!busy} onClick={find}>
-            {busy === "find" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />} Find
+            {busy === "find" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />} {tr("Find")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -13,6 +13,7 @@ import { settingsService } from "@/api/services/settings.service";
 import { toast } from "sonner";
 import { applyThemeToDom, normalizeToHex } from "@/lib/themeUtils";
 import { cn } from "@/lib/utils";
+import { tr } from "@/lib/i18nText";
 
 // Saved as the `theme_style` setting — this shape (and every key in it) must
 // stay as it is: ThemeContext and themeUtils read it on every page.
@@ -313,7 +314,7 @@ const ColorField = ({
   const changed = !sameColor(value, defaultValue);
   return (
     <div className="flex items-center gap-3 py-2">
-      <div className="relative h-8 w-8 shrink-0 rounded-md border overflow-hidden shadow-sm cursor-pointer" title="Pick a colour">
+      <div className="relative h-8 w-8 shrink-0 rounded-md border overflow-hidden shadow-sm cursor-pointer" title={tr("Pick a colour")}>
         <input
           type="color"
           value={normalizeToHex(value || defaultValue || autoValue || "")}
@@ -358,7 +359,7 @@ const AdminPreview = ({ t }: { t: ThemeState }) => {
     <div className="rounded-lg border overflow-hidden text-[11px] shadow-sm">
       <div className="flex h-[340px]">
         <div className="w-28 shrink-0 p-2 space-y-1" style={{ backgroundColor: a.sidebarBackground, color: a.sidebarForeground }}>
-          <div className="font-bold text-xs px-1.5 py-1 mb-1">CRM</div>
+          <div className="font-bold text-xs px-1.5 py-1 mb-1">{tr("CRM")}</div>
           {["Dashboard", "Leads", "Customers", "Invoices", "Reports"].map((item, i) => (
             <div
               key={item}
@@ -371,8 +372,8 @@ const AdminPreview = ({ t }: { t: ThemeState }) => {
         </div>
         <div className="flex-1 min-w-0 flex flex-col">
           <div className="h-8 px-3 flex items-center justify-between border-b" style={{ backgroundColor: a.headerBackground, color: a.headerLinks }}>
-            <span className="font-semibold">Leads</span>
-            <span>Profile ▾</span>
+            <span className="font-semibold">{tr("Leads")}</span>
+            <span>{tr("Profile ▾")}</span>
           </div>
           <div className="flex-1 p-3 space-y-3 overflow-hidden" style={{ backgroundColor: a.mainContentBackground }}>
             <div className="flex flex-wrap gap-1">
@@ -390,7 +391,7 @@ const AdminPreview = ({ t }: { t: ThemeState }) => {
             </div>
             <div className="rounded border bg-white overflow-hidden">
               <div className="grid grid-cols-3 px-2 py-1 font-semibold uppercase text-[10px]" style={{ color: tb.headingsColor }}>
-                <span>Name</span><span>Status</span><span>Value</span>
+                <span>{tr("Name")}</span><span>{tr("Status")}</span><span>{tr("Value")}</span>
               </div>
               {[["Acme Corp", "Active"], ["Global Tech", "Pending"]].map(([name, status]) => (
                 <div key={name} className="grid grid-cols-3 px-2 py-1 border-t">
@@ -400,27 +401,27 @@ const AdminPreview = ({ t }: { t: ThemeState }) => {
                 </div>
               ))}
               <div className="grid grid-cols-3 px-2 py-1 mt-1 font-semibold" style={{ backgroundColor: tb.itemsHeadingBg, color: tb.itemsHeadingText }}>
-                <span>Item</span><span>Qty</span><span>Total</span>
+                <span>{tr("Item")}</span><span>{tr("Qty")}</span><span>{tr("Total")}</span>
               </div>
             </div>
             <div className="rounded border bg-white shadow-sm overflow-hidden">
               <div className="px-2 py-1.5 flex items-start justify-between border-b" style={{ backgroundColor: m.headingBackground }}>
                 <div>
-                  <div className="font-semibold" style={{ color: m.headingColor }}>Create New Lead</div>
-                  <div style={{ color: m.headerTextColor }}>Enter the details below.</div>
+                  <div className="font-semibold" style={{ color: m.headingColor }}>{tr("Create New Lead")}</div>
+                  <div style={{ color: m.headerTextColor }}>{tr("Enter the details below.")}</div>
                 </div>
                 <X className="h-3 w-3" style={{ color: m.closeButtonColor }} />
               </div>
               <div className="px-2 py-1.5 space-y-0.5">
                 <div>
-                  <span style={{ color: g.links }} className="underline">A link</span>{" "}
-                  <span style={{ color: g.textMuted }}>muted text</span>
+                  <span style={{ color: g.links }} className="underline">{tr("A link")}</span>{" "}
+                  <span style={{ color: g.textMuted }}>{tr("muted text")}</span>
                 </div>
                 <div className="flex gap-2">
-                  <span style={{ color: g.textSuccess }}>Success</span>
-                  <span style={{ color: g.textInfo }}>Info</span>
-                  <span style={{ color: g.textWarning }}>Warning</span>
-                  <span style={{ color: g.textDanger }}>Danger</span>
+                  <span style={{ color: g.textSuccess }}>{tr("Success")}</span>
+                  <span style={{ color: g.textInfo }}>{tr("Info")}</span>
+                  <span style={{ color: g.textWarning }}>{tr("Warning")}</span>
+                  <span style={{ color: g.textDanger }}>{tr("Danger")}</span>
                 </div>
               </div>
             </div>
@@ -436,20 +437,20 @@ const ClientPreview = ({ t }: { t: ThemeState }) => {
   return (
     <div className="rounded-lg border overflow-hidden text-[11px] shadow-sm flex flex-col h-[340px]">
       <div className="h-9 px-3 flex items-center gap-3 border-b" style={{ backgroundColor: c.navigationBackground, color: c.navigationLinks }}>
-        <span className="font-bold text-xs mr-2">Client Portal</span>
+        <span className="font-bold text-xs mr-2">{tr("Client Portal")}</span>
         {["Projects", "Invoices", "Support"].map((item) => <span key={item}>{item}</span>)}
       </div>
       <div className="flex-1 p-3 space-y-2 bg-white">
-        <div className="font-semibold text-slate-800">Your invoices</div>
+        <div className="font-semibold text-slate-800">{tr("Your invoices")}</div>
         {["INV-0012", "INV-0013"].map((no) => (
           <div key={no} className="flex justify-between rounded border px-2 py-1.5">
             <span style={{ color: t.general.links }}>{no}</span>
-            <span className="px-1.5 rounded text-white" style={{ backgroundColor: t.buttons.primary }}>Pay now</span>
+            <span className="px-1.5 rounded text-white" style={{ backgroundColor: t.buttons.primary }}>{tr("Pay now")}</span>
           </div>
         ))}
       </div>
       <div className="h-8 px-3 flex items-center" style={{ backgroundColor: c.footerBackground, color: c.footerText }}>
-        © Your Company
+        {tr("© Your Company")}
       </div>
     </div>
   );
@@ -514,9 +515,9 @@ export default function SetupThemeStyle() {
     setSaving(true);
     try {
       await updateTheme(localTheme);
-      toast.success("Theme style saved!");
+      toast.success(tr("Theme style saved!"));
     } catch (error) {
-      toast.error("Failed to save theme.");
+      toast.error(tr("Failed to save theme."));
     } finally {
       setSaving(false);
     }
@@ -524,7 +525,7 @@ export default function SetupThemeStyle() {
 
   const handleReset = () => {
     setLocalTheme(defaultTheme);
-    toast.info("Theme reset to defaults — Save to keep it.");
+    toast.info(tr("Theme reset to defaults — Save to keep it."));
   };
 
   const handleDiscard = () => setLocalTheme(savedTheme);
@@ -541,27 +542,27 @@ export default function SetupThemeStyle() {
           <div className="flex items-center gap-3 min-w-0">
             <Palette className="h-5 w-5 text-primary shrink-0" />
             <div className="min-w-0">
-              <h1 className="text-lg font-bold leading-tight">Theme Style</h1>
-              <p className="text-xs text-muted-foreground">Colours apply to the whole CRM as you edit — Save to keep them.</p>
+              <h1 className="text-lg font-bold leading-tight">{tr("Theme Style")}</h1>
+              <p className="text-xs text-muted-foreground">{tr("Colours apply to the whole CRM as you edit — Save to keep them.")}</p>
             </div>
             {isDirty ? (
               <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 gap-1.5 shrink-0">
-                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" /> Unsaved changes
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" /> {tr("Unsaved changes")}
               </Badge>
             ) : (
               <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 gap-1 shrink-0">
-                <Check className="h-3 w-3" /> Saved
+                <Check className="h-3 w-3" /> {tr("Saved")}
               </Badge>
             )}
           </div>
           <div className="flex gap-2">
             {isDirty && (
               <Button type="button" variant="ghost" size="sm" onClick={handleDiscard} className="gap-2">
-                <Undo2 className="h-4 w-4" /> Discard
+                <Undo2 className="h-4 w-4" /> {tr("Discard")}
               </Button>
             )}
             <Button type="button" variant="outline" size="sm" onClick={handleReset} className="gap-2">
-              <RotateCcw className="h-4 w-4" /> Reset to defaults
+              <RotateCcw className="h-4 w-4" /> {tr("Reset to defaults")}
             </Button>
             <Button type="button" size="sm" onClick={handleSave} disabled={!isDirty || saving} className="gap-2">
               <Save className="h-4 w-4" /> {saving ? "Saving..." : "Save"}
@@ -571,7 +572,7 @@ export default function SetupThemeStyle() {
 
         {/* Presets */}
         <div className="rounded-lg border bg-card p-3">
-          <div className="text-xs font-semibold text-muted-foreground mb-2">Presets</div>
+          <div className="text-xs font-semibold text-muted-foreground mb-2">{tr("Presets")}</div>
           <div className="flex flex-wrap gap-2">
             {PRESETS.map((p) => (
               <button
@@ -635,21 +636,21 @@ export default function SetupThemeStyle() {
               <AccordionItem value="tags" className="border-b-0 px-4">
                 <AccordionTrigger className="hover:no-underline py-3">
                   <div className="text-left">
-                    <div className="text-sm font-semibold">Tags</div>
-                    <div className="text-xs text-muted-foreground font-normal">Colours for the tags your records use</div>
+                    <div className="text-sm font-semibold">{tr("Tags")}</div>
+                    <div className="text-xs text-muted-foreground font-normal">{tr("Colours for the tags your records use")}</div>
                   </div>
                 </AccordionTrigger>
                 <AccordionContent className="pb-3 space-y-2">
                   {tagFields.length > 8 && (
                     <div className="relative">
                       <Search className="absolute left-2.5 top-2 h-4 w-4 text-muted-foreground" />
-                      <Input className="pl-8 h-8 text-sm" placeholder="Search tags..." value={tagSearch} onChange={(e) => setTagSearch(e.target.value)} />
+                      <Input className="pl-8 h-8 text-sm" placeholder={tr("Search tags...")} value={tagSearch} onChange={(e) => setTagSearch(e.target.value)} />
                     </div>
                   )}
                   {tagsLoading ? (
-                    <p className="text-xs text-muted-foreground py-2">Loading tags...</p>
+                    <p className="text-xs text-muted-foreground py-2">{tr("Loading tags...")}</p>
                   ) : tagFields.length === 0 ? (
-                    <p className="text-xs text-muted-foreground py-2">No tags yet. Tags added to leads, tasks, projects, invoices, estimates or tickets show up here.</p>
+                    <p className="text-xs text-muted-foreground py-2">{tr("No tags yet. Tags added to leads, tasks, projects, invoices, estimates or tickets show up here.")}</p>
                   ) : (
                     <div className="divide-y">
                       {visibleTags.map((f) => {
@@ -674,16 +675,16 @@ export default function SetupThemeStyle() {
               <AccordionItem value="css" className="border-b-0 px-4">
                 <AccordionTrigger className="hover:no-underline py-3">
                   <div className="text-left">
-                    <div className="text-sm font-semibold">Custom CSS</div>
-                    <div className="text-xs text-muted-foreground font-normal">Advanced: your own CSS rules</div>
+                    <div className="text-sm font-semibold">{tr("Custom CSS")}</div>
+                    <div className="text-xs text-muted-foreground font-normal">{tr("Advanced: your own CSS rules")}</div>
                   </div>
                 </AccordionTrigger>
                 <AccordionContent className="pb-3">
                   <Tabs defaultValue="both">
                     <TabsList className="h-8">
-                      <TabsTrigger value="both" className="text-xs">Both areas</TabsTrigger>
-                      <TabsTrigger value="admin" className="text-xs">Admin area</TabsTrigger>
-                      <TabsTrigger value="customers" className="text-xs">Customer area</TabsTrigger>
+                      <TabsTrigger value="both" className="text-xs">{tr("Both areas")}</TabsTrigger>
+                      <TabsTrigger value="admin" className="text-xs">{tr("Admin area")}</TabsTrigger>
+                      <TabsTrigger value="customers" className="text-xs">{tr("Customer area")}</TabsTrigger>
                     </TabsList>
                     {(["both", "admin", "customers"] as const).map((area) => (
                       <TabsContent key={area} value={area} className="mt-2">
@@ -706,21 +707,21 @@ export default function SetupThemeStyle() {
           {/* Live preview */}
           <div className="lg:sticky lg:top-20 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Live preview</span>
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{tr("Live preview")}</span>
               <div className="flex rounded-md border p-0.5 text-xs">
                 <button
                   type="button"
                   onClick={() => setPreviewMode("admin")}
                   className={cn("flex items-center gap-1 px-2 py-1 rounded", previewMode === "admin" && "bg-primary text-primary-foreground")}
                 >
-                  <Monitor className="h-3 w-3" /> Admin
+                  <Monitor className="h-3 w-3" /> {tr("Admin")}
                 </button>
                 <button
                   type="button"
                   onClick={() => setPreviewMode("client")}
                   className={cn("flex items-center gap-1 px-2 py-1 rounded", previewMode === "client" && "bg-primary text-primary-foreground")}
                 >
-                  <Users className="h-3 w-3" /> Client
+                  <Users className="h-3 w-3" /> {tr("Client")}
                 </button>
               </div>
             </div>

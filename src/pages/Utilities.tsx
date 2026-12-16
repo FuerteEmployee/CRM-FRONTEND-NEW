@@ -30,6 +30,7 @@ import { useQuery } from "@tanstack/react-query";
 import { utilityService } from "@/api/services/utility.service";
 import { formatDate } from "@/lib/dateFormat";
 import { Skeleton } from "@/components/ui/skeleton";
+import { tr } from "@/lib/i18nText";
 
 const Utilities = () => {
   const { data: announcements = [], isLoading: isLoadingAnnouncements } =
@@ -42,16 +43,16 @@ const Utilities = () => {
     <DashboardLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold">Utilities</h1>
-          <p className="text-muted-foreground">System tools and utilities</p>
+          <h1 className="text-2xl font-bold">{tr("Utilities")}</h1>
+          <p className="text-muted-foreground">{tr("System tools and utilities")}</p>
         </div>
 
         <Tabs defaultValue="announcements" className="space-y-4">
           <TabsList>
-            <TabsTrigger value="announcements">Announcements</TabsTrigger>
-            <TabsTrigger value="data">Data Management</TabsTrigger>
-            <TabsTrigger value="notifications">Notifications</TabsTrigger>
-            <TabsTrigger value="maintenance">Maintenance</TabsTrigger>
+            <TabsTrigger value="announcements">{tr("Announcements")}</TabsTrigger>
+            <TabsTrigger value="data">{tr("Data Management")}</TabsTrigger>
+            <TabsTrigger value="notifications">{tr("Notifications")}</TabsTrigger>
+            <TabsTrigger value="maintenance">{tr("Maintenance")}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="announcements" className="space-y-4">
@@ -71,7 +72,7 @@ const Utilities = () => {
               ) : announcements.length === 0 ? (
                 <Card>
                   <CardContent className="py-8 text-center text-muted-foreground">
-                    No active announcements found.
+                    {tr("No active announcements found.")}
                   </CardContent>
                 </Card>
               ) : (
@@ -103,25 +104,25 @@ const Utilities = () => {
                 <CardHeader>
                   <CardTitle className="text-base flex items-center gap-2">
                     <Download className="h-4 w-4 text-primary" />
-                    Export Data
+                    {tr("Export Data")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <p className="text-sm text-muted-foreground">
-                    Export your data in various formats
+                    {tr("Export your data in various formats")}
                   </p>
                   <div className="flex gap-2">
                     <Button variant="outline" size="sm">
-                      CSV
+                      {tr("CSV")}
                     </Button>
                     <Button variant="outline" size="sm">
-                      Excel
+                      {tr("Excel")}
                     </Button>
                     <Button variant="outline" size="sm">
-                      PDF
+                      {tr("PDF")}
                     </Button>
                     <Button variant="outline" size="sm">
-                      JSON
+                      {tr("JSON")}
                     </Button>
                   </div>
                 </CardContent>
@@ -130,47 +131,47 @@ const Utilities = () => {
                 <CardHeader>
                   <CardTitle className="text-base flex items-center gap-2">
                     <Upload className="h-4 w-4 text-primary" />
-                    Import Data
+                    {tr("Import Data")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <p className="text-sm text-muted-foreground">
-                    Import data from external sources
+                    {tr("Import data from external sources")}
                   </p>
                   <Input type="file" className="text-sm" />
-                  <Button size="sm">Upload & Import</Button>
+                  <Button size="sm">{tr("Upload & Import")}</Button>
                 </CardContent>
               </Card>
               <Card>
                 <CardHeader>
                   <CardTitle className="text-base flex items-center gap-2">
                     <Database className="h-4 w-4 text-primary" />
-                    Database Backup
+                    {tr("Database Backup")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <p className="text-sm text-muted-foreground">
-                    Create and manage database backups
+                    {tr("Create and manage database backups")}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    Last backup: Mar 6, 2026 at 2:00 AM
+                    {tr("Last backup: Mar 6, 2026 at 2:00 AM")}
                   </p>
-                  <Button size="sm">Create Backup</Button>
+                  <Button size="sm">{tr("Create Backup")}</Button>
                 </CardContent>
               </Card>
               <Card>
                 <CardHeader>
                   <CardTitle className="text-base flex items-center gap-2">
                     <Trash2 className="h-4 w-4 text-destructive" />
-                    Clear Cache
+                    {tr("Clear Cache")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <p className="text-sm text-muted-foreground">
-                    Clear application cache and temporary data
+                    {tr("Clear application cache and temporary data")}
                   </p>
                   <Button size="sm" variant="destructive">
-                    Clear All Cache
+                    {tr("Clear All Cache")}
                   </Button>
                 </CardContent>
               </Card>
@@ -182,7 +183,7 @@ const Utilities = () => {
               <CardHeader>
                 <CardTitle className="text-base flex items-center gap-2">
                   <Bell className="h-4 w-4 text-primary" />
-                  Notification Preferences
+                  {tr("Notification Preferences")}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -231,7 +232,7 @@ const Utilities = () => {
                 <CardHeader>
                   <CardTitle className="text-base flex items-center gap-2">
                     <RefreshCw className="h-4 w-4 text-primary" />
-                    System Health
+                    {tr("System Health")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2">
@@ -263,7 +264,7 @@ const Utilities = () => {
                 <CardHeader>
                   <CardTitle className="text-base flex items-center gap-2">
                     <Shield className="h-4 w-4 text-primary" />
-                    Security Log
+                    {tr("Security Log")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2">

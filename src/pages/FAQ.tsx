@@ -19,6 +19,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
+import { tr } from "@/lib/i18nText";
 
 export default function FAQ() {
   const { toast } = useToast();
@@ -43,12 +44,12 @@ export default function FAQ() {
     mutationFn: faqService.create,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["faqs"] });
-      toast({ title: "FAQ added successfully", variant: "default" });
+      toast({ title: tr("FAQ added successfully"), variant: "default" });
       setIsModalOpen(false);
       resetForm();
     },
     onError: () => {
-      toast({ title: "Failed to add FAQ", variant: "destructive" });
+      toast({ title: tr("Failed to add FAQ"), variant: "destructive" });
     }
   });
 
@@ -56,12 +57,12 @@ export default function FAQ() {
     mutationFn: (data: any) => faqService.update(data.id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["faqs"] });
-      toast({ title: "FAQ updated successfully", variant: "default" });
+      toast({ title: tr("FAQ updated successfully"), variant: "default" });
       setIsModalOpen(false);
       resetForm();
     },
     onError: () => {
-      toast({ title: "Failed to update FAQ", variant: "destructive" });
+      toast({ title: tr("Failed to update FAQ"), variant: "destructive" });
     }
   });
 
@@ -69,10 +70,10 @@ export default function FAQ() {
     mutationFn: faqService.delete,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["faqs"] });
-      toast({ title: "FAQ deleted successfully", variant: "default" });
+      toast({ title: tr("FAQ deleted successfully"), variant: "default" });
     },
     onError: () => {
-      toast({ title: "Failed to delete FAQ", variant: "destructive" });
+      toast({ title: tr("Failed to delete FAQ"), variant: "destructive" });
     }
   });
 
@@ -98,7 +99,7 @@ export default function FAQ() {
 
   const handleSave = () => {
     if (!formData.question || !formData.answer) {
-      toast({ title: "Question and Answer are required", variant: "destructive" });
+      toast({ title: tr("Question and Answer are required"), variant: "destructive" });
       return;
     }
     
@@ -146,14 +147,14 @@ export default function FAQ() {
       <div className="space-y-6">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Frequently Asked Questions</h1>
-            <p className="text-muted-foreground text-sm mt-1">Manage FAQs and dynamic knowledge base content.</p>
+            <h1 className="text-2xl font-bold tracking-tight">{tr("Frequently Asked Questions")}</h1>
+            <p className="text-muted-foreground text-sm mt-1">{tr("Manage FAQs and dynamic knowledge base content.")}</p>
           </div>
           <div className="flex items-center gap-3 w-full md:w-auto">
             <div className="relative w-full md:w-64">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search FAQs..."
+                placeholder={tr("Search FAQs...")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-8 bg-background"
@@ -161,7 +162,7 @@ export default function FAQ() {
             </div>
             <Button onClick={() => openModal()} className="shadow-lg shadow-primary/20 gap-2 font-bold uppercase tracking-widest text-[10px] shrink-0">
               <Plus className="h-4 w-4" />
-              Add New
+              {tr("Add New")}
             </Button>
           </div>
         </div>
@@ -180,8 +181,8 @@ export default function FAQ() {
         ) : Object.keys(faqsByCategory).length === 0 ? (
           <Card className="border-dashed border-2 bg-muted/20">
             <CardContent className="flex flex-col items-center justify-center h-48 pt-6">
-              <p className="text-muted-foreground mb-4 font-medium">No FAQs found. Let's create some.</p>
-              <Button onClick={() => openModal()} variant="outline">Create FAQ</Button>
+              <p className="text-muted-foreground mb-4 font-medium">{tr("No FAQs found. Let's create some.")}</p>
+              <Button onClick={() => openModal()} variant="outline">{tr("Create FAQ")}</Button>
             </CardContent>
           </Card>
         ) : (
@@ -198,7 +199,7 @@ export default function FAQ() {
                         <div className="flex items-center justify-between w-full pr-4">
                           <span className="flex-1 text-[14px]">{faq.question}</span>
                           <div className="flex items-center gap-2 mr-2">
-                            {faq.status === 'Inactive' && <Badge variant="destructive" className="mr-2 text-[10px]">Draft</Badge>}
+                            {faq.status === 'Inactive' && <Badge variant="destructive" className="mr-2 text-[10px]">{tr("Draft")}</Badge>}
                             <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground hover:text-primary" onClick={(e) => { e.stopPropagation(); openModal(faq); }}>
                               <Edit2 className="h-4 w-4" />
                             </Button>
@@ -226,46 +227,46 @@ export default function FAQ() {
             </DialogHeader>
             <div className="grid gap-4 py-4">
               <div className="space-y-2">
-                <label className="text-sm font-semibold"><span className="text-red-500 mr-1">*</span>Question</label>
+                <label className="text-sm font-semibold"><span className="text-red-500 mr-1">*</span>{tr("Question")}</label>
                 <Input
                   value={formData.question}
                   onChange={(e) => setFormData({ ...formData, question: e.target.value })}
-                  placeholder="E.g., How do I reset my password?"
+                  placeholder={tr("E.g., How do I reset my password?")}
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-semibold"><span className="text-red-500 mr-1">*</span>Answer</label>
+                <label className="text-sm font-semibold"><span className="text-red-500 mr-1">*</span>{tr("Answer")}</label>
                 <Textarea
                   value={formData.answer}
                   onChange={(e) => setFormData({ ...formData, answer: e.target.value })}
-                  placeholder="Provide a detailed answer here..."
+                  placeholder={tr("Provide a detailed answer here...")}
                   className="min-h-[120px]"
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-sm font-semibold">Category</label>
+                  <label className="text-sm font-semibold">{tr("Category")}</label>
                   <Input
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    placeholder="General, Billing, Support..."
+                    placeholder={tr("General, Billing, Support...")}
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-sm font-semibold">Status</label>
+                  <label className="text-sm font-semibold">{tr("Status")}</label>
                   <select 
                     className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                     value={formData.status}
                     onChange={(e) => setFormData({ ...formData, status: e.target.value })}
                   >
-                    <option value="Active">Active</option>
-                    <option value="Inactive">Inactive</option>
+                    <option value="Active">{tr("Active")}</option>
+                    <option value="Inactive">{tr("Inactive")}</option>
                   </select>
                 </div>
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setIsModalOpen(false)}>Cancel</Button>
+              <Button variant="outline" onClick={() => setIsModalOpen(false)}>{tr("Cancel")}</Button>
               <Button onClick={handleSave} disabled={createMutation.isPending || updateMutation.isPending}>
                 <Save className="h-4 w-4 mr-2" />
                 {editingFaq ? "Save Changes" : "Save FAQ"}

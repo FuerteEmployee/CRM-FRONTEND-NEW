@@ -6,6 +6,7 @@ import { DataTable } from "@/components/shared/DataTable";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { FormInput, AlertTriangle } from "lucide-react";
+import { tr } from "@/lib/i18nText";
 
 // Turns a raw API field name into a readable column header automatically —
 // the API only ever returns submitted values, never the form's own label
@@ -87,7 +88,7 @@ export default function WebsiteForms() {
             rel="noopener noreferrer"
             className="text-primary underline hover:no-underline"
           >
-            View
+            {tr("View")}
           </a>
         );
       }
@@ -109,19 +110,19 @@ export default function WebsiteForms() {
         <CardHeader className="border-b bg-muted/30">
           <div className="flex items-center gap-2">
             <FormInput className="h-5 w-5 text-primary" />
-            <CardTitle className="text-lg">Website Forms</CardTitle>
+            <CardTitle className="text-lg">{tr("Website Forms")}</CardTitle>
           </div>
           <p className="text-xs text-muted-foreground mt-2">
-            Forms configured under Setup → Settings → Integrations → External APIs. To add, edit, or remove a form, use that page.
+            {tr("Forms configured under Setup → Settings → Integrations → External APIs. To add, edit, or remove a form, use that page.")}
           </p>
         </CardHeader>
 
         <div className="border-b bg-muted/20 overflow-x-auto">
           {isFormsLoading ? (
-            <div className="px-6 py-3 text-sm text-muted-foreground">Loading forms...</div>
+            <div className="px-6 py-3 text-sm text-muted-foreground">{tr("Loading forms...")}</div>
           ) : (forms as any[]).length === 0 ? (
             <div className="px-6 py-3 text-sm text-muted-foreground italic">
-              No forms configured yet. Add one under Setup → Settings → Integrations → External APIs.
+              {tr("No forms configured yet. Add one under Setup → Settings → Integrations → External APIs.")}
             </div>
           ) : (
             <div className="flex items-center gap-1 px-3 min-w-max">
@@ -147,7 +148,7 @@ export default function WebsiteForms() {
         <CardContent className="p-6">
           {!selectedFormId ? (
             <div className="h-32 flex items-center justify-center text-muted-foreground text-sm italic">
-              Select a form above to view its submissions.
+              {tr("Select a form above to view its submissions.")}
             </div>
           ) : formDataResult?.error ? (
             <div className="h-32 flex flex-col items-center justify-center gap-2 text-destructive text-sm">

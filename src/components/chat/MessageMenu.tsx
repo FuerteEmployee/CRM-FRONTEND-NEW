@@ -26,6 +26,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { QUICK_REACTIONS } from "@/components/chat/MessageExtras";
+import { tr } from "@/lib/i18nText";
 
 export const LONG_PRESS_MS = 500;
 const MOVE_TOLERANCE_PX = 10;
@@ -184,8 +185,8 @@ export const MessageMenu = ({
           onPointerDown={(e) => e.stopPropagation()}
           onContextMenu={(e) => e.stopPropagation()}
           className={`absolute right-1 top-1 z-[1] rounded-full p-0.5 opacity-0 shadow-sm transition-opacity group-hover/bubble:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 [@media(pointer:coarse)]:opacity-100 ${buttonClassName}`}
-          title="Message options"
-          aria-label="Message options"
+          title={tr("Message options")}
+          aria-label={tr("Message options")}
           data-testid="message-menu-button"
         >
           <ChevronDown className="h-4 w-4" />
@@ -204,7 +205,7 @@ export const MessageMenu = ({
       >
         {!deleted && (
           <>
-            <div className="flex items-center justify-between gap-0.5 px-1 pb-1.5 pt-0.5" role="group" aria-label="Reactions">
+            <div className="flex items-center justify-between gap-0.5 px-1 pb-1.5 pt-0.5" role="group" aria-label={tr("Reactions")}>
               {QUICK_REACTIONS.map((e) => (
                 <button
                   key={e}
@@ -221,8 +222,8 @@ export const MessageMenu = ({
                 type="button"
                 onClick={() => setMore((v) => !v)}
                 className="rounded-full bg-white/10 p-1.5 hover:bg-white/20"
-                title="More emojis"
-                aria-label="More emojis"
+                title={tr("More emojis")}
+                aria-label={tr("More emojis")}
               >
                 <Plus className="h-4 w-4" />
               </button>
@@ -235,15 +236,15 @@ export const MessageMenu = ({
             )}
             <DropdownMenuSeparator className="bg-white/10" />
             <DropdownMenuItem className={itemCls} onSelect={run(onReply)}>
-              <Reply className={iconCls} /> Reply
+              <Reply className={iconCls} /> {tr("Reply")}
             </DropdownMenuItem>
             {canCopy && (
               <DropdownMenuItem className={itemCls} onSelect={run(onCopy)}>
-                <Copy className={iconCls} /> Copy
+                <Copy className={iconCls} /> {tr("Copy")}
               </DropdownMenuItem>
             )}
             <DropdownMenuItem className={itemCls} onSelect={run(onForward)}>
-              <Forward className={iconCls} /> Forward
+              <Forward className={iconCls} /> {tr("Forward")}
             </DropdownMenuItem>
             <DropdownMenuItem className={itemCls} onSelect={run(onPin)}>
               {pinned ? <PinOff className={iconCls} /> : <Pin className={iconCls} />} {pinned ? "Unpin" : "Pin"}
@@ -254,16 +255,16 @@ export const MessageMenu = ({
           </>
         )}
         <DropdownMenuItem className={itemCls} onSelect={run(onSelect)}>
-          <CheckSquare className={iconCls} /> Select
+          <CheckSquare className={iconCls} /> {tr("Select")}
         </DropdownMenuItem>
         {!deleted && canCreateTask && onCreateTask && (
           <DropdownMenuItem className={itemCls} onSelect={run(onCreateTask)}>
-            <ClipboardList className={iconCls} /> Create Task
+            <ClipboardList className={iconCls} /> {tr("Create Task")}
           </DropdownMenuItem>
         )}
         <DropdownMenuSeparator className="bg-white/10" />
         <DropdownMenuItem className={`${itemCls} text-red-400 focus:text-red-300`} onSelect={run(onDelete)}>
-          <Trash2 className={iconCls} /> Delete
+          <Trash2 className={iconCls} /> {tr("Delete")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

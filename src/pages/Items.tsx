@@ -44,6 +44,7 @@ import { defaultPageSize } from "@/lib/tablePageSize";
 import { isProcurementTypesEnabled } from "@/lib/procurement";
 import { procurementService } from "@/api/services/procurement.service";
 import { useTableSort, sortRows } from "@/lib/tableSort";
+import { tr } from "@/lib/i18nText";
 
 // Items table columns the header arrow can sort by (custom field columns "cf_<id>" too).
 // Description is long free text, so it has no arrow.
@@ -255,8 +256,8 @@ const Items = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["items"] });
       toast({
-        title: "Success",
-        description: "Item created successfully.",
+        title: tr("Success"),
+        description: tr("Item created successfully."),
         className: "bg-emerald-600 text-white border-none",
       });
       setIsCreateOpen(false);
@@ -278,7 +279,7 @@ const Items = () => {
     },
     onError: (err: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: err.response?.data?.message || err.message || "Failed to create item.",
         variant: "destructive",
       });
@@ -291,15 +292,15 @@ const Items = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["items"] });
       toast({
-        title: "Success",
-        description: "Item updated successfully.",
+        title: tr("Success"),
+        description: tr("Item updated successfully."),
         className: "bg-emerald-600 text-white border-none",
       });
       setEditItem(null);
     },
     onError: (err: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: err.response?.data?.message || err.message || "Failed to update item.",
         variant: "destructive",
       });
@@ -326,7 +327,7 @@ const Items = () => {
       const body = err?.response?.data || {};
       const rowErrors: any[] = Array.isArray(body.errors) ? body.errors : [];
       const errorText = rowErrors.slice(0, 3).map((e: any) => `Row ${e.row}: ${(e.reasons || []).join(", ")}`).join("; ");
-      toast({ title: "Import Failed", description: [body.message || err.message, errorText].filter(Boolean).join(" "), variant: "destructive" });
+      toast({ title: tr("Import Failed"), description: [body.message || err.message, errorText].filter(Boolean).join(" "), variant: "destructive" });
     },
   });
 
@@ -354,7 +355,7 @@ const Items = () => {
       return name && name !== "-";
     });
     if (!valid.length) {
-      toast({ title: "No valid rows", description: "Each row needs an 'Item Name', 'Name', or 'Description' column.", variant: "destructive" });
+      toast({ title: tr("No valid rows"), description: tr("Each row needs an 'Item Name', 'Name', or 'Description' column."), variant: "destructive" });
       return;
     }
     importMutation.mutate(valid as any);
@@ -366,14 +367,14 @@ const Items = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["items"] });
       toast({
-        title: "Deleted",
-        description: "Item deleted successfully from database.",
+        title: tr("Deleted"),
+        description: tr("Item deleted successfully from database."),
         className: "bg-emerald-600 text-white border-none",
       });
     },
     onError: (err: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: err.response?.data?.message || err.message || "Failed to delete item.",
         variant: "destructive",
       });
@@ -418,11 +419,11 @@ const Items = () => {
 
   const handleBulkAction = async () => {
     if (selectedItems.length === 0) {
-      toast({ title: "Error", description: "No items selected." });
+      toast({ title: tr("Error"), description: tr("No items selected.") });
       return;
     }
     if (!bulkState.massDelete) {
-      toast({ title: "Action Required", description: "Please select Mass Delete to proceed.", variant: "destructive" });
+      toast({ title: tr("Action Required"), description: tr("Please select Mass Delete to proceed."), variant: "destructive" });
       return;
     }
     setIsBulkLoading(true);
@@ -431,7 +432,7 @@ const Items = () => {
         const res: any = await itemService.bulkDelete(selectedItems);
         const deleted = res?.data?.count ?? res?.count ?? selectedItems.length;
         toast({
-          title: "Success",
+          title: tr("Success"),
           description: `Deleted ${deleted} selected item(s).`,
           className: "bg-emerald-600 text-white border-none"
         });
@@ -442,7 +443,7 @@ const Items = () => {
       setBulkState({ massDelete: false });
     } catch (err: any) {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: err.response?.data?.message || err.message || "Failed to perform bulk action.",
         variant: "destructive"
       });
@@ -494,11 +495,11 @@ const Items = () => {
 
   const validateForm = (form: any) => {
     if (canUseBranch && (!form.branch || !form.branch.trim())) {
-      toast({ title: "Required Field", description: "Branch is required.", variant: "destructive" });
+      toast({ title: tr("Required Field"), description: tr("Branch is required."), variant: "destructive" });
       return false;
     }
     if (!form.name || !form.name.trim()) {
-      toast({ title: "Required Field", description: "Item Name is required.", variant: "destructive" });
+      toast({ title: tr("Required Field"), description: tr("Item Name is required."), variant: "destructive" });
       return false;
     }
     const numberError = (label: string, v: any, max?: number) => {
@@ -519,7 +520,7 @@ const Items = () => {
       ((form.group || "").length > 100 ? "Group must be 100 characters or less." : null) ||
       ((form.long_description || "").length > 5000 ? "Description must be 5000 characters or less." : null);
     if (fieldError) {
-      toast({ title: "Invalid Field", description: fieldError, variant: "destructive" });
+      toast({ title: tr("Invalid Field"), description: fieldError, variant: "destructive" });
       return false;
     }
 
@@ -527,7 +528,7 @@ const Items = () => {
       if (cf.required) {
         const val = form.custom_fields?.[cf._id] ?? form.custom_fields?.[cf.slug];
         if (val === undefined || val === null || String(val).trim() === "") {
-          toast({ title: "Required Field", description: `${cf.name} is required.`, variant: "destructive" });
+          toast({ title: tr("Required Field"), description: `${cf.name} is required.`, variant: "destructive" });
           return false;
         }
       }
@@ -621,7 +622,7 @@ const Items = () => {
               checked={val === true || val === "true"}
               onCheckedChange={(checked) => handleChange(!!checked)}
             />
-            <span className="text-xs font-medium text-slate-600">Enable</span>
+            <span className="text-xs font-medium text-slate-600">{tr("Enable")}</span>
           </div>
         ) : field.type === "date_picker" || field.type === "date_picker_time" ? (
           <Input
@@ -699,9 +700,9 @@ const Items = () => {
               <Layers className="h-6 w-6 text-primary" />
             </div>
             <div>
-              <h2 className="text-xl font-black text-slate-900 tracking-tight">Items Library</h2>
+              <h2 className="text-xl font-black text-slate-900 tracking-tight">{tr("Items Library")}</h2>
               <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-                Manage global products, inventory items, and services
+                {tr("Manage global products, inventory items, and services")}
               </p>
             </div>
           </div>
@@ -715,29 +716,29 @@ const Items = () => {
               <DialogTrigger asChild>
                 <Button className="rounded-xl font-black gap-2 shadow-lg shadow-primary/20 px-6 h-11 uppercase text-xs tracking-widest">
                   <Plus className="h-4 w-4" />
-                  New Item
+                  {tr("New Item")}
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-lg rounded-3xl p-6 border-none shadow-2xl bg-white max-h-[90vh] overflow-y-auto">
                 <DialogHeader className="border-b border-border/50 pb-4 mb-4">
                   <DialogTitle className="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
                     <Plus className="h-5 w-5 shrink-0 text-primary" />
-                    Create New Item
+                    {tr("Create New Item")}
                   </DialogTitle>
                 </DialogHeader>
                 <form onSubmit={handleCreateSubmit} className="space-y-4 pt-2">
                   {canUseBranch && (
                     <div className="space-y-2">
-                      <Label className="text-xs font-bold text-slate-700">Branch <span className="text-destructive">*</span></Label>
+                      <Label className="text-xs font-bold text-slate-700">{tr("Branch")} <span className="text-destructive">*</span></Label>
                       <Select
                         value={createForm.branch || "none"}
                         onValueChange={(v) => setCreateForm((p: any) => ({ ...p, branch: v === "none" ? "" : v }))}
                       >
                         <SelectTrigger className="rounded-xl h-11 border-slate-200 bg-white">
-                          <SelectValue placeholder="Select Branch" />
+                          <SelectValue placeholder={tr("Select Branch")} />
                         </SelectTrigger>
                         <SelectContent className="rounded-xl border-slate-200 shadow-xl">
-                          <SelectItem value="none">Select Branch</SelectItem>
+                          <SelectItem value="none">{tr("Select Branch")}</SelectItem>
                           {branches.map((b) => (
                             <SelectItem key={b._id} value={b.name}>{b.name}</SelectItem>
                           ))}
@@ -746,18 +747,18 @@ const Items = () => {
                     </div>
                   )}
                   <div className="space-y-2">
-                    <Label className="text-xs font-bold text-slate-700">Name <span className="text-destructive">*</span></Label>
+                    <Label className="text-xs font-bold text-slate-700">{tr("Name")} <span className="text-destructive">*</span></Label>
                     <Input
-                      placeholder="e.g. Graphic Design Services"
+                      placeholder={tr("e.g. Graphic Design Services")}
                       value={createForm.name}
                       onChange={(e) => setCreateForm((p: any) => ({ ...p, name: e.target.value }))}
                       className="rounded-xl h-11 border-slate-200"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-xs font-bold text-slate-700">Description</Label>
+                    <Label className="text-xs font-bold text-slate-700">{tr("Description")}</Label>
                     <Textarea
-                      placeholder="Detailed item description for invoices and proposals..."
+                      placeholder={tr("Detailed item description for invoices and proposals...")}
                       value={createForm.long_description}
                       onChange={(e) => setCreateForm((p: any) => ({ ...p, long_description: e.target.value }))}
                       className="rounded-xl min-h-[80px] border-slate-200 resize-none"
@@ -765,7 +766,7 @@ const Items = () => {
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label className="text-xs font-bold text-slate-700">Quantity</Label>
+                      <Label className="text-xs font-bold text-slate-700">{tr("Quantity")}</Label>
                       <Input
                         type="number"
                         placeholder="1"
@@ -777,7 +778,7 @@ const Items = () => {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-xs font-bold text-slate-700">Rate ({symbol})</Label>
+                      <Label className="text-xs font-bold text-slate-700">{tr("Rate (")}{symbol})</Label>
                       <Input
                         type="number"
                         placeholder="0.00"
@@ -791,7 +792,7 @@ const Items = () => {
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label className="text-xs font-bold text-slate-700">Amount ({symbol})</Label>
+                      <Label className="text-xs font-bold text-slate-700">{tr("Amount (")}{symbol})</Label>
                       <Input
                         type="number"
                         placeholder="0.00"
@@ -803,9 +804,9 @@ const Items = () => {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-xs font-bold text-slate-700">Unit</Label>
+                      <Label className="text-xs font-bold text-slate-700">{tr("Unit")}</Label>
                       <Input
-                        placeholder="e.g. hr, qty, month"
+                        placeholder={tr("e.g. hr, qty, month")}
                         value={createForm.unit}
                         onChange={(e) => setCreateForm((p: any) => ({ ...p, unit: e.target.value }))}
                         className="rounded-xl h-11 border-slate-200"
@@ -815,11 +816,11 @@ const Items = () => {
                   {isKiran && (
                     <div className="p-3 bg-slate-50/90 rounded-2xl border border-slate-200/90 space-y-3">
                       <div className="text-[11px] font-black uppercase tracking-wider text-primary flex items-center gap-1.5">
-                        <Layers className="h-3.5 w-3.5" /> Procurement & Category Hierarchy
+                        <Layers className="h-3.5 w-3.5" /> {tr("Procurement & Category Hierarchy")}
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div className="space-y-1.5">
-                          <Label className="text-xs font-bold text-slate-700">Procurement Type</Label>
+                          <Label className="text-xs font-bold text-slate-700">{tr("Procurement Type")}</Label>
                           <Select
                             value={createForm.procurementType || "none"}
                             onValueChange={(val) => {
@@ -828,18 +829,18 @@ const Items = () => {
                             }}
                           >
                             <SelectTrigger className="rounded-xl h-10 border-slate-200 bg-white text-xs">
-                              <SelectValue placeholder="Select type..." />
+                              <SelectValue placeholder={tr("Select type...")} />
                             </SelectTrigger>
                             <SelectContent className="rounded-xl border-slate-200 shadow-xl">
-                              <SelectItem value="none">None</SelectItem>
-                              <SelectItem value="READY">Ready to Use</SelectItem>
-                              <SelectItem value="JOBWORK">Job Work</SelectItem>
-                              <SelectItem value="MANUFACTURE">Manufacturing</SelectItem>
+                              <SelectItem value="none">{tr("None")}</SelectItem>
+                              <SelectItem value="READY">{tr("Ready to Use")}</SelectItem>
+                              <SelectItem value="JOBWORK">{tr("Job Work")}</SelectItem>
+                              <SelectItem value="MANUFACTURE">{tr("Manufacturing")}</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>
                         <div className="space-y-1.5">
-                          <Label className="text-xs font-bold text-slate-700">Category</Label>
+                          <Label className="text-xs font-bold text-slate-700">{tr("Category")}</Label>
                           <Select
                             value={createForm.categoryId || "none"}
                             onValueChange={(val) => {
@@ -854,10 +855,10 @@ const Items = () => {
                             }}
                           >
                             <SelectTrigger className="rounded-xl h-10 border-slate-200 bg-white text-xs">
-                              <SelectValue placeholder="Select category..." />
+                              <SelectValue placeholder={tr("Select category...")} />
                             </SelectTrigger>
                             <SelectContent className="rounded-xl border-slate-200 shadow-xl max-h-56">
-                              <SelectItem value="none">None</SelectItem>
+                              <SelectItem value="none">{tr("None")}</SelectItem>
                               {purchaseCategories
                                 .filter((c: any) => !createForm.procurementType || c.procurementType === createForm.procurementType)
                                 .filter((c: any) => c.level <= 2 || !c.parentId)
@@ -870,17 +871,17 @@ const Items = () => {
                           </Select>
                         </div>
                         <div className="space-y-1.5">
-                          <Label className="text-xs font-bold text-slate-700">Subcategory</Label>
+                          <Label className="text-xs font-bold text-slate-700">{tr("Subcategory")}</Label>
                           <Select
                             value={createForm.subcategoryId || "none"}
                             onValueChange={(val) => setCreateForm((p: any) => ({ ...p, subcategoryId: val === "none" ? "" : val }))}
                             disabled={!createForm.categoryId}
                           >
                             <SelectTrigger className="rounded-xl h-10 border-slate-200 bg-white text-xs">
-                              <SelectValue placeholder="Select subcategory..." />
+                              <SelectValue placeholder={tr("Select subcategory...")} />
                             </SelectTrigger>
                             <SelectContent className="rounded-xl border-slate-200 shadow-xl max-h-56">
-                              <SelectItem value="none">None</SelectItem>
+                              <SelectItem value="none">{tr("None")}</SelectItem>
                               {purchaseCategories
                                 .filter((c: any) => c.parentId === createForm.categoryId || (c.path && c.path.includes(createForm.categoryId)))
                                 .map((c: any) => (
@@ -896,22 +897,22 @@ const Items = () => {
                   )}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label className="text-xs font-bold text-slate-700">Group / Category</Label>
+                      <Label className="text-xs font-bold text-slate-700">{tr("Group / Category")}</Label>
                       <Input
-                        placeholder="e.g. Services, Hosting"
+                        placeholder={tr("e.g. Services, Hosting")}
                         value={createForm.group}
                         onChange={(e) => setCreateForm((p: any) => ({ ...p, group: e.target.value }))}
                         className="rounded-xl h-11 border-slate-200"
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-xs font-bold text-slate-700">Tax Class</Label>
+                      <Label className="text-xs font-bold text-slate-700">{tr("Tax Class")}</Label>
                       <Select value={createForm.tax} onValueChange={(v) => setCreateForm((p: any) => ({ ...p, tax: v }))}>
                         <SelectTrigger className="rounded-xl h-11 border-slate-200 bg-white">
-                          <SelectValue placeholder="No Tax" />
+                          <SelectValue placeholder={tr("No Tax")} />
                         </SelectTrigger>
                         <SelectContent className="rounded-xl border-slate-200 shadow-xl">
-                          <SelectItem value="none">No Tax</SelectItem>
+                          <SelectItem value="none">{tr("No Tax")}</SelectItem>
                           {taxes.map((t: any) => (
                             <SelectItem key={t._id} value={t._id}>
                               {t.name} ({t.taxrate}%)
@@ -923,7 +924,7 @@ const Items = () => {
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label className="text-xs font-bold text-slate-700">HSN/SAC Code</Label>
+                      <Label className="text-xs font-bold text-slate-700">{tr("HSN/SAC Code")}</Label>
                       <Input
                         placeholder="e.g. 998314"
                         value={createForm.hsn_sac_code}
@@ -932,7 +933,7 @@ const Items = () => {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-xs font-bold text-slate-700">Cess Rate (%)</Label>
+                      <Label className="text-xs font-bold text-slate-700">{tr("Cess Rate (%)")}</Label>
                       <Input
                         type="number"
                         placeholder="0"
@@ -952,14 +953,14 @@ const Items = () => {
                       onCheckedChange={(v) => setCreateForm((p: any) => ({ ...p, tax_inclusive: !!v }))}
                     />
                     <Label htmlFor="create-tax-inclusive" className="text-xs font-bold text-slate-700 cursor-pointer">
-                      Rate is tax-inclusive
+                      {tr("Rate is tax-inclusive")}
                     </Label>
                   </div>
 
                   {/* Render Custom Fields */}
                   {customFieldDefs.length > 0 && (
                     <div className="border-t border-border/50 pt-4 space-y-4">
-                      <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Custom Fields</p>
+                      <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{tr("Custom Fields")}</p>
                       {customFieldDefs.map((cf: any) => renderCustomFieldInput(cf, createForm, setCreateForm))}
                     </div>
                   )}
@@ -991,7 +992,7 @@ const Items = () => {
             {canDelete && (
             <Dialog open={bulkActionOpen} onOpenChange={(open) => {
               if (open && selectedItems.length === 0) {
-                toast({ title: "Error", description: "Please select at least one item first."});
+                toast({ title: tr("Error"), description: tr("Please select at least one item first.")});
                 return;
               }
               setBulkState({ massDelete: false }); // clear unsaved bulk choices on open/close
@@ -1000,12 +1001,12 @@ const Items = () => {
               <DialogTrigger asChild>
                 <Button variant="outline" size="sm" className="h-9 px-3 sm:h-11 sm:px-6 rounded-xl gap-2 font-black uppercase text-[10px] tracking-widest bg-card border-border/60 hover:bg-primary/5 hover:border-primary/40 hover:text-primary transition-all">
                   <Zap className="h-3.5 w-3.5 text-primary" />
-                  <span className="hidden sm:inline">Bulk Actions</span>
+                  <span className="hidden sm:inline">{tr("Bulk Actions")}</span>
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-md bg-white">
                 <DialogHeader>
-                  <DialogTitle className="text-lg font-bold">Bulk Actions</DialogTitle>
+                  <DialogTitle className="text-lg font-bold">{tr("Bulk Actions")}</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-4 py-4">
                   <div className="flex items-center space-x-2">
@@ -1015,11 +1016,11 @@ const Items = () => {
                       checked={bulkState.massDelete}
                       onCheckedChange={(checked) => setBulkState({...bulkState, massDelete: checked as boolean})}
                     />
-                    <Label htmlFor="mass_delete" className="text-sm font-semibold text-red-600">Mass Delete</Label>
+                    <Label htmlFor="mass_delete" className="text-sm font-semibold text-red-600">{tr("Mass Delete")}</Label>
                   </div>
                 </div>
                 <DialogFooter className="gap-2 sm:gap-0">
-                  <Button variant="ghost" onClick={() => setBulkActionOpen(false)} className="font-bold uppercase tracking-widest text-[10px]">Close</Button>
+                  <Button variant="ghost" onClick={() => setBulkActionOpen(false)} className="font-bold uppercase tracking-widest text-[10px]">{tr("Close")}</Button>
                   <Button onClick={handleBulkAction} disabled={isBulkLoading} className="font-bold uppercase tracking-widest text-[10px]">
                     {isBulkLoading ? "Processing..." : "Confirm"}
                   </Button>
@@ -1047,10 +1048,10 @@ const Items = () => {
             {canUseBranch && (
               <Select value={branchFilter} onValueChange={(v) => { setBranchFilter(v); setCurrentPage(1); }}>
                 <SelectTrigger className="h-9 sm:h-11 w-[180px] bg-background border border-border/60 shadow-sm rounded-xl text-xs font-bold">
-                  <SelectValue placeholder="All Branches" />
+                  <SelectValue placeholder={tr("All Branches")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Branches</SelectItem>
+                  <SelectItem value="all">{tr("All Branches")}</SelectItem>
                   {branches.map((b: any) => (
                     <SelectItem key={b._id || b.id} value={b.name}>{b.name}</SelectItem>
                   ))}
@@ -1064,14 +1065,14 @@ const Items = () => {
                 onClick={() => { setSearch(""); setBranchFilter("all"); setCurrentPage(1); }}
                 className="h-9 sm:h-11 text-xs text-muted-foreground hover:text-foreground font-semibold"
               >
-                Clear Filters
+                {tr("Clear Filters")}
               </Button>
             )}
           </div>
           <div className="relative w-full md:w-64">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
             <Input
-              placeholder="Search items or branch..."
+              placeholder={tr("Search items or branch...")}
               className="pl-9 h-9 sm:h-11 bg-background border border-border/60 shadow-sm rounded-xl text-xs"
               value={search}
               onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
@@ -1092,22 +1093,22 @@ const Items = () => {
                         onChange={handleSelectAll}
                       />
                     </TableHead>
-                    <TableHead {...tableSort.headProps("name")}>Name</TableHead>
-                    <TableHead {...tableSort.headProps("group")}>Group</TableHead>
-                    <TableHead>Description</TableHead>
-                    <TableHead {...tableSort.headProps("quantity")}>Quantity</TableHead>
-                    <TableHead {...tableSort.headProps("rate")}>Rate</TableHead>
-                    <TableHead {...tableSort.headProps("amount")}>Amount</TableHead>
-                    <TableHead {...tableSort.headProps("unit")}>Unit</TableHead>
-                    <TableHead {...tableSort.headProps("tax")}>Tax</TableHead>
-                    <TableHead {...tableSort.headProps("hsn")}>HSN/SAC</TableHead>
-                    {canUseBranch && <TableHead {...tableSort.headProps("branch")}>Branch</TableHead>}
+                    <TableHead {...tableSort.headProps("name")}>{tr("Name")}</TableHead>
+                    <TableHead {...tableSort.headProps("group")}>{tr("Group")}</TableHead>
+                    <TableHead>{tr("Description")}</TableHead>
+                    <TableHead {...tableSort.headProps("quantity")}>{tr("Quantity")}</TableHead>
+                    <TableHead {...tableSort.headProps("rate")}>{tr("Rate")}</TableHead>
+                    <TableHead {...tableSort.headProps("amount")}>{tr("Amount")}</TableHead>
+                    <TableHead {...tableSort.headProps("unit")}>{tr("Unit")}</TableHead>
+                    <TableHead {...tableSort.headProps("tax")}>{tr("Tax")}</TableHead>
+                    <TableHead {...tableSort.headProps("hsn")}>{tr("HSN/SAC")}</TableHead>
+                    {canUseBranch && <TableHead {...tableSort.headProps("branch")}>{tr("Branch")}</TableHead>}
                     {tableCustomFields.map((cf: any) => (
                       <TableHead key={cf._id} {...tableSort.headProps(`cf_${cf._id}`)}>
                         {cf.name}
                       </TableHead>
                     ))}
-                    <TableHead className="sticky right-0 bg-muted z-10 text-right shadow-[-6px_0_10px_-4px_rgba(0,0,0,0.06)] border-l border-border/40">Actions</TableHead>
+                    <TableHead className="sticky right-0 bg-muted z-10 text-right shadow-[-6px_0_10px_-4px_rgba(0,0,0,0.06)] border-l border-border/40">{tr("Actions")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -1115,7 +1116,7 @@ const Items = () => {
                     <SkeletonTableRows rows={6} colSpan={11 + (canUseBranch ? 1 : 0) + tableCustomFields.length} />
                   ) : paginatedItems.length === 0 ? (
                     <TableEmpty colSpan={11 + (canUseBranch ? 1 : 0) + tableCustomFields.length}>
-                        No database items found. Use "New Item" to populate the list.
+                        {tr("No database items found. Use \"New Item\" to populate the list.")}
                       </TableEmpty>
                   ) : (
                     paginatedItems
@@ -1223,8 +1224,8 @@ const Items = () => {
                 <Package className="h-5 w-5" />
               </div>
               <div>
-                <DialogTitle className="text-lg font-bold tracking-tight">Item Details</DialogTitle>
-                <p className="text-xs text-muted-foreground mt-0.5">Specifications, pricing structure & inventory data</p>
+                <DialogTitle className="text-lg font-bold tracking-tight">{tr("Item Details")}</DialogTitle>
+                <p className="text-xs text-muted-foreground mt-0.5">{tr("Specifications, pricing structure & inventory data")}</p>
               </div>
             </div>
           </div>
@@ -1234,7 +1235,7 @@ const Items = () => {
               {/* Product Hero Banner */}
               <div className="p-4 rounded-2xl bg-muted/40 border border-border/50">
                 <div className="flex items-center justify-between gap-2 mb-1.5">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">Item Name</span>
+                  <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">{tr("Item Name")}</span>
                   {viewItem.procurementType && (
                     <Badge className={
                       viewItem.procurementType === "READY"
@@ -1255,19 +1256,19 @@ const Items = () => {
               {/* Financial Metrics 3-Card Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="p-3.5 rounded-2xl border border-border/50 bg-background/50 shadow-xs">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1">Quantity</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1">{tr("Quantity")}</p>
                   <p className="text-base font-black text-foreground">
                     {viewItem.quantity ?? 1} <span className="text-xs font-semibold text-muted-foreground">{viewItem.unit || "Nos"}</span>
                   </p>
                 </div>
                 <div className="p-3.5 rounded-2xl border border-border/50 bg-background/50 shadow-xs">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1">Unit Rate</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1">{tr("Unit Rate")}</p>
                   <p className="text-base font-black text-foreground">
                     {symbol}{(viewItem.rate || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                   </p>
                 </div>
                 <div className="p-3.5 rounded-2xl border border-emerald-500/20 bg-emerald-500/5 shadow-xs">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-1">Total Amount</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-1">{tr("Total Amount")}</p>
                   <p className="text-base font-black text-emerald-600 dark:text-emerald-400">
                     {symbol}{(viewItem.amount ?? ((viewItem.quantity ?? 1) * (viewItem.rate ?? 0))).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                   </p>
@@ -1276,38 +1277,38 @@ const Items = () => {
 
               {/* Key Attributes & Tax Grid */}
               <div className="p-4 rounded-2xl border border-border/50 bg-muted/20 space-y-3">
-                <h4 className="text-[11px] font-black uppercase tracking-wider text-muted-foreground">Specifications & Tax Information</h4>
+                <h4 className="text-[11px] font-black uppercase tracking-wider text-muted-foreground">{tr("Specifications & Tax Information")}</h4>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-y-3.5 gap-x-4">
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Group / Category</p>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{tr("Group / Category")}</p>
                     <p className="text-xs font-semibold text-foreground mt-0.5">{viewItem.categoryId?.name || viewItem.group || "General"}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Unit</p>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{tr("Unit")}</p>
                     <p className="text-xs font-semibold text-foreground mt-0.5">{viewItem.unit || "item"}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Tax Class</p>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{tr("Tax Class")}</p>
                     <div className="mt-0.5">
                       {viewItem.tax ? (
                         <Badge className="bg-emerald-500/10 text-emerald-700 border-none font-bold text-[10px]">
                           {typeof viewItem.tax === "object" ? viewItem.tax.name : "Active Tax"} ({typeof viewItem.tax === "object" ? viewItem.tax.taxrate : 0}%)
                         </Badge>
                       ) : (
-                        <span className="text-xs font-medium text-muted-foreground">No Tax (0%)</span>
+                        <span className="text-xs font-medium text-muted-foreground">{tr("No Tax (0%)")}</span>
                       )}
                     </div>
                   </div>
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">HSN / SAC Code</p>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{tr("HSN / SAC Code")}</p>
                     <p className="text-xs font-semibold text-foreground mt-0.5">{viewItem.hsn_sac_code || "-"}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Cess Rate</p>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{tr("Cess Rate")}</p>
                     <p className="text-xs font-semibold text-foreground mt-0.5">{viewItem.cess_rate || 0}%</p>
                   </div>
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Pricing Mode</p>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{tr("Pricing Mode")}</p>
                     <div className="mt-0.5">
                       <Badge variant="outline" className="text-[10px] font-semibold">
                         {viewItem.tax_inclusive ? "Tax-inclusive" : "Tax-exclusive"}
@@ -1316,7 +1317,7 @@ const Items = () => {
                   </div>
                   {viewItem.branch && (
                     <div className="col-span-2 sm:col-span-3">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Assigned Branch</p>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{tr("Assigned Branch")}</p>
                       <p className="text-xs font-semibold text-foreground mt-0.5">
                         {typeof viewItem.branch === "object" ? (viewItem.branch?.name || "-") : viewItem.branch}
                       </p>
@@ -1328,7 +1329,7 @@ const Items = () => {
               {/* Description */}
               {viewItem.long_description && (
                 <div className="space-y-1.5">
-                  <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">Detailed Description</p>
+                  <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">{tr("Detailed Description")}</p>
                   <p className="text-xs text-foreground/80 bg-muted/30 border border-border/50 rounded-xl p-3.5 leading-relaxed whitespace-pre-line">
                     {viewItem.long_description}
                   </p>
@@ -1338,7 +1339,7 @@ const Items = () => {
               {/* Custom Fields */}
               {customFieldDefs.length > 0 && viewItem.custom_fields && (
                 <div className="border-t border-border/50 pt-3 space-y-2">
-                  <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">Custom Fields</p>
+                  <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">{tr("Custom Fields")}</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {customFieldDefs.map((cf: any) => {
                       const val = viewItem.custom_fields?.[cf.slug] ?? viewItem.custom_fields?.[cf._id];
@@ -1368,23 +1369,23 @@ const Items = () => {
           <DialogHeader className="border-b border-border/50 pb-4 mb-4">
             <DialogTitle className="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
               <Edit className="h-5 w-5 shrink-0 text-primary" />
-              Edit Item Settings
+              {tr("Edit Item Settings")}
             </DialogTitle>
           </DialogHeader>
           {editItem && (
             <form onSubmit={handleEditSubmit} className="space-y-4 pt-2">
               {canUseBranch && (
                 <div className="space-y-2">
-                  <Label className="text-xs font-bold text-slate-700">Branch <span className="text-destructive">*</span></Label>
+                  <Label className="text-xs font-bold text-slate-700">{tr("Branch")} <span className="text-destructive">*</span></Label>
                   <Select
                     value={editForm.branch || "none"}
                     onValueChange={(v) => setEditForm((p: any) => ({ ...p, branch: v === "none" ? "" : v }))}
                   >
                     <SelectTrigger className="rounded-xl h-11 border-slate-200 bg-white">
-                      <SelectValue placeholder="Select Branch" />
+                      <SelectValue placeholder={tr("Select Branch")} />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl border-slate-200 shadow-xl">
-                      <SelectItem value="none">Select Branch</SelectItem>
+                      <SelectItem value="none">{tr("Select Branch")}</SelectItem>
                       {branches.map((b) => (
                         <SelectItem key={b._id} value={b.name}>{b.name}</SelectItem>
                       ))}
@@ -1393,18 +1394,18 @@ const Items = () => {
                 </div>
               )}
               <div className="space-y-2">
-                <Label className="text-xs font-bold text-slate-700">Name <span className="text-destructive">*</span></Label>
+                <Label className="text-xs font-bold text-slate-700">{tr("Name")} <span className="text-destructive">*</span></Label>
                 <Input
-                  placeholder="Item Name"
+                  placeholder={tr("Item Name")}
                   value={editForm.name}
                   onChange={(e) => setEditForm((p: any) => ({ ...p, name: e.target.value }))}
                   className="rounded-xl h-11 border-slate-200"
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-xs font-bold text-slate-700">Description</Label>
+                <Label className="text-xs font-bold text-slate-700">{tr("Description")}</Label>
                 <Textarea
-                  placeholder="Detailed description..."
+                  placeholder={tr("Detailed description...")}
                   value={editForm.long_description}
                   onChange={(e) => setEditForm((p: any) => ({ ...p, long_description: e.target.value }))}
                   className="rounded-xl min-h-[80px] border-slate-200 resize-none"
@@ -1412,7 +1413,7 @@ const Items = () => {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-xs font-bold text-slate-700">Quantity</Label>
+                  <Label className="text-xs font-bold text-slate-700">{tr("Quantity")}</Label>
                   <Input
                     type="number"
                     placeholder="1"
@@ -1424,7 +1425,7 @@ const Items = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-xs font-bold text-slate-700">Rate ({symbol})</Label>
+                  <Label className="text-xs font-bold text-slate-700">{tr("Rate (")}{symbol})</Label>
                   <Input
                     type="number"
                     placeholder="0.00"
@@ -1438,7 +1439,7 @@ const Items = () => {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-xs font-bold text-slate-700">Amount ({symbol})</Label>
+                  <Label className="text-xs font-bold text-slate-700">{tr("Amount (")}{symbol})</Label>
                   <Input
                     type="number"
                     placeholder="0.00"
@@ -1450,9 +1451,9 @@ const Items = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-xs font-bold text-slate-700">Unit</Label>
+                  <Label className="text-xs font-bold text-slate-700">{tr("Unit")}</Label>
                   <Input
-                    placeholder="e.g. hr, qty"
+                    placeholder={tr("e.g. hr, qty")}
                     value={editForm.unit}
                     onChange={(e) => setEditForm((p: any) => ({ ...p, unit: e.target.value }))}
                     className="rounded-xl h-11 border-slate-200"
@@ -1462,11 +1463,11 @@ const Items = () => {
                 {isKiran && (
                   <div className="p-3 bg-slate-50/90 rounded-2xl border border-slate-200/90 space-y-3">
                     <div className="text-[11px] font-black uppercase tracking-wider text-primary flex items-center gap-1.5">
-                      <Layers className="h-3.5 w-3.5" /> Procurement & Category Hierarchy
+                      <Layers className="h-3.5 w-3.5" /> {tr("Procurement & Category Hierarchy")}
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div className="space-y-1.5">
-                        <Label className="text-xs font-bold text-slate-700">Procurement Type</Label>
+                        <Label className="text-xs font-bold text-slate-700">{tr("Procurement Type")}</Label>
                         <Select
                           value={editForm.procurementType || "none"}
                           onValueChange={(val) => {
@@ -1475,18 +1476,18 @@ const Items = () => {
                           }}
                         >
                           <SelectTrigger className="rounded-xl h-10 border-slate-200 bg-white text-xs">
-                            <SelectValue placeholder="Select type..." />
+                            <SelectValue placeholder={tr("Select type...")} />
                           </SelectTrigger>
                           <SelectContent className="rounded-xl border-slate-200 shadow-xl">
-                            <SelectItem value="none">None</SelectItem>
-                            <SelectItem value="READY">Ready to Use</SelectItem>
-                            <SelectItem value="JOBWORK">Job Work</SelectItem>
-                            <SelectItem value="MANUFACTURE">Manufacturing</SelectItem>
+                            <SelectItem value="none">{tr("None")}</SelectItem>
+                            <SelectItem value="READY">{tr("Ready to Use")}</SelectItem>
+                            <SelectItem value="JOBWORK">{tr("Job Work")}</SelectItem>
+                            <SelectItem value="MANUFACTURE">{tr("Manufacturing")}</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
                       <div className="space-y-1.5">
-                        <Label className="text-xs font-bold text-slate-700">Category</Label>
+                        <Label className="text-xs font-bold text-slate-700">{tr("Category")}</Label>
                         <Select
                           value={editForm.categoryId || "none"}
                           onValueChange={(val) => {
@@ -1501,10 +1502,10 @@ const Items = () => {
                           }}
                         >
                           <SelectTrigger className="rounded-xl h-10 border-slate-200 bg-white text-xs">
-                            <SelectValue placeholder="Select category..." />
+                            <SelectValue placeholder={tr("Select category...")} />
                           </SelectTrigger>
                           <SelectContent className="rounded-xl border-slate-200 shadow-xl max-h-56">
-                            <SelectItem value="none">None</SelectItem>
+                            <SelectItem value="none">{tr("None")}</SelectItem>
                             {purchaseCategories
                               .filter((c: any) => !editForm.procurementType || c.procurementType === editForm.procurementType)
                               .filter((c: any) => c.level <= 2 || !c.parentId)
@@ -1517,17 +1518,17 @@ const Items = () => {
                         </Select>
                       </div>
                       <div className="space-y-1.5">
-                        <Label className="text-xs font-bold text-slate-700">Subcategory</Label>
+                        <Label className="text-xs font-bold text-slate-700">{tr("Subcategory")}</Label>
                         <Select
                           value={editForm.subcategoryId || "none"}
                           onValueChange={(val) => setEditForm((p: any) => ({ ...p, subcategoryId: val === "none" ? "" : val }))}
                           disabled={!editForm.categoryId}
                         >
                           <SelectTrigger className="rounded-xl h-10 border-slate-200 bg-white text-xs">
-                            <SelectValue placeholder="Select subcategory..." />
+                            <SelectValue placeholder={tr("Select subcategory...")} />
                           </SelectTrigger>
                           <SelectContent className="rounded-xl border-slate-200 shadow-xl max-h-56">
-                            <SelectItem value="none">None</SelectItem>
+                            <SelectItem value="none">{tr("None")}</SelectItem>
                             {purchaseCategories
                               .filter((c: any) => c.parentId === editForm.categoryId || (c.path && c.path.includes(editForm.categoryId)))
                               .map((c: any) => (
@@ -1543,22 +1544,22 @@ const Items = () => {
                 )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-xs font-bold text-slate-700">Group / Category</Label>
+                  <Label className="text-xs font-bold text-slate-700">{tr("Group / Category")}</Label>
                   <Input
-                    placeholder="e.g. Services"
+                    placeholder={tr("e.g. Services")}
                     value={editForm.group}
                     onChange={(e) => setEditForm((p: any) => ({ ...p, group: e.target.value }))}
                     className="rounded-xl h-11 border-slate-200"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-xs font-bold text-slate-700">Tax Class</Label>
+                  <Label className="text-xs font-bold text-slate-700">{tr("Tax Class")}</Label>
                   <Select value={editForm.tax} onValueChange={(v) => setEditForm((p: any) => ({ ...p, tax: v }))}>
                     <SelectTrigger className="rounded-xl h-11 border-slate-200 bg-white">
-                      <SelectValue placeholder="No Tax" />
+                      <SelectValue placeholder={tr("No Tax")} />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl border-slate-200 shadow-xl">
-                      <SelectItem value="none">No Tax</SelectItem>
+                      <SelectItem value="none">{tr("No Tax")}</SelectItem>
                       {taxes.map((t: any) => (
                         <SelectItem key={t._id} value={t._id}>
                           {t.name} ({t.taxrate}%)
@@ -1570,7 +1571,7 @@ const Items = () => {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-xs font-bold text-slate-700">HSN/SAC Code</Label>
+                  <Label className="text-xs font-bold text-slate-700">{tr("HSN/SAC Code")}</Label>
                   <Input
                     placeholder="e.g. 998314"
                     value={editForm.hsn_sac_code}
@@ -1579,7 +1580,7 @@ const Items = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-xs font-bold text-slate-700">Cess Rate (%)</Label>
+                  <Label className="text-xs font-bold text-slate-700">{tr("Cess Rate (%)")}</Label>
                   <Input
                     type="number"
                     placeholder="0"
@@ -1599,14 +1600,14 @@ const Items = () => {
                   onCheckedChange={(v) => setEditForm((p: any) => ({ ...p, tax_inclusive: !!v }))}
                 />
                 <Label htmlFor="edit-tax-inclusive" className="text-xs font-bold text-slate-700 cursor-pointer">
-                  Rate is tax-inclusive
+                  {tr("Rate is tax-inclusive")}
                 </Label>
               </div>
 
               {/* Custom Fields in Edit */}
               {customFieldDefs.length > 0 && (
                 <div className="border-t border-border/50 pt-4 space-y-4">
-                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Custom Fields</p>
+                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{tr("Custom Fields")}</p>
                   {customFieldDefs.map((cf: any) => renderCustomFieldInput(cf, editForm, setEditForm))}
                 </div>
               )}

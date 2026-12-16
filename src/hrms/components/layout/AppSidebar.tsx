@@ -107,6 +107,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/hrms/components/ui/collapsible";
+import { tr } from "@/lib/i18nText";
 
 /* ───────── 1. Dashboard ───────── */
 const dashboardNav = [
@@ -551,7 +552,7 @@ function AnimatedNavGroup({
                 borderRadius: "4px",
               }}
               className="hover:!opacity-100 hover:bg-primary/10 hover:text-primary focus:outline-none"
-              title="Drag this handle to reorder menu groups"
+              title={tr("Drag this handle to reorder menu groups")}
             >
               <GripVertical style={{ width: 12, height: 12 }} />
             </div>
@@ -689,7 +690,7 @@ function AnimatedNavGroup({
                                 borderRadius: "4px",
                               }}
                               className="hover:!opacity-100 hover:bg-primary/10 hover:text-primary group-hover:opacity-60"
-                              title="Drag this handle up or down to reorder items"
+                              title={tr("Drag this handle up or down to reorder items")}
                             >
                               <GripVertical style={{ width: 12, height: 12 }} />
                             </div>
@@ -1041,7 +1042,7 @@ export function AppSidebar() {
           <button
             onClick={toggleSidebar}
             className="gradient-primary hover:scale-[1.02] active:scale-95 transition-all cursor-pointer"
-            title="Toggle Sidebar"
+            title={tr("Toggle Sidebar")}
             style={{
               height: 38,
               width: 38,
@@ -1093,7 +1094,7 @@ export function AppSidebar() {
                   textOverflow: "ellipsis"
                 }}
               >
-                Screen Time Digital
+                {tr("Screen Time Digital")}
               </div>
               <div
                 className="flex items-center gap-1.5"
@@ -1115,7 +1116,7 @@ export function AppSidebar() {
             <button
               onClick={toggleSidebar}
               className="p-1.5 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors shrink-0"
-              title="Collapse Sidebar"
+              title={tr("Collapse Sidebar")}
             >
               <PanelLeftClose className="h-4 w-4" />
             </button>
@@ -1139,7 +1140,7 @@ export function AppSidebar() {
             <div className="relative group">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground group-focus-within:text-primary transition-colors" />
               <Input
-                placeholder="Search menu..."
+                placeholder={tr("Search menu...")}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="h-9 pl-9 bg-muted/20 border-border/60 focus:border-primary/40 focus:bg-background focus:ring-1 focus:ring-primary/20 transition-all rounded-xl text-xs font-medium placeholder:text-muted-foreground/60 shadow-sm"
@@ -1279,21 +1280,21 @@ export function AppSidebar() {
               <AlertDialogContent className="glass-deep border-0 rounded-3xl">
                 <AlertDialogHeader>
                   <AlertDialogTitle className="text-xl font-black">
-                    Confirm Logout
+                    {tr("Confirm Logout")}
                   </AlertDialogTitle>
                   <AlertDialogDescription className="font-medium text-muted-foreground">
-                    Are you sure you want to log out of the system?
+                    {tr("Are you sure you want to log out of the system?")}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter className="gap-2">
                   <AlertDialogCancel className="rounded-xl border-border/50 font-bold">
-                    Cancel
+                    {tr("Cancel")}
                   </AlertDialogCancel>
                   <AlertDialogAction
                     onClick={logout}
                     className="rounded-xl gradient-primary font-bold shadow-glow border-0"
                   >
-                    Logout
+                    {tr("Logout")}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>

@@ -39,6 +39,7 @@ import {
 } from "@/hrms/components/ui/select";
 import SalarySlipViewer from "@/hrms/components/payroll/SalarySlipViewer";
 import SalaryTemplateBuilder from "@/hrms/components/payroll/SalaryTemplateBuilder";
+import { tr } from "@/lib/i18nText";
 
 const PayrollManagementPage = () => {
   const navigate = useNavigate();
@@ -113,7 +114,7 @@ const PayrollManagementPage = () => {
       setPayroll(Array.isArray(payrollData) ? payrollData : []);
       setEmployees(Array.isArray(staff) ? staff : []);
     } catch {
-      toast({ title: "Sync Failed", variant: "destructive" });
+      toast({ title: tr("Sync Failed"), variant: "destructive" });
     } finally {
       setIsLoading(false);
     }
@@ -126,8 +127,8 @@ const PayrollManagementPage = () => {
   const handleGeneratePayroll = async () => {
     setIsGenerating(true);
     toast({
-      title: "Generating Payroll…",
-      description: "Please wait while we process salaries.",
+      title: tr("Generating Payroll…"),
+      description: tr("Please wait while we process salaries."),
     });
 
     const month = selectedDate.getMonth() + 1;
@@ -141,7 +142,7 @@ const PayrollManagementPage = () => {
       if (response.success || response.count !== undefined) {
         const skipped = Number(response.skippedNoSalary) || 0;
         toast({
-          title: "Success",
+          title: tr("Success"),
           description:
             `Generated payroll for ${response.count || 0} employees${selectedStoreId === "all" ? " across all branches" : ""}.` +
             (skipped ? ` ${skipped} active employee(s) skipped — no salary set (Staff → Edit → Salary & Banking).` : ""),
@@ -149,14 +150,14 @@ const PayrollManagementPage = () => {
         load();
       } else {
         toast({
-          title: "Generation Failed",
+          title: tr("Generation Failed"),
           description: response.message || "An error occurred",
           variant: "destructive",
         });
       }
     } catch (error: any) {
       toast({
-        title: "Generation Failed",
+        title: tr("Generation Failed"),
         description: error.response?.data?.message || error.message || "Failed to generate",
         variant: "destructive",
       });
@@ -175,20 +176,20 @@ const PayrollManagementPage = () => {
     if (!ok) return;
     try {
       await employeeApi.deletePayroll(id);
-      toast({ title: "Success", description: "Payroll record deleted." });
+      toast({ title: tr("Success"), description: tr("Payroll record deleted.") });
       setPayroll((prev) => prev.filter((item: any) => item._id !== id));
     } catch (error: any) {
-      toast({ title: "Delete Failed", description: error.message, variant: "destructive" });
+      toast({ title: tr("Delete Failed"), description: error.message, variant: "destructive" });
     }
   };
 
   const handlePayPayroll = async (id: string) => {
     try {
       await employeeApi.payPayroll(id);
-      toast({ title: "Success", description: "Marked payroll as Paid." });
+      toast({ title: tr("Success"), description: tr("Marked payroll as Paid.") });
       load();
     } catch (error: any) {
-      toast({ title: "Action Failed", description: error.message, variant: "destructive" });
+      toast({ title: tr("Action Failed"), description: error.message, variant: "destructive" });
     }
   };
 
@@ -198,9 +199,9 @@ const PayrollManagementPage = () => {
         <div className="h-20 w-20 rounded-3xl bg-red-50 flex items-center justify-center">
           <ShieldCheck className="h-10 w-10 text-red-400" />
         </div>
-        <h2 className="text-xl font-bold text-slate-800 mb-2">Access Restricted</h2>
+        <h2 className="text-xl font-bold text-slate-800 mb-2">{tr("Access Restricted")}</h2>
         <Button variant="outline" onClick={() => navigate("/")}>
-          Go Home
+          {tr("Go Home")}
         </Button>
       </div>
     );
@@ -212,10 +213,10 @@ const PayrollManagementPage = () => {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-slate-800">
-            Salary Management
+            {tr("Salary Management")}
           </h1>
           <p className="text-slate-400 text-sm mt-0.5">
-            Review, process, and customise salary slips for all staff
+            {tr("Review, process, and customise salary slips for all staff")}
           </p>
         </div>
 
@@ -224,14 +225,14 @@ const PayrollManagementPage = () => {
             <div className="w-[180px]">
               <Select value={selectedStoreId} onValueChange={setSelectedStoreId}>
                 <SelectTrigger className="h-10 text-xs font-semibold rounded-xl bg-white border-slate-200 shadow-sm">
-                  <SelectValue placeholder="Select Branch" />
+                  <SelectValue placeholder={tr("Select Branch")} />
                 </SelectTrigger>
                 <SelectContent className="rounded-xl border-slate-100 shadow-2xl">
                   <SelectItem
                     value="all"
                     className="text-xs font-semibold py-2 rounded-lg text-indigo-600"
                   >
-                    All Branches
+                    {tr("All Branches")}
                   </SelectItem>
                   {branches.map((b) => (
                     <SelectItem
@@ -287,7 +288,7 @@ const PayrollManagementPage = () => {
             disabled={isGenerating}
           >
             {isGenerating && <RefreshCw className="h-4 w-4 animate-spin" />}
-            Generate {selectedDate.toLocaleDateString("en-US", { month: "short" })}
+            {tr("Generate")} {selectedDate.toLocaleDateString("en-US", { month: "short" })}
           </Button>
         </div>
       </div>
@@ -300,14 +301,14 @@ const PayrollManagementPage = () => {
             className="rounded-lg text-xs font-semibold px-4 data-[state=active]:bg-primary data-[state=active]:text-white gap-1.5"
           >
             <Landmark className="h-3.5 w-3.5" />
-            Payroll
+            {tr("Payroll")}
           </TabsTrigger>
           <TabsTrigger
             value="templates"
             className="rounded-lg text-xs font-semibold px-4 data-[state=active]:bg-primary data-[state=active]:text-white gap-1.5"
           >
             <LayoutTemplate className="h-3.5 w-3.5" />
-            Slip Templates
+            {tr("Slip Templates")}
           </TabsTrigger>
         </TabsList>
 
@@ -318,15 +319,15 @@ const PayrollManagementPage = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <CardTitle className="text-base font-semibold text-slate-700 flex items-center gap-2">
                   <Landmark className="h-4 w-4 text-primary" />
-                  Monthly Payroll
+                  {tr("Monthly Payroll")}
                   <Badge className="bg-slate-100 text-slate-600 border-0 text-[10px] font-semibold">
                     {payroll.length} payslip{payroll.length === 1 ? "" : "s"}
                   </Badge>
                   {noSalaryCount > 0 && (
-                    <Badge className="bg-red-50 text-red-600 border-0 text-[10px] font-semibold">{noSalaryCount} no salary set</Badge>
+                    <Badge className="bg-red-50 text-red-600 border-0 text-[10px] font-semibold">{noSalaryCount} {tr("no salary set")}</Badge>
                   )}
                   {notGeneratedCount > 0 && (
-                    <Badge className="bg-amber-50 text-amber-700 border-0 text-[10px] font-semibold">{notGeneratedCount} not generated</Badge>
+                    <Badge className="bg-amber-50 text-amber-700 border-0 text-[10px] font-semibold">{notGeneratedCount} {tr("not generated")}</Badge>
                   )}
                   {searchQuery && (
                     <Badge className="bg-slate-100 text-slate-600 border-0 text-[10px] font-semibold">
@@ -337,7 +338,7 @@ const PayrollManagementPage = () => {
                 <div className="relative w-full sm:w-72">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
                   <Input
-                    placeholder="Search employee name or code..."
+                    placeholder={tr("Search employee name or code...")}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="pl-9 pr-8 h-9 rounded-lg border-slate-200 bg-slate-50 text-sm"
@@ -347,7 +348,7 @@ const PayrollManagementPage = () => {
                       type="button"
                       onClick={() => setSearchQuery("")}
                       className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                      title="Clear search"
+                      title={tr("Clear search")}
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
@@ -409,7 +410,7 @@ const PayrollManagementPage = () => {
                         ₹{row?.netSalary?.toLocaleString("en-IN")}
                       </p>
                       <p className="text-[10px] text-slate-400">
-                        Gross: ₹{row?.grossSalary?.toLocaleString("en-IN")}
+                        {tr("Gross: ₹")}{row?.grossSalary?.toLocaleString("en-IN")}
                       </p>
                     </div>
                   ),
@@ -553,11 +554,10 @@ const PayrollManagementPage = () => {
               <div className="h-14 w-14 rounded-full bg-emerald-50 flex items-center justify-center mb-4 border border-emerald-100">
                 <CheckCircle className="h-7 w-7 text-emerald-500" />
               </div>
-              <h3 className="text-base font-bold text-slate-800 mb-1">Confirm Payment</h3>
+              <h3 className="text-base font-bold text-slate-800 mb-1">{tr("Confirm Payment")}</h3>
               <p className="text-slate-400 text-xs px-2 mb-6">
-                Are you sure you want to mark the monthly salary for{" "}
-                <strong className="text-slate-700">{confirmModal.name}</strong> as fully
-                paid?
+                {tr("Are you sure you want to mark the monthly salary for")}{" "}
+                <strong className="text-slate-700">{confirmModal.name}</strong> {tr("as fully paid?")}
               </p>
               <div className="flex gap-3 w-full">
                 <Button
@@ -567,7 +567,7 @@ const PayrollManagementPage = () => {
                     setConfirmModal({ isOpen: false, recordId: null, name: "" })
                   }
                 >
-                  Cancel
+                  {tr("Cancel")}
                 </Button>
                 <Button
                   className="flex-1 rounded-xl text-white font-medium bg-emerald-600 hover:bg-emerald-700 border-0 h-10"
@@ -579,7 +579,7 @@ const PayrollManagementPage = () => {
                     }
                   }}
                 >
-                  Mark Paid
+                  {tr("Mark Paid")}
                 </Button>
               </div>
             </div>

@@ -4,6 +4,7 @@ import { HandCoins, Landmark, Wallet, ShieldCheck, ChevronDown, ChevronUp, Refre
 import { Badge } from "@/hrms/components/ui/badge";
 import { apiClient } from "@/hrms/services/apiClient";
 import { cn } from "@/hrms/lib/utils";
+import { tr } from "@/lib/i18nText";
 
 /* Advance Salary + Loan summary for one employee — used on the HRMS Employee
  * Profile (Advance & Loans tab) and on the user's own My Profile page.
@@ -62,7 +63,7 @@ export function AdvanceLoanSummary({ employeeId, hideWhenEmpty = false }: { empl
     return <div className="py-10 text-center text-sm text-slate-400 flex items-center justify-center gap-2"><RefreshCw className="h-4 w-4 animate-spin" /> Loading advance &amp; loans...</div>;
   }
   if (!hasEmployee && records.length === 0) {
-    return hideWhenEmpty ? null : <div className="py-10 text-center text-sm text-slate-400">No HRMS employee record linked to this account.</div>;
+    return hideWhenEmpty ? null : <div className="py-10 text-center text-sm text-slate-400">{tr("No HRMS employee record linked to this account.")}</div>;
   }
 
   const advances = records.filter((r) => r.type === "Advance Salary");
@@ -95,20 +96,20 @@ export function AdvanceLoanSummary({ employeeId, hideWhenEmpty = false }: { empl
       <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
         <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-2">
           <HandCoins className="h-4 w-4 text-indigo-500" />
-          <h3 className="text-sm font-semibold text-slate-700">Advance Salary</h3>
+          <h3 className="text-sm font-semibold text-slate-700">{tr("Advance Salary")}</h3>
           <Badge className="ml-auto bg-slate-100 text-slate-600 border-0 text-[10px]">{advances.length}</Badge>
         </div>
         {advances.length === 0 ? (
-          <p className="px-4 py-6 text-center text-xs text-slate-400">No advance salary requests.</p>
+          <p className="px-4 py-6 text-center text-xs text-slate-400">{tr("No advance salary requests.")}</p>
         ) : (
           <table className="w-full text-xs">
             <thead className="bg-slate-50 text-slate-500">
               <tr>
-                <th className="text-left font-semibold px-4 py-2">Date</th>
-                <th className="text-left font-semibold px-4 py-2">Reason</th>
-                <th className="text-right font-semibold px-4 py-2">Amount</th>
-                <th className="text-right font-semibold px-4 py-2">Outstanding</th>
-                <th className="text-right font-semibold px-4 py-2">Status</th>
+                <th className="text-left font-semibold px-4 py-2">{tr("Date")}</th>
+                <th className="text-left font-semibold px-4 py-2">{tr("Reason")}</th>
+                <th className="text-right font-semibold px-4 py-2">{tr("Amount")}</th>
+                <th className="text-right font-semibold px-4 py-2">{tr("Outstanding")}</th>
+                <th className="text-right font-semibold px-4 py-2">{tr("Status")}</th>
               </tr>
             </thead>
             <tbody>
@@ -130,11 +131,11 @@ export function AdvanceLoanSummary({ employeeId, hideWhenEmpty = false }: { empl
       <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
         <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-2">
           <Landmark className="h-4 w-4 text-violet-500" />
-          <h3 className="text-sm font-semibold text-slate-700">Loans</h3>
+          <h3 className="text-sm font-semibold text-slate-700">{tr("Loans")}</h3>
           <Badge className="ml-auto bg-slate-100 text-slate-600 border-0 text-[10px]">{loans.length}</Badge>
         </div>
         {loans.length === 0 ? (
-          <p className="px-4 py-6 text-center text-xs text-slate-400">No loans.</p>
+          <p className="px-4 py-6 text-center text-xs text-slate-400">{tr("No loans.")}</p>
         ) : (
           <div className="divide-y divide-slate-100">
             {loans.map((r) => {
@@ -155,13 +156,13 @@ export function AdvanceLoanSummary({ employeeId, hideWhenEmpty = false }: { empl
                         <div className="h-full bg-violet-500 rounded-full" style={{ width: `${pct}%` }} />
                       </div>
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500">
-                        <span>Paid {inr(paid)} ({pct}%)</span>
-                        <span className="font-semibold text-violet-700">Balance {inr(balanceOf(r))}</span>
-                        {Number(r.monthlyInstallmentAmount) > 0 && <span>EMI {inr(r.monthlyInstallmentAmount)}/month</span>}
+                        <span>{tr("Paid")} {inr(paid)} ({pct}%)</span>
+                        <span className="font-semibold text-violet-700">{tr("Balance")} {inr(balanceOf(r))}</span>
+                        {Number(r.monthlyInstallmentAmount) > 0 && <span>{tr("EMI")} {inr(r.monthlyInstallmentAmount)}{tr("/month")}</span>}
                         {!!r.installments?.length && (
                           <button type="button" className="ml-auto flex items-center gap-1 text-violet-600 font-semibold hover:underline"
                             onClick={() => setOpenLoan(isOpen ? null : r._id)}>
-                            Repayment history {isOpen ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+                            {tr("Repayment history")} {isOpen ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
                           </button>
                         )}
                       </div>
@@ -171,10 +172,10 @@ export function AdvanceLoanSummary({ employeeId, hideWhenEmpty = false }: { empl
                     <table className="w-full text-[11px] border border-violet-100 rounded-lg overflow-hidden">
                       <thead className="bg-violet-50/60 text-slate-500">
                         <tr>
-                          <th className="text-left font-semibold px-3 py-1.5">Date</th>
-                          <th className="text-left font-semibold px-3 py-1.5">How</th>
-                          <th className="text-right font-semibold px-3 py-1.5">Repaid</th>
-                          <th className="text-right font-semibold px-3 py-1.5">Balance after</th>
+                          <th className="text-left font-semibold px-3 py-1.5">{tr("Date")}</th>
+                          <th className="text-left font-semibold px-3 py-1.5">{tr("How")}</th>
+                          <th className="text-right font-semibold px-3 py-1.5">{tr("Repaid")}</th>
+                          <th className="text-right font-semibold px-3 py-1.5">{tr("Balance after")}</th>
                         </tr>
                       </thead>
                       <tbody>

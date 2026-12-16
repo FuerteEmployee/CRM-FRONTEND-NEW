@@ -60,6 +60,7 @@ import type {
   ProcessingStatus,
 } from "@/types/callingAgent";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty } from "@/components/ui/table";
+import { tr } from "@/lib/i18nText";
 
 const STATUS_OPTIONS: { value: CallStatus; label: string }[] = [
   { value: "ringing", label: "Ringing" },
@@ -179,10 +180,10 @@ const CallingAgent = () => {
       callingAgentService.resolveCustomer(callId, customerId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["calling-agent-calls"] });
-      toast({ title: "Customer resolved" });
+      toast({ title: tr("Customer resolved") });
     },
     onError: (err: any) => {
-      toast({ variant: "destructive", title: "Failed to resolve customer", description: err?.message });
+      toast({ variant: "destructive", title: tr("Failed to resolve customer"), description: err?.message });
     },
   });
 
@@ -191,10 +192,10 @@ const CallingAgent = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["calling-agent-calls"] });
       queryClient.invalidateQueries({ queryKey: ["calling-agent-call-detail"] });
-      toast({ title: "Retrying transcription" });
+      toast({ title: tr("Retrying transcription") });
     },
     onError: (err: any) => {
-      toast({ variant: "destructive", title: "Retry failed", description: err?.message });
+      toast({ variant: "destructive", title: tr("Retry failed"), description: err?.message });
     },
   });
 
@@ -215,7 +216,7 @@ const CallingAgent = () => {
       <div className="space-y-6 pb-20">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-black text-slate-900 tracking-tight">Calling Agent</h1>
+            <h1 className="text-3xl font-black text-slate-900 tracking-tight">{tr("Calling Agent")}</h1>
             <p className="text-sm font-bold text-slate-400 uppercase tracking-widest mt-1">
               Call Log &amp; Transcripts
             </p>
@@ -232,7 +233,7 @@ const CallingAgent = () => {
                       type="button"
                       variant="outline"
                       size="icon"
-                      aria-label="Filter calls"
+                      aria-label={tr("Filter calls")}
                       className="h-11 w-11 shrink-0 bg-white border-slate-200 rounded-2xl relative"
                     >
                       <Filter className={cn("h-4 w-4", activeFilterCount > 0 ? "text-primary" : "text-slate-400")} />
@@ -245,14 +246,14 @@ const CallingAgent = () => {
                   </PopoverTrigger>
                   <PopoverContent align="start" className="w-80 rounded-2xl p-4 space-y-4">
                     <div className="flex items-center justify-between">
-                      <p className="text-xs font-black uppercase tracking-widest text-slate-500">Filters</p>
+                      <p className="text-xs font-black uppercase tracking-widest text-slate-500">{tr("Filters")}</p>
                       {activeFilterCount > 0 && (
                         <button
                           type="button"
                           onClick={() => setFilters(EMPTY_FILTERS)}
                           className="text-xs font-bold text-primary hover:underline"
                         >
-                          Clear all
+                          {tr("Clear all")}
                         </button>
                       )}
                     </div>
@@ -276,9 +277,9 @@ const CallingAgent = () => {
                       value={filters.status || "all"}
                       onValueChange={(v) => setFilters((f) => ({ ...f, status: v === "all" ? undefined : (v as CallStatus) }))}
                     >
-                      <SelectTrigger className="h-9 text-xs"><SelectValue placeholder="Status" /></SelectTrigger>
+                      <SelectTrigger className="h-9 text-xs"><SelectValue placeholder={tr("Status")} /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="all">All Statuses</SelectItem>
+                        <SelectItem value="all">{tr("All Statuses")}</SelectItem>
                         {STATUS_OPTIONS.map((o) => (
                           <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
                         ))}
@@ -289,9 +290,9 @@ const CallingAgent = () => {
                       value={filters.matchStatus || "all"}
                       onValueChange={(v) => setFilters((f) => ({ ...f, matchStatus: v === "all" ? undefined : (v as any) }))}
                     >
-                      <SelectTrigger className="h-9 text-xs"><SelectValue placeholder="Match Status" /></SelectTrigger>
+                      <SelectTrigger className="h-9 text-xs"><SelectValue placeholder={tr("Match Status")} /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="all">All Match Statuses</SelectItem>
+                        <SelectItem value="all">{tr("All Match Statuses")}</SelectItem>
                         {MATCH_STATUS_OPTIONS.map((o) => (
                           <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
                         ))}
@@ -302,23 +303,23 @@ const CallingAgent = () => {
                       options={customerOptions}
                       value={filters.customerId}
                       onValueChange={(v) => setFilters((f) => ({ ...f, customerId: v || undefined }))}
-                      placeholder="Filter by customer..."
+                      placeholder={tr("Filter by customer...")}
                     />
 
                     <SearchableSelect
                       options={staffOptions}
                       value={filters.staffId}
                       onValueChange={(v) => setFilters((f) => ({ ...f, staffId: v || undefined }))}
-                      placeholder="Filter by staff..."
+                      placeholder={tr("Filter by staff...")}
                     />
 
                     <Select
                       value={filters.language || "all"}
                       onValueChange={(v) => setFilters((f) => ({ ...f, language: v === "all" ? undefined : v }))}
                     >
-                      <SelectTrigger className="h-9 text-xs"><SelectValue placeholder="Language" /></SelectTrigger>
+                      <SelectTrigger className="h-9 text-xs"><SelectValue placeholder={tr("Language")} /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="all">All Languages</SelectItem>
+                        <SelectItem value="all">{tr("All Languages")}</SelectItem>
                         {LANGUAGE_OPTIONS.map((o) => (
                           <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
                         ))}
@@ -331,7 +332,7 @@ const CallingAgent = () => {
               <div className="relative w-full lg:w-80">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 stroke-[3]" />
                 <Input
-                  placeholder="Search transcripts..."
+                  placeholder={tr("Search transcripts...")}
                   className="pl-12 h-11 bg-white border-slate-200 rounded-2xl text-xs font-bold transition-all focus:ring-4 focus:ring-primary/5"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
@@ -343,14 +344,14 @@ const CallingAgent = () => {
               <Table className="min-w-[1200px]" wrapperClassName="max-h-[650px] no-scrollbar">
                 <TableHeader className="sticky top-0 z-10 bg-card [&_th]:bg-muted/50">
                   <TableRow>
-                    <TableHead>Time</TableHead>
-                    <TableHead>Caller</TableHead>
-                    <TableHead>Customer</TableHead>
-                    <TableHead>Duration</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Transcript</TableHead>
-                    <TableHead>Languages</TableHead>
-                    <TableHead>Handled By</TableHead>
+                    <TableHead>{tr("Time")}</TableHead>
+                    <TableHead>{tr("Caller")}</TableHead>
+                    <TableHead>{tr("Customer")}</TableHead>
+                    <TableHead>{tr("Duration")}</TableHead>
+                    <TableHead>{tr("Status")}</TableHead>
+                    <TableHead>{tr("Transcript")}</TableHead>
+                    <TableHead>{tr("Languages")}</TableHead>
+                    <TableHead>{tr("Handled By")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -363,7 +364,7 @@ const CallingAgent = () => {
                       </TableRow>
                     ))
                   ) : calls.length === 0 ? (
-                    <TableEmpty colSpan={8}>No calls yet. They'll show up here the moment one comes in.</TableEmpty>
+                    <TableEmpty colSpan={8}>{tr("No calls yet. They'll show up here the moment one comes in.")}</TableEmpty>
                   ) : (
                     calls.map((call) => (
                       <TableRow
@@ -402,7 +403,7 @@ const CallingAgent = () => {
                                   variant="outline"
                                   className="cursor-pointer border-amber-200 text-amber-600 bg-amber-50 font-bold"
                                 >
-                                  <AlertTriangle className="h-3 w-3 mr-1" /> Multiple Matches
+                                  <AlertTriangle className="h-3 w-3 mr-1" /> {tr("Multiple Matches")}
                                 </Badge>
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="start">
@@ -421,7 +422,7 @@ const CallingAgent = () => {
                           ) : (
                             <div className="flex items-center gap-2">
                               <Badge variant="outline" className="border-red-200 text-red-600 bg-red-50 font-bold">
-                                Not in customers
+                                {tr("Not in customers")}
                               </Badge>
                               <Button
                                 size="sm"
@@ -432,7 +433,7 @@ const CallingAgent = () => {
                                 <Link
                                   to={`${basePath}/customers?prefillPhone=${(call.fromNumberE164 || call.fromNumber || "").replace(/\D/g, "").slice(-10)}`}
                                 >
-                                  <UserPlus className="h-3 w-3" /> Create
+                                  <UserPlus className="h-3 w-3" /> {tr("Create")}
                                 </Link>
                               </Button>
                             </div>
@@ -492,7 +493,7 @@ const CallingAgent = () => {
       <Sheet open={!!selectedCallId} onOpenChange={(open) => !open && setSelectedCallId(null)}>
         <SheetContent side="right" className="w-full sm:max-w-xl overflow-y-auto no-scrollbar">
           <SheetHeader>
-            <SheetTitle>Call Details</SheetTitle>
+            <SheetTitle>{tr("Call Details")}</SheetTitle>
             <SheetDescription>
               {selectedCall ? formatDateTime(selectedCall.createdAt) : ""}
             </SheetDescription>
@@ -512,7 +513,7 @@ const CallingAgent = () => {
                   className="w-full"
                   src={`${import.meta.env.VITE_API_URL}/calling-agent/calls/${selectedCall._id}/recording`}
                 >
-                  Your browser doesn't support audio playback.
+                  {tr("Your browser doesn't support audio playback.")}
                 </audio>
               )}
 
@@ -520,7 +521,7 @@ const CallingAgent = () => {
                 <div className="rounded-2xl border border-red-200 bg-red-50 p-4 flex items-center justify-between">
                   <div className="flex items-center gap-2 text-red-700 text-xs font-bold">
                     <AlertTriangle className="h-4 w-4" />
-                    Transcription failed{selectedCall.transcriptionError ? `: ${selectedCall.transcriptionError}` : ""}
+                    {tr("Transcription failed")}{selectedCall.transcriptionError ? `: ${selectedCall.transcriptionError}` : ""}
                   </div>
                   <Button
                     size="sm"
@@ -530,18 +531,18 @@ const CallingAgent = () => {
                     disabled={retryMutation.isPending}
                   >
                     <RefreshCw className={cn("h-3.5 w-3.5", retryMutation.isPending && "animate-spin")} />
-                    Retry
+                    {tr("Retry")}
                   </Button>
                 </div>
               )}
 
               {selectedTranscript?.summary?.text && (
                 <div className="rounded-2xl border border-slate-200 p-4 space-y-3">
-                  <p className="text-xs font-black uppercase tracking-widest text-slate-400">Summary</p>
+                  <p className="text-xs font-black uppercase tracking-widest text-slate-400">{tr("Summary")}</p>
                   <p className="text-sm text-slate-700">{selectedTranscript.summary.text}</p>
                   {selectedTranscript.summary.keyPoints?.length > 0 && (
                     <div>
-                      <p className="text-[10px] font-black uppercase text-slate-400 mb-1">Key Points</p>
+                      <p className="text-[10px] font-black uppercase text-slate-400 mb-1">{tr("Key Points")}</p>
                       <ul className="list-disc pl-4 text-xs text-slate-600 space-y-1">
                         {selectedTranscript.summary.keyPoints.map((kp: string, i: number) => (
                           <li key={i}>{kp}</li>
@@ -551,7 +552,7 @@ const CallingAgent = () => {
                   )}
                   {selectedTranscript.summary.actionItems?.length > 0 && (
                     <div>
-                      <p className="text-[10px] font-black uppercase text-slate-400 mb-1">Action Items</p>
+                      <p className="text-[10px] font-black uppercase text-slate-400 mb-1">{tr("Action Items")}</p>
                       <ul className="list-disc pl-4 text-xs text-slate-600 space-y-1">
                         {selectedTranscript.summary.actionItems.map((ai: string, i: number) => (
                           <li key={i}>{ai}</li>
@@ -569,7 +570,7 @@ const CallingAgent = () => {
 
               {selectedTranscript?.utterances?.length > 0 && (
                 <div className="space-y-3">
-                  <p className="text-xs font-black uppercase tracking-widest text-slate-400">Transcript</p>
+                  <p className="text-xs font-black uppercase tracking-widest text-slate-400">{tr("Transcript")}</p>
                   <div className="space-y-2">
                     {selectedTranscript.utterances.map((u: any, i: number) => (
                       <div
@@ -590,12 +591,12 @@ const CallingAgent = () => {
                             </Badge>
                           )}
                           {u.speakerSource === "diarization" && (
-                            <span title="Speaker identified automatically — may be inaccurate">
+                            <span title={tr("Speaker identified automatically — may be inaccurate")}>
                               <AlertTriangle className="h-3 w-3 text-amber-500" />
                             </span>
                           )}
                           {u.languageConfidence !== null && u.languageConfidence !== undefined && u.languageConfidence < 0.6 && (
-                            <span className="text-amber-600">low confidence</span>
+                            <span className="text-amber-600">{tr("low confidence")}</span>
                           )}
                         </div>
                         <p>{u.text}</p>

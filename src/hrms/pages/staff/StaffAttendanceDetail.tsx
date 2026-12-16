@@ -41,6 +41,7 @@ import { cn } from "@/hrms/lib/utils";
 import { WhatsAppQuickChat } from "@/components/shared/WhatsAppQuickChat";
 import { useSearchParams } from "react-router-dom";
 import { toast } from "@/hrms/components/ui/use-toast";
+import { tr } from "@/lib/i18nText";
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -179,7 +180,7 @@ const StaffAttendanceDetail = () => {
     link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     link.download = `Attendance_${selectedStaff.name.replace(/\s+/g, "_")}_${format(selectedMonth, "MMM_yyyy")}.csv`;
     link.click();
-    toast({ title: "Exported", description: "CSV downloaded successfully." });
+    toast({ title: tr("Exported"), description: tr("CSV downloaded successfully.") });
   };
 
   const STAT_CARDS = [
@@ -221,7 +222,7 @@ const StaffAttendanceDetail = () => {
               )} />
             </div>
             <div>
-              <p className="text-[10px] font-bold text-white/40 uppercase tracking-[0.25em] mb-1">Attendance Report</p>
+              <p className="text-[10px] font-bold text-white/40 uppercase tracking-[0.25em] mb-1">{tr("Attendance Report")}</p>
               <h1 className="text-2xl font-black text-white leading-tight">
                 {selectedStaff?.name || "Select Employee"}
               </h1>
@@ -272,7 +273,7 @@ const StaffAttendanceDetail = () => {
               setSearchParams(p => { const n = new URLSearchParams(p); n.set("staffId", val); return n; });
             }}>
               <SelectTrigger className="h-10 w-[180px] rounded-2xl bg-white/10 border-white/20 text-white text-xs font-bold focus:ring-white/30 [&>svg]:text-white/60">
-                <SelectValue placeholder="Switch Staff" />
+                <SelectValue placeholder={tr("Switch Staff")} />
               </SelectTrigger>
               <SelectContent className="rounded-2xl">
                 {employees.map(e => (
@@ -285,7 +286,7 @@ const StaffAttendanceDetail = () => {
 
             <Button onClick={handleExport} disabled={!selectedStaffId || !fullHistory.length}
               className="h-10 rounded-2xl bg-white text-slate-900 hover:bg-white/90 font-bold text-xs gap-2 shadow-lg">
-              <Download className="h-4 w-4" /> Export CSV
+              <Download className="h-4 w-4" /> {tr("Export CSV")}
             </Button>
           </div>
         </div>
@@ -297,8 +298,8 @@ const StaffAttendanceDetail = () => {
           <div className="h-20 w-20 rounded-3xl bg-primary/10 flex items-center justify-center mb-5">
             <UserIcon className="h-10 w-10 text-primary/60" />
           </div>
-          <h3 className="text-xl font-black text-foreground">No Employee Selected</h3>
-          <p className="text-sm text-muted-foreground mt-2">Use the switcher above to pick a staff member.</p>
+          <h3 className="text-xl font-black text-foreground">{tr("No Employee Selected")}</h3>
+          <p className="text-sm text-muted-foreground mt-2">{tr("Use the switcher above to pick a staff member.")}</p>
         </div>
       ) : (
         <div className="space-y-8">
@@ -323,16 +324,16 @@ const StaffAttendanceDetail = () => {
             <div className="bg-white rounded-3xl border border-border/40 p-6 shadow-sm">
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <p className="text-sm font-black text-foreground">Monthly Attendance Rate</p>
+                  <p className="text-sm font-black text-foreground">{tr("Monthly Attendance Rate")}</p>
                   <p className="text-[11px] text-muted-foreground font-semibold mt-0.5">
-                    {stats.present} of {stats.present + stats.absent} working days
+                    {stats.present} of {stats.present + stats.absent} {tr("working days")}
                   </p>
                 </div>
                 <div className="text-right">
                   <p className="text-2xl font-black text-emerald-600">
                     {Math.round((stats.present / (stats.present + stats.absent)) * 100)}%
                   </p>
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Attendance</p>
+                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{tr("Attendance")}</p>
                 </div>
               </div>
               <div className="h-3 w-full rounded-full bg-muted overflow-hidden">
@@ -365,7 +366,7 @@ const StaffAttendanceDetail = () => {
                   <CalendarIcon className="h-4 w-4 text-primary" />
                 </div>
                 <div>
-                  <p className="text-sm font-black text-foreground">Daily Records</p>
+                  <p className="text-sm font-black text-foreground">{tr("Daily Records")}</p>
                   <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
                     {format(selectedMonth, "MMMM yyyy")} · {fullHistory.length} entries
                   </p>
@@ -382,7 +383,7 @@ const StaffAttendanceDetail = () => {
             ) : fullHistory.length === 0 ? (
               <div className="flex flex-col items-center py-20 text-center px-6">
                 <CalendarIcon className="h-12 w-12 text-muted-foreground/20 mb-3" />
-                <p className="text-sm font-bold text-muted-foreground">No records for this month</p>
+                <p className="text-sm font-bold text-muted-foreground">{tr("No records for this month")}</p>
               </div>
             ) : (
               <div className="divide-y divide-border/30">
@@ -426,13 +427,13 @@ const StaffAttendanceDetail = () => {
                           </Badge>
                           {day.lateMinutes > 0 && (
                             <span className="text-[10px] font-bold text-orange-500">
-                              +{Math.floor(day.lateMinutes / 60) > 0 ? `${Math.floor(day.lateMinutes / 60)}h ` : ""}{day.lateMinutes % 60}m late
+                              +{Math.floor(day.lateMinutes / 60) > 0 ? `${Math.floor(day.lateMinutes / 60)}h ` : ""}{day.lateMinutes % 60}{tr("m late")}
                             </span>
                           )}
                         </div>
 
                         {isAbsent ? (
-                          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">No attendance recorded</p>
+                          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">{tr("No attendance recorded")}</p>
                         ) : (
                           <div className="flex flex-wrap items-center gap-3">
                             {punchIn && (
@@ -454,7 +455,7 @@ const StaffAttendanceDetail = () => {
                               </div>
                             )}
                             {!punchOut && punchIn && (
-                              <span className="text-[11px] font-bold text-muted-foreground/50 italic">Not punched out</span>
+                              <span className="text-[11px] font-bold text-muted-foreground/50 italic">{tr("Not punched out")}</span>
                             )}
                             {/* Additional sessions (Session 2+) */}
                             {(day.sessions || []).map((s: any) => (
@@ -468,7 +469,7 @@ const StaffAttendanceDetail = () => {
                                 <span>S{s.sessionNumber}</span>
                                 <span>{fmtTime(s.punchIn?.time) || "--"}</span>
                                 <span className="opacity-30">→</span>
-                                <span>{s.punchOut?.time ? fmtTime(s.punchOut.time) : <span className="text-emerald-500">Live</span>}</span>
+                                <span>{s.punchOut?.time ? fmtTime(s.punchOut.time) : <span className="text-emerald-500">{tr("Live")}</span>}</span>
                               </div>
                             ))}
                           </div>
@@ -487,7 +488,7 @@ const StaffAttendanceDetail = () => {
                                 style={{ width: `${Math.min(100, (hours / 9) * 100)}%` }}
                               />
                             </div>
-                            <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider mt-0.5">Duration</p>
+                            <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider mt-0.5">{tr("Duration")}</p>
                           </div>
                         )}
 

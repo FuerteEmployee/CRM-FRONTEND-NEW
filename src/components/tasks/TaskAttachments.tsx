@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { fileService } from "@/api/services/file.service";
 import { formatDateTime } from "@/lib/dateFormat";
 import { useToast } from "@/hooks/use-toast";
+import { tr } from "@/lib/i18nText";
 
 type Props = {
   taskId: string;
@@ -73,16 +74,16 @@ export function TaskAttachments({ taskId, files, getFileUrl, onDelete, staffOpti
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (e: any) {
-      toast({ title: "Download failed", description: e?.message || "Could not create the zip file.", variant: "destructive" });
+      toast({ title: tr("Download failed"), description: e?.message || "Could not create the zip file.", variant: "destructive" });
     } finally {
       setZipping(false);
     }
   };
 
   return (
-    <section className="space-y-4" aria-label="Attachments">
+    <section className="space-y-4" aria-label={tr("Attachments")}>
       <h3 className="font-bold text-slate-800 text-lg flex items-center gap-2">
-        Attachments
+        {tr("Attachments")}
         <Badge variant="secondary" className="bg-primary/10 text-primary rounded-full px-2 py-0.5 text-xs">{files.length}</Badge>
       </h3>
 
@@ -138,7 +139,7 @@ export function TaskAttachments({ taskId, files, getFileUrl, onDelete, staffOpti
         <button type="button" onClick={downloadAll} disabled={zipping}
           className="inline-flex items-center gap-2 text-primary font-medium hover:underline disabled:opacity-60">
           {zipping && <Loader2 className="h-4 w-4 animate-spin" />}
-          Download All (.zip)
+          {tr("Download All (.zip)")}
         </button>
       </div>
     </section>

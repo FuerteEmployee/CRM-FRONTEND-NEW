@@ -12,6 +12,7 @@ import { marketingSpendService } from "@/api/services/marketingSpend.service";
 import { MetaAdsAccountsPanel } from "@/components/leads/MetaAdsAccountsPanel";
 import { useCurrency } from "@/context/CurrencyContext";
 import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
+import { tr } from "@/lib/i18nText";
 
 const NO_SOURCE = "none";
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -68,7 +69,7 @@ export function MarketingSpendDialog({ open, onOpenChange, sources, canCreate, c
       return f.id ? marketingSpendService.update(f.id, payload) : marketingSpendService.create(payload);
     },
     onSuccess: () => {
-      toast.success("Spend saved");
+      toast.success(tr("Spend saved"));
       setForm(null);
       invalidate();
     },
@@ -78,7 +79,7 @@ export function MarketingSpendDialog({ open, onOpenChange, sources, canCreate, c
   const deleteMutation = useMutation({
     mutationFn: (id: string) => marketingSpendService.delete(id),
     onSuccess: () => {
-      toast.success("Spend entry deleted");
+      toast.success(tr("Spend entry deleted"));
       invalidate();
     },
     onError: (err: any) => toast.error(err?.response?.data?.message || err?.message || "Failed to delete"),
@@ -96,11 +97,10 @@ export function MarketingSpendDialog({ open, onOpenChange, sources, canCreate, c
                 <div className="p-2 bg-orange-100 rounded-xl">
                   <Flame className="h-4 w-4 text-orange-600" />
                 </div>
-                Daily Burning Amount
+                {tr("Daily Burning Amount")}
               </DialogTitle>
               <DialogDescription className="text-xs font-medium text-slate-500">
-                Ad spend per day, optionally per lead source / campaign. Leads and cost per lead are counted from actual
-                leads created that day.
+                {tr("Ad spend per day, optionally per lead source / campaign. Leads and cost per lead are counted from actual leads created that day.")}
               </DialogDescription>
             </DialogHeader>
           </div>
@@ -110,17 +110,17 @@ export function MarketingSpendDialog({ open, onOpenChange, sources, canCreate, c
 
             <div className="flex flex-wrap items-end gap-3">
               <div className="space-y-1">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">From</Label>
+                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">{tr("From")}</Label>
                 <Input type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} className="h-9 w-40 text-xs" />
               </div>
               <div className="space-y-1">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">To</Label>
+                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">{tr("To")}</Label>
                 <Input type="date" value={to} min={from} max={toDay(new Date())} onChange={(e) => setTo(e.target.value)} className="h-9 w-40 text-xs" />
               </div>
               <div className="flex-1" />
               {canCreate && !form && (
                 <Button onClick={() => setForm(emptyForm())} className="h-9 rounded-xl gap-2 font-black uppercase text-[10px] tracking-widest">
-                  <Plus className="h-3.5 w-3.5" /> Add spend
+                  <Plus className="h-3.5 w-3.5" /> {tr("Add spend")}
                 </Button>
               )}
             </div>
@@ -130,19 +130,19 @@ export function MarketingSpendDialog({ open, onOpenChange, sources, canCreate, c
                 <p className="text-xs font-black uppercase tracking-widest text-slate-600">{form.id ? "Edit spend" : "New spend"}</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   <div className="space-y-1">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Date *</Label>
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">{tr("Date *")}</Label>
                     <Input type="date" value={form.day} max={toDay(new Date())} onChange={(e) => setForm({ ...form, day: e.target.value })} className="h-10 text-xs" />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Amount ({symbol}) *</Label>
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">{tr("Amount (")}{symbol}) *</Label>
                     <Input type="number" min={0} step="0.01" inputMode="decimal" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} className="h-10 text-xs" />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Lead source</Label>
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">{tr("Lead source")}</Label>
                     <Select value={form.source} onValueChange={(v) => setForm({ ...form, source: v })}>
                       <SelectTrigger className="h-10 text-xs"><SelectValue /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value={NO_SOURCE}>General / all sources</SelectItem>
+                        <SelectItem value={NO_SOURCE}>{tr("General / all sources")}</SelectItem>
                         {sources.map((s: any) => (
                           <SelectItem key={s._id} value={s._id}>{s.name}</SelectItem>
                         ))}
@@ -150,19 +150,19 @@ export function MarketingSpendDialog({ open, onOpenChange, sources, canCreate, c
                     </Select>
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Campaign</Label>
-                    <Input list="spend-campaigns" value={form.campaign} maxLength={200} onChange={(e) => setForm({ ...form, campaign: e.target.value })} placeholder="Optional" className="h-10 text-xs" />
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">{tr("Campaign")}</Label>
+                    <Input list="spend-campaigns" value={form.campaign} maxLength={200} onChange={(e) => setForm({ ...form, campaign: e.target.value })} placeholder={tr("Optional")} className="h-10 text-xs" />
                     <datalist id="spend-campaigns">
                       {campaignOptions.map((c) => <option key={c} value={c} />)}
                     </datalist>
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Notes</Label>
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">{tr("Notes")}</Label>
                   <Input value={form.notes} maxLength={1000} onChange={(e) => setForm({ ...form, notes: e.target.value })} className="h-10 text-xs" />
                 </div>
                 <div className="flex justify-end gap-2">
-                  <Button variant="ghost" onClick={() => setForm(null)} disabled={saveMutation.isPending} className="h-9 rounded-xl font-bold">Cancel</Button>
+                  <Button variant="ghost" onClick={() => setForm(null)} disabled={saveMutation.isPending} className="h-9 rounded-xl font-bold">{tr("Cancel")}</Button>
                   <Button onClick={() => saveMutation.mutate(form)} disabled={saveMutation.isPending || !amountValid || !form.day} className="h-9 rounded-xl font-black uppercase text-[10px] tracking-widest">
                     {saveMutation.isPending ? "Saving..." : "Save"}
                   </Button>
@@ -172,15 +172,15 @@ export function MarketingSpendDialog({ open, onOpenChange, sources, canCreate, c
 
             <div className="grid grid-cols-3 gap-3">
               <div className="rounded-2xl border border-slate-100 bg-white p-3 shadow-sm">
-                <p className="text-[9px] font-black uppercase tracking-tight text-slate-400">Spend in range</p>
+                <p className="text-[9px] font-black uppercase tracking-tight text-slate-400">{tr("Spend in range")}</p>
                 <p className="text-base font-black text-orange-600">{formatAmount(data?.totals?.amount || 0)}</p>
               </div>
               <div className="rounded-2xl border border-slate-100 bg-white p-3 shadow-sm">
-                <p className="text-[9px] font-black uppercase tracking-tight text-slate-400">Leads in range</p>
+                <p className="text-[9px] font-black uppercase tracking-tight text-slate-400">{tr("Leads in range")}</p>
                 <p className="text-base font-black text-slate-900">{data?.totals?.leads ?? 0}</p>
               </div>
               <div className="rounded-2xl border border-slate-100 bg-white p-3 shadow-sm">
-                <p className="text-[9px] font-black uppercase tracking-tight text-slate-400">Cost per lead</p>
+                <p className="text-[9px] font-black uppercase tracking-tight text-slate-400">{tr("Cost per lead")}</p>
                 <p className="text-base font-black text-slate-900">
                   {data?.totals?.costPerLead != null ? formatAmount(data.totals.costPerLead) : "—"}
                 </p>
@@ -191,20 +191,20 @@ export function MarketingSpendDialog({ open, onOpenChange, sources, canCreate, c
               <Table className="min-w-[640px]">
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Source</TableHead>
-                    <TableHead>Campaign</TableHead>
-                    <TableHead className="text-right">Amount</TableHead>
-                    <TableHead className="text-right">Leads</TableHead>
-                    <TableHead className="text-right">Cost / lead</TableHead>
-                    {(canEdit || canDelete) && <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>}
+                    <TableHead>{tr("Date")}</TableHead>
+                    <TableHead>{tr("Source")}</TableHead>
+                    <TableHead>{tr("Campaign")}</TableHead>
+                    <TableHead className="text-right">{tr("Amount")}</TableHead>
+                    <TableHead className="text-right">{tr("Leads")}</TableHead>
+                    <TableHead className="text-right">{tr("Cost / lead")}</TableHead>
+                    {(canEdit || canDelete) && <TableHead className={STICKY_ACTION_HEAD}>{tr("Actions")}</TableHead>}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {isLoading ? (
                     <TableRow><TableCell colSpan={7}><Skeleton className="h-10 w-full rounded-xl" /></TableCell></TableRow>
                   ) : rows.length === 0 ? (
-                    <TableEmpty colSpan={7}>No spend recorded in this range</TableEmpty>
+                    <TableEmpty colSpan={7}>{tr("No spend recorded in this range")}</TableEmpty>
                   ) : (
                     rows.map((r) => (
                       <TableRow key={r._id}>
@@ -213,7 +213,7 @@ export function MarketingSpendDialog({ open, onOpenChange, sources, canCreate, c
                         <TableCell>
                           {r.campaign || "—"}
                           {r.sync_source === "meta_ads" && (
-                            <span className="ml-1.5 rounded bg-blue-50 px-1.5 py-0.5 text-[9px] font-black uppercase text-blue-600">Meta</span>
+                            <span className="ml-1.5 rounded bg-blue-50 px-1.5 py-0.5 text-[9px] font-black uppercase text-blue-600">{tr("Meta")}</span>
                           )}
                         </TableCell>
                         <TableCell className="text-right"><span className="font-bold">{formatAmount(r.amount)}</span></TableCell>
@@ -223,11 +223,11 @@ export function MarketingSpendDialog({ open, onOpenChange, sources, canCreate, c
                           <TableCell className={STICKY_ACTION_CELL}>
                             <div className="flex justify-end gap-1">
                               {r.sync_source === "meta_ads" ? (
-                                <span className="text-[10px] font-bold text-slate-400" title="Synced from Meta Ads">Auto</span>
+                                <span className="text-[10px] font-bold text-slate-400" title={tr("Synced from Meta Ads")}>{tr("Auto")}</span>
                               ) : canEdit && (
                                 <button
                                   type="button"
-                                  aria-label="Edit spend"
+                                  aria-label={tr("Edit spend")}
                                   onClick={() => setForm({ id: r._id, day: r.day, amount: String(r.amount), source: r.source || NO_SOURCE, campaign: r.campaign || "", notes: r.notes || "" })}
                                   className="h-8 w-8 flex items-center justify-center rounded-lg text-slate-500 hover:text-primary hover:bg-primary/10"
                                 >
@@ -237,7 +237,7 @@ export function MarketingSpendDialog({ open, onOpenChange, sources, canCreate, c
                               {canDelete && r.sync_source !== "meta_ads" && (
                                 <button
                                   type="button"
-                                  aria-label="Delete spend"
+                                  aria-label={tr("Delete spend")}
                                   onClick={() => window.confirm("Delete this spend entry?") && deleteMutation.mutate(r._id)}
                                   className="h-8 w-8 flex items-center justify-center rounded-lg text-slate-500 hover:text-destructive hover:bg-destructive/10"
                                 >

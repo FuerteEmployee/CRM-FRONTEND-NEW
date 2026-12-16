@@ -1,6 +1,7 @@
 import React, { Component, ErrorInfo, ReactNode } from "react";
 import { Button } from "@/hrms/components/ui/button";
 import { AlertTriangle } from "lucide-react";
+import { tr } from "@/lib/i18nText";
 
 interface Props {
   children?: ReactNode;
@@ -34,10 +35,9 @@ export class ErrorBoundary extends Component<Props, State> {
       return (
         <div className="flex flex-col items-center justify-center min-h-[400px] p-8 text-center bg-background rounded-lg border shadow-sm">
           <AlertTriangle className="h-12 w-12 text-destructive mb-4" />
-          <h2 className="text-2xl font-semibold mb-2">Something went wrong</h2>
+          <h2 className="text-2xl font-semibold mb-2">{tr("Something went wrong")}</h2>
           <p className="text-muted-foreground mb-6 max-w-md">
-            An unexpected error occurred while rendering this component. The
-            development team has been notified.
+            {tr("An unexpected error occurred while rendering this component. The development team has been notified.")}
           </p>
           <div className="flex gap-4">
             <Button
@@ -47,7 +47,7 @@ export class ErrorBoundary extends Component<Props, State> {
               }}
               variant="default"
             >
-              Refresh Page
+              {tr("Refresh Page")}
             </Button>
             <Button
               onClick={() => {
@@ -56,7 +56,7 @@ export class ErrorBoundary extends Component<Props, State> {
               }}
               variant="outline"
             >
-              Go to Dashboard
+              {tr("Go to Dashboard")}
             </Button>
           </div>
           {process.env.NODE_ENV === "development" && this.state.error && (

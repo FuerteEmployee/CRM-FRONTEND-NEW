@@ -23,6 +23,7 @@ import {
   SocialPlatform,
   formatDateTime,
 } from "@/components/social/SocialShared";
+import { tr } from "@/lib/i18nText";
 
 const CONNECT_CARDS: { platform: SocialPlatform; title: string; subtitle: string }[] = [
   { platform: "facebook", title: "Facebook Pages", subtitle: "Read-only page posts, comments & page insights" },
@@ -59,10 +60,10 @@ function AccountStatusDialog({ account, onClose }: { account: any | null; onClos
   const syncMutation = useMutation({
     mutationFn: () => socialService.triggerManualSync({ accountId: account?._id, syncType: "full" }),
     onSuccess: () => {
-      toast({ title: "Synchronization completed" });
+      toast({ title: tr("Synchronization completed") });
       queryClient.invalidateQueries({ queryKey: ["social-accounts"] });
     },
-    onError: (err: any) => toast({ title: "Sync failed", description: err.message, variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Sync failed"), description: err.message, variant: "destructive" }),
   });
   if (!account) return null;
   const webhook = account.metadata?.webhook;
@@ -75,7 +76,7 @@ function AccountStatusDialog({ account, onClose }: { account: any | null; onClos
             <SocialAccountAvatar platform={account.platform} src={account.profileImage} name={account.accountName} size={32} />
             <span className="break-all">{account.accountName}</span>
           </DialogTitle>
-          <DialogDescription>Live status of this connected account.</DialogDescription>
+          <DialogDescription>{tr("Live status of this connected account.")}</DialogDescription>
         </DialogHeader>
         <div>
           <Row label="Status">
@@ -93,11 +94,11 @@ function AccountStatusDialog({ account, onClose }: { account: any | null; onClos
           {account.platform === "facebook" && (
             <Row label="Live updates">
               {!webhook ? (
-                <span className="text-muted-foreground">Not checked yet (reconnect to set up)</span>
+                <span className="text-muted-foreground">{tr("Not checked yet (reconnect to set up)")}</span>
               ) : webhook.subscribed ? (
-                <span className="text-emerald-700">On: new posts and comments arrive live</span>
+                <span className="text-emerald-700">{tr("On: new posts and comments arrive live")}</span>
               ) : (
-                <span className="text-destructive">Off: {webhook.error || "subscription failed"}. Hourly sync still runs.</span>
+                <span className="text-destructive">{tr("Off:")} {webhook.error || "subscription failed"}{tr(". Hourly sync still runs.")}</span>
               )}
             </Row>
           )}
@@ -113,12 +114,12 @@ function AccountStatusDialog({ account, onClose }: { account: any | null; onClos
           )}
         </div>
         <div className="flex flex-wrap justify-end gap-2 pt-2">
-          <Button variant="outline" size="sm" onClick={() => navigate("/admin/social/posts")}>View posts</Button>
-          <Button variant="outline" size="sm" onClick={() => navigate("/admin/social/sync")}>Sync history</Button>
+          <Button variant="outline" size="sm" onClick={() => navigate("/admin/social/posts")}>{tr("View posts")}</Button>
+          <Button variant="outline" size="sm" onClick={() => navigate("/admin/social/sync")}>{tr("Sync history")}</Button>
           {canSync && account.connectionStatus === "connected" && (
             <Button size="sm" disabled={syncMutation.isPending} onClick={() => syncMutation.mutate()}>
               {syncMutation.isPending ? <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5 mr-1" />}
-              Sync now
+              {tr("Sync now")}
             </Button>
           )}
         </div>
@@ -137,11 +138,11 @@ export default function SocialAccounts() {
     const connected = searchParams.get("connected");
     const err = searchParams.get("error");
     if (connected) {
-      toast({ title: `${connected} connected`, description: "Initial monitoring sync has started." });
+      toast({ title: `${connected} connected`, description: tr("Initial monitoring sync has started.") });
       setSearchParams({}, { replace: true });
       queryClient.invalidateQueries({ queryKey: ["social-accounts"] });
     } else if (err) {
-      toast({ title: "OAuth connection failed", description: err, variant: "destructive" });
+      toast({ title: tr("OAuth connection failed"), description: err, variant: "destructive" });
       setSearchParams({}, { replace: true });
     }
   }, [searchParams, setSearchParams, toast, queryClient]);
@@ -163,18 +164,18 @@ export default function SocialAccounts() {
       }
     },
     onError: (err: any) => {
-      toast({ title: "Cannot start OAuth", description: err.message, variant: "destructive" });
+      toast({ title: tr("Cannot start OAuth"), description: err.message, variant: "destructive" });
     },
   });
 
   const disconnectMutation = useMutation({
     mutationFn: (id: string) => socialService.disconnectAccount(id),
     onSuccess: () => {
-      toast({ title: "Account disconnected" });
+      toast({ title: tr("Account disconnected") });
       queryClient.invalidateQueries({ queryKey: ["social-accounts"] });
       queryClient.invalidateQueries({ queryKey: ["social-accounts-status"] });
     },
-    onError: (err: any) => toast({ title: "Disconnect failed", description: err.message, variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Disconnect failed"), description: err.message, variant: "destructive" }),
   });
 
   const platformConfigMap = new Map<string, any>(
@@ -201,7 +202,7 @@ export default function SocialAccounts() {
         onClick={() => connectMutation.mutate(platform)}
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <PlatformLogo platform={platform} size={16} decorative />}
-        Connect {meta.label}
+        {tr("Connect")} {meta.label}
       </Button>
     );
   };
@@ -215,7 +216,7 @@ export default function SocialAccounts() {
           description="Connect read-only OAuth 2.0 accounts for monitoring. Access tokens are encrypted at rest and never exposed."
           actions={
             <div className="inline-flex items-center gap-1.5 rounded-full border bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900 px-3 py-1 text-xs text-emerald-700 dark:text-emerald-300">
-              <ShieldCheck className="h-3.5 w-3.5" /> Read-only access
+              <ShieldCheck className="h-3.5 w-3.5" /> {tr("Read-only access")}
             </div>
           }
         />
@@ -262,7 +263,7 @@ export default function SocialAccounts() {
                       {!configured && (
                         <div className="rounded-md bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 p-2 text-[11px] text-amber-800 dark:text-amber-300 flex gap-1.5">
                           <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-                          <span className="break-all">Missing server env: {(cfg?.missingConfig || []).join(", ")}</span>
+                          <span className="break-all">{tr("Missing server env:")} {(cfg?.missingConfig || []).join(", ")}</span>
                         </div>
                       )}
                       {connectButton(card.platform, { full: true, variant: "default" })}
@@ -276,8 +277,8 @@ export default function SocialAccounts() {
 
         <Card className="shadow-sm">
           <CardHeader>
-            <CardTitle className="text-base">Authorized Accounts</CardTitle>
-            <CardDescription>Handle expired or revoked tokens by reconnecting via OAuth 2.0</CardDescription>
+            <CardTitle className="text-base">{tr("Authorized Accounts")}</CardTitle>
+            <CardDescription>{tr("Handle expired or revoked tokens by reconnecting via OAuth 2.0")}</CardDescription>
           </CardHeader>
           <CardContent>
             {accountsQuery.isError ? (
@@ -323,7 +324,7 @@ export default function SocialAccounts() {
                             <button
                               type="button"
                               className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring hover:opacity-80"
-                              title="View live status"
+                              title={tr("View live status")}
                               aria-label={`View live status of ${acc.accountName}`}
                               onClick={() => setStatusAccount(acc)}
                             >
@@ -331,9 +332,9 @@ export default function SocialAccounts() {
                             </button>
                           </div>
                           <div className="text-xs text-muted-foreground mt-1 flex flex-wrap gap-x-3 gap-y-1">
-                            <span className="break-all">Account ID: {acc.accountId}</span>
-                            <span>Last sync: {formatDateTime(acc.lastSyncedAt)}</span>
-                            {acc.tokenHint && <span className="font-mono">Token: {acc.tokenHint}</span>}
+                            <span className="break-all">{tr("Account ID:")} {acc.accountId}</span>
+                            <span>{tr("Last sync:")} {formatDateTime(acc.lastSyncedAt)}</span>
+                            {acc.tokenHint && <span className="font-mono">{tr("Token:")} {acc.tokenHint}</span>}
                           </div>
                           {acc.statusMessage && (
                             <p className="text-xs text-destructive mt-1">{acc.statusMessage}</p>
@@ -347,17 +348,17 @@ export default function SocialAccounts() {
                             variant="outline"
                             onClick={() => connectMutation.mutate(acc.platform)}
                           >
-                            <RefreshCw className="h-3.5 w-3.5 mr-1" /> Reconnect
+                            <RefreshCw className="h-3.5 w-3.5 mr-1" /> {tr("Reconnect")}
                           </Button>
                         ) : (
                           <button
                             type="button"
                             className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring hover:opacity-80"
-                            title="View live status"
+                            title={tr("View live status")}
                             onClick={() => setStatusAccount(acc)}
                           >
                             <Badge variant="outline" className="text-emerald-700 border-emerald-200 gap-1 cursor-pointer">
-                              <CheckCircle2 className="h-3 w-3" /> Active
+                              <CheckCircle2 className="h-3 w-3" /> {tr("Active")}
                             </Badge>
                           </button>
                         )}
@@ -368,7 +369,7 @@ export default function SocialAccounts() {
                           disabled={disconnectMutation.isPending}
                           onClick={() => disconnectMutation.mutate(acc._id)}
                         >
-                          <Trash2 className="h-4 w-4 mr-1" /> Disconnect
+                          <Trash2 className="h-4 w-4 mr-1" /> {tr("Disconnect")}
                         </Button>
                       </div>
                     </div>

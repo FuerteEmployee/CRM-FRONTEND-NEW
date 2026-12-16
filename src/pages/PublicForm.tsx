@@ -17,6 +17,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
+import { tr } from "@/lib/i18nText";
 
 export default function PublicForm() {
   const { id } = useParams();
@@ -63,7 +64,7 @@ export default function PublicForm() {
   if (error || !form) {
     return (
       <div className="flex items-center justify-center min-h-screen text-muted-foreground font-medium">
-        Form not found or has been disabled.
+        {tr("Form not found or has been disabled.")}
       </div>
     );
   }
@@ -127,7 +128,7 @@ export default function PublicForm() {
         <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-6 shadow-sm">
           <CheckCircle2 className="h-10 w-10" />
         </div>
-        <h2 className="text-2xl font-bold text-foreground mb-2">Thank you!</h2>
+        <h2 className="text-2xl font-bold text-foreground mb-2">{tr("Thank you!")}</h2>
         <p className="text-foreground max-w-md whitespace-pre-wrap">
           {form.submission.message ||
             "Your estimate request has been submitted successfully."}
@@ -137,7 +138,7 @@ export default function PublicForm() {
           variant="outline"
           onClick={() => window.location.reload()}
         >
-          Reload Form
+          {tr("Reload Form")}
         </Button>
       </div>
     );

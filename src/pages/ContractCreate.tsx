@@ -28,6 +28,7 @@ import { customerService } from "@/api/services/customer.service";
 import { ArrowLeft, Save, HelpCircle, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCurrency } from "@/context/CurrencyContext";
+import { tr } from "@/lib/i18nText";
 
 const ContractCreate = () => {
   const { id } = useParams();
@@ -64,7 +65,7 @@ const ContractCreate = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["contracts"] });
       queryClient.invalidateQueries({ queryKey: ["customerContracts"] });
-      toast({ title: "Success", description: `Contract ${isEditing ? 'updated' : 'created'} successfully.` });
+      toast({ title: tr("Success"), description: `Contract ${isEditing ? 'updated' : 'created'} successfully.` });
       
       if (clientIdFromUrl) {
         navigate(`/admin/customers/${clientIdFromUrl}?tab=contracts`);
@@ -73,7 +74,7 @@ const ContractCreate = () => {
       }
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: error.message, variant: "destructive" });
     }
   });
 
@@ -92,7 +93,7 @@ const ContractCreate = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.client || !formData.subject || !formData.datestart) {
-      toast({ title: "Error", description: "Please fill all required fields.", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Please fill all required fields."), variant: "destructive" });
       return;
     }
     mutation.mutate(formData);
@@ -122,7 +123,7 @@ const ContractCreate = () => {
               {isEditing ? "Edit Contract" : "New Contract"}
             </h1>
             <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest mt-0.5 italic">
-              Legal agreement configuration
+              {tr("Legal agreement configuration")}
             </p>
           </div>
         </div>
@@ -142,7 +143,7 @@ const ContractCreate = () => {
                     className="rounded-md border-slate-300 h-5 w-5 data-[state=checked]:bg-rose-500 data-[state=checked]:border-rose-500"
                   />
                   <div className="flex items-center gap-2">
-                    <label htmlFor="trash" className="text-xs font-black text-slate-600 uppercase tracking-widest cursor-pointer">Trash</label>
+                    <label htmlFor="trash" className="text-xs font-black text-slate-600 uppercase tracking-widest cursor-pointer">{tr("Trash")}</label>
                     <TooltipProvider>
                       <Tooltip>
                         <TooltipTrigger asChild>
@@ -150,7 +151,7 @@ const ContractCreate = () => {
                         </TooltipTrigger>
                         <TooltipContent className="p-3 rounded-none bg-slate-900 text-white border-none shadow-2xl">
                           <p className="text-[10px] font-bold leading-relaxed">
-                            If you add contract to trash, won't be shown on client side, won't be included in chart and other stats and also by default won't be shown when you will list all contracts.
+                            {tr("If you add contract to trash, won't be shown on client side, won't be included in chart and other stats and also by default won't be shown when you will list all contracts.")}
                           </p>
                         </TooltipContent>
                       </Tooltip>
@@ -166,7 +167,7 @@ const ContractCreate = () => {
                     onCheckedChange={(checked) => setFormData((p: any) => ({ ...p, not_visible_to_client: checked }))}
                     className="rounded-md border-slate-300 h-5 w-5"
                   />
-                  <label htmlFor="hide-customer" className="text-xs font-black text-slate-600 uppercase tracking-widest cursor-pointer">Hide from customer</label>
+                  <label htmlFor="hide-customer" className="text-xs font-black text-slate-600 uppercase tracking-widest cursor-pointer">{tr("Hide from customer")}</label>
                 </div>
               </div>
 
@@ -175,12 +176,12 @@ const ContractCreate = () => {
                 
                 {/* Customer */}
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">* Customer</Label>
+                  <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">{tr("* Customer")}</Label>
                   <SearchableSelect 
                     options={customers.map((c: any) => ({ value: c._id, label: c.company }))} 
                     value={formData.client} 
                     onValueChange={(val) => handleSelectChange("client", val)} 
-                    placeholder="Select customer..." 
+                    placeholder={tr("Select customer...")} 
                     className="rounded-xl h-11 text-xs border-slate-200"
                   />
                 </div>
@@ -188,21 +189,21 @@ const ContractCreate = () => {
                 {/* Subject */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between ml-1">
-                    <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500">* Subject</Label>
+                    <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500">{tr("* Subject")}</Label>
                     <TooltipProvider>
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <Info className="h-3.5 w-3.5 text-primary cursor-help" />
                         </TooltipTrigger>
                         <TooltipContent className="rounded-none bg-primary text-white border-none p-2 px-3">
-                          <p className="text-[9px] font-bold">Subject is also visible to customer</p>
+                          <p className="text-[9px] font-bold">{tr("Subject is also visible to customer")}</p>
                         </TooltipContent>
                       </Tooltip>
                     </TooltipProvider>
                   </div>
                   <Input 
                     name="subject" 
-                    placeholder="e.g. Annual Maintenance Contract" 
+                    placeholder={tr("e.g. Annual Maintenance Contract")} 
                     value={formData.subject} 
                     onChange={handleInputChange} 
                     className="rounded-xl h-11 text-xs font-medium"
@@ -211,7 +212,7 @@ const ContractCreate = () => {
 
                 {/* Contract Value */}
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">Contract Value</Label>
+                  <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">{tr("Contract Value")}</Label>
                   <div className="relative">
                     <span className="absolute left-4 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">{symbol}</span>
                     <Input 
@@ -227,23 +228,23 @@ const ContractCreate = () => {
 
                 {/* Contract Type */}
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">Contract Type</Label>
+                  <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">{tr("Contract Type")}</Label>
                   <Select value={formData.contract_type} onValueChange={(val) => handleSelectChange("contract_type", val)}>
                     <SelectTrigger className="rounded-xl h-11 text-xs border-slate-200">
-                      <SelectValue placeholder="Select type" />
+                      <SelectValue placeholder={tr("Select type")} />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl">
-                      <SelectItem value="fixed_price" className="text-xs">Fixed Price</SelectItem>
-                      <SelectItem value="hourly" className="text-xs">Hourly</SelectItem>
-                      <SelectItem value="retainer" className="text-xs">Retainer</SelectItem>
-                      <SelectItem value="milestone" className="text-xs">Milestone</SelectItem>
+                      <SelectItem value="fixed_price" className="text-xs">{tr("Fixed Price")}</SelectItem>
+                      <SelectItem value="hourly" className="text-xs">{tr("Hourly")}</SelectItem>
+                      <SelectItem value="retainer" className="text-xs">{tr("Retainer")}</SelectItem>
+                      <SelectItem value="milestone" className="text-xs">{tr("Milestone")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 {/* Start Date */}
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">* Start Date</Label>
+                  <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">{tr("* Start Date")}</Label>
                   <Input 
                     type="date" 
                     name="datestart" 
@@ -255,7 +256,7 @@ const ContractCreate = () => {
 
                 {/* End Date */}
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">End Date</Label>
+                  <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">{tr("End Date")}</Label>
                   <Input 
                     type="date" 
                     name="dateend" 
@@ -268,10 +269,10 @@ const ContractCreate = () => {
 
               {/* Description (Full Width) */}
               <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">Description</Label>
+                <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">{tr("Description")}</Label>
                 <Textarea 
                   name="description" 
-                  placeholder="Contract terms, conditions, and scope..." 
+                  placeholder={tr("Contract terms, conditions, and scope...")} 
                   rows={5} 
                   value={formData.description} 
                   onChange={handleInputChange} 

@@ -19,6 +19,7 @@ import {
   bankAccountNoError, daysOnBlur, emailError, gstinError, ifscError, logoUrlError, marginPctError, nameError, phoneError, poPrefixError,
   proformaPrefixError, stateError, validDaysError, waLanguageError, waTemplateNameError,
 } from "./poValidation";
+import { tr } from "@/lib/i18nText";
 
 // PO Settings (round 28): the company's own details for the PO / proforma
 // PDFs (Q4 — prefilled from the CRM company profile until saved), PO numbers
@@ -148,9 +149,9 @@ export const PoSettingsTab = ({ settings }: { settings: any }) => {
     },
     onSuccess: (saved: any) => {
       queryClient.setQueryData(["po-settings"], saved);
-      toast({ title: "PO settings saved" });
+      toast({ title: tr("PO settings saved") });
     },
-    onError: (err: any) => toast({ title: "Could not save", description: err.message, variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Could not save"), description: err.message, variant: "destructive" }),
   });
 
   if (!form) return null;
@@ -201,13 +202,13 @@ export const PoSettingsTab = ({ settings }: { settings: any }) => {
 
   return (
     <div className="space-y-5">
-      {!canEdit && <p className="text-sm text-muted-foreground">Only an admin can change PO settings.</p>}
+      {!canEdit && <p className="text-sm text-muted-foreground">{tr("Only an admin can change PO settings.")}</p>}
 
       <Card>
-        <CardHeader><CardTitle className="text-base">Company details for PO and proforma</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-base">{tr("Company details for PO and proforma")}</CardTitle></CardHeader>
         <CardContent className="space-y-4">
           {form.company?.prefilled && (
-            <p className="text-xs text-amber-700">Filled in from your company profile (Setup › Settings). Check them and press Save — the PDFs print only what is here.</p>
+            <p className="text-xs text-amber-700">{tr("Filled in from your company profile (Setup › Settings). Check them and press Save — the PDFs print only what is here.")}</p>
           )}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {COMPANY_FIELDS.map(([k, label, wide]) => (
@@ -240,22 +241,22 @@ export const PoSettingsTab = ({ settings }: { settings: any }) => {
           </div>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" className="gap-2" onClick={() => showPreview("po")} disabled={previewing}>
-              {previewing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Eye className="h-4 w-4" />} Preview PO PDF
+              {previewing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Eye className="h-4 w-4" />} {tr("Preview PO PDF")}
             </Button>
             <Button variant="outline" size="sm" className="gap-2" onClick={() => showPreview("proforma")} disabled={previewing}>
-              <Eye className="h-4 w-4" /> Preview proforma PDF
+              <Eye className="h-4 w-4" /> {tr("Preview proforma PDF")}
             </Button>
           </div>
-          {previewUrl && <iframe title="PDF preview" src={previewUrl} className="w-full h-[700px] rounded-md border" />}
+          {previewUrl && <iframe title={tr("PDF preview")} src={previewUrl} className="w-full h-[700px] rounded-md border" />}
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader><CardTitle className="text-base">Pricing rule (Purchase PO)</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-base">{tr("Pricing rule (Purchase PO)")}</CardTitle></CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="text-sm space-y-1">
-            <p>The selling price to the customer can only go <b>up</b> — never below the End User Price (or the Distributor Price for a customer set to "Distributor" in the PO editor).</p>
-            <p className="text-xs text-muted-foreground">Every PO goes to an approver. A raised price, a margin under the minimum, or a cost taken from the Distributor Price is shown to them.</p>
+            <p>{tr("The selling price to the customer can only go")} <b>up</b> {tr("— never below the End User Price (or the Distributor Price for a customer set to \"Distributor\" in the PO editor).")}</p>
+            <p className="text-xs text-muted-foreground">{tr("Every PO goes to an approver. A raised price, a margin under the minimum, or a cost taken from the Distributor Price is shown to them.")}</p>
           </div>
           <Field label="Minimum margin % (shown to the approver)" hint="0 to 100. Empty = no check" error={canEdit ? marginPctError(r.min_margin_pct) : ""}>
             <Input type="number" min={0} max={100} value={r.min_margin_pct ?? ""} disabled={disabled}
@@ -265,10 +266,10 @@ export const PoSettingsTab = ({ settings }: { settings: any }) => {
       </Card>
 
       <Card>
-        <CardHeader><CardTitle className="text-base">PO numbers</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-base">{tr("PO numbers")}</CardTitle></CardHeader>
         <CardContent className="space-y-3">
           <p className="text-xs text-muted-foreground">
-            A PO number looks like <b>{form.divisions?.[0]?.purchase_prefix || "DA"}/07/{fy}</b> — prefix / running number / financial year. The running number starts again every 1 April.
+            {tr("A PO number looks like")} <b>{form.divisions?.[0]?.purchase_prefix || "DA"}/07/{fy}</b> {tr("— prefix / running number / financial year. The running number starts again every 1 April.")}
           </p>
           {form.divisions.map((d: any, i: number) => (
             <div key={i} className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto_auto] gap-3 items-end">
@@ -278,7 +279,7 @@ export const PoSettingsTab = ({ settings }: { settings: any }) => {
               </Field>
               <div className="flex items-center gap-2 h-10">
                 <Switch checked={d.active !== false} disabled={disabled} onCheckedChange={(on) => set(`divisions.${i}.active`, on)} />
-                <span className="text-xs">Active</span>
+                <span className="text-xs">{tr("Active")}</span>
               </div>
               <Button variant="ghost" size="icon" aria-label={`Remove division ${d.name}`} disabled={disabled || form.divisions.length <= 1}
                 onClick={() => set("divisions", form.divisions.filter((_: any, idx: number) => idx !== i))}>
@@ -288,13 +289,13 @@ export const PoSettingsTab = ({ settings }: { settings: any }) => {
           ))}
           <Button variant="outline" size="sm" className="gap-2" disabled={disabled}
             onClick={() => set("divisions", [...form.divisions, { key: "", name: "", purchase_prefix: "", sales_prefix: "", active: true }])}>
-            <Plus className="h-4 w-4" /> Add division
+            <Plus className="h-4 w-4" /> {tr("Add division")}
           </Button>
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader><CardTitle className="text-base">Supplier (printed on every Purchase PO)</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-base">{tr("Supplier (printed on every Purchase PO)")}</CardTitle></CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {[["name", "Name *"], ["gstin", "GSTIN"], ["state", "State"], ["phone", "Phone"], ["whatsapp", "WhatsApp number (PO PDFs go here)"], ["email", "Email"]].map(([k, label]) => (
             <Field key={k} label={label} error={canEdit ? supplierError(k, form.supplier?.[k] || "") : ""}><Input value={form.supplier?.[k] || ""} disabled={disabled} onChange={(e) => set(`supplier.${k}`, e.target.value)} /></Field>
@@ -306,13 +307,13 @@ export const PoSettingsTab = ({ settings }: { settings: any }) => {
       </Card>
 
       <Card>
-        <CardHeader><CardTitle className="text-base">Proforma invoices</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-base">{tr("Proforma invoices")}</CardTitle></CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <Field label="Number prefix" hint={`Numbers look like ${form.proforma?.prefix || ""}0197 and start again every 1 April.`} error={canEdit ? proformaPrefixError(form.proforma?.prefix) : ""}>
             <Input value={form.proforma?.prefix || ""} disabled={disabled} onChange={(e) => set("proforma.prefix", e.target.value)} />
           </Field>
           <Field label="Valid for (days) *" hint="1 to 365" error={canEdit ? daysError : ""}>
-            <Input inputMode="numeric" aria-label="Valid for (days)" value={daysText} disabled={disabled}
+            <Input inputMode="numeric" aria-label={tr("Valid for (days)")} value={daysText} disabled={disabled}
               onChange={(e) => setDaysText(e.target.value)}
               onBlur={() => { const v = daysOnBlur(daysText); setDaysText(String(v)); set("proforma.valid_days", v); }} />
           </Field>
@@ -320,15 +321,15 @@ export const PoSettingsTab = ({ settings }: { settings: any }) => {
       </Card>
 
       <Card>
-        <CardHeader><CardTitle className="text-base">PO Items</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-base">{tr("PO Items")}</CardTitle></CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <Field label="Default series" hint="PO Items and the PO editor's item picker open on this series. A series with no items falls back to All series.">
             <Select value={form.default_series ? form.default_series : "__all__"} disabled={disabled} onValueChange={(v) => set("default_series", v === "__all__" ? "" : v)}>
-              <SelectTrigger aria-label="Default series"><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label={tr("Default series")}><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="__all__">All series</SelectItem>
+                <SelectItem value="__all__">{tr("All series")}</SelectItem>
                 {form.default_series && !seriesList.some((s) => s.name === form.default_series) && (
-                  <SelectItem value={form.default_series}>{form.default_series} (no items yet)</SelectItem>
+                  <SelectItem value={form.default_series}>{form.default_series} {tr("(no items yet)")}</SelectItem>
                 )}
                 {seriesList.map((s) => <SelectItem key={s.name} value={s.name}>{s.name} ({s.count})</SelectItem>)}
               </SelectContent>
@@ -338,7 +339,7 @@ export const PoSettingsTab = ({ settings }: { settings: any }) => {
       </Card>
 
       <Card>
-        <CardHeader><CardTitle className="text-base">WhatsApp template (outside the 24-hour window)</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-base">{tr("WhatsApp template (outside the 24-hour window)")}</CardTitle></CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <Field label="Template name" hint="A Meta-approved template with a DOCUMENT header." error={canEdit ? waTemplateNameError(form.whatsapp?.template_name) : ""}>
             <Input value={form.whatsapp?.template_name || ""} disabled={disabled} onChange={(e) => set("whatsapp.template_name", e.target.value)} />
@@ -357,9 +358,9 @@ export const PoSettingsTab = ({ settings }: { settings: any }) => {
         <div className="flex justify-end">
           <div className="flex flex-col items-end gap-1">
             <Button className="gap-2" disabled={saveMutation.isPending || formErrors.length > 0} onClick={() => saveMutation.mutate()}>
-              {saveMutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />} Save PO settings
+              {saveMutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />} {tr("Save PO settings")}
             </Button>
-            {formErrors.length > 0 && <p className="text-[11px] text-red-700">Fix the fields marked in red first ({formErrors.length}).</p>}
+            {formErrors.length > 0 && <p className="text-[11px] text-red-700">{tr("Fix the fields marked in red first (")}{formErrors.length}).</p>}
           </div>
         </div>
       )}

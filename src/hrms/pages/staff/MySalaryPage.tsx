@@ -20,6 +20,7 @@ import { salaryTemplateService } from "@/hrms/services/salaryTemplateService";
 import { toast } from "@/hrms/hooks/use-toast";
 import { cn } from "@/hrms/lib/utils";
 import SalarySlipViewer from "@/hrms/components/payroll/SalarySlipViewer";
+import { tr } from "@/lib/i18nText";
 
 const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June",
@@ -49,7 +50,7 @@ const MySalaryPage = () => {
         const data = await employeeService.getMyPayroll();
         setRecords(Array.isArray(data) ? data : []);
       } catch (err: any) {
-        toast({ title: "Failed to load salary history", description: err.message, variant: "destructive" });
+        toast({ title: tr("Failed to load salary history"), description: err.message, variant: "destructive" });
       } finally {
         setIsLoading(false);
       }
@@ -63,14 +64,14 @@ const MySalaryPage = () => {
       <div>
         <div className="flex items-center gap-2 text-muted-foreground mb-1">
           <LayoutDashboard className="h-4 w-4" />
-          <span className="text-xs font-semibold uppercase tracking-wider">Staff Portal</span>
+          <span className="text-xs font-semibold uppercase tracking-wider">{tr("Staff Portal")}</span>
           <span className="text-xs">/</span>
-          <span className="text-xs font-semibold uppercase tracking-wider text-foreground">My Salary</span>
+          <span className="text-xs font-semibold uppercase tracking-wider text-foreground">{tr("My Salary")}</span>
         </div>
         <h1 className="text-2xl font-bold tracking-tight text-foreground">
-          Salary <span className="text-primary">History</span>
+          {tr("Salary")} <span className="text-primary">{tr("History")}</span>
         </h1>
-        <p className="text-muted-foreground text-xs mt-0.5">View and download your monthly salary slips.</p>
+        <p className="text-muted-foreground text-xs mt-0.5">{tr("View and download your monthly salary slips.")}</p>
       </div>
 
       {latest && (
@@ -82,7 +83,7 @@ const MySalaryPage = () => {
               </div>
               <div>
                 <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest leading-none mb-1">
-                  Latest Net Pay — {MONTH_NAMES[latest.month - 1]} {latest.year}
+                  {tr("Latest Net Pay —")} {MONTH_NAMES[latest.month - 1]} {latest.year}
                 </p>
                 <p className="text-2xl font-black text-foreground">{INR(latest.netSalary)}</p>
               </div>
@@ -96,8 +97,8 @@ const MySalaryPage = () => {
 
       <Card className="glass-deep border-0">
         <CardHeader className="pb-2">
-          <CardTitle className="text-lg font-bold">Salary Slips</CardTitle>
-          <CardDescription className="text-xs">All months your salary has been processed for</CardDescription>
+          <CardTitle className="text-lg font-bold">{tr("Salary Slips")}</CardTitle>
+          <CardDescription className="text-xs">{tr("All months your salary has been processed for")}</CardDescription>
         </CardHeader>
         <CardContent className="p-0">
           <div className="divide-y divide-border/20">
@@ -123,7 +124,7 @@ const MySalaryPage = () => {
                         {MONTH_NAMES[rec.month - 1]} {rec.year}
                       </p>
                       <p className="text-xs text-muted-foreground font-medium">
-                        {rec.presentDays ?? 0} present days · Net {INR(rec.netSalary)}
+                        {rec.presentDays ?? 0} {tr("present days · Net")} {INR(rec.netSalary)}
                       </p>
                     </div>
                   </div>
@@ -137,7 +138,7 @@ const MySalaryPage = () => {
                       className="rounded-xl font-bold text-xs gap-1.5"
                       onClick={() => setViewingSlipId(rec._id)}
                     >
-                      <Eye className="h-3.5 w-3.5" /> View Slip
+                      <Eye className="h-3.5 w-3.5" /> {tr("View Slip")}
                     </Button>
                   </div>
                 </div>
@@ -145,8 +146,8 @@ const MySalaryPage = () => {
             ) : (
               <div className="p-20 text-center text-muted-foreground">
                 <Landmark className="h-16 w-16 mx-auto mb-4 opacity-5" />
-                <p className="text-sm font-bold">No salary slips yet.</p>
-                <p className="text-xs mt-1">Your payslips will appear here once payroll is processed.</p>
+                <p className="text-sm font-bold">{tr("No salary slips yet.")}</p>
+                <p className="text-xs mt-1">{tr("Your payslips will appear here once payroll is processed.")}</p>
               </div>
             )}
           </div>

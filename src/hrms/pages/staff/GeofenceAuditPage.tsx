@@ -14,6 +14,7 @@ import {
     Ruler,
     Radio,
 } from "lucide-react";
+import { tr } from "@/lib/i18nText";
 
 const PAGE_LIMIT = 25;
 
@@ -44,7 +45,7 @@ export default function GeofenceAuditPage() {
             setLogs(result.data);
             setTotal(result.total);
         } catch {
-            toast({ title: "Error", description: "Failed to load geofence audit logs", variant: "destructive" });
+            toast({ title: tr("Error"), description: tr("Failed to load geofence audit logs"), variant: "destructive" });
         } finally {
             setIsLoading(false);
         }
@@ -92,7 +93,7 @@ export default function GeofenceAuditPage() {
                     disabled={isLoading}
                 >
                     <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
-                    Refresh
+                    {tr("Refresh")}
                 </Button>
             </div>
 
@@ -102,7 +103,7 @@ export default function GeofenceAuditPage() {
                         <ShieldAlert className="h-5 w-5" />
                     </div>
                     <div>
-                        <h2 className="text-xl font-bold tracking-tight text-slate-800">Auto Punch-Out Events</h2>
+                        <h2 className="text-xl font-bold tracking-tight text-slate-800">{tr("Auto Punch-Out Events")}</h2>
                         <p className="text-[10px] font-bold text-slate-400 tracking-widest uppercase mt-0.5">
                             {total > 0 ? `${total} total entries` : "No entries found"}
                         </p>
@@ -157,7 +158,7 @@ export default function GeofenceAuditPage() {
                                     <Ruler className="h-3.5 w-3.5 text-slate-400" />
                                     {row.distanceM != null ? `${Math.round(row.distanceM)}m` : "—"}
                                     {row.radiusM != null && (
-                                        <span className="text-xs text-slate-400">(limit {row.radiusM}m)</span>
+                                        <span className="text-xs text-slate-400">{tr("(limit")} {row.radiusM}m)</span>
                                     )}
                                 </div>
                             ),
@@ -166,7 +167,7 @@ export default function GeofenceAuditPage() {
                             header: "Fixes / Window",
                             accessorKey: (row) => (
                                 <span className="text-slate-600 text-sm">
-                                    {row.fixesInWindow ?? "—"} fixes over {row.windowMin ?? "—"} min
+                                    {row.fixesInWindow ?? "—"} {tr("fixes over")} {row.windowMin ?? "—"} min
                                 </span>
                             ),
                         },

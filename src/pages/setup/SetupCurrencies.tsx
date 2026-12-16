@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/select";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useCurrency } from "@/context/CurrencyContext";
+import { tr } from "@/lib/i18nText";
 
 interface Currency {
   _id: string;
@@ -64,24 +65,24 @@ export default function SetupCurrencies() {
     mutationFn: (items: string[]) => financeService.bulkCreateCurrency({ items }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["currencies"] });
-      toast({ title: "Success", description: "Bulk create successful" });
+      toast({ title: tr("Success"), description: tr("Bulk create successful") });
       setIsBulkModalOpen(false);
       setBulkNames("");
     },
-    onError: () => toast({ title: "Error", variant: "destructive", description: "Failed to bulk create" }),
+    onError: () => toast({ title: tr("Error"), variant: "destructive", description: tr("Failed to bulk create") }),
   });
   const createMutation = useMutation({
     mutationFn: (data: any) => financeService.createCurrency(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["currencies"] });
       refetchCurrency();
-      toast({ title: "Success", description: "Currency created successfully" });
+      toast({ title: tr("Success"), description: tr("Currency created successfully") });
       setIsOpen(false);
     },
     onError: (error: any) => {
       const isDuplicate = error.message?.includes("E11000") || error.message?.includes("duplicate key");
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: isDuplicate
           ? `Currency "${formData.name}" already exists. Use the Edit button to update it instead.`
           : error.message,
@@ -96,12 +97,12 @@ export default function SetupCurrencies() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["currencies"] });
       refetchCurrency();
-      toast({ title: "Success", description: "Currency updated successfully" });
+      toast({ title: tr("Success"), description: tr("Currency updated successfully") });
       setIsOpen(false);
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -112,11 +113,11 @@ export default function SetupCurrencies() {
     mutationFn: (id: string) => financeService.deleteCurrency(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["currencies"] });
-      toast({ title: "Success", description: "Currency deleted successfully" });
+      toast({ title: tr("Success"), description: tr("Currency deleted successfully") });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -129,10 +130,10 @@ export default function SetupCurrencies() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["currencies"] });
-      toast({ title: "Deleted", description: "Selected items deleted successfully." });
+      toast({ title: tr("Deleted"), description: tr("Selected items deleted successfully.") });
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: error.message, variant: "destructive" });
     },
   });
 
@@ -171,8 +172,8 @@ export default function SetupCurrencies() {
   const handleSave = () => {
     if (!formData.name || !formData.symbol) {
       toast({
-        title: "Error",
-        description: "Currency Code and Symbol are required",
+        title: tr("Error"),
+        description: tr("Currency Code and Symbol are required"),
         variant: "destructive",
       });
       return;
@@ -195,7 +196,7 @@ export default function SetupCurrencies() {
 
   const handleBulkSave = () => {
     if (!bulkNames.trim()) {
-      toast({ title: "Error", variant: "destructive", description: "Please enter at least one item" });
+      toast({ title: tr("Error"), variant: "destructive", description: tr("Please enter at least one item") });
       return;
     }
     const names = bulkNames.split(/[\n,]+/).map(n => n.trim()).filter(n => n);
@@ -218,7 +219,7 @@ export default function SetupCurrencies() {
               className="flex items-center gap-2 h-11 px-6 rounded-xl border-border hover:border-primary/50 hover:bg-primary/5 text-muted-foreground hover:text-primary transition-all duration-200 font-black text-[10px] uppercase tracking-widest"
             >
               <Zap className="h-4 w-4" />
-              Bulk Actions
+              {tr("Bulk Actions")}
             </Button>
           )
         }
@@ -251,7 +252,7 @@ export default function SetupCurrencies() {
                 <div className="font-bold text-foreground">{row.name}</div>
                 {row.isdefault && (
                   <div className="text-[11px] text-muted-foreground font-bold mt-0.5 uppercase tracking-wider">
-                    Base Currency
+                    {tr("Base Currency")}
                   </div>
                 )}
               </div>
@@ -282,14 +283,14 @@ export default function SetupCurrencies() {
             <div className="p-6 space-y-6">
               <div className="bg-amber-50 border-l-4 border-amber-400 p-4 rounded-r-lg">
                 <p className="text-sm text-amber-800 font-medium">
-                  Make sure to enter valid currency ISO code.
+                  {tr("Make sure to enter valid currency ISO code.")}
                 </p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <Label className="text-[13px] font-bold text-slate-700 flex items-center gap-1">
-                    <span className="text-red-500">*</span> Currency Code
+                    <span className="text-red-500">*</span> {tr("Currency Code")}
                   </Label>
                   <Input
                     value={formData.name}
@@ -297,31 +298,31 @@ export default function SetupCurrencies() {
                       const value = e.target.value.toUpperCase().slice(0, 3);
                       setFormData({ ...formData, name: value });
                     }}
-                    placeholder="ISO Code"
+                    placeholder={tr("ISO Code")}
                     className="h-11 border-slate-200 focus:ring-primary/20 transition-all rounded-lg"
                   />
                   <p className="text-[11px] text-muted-foreground mt-1">
-                    Please enter no more than 3 characters (e.g., USD, EUR).
+                    {tr("Please enter no more than 3 characters (e.g., USD, EUR).")}
                   </p>
                 </div>
 
                 <div className="space-y-2">
                   <Label className="text-[13px] font-bold text-slate-700 flex items-center gap-1">
-                    <span className="text-red-500">*</span> Symbol
+                    <span className="text-red-500">*</span> {tr("Symbol")}
                   </Label>
                   <Input
                     value={formData.symbol}
                     onChange={(e) =>
                       setFormData({ ...formData, symbol: e.target.value })
                     }
-                    placeholder="Symbol"
+                    placeholder={tr("Symbol")}
                     className="h-11 border-slate-200 focus:ring-primary/20 transition-all rounded-lg"
                   />
                 </div>
 
                 <div className="space-y-2">
                   <Label className="text-[13px] font-bold text-slate-700 flex items-center gap-1">
-                    <span className="text-red-500">*</span> Decimal Separator
+                    <span className="text-red-500">*</span> {tr("Decimal Separator")}
                   </Label>
                   <Select
                     value={formData.decimal_separator}
@@ -341,7 +342,7 @@ export default function SetupCurrencies() {
 
                 <div className="space-y-2">
                   <Label className="text-[13px] font-bold text-slate-700 flex items-center gap-1">
-                    <span className="text-red-500">*</span> Thousand Separator
+                    <span className="text-red-500">*</span> {tr("Thousand Separator")}
                   </Label>
                   <Select
                     value={formData.thousand_separator}
@@ -356,7 +357,7 @@ export default function SetupCurrencies() {
                       <SelectItem value=",">,</SelectItem>
                       <SelectItem value=".">.</SelectItem>
                       <SelectItem value="'">'</SelectItem>
-                      <SelectItem value=" ">Space</SelectItem>
+                      <SelectItem value=" ">{tr("Space")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -364,7 +365,7 @@ export default function SetupCurrencies() {
 
               <div className="space-y-3">
                 <Label className="text-[13px] font-bold text-slate-700 flex items-center gap-1">
-                  <span className="text-red-500">*</span> Currency Placement
+                  <span className="text-red-500">*</span> {tr("Currency Placement")}
                 </Label>
                 <RadioGroup
                   value={formData.placement}
@@ -376,13 +377,13 @@ export default function SetupCurrencies() {
                   <div className="flex items-center space-x-2">
                     <RadioGroupItem value="before" id="before" />
                     <Label htmlFor="before" className="font-medium">
-                      Before Amount
+                      {tr("Before Amount")}
                     </Label>
                   </div>
                   <div className="flex items-center space-x-2">
                     <RadioGroupItem value="after" id="after" />
                     <Label htmlFor="after" className="font-medium">
-                      After Amount
+                      {tr("After Amount")}
                     </Label>
                   </div>
                 </RadioGroup>
@@ -396,7 +397,7 @@ export default function SetupCurrencies() {
                 onClick={() => setIsOpen(false)}
                 className="px-6 h-10 border-slate-200 hover:bg-slate-100 text-foreground font-semibold rounded-lg transition-all"
               >
-                Close
+                {tr("Close")}
               </Button>
               <Button
                 type="submit"
@@ -423,19 +424,19 @@ export default function SetupCurrencies() {
         <DialogContent className="sm:max-w-[500px] p-0 overflow-hidden rounded-xl">
           <DialogHeader className="px-6 py-4 border-b">
             <DialogTitle className="text-lg font-semibold text-gray-800">
-              Bulk Create Currencies
+              {tr("Bulk Create Currencies")}
             </DialogTitle>
           </DialogHeader>
           <div className="p-6 space-y-4">
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-foreground">
-                <span className="text-red-500 mr-1">*</span>Item Names (comma or newline separated)
+                <span className="text-red-500 mr-1">*</span>{tr("Item Names (comma or newline separated)")}
               </label>
               <textarea
                 value={bulkNames}
                 onChange={(e) => setBulkNames(e.target.value)}
                 className="w-full min-h-[120px] p-3 border border-gray-300 rounded-md focus:ring-1 focus:ring-primary focus:outline-none text-gray-800"
-                placeholder="USD|$\nEUR|€"
+                placeholder={tr("USD|$\\nEUR|€")}
                 disabled={!can("Settings", "Edit")}
               />
             </div>
@@ -446,7 +447,7 @@ export default function SetupCurrencies() {
               onClick={() => setIsBulkModalOpen(false)}
               className="bg-white border-gray-300 text-foreground hover:bg-gray-100 px-6 h-10 font-medium"
             >
-              Close
+              {tr("Close")}
             </Button>
             <Button
               onClick={handleBulkSave}

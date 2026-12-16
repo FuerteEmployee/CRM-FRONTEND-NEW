@@ -22,6 +22,7 @@ import {
   SocialPagination,
   formatDateTime,
 } from "@/components/social/SocialShared";
+import { tr } from "@/lib/i18nText";
 
 export default function SocialPosts() {
   // Analytics drill-down links pass ?platform=&from=&to= as starting filters.
@@ -96,11 +97,11 @@ export default function SocialPosts() {
                   setPage(1);
                 }}
               >
-                <SelectTrigger className="w-full sm:w-[210px]" aria-label="Account">
-                  <SelectValue placeholder="All Accounts" />
+                <SelectTrigger className="w-full sm:w-[210px]" aria-label={tr("Account")}>
+                  <SelectValue placeholder={tr("All Accounts")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Accounts</SelectItem>
+                  <SelectItem value="all">{tr("All Accounts")}</SelectItem>
                   {accounts.map((a: any) => (
                     <SelectItem key={a._id} value={a._id}>
                       <span className="flex items-center gap-2">
@@ -112,12 +113,12 @@ export default function SocialPosts() {
                 </SelectContent>
               </Select>
               <Select value={sort} onValueChange={(v) => setSort(v as "latest" | "oldest")}>
-                <SelectTrigger className="w-full sm:w-[140px]" aria-label="Sort">
+                <SelectTrigger className="w-full sm:w-[140px]" aria-label={tr("Sort")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="latest">Latest first</SelectItem>
-                  <SelectItem value="oldest">Oldest first</SelectItem>
+                  <SelectItem value="latest">{tr("Latest first")}</SelectItem>
+                  <SelectItem value="oldest">{tr("Oldest first")}</SelectItem>
                 </SelectContent>
               </Select>
             </>
@@ -181,40 +182,40 @@ export default function SocialPosts() {
                       <span className="text-[11px] text-muted-foreground whitespace-nowrap">{formatDateTime(p.publishedAt)}</span>
                     </div>
                     <CardTitle className="text-sm font-semibold truncate pt-1">{p.accountName}</CardTitle>
-                    <p className="text-[11px] text-muted-foreground truncate">ID: {p.externalPostId}</p>
+                    <p className="text-[11px] text-muted-foreground truncate">{tr("ID:")} {p.externalPostId}</p>
                   </CardHeader>
                   <CardContent className="space-y-3">
                     <p className="text-sm text-foreground line-clamp-3 whitespace-pre-line break-words">
-                      {p.caption || <span className="italic text-muted-foreground">No caption</span>}
+                      {p.caption || <span className="italic text-muted-foreground">{tr("No caption")}</span>}
                     </p>
                     <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs rounded-md bg-muted/40 p-2.5">
                       <div className="flex items-center gap-1.5">
-                        <Heart className="h-3.5 w-3.5 text-rose-500 shrink-0" /> Likes: <MetricValue value={p.metrics?.likes} />
+                        <Heart className="h-3.5 w-3.5 text-rose-500 shrink-0" /> {tr("Likes:")} <MetricValue value={p.metrics?.likes} />
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <MessageSquare className="h-3.5 w-3.5 text-blue-500 shrink-0" /> Comments: <MetricValue value={p.metrics?.comments} />
+                        <MessageSquare className="h-3.5 w-3.5 text-blue-500 shrink-0" /> {tr("Comments:")} <MetricValue value={p.metrics?.comments} />
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <Eye className="h-3.5 w-3.5 text-emerald-600 shrink-0" /> Views: <MetricValue value={p.metrics?.views} />
+                        <Eye className="h-3.5 w-3.5 text-emerald-600 shrink-0" /> {tr("Views:")} <MetricValue value={p.metrics?.views} />
                       </div>
                       <div className="flex items-center gap-1.5">
                         <Users className="h-3.5 w-3.5 text-violet-500 shrink-0" />
                         <span>
-                          Reach: <MetricValue value={p.metrics?.reach} /> / Imp: <MetricValue value={p.metrics?.impressions} />
+                          {tr("Reach:")} <MetricValue value={p.metrics?.reach} /> {tr("/ Imp:")} <MetricValue value={p.metrics?.impressions} />
                         </span>
                       </div>
                     </div>
                   </CardContent>
                 </div>
                 <div className="px-6 pb-4 pt-3 flex items-center justify-between gap-2 border-t text-xs">
-                  <span className="text-muted-foreground truncate">Synced: {formatDateTime(p.lastSyncedAt)}</span>
+                  <span className="text-muted-foreground truncate">{tr("Synced:")} {formatDateTime(p.lastSyncedAt)}</span>
                   <div className="flex items-center gap-1 shrink-0">
                     <Button size="sm" variant="outline" onClick={() => setSelectedPostId(p._id)}>
-                      Details
+                      {tr("Details")}
                     </Button>
                     {p.permalink && (
                       <Button size="sm" variant="ghost" asChild>
-                        <a href={p.permalink} target="_blank" rel="noreferrer" aria-label="Open original post">
+                        <a href={p.permalink} target="_blank" rel="noreferrer" aria-label={tr("Open original post")}>
                           <ExternalLink className="h-3.5 w-3.5" />
                         </a>
                       </Button>
@@ -242,8 +243,8 @@ export default function SocialPosts() {
         <Dialog open={!!selectedPostId} onOpenChange={(o) => !o && setSelectedPostId(null)}>
           <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>Post Details</DialogTitle>
-              <DialogDescription>Read-only post content and the comments synced for it.</DialogDescription>
+              <DialogTitle>{tr("Post Details")}</DialogTitle>
+              <DialogDescription>{tr("Read-only post content and the comments synced for it.")}</DialogDescription>
             </DialogHeader>
             {detailQuery.isLoading ? (
               <div className="space-y-3">
@@ -264,17 +265,17 @@ export default function SocialPosts() {
                     <PlatformBadge platform={detailQuery.data.post.platform} />
                     <span className="font-semibold text-sm truncate">{detailQuery.data.post.accountName}</span>
                   </div>
-                  <Badge variant="outline">Publisher: {detailQuery.data.post.authorName || "Unknown / External"}</Badge>
+                  <Badge variant="outline">{tr("Publisher:")} {detailQuery.data.post.authorName || "Unknown / External"}</Badge>
                 </div>
                 <p className="text-sm whitespace-pre-line break-words rounded-md bg-muted/30 p-3">
                   {detailQuery.data.post.caption || "No caption"}
                 </p>
                 <div className="space-y-2">
                   <h4 className="text-sm font-semibold">
-                    Collected Comments ({detailQuery.data.comments?.length || 0})
+                    {tr("Collected Comments (")}{detailQuery.data.comments?.length || 0})
                   </h4>
                   {(detailQuery.data.comments || []).length === 0 ? (
-                    <p className="text-xs text-muted-foreground">No comments synced for this post yet.</p>
+                    <p className="text-xs text-muted-foreground">{tr("No comments synced for this post yet.")}</p>
                   ) : (
                     <div className="space-y-2 max-h-60 overflow-y-auto">
                       {detailQuery.data.comments.map((c: any) => (

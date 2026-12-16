@@ -45,6 +45,7 @@ import { format } from "date-fns";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { RichTextContent } from "@/components/shared/RichTextContent";
+import { tr } from "@/lib/i18nText";
 
 const ANNOUNCEMENT_SORT_KEYS = new Set(["name", "date"]);
 
@@ -84,7 +85,7 @@ const Announcements = () => {
     mutationFn: announcementService.deleteAnnouncement,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["announcements"] });
-      toast.success("Announcement deleted successfully");
+      toast.success(tr("Announcement deleted successfully"));
     },
     onError: (error: any) => {
       toast.error(error.message || "Failed to delete announcement");
@@ -99,7 +100,7 @@ const Announcements = () => {
 
   const handleBulkAction = async () => {
     if (selectedItems.length === 0) {
-      toast.error("No announcements selected.");
+      toast.error(tr("No announcements selected."));
       return;
     }
     setIsBulkLoading(true);
@@ -114,7 +115,7 @@ const Announcements = () => {
       setBulkActionOpen(false);
       setBulkState({ massDelete: false });
     } catch (err: any) {
-      toast.error("Failed to perform bulk action.");
+      toast.error(tr("Failed to perform bulk action."));
     } finally {
       setIsBulkLoading(false);
     }
@@ -148,15 +149,15 @@ const Announcements = () => {
         {/* Header Section */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Announcements</h1>
-            <p className="text-muted-foreground text-sm font-medium">Create and manage system-wide announcements</p>
+            <h1 className="text-2xl font-bold tracking-tight">{tr("Announcements")}</h1>
+            <p className="text-muted-foreground text-sm font-medium">{tr("Create and manage system-wide announcements")}</p>
           </div>
           <Button 
             className="rounded-xl font-black gap-2 shadow-lg shadow-primary/20 px-6 h-11 uppercase text-xs tracking-widest"
             onClick={() => navigate("/admin/announcements/new")}
           >
             <Plus className="h-4 w-4" />
-            New Announcement
+            {tr("New Announcement")}
           </Button>
         </div>
 
@@ -188,7 +189,7 @@ const Announcements = () => {
 
                 <Dialog open={bulkActionOpen} onOpenChange={(open) => {
                   if (open && selectedItems.length === 0) {
-                    toast.error("Please select at least one announcement first.");
+                    toast.error(tr("Please select at least one announcement first."));
                     return;
                   }
                   setBulkState({ massDelete: false }); // clear unsaved bulk choices on open/close
@@ -197,12 +198,12 @@ const Announcements = () => {
                   <DialogTrigger asChild>
                     <Button variant="outline" className="h-9 px-4 gap-2 rounded-lg font-bold text-xs uppercase tracking-wider hover:bg-transparent border-border/40">
                       <Zap className="h-3.5 w-3.5 text-primary" />
-                      Bulk Actions
+                      {tr("Bulk Actions")}
                     </Button>
                   </DialogTrigger>
                   <DialogContent className="max-w-md">
                     <DialogHeader>
-                      <DialogTitle>Bulk Actions</DialogTitle>
+                      <DialogTitle>{tr("Bulk Actions")}</DialogTitle>
                     </DialogHeader>
                     <div className="space-y-5 pt-4">
                       <div className="flex items-center space-x-2">
@@ -212,7 +213,7 @@ const Announcements = () => {
                           checked={bulkState.massDelete}
                           onCheckedChange={(checked) => setBulkState({...bulkState, massDelete: checked as boolean})}
                         />
-                        <Label htmlFor="massDelete" className="text-red-600 font-bold">Mass Delete</Label>
+                        <Label htmlFor="massDelete" className="text-red-600 font-bold">{tr("Mass Delete")}</Label>
                       </div>
                       <Button 
                         onClick={handleBulkAction} 
@@ -229,7 +230,7 @@ const Announcements = () => {
               <div className="flex-1 max-w-sm relative group">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                 <Input 
-                  placeholder="Search announcements..." 
+                  placeholder={tr("Search announcements...")} 
                   className="pl-10 h-9 rounded-lg border-border/40 bg-background focus-visible:ring-primary/20"
                   value={searchTerm}
                   onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
@@ -249,9 +250,9 @@ const Announcements = () => {
                         className="border-muted-foreground/30"
                       />
                     </TableHead>
-                    <TableHead {...tableSort.headProps("name")}>Name</TableHead>
-                    <TableHead {...tableSort.headProps("date")}>Date</TableHead>
-                    <TableHead className={STICKY_ACTION_HEAD}>Options</TableHead>
+                    <TableHead {...tableSort.headProps("name")}>{tr("Name")}</TableHead>
+                    <TableHead {...tableSort.headProps("date")}>{tr("Date")}</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>{tr("Options")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -368,7 +369,7 @@ const Announcements = () => {
             </div>
             <div className="bg-accent/5 p-4 border-t flex justify-end">
               <Button onClick={() => setViewAnnouncement(null)} className="rounded-xl px-8 h-10 font-bold shadow-lg shadow-primary/10">
-                Close
+                {tr("Close")}
               </Button>
             </div>
           </DialogContent>

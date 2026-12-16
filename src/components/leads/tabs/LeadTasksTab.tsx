@@ -10,6 +10,7 @@ import { taskService } from "@/api/services/task.service";
 import { staffService } from "@/api/services/staff.service";
 import { TaskViewModal } from "@/components/tasks/TaskViewModal";
 import { LeadAddTaskModal } from "@/components/leads/LeadAddTaskModal";
+import { tr } from "@/lib/i18nText";
 
 // Same ids as the Tasks module (Backend models/Task.js): 2 = In Progress, 4 = Awaiting Feedback.
 const STATUS_LABELS: Record<number, { label: string; className: string }> = {
@@ -49,14 +50,14 @@ export function LeadTasksTab({ lead }: { lead: any }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <p className="text-sm font-bold text-slate-700">{tasks.length} Task{tasks.length === 1 ? "" : "s"}</p>
+        <p className="text-sm font-bold text-slate-700">{tasks.length} {tr("Task")}{tasks.length === 1 ? "" : "s"}</p>
         <Button
           size="sm"
           onClick={() => setAddOpen(true)}
           className="h-9 rounded-xl px-4 font-black uppercase text-[10px] tracking-widest gap-2"
         >
           <Plus className="h-3.5 w-3.5" />
-          Add New Task
+          {tr("Add New Task")}
         </Button>
       </div>
 
@@ -67,18 +68,18 @@ export function LeadTasksTab({ lead }: { lead: any }) {
       ) : tasks.length === 0 ? (
         <div className="py-16 text-center space-y-2">
           <CheckSquare className="h-8 w-8 mx-auto text-slate-300" />
-          <p className="text-sm text-slate-400 font-medium">No tasks yet for this lead</p>
+          <p className="text-sm text-slate-400 font-medium">{tr("No tasks yet for this lead")}</p>
         </div>
       ) : (
         <TableContainer>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Title</TableHead>
-                <TableHead>Assigned To</TableHead>
-                <TableHead>Due Date</TableHead>
-                <TableHead>Priority</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>{tr("Title")}</TableHead>
+                <TableHead>{tr("Assigned To")}</TableHead>
+                <TableHead>{tr("Due Date")}</TableHead>
+                <TableHead>{tr("Priority")}</TableHead>
+                <TableHead>{tr("Status")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
