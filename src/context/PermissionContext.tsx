@@ -23,6 +23,8 @@ interface User {
   tenant?: any;
   phonenumber?: string;
   notification_sound?: string;
+  /** Screen language the person picked ("en", "gu", "hi"…); empty = not picked yet. */
+  preferred_language?: string;
   avatar?: string; // profile photo (stored on the linked HRMS profile); "" = none
 }
 

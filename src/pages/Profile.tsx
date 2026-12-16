@@ -24,6 +24,14 @@ import { SOUND_OPTIONS, playNotificationSound } from "@/lib/soundUtils";
 import { toast } from "sonner";
 import { AdvanceLoanSummary } from "@/hrms/components/staff/AdvanceLoanSummary";
 import { phone10Error } from "@/lib/validation";
+import { useSettings } from "@/context/SettingsContext";
+import { APP_LANGUAGES, MAIN_LANGUAGES, applyAppLanguage, currentAppLanguage } from "@/lib/appLanguage";
+
+// English / ગુજરાતી / हिंदी first, then the other languages of the top bar menu.
+const PROFILE_LANGUAGES = [
+  ...MAIN_LANGUAGES.map((l) => ({ code: l.code, label: l.native === l.name ? l.name : `${l.native} (${l.name})` })),
+  ...APP_LANGUAGES.filter((l) => !MAIN_LANGUAGES.some((m) => m.code === l.code)).map((l) => ({ code: l.code, label: l.name })),
+];
 
 const statusConfig = [
   { id: 1, label: "Not Started", color: "bg-slate-100 text-slate-700 border-slate-200" },
@@ -36,6 +44,16 @@ const statusConfig = [
 const Profile = () => {
   const { user, refreshPermissions, canView } = usePermissionContext();
   const hasProjectsView = canView("Projects");
+  const { getSetting } = useSettings();
+  // Setup > Localization > Disable Languages: everyone uses the company language.
+  const languagesDisabled = [true, 1, "1", "true"].includes(getSetting("locDisableLanguages", false));
+  const [language, setLanguage] = useState(() => user?.preferred_language || currentAppLanguage());
+  // Saved on the person's record right away (no need to press Save).
+  const changeLanguage = (code: string) => {
+    setLanguage(code);
+    applyAppLanguage(code, { userPicked: true });
+    toast.success("Language changed");
+  };
   const { data: projects = [], isLoading: isLoadingProjects } = useQuery<any>({
     queryKey: ["projects"],
     queryFn: projectService.getAll,
@@ -255,6 +273,24 @@ const Profile = () => {
                     </div>
                     <p className="text-xs text-muted-foreground mt-1">Select the sound you want to hear for new notifications.</p>
                   </div>
+                  {!languagesDisabled && (
+                    <div className="space-y-2">
+                      <Label htmlFor="profile-language">Language</Label>
+                      <Select value={language} onValueChange={changeLanguage}>
+                        <SelectTrigger id="profile-language" className="w-full" aria-label="Language">
+                          <SelectValue placeholder="Select a language" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {PROFILE_LANGUAGES.map((l) => (
+                            <SelectItem key={l.code} value={l.code}>
+                              {l.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <p className="text-xs text-muted-foreground mt-1">The CRM screens use this language on every device you log in from.</p>
+                    </div>
+                  )}
                   <div className="flex justify-end pt-4">
                     <Button type="submit" disabled={updateProfileMutation.isPending} className="gap-2">
                       {updateProfileMutation.isPending ? (

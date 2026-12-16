@@ -1,5 +1,6 @@
 import { ClientTopNavbar } from "./ClientTopNavbar";
 import { Outlet } from "react-router-dom";
+import { LanguagePreferencePopup } from "../shared/LanguagePreferencePopup";
 
 export function ClientLayout() {
   return (
@@ -15,6 +16,8 @@ export function ClientLayout() {
           </p>
         </div>
       </footer>
+      {/* Asks the customer for their screen language once (kept in this browser). */}
+      <LanguagePreferencePopup mode="client" />
     </div>
   );
 }

@@ -41,9 +41,42 @@ export const appLanguageFromSetting = (setting?: string | null): string => {
   return CODE_ALIASES[code] || code;
 };
 
+// Offered by the first-time language popup and the Profile page.
+export const MAIN_LANGUAGES = [
+  { code: "en", name: "English", native: "English" },
+  { code: "gu", name: "Gujarati", native: "ગુજરાતી" },
+  { code: "hi", name: "Hindi", native: "हिंदी" },
+];
+
 export const currentAppLanguage = (): string => i18n.resolvedLanguage || i18n.language || "en";
 
-export const applyAppLanguage = (code: string, { userPicked = false } = {}) => {
+/**
+ * Saves the picked language on the logged-in person's record (staff), so it
+ * follows them after logout and on other devices. Also updates the cached
+ * user so a reload doesn't ask again. Silent when nobody is logged in.
+ */
+export const saveLanguagePreference = async (code: string) => {
+  let hasToken = false;
+  try {
+    hasToken = !!localStorage.getItem("crm_token");
+    const cached = JSON.parse(localStorage.getItem("crm_user") || "null");
+    if (cached && typeof cached === "object") {
+      localStorage.setItem("crm_user", JSON.stringify({ ...cached, preferred_language: code }));
+    }
+  } catch {
+    /* storage blocked */
+  }
+  if (!hasToken) return;
+  const { apiClient } = await import("@/api/client");
+  await apiClient.put("/auth/language", { language: code });
+};
+
+/**
+ * Switches the screen language. `userPicked` marks it as the person's own
+ * choice (the company Default Language no longer overrides it) and, unless
+ * `persist` is false, saves it on their record too.
+ */
+export const applyAppLanguage = (code: string, { userPicked = false, persist = userPicked } = {}) => {
   if (i18n.language !== code) i18n.changeLanguage(code);
   try {
     localStorage.setItem("crm_language", code);
@@ -52,6 +85,11 @@ export const applyAppLanguage = (code: string, { userPicked = false } = {}) => {
     /* storage blocked */
   }
   document.cookie = `crm_lang=${code}; domain=${window.location.hostname}; path=/; max-age=31536000`;
+  if (persist) {
+    saveLanguagePreference(code).catch(() => {
+      /* offline / old server: the browser still remembers it */
+    });
+  }
 };
 
 /**

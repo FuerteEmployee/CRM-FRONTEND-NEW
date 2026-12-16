@@ -4,6 +4,7 @@ import { TopNavbar } from "./TopNavbar";
 import { FuerteAIAssistant } from "../shared/FuerteAIAssistant";
 import { SubscriptionBanner } from "./SubscriptionBanner";
 import { LiveNotifications } from "./LiveNotifications";
+import { LanguagePreferencePopup } from "../shared/LanguagePreferencePopup";
 
 export function DashboardLayout({ children, hideSidebar = false }: { children: React.ReactNode; hideSidebar?: boolean }) {
   return (
@@ -21,6 +22,8 @@ export function DashboardLayout({ children, hideSidebar = false }: { children: R
       <FuerteAIAssistant />
       {/* Each new notification pops up on its own at the side; all of them stay in the bell. */}
       <LiveNotifications />
+      {/* Asks staff for their screen language once; later logins use the saved one. */}
+      <LanguagePreferencePopup />
     </SidebarProvider>
   );
 }
