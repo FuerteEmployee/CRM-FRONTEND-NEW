@@ -38,6 +38,7 @@ import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, Tab
 import { useCurrency } from "@/context/CurrencyContext";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
+import { tr } from "@/lib/i18nText";
 
 const statusColors: Record<string, string> = {
   Active:
@@ -180,21 +181,21 @@ const Contracts = () => {
 
   const handleBulkAction = async () => {
     if (selectedContracts.length === 0) {
-      toast({ title: "Error", description: "No items selected."});
+      toast({ title: tr("Error"), description: tr("No items selected.")});
       return;
     }
     setIsBulkLoading(true);
     try {
       if (bulkState.massDelete) {
         await contractService.bulkDeleteContracts(selectedContracts);
-        toast({ title: "Success", description: `Deleted ${selectedContracts.length} items.` });
+        toast({ title: tr("Success"), description: `Deleted ${selectedContracts.length} items.` });
         queryClient.invalidateQueries({ queryKey: ["contracts"] });
       }
       setSelectedContracts([]);
       setBulkActionOpen(false);
       setBulkState({ massDelete: false });
     } catch {
-      toast({ title: "Error", description: "Failed to perform bulk action."});
+      toast({ title: tr("Error"), description: tr("Failed to perform bulk action.")});
     } finally {
       setIsBulkLoading(false);
     }
@@ -224,7 +225,7 @@ const Contracts = () => {
       });
       queryClient.invalidateQueries({ queryKey: ["contracts"] });
     } catch (error: any) {
-      toast({ title: "Import Failed", description: error?.response?.data?.message || error.message, variant: "destructive" });
+      toast({ title: tr("Import Failed"), description: error?.response?.data?.message || error.message, variant: "destructive" });
     } finally {
       setIsImporting(false);
     }
@@ -234,15 +235,15 @@ const Contracts = () => {
     try {
       await contractService.deleteContract(id);
       queryClient.invalidateQueries({ queryKey: ["contracts"] });
-      toast({ title: "Deleted", description: "Contract deleted." });
+      toast({ title: tr("Deleted"), description: tr("Contract deleted.") });
     } catch (error) {
-      toast({ title: "Error", description: "Failed to delete.", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Failed to delete."), variant: "destructive" });
     }
   };
 
   const handleCreate = async () => {
     if (!formData.client || !formData.subject) {
-      toast({ title: "Error", description: "Client and Subject are required.", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Client and Subject are required."), variant: "destructive" });
       return;
     }
     try {
@@ -252,7 +253,7 @@ const Contracts = () => {
       };
       await contractService.createContract(dataToSubmit);
       queryClient.invalidateQueries({ queryKey: ["contracts"] });
-      toast({ title: "Created", description: "Contract created successfully." });
+      toast({ title: tr("Created"), description: tr("Contract created successfully.") });
       setIsAddOpen(false);
       setFormData({
         client: "",
@@ -265,7 +266,7 @@ const Contracts = () => {
       });
     } catch (error) {
       console.error("Create error:", error);
-      toast({ title: "Error", description: "Failed to create contract.", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Failed to create contract."), variant: "destructive" });
     }
   };
 
@@ -281,11 +282,11 @@ const Contracts = () => {
       };
       await contractService.updateContract(editItem._id, dataToSubmit);
       queryClient.invalidateQueries({ queryKey: ["contracts"] });
-      toast({ title: "Updated", description: "Contract updated successfully." });
+      toast({ title: tr("Updated"), description: tr("Contract updated successfully.") });
       setEditItem(null);
     } catch (error) {
       console.error("Update error:", error);
-      toast({ title: "Error", description: "Failed to update contract.", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Failed to update contract."), variant: "destructive" });
     }
   };
 
@@ -296,9 +297,9 @@ const Contracts = () => {
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold">Contracts</h1>
+            <h1 className="text-2xl font-bold">{tr("Contracts")}</h1>
             <p className="text-muted-foreground">
-              Manage customer contracts and agreements
+              {tr("Manage customer contracts and agreements")}
             </p>
           </div>
           {can("Contracts", "Create") && (
@@ -310,19 +311,19 @@ const Contracts = () => {
               <DialogTrigger asChild>
                 <Button className="rounded-xl font-black gap-2 shadow-lg shadow-primary/20 px-6 h-11 uppercase text-xs tracking-widest">
                   <Plus className="h-4 w-4" />
-                  New Contract
+                  {tr("New Contract")}
                 </Button>
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
-                  <DialogTitle>Add Contract</DialogTitle>
+                  <DialogTitle>{tr("Add Contract")}</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-4 pt-2 max-h-[70vh] overflow-y-auto">
                   <div className="space-y-2">
-                    <Label>Customer *</Label>
+                    <Label>{tr("Customer *")}</Label>
                     <Select value={formData.client} onValueChange={(val) => setFormData({ ...formData, client: val })}>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select customer" />
+                        <SelectValue placeholder={tr("Select customer")} />
                       </SelectTrigger>
                       <SelectContent>
                         {clients.map(c => (
@@ -332,43 +333,43 @@ const Contracts = () => {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label>Subject *</Label>
-                    <Input placeholder="Contract subject" value={formData.subject} onChange={(e) => setFormData({ ...formData, subject: e.target.value })} />
+                    <Label>{tr("Subject *")}</Label>
+                    <Input placeholder={tr("Contract subject")} value={formData.subject} onChange={(e) => setFormData({ ...formData, subject: e.target.value })} />
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label>Contract Value</Label>
+                      <Label>{tr("Contract Value")}</Label>
                       <Input type="number" placeholder="0.00" value={formData.contract_value} onChange={(e) => setFormData({ ...formData, contract_value: e.target.value })} />
                     </div>
                     <div className="space-y-2">
-                      <Label>Contract Type</Label>
+                      <Label>{tr("Contract Type")}</Label>
                       <Select value={formData.contract_type} onValueChange={(val) => setFormData({ ...formData, contract_type: val })}>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select type" />
+                          <SelectValue placeholder={tr("Select type")} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="Fixed">Fixed Price</SelectItem>
-                          <SelectItem value="Hourly">Hourly</SelectItem>
-                          <SelectItem value="Retainer">Retainer</SelectItem>
+                          <SelectItem value="Fixed">{tr("Fixed Price")}</SelectItem>
+                          <SelectItem value="Hourly">{tr("Hourly")}</SelectItem>
+                          <SelectItem value="Retainer">{tr("Retainer")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label>Start Date</Label>
+                      <Label>{tr("Start Date")}</Label>
                       <Input type="date" value={formData.datestart} onChange={(e) => setFormData({ ...formData, datestart: e.target.value })} />
                     </div>
                     <div className="space-y-2">
-                      <Label>End Date</Label>
+                      <Label>{tr("End Date")}</Label>
                       <Input type="date" value={formData.dateend} onChange={(e) => setFormData({ ...formData, dateend: e.target.value })} />
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label>Description</Label>
-                    <Textarea placeholder="Contract description..." rows={3} value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} />
+                    <Label>{tr("Description")}</Label>
+                    <Textarea placeholder={tr("Contract description...")} rows={3} value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} />
                   </div>
-                  <Button className="w-full" onClick={handleCreate}>Save Contract</Button>
+                  <Button className="w-full" onClick={handleCreate}>{tr("Save Contract")}</Button>
                 </div>
               </DialogContent>
             </Dialog>
@@ -392,7 +393,7 @@ const Contracts = () => {
             </Select>
             <Dialog open={bulkActionOpen} onOpenChange={(open) => {
               if (open && selectedContracts.length === 0) {
-                toast({ title: "Error", description: "Please select at least one item first."});
+                toast({ title: tr("Error"), description: tr("Please select at least one item first.")});
                 return;
               }
               setBulkState({ massDelete: false }); // clear unsaved bulk choices on open/close
@@ -401,12 +402,12 @@ const Contracts = () => {
               <DialogTrigger asChild>
                 <Button variant="outline" size="sm" className="h-11 px-6 rounded-xl gap-2 font-black uppercase text-[10px] tracking-widest bg-slate-50 border-slate-200 text-slate-700">
                   <Zap className="h-3.5 w-3.5 text-primary" />
-                  Bulk Actions
+                  {tr("Bulk Actions")}
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-md bg-white">
                 <DialogHeader>
-                  <DialogTitle className="text-lg font-bold">Bulk Actions</DialogTitle>
+                  <DialogTitle className="text-lg font-bold">{tr("Bulk Actions")}</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-4 py-4">
                   <div className="flex items-center space-x-2">
@@ -416,11 +417,11 @@ const Contracts = () => {
                       checked={bulkState.massDelete}
                       onCheckedChange={(checked) => setBulkState({...bulkState, massDelete: checked as boolean})}
                     />
-                    <Label htmlFor="mass_delete" className="text-sm font-semibold text-red-600">Mass Delete</Label>
+                    <Label htmlFor="mass_delete" className="text-sm font-semibold text-red-600">{tr("Mass Delete")}</Label>
                   </div>
                 </div>
                 <DialogFooter className="gap-2 sm:gap-0">
-                  <Button variant="ghost" onClick={() => setBulkActionOpen(false)} className="font-bold uppercase tracking-widest text-[10px]">Close</Button>
+                  <Button variant="ghost" onClick={() => setBulkActionOpen(false)} className="font-bold uppercase tracking-widest text-[10px]">{tr("Close")}</Button>
                   <Button onClick={handleBulkAction} disabled={isBulkLoading} className="font-bold uppercase tracking-widest text-[10px]">
                     {isBulkLoading ? "Processing..." : "Confirm"}
                   </Button>
@@ -453,7 +454,7 @@ const Contracts = () => {
           <div className="relative w-full md:w-64">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
             <Input
-              placeholder="Search contracts..."
+              placeholder={tr("Search contracts...")}
               className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
               value={search}
               onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
@@ -472,20 +473,20 @@ const Contracts = () => {
                         onChange={(e) => handleSelectAll(e.target.checked)}
                       />
                     </TableHead>
-                    <TableHead {...tableSort.headProps("subject")}>Title</TableHead>
-                    <TableHead {...tableSort.headProps("customer")}>Customer</TableHead>
-                    <TableHead {...tableSort.headProps("value")}>Value</TableHead>
-                    <TableHead {...tableSort.headProps("status")}>Status</TableHead>
-                    <TableHead {...tableSort.headProps("start")}>Start</TableHead>
-                    <TableHead {...tableSort.headProps("end")}>End</TableHead>
-                    <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
+                    <TableHead {...tableSort.headProps("subject")}>{tr("Title")}</TableHead>
+                    <TableHead {...tableSort.headProps("customer")}>{tr("Customer")}</TableHead>
+                    <TableHead {...tableSort.headProps("value")}>{tr("Value")}</TableHead>
+                    <TableHead {...tableSort.headProps("status")}>{tr("Status")}</TableHead>
+                    <TableHead {...tableSort.headProps("start")}>{tr("Start")}</TableHead>
+                    <TableHead {...tableSort.headProps("end")}>{tr("End")}</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>{tr("Actions")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {loading ? (
                     <SkeletonTableRows rows={6} colSpan={8} />
                   ) : paginatedContracts.length === 0 ? (
-                    <TableEmpty colSpan={8}>No contracts found.</TableEmpty>
+                    <TableEmpty colSpan={8}>{tr("No contracts found.")}</TableEmpty>
                   ) : paginatedContracts.map((c) => (
                     <TableRow
                       key={c._id}
@@ -542,40 +543,40 @@ const Contracts = () => {
 
       <Dialog open={!!editItem} onOpenChange={() => setEditItem(null)}>
         <DialogContent className="max-w-lg">
-          <DialogHeader><DialogTitle>Edit Contract</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{tr("Edit Contract")}</DialogTitle></DialogHeader>
           {editItem && (<div className="space-y-4 pt-2 max-h-[70vh] overflow-y-auto">
             <div className="space-y-2">
-              <Label>Customer</Label>
+              <Label>{tr("Customer")}</Label>
               <p className="text-sm font-medium text-muted-foreground px-3 py-2 rounded-lg bg-muted/40">
                 {editItem.client?.company || editItem.client?.firstname || "Unknown"}
               </p>
             </div>
-            <div className="space-y-2"><Label>Subject</Label><Input value={editItem.subject || ""} onChange={(e) => setEditItem({...editItem, subject: e.target.value})} /></div>
+            <div className="space-y-2"><Label>{tr("Subject")}</Label><Input value={editItem.subject || ""} onChange={(e) => setEditItem({...editItem, subject: e.target.value})} /></div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2"><Label>Contract Value</Label><Input type="number" value={editItem.contract_value || ""} onChange={(e) => setEditItem({...editItem, contract_value: e.target.value})} /></div>
+              <div className="space-y-2"><Label>{tr("Contract Value")}</Label><Input type="number" value={editItem.contract_value || ""} onChange={(e) => setEditItem({...editItem, contract_value: e.target.value})} /></div>
               <div className="space-y-2">
-                <Label>Contract Type</Label>
+                <Label>{tr("Contract Type")}</Label>
                 <Select value={editItem.contract_type || ""} onValueChange={(val) => setEditItem({...editItem, contract_type: val})}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select type" />
+                    <SelectValue placeholder={tr("Select type")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Fixed">Fixed Price</SelectItem>
-                    <SelectItem value="Hourly">Hourly</SelectItem>
-                    <SelectItem value="Retainer">Retainer</SelectItem>
+                    <SelectItem value="Fixed">{tr("Fixed Price")}</SelectItem>
+                    <SelectItem value="Hourly">{tr("Hourly")}</SelectItem>
+                    <SelectItem value="Retainer">{tr("Retainer")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2"><Label>Start Date</Label><Input type="date" value={editItem.datestart?.substring(0, 10) || ""} onChange={(e) => setEditItem({...editItem, datestart: e.target.value})} /></div>
-              <div className="space-y-2"><Label>End Date</Label><Input type="date" value={editItem.dateend?.substring(0, 10) || ""} onChange={(e) => setEditItem({...editItem, dateend: e.target.value})} /></div>
+              <div className="space-y-2"><Label>{tr("Start Date")}</Label><Input type="date" value={editItem.datestart?.substring(0, 10) || ""} onChange={(e) => setEditItem({...editItem, datestart: e.target.value})} /></div>
+              <div className="space-y-2"><Label>{tr("End Date")}</Label><Input type="date" value={editItem.dateend?.substring(0, 10) || ""} onChange={(e) => setEditItem({...editItem, dateend: e.target.value})} /></div>
             </div>
             <div className="space-y-2">
-              <Label>Description</Label>
+              <Label>{tr("Description")}</Label>
               <Textarea rows={3} value={editItem.description || ""} onChange={(e) => setEditItem({...editItem, description: e.target.value})} />
             </div>
-            <Button className="w-full" onClick={handleUpdate}>Save Changes</Button>
+            <Button className="w-full" onClick={handleUpdate}>{tr("Save Changes")}</Button>
           </div>)}
         </DialogContent>
       </Dialog>

@@ -72,6 +72,7 @@ import { SkeletonTableRows } from "@/components/ui/skeleton-table-rows";
 import { usePermissions } from "@/hooks/usePermissions";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
+import { tr } from "@/lib/i18nText";
 
 // Columns of the customers table that have a header sort arrow (backend:
 // client_controller CLIENT_SORT_COLUMNS).
@@ -291,13 +292,13 @@ const Customers = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["customers"] });
       toast({
-        title: "Deleted",
-        description: "Customer deleted successfully.",
+        title: tr("Deleted"),
+        description: tr("Customer deleted successfully."),
       });
     },
     onError: (err: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: err.message || "Failed to delete customer",
         variant: "destructive",
       });
@@ -306,7 +307,7 @@ const Customers = () => {
 
   const handleBulkAction = async () => {
     if (selectedCustomers.length === 0) {
-      toast({ title: "Error", description: "No customers selected."});
+      toast({ title: tr("Error"), description: tr("No customers selected.")});
       return;
     }
     setIsBulkLoading(true);
@@ -317,14 +318,14 @@ const Customers = () => {
         const deletedCount = res?.deletedCount ?? res?.count ?? selectedCustomers.length;
         const skippedCount = res?.skipped?.length || 0;
         toast({
-          title: "Success",
+          title: tr("Success"),
           description: `Deleted ${deletedCount} customer(s).${skippedCount > 0 ? ` (${skippedCount} skipped due to linked records)` : ""}`
         });
       } else {
         if (bulkState.groups) {
           // Adds the group and keeps each customer's other groups.
           await customerService.bulkAssignGroup(selectedCustomers, bulkState.groups);
-          toast({ title: "Success", description: `Added the group to ${selectedCustomers.length} customers.` });
+          toast({ title: tr("Success"), description: `Added the group to ${selectedCustomers.length} customers.` });
         }
       }
       queryClient.invalidateQueries({ queryKey: ["customers"] });
@@ -332,7 +333,7 @@ const Customers = () => {
       setBulkActionOpen(false);
       setBulkState({ massDelete: false, groups: "" });
     } catch (err: any) {
-      toast({ title: "Error", description: apiError(err, "Failed to perform bulk action."), variant: "destructive" });
+      toast({ title: tr("Error"), description: apiError(err, "Failed to perform bulk action."), variant: "destructive" });
     } finally {
       setIsBulkLoading(false);
     }
@@ -347,11 +348,11 @@ const Customers = () => {
       if (created?._id) {
         setNewCustomer((prev: any) => ({ ...prev, groups: [...(prev.groups || []), created._id] }));
       }
-      toast({ title: "Success", description: `Group "${newGroupName.trim()}" created successfully.` });
+      toast({ title: tr("Success"), description: `Group "${newGroupName.trim()}" created successfully.` });
       setNewGroupName("");
       setIsNewGroupModalOpen(false);
     } catch (err: any) {
-      toast({ title: "Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message, variant: "destructive" });
     } finally {
       setIsCreatingGroup(false);
     }
@@ -412,11 +413,11 @@ const Customers = () => {
   const handleExport = async (type: "xlsx" | "csv" | "pdf" | "print") => {
     if (type === "print" || type === "pdf") {
       if (totalCustomers === 0) {
-        toast({ title: "Error", description: "No data to export", variant: "destructive" });
+        toast({ title: tr("Error"), description: tr("No data to export"), variant: "destructive" });
         return;
       }
       if (type === "pdf") {
-        toast({ title: "Print Mode", description: "Ready to save - choose Save as PDF in print options" });
+        toast({ title: tr("Print Mode"), description: tr("Ready to save - choose Save as PDF in print options") });
       }
       window.print();
       return;
@@ -443,7 +444,7 @@ const Customers = () => {
     }));
 
     if (exportRows.length === 0) {
-      toast({ title: "Error", description: "No data to export", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("No data to export"), variant: "destructive" });
       return;
     }
 
@@ -499,7 +500,7 @@ const Customers = () => {
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
     }
-    toast({ title: "Success", description: `Exported successfully as ${type.toUpperCase()}` });
+    toast({ title: tr("Success"), description: `Exported successfully as ${type.toUpperCase()}` });
   };
 
   const paginatedCustomers = customersResult?.rows ?? [];
@@ -545,13 +546,13 @@ const Customers = () => {
       resetCustomerForm();
       setIsNewCustomerOpen(false);
       toast({
-        title: "Success",
-        description: "Customer created successfully.",
+        title: tr("Success"),
+        description: tr("Customer created successfully."),
       });
     },
     onError: (err: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: apiError(err, "Failed to create customer"),
         variant: "destructive",
       });
@@ -569,13 +570,13 @@ const Customers = () => {
         setIsNewCustomerOpen(false);
       }
       toast({
-        title: "Updated",
-        description: "Customer updated successfully.",
+        title: tr("Updated"),
+        description: tr("Customer updated successfully."),
       });
     },
     onError: (err: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: apiError(err, "Failed to update customer"),
         variant: "destructive",
       });
@@ -597,7 +598,7 @@ const Customers = () => {
       });
     },
     onError: (err: any) => {
-      toast({ title: "Import Failed", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Import Failed"), description: err.response?.data?.message || err.message, variant: "destructive" });
     },
   });
 
@@ -607,7 +608,7 @@ const Customers = () => {
     const processRows = (rows: any[]) => {
       const valid = rows.filter(r => r.company || r.Company || r["Company Name"] || r.name || r.Name);
       if (valid.length === 0) {
-        toast({ title: "Error", description: "No valid rows found. Ensure a 'company' or 'Company' column exists.", variant: "destructive" });
+        toast({ title: tr("Error"), description: tr("No valid rows found. Ensure a 'company' or 'Company' column exists."), variant: "destructive" });
         return;
       }
       importMutation.mutate(valid as any);
@@ -618,13 +619,13 @@ const Customers = () => {
       reader.onload = (evt) => {
         const rows = parseVcf(String(evt.target?.result || ""));
         if (rows.length === 0) {
-          toast({ title: "Error", description: "No contacts found in the .vcf file.", variant: "destructive" });
+          toast({ title: tr("Error"), description: tr("No contacts found in the .vcf file."), variant: "destructive" });
           return;
         }
         importMutation.mutate(rows as any);
       };
       reader.onerror = () =>
-        toast({ title: "Parsing Error", description: "Could not read the .vcf file.", variant: "destructive" });
+        toast({ title: tr("Parsing Error"), description: tr("Could not read the .vcf file."), variant: "destructive" });
       reader.readAsText(file);
     } else if (ext === "xlsx" || ext === "xls") {
       const reader = new FileReader();
@@ -634,7 +635,7 @@ const Customers = () => {
           const ws = wb.Sheets[wb.SheetNames[0]];
           processRows(XLSX.utils.sheet_to_json(ws, { defval: "" }));
         } catch {
-          toast({ title: "Parsing Error", description: "Could not read Excel file.", variant: "destructive" });
+          toast({ title: tr("Parsing Error"), description: tr("Could not read Excel file."), variant: "destructive" });
         }
       };
       reader.readAsArrayBuffer(file);
@@ -682,7 +683,7 @@ const Customers = () => {
 
   const handleDownloadSample = () => {
     if (sampleColumns.length === 0) {
-      toast({ title: "Error", description: "Select at least one column to download.", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Select at least one column to download."), variant: "destructive" });
       return;
     }
     const columns = IMPORT_COLUMNS.filter((c) => sampleColumns.includes(c.key));
@@ -755,7 +756,7 @@ const Customers = () => {
   const handleSaveCustomer = () => {
     const error = customerFormError(newCustomer);
     if (error) {
-      toast({ title: "Warning", description: error, variant: "destructive" });
+      toast({ title: tr("Warning"), description: error, variant: "destructive" });
       return;
     }
     // Ref, not state: a double-click fires both handlers before React re-renders.
@@ -774,7 +775,7 @@ const Customers = () => {
     <DashboardLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold">Customers</h1>
+          <h1 className="text-2xl font-bold">{tr("Customers")}</h1>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -788,7 +789,7 @@ const Customers = () => {
           >
             <CardContent className="p-3 text-center">
               <p className="text-lg font-bold">{totalCustomers}</p>
-              <p className="text-xs text-muted-foreground font-medium">Total Customers</p>
+              <p className="text-xs text-muted-foreground font-medium">{tr("Total Customers")}</p>
             </CardContent>
           </Card>
 
@@ -804,7 +805,7 @@ const Customers = () => {
               <p className="text-lg font-bold text-primary">
                 {activeCustomers}
               </p>
-              <p className="text-xs text-primary font-medium">Active Customers</p>
+              <p className="text-xs text-primary font-medium">{tr("Active Customers")}</p>
             </CardContent>
           </Card>
 
@@ -820,7 +821,7 @@ const Customers = () => {
               <p className="text-lg font-bold text-destructive">
                 {inactiveCustomers}
               </p>
-              <p className="text-xs text-destructive font-medium">Inactive Customers</p>
+              <p className="text-xs text-destructive font-medium">{tr("Inactive Customers")}</p>
             </CardContent>
           </Card>
 
@@ -833,7 +834,7 @@ const Customers = () => {
               <p className="text-lg font-bold text-green-600">
                 {activeContacts}
               </p>
-              <p className="text-xs text-green-600 font-medium">Active Contacts</p>
+              <p className="text-xs text-green-600 font-medium">{tr("Active Contacts")}</p>
             </CardContent>
           </Card>
 
@@ -846,7 +847,7 @@ const Customers = () => {
               <p className="text-lg font-bold text-destructive">
                 {inactiveContacts}
               </p>
-              <p className="text-xs text-destructive font-medium">Inactive Contacts</p>
+              <p className="text-xs text-destructive font-medium">{tr("Inactive Contacts")}</p>
             </CardContent>
           </Card>
 
@@ -858,7 +859,7 @@ const Customers = () => {
             <CardContent className="p-3 text-center">
               <p className="text-lg font-bold">{loggedInContacts}</p>
               <p className="text-xs text-muted-foreground font-medium">
-                Contacts Logged In
+                {tr("Contacts Logged In")}
               </p>
             </CardContent>
           </Card>
@@ -877,7 +878,7 @@ const Customers = () => {
                 <DialogTrigger asChild>
                   <Button className="rounded-xl font-black gap-2 shadow-lg shadow-primary/20 px-6 h-11 uppercase text-xs tracking-widest gradient-primary text-white hover:opacity-95">
                     <Plus className="mr-2 h-4 w-4" />
-                    New Customer
+                    {tr("New Customer")}
                   </Button>
                 </DialogTrigger>
               )}
@@ -887,18 +888,18 @@ const Customers = () => {
                   </DialogHeader>
                   <Tabs defaultValue="details" className="pt-2">
                     <TabsList className="grid w-full grid-cols-2">
-                      <TabsTrigger value="details">Customer Details</TabsTrigger>
+                      <TabsTrigger value="details">{tr("Customer Details")}</TabsTrigger>
                       <TabsTrigger value="billing">
-                        Billing & Shipping
+                        {tr("Billing & Shipping")}
                       </TabsTrigger>
                     </TabsList>
                     <TabsContent value="details" className="space-y-4 pt-2">
                       <div className="space-y-2">
                         <Label>
-                          Company <span className="text-red-500 font-bold ml-0.5">*</span>
+                          {tr("Company")} <span className="text-red-500 font-bold ml-0.5">*</span>
                         </Label>
                         <Input
-                          placeholder="Company name"
+                          placeholder={tr("Company name")}
                           value={newCustomer.company}
                           onChange={(e) =>
                             setNewCustomer({
@@ -910,9 +911,9 @@ const Customers = () => {
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label>Customer Reference</Label>
+                          <Label>{tr("Customer Reference")}</Label>
                           <Input
-                            placeholder="Customer reference"
+                            placeholder={tr("Customer reference")}
                             value={newCustomer.customer_reference || ""}
                             onChange={(e) =>
                               setNewCustomer({ ...newCustomer, customer_reference: e.target.value })
@@ -920,9 +921,9 @@ const Customers = () => {
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label>Connect Person</Label>
+                          <Label>{tr("Connect Person")}</Label>
                           <Input
-                            placeholder="Contact person name"
+                            placeholder={tr("Contact person name")}
                             value={newCustomer.contact_person || ""}
                             onChange={(e) =>
                               setNewCustomer({ ...newCustomer, contact_person: e.target.value })
@@ -932,9 +933,9 @@ const Customers = () => {
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label>VAT Number</Label>
+                          <Label>{tr("VAT Number")}</Label>
                           <Input
-                            placeholder="VAT number"
+                            placeholder={tr("VAT number")}
                             value={newCustomer.vat}
                             onChange={(e) =>
                               setNewCustomer({
@@ -945,7 +946,7 @@ const Customers = () => {
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label>Phone</Label>
+                          <Label>{tr("Phone")}</Label>
                           <Input
                             type="tel"
                             placeholder="+1 555-0100"
@@ -963,7 +964,7 @@ const Customers = () => {
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label>Email</Label>
+                          <Label>{tr("Email")}</Label>
                           <Input
                             type="email"
                             placeholder="company@example.com"
@@ -972,7 +973,7 @@ const Customers = () => {
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label>Website</Label>
+                          <Label>{tr("Website")}</Label>
                           <Input
                             type="url"
                             placeholder="https://example.com"
@@ -983,39 +984,39 @@ const Customers = () => {
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label>PAN Number</Label>
+                          <Label>{tr("PAN Number")}</Label>
                           <Input
-                            placeholder="PAN number"
+                            placeholder={tr("PAN number")}
                             value={newCustomer.pan_number || ""}
                             onChange={(e) => setNewCustomer({ ...newCustomer, pan_number: e.target.value })}
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label>GST Number</Label>
+                          <Label>{tr("GST Number")}</Label>
                           <Input
-                            placeholder="GST number"
+                            placeholder={tr("GST number")}
                             value={newCustomer.gst_number || ""}
                             onChange={(e) => setNewCustomer({ ...newCustomer, gst_number: e.target.value })}
                           />
                         </div>
                       </div>
                       <div className="space-y-2">
-                        <Label>Account Details</Label>
+                        <Label>{tr("Account Details")}</Label>
                         <Textarea
-                          placeholder="Bank name, account number, IFSC, etc."
+                          placeholder={tr("Bank name, account number, IFSC, etc.")}
                           rows={2}
                           value={newCustomer.account_details || ""}
                           onChange={(e) => setNewCustomer({ ...newCustomer, account_details: e.target.value })}
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label>Sales Person</Label>
+                        <Label>{tr("Sales Person")}</Label>
                         <Select
                           value={newCustomer.sales_person || ""}
                           onValueChange={(val) => setNewCustomer({ ...newCustomer, sales_person: val })}
                         >
                           <SelectTrigger>
-                            <SelectValue placeholder="Select sales person" />
+                            <SelectValue placeholder={tr("Select sales person")} />
                           </SelectTrigger>
                           <SelectContent>
                             {staff.map((s: any) => (
@@ -1028,14 +1029,14 @@ const Customers = () => {
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label>Groups</Label>
+                          <Label>{tr("Groups")}</Label>
                           <div className="flex gap-2">
                             <Select
                               onValueChange={(val) => setNewCustomer({ ...newCustomer, groups: [val]})}
                               value={newCustomer.groups?.[0] || ""}
                             >
                               <SelectTrigger className="flex-1">
-                                <SelectValue placeholder="Select group" />
+                                <SelectValue placeholder={tr("Select group")} />
                               </SelectTrigger>
                               <SelectContent>
                                 {groups.map((g) => (
@@ -1044,7 +1045,7 @@ const Customers = () => {
                                   </SelectItem>
                                 ))}
                                 {groups.length === 0 && (
-                                  <div className="p-2 text-sm text-muted-foreground text-center">No groups found</div>
+                                  <div className="p-2 text-sm text-muted-foreground text-center">{tr("No groups found")}</div>
                                 )}
                               </SelectContent>
                             </Select>
@@ -1061,13 +1062,13 @@ const Customers = () => {
                           </div>
                         </div>
                         <div className="space-y-2">
-                          <Label>Currency</Label>
+                          <Label>{tr("Currency")}</Label>
                           <Select
                             onValueChange={(val) => setNewCustomer({ ...newCustomer, currency: val })}
                             value={newCustomer.currency || ""}
                           >
                             <SelectTrigger>
-                              <SelectValue placeholder="Select currency" />
+                              <SelectValue placeholder={tr("Select currency")} />
                             </SelectTrigger>
                             <SelectContent>
                               {currencies.map((c: any) => (
@@ -1078,18 +1079,18 @@ const Customers = () => {
                         </div>
                       </div>
                       <div className="space-y-2">
-                        <Label>Default Language</Label>
+                        <Label>{tr("Default Language")}</Label>
                         <SearchableSelect
                           options={LANGUAGES}
-                          placeholder="Select language"
+                          placeholder={tr("Select language")}
                           value={newCustomer.default_language || ""}
                           onValueChange={(val) => setNewCustomer({ ...newCustomer, default_language: val })}
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label>Address</Label>
+                        <Label>{tr("Address")}</Label>
                         <Textarea 
-                          placeholder="Full address" 
+                          placeholder={tr("Full address")} 
                           rows={2} 
                           value={newCustomer.address || ""}
                           onChange={(e) => setNewCustomer({ ...newCustomer, address: e.target.value })}
@@ -1097,7 +1098,7 @@ const Customers = () => {
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label>Branch</Label>
+                          <Label>{tr("Branch")}</Label>
                           <Select
                             value={newCustomer.branch || ""}
                             onValueChange={(val) => {
@@ -1111,7 +1112,7 @@ const Customers = () => {
                             }}
                           >
                             <SelectTrigger>
-                              <SelectValue placeholder="Select branch" />
+                              <SelectValue placeholder={tr("Select branch")} />
                             </SelectTrigger>
                             <SelectContent>
                               {branches.map((b) => (
@@ -1123,10 +1124,10 @@ const Customers = () => {
                           </Select>
                         </div>
                         <div className="space-y-2">
-                          <Label>City</Label>
+                          <Label>{tr("City")}</Label>
                           <SearchableSelect
                             options={branchCities.map(c => ({ label: c, value: c }))}
-                            placeholder="Select city"
+                            placeholder={tr("Select city")}
                             value={newCustomer.city || ""}
                             onValueChange={(val) => setNewCustomer({ ...newCustomer, city: val })}
                           />
@@ -1134,9 +1135,9 @@ const Customers = () => {
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label>State</Label>
+                          <Label>{tr("State")}</Label>
                           <Input
-                            placeholder="State"
+                            placeholder={tr("State")}
                             value={newCustomer.state || ""}
                             onChange={(e) => setNewCustomer({ ...newCustomer, state: e.target.value })}
                           />
@@ -1144,18 +1145,18 @@ const Customers = () => {
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label>Zip Code</Label>
+                          <Label>{tr("Zip Code")}</Label>
                           <Input 
-                            placeholder="Zip code" 
+                            placeholder={tr("Zip code")} 
                             value={newCustomer.zip || ""}
                             onChange={(e) => setNewCustomer({ ...newCustomer, zip: e.target.value })}
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label>Country</Label>
+                          <Label>{tr("Country")}</Label>
                           <SearchableSelect
                             options={COUNTRIES.map(c => ({ label: c, value: c }))}
-                            placeholder="Select country"
+                            placeholder={tr("Select country")}
                             value={newCustomer.country || ""}
                             onValueChange={(val) => setNewCustomer({ ...newCustomer, country: val })}
                           />
@@ -1166,46 +1167,46 @@ const Customers = () => {
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="space-y-4">
                           <h3 className="font-semibold text-sm">
-                            Billing Address
+                            {tr("Billing Address")}
                           </h3>
                           <div className="space-y-2">
-                            <Label>Street</Label>
+                            <Label>{tr("Street")}</Label>
                             <Textarea 
-                              placeholder="Street address" 
+                              placeholder={tr("Street address")} 
                               rows={2} 
                               value={newCustomer.billing_street || ""}
                               onChange={(e) => setNewCustomer({ ...newCustomer, billing_street: e.target.value })}
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label>City</Label>
+                            <Label>{tr("City")}</Label>
                             <Input 
-                              placeholder="City" 
+                              placeholder={tr("City")} 
                               value={newCustomer.billing_city || ""}
                               onChange={(e) => setNewCustomer({ ...newCustomer, billing_city: e.target.value })}
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label>State</Label>
+                            <Label>{tr("State")}</Label>
                             <Input 
-                              placeholder="State" 
+                              placeholder={tr("State")} 
                               value={newCustomer.billing_state || ""}
                               onChange={(e) => setNewCustomer({ ...newCustomer, billing_state: e.target.value })}
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label>Zip Code</Label>
+                            <Label>{tr("Zip Code")}</Label>
                             <Input 
-                              placeholder="Zip code" 
+                              placeholder={tr("Zip code")} 
                               value={newCustomer.billing_zip || ""}
                               onChange={(e) => setNewCustomer({ ...newCustomer, billing_zip: e.target.value })}
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label>Country</Label>
+                            <Label>{tr("Country")}</Label>
                             <SearchableSelect
                               options={COUNTRIES.map(c => ({ label: c, value: c }))}
-                              placeholder="Select country"
+                              placeholder={tr("Select country")}
                               value={newCustomer.billing_country || ""}
                               onValueChange={(val) => setNewCustomer({ ...newCustomer, billing_country: val })}
                             />
@@ -1213,46 +1214,46 @@ const Customers = () => {
                         </div>
                         <div className="space-y-4">
                           <h3 className="font-semibold text-sm">
-                            Shipping Address
+                            {tr("Shipping Address")}
                           </h3>
                           <div className="space-y-2">
-                            <Label>Street</Label>
+                            <Label>{tr("Street")}</Label>
                             <Textarea 
-                              placeholder="Street address" 
+                              placeholder={tr("Street address")} 
                               rows={2} 
                               value={newCustomer.shipping_street || ""}
                               onChange={(e) => setNewCustomer({ ...newCustomer, shipping_street: e.target.value })}
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label>City</Label>
+                            <Label>{tr("City")}</Label>
                             <Input 
-                              placeholder="City" 
+                              placeholder={tr("City")} 
                               value={newCustomer.shipping_city || ""}
                               onChange={(e) => setNewCustomer({ ...newCustomer, shipping_city: e.target.value })}
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label>State</Label>
+                            <Label>{tr("State")}</Label>
                             <Input 
-                              placeholder="State" 
+                              placeholder={tr("State")} 
                               value={newCustomer.shipping_state || ""}
                               onChange={(e) => setNewCustomer({ ...newCustomer, shipping_state: e.target.value })}
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label>Zip Code</Label>
+                            <Label>{tr("Zip Code")}</Label>
                             <Input 
-                              placeholder="Zip code" 
+                              placeholder={tr("Zip code")} 
                               value={newCustomer.shipping_zip || ""}
                               onChange={(e) => setNewCustomer({ ...newCustomer, shipping_zip: e.target.value })}
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label>Country</Label>
+                            <Label>{tr("Country")}</Label>
                             <SearchableSelect
                               options={COUNTRIES.map(c => ({ label: c, value: c }))}
-                              placeholder="Select country"
+                              placeholder={tr("Select country")}
                               value={newCustomer.shipping_country || ""}
                               onValueChange={(val) => setNewCustomer({ ...newCustomer, shipping_country: val })}
                             />
@@ -1273,7 +1274,7 @@ const Customers = () => {
                             billing_country: newCustomer.country || "",
                           })}
                         >
-                          Same as Customer Info
+                          {tr("Same as Customer Info")}
                         </Button>
                         <Button
                           variant="outline"
@@ -1288,7 +1289,7 @@ const Customers = () => {
                             shipping_country: newCustomer.billing_country || "",
                           })}
                         >
-                          Copy Billing Address
+                          {tr("Copy Billing Address")}
                         </Button>
                       </div>
                     </TabsContent>
@@ -1325,7 +1326,7 @@ const Customers = () => {
                 <Dialog open={isImportOpen} onOpenChange={setIsImportOpen}>
                   <DialogContent className="max-w-xl w-full min-w-[340px] sm:min-w-[560px] min-h-[520px] max-h-[85vh] overflow-y-auto">
                     <DialogHeader>
-                      <DialogTitle className="text-lg font-bold">Import Customers</DialogTitle>
+                      <DialogTitle className="text-lg font-bold">{tr("Import Customers")}</DialogTitle>
                     </DialogHeader>
                     <div className="space-y-4 pt-2">
                       <div
@@ -1366,21 +1367,21 @@ const Customers = () => {
 
                       <div className="rounded-xl bg-muted/40 border border-border/50 p-3 text-[11.5px] text-muted-foreground space-y-1">
                         <p className="font-semibold text-foreground flex items-center gap-1.5">
-                          <span>✨</span> Automatic Column Mapping:
+                          <span>✨</span> {tr("Automatic Column Mapping:")}
                         </p>
                         <p>
-                          Your Excel columns (<strong>Company Name, Branch Name, Phone, Email, PAN Number, GST Number, Address, Sales Person</strong>) will be automatically detected and mapped to customers.
+                          {tr("Your Excel columns (")}<strong>{tr("Company Name, Branch Name, Phone, Email, PAN Number, GST Number, Address, Sales Person")}</strong>{tr(") will be automatically detected and mapped to customers.")}
                         </p>
                       </div>
 
                       <div className="flex items-center gap-2 px-3 py-2 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900 font-medium">
                         <span className="text-red-600 font-bold text-sm leading-none">*</span>
-                        <span>Fields marked with <strong className="text-red-600 font-bold">*</strong> (such as <strong>Company Name *</strong>) are strictly required to import customers.</span>
+                        <span>{tr("Fields marked with")} <strong className="text-red-600 font-bold">*</strong> {tr("(such as")} <strong>{tr("Company Name *")}</strong>{tr(") are strictly required to import customers.")}</span>
                       </div>
 
                       <div className="rounded-xl border border-border/50 p-3 space-y-2">
                         <p className="text-xs font-semibold text-foreground">
-                          Select columns to include in sample file:
+                          {tr("Select columns to include in sample file:")}
                         </p>
                         <div className="min-w-[280px] sm:min-w-[480px] w-full grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2.5 pr-1">
                           {IMPORT_COLUMNS.filter((col) => col.core).map((col) => (
@@ -1425,12 +1426,12 @@ const Customers = () => {
                           {showMoreColumns ? (
                             <>
                               <ChevronDown className="h-3 w-3" />
-                              Hide optional fields
+                              {tr("Hide optional fields")}
                             </>
                           ) : (
                             <>
                               <ChevronRight className="h-3 w-3" />
-                              Show {IMPORT_COLUMNS.filter((c) => !c.core).length} more optional fields
+                              {tr("Show")} {IMPORT_COLUMNS.filter((c) => !c.core).length} {tr("more optional fields")}
                             </>
                           )}
                         </button>
@@ -1443,7 +1444,7 @@ const Customers = () => {
                           onClick={handleDownloadSample}
                         >
                           <Download className="h-3.5 w-3.5" />
-                          Download Sample Data
+                          {tr("Download Sample Data")}
                         </Button>
                       </div>
                     </div>
@@ -1458,7 +1459,7 @@ const Customers = () => {
             className="hover:bg-primary/5 hover:border-primary/40 hover:text-primary transition-all"
           >
             <Filter className="mr-2 h-4 w-4" />
-            Filters
+            {tr("Filters")}
           </Button>
         </div>
 
@@ -1469,17 +1470,17 @@ const Customers = () => {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
-                <SelectItem value="Active">Active</SelectItem>
-                <SelectItem value="Inactive">Inactive</SelectItem>
+                <SelectItem value="all">{tr("All Status")}</SelectItem>
+                <SelectItem value="Active">{tr("Active")}</SelectItem>
+                <SelectItem value="Inactive">{tr("Inactive")}</SelectItem>
               </SelectContent>
             </Select>
             <Select value={branchFilter} onValueChange={setBranchFilter}>
               <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="All Branches" />
+                <SelectValue placeholder={tr("All Branches")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Branches</SelectItem>
+                <SelectItem value="all">{tr("All Branches")}</SelectItem>
                 {branches.map((b: any) => (
                   <SelectItem key={b._id} value={b._id}>{b.name}</SelectItem>
                 ))}
@@ -1507,38 +1508,38 @@ const Customers = () => {
                     <SelectItem value="25">25</SelectItem>
                     <SelectItem value="50">50</SelectItem>
                     <SelectItem value="100">100</SelectItem>
-                    <SelectItem value="all">All</SelectItem>
+                    <SelectItem value="all">{tr("All")}</SelectItem>
                   </SelectContent>
                 </Select>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="outline" size="sm" className="h-11 px-6 rounded-xl gap-2 font-black uppercase text-[10px] tracking-widest hover:bg-primary/5 hover:border-primary/40 hover:text-primary transition-all">
                       <Download className="h-3.5 w-3.5" />
-                      Export
+                      {tr("Export")}
                       <ChevronDown className="h-3 w-3 opacity-50" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-40">
                     <DropdownMenuItem onClick={() => handleExport("xlsx")} className="gap-3 cursor-pointer">
                       <FileSpreadsheet className="h-4 w-4 text-green-600" />
-                      <span>Excel</span>
+                      <span>{tr("Excel")}</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => handleExport("csv")} className="gap-3 cursor-pointer">
                       <FileJson className="h-4 w-4 text-blue-600" />
-                      <span>CSV</span>
+                      <span>{tr("CSV")}</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => handleExport("pdf")} className="gap-3 cursor-pointer">
                       <FileType className="h-4 w-4 text-red-600" />
-                      <span>PDF</span>
+                      <span>{tr("PDF")}</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => handleExport("print")} className="gap-3 cursor-pointer">
                       <Printer className="h-4 w-4 text-gray-600" />
-                      <span>Print</span>
+                      <span>{tr("Print")}</span>
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
                 <Button variant="outline" size="sm" className="h-11 px-6 rounded-xl font-black uppercase text-[10px] tracking-widest hover:bg-primary/5 hover:border-primary/40 hover:text-primary transition-all" asChild>
-                  <Link to="/admin/contacts">Contacts</Link>
+                  <Link to="/admin/contacts">{tr("Contacts")}</Link>
                 </Button>
                 {can("Customers", "Edit") && (
                 <Button
@@ -1547,14 +1548,14 @@ const Customers = () => {
                   className="h-11 px-6 rounded-xl gap-2 font-black uppercase text-[10px] tracking-widest bg-green-50 border-green-200 text-green-700 hover:bg-green-100"
                   onClick={() => {
                     if (selectedCustomers.length === 0) {
-                      toast({ title: "Error", description: "Please select at least one customer first." });
+                      toast({ title: tr("Error"), description: tr("Please select at least one customer first.") });
                       return;
                     }
                     setBulkWhatsAppOpen(true);
                   }}
                 >
                   <MessageCircle className="h-4 w-4" />
-                  WhatsApp
+                  {tr("WhatsApp")}
                 </Button>
                 )}
                 <BulkWhatsAppDialog
@@ -1566,7 +1567,7 @@ const Customers = () => {
                 />
                 <Dialog open={bulkActionOpen} onOpenChange={(open) => {
                   if (open && selectedCustomers.length === 0) {
-                    toast({ title: "Error", description: "Please select at least one customer first."});
+                    toast({ title: tr("Error"), description: tr("Please select at least one customer first.")});
                     return;
                   }
                   setBulkState({ massDelete: false, groups: "" }); // clear unsaved bulk choices on open/close
@@ -1575,13 +1576,13 @@ const Customers = () => {
                   {(can("Customers", "Edit") || can("Customers", "Delete")) && (
                   <DialogTrigger asChild>
                     <Button variant="outline" size="sm" className="h-11 px-6 rounded-xl gap-2 font-black uppercase text-[10px] tracking-widest bg-slate-50 border-slate-200 text-slate-700 hover:bg-primary/5 hover:border-primary/40 hover:text-primary transition-all">
-                      Bulk Actions
+                      {tr("Bulk Actions")}
                     </Button>
                   </DialogTrigger>
                   )}
                   <DialogContent className="max-w-md bg-white">
                     <DialogHeader>
-                      <DialogTitle className="text-lg font-bold">Bulk Actions</DialogTitle>
+                      <DialogTitle className="text-lg font-bold">{tr("Bulk Actions")}</DialogTitle>
                     </DialogHeader>
                     <div className="space-y-4 py-4">
                       <div className={can("Customers", "Delete") ? "flex items-center space-x-2" : "hidden"}>
@@ -1591,13 +1592,13 @@ const Customers = () => {
                           checked={bulkState.massDelete}
                           onCheckedChange={(checked) => setBulkState({...bulkState, massDelete: checked as boolean})}
                         />
-                        <Label htmlFor="mass_delete" className="text-sm font-semibold text-red-600">Mass Delete</Label>
+                        <Label htmlFor="mass_delete" className="text-sm font-semibold text-red-600">{tr("Mass Delete")}</Label>
                       </div>
                       <div className={can("Customers", "Edit") ? "space-y-1.5 pt-2" : "hidden"}>
-                        <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Assign to Group</Label>
+                        <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{tr("Assign to Group")}</Label>
                         <Select value={bulkState.groups} onValueChange={(val) => setBulkState({...bulkState, groups: val})} disabled={bulkState.massDelete}>
                           <SelectTrigger className="h-10 bg-slate-50/50 border-slate-200 rounded-lg">
-                            <SelectValue placeholder="Select Group" />
+                            <SelectValue placeholder={tr("Select Group")} />
                           </SelectTrigger>
                           <SelectContent>
                             {groups.map(g => (
@@ -1608,7 +1609,7 @@ const Customers = () => {
                       </div>
                     </div>
                     <DialogFooter className="gap-2 sm:gap-0">
-                      <Button variant="ghost" onClick={() => setBulkActionOpen(false)} className="font-bold uppercase tracking-widest text-[10px]">Close</Button>
+                      <Button variant="ghost" onClick={() => setBulkActionOpen(false)} className="font-bold uppercase tracking-widest text-[10px]">{tr("Close")}</Button>
                       <Button onClick={handleBulkAction} disabled={isBulkLoading} className="font-bold uppercase tracking-widest text-[10px]">
                         {isBulkLoading ? "Processing..." : "Confirm"}
                       </Button>
@@ -1619,7 +1620,7 @@ const Customers = () => {
               <div className="relative w-full sm:w-auto">
                 <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                 <Input
-                  placeholder="Search..."
+                  placeholder={tr("Search...")}
                   className="pl-8 h-11 rounded-xl w-full sm:w-[200px] text-xs font-bold"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
@@ -1640,24 +1641,24 @@ const Customers = () => {
                       />
                     </TableHead>
                     <TableHead>#</TableHead>
-                    <TableHead {...tableSort.headProps("company")}>Company</TableHead>
-                    <TableHead {...tableSort.headProps("primaryContact")}>Primary Contact</TableHead>
-                    <TableHead {...tableSort.headProps("primaryEmail")}>Primary Email</TableHead>
-                    <TableHead {...tableSort.headProps("phone")}>Phone</TableHead>
-                    <TableHead {...tableSort.headProps("pan")}>Pan Number</TableHead>
-                    <TableHead {...tableSort.headProps("gst")}>Gst Number</TableHead>
-                    <TableHead {...tableSort.headProps("active")}>Active</TableHead>
-                    <TableHead {...tableSort.headProps("groups")}>Groups</TableHead>
-                    <TableHead {...tableSort.headProps("branch")}>Branch</TableHead>
-                    <TableHead {...tableSort.headProps("created")}>Date Created</TableHead>
-                    <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
+                    <TableHead {...tableSort.headProps("company")}>{tr("Company")}</TableHead>
+                    <TableHead {...tableSort.headProps("primaryContact")}>{tr("Primary Contact")}</TableHead>
+                    <TableHead {...tableSort.headProps("primaryEmail")}>{tr("Primary Email")}</TableHead>
+                    <TableHead {...tableSort.headProps("phone")}>{tr("Phone")}</TableHead>
+                    <TableHead {...tableSort.headProps("pan")}>{tr("Pan Number")}</TableHead>
+                    <TableHead {...tableSort.headProps("gst")}>{tr("Gst Number")}</TableHead>
+                    <TableHead {...tableSort.headProps("active")}>{tr("Active")}</TableHead>
+                    <TableHead {...tableSort.headProps("groups")}>{tr("Groups")}</TableHead>
+                    <TableHead {...tableSort.headProps("branch")}>{tr("Branch")}</TableHead>
+                    <TableHead {...tableSort.headProps("created")}>{tr("Date Created")}</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>{tr("Actions")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {isLoading ? (
                     <SkeletonTableRows rows={6} colSpan={12} />
                   ) : paginatedCustomers.length === 0 ? (
-                    <TableEmpty colSpan={13}>No customers found.</TableEmpty>
+                    <TableEmpty colSpan={13}>{tr("No customers found.")}</TableEmpty>
                   ) : (
                     paginatedCustomers.map((c, i) => (
                       <TableRow
@@ -1773,14 +1774,14 @@ const Customers = () => {
       <Dialog open={isNewGroupModalOpen} onOpenChange={setIsNewGroupModalOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Add New Customer Group</DialogTitle>
-            <DialogDescription>Create a new group to categorize customers.</DialogDescription>
+            <DialogTitle>{tr("Add New Customer Group")}</DialogTitle>
+            <DialogDescription>{tr("Create a new group to categorize customers.")}</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-2">
-              <Label>Group Name <span className="text-destructive">*</span></Label>
+              <Label>{tr("Group Name")} <span className="text-destructive">*</span></Label>
               <Input
-                placeholder="e.g. VIP, Wholesale, Retail"
+                placeholder={tr("e.g. VIP, Wholesale, Retail")}
                 value={newGroupName}
                 onChange={(e) => setNewGroupName(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleCreateQuickGroup(); } }}
@@ -1788,7 +1789,7 @@ const Customers = () => {
             </div>
           </div>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setIsNewGroupModalOpen(false)}>Cancel</Button>
+            <Button type="button" variant="outline" onClick={() => setIsNewGroupModalOpen(false)}>{tr("Cancel")}</Button>
             <Button type="button" onClick={handleCreateQuickGroup} disabled={isCreatingGroup || !newGroupName.trim()}>
               {isCreatingGroup ? "Creating..." : "Create Group"}
             </Button>

@@ -1,6 +1,7 @@
 import * as React from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { tr } from "@/lib/i18nText";
 
 // The app-wide table design (matches Setup → Staff / the shared DataTable):
 // bordered rounded card, muted header with small uppercase semibold labels,
@@ -304,8 +305,8 @@ const TableHead = React.forwardRef<
         <span
           role="separator"
           aria-orientation="vertical"
-          aria-label="Resize column"
-          title="Drag to resize · double-click to reset"
+          aria-label={tr("Resize column")}
+          title={tr("Drag to resize · double-click to reset")}
           onPointerDown={startResize}
           onDoubleClick={resetWidth}
           onClick={(e) => e.stopPropagation()}
@@ -408,9 +409,9 @@ function TablePagination({
       <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground font-medium">
         {onSizeChange && (
           <label className="inline-flex items-center gap-1.5">
-            <span>Rows</span>
+            <span>{tr("Rows")}</span>
             <select
-              aria-label="Rows per page"
+              aria-label={tr("Rows per page")}
               value={sizeValue}
               onChange={(e) => onSizeChange(e.target.value)}
               className="h-7 rounded-md border border-input bg-background px-1.5 text-xs font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
@@ -420,15 +421,14 @@ function TablePagination({
           </label>
         )}
         <span>
-          Showing <span className="text-foreground font-semibold">{start}</span> to{" "}
-          <span className="text-foreground font-semibold">{end}</span> of{" "}
-          <span className="text-foreground font-semibold">{total}</span> entries
+          {/* One sentence for the translators: word order differs per language. */}
+          {tr("Showing {{start}} to {{end}} of {{total}} entries", { start, end, total })}
         </span>
       </div>
-      <nav className="flex items-center gap-1" aria-label="Pagination">
+      <nav className="flex items-center gap-1" aria-label={tr("Pagination")}>
         <button
           type="button"
-          aria-label="Previous page"
+          aria-label={tr("Previous page")}
           className={cn(btn, "text-muted-foreground hover:bg-accent")}
           disabled={current === 1}
           onClick={() => onPageChange(current - 1)}
@@ -453,7 +453,7 @@ function TablePagination({
         ))}
         <button
           type="button"
-          aria-label="Next page"
+          aria-label={tr("Next page")}
           className={cn(btn, "text-muted-foreground hover:bg-accent")}
           disabled={current === totalPages}
           onClick={() => onPageChange(current + 1)}

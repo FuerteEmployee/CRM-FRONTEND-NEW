@@ -11,6 +11,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { tr } from "@/lib/i18nText";
 
 interface TableActionsProps {
   onView?: () => void;
@@ -40,18 +41,18 @@ export function TableActions({ onView, onEdit, onDelete }: TableActionsProps) {
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+              <AlertDialogTitle>{tr("Are you sure?")}</AlertDialogTitle>
               <AlertDialogDescription>
-                This action cannot be undone. This will permanently delete this record.
+                {tr("This action cannot be undone. This will permanently delete this record.")}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogCancel>{tr("Cancel")}</AlertDialogCancel>
               <AlertDialogAction
                 onClick={onDelete}
                 className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               >
-                Delete
+                {tr("Delete")}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

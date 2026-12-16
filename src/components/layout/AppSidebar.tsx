@@ -107,6 +107,7 @@ import { isPastGrace } from "@/lib/tenantExpiry";
 import { moduleForPath } from "@/lib/planModules";
 import { reportAllowed, reportSlugOf } from "@/lib/reportAccess";
 import { useDocumentDir } from "@/hooks/useDocumentDir";
+import { tr } from "@/lib/i18nText";
 
 const fallbackNav = [
   { title: "Dashboard", url: "/admin/dashboard", icon: "LayoutDashboard", group: "Main" },
@@ -241,7 +242,7 @@ const DragHandle = ({ attributes, listeners }: { attributes: any; listeners: any
     type="button"
     {...attributes}
     {...listeners}
-    title="Drag to reorder"
+    title={tr("Drag to reorder")}
     className="flex items-center justify-center h-6 w-4 shrink-0 rounded text-sidebar-foreground/30 hover:text-sidebar-foreground cursor-grab active:cursor-grabbing mr-0.5"
   >
     <Icons.GripVertical className="h-3.5 w-3.5" />
@@ -882,7 +883,7 @@ export function AppSidebar() {
               <SetupIcon className="mr-2.5 h-4 w-4 shrink-0 transition-colors group-hover:text-primary" />
               {!collapsed && (
                 <>
-                  <span className="flex-1 text-left text-[13px] font-medium">{item.title}</span>
+                  <span className="flex-1 text-left text-[13px] font-medium">{tr(item.title)}</span>
                   <Icons.ChevronRight className="h-3.5 w-3.5 shrink-0 text-sidebar-foreground/50 group-hover:text-sidebar-foreground transition-colors" />
                 </>
               )}
@@ -937,14 +938,14 @@ export function AppSidebar() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={handleClick}
-                title={item.title}
+                title={tr(item.title)}
                 className="hover:bg-sidebar-accent transition-all duration-200 rounded-md group relative"
               >
                 <IconComponent className="mr-2.5 h-4 w-4 shrink-0 transition-colors" />
                 {collapsedChatBadge}
                 {!collapsed && (
                   <span className="text-[13px] font-medium flex-1 min-w-0 text-left flex items-center justify-between gap-1">
-                    <span className="truncate">{item.title}</span>
+                    <span className="truncate">{tr(item.title)}</span>
                     {chatUnread > 0 && (
                       <Badge variant="destructive" className="ml-auto h-5 px-1.5 flex items-center justify-center text-[10px] min-w-[20px] shrink-0">
                         {chatUnread}
@@ -959,7 +960,7 @@ export function AppSidebar() {
                 to={getUrl(item.url)}
                 end
                 onClick={handleClick}
-                title={item.title}
+                title={tr(item.title)}
                 className="hover:bg-sidebar-accent transition-all duration-200 rounded-md group relative"
                 activeClassName={isActive ? "sidebar-active-item font-semibold" : ""}
               >
@@ -972,7 +973,7 @@ export function AppSidebar() {
                 {collapsedChatBadge}
                 {!collapsed && (
                   <span className="text-[13px] font-medium flex-1 min-w-0 text-left flex items-center justify-between gap-1">
-                    <span className="truncate">{item.title}</span>
+                    <span className="truncate">{tr(item.title)}</span>
                     {chatUnread > 0 && (
                       <Badge variant="destructive" className="ml-auto h-5 px-1.5 flex items-center justify-center text-[10px] min-w-[20px] shrink-0">
                         {chatUnread}
@@ -1054,7 +1055,7 @@ export function AppSidebar() {
                   {!collapsed && (
                     <>
                       <span className="flex-1 text-left text-[13px] font-medium truncate">
-                        {label}
+                        {tr(label)}
                       </span>
                       <Icons.ChevronRight
                         className={cn(
@@ -1293,7 +1294,7 @@ export function AppSidebar() {
                           <Icons.Settings className="mr-2.5 h-4 w-4 shrink-0 transition-colors group-hover:text-primary" />
                           {!collapsed && (
                             <>
-                              <span className="flex-1 text-left text-[13px] font-medium">Setup</span>
+                              <span className="flex-1 text-left text-[13px] font-medium">{tr("Setup")}</span>
                               <Icons.ChevronRight className="h-3.5 w-3.5 shrink-0 text-sidebar-foreground/50 group-hover:text-sidebar-foreground transition-colors" />
                             </>
                           )}
@@ -1340,7 +1341,7 @@ export function AppSidebar() {
                       <ArrowLeft className="mr-2.5 h-4 w-4 shrink-0 text-primary" />
                       {!collapsed && (
                         <span className="text-[13px] font-bold text-primary">
-                          Back to Main
+                          {tr("Back to Main")}
                         </span>
                       )}
                     </SidebarMenuButton>
@@ -1352,7 +1353,7 @@ export function AppSidebar() {
             <SidebarGroup className="py-0">
               {!collapsed && (
                 <div className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-sidebar-foreground/40">
-                  Setup Menu
+                  {tr("Setup Menu")}
                 </div>
               )}
               <SidebarGroupContent>
@@ -1386,7 +1387,7 @@ export function AppSidebar() {
                                 {!collapsed && (
                                   <>
                                     <span className="flex-1 text-left text-[13px] font-medium truncate">
-                                      {item.title}
+                                      {tr(item.title)}
                                     </span>
                                     <Icons.ChevronRight
                                       className={cn(
@@ -1414,7 +1415,7 @@ export function AppSidebar() {
                                               if (isMobile)
                                                 setOpenMobile(false);
                                             }}
-                                            title={sub.title}
+                                            title={tr(sub.title)}
                                             className="hover:bg-sidebar-accent transition-all duration-200 rounded-md group relative"
                                             activeClassName={isSubActive ? "sidebar-active-item font-semibold" : ""}
                                           >
@@ -1422,7 +1423,7 @@ export function AppSidebar() {
                                               <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[2px] h-5 rounded-r-full bg-sidebar-primary-foreground" />
                                             )}
                                             <span className="text-[12.5px] font-medium pl-1">
-                                              {sub.title}
+                                              {tr(sub.title)}
                                             </span>
                                           </NavLink>
                                         </SidebarMenuButton>
@@ -1456,7 +1457,7 @@ export function AppSidebar() {
                               <Icon className="mr-2.5 h-4 w-4 shrink-0" />
                               {!collapsed && (
                                 <span className="text-[13px] font-medium">
-                                  {item.title}
+                                  {tr(item.title)}
                                 </span>
                               )}
                             </a>
@@ -1476,7 +1477,7 @@ export function AppSidebar() {
                               <Icon className="mr-2.5 h-4 w-4 shrink-0" />
                               {!collapsed && (
                                 <span className="text-[13px] font-medium">
-                                  {item.title}
+                                  {tr(item.title)}
                                 </span>
                               )}
                             </NavLink>

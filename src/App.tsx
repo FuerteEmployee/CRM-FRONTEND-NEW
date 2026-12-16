@@ -610,6 +610,7 @@ import { SettingsProvider } from "@/context/SettingsContext";
 import { NotificationProvider } from "@/context/NotificationContext";
 import { CallProvider } from "@/context/CallContext";
 import { CurrencyProvider } from "@/context/CurrencyContext";
+import { LanguageRoot } from "@/i18n/LanguageRoot";
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -625,7 +626,10 @@ const App = () => (
                   <TooltipProvider>
                     <Toaster />
                     <Sonner />
-                    <MainApp />
+                    {/* Redraws the screens in the new language when it changes */}
+                    <LanguageRoot>
+                      <MainApp />
+                    </LanguageRoot>
                   </TooltipProvider>
                 </WorkTimerProvider>
               </CallProvider>

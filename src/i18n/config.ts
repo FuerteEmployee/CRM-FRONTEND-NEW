@@ -10,10 +10,11 @@ i18n
   .init({
     fallbackLng: "en",          // always fall back to English
     defaultNS: "translation",
-    ns: ["translation"],
+    // "ui" = screen text keyed by its English text (see lib/i18nText.ts tr()).
+    ns: ["translation", "ui"],
 
     backend: {
-      loadPath: "/locales/{{lng}}/translation.json",
+      loadPath: "/locales/{{lng}}/{{ns}}.json", // translation.json + ui.json
     },
 
     detection: {

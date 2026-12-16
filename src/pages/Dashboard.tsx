@@ -64,6 +64,7 @@ import { useCurrency } from "@/context/CurrencyContext";
 import { isPastGrace } from "@/lib/tenantExpiry";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty } from "@/components/ui/table";
 import { Linkify } from "@/components/chat/LinkifiedText";
+import { tr } from "@/lib/i18nText";
 
 const OverviewSection = ({ title, icon: Icon, items }: { title: string; icon: React.ElementType; items: { label: string; value: number; percentage: string; color?: string }[] }) => (
   <div className="space-y-3">
@@ -96,9 +97,9 @@ const PlanExpiredModal = ({ plan }: { plan: any }) => {
               <AlertTriangle className="h-8 w-8" />
             </div>
             <div>
-              <h2 className="text-xl font-black text-gray-900 dark:text-zinc-50 tracking-tight">Subscription Expired</h2>
+              <h2 className="text-xl font-black text-gray-900 dark:text-zinc-50 tracking-tight">{tr("Subscription Expired")}</h2>
               <p className="text-sm text-muted-foreground mt-1 font-medium">
-                Your plan has expired. Please renew your subscription to reactivate your dashboard and CRM services.
+                {tr("Your plan has expired. Please renew your subscription to reactivate your dashboard and CRM services.")}
               </p>
             </div>
           </div>
@@ -107,10 +108,10 @@ const PlanExpiredModal = ({ plan }: { plan: any }) => {
           {plan ? (
             <div className="bg-gray-50 dark:bg-zinc-800/30 rounded-2xl p-5 border border-gray-100 dark:border-zinc-800/80 flex justify-between items-center">
               <div>
-                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Your Plan</span>
+                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">{tr("Your Plan")}</span>
                 <h3 className="text-lg font-black text-gray-800 dark:text-zinc-200 mt-0.5">{plan.name}</h3>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Billing cycle: <span className="font-semibold capitalize">{plan.billing_cycle || "Monthly"}</span>
+                  {tr("Billing cycle:")} <span className="font-semibold capitalize">{plan.billing_cycle || "Monthly"}</span>
                 </p>
               </div>
               <div className="text-right">
@@ -120,7 +121,7 @@ const PlanExpiredModal = ({ plan }: { plan: any }) => {
             </div>
           ) : (
             <div className="bg-gray-50 dark:bg-zinc-800/30 rounded-2xl p-5 border border-gray-100 dark:border-zinc-800/80 text-center">
-              <p className="text-sm text-muted-foreground font-medium">No active plan information found.</p>
+              <p className="text-sm text-muted-foreground font-medium">{tr("No active plan information found.")}</p>
             </div>
           )}
 
@@ -130,7 +131,7 @@ const PlanExpiredModal = ({ plan }: { plan: any }) => {
               onClick={() => window.location.href = '/admin/pricing'}
               className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-2.5 rounded-xl flex items-center gap-2 shadow-lg shadow-blue-500/20"
             >
-              Renew Plan
+              {tr("Renew Plan")}
               <ArrowRight className="h-4 w-4" />
             </Button>
           </div>
@@ -887,13 +888,13 @@ const Dashboard = () => {
       <div className="space-y-6">
         <div className="flex items-center justify-between" id="tour-header">
           <div>
-            <h1 className="text-2xl font-bold">Dashboard</h1>
-            <p className="text-muted-foreground">Welcome back, {user?.firstname || "User"}. Here's what's happening.</p>
+            <h1 className="text-2xl font-bold">{tr("Dashboard")}</h1>
+            <p className="text-muted-foreground">{tr("Welcome back,")} {user?.firstname || "User"}{tr(". Here's what's happening.")}</p>
           </div>
           <div className="flex items-center gap-2 flex-wrap justify-end">
             <Button onClick={startTour} className="gap-2 rounded-xl shadow-lg shadow-primary/20 bg-primary font-bold uppercase tracking-widest text-[10px]">
               <Megaphone className="h-4 w-4" />
-              Start Demo Tour
+              {tr("Start Demo Tour")}
             </Button>
           </div>
         </div>
@@ -933,7 +934,7 @@ const Dashboard = () => {
                   <div className="text-2xl font-bold tracking-tight">{s.value}</div>
                   {s.link && (
                     <span className="text-[11px] font-medium text-primary opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center gap-0.5">
-                      View all
+                      {tr("View all")}
                     </span>
                   )}
                 </div>
@@ -1021,18 +1022,18 @@ const Dashboard = () => {
               <div className="flex items-center justify-between">
                 <CardTitle className="text-sm flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-primary" />
-                  My To Do Items
+                  {tr("My To Do Items")}
                 </CardTitle>
-                <Button variant="link" size="sm" className="text-xs h-auto p-0" onClick={handleNewTodo}>New To Do</Button>
+                <Button variant="link" size="sm" className="text-xs h-auto p-0" onClick={handleNewTodo}>{tr("New To Do")}</Button>
               </div>
             </CardHeader>
             <CardContent className="space-y-1">
               <div className="space-y-1">
                 <p className="text-xs font-medium text-yellow-600 flex items-center gap-1">
-                  <AlertTriangle className="h-3 w-3" /> Latest to do's
+                  <AlertTriangle className="h-3 w-3" /> {tr("Latest to do's")}
                 </p>
                 {activeTodos.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">No todos found</p>
+                  <p className="text-xs text-muted-foreground">{tr("No todos found")}</p>
                 ) : (
                   activeTodos.map((t: any) => (
                     <div key={t._id || t.id} className="flex items-center gap-2 py-1">
@@ -1044,10 +1045,10 @@ const Dashboard = () => {
               </div>
               <div className="space-y-1 pt-2">
                 <p className="text-xs font-medium text-green-600 flex items-center gap-1">
-                  <CheckCircle2 className="h-3 w-3" /> Latest finished to do's
+                  <CheckCircle2 className="h-3 w-3" /> {tr("Latest finished to do's")}
                 </p>
                 {completedTodos.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">No finished todos found</p>
+                  <p className="text-xs text-muted-foreground">{tr("No finished todos found")}</p>
                 ) : (
                   completedTodos.map((t: any) => (
                     <div key={t._id || t.id} className="flex items-center gap-2 py-1">
@@ -1066,19 +1067,19 @@ const Dashboard = () => {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <Card className="border-l-4 border-l-yellow-500">
               <CardContent className="p-4">
-                <p className="text-sm text-yellow-600 font-medium">Outstanding Invoices</p>
+                <p className="text-sm text-yellow-600 font-medium">{tr("Outstanding Invoices")}</p>
                 <p className="text-xl font-bold">{formatAmount(outstandingInvoicesTotal)}</p>
               </CardContent>
             </Card>
             <Card className="border-l-4 border-l-destructive">
               <CardContent className="p-4">
-                <p className="text-sm text-destructive font-medium">Past Due Invoices</p>
+                <p className="text-sm text-destructive font-medium">{tr("Past Due Invoices")}</p>
                 <p className="text-xl font-bold">{formatAmount(overdueInvoicesTotal)}</p>
               </CardContent>
             </Card>
             <Card className="border-l-4 border-l-green-500">
               <CardContent className="p-4">
-                <p className="text-sm text-green-600 font-medium">Paid Invoices</p>
+                <p className="text-sm text-green-600 font-medium">{tr("Paid Invoices")}</p>
                 <p className="text-xl font-bold">{formatAmount(paidInvoicesTotal)}</p>
               </CardContent>
             </Card>
@@ -1116,30 +1117,30 @@ const Dashboard = () => {
                 <TabsList className="w-full justify-start rounded-none border-b bg-transparent h-auto p-0 flex-wrap">
                   {isModuleEnabled("tasks") && (
                     <TabsTrigger value="tasks" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent gap-1.5 text-xs">
-                      <ListTodo className="h-3.5 w-3.5" /> My Tasks
+                      <ListTodo className="h-3.5 w-3.5" /> {tr("My Tasks")}
                     </TabsTrigger>
                   )}
                   {isModuleEnabled("projects") && (
                     <TabsTrigger value="projects" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent gap-1.5 text-xs">
-                      <FolderKanban className="h-3.5 w-3.5" /> My Projects
+                      <FolderKanban className="h-3.5 w-3.5" /> {tr("My Projects")}
                     </TabsTrigger>
                   )}
                   <TabsTrigger value="reminders" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent gap-1.5 text-xs">
-                    <Clock className="h-3.5 w-3.5" /> My Reminders
+                    <Clock className="h-3.5 w-3.5" /> {tr("My Reminders")}
                   </TabsTrigger>
                   {isModuleEnabled("support") && (
                     <TabsTrigger value="tickets" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent gap-1.5 text-xs">
-                      <Bell className="h-3.5 w-3.5" /> Tickets
+                      <Bell className="h-3.5 w-3.5" /> {tr("Tickets")}
                     </TabsTrigger>
                   )}
                   {isModuleEnabled("announcements") && (
                     <TabsTrigger value="announcements" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent gap-1.5 text-xs">
-                      <Megaphone className="h-3.5 w-3.5" /> Announcements
+                      <Megaphone className="h-3.5 w-3.5" /> {tr("Announcements")}
                     </TabsTrigger>
                   )}
                   {isModuleEnabled("sales") && (
                     <TabsTrigger value="quotations" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent gap-1.5 text-xs">
-                      <FileBarChart className="h-3.5 w-3.5" /> Recent Quotations
+                      <FileBarChart className="h-3.5 w-3.5" /> {tr("Recent Quotations")}
                     </TabsTrigger>
                   )}
                 </TabsList>
@@ -1152,11 +1153,11 @@ const Dashboard = () => {
                           <TableHeader>
                             <TableRow>
                               <TableHead>#</TableHead>
-                              <TableHead>Name</TableHead>
-                              <TableHead>Status</TableHead>
-                              <TableHead className="hidden sm:table-cell">Start Date</TableHead>
-                              <TableHead className="hidden md:table-cell">Tags</TableHead>
-                              <TableHead>Priority</TableHead>
+                              <TableHead>{tr("Name")}</TableHead>
+                              <TableHead>{tr("Status")}</TableHead>
+                              <TableHead className="hidden sm:table-cell">{tr("Start Date")}</TableHead>
+                              <TableHead className="hidden md:table-cell">{tr("Tags")}</TableHead>
+                              <TableHead>{tr("Priority")}</TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
@@ -1188,7 +1189,7 @@ const Dashboard = () => {
                                 </TableCell>
                               </TableRow>
                             ))}
-                            {dynamicTasksToShow.length === 0 && <TableEmpty colSpan={6}>No entries found</TableEmpty>}
+                            {dynamicTasksToShow.length === 0 && <TableEmpty colSpan={6}>{tr("No entries found")}</TableEmpty>}
                           </TableBody>
                         </Table>
                       </div>
@@ -1202,10 +1203,10 @@ const Dashboard = () => {
                           <TableHeader>
                             <TableRow>
                               <TableHead>#</TableHead>
-                              <TableHead>Name</TableHead>
-                              <TableHead>Status</TableHead>
-                              <TableHead className="hidden sm:table-cell">Start Date</TableHead>
-                              <TableHead>Progress</TableHead>
+                              <TableHead>{tr("Name")}</TableHead>
+                              <TableHead>{tr("Status")}</TableHead>
+                              <TableHead className="hidden sm:table-cell">{tr("Start Date")}</TableHead>
+                              <TableHead>{tr("Progress")}</TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
@@ -1258,10 +1259,10 @@ const Dashboard = () => {
                         <Table>
                           <TableHeader>
                             <TableRow>
-                              <TableHead>Subject</TableHead>
-                              <TableHead>Status</TableHead>
-                              <TableHead>Priority</TableHead>
-                              <TableHead className="hidden sm:table-cell">Customer</TableHead>
+                              <TableHead>{tr("Subject")}</TableHead>
+                              <TableHead>{tr("Status")}</TableHead>
+                              <TableHead>{tr("Priority")}</TableHead>
+                              <TableHead className="hidden sm:table-cell">{tr("Customer")}</TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
@@ -1319,10 +1320,10 @@ const Dashboard = () => {
                           <TableHeader>
                             <TableRow>
                               <TableHead>#</TableHead>
-                              <TableHead>Client</TableHead>
-                              <TableHead>Date</TableHead>
-                              <TableHead>Amount</TableHead>
-                              <TableHead>Status</TableHead>
+                              <TableHead>{tr("Client")}</TableHead>
+                              <TableHead>{tr("Date")}</TableHead>
+                              <TableHead>{tr("Amount")}</TableHead>
+                              <TableHead>{tr("Status")}</TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
@@ -1345,7 +1346,7 @@ const Dashboard = () => {
                                 </TableCell>
                               </TableRow>
                             ))}
-                            {dynamicQuotationsToShow.length === 0 && <TableEmpty colSpan={5}>No quotations found</TableEmpty>}
+                            {dynamicQuotationsToShow.length === 0 && <TableEmpty colSpan={5}>{tr("No quotations found")}</TableEmpty>}
                           </TableBody>
                         </Table>
                       </div>
@@ -1364,7 +1365,7 @@ const Dashboard = () => {
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm flex items-center gap-2">
                     <Users className="h-4 w-4 text-muted-foreground" />
-                    Leads Overview
+                    {tr("Leads Overview")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -1397,7 +1398,7 @@ const Dashboard = () => {
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm flex items-center gap-2">
                     <FolderKanban className="h-4 w-4 text-muted-foreground" />
-                    Statistics by Project Status
+                    {tr("Statistics by Project Status")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -1432,7 +1433,7 @@ const Dashboard = () => {
           {(isModuleEnabled("finance") || isModuleEnabled("expenses")) && (
             <Card className="lg:col-span-2">
               <CardHeader className="pb-2">
-                <CardTitle className="text-base">Revenue & Expenses</CardTitle>
+                <CardTitle className="text-base">{tr("Revenue & Expenses")}</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="h-72">
@@ -1457,8 +1458,8 @@ const Dashboard = () => {
                   ) : (
                     <div className="h-full flex flex-col items-center justify-center text-center p-4">
                       <FileBarChart className="h-10 w-10 text-muted-foreground/40 mb-2" />
-                      <p className="text-sm font-medium text-muted-foreground">No financial activity recorded yet</p>
-                      <p className="text-xs text-muted-foreground/75 mt-0.5">Recorded paid invoices and expenses will appear here monthly.</p>
+                      <p className="text-sm font-medium text-muted-foreground">{tr("No financial activity recorded yet")}</p>
+                      <p className="text-xs text-muted-foreground/75 mt-0.5">{tr("Recorded paid invoices and expenses will appear here monthly.")}</p>
                     </div>
                   )}
                 </div>
@@ -1469,7 +1470,7 @@ const Dashboard = () => {
           {isModuleEnabled("tasks") && (
             <Card className={!(isModuleEnabled("finance") || isModuleEnabled("expenses")) ? "lg:col-span-3" : ""}>
               <CardHeader className="pb-2">
-                <CardTitle className="text-base">Task Progress</CardTitle>
+                <CardTitle className="text-base">{tr("Task Progress")}</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="h-72">
@@ -1494,7 +1495,7 @@ const Dashboard = () => {
         {isModuleEnabled("utility") && canView("Activity Log") && (
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-base">Recent Activity</CardTitle>
+              <CardTitle className="text-base">{tr("Recent Activity")}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">

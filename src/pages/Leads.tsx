@@ -76,6 +76,7 @@ import { useMinimumLoading } from "@/hooks/useMinimumLoading";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
+import { tr } from "@/lib/i18nText";
 
 const DATE_FILTER_OPTIONS = [
   { value: "all", label: "All Time" },
@@ -432,7 +433,7 @@ const Leads = () => {
             const parts = [`${data.imported} new lead${data.imported === 1 ? "" : "s"} imported`];
             if (data.skipped_duplicates) parts.push(`${data.skipped_duplicates} already in CRM (skipped)`);
             if (data.truncated) parts.push("form has more leads than one import can pull — run Import again to continue");
-            toast({ title: "Import Complete", description: parts.join(", ") });
+            toast({ title: tr("Import Complete"), description: parts.join(", ") });
           }
         } catch (error) {
           // Silent — this runs in the background on every page load, so it
@@ -603,11 +604,11 @@ const Leads = () => {
     mutationFn: leadService.create,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["leads"] });
-      toast({ title: "Success", description: "Lead created successfully" });
+      toast({ title: tr("Success"), description: tr("Lead created successfully") });
       closeLeadModal();
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message, variant: "destructive" });
     }
   });
 
@@ -615,11 +616,11 @@ const Leads = () => {
     mutationFn: (data: any) => leadService.update(selectedLead._id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["leads"] });
-      toast({ title: "Success", description: "Lead updated successfully" });
+      toast({ title: tr("Success"), description: tr("Lead updated successfully") });
       closeLeadModal();
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message, variant: "destructive" });
     }
   });
 
@@ -627,10 +628,10 @@ const Leads = () => {
     mutationFn: ({ id, status }: { id: string; status: string }) => leadService.updateLeadStatus(id, status),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["leads"] });
-      toast({ title: "Status Updated", description: "Lead status changed." });
+      toast({ title: tr("Status Updated"), description: tr("Lead status changed.") });
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message, variant: "destructive" });
     }
   });
 
@@ -638,10 +639,10 @@ const Leads = () => {
     mutationFn: leadService.delete,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["leads"] });
-      toast({ title: "Deleted", description: "Lead removed from pipeline" });
+      toast({ title: tr("Deleted"), description: tr("Lead removed from pipeline") });
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message, variant: "destructive" });
     }
   });
 
@@ -704,7 +705,7 @@ const Leads = () => {
       });
     },
     onError: (err: any) => {
-      toast({ title: "Import Failed", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Import Failed"), description: err.response?.data?.message || err.message, variant: "destructive" });
     }
   });
 
@@ -776,7 +777,7 @@ const Leads = () => {
     });
 
     if (!leadsData.some((l) => l.name)) {
-      toast({ title: "Error", description: "No valid leads found. Map a column to 'Name' in the import popup.", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("No valid leads found. Map a column to 'Name' in the import popup."), variant: "destructive" });
       return;
     }
     // Every row goes to the server, which reports rows without a name (and any
@@ -807,16 +808,16 @@ const Leads = () => {
     if (modalMode === "view") return;
     if (canUseBranch && !leadForm.branch) {
       toast({
-        title: "Validation Error",
-        description: "Please select a branch",
+        title: tr("Validation Error"),
+        description: tr("Please select a branch"),
         variant: "destructive"
       });
       return;
     }
     if (!leadForm.name || !leadForm.status || !leadForm.source) {
       toast({
-        title: "Validation Error",
-        description: "Please fill in all required fields (Name, Status, and Source)",
+        title: tr("Validation Error"),
+        description: tr("Please fill in all required fields (Name, Status, and Source)"),
         variant: "destructive"
       });
       return;
@@ -845,7 +846,7 @@ const Leads = () => {
 
   const handleBulkAction = async () => {
     if (selectedLeads.length === 0) {
-      toast({ title: "Error", description: "No leads selected."});
+      toast({ title: tr("Error"), description: tr("No leads selected.")});
       return;
     }
     setIsBulkLoading(true);
@@ -853,11 +854,11 @@ const Leads = () => {
     try {
       if (bulkState.massDelete) {
         await leadService.bulkDelete(selectedLeads);
-        toast({ title: "Success", description: `Deleted ${selectedLeads.length} leads.` });
+        toast({ title: tr("Success"), description: `Deleted ${selectedLeads.length} leads.` });
       } else if (bulkState.convertToCustomer) {
         const res: any = await leadService.bulkConvertToCustomer(selectedLeads);
         toast({
-          title: "Success",
+          title: tr("Success"),
           description: res?.data?.message || `Successfully converted ${selectedLeads.length} lead(s) to customer(s).`,
         });
         queryClient.invalidateQueries({ queryKey: ["clients"] });
@@ -876,7 +877,7 @@ const Leads = () => {
 
         if (Object.keys(updates).length > 0) {
           await Promise.all(selectedLeads.map(id => leadService.update(id, updates)));
-          toast({ title: "Success", description: `Updated ${selectedLeads.length} leads.` });
+          toast({ title: tr("Success"), description: `Updated ${selectedLeads.length} leads.` });
         }
       }
       queryClient.invalidateQueries({ queryKey: ["leads"] });
@@ -885,7 +886,7 @@ const Leads = () => {
       setBulkState({ massDelete: false, convertToCustomer: false, status: "", source: "", assigned: "", salesPerson: "", tags: "", is_public: false, contacted_today: false, mark_lost: false });
     } catch (err: any) {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: err?.response?.data?.message || "Failed to perform bulk action.",
       });
     } finally {
@@ -1124,20 +1125,20 @@ const Leads = () => {
                     title={l.duplicate_reason || "Imported as a duplicate"}
                     className="shrink-0 rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-amber-700"
                   >
-                    Duplicate
+                    {tr("Duplicate")}
                   </span>
                 )}
                 {showLeadNoteIndicator && leadIdsWithNotesSet.has(l._id) && (
                   <button
                     type="button"
-                    title="View notes"
+                    title={tr("View notes")}
                     onClick={(e) => {
                       e.stopPropagation();
                       openModal("view", l, "notes");
                     }}
                     className="shrink-0"
                   >
-                    <StickyNote className="h-3 w-3 text-amber-500 hover:text-amber-600" aria-label="Has notes" />
+                    <StickyNote className="h-3 w-3 text-amber-500 hover:text-amber-600" aria-label={tr("Has notes")} />
                   </button>
                 )}
               </span>
@@ -1190,7 +1191,7 @@ const Leads = () => {
             return (
               <div className="flex items-center gap-1.5">
                 <div className="h-5 w-5 rounded-md bg-slate-50 flex items-center justify-center"><User className="h-2.5 w-2.5 text-slate-400" /></div>
-                <span className="text-[10px] font-bold text-slate-400">Unassigned</span>
+                <span className="text-[10px] font-bold text-slate-400">{tr("Unassigned")}</span>
               </div>
             );
           }
@@ -1210,7 +1211,7 @@ const Leads = () => {
           return (
             <div className="flex items-center gap-1.5">
               <div className="h-5 w-5 rounded-md bg-slate-50 flex items-center justify-center"><User className="h-2.5 w-2.5 text-slate-400" /></div>
-              <span className="text-[10px] font-bold text-slate-400">Unknown</span>
+              <span className="text-[10px] font-bold text-slate-400">{tr("Unknown")}</span>
             </div>
           );
         },
@@ -1235,7 +1236,7 @@ const Leads = () => {
             onValueChange={(value) => updateLeadStatusMutation.mutate({ id: l._id, status: value })}
           >
             <SelectTrigger className="h-7 w-auto min-w-[110px] rounded-lg border-none font-black text-[8px] uppercase tracking-wider px-2 bg-blue-50 text-blue-500 focus:ring-0 focus:ring-offset-0 gap-1">
-              <SelectValue placeholder="Pending" />
+              <SelectValue placeholder={tr("Pending")} />
             </SelectTrigger>
             <SelectContent>
               {statuses.map((s: any) => (
@@ -1297,10 +1298,10 @@ const Leads = () => {
         cell: (l) =>
           l.converted ? (
             <Badge className="bg-emerald-50 text-emerald-700 border-none rounded-md text-[8px] font-black uppercase px-1.5 h-5 tracking-tight" title={l.conversion?.treatment_name}>
-              Converted{l.conversion?.converted_at ? ` · ${formatDate(l.conversion.converted_at)}` : ""}
+              {tr("Converted")}{l.conversion?.converted_at ? ` · ${formatDate(l.conversion.converted_at)}` : ""}
             </Badge>
           ) : (
-            <span className="text-[10px] font-bold text-slate-300">Not converted</span>
+            <span className="text-[10px] font-bold text-slate-300">{tr("Not converted")}</span>
           ),
       },
       {
@@ -1401,7 +1402,7 @@ const Leads = () => {
     setHiddenColumns((prev) => {
       const isHidden = prev.includes(id);
       if (!isHidden && visibleLeadColumns.length <= 1) {
-        toast({ title: "At least one column must stay visible", variant: "destructive" });
+        toast({ title: tr("At least one column must stay visible"), variant: "destructive" });
         return prev;
       }
       return isHidden ? prev.filter((x) => x !== id) : [...prev, id];
@@ -1444,8 +1445,8 @@ const Leads = () => {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-black text-slate-900 tracking-tight">Leads</h1>
-            <p className="text-sm font-bold text-slate-400 uppercase tracking-widest mt-1">Management Pipeline</p>
+            <h1 className="text-3xl font-black text-slate-900 tracking-tight">{tr("Leads")}</h1>
+            <p className="text-sm font-bold text-slate-400 uppercase tracking-widest mt-1">{tr("Management Pipeline")}</p>
           </div>
           <div className="flex gap-2 items-center">
             <Tooltip>
@@ -1486,29 +1487,29 @@ const Leads = () => {
                 extraFields={
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="space-y-1">
-                      <Label className="text-[10px] font-black uppercase tracking-wider text-slate-500">Status (fallback)</Label>
+                      <Label className="text-[10px] font-black uppercase tracking-wider text-slate-500">{tr("Status (fallback)")}</Label>
                       <Select value={importStatus || orderedStatuses[0]?._id || ""} onValueChange={setImportStatus}>
-                        <SelectTrigger className="h-9 text-xs" aria-label="Status (fallback)"><SelectValue placeholder="Select status" /></SelectTrigger>
+                        <SelectTrigger className="h-9 text-xs" aria-label={tr("Status (fallback)")}><SelectValue placeholder={tr("Select status")} /></SelectTrigger>
                         <SelectContent>
                           {orderedStatuses.map((s: any) => <SelectItem key={s._id} value={s._id}>{s.name}</SelectItem>)}
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-[10px] font-black uppercase tracking-wider text-slate-500">Source (fallback)</Label>
+                      <Label className="text-[10px] font-black uppercase tracking-wider text-slate-500">{tr("Source (fallback)")}</Label>
                       <Select value={importSource || (sources as any[])[0]?._id || ""} onValueChange={setImportSource}>
-                        <SelectTrigger className="h-9 text-xs" aria-label="Source (fallback)"><SelectValue placeholder="Select source" /></SelectTrigger>
+                        <SelectTrigger className="h-9 text-xs" aria-label={tr("Source (fallback)")}><SelectValue placeholder={tr("Select source")} /></SelectTrigger>
                         <SelectContent>
                           {(sources as any[]).map((s: any) => <SelectItem key={s._id} value={s._id}>{s.name}</SelectItem>)}
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-[10px] font-black uppercase tracking-wider text-slate-500">Responsible (Assignee)</Label>
+                      <Label className="text-[10px] font-black uppercase tracking-wider text-slate-500">{tr("Responsible (Assignee)")}</Label>
                       <Select value={importAssignee} onValueChange={setImportAssignee}>
-                        <SelectTrigger className="h-9 text-xs" aria-label="Responsible (Assignee)"><SelectValue /></SelectTrigger>
+                        <SelectTrigger className="h-9 text-xs" aria-label={tr("Responsible (Assignee)")}><SelectValue /></SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="none">Not assigned</SelectItem>
+                          <SelectItem value="none">{tr("Not assigned")}</SelectItem>
                           {(activeStaff as any[]).map((s: any) => (
                             <SelectItem key={s._id} value={s._id}>{`${s.firstname || ""} ${s.lastname || ""}`.trim() || s.email}</SelectItem>
                           ))}
@@ -1516,7 +1517,7 @@ const Leads = () => {
                       </Select>
                     </div>
                     <p className="sm:col-span-3 text-[11px] text-muted-foreground">
-                      Status / Source: used when a row's cell is empty or names one that isn't in the CRM (the result lists those rows). Assignee: every imported lead is assigned to this person.
+                      {tr("Status / Source: used when a row's cell is empty or names one that isn't in the CRM (the result lists those rows). Assignee: every imported lead is assigned to this person.")}
                     </p>
                   </div>
                 }
@@ -1524,7 +1525,7 @@ const Leads = () => {
               <Dialog open={isNewLeadOpen} onOpenChange={(open) => open ? setIsNewLeadOpen(true) : closeLeadModal()}>
                   <Button onClick={() => openModal("create")} className="rounded-xl font-black gap-2 shadow-lg shadow-primary/20 px-6 h-11 uppercase text-xs tracking-widest transition-all hover:scale-105">
                     <Plus className="h-4 w-4 stroke-[3]" />
-                    New Lead
+                    {tr("New Lead")}
                   </Button>
               <DialogContent className={cn("p-0 overflow-hidden rounded-[2.5rem] border-none shadow-2xl bg-white", modalMode === "view" ? "max-w-5xl" : ({ "modal-xl": "max-w-5xl", "modal-xxl": "max-w-6xl" } as Record<string, string>)[String(getSetting("leadModalWidth", "modal-lg"))] || "max-w-4xl")}>
                 <div className="bg-white px-8 py-5 flex items-center justify-between border-b border-slate-300 shrink-0">
@@ -1544,13 +1545,13 @@ const Leads = () => {
                     <div className="space-y-6">
                       {canUseBranch && (
                         <div className="space-y-2">
-                          <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">Branch *</Label>
+                          <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">{tr("Branch *")}</Label>
                           <Select disabled={modalMode === "view"} value={leadForm.branch || "none"} onValueChange={(v) => setLeadForm(prev => ({ ...prev, branch: v === "none" ? "" : v }))}>
                             <SelectTrigger className="h-11 rounded-xl bg-slate-50/50 border-slate-300 px-4 text-slate-950 font-bold transition-all focus:bg-white">
-                              <SelectValue placeholder="Select Branch" />
+                              <SelectValue placeholder={tr("Select Branch")} />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="none">Select Branch</SelectItem>
+                              <SelectItem value="none">{tr("Select Branch")}</SelectItem>
                               {branches.map((b) => (
                                 <SelectItem key={b._id} value={b.name}>{b.name}</SelectItem>
                               ))}
@@ -1561,7 +1562,7 @@ const Leads = () => {
 
                       <div className="space-y-2">
                         <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1 flex justify-between">
-                          Status *
+                          {tr("Status *")}
                           {modalMode !== "view" && (
                             <button onClick={() => setIsAddingStatus(!isAddingStatus)} className="text-primary hover:text-primary/80 transition-colors">
                                 <Plus className="h-3 w-3" />
@@ -1570,13 +1571,13 @@ const Leads = () => {
                         </Label>
                         {isAddingStatus ? (
                           <div className="flex gap-2 animate-in slide-in-from-top-2 duration-200">
-                            <Input value={newStatusName} onChange={(e) => setNewStatusName(e.target.value)} placeholder="Status Name" className="h-10 rounded-xl" />
-                            <Button size="sm" onClick={() => createStatusMutation.mutate(newStatusName)} disabled={!newStatusName}>Add</Button>
+                            <Input value={newStatusName} onChange={(e) => setNewStatusName(e.target.value)} placeholder={tr("Status Name")} className="h-10 rounded-xl" />
+                            <Button size="sm" onClick={() => createStatusMutation.mutate(newStatusName)} disabled={!newStatusName}>{tr("Add")}</Button>
                           </div>
                         ) : (
                           <Select disabled={modalMode === "view"} value={leadForm.status} onValueChange={(v) => setLeadForm(prev => ({ ...prev, status: v }))}>
                             <SelectTrigger className="h-11 rounded-xl bg-slate-50/50 border-slate-300 px-4 text-slate-950 font-bold transition-all focus:bg-white">
-                              <SelectValue placeholder="Select Status" />
+                              <SelectValue placeholder={tr("Select Status")} />
                             </SelectTrigger>
                             <SelectContent>
                               {statuses.map((s: any) => <SelectItem key={s._id} value={s._id}>{s.name}</SelectItem>)}
@@ -1587,7 +1588,7 @@ const Leads = () => {
 
                       <div className="space-y-2">
                         <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1 flex justify-between">
-                          Source *
+                          {tr("Source *")}
                           {modalMode !== "view" && (
                             <button onClick={() => setIsAddingSource(!isAddingSource)} className="text-primary hover:text-primary/80 transition-colors">
                                 <Plus className="h-3 w-3" />
@@ -1596,13 +1597,13 @@ const Leads = () => {
                         </Label>
                         {isAddingSource ? (
                           <div className="flex gap-2 animate-in slide-in-from-top-2 duration-200">
-                            <Input value={newSourceName} onChange={(e) => setNewSourceName(e.target.value)} placeholder="Source Name" className="h-10 rounded-xl" />
-                            <Button size="sm" onClick={() => createSourceMutation.mutate(newSourceName)} disabled={!newSourceName}>Add</Button>
+                            <Input value={newSourceName} onChange={(e) => setNewSourceName(e.target.value)} placeholder={tr("Source Name")} className="h-10 rounded-xl" />
+                            <Button size="sm" onClick={() => createSourceMutation.mutate(newSourceName)} disabled={!newSourceName}>{tr("Add")}</Button>
                           </div>
                         ) : (
                           <Select disabled={modalMode === "view"} value={leadForm.source} onValueChange={(v) => setLeadForm(prev => ({ ...prev, source: v }))}>
                             <SelectTrigger className="h-11 rounded-xl bg-slate-50/50 border-slate-300 px-4 text-slate-950 font-bold transition-all focus:bg-white">
-                              <SelectValue placeholder="Select Source" />
+                              <SelectValue placeholder={tr("Select Source")} />
                             </SelectTrigger>
                             <SelectContent>
                               {sources.map((s: any) => <SelectItem key={s._id} value={s._id}>{s.name}</SelectItem>)}
@@ -1612,10 +1613,10 @@ const Leads = () => {
                       </div>
 
                       <div className="space-y-2">
-                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">Assigned</Label>
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">{tr("Assigned")}</Label>
                         <Select disabled={modalMode === "view"} value={leadForm.assigned} onValueChange={(v) => setLeadForm(prev => ({ ...prev, assigned: v }))}>
                           <SelectTrigger className="h-11 rounded-xl bg-slate-50/50 border-slate-300 px-4 text-slate-950 font-bold transition-all focus:bg-white">
-                            <SelectValue placeholder="Select Staff" />
+                            <SelectValue placeholder={tr("Select Staff")} />
                           </SelectTrigger>
                           <SelectContent>
                             {activeStaff.map(s => <SelectItem key={s._id} value={s._id}>{s.firstname} {s.lastname}</SelectItem>)}
@@ -1625,13 +1626,13 @@ const Leads = () => {
 
                       {isPilot && (
                         <div className="space-y-2">
-                          <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">Sales Person</Label>
+                          <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">{tr("Sales Person")}</Label>
                           <Select disabled={modalMode === "view"} value={leadForm.salesPerson || "none"} onValueChange={(v) => setLeadForm(prev => ({ ...prev, salesPerson: v === "none" ? "" : v }))}>
                             <SelectTrigger className="h-11 rounded-xl bg-slate-50/50 border-slate-300 px-4 text-slate-950 font-bold transition-all focus:bg-white">
-                              <SelectValue placeholder="Select Sales Person" />
+                              <SelectValue placeholder={tr("Select Sales Person")} />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="none">None</SelectItem>
+                              <SelectItem value="none">{tr("None")}</SelectItem>
                               {activeStaff.map(s => {
                                 const name = `${s.firstname || ""} ${s.lastname || ""}`.trim() || s.name || s.email;
                                 return <SelectItem key={s._id || s.id} value={name}>{name}</SelectItem>;
@@ -1642,32 +1643,32 @@ const Leads = () => {
                       )}
 
                       <div className="space-y-2">
-                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">Tags</Label>
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">{tr("Tags")}</Label>
                         <TagInput readOnly={modalMode === "view"} value={splitTags(leadForm.tags)} onChange={(tags) => setLeadForm(prev => ({ ...prev, tags: joinTags(tags) }))} className="min-h-11 rounded-xl bg-slate-50/50 border-slate-300" />
                       </div>
 
                       <div className="space-y-2">
-                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">Name *</Label>
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">{tr("Name *")}</Label>
                         <Input readOnly={modalMode === "view"} value={leadForm.name} onChange={(e) => setLeadForm(prev => ({ ...prev, name: e.target.value }))} className="h-11 rounded-xl bg-slate-50/50 border-slate-300 px-4 text-slate-950 font-bold transition-all focus:bg-white" />
                       </div>
 
                       <div className="space-y-2">
-                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">Position</Label>
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">{tr("Position")}</Label>
                         <Input readOnly={modalMode === "view"} value={leadForm.position} onChange={(e) => setLeadForm(prev => ({ ...prev, position: e.target.value }))} className="h-11 rounded-xl bg-slate-50/50 border-slate-300 px-4 text-slate-950 font-bold transition-all focus:bg-white" />
                       </div>
 
                       <div className="space-y-2">
-                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">Email Address</Label>
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">{tr("Email Address")}</Label>
                         <Input readOnly={modalMode === "view"} type="email" value={leadForm.email} onChange={(e) => setLeadForm(prev => ({ ...prev, email: e.target.value }))} className="h-11 rounded-xl bg-slate-50/50 border-slate-300 px-4 text-slate-950 font-bold transition-all focus:bg-white" />
                       </div>
 
                       <div className="space-y-2">
-                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">Website</Label>
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">{tr("Website")}</Label>
                         <Input readOnly={modalMode === "view"} value={leadForm.website} onChange={(e) => setLeadForm(prev => ({ ...prev, website: e.target.value }))} className="h-11 rounded-xl bg-slate-50/50 border-slate-300 px-4 text-slate-950 font-bold transition-all focus:bg-white" />
                       </div>
 
                       <div className="space-y-2">
-                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">Phone</Label>
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">{tr("Phone")}</Label>
                         <Input readOnly={modalMode === "view"} value={leadForm.phonenumber} onChange={(e) => setLeadForm(prev => ({ ...prev, phonenumber: e.target.value.replace(/\D/g, "").slice(0, 10) }))} maxLength={10} inputMode="numeric" className="h-11 rounded-xl bg-slate-50/50 border-slate-300 px-4 text-slate-950 font-bold transition-all focus:bg-white" />
                       </div>
                     </div>
@@ -1675,37 +1676,37 @@ const Leads = () => {
                     {/* Right Column */}
                     <div className="space-y-6">
                       <div className="space-y-2">
-                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">Lead value {symbol}</Label>
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">{tr("Lead value")} {symbol}</Label>
                         <Input readOnly={modalMode === "view"} type="number" value={leadForm.lead_value} onChange={(e) => setLeadForm(prev => ({ ...prev, lead_value: e.target.value }))} className="h-11 rounded-xl bg-slate-50/50 border-slate-300 px-4 text-slate-950 font-bold transition-all focus:bg-white" />
                       </div>
 
                       <div className="space-y-2">
-                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">Company</Label>
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">{tr("Company")}</Label>
                         <Input readOnly={modalMode === "view"} value={leadForm.company} onChange={(e) => setLeadForm(prev => ({ ...prev, company: e.target.value }))} className="h-11 rounded-xl bg-slate-50/50 border-slate-300 px-4 text-slate-950 font-bold transition-all focus:bg-white" />
                       </div>
 
                       <div className="space-y-2">
-                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">Address</Label>
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">{tr("Address")}</Label>
                         <Input readOnly={modalMode === "view"} value={leadForm.address} onChange={(e) => setLeadForm(prev => ({ ...prev, address: e.target.value }))} className="h-11 rounded-xl bg-slate-50/50 border-slate-300 px-4 text-slate-950 font-bold transition-all focus:bg-white" />
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">City</Label>
+                          <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">{tr("City")}</Label>
                           <Input readOnly={modalMode === "view"} value={leadForm.city} onChange={(e) => setLeadForm(prev => ({ ...prev, city: e.target.value }))} className="h-11 rounded-xl bg-slate-50/50 border-slate-300 px-4 text-slate-950 font-bold transition-all focus:bg-white" />
                         </div>
                         <div className="space-y-2">
-                          <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">State</Label>
+                          <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">{tr("State")}</Label>
                           <Input readOnly={modalMode === "view"} value={leadForm.state} onChange={(e) => setLeadForm(prev => ({ ...prev, state: e.target.value }))} className="h-11 rounded-xl bg-slate-50/50 border-slate-300 px-4 text-slate-950 font-bold transition-all focus:bg-white" />
                         </div>
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">Country</Label>
+                          <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">{tr("Country")}</Label>
                           <Select disabled={modalMode === "view"} value={leadForm.country} onValueChange={(v) => setLeadForm(prev => ({ ...prev, country: v }))}>
                             <SelectTrigger className="h-11 rounded-xl bg-slate-50/50 border-slate-300 px-4 text-slate-950 font-bold transition-all focus:bg-white">
-                              <SelectValue placeholder="Select Country" />
+                              <SelectValue placeholder={tr("Select Country")} />
                             </SelectTrigger>
                             <SelectContent>
                               {countries.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
@@ -1713,13 +1714,13 @@ const Leads = () => {
                           </Select>
                         </div>
                         <div className="space-y-2">
-                          <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">Zip Code</Label>
+                          <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">{tr("Zip Code")}</Label>
                           <Input readOnly={modalMode === "view"} value={leadForm.zip} onChange={(e) => setLeadForm(prev => ({ ...prev, zip: e.target.value }))} className="h-11 rounded-xl bg-slate-50/50 border-slate-300 px-4 text-slate-950 font-bold transition-all focus:bg-white" />
                         </div>
                       </div>
 
                       <div className="space-y-2">
-                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">Default Language</Label>
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">{tr("Default Language")}</Label>
                         <Select disabled={modalMode === "view"} value={leadForm.default_language} onValueChange={(v) => setLeadForm(prev => ({ ...prev, default_language: v }))}>
                           <SelectTrigger className="h-11 rounded-xl bg-slate-50/50 border-slate-300 px-4 text-slate-950 font-bold transition-all focus:bg-white">
                             <SelectValue />
@@ -1731,14 +1732,14 @@ const Leads = () => {
                       </div>
 
                       <div className="space-y-2">
-                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">Description</Label>
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">{tr("Description")}</Label>
                         <Textarea readOnly={modalMode === "view"} value={leadForm.description} onChange={(e) => setLeadForm(prev => ({ ...prev, description: e.target.value }))} className="rounded-xl bg-slate-50/50 border-slate-300 px-4 text-slate-950 font-bold transition-all focus:bg-white min-h-[100px]" />
                       </div>
 
                       {formCustomFields.length > 0 && (
                         <div className="space-y-2">
                           <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">
-                            Custom Fields
+                            {tr("Custom Fields")}
                           </Label>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             {formCustomFields.map((cf: any) => (
@@ -1768,7 +1769,7 @@ const Leads = () => {
                       )}
 
                       <div className="space-y-2">
-                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">Follow-Up Date</Label>
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">{tr("Follow-Up Date")}</Label>
                         <Input
                           type="date"
                           readOnly={modalMode === "view"}
@@ -1781,11 +1782,11 @@ const Leads = () => {
                       <div className="flex gap-6">
                         <div className="flex items-center gap-3 p-4 bg-slate-50 rounded-2xl border border-slate-300 flex-1">
                           <Checkbox disabled={modalMode === "view"} id="is_public" checked={leadForm.is_public} onCheckedChange={(c) => setLeadForm(prev => ({ ...prev, is_public: !!c }))} />
-                          <Label htmlFor="is_public" className="font-black text-xs uppercase tracking-widest text-slate-600 cursor-pointer">Public</Label>
+                          <Label htmlFor="is_public" className="font-black text-xs uppercase tracking-widest text-slate-600 cursor-pointer">{tr("Public")}</Label>
                         </div>
                         <div className="flex items-center gap-3 p-4 bg-slate-50 rounded-2xl border border-slate-300 flex-1">
                           <Checkbox disabled={modalMode === "view"} id="contacted_today" checked={leadForm.contacted_today} onCheckedChange={(c) => setLeadForm(prev => ({ ...prev, contacted_today: !!c }))} />
-                          <Label htmlFor="contacted_today" className="font-black text-xs uppercase tracking-widest text-slate-600 cursor-pointer">Contacted Today</Label>
+                          <Label htmlFor="contacted_today" className="font-black text-xs uppercase tracking-widest text-slate-600 cursor-pointer">{tr("Contacted Today")}</Label>
                         </div>
                       </div>
                     </div>
@@ -1795,7 +1796,7 @@ const Leads = () => {
                   {/* Footer buttons moved inside the scrollable area to prevent cutoff */}
                   <div className="mt-8 flex items-center justify-between gap-3 pt-6 border-t border-slate-100">
                     <DialogClose asChild>
-                      <Button variant="ghost" className="h-9 rounded-xl px-6 font-black uppercase text-[10px] tracking-widest text-slate-500 hover:bg-slate-200 transition-all">Close</Button>
+                      <Button variant="ghost" className="h-9 rounded-xl px-6 font-black uppercase text-[10px] tracking-widest text-slate-500 hover:bg-slate-200 transition-all">{tr("Close")}</Button>
                     </DialogClose>
 
                     <div className="flex items-center gap-2">
@@ -1809,7 +1810,7 @@ const Leads = () => {
                                 variant="outline"
                                 className="h-9 rounded-xl px-4 font-black uppercase text-[10px] tracking-widest border-slate-200 hover:bg-slate-50 gap-1.5"
                               >
-                                More <ChevronDown className="h-3 w-3" />
+                                {tr("More")} <ChevronDown className="h-3 w-3" />
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-44 rounded-2xl p-2 border-slate-100 shadow-2xl">
@@ -1824,7 +1825,7 @@ const Leads = () => {
                                 disabled={markAsLostMutation.isPending}
                               >
                                 <AlertTriangle className="h-4 w-4" />
-                                Mark as lost
+                                {tr("Mark as lost")}
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 className="rounded-xl h-10 font-bold text-xs cursor-pointer text-slate-500 hover:bg-slate-50 focus:bg-slate-50 gap-2"
@@ -1837,7 +1838,7 @@ const Leads = () => {
                                 disabled={markAsJunkMutation.isPending}
                               >
                                 <AlertOctagon className="h-4 w-4" />
-                                Mark as junk
+                                {tr("Mark as junk")}
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 className="rounded-xl h-10 font-bold text-xs cursor-pointer text-red-600 hover:bg-red-50 focus:bg-red-50 focus:text-red-700 gap-2"
@@ -1851,7 +1852,7 @@ const Leads = () => {
                                 disabled={deleteLeadMutation.isPending}
                               >
                                 <Trash2 className="h-4 w-4" />
-                                Delete Lead
+                                {tr("Delete Lead")}
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
@@ -1859,7 +1860,7 @@ const Leads = () => {
                           {/* Convert to Patient */}
                           {selectedLead?.converted ? (
                             <Badge className="h-9 rounded-xl px-4 font-black uppercase text-[10px] tracking-widest bg-emerald-50 text-emerald-700 border border-emerald-200 gap-2">
-                              <UserCheck className="h-4 w-4" /> Converted
+                              <UserCheck className="h-4 w-4" /> {tr("Converted")}
                             </Badge>
                           ) : can("Leads", "Edit") && (
                             <Button
@@ -1932,7 +1933,7 @@ const Leads = () => {
           <Tabs value={metaFormFilter} onValueChange={setMetaFormFilter}>
             <div className="overflow-x-auto no-scrollbar w-full">
             <TabsList className="flex w-max h-auto min-w-full">
-              <TabsTrigger value="all" className="shrink-0 whitespace-nowrap">All Leads</TabsTrigger>
+              <TabsTrigger value="all" className="shrink-0 whitespace-nowrap">{tr("All Leads")}</TabsTrigger>
               {adFormTabs.map((form) => (
                 <TabsTrigger key={form.id} value={form.id} className="shrink-0 whitespace-nowrap">{form.name}</TabsTrigger>
               ))}
@@ -1984,7 +1985,7 @@ const Leads = () => {
                     <SelectItem value="25">25</SelectItem>
                     <SelectItem value="50">50</SelectItem>
                     <SelectItem value="100">100</SelectItem>
-                    <SelectItem value="all">All</SelectItem>
+                    <SelectItem value="all">{tr("All")}</SelectItem>
                   </SelectContent>
                 </Select>
 
@@ -2044,7 +2045,7 @@ const Leads = () => {
                       )}
                     >
                       <Users className="h-3.5 w-3.5" />
-                      Bulk Actions
+                      {tr("Bulk Actions")}
                       {selectedLeads.length > 0 && (
                         <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-primary text-white text-[9px] font-black">
                           {selectedLeads.length}
@@ -2060,7 +2061,7 @@ const Leads = () => {
                         </div>
                         <div>
                           <DialogTitle className="text-xl font-black text-slate-900 tracking-tight">
-                            Bulk Lead Management
+                            {tr("Bulk Lead Management")}
                           </DialogTitle>
                           <p className="text-xs font-semibold text-slate-500 mt-0.5">
                             {selectedLeads.length > 0
@@ -2071,11 +2072,11 @@ const Leads = () => {
                       </div>
                       {selectedLeads.length > 0 ? (
                         <Badge variant="outline" className="px-3 py-1 bg-primary/10 text-primary border-primary/20 font-black text-xs rounded-lg">
-                          {selectedLeads.length} SELECTED
+                          {selectedLeads.length} {tr("SELECTED")}
                         </Badge>
                       ) : (
                         <Badge variant="outline" className="px-3 py-1 bg-amber-50 text-amber-600 border-amber-200 font-black text-xs rounded-lg">
-                          0 SELECTED
+                          {tr("0 SELECTED")}
                         </Badge>
                       )}
                     </div>
@@ -2083,7 +2084,7 @@ const Leads = () => {
                       {selectedLeads.length === 0 && (
                         <div className="p-4 bg-amber-50/70 border border-amber-200 rounded-2xl flex items-center gap-3 text-amber-800 text-xs font-semibold">
                           <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0" />
-                          <span>Please select one or more leads using the checkboxes in the table first before confirming any bulk action.</span>
+                          <span>{tr("Please select one or more leads using the checkboxes in the table first before confirming any bulk action.")}</span>
                         </div>
                       )}
 
@@ -2126,10 +2127,10 @@ const Leads = () => {
                           <div className="flex flex-col flex-1">
                             <Label htmlFor="bulk-convert-customer" className="font-black text-xs uppercase tracking-widest text-emerald-800 cursor-pointer flex items-center gap-2">
                               <UserCheck className="h-4 w-4 text-emerald-600" />
-                              Convert to Customer
+                              {tr("Convert to Customer")}
                             </Label>
                             <span className="text-[11px] font-medium text-emerald-700/90 mt-1 leading-snug">
-                              Selected leads will be converted into customer profiles. All details (Name/Company, Phone, Email, Website, Address, City, State, Zip, Country, Contact Person) will be transferred and status set to Converted.
+                              {tr("Selected leads will be converted into customer profiles. All details (Name/Company, Phone, Email, Website, Address, City, State, Zip, Country, Contact Person) will be transferred and status set to Converted.")}
                             </span>
                           </div>
                         </div>
@@ -2149,7 +2150,7 @@ const Leads = () => {
                               }}
                               disabled={bulkState.convertToCustomer}
                             />
-                            <Label htmlFor="bulk-delete" className="font-black text-xs uppercase tracking-widest text-rose-600 cursor-pointer">Mass Delete</Label>
+                            <Label htmlFor="bulk-delete" className="font-black text-xs uppercase tracking-widest text-rose-600 cursor-pointer">{tr("Mass Delete")}</Label>
                         </div>
                         <div className={cn("flex items-center gap-3 p-4 bg-slate-50 rounded-2xl border border-slate-100", (bulkState.massDelete || bulkState.convertToCustomer) && "opacity-40 pointer-events-none")}>
                             <Checkbox 
@@ -2158,14 +2159,14 @@ const Leads = () => {
                               onCheckedChange={(c) => setBulkState({...bulkState, mark_lost: !!c})}
                               disabled={bulkState.massDelete || bulkState.convertToCustomer}
                             />
-                            <Label htmlFor="bulk-lost" className="font-black text-xs uppercase tracking-widest text-slate-600 cursor-pointer">Mark as lost</Label>
+                            <Label htmlFor="bulk-lost" className="font-black text-xs uppercase tracking-widest text-slate-600 cursor-pointer">{tr("Mark as lost")}</Label>
                         </div>
                         
                         <div className={cn("space-y-2", (bulkState.massDelete || bulkState.convertToCustomer) && "opacity-40 pointer-events-none")}>
-                            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Change Status</Label>
+                            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">{tr("Change Status")}</Label>
                             <Select value={bulkState.status} onValueChange={(v) => setBulkState({...bulkState, status: v})} disabled={bulkState.massDelete || bulkState.convertToCustomer}>
                                 <SelectTrigger className="h-11 rounded-xl border-slate-100 bg-slate-50/50 px-4">
-                                    <SelectValue placeholder="Select Status" />
+                                    <SelectValue placeholder={tr("Select Status")} />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {statuses.map(s => <SelectItem key={s._id} value={s._id}>{s.name}</SelectItem>)}
@@ -2174,17 +2175,17 @@ const Leads = () => {
                         </div>
 
                         <div className={cn("space-y-2", (bulkState.massDelete || bulkState.convertToCustomer) && "opacity-40 pointer-events-none")}>
-                            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Lead Source</Label>
+                            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">{tr("Lead Source")}</Label>
                             <Select value={bulkState.source} onValueChange={(v) => setBulkState({...bulkState, source: v})} disabled={bulkState.massDelete || bulkState.convertToCustomer}>
-                                <SelectTrigger className="h-11 rounded-xl border-slate-100 bg-slate-50/50 px-4"><SelectValue placeholder="Select Source" /></SelectTrigger>
+                                <SelectTrigger className="h-11 rounded-xl border-slate-100 bg-slate-50/50 px-4"><SelectValue placeholder={tr("Select Source")} /></SelectTrigger>
                                 <SelectContent>{sources.map(s => <SelectItem key={s._id} value={s._id}>{s.name}</SelectItem>)}</SelectContent>
                             </Select>
                         </div>
 
                         <div className={cn("space-y-2", (bulkState.massDelete || bulkState.convertToCustomer) && "opacity-40 pointer-events-none")}>
-                            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Assigned To</Label>
+                            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">{tr("Assigned To")}</Label>
                             <Select value={bulkState.assigned} onValueChange={(v) => setBulkState({...bulkState, assigned: v})} disabled={bulkState.massDelete || bulkState.convertToCustomer}>
-                                <SelectTrigger className="h-11 rounded-xl border-slate-100 bg-slate-50/50 px-4"><SelectValue placeholder="Select Staff" /></SelectTrigger>
+                                <SelectTrigger className="h-11 rounded-xl border-slate-100 bg-slate-50/50 px-4"><SelectValue placeholder={tr("Select Staff")} /></SelectTrigger>
                                 <SelectContent>
                                     {activeStaff.map(s => <SelectItem key={s._id} value={s._id}>{s.firstname} {s.lastname}</SelectItem>)}
                                 </SelectContent>
@@ -2193,11 +2194,11 @@ const Leads = () => {
 
                         {isPilot && (
                           <div className={cn("space-y-2", (bulkState.massDelete || bulkState.convertToCustomer) && "opacity-40 pointer-events-none")}>
-                              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Sales Person</Label>
+                              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">{tr("Sales Person")}</Label>
                               <Select value={bulkState.salesPerson || "none"} onValueChange={(v) => setBulkState({...bulkState, salesPerson: v === "none" ? "" : v})} disabled={bulkState.massDelete || bulkState.convertToCustomer}>
-                                  <SelectTrigger className="h-11 rounded-xl border-slate-100 bg-slate-50/50 px-4"><SelectValue placeholder="Select Sales Person" /></SelectTrigger>
+                                  <SelectTrigger className="h-11 rounded-xl border-slate-100 bg-slate-50/50 px-4"><SelectValue placeholder={tr("Select Sales Person")} /></SelectTrigger>
                                   <SelectContent>
-                                      <SelectItem value="none">None</SelectItem>
+                                      <SelectItem value="none">{tr("None")}</SelectItem>
                                       {activeStaff.map(s => {
                                         const name = `${s.firstname || ""} ${s.lastname || ""}`.trim() || s.name || s.email;
                                         return <SelectItem key={s._id || s.id} value={name}>{name}</SelectItem>;
@@ -2208,7 +2209,7 @@ const Leads = () => {
                         )}
 
                         <div className={cn("space-y-2", (bulkState.massDelete || bulkState.convertToCustomer) && "opacity-40 pointer-events-none")}>
-                            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Tags</Label>
+                            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">{tr("Tags")}</Label>
                             <TagInput
                               value={splitTags(bulkState.tags)}
                               onChange={(tags) => setBulkState({ ...bulkState, tags: joinTags(tags) })}
@@ -2225,7 +2226,7 @@ const Leads = () => {
                                   onCheckedChange={(c) => setBulkState({...bulkState, is_public: !!c})}
                                   disabled={bulkState.massDelete || bulkState.convertToCustomer}
                                 />
-                                <Label htmlFor="bulk-public" className="font-black text-xs uppercase tracking-widest text-blue-600">Public</Label>
+                                <Label htmlFor="bulk-public" className="font-black text-xs uppercase tracking-widest text-blue-600">{tr("Public")}</Label>
                             </div>
                             <div className="flex items-center gap-3">
                                 <Checkbox 
@@ -2234,7 +2235,7 @@ const Leads = () => {
                                   onCheckedChange={(c) => setBulkState({...bulkState, contacted_today: !!c})}
                                   disabled={bulkState.massDelete || bulkState.convertToCustomer}
                                 />
-                                <Label htmlFor="bulk-contacted" className="font-black text-xs uppercase tracking-widest text-slate-600">Contacted Today</Label>
+                                <Label htmlFor="bulk-contacted" className="font-black text-xs uppercase tracking-widest text-slate-600">{tr("Contacted Today")}</Label>
                             </div>
                         </div>
                       </div>
@@ -2242,7 +2243,7 @@ const Leads = () => {
                       {/* Footer buttons moved inside the scrollable area to prevent cutoff */}
                       <div className="mt-8 flex justify-end gap-4 pt-6 border-t border-slate-100">
                         <DialogClose asChild>
-                          <Button variant="ghost" className="h-11 rounded-xl px-8 font-black uppercase text-xs tracking-widest text-slate-500 hover:bg-slate-200 transition-all">Close</Button>
+                          <Button variant="ghost" className="h-11 rounded-xl px-8 font-black uppercase text-xs tracking-widest text-slate-500 hover:bg-slate-200 transition-all">{tr("Close")}</Button>
                         </DialogClose>
                         <Button 
                           className="h-11 rounded-xl px-8 font-black uppercase text-xs tracking-widest shadow-xl shadow-primary/20 transition-all hover:scale-105"
@@ -2264,7 +2265,7 @@ const Leads = () => {
                       type="button"
                       variant="outline"
                       size="icon"
-                      aria-label="Filter leads by date"
+                      aria-label={tr("Filter leads by date")}
                       className="h-11 w-11 shrink-0 bg-white border-slate-200 rounded-2xl"
                     >
                       <Filter className={cn("h-4 w-4", dateFilter !== "all" ? "text-primary" : "text-slate-400")} />
@@ -2287,7 +2288,7 @@ const Leads = () => {
                     {dateFilter === "custom" && (
                       <div className="space-y-2 mt-1 pt-2 border-t border-slate-100">
                         <div className="space-y-1">
-                          <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400 ml-1">From</Label>
+                          <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400 ml-1">{tr("From")}</Label>
                           <Input
                             type="date"
                             className="h-9 w-full text-xs"
@@ -2296,7 +2297,7 @@ const Leads = () => {
                           />
                         </div>
                         <div className="space-y-1">
-                          <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400 ml-1">To</Label>
+                          <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400 ml-1">{tr("To")}</Label>
                           <Input
                             type="date"
                             className="h-9 w-full text-xs"
@@ -2314,11 +2315,11 @@ const Leads = () => {
                     <Button
                       type="button"
                       variant="outline"
-                      aria-label="More lead filters"
+                      aria-label={tr("More lead filters")}
                       className="h-11 shrink-0 bg-white border-slate-200 rounded-2xl gap-2 px-3 text-xs font-black"
                     >
                       <SlidersHorizontal className={cn("h-4 w-4", advancedFilterCount ? "text-primary" : "text-slate-400")} />
-                      Filters
+                      {tr("Filters")}
                       {advancedFilterCount > 0 && (
                         <span className="h-5 min-w-5 px-1 rounded-full bg-primary text-white text-[10px] flex items-center justify-center">{advancedFilterCount}</span>
                       )}
@@ -2326,22 +2327,22 @@ const Leads = () => {
                   </PopoverTrigger>
                   <PopoverContent align="end" className="w-80 max-w-[calc(100vw-2rem)] rounded-2xl p-4 space-y-3">
                     <div className="space-y-1">
-                      <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400">Lead source</Label>
+                      <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400">{tr("Lead source")}</Label>
                       <Select value={sourceFilter} onValueChange={setSourceFilter}>
                         <SelectTrigger className="h-9 text-xs"><SelectValue /></SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="all">All sources</SelectItem>
+                          <SelectItem value="all">{tr("All sources")}</SelectItem>
                           {(sources as any[]).map((s) => <SelectItem key={s._id} value={s._id}>{s.name}</SelectItem>)}
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400">Campaign</Label>
+                      <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400">{tr("Campaign")}</Label>
                       <Input
                         list="lead-campaign-options"
                         value={campaignFilter}
                         onChange={(e) => setCampaignFilter(e.target.value)}
-                        placeholder="Any campaign"
+                        placeholder={tr("Any campaign")}
                         className="h-9 text-xs"
                       />
                       <datalist id="lead-campaign-options">
@@ -2351,12 +2352,12 @@ const Leads = () => {
                       </datalist>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400">Assigned staff</Label>
+                      <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400">{tr("Assigned staff")}</Label>
                       <Select value={assignedFilter} onValueChange={setAssignedFilter}>
                         <SelectTrigger className="h-9 text-xs"><SelectValue /></SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="all">Anyone</SelectItem>
-                          <SelectItem value="unassigned">Unassigned</SelectItem>
+                          <SelectItem value="all">{tr("Anyone")}</SelectItem>
+                          <SelectItem value="unassigned">{tr("Unassigned")}</SelectItem>
                           {(activeStaff as any[]).map((s) => (
                             <SelectItem key={s._id} value={s._id}>{`${s.firstname || ""} ${s.lastname || ""}`.trim() || s.email}</SelectItem>
                           ))}
@@ -2366,28 +2367,28 @@ const Leads = () => {
                     <div className="grid grid-cols-2 gap-2">
                       {hasConversion && (
                       <div className="space-y-1">
-                        <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400">Conversion</Label>
+                        <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400">{tr("Conversion")}</Label>
                         <Select value={convertedFilter} onValueChange={(v) => setConvertedFilter(v as any)}>
                           <SelectTrigger className="h-9 text-xs"><SelectValue /></SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="all">All</SelectItem>
-                            <SelectItem value="yes">Converted</SelectItem>
-                            <SelectItem value="no">Not converted</SelectItem>
+                            <SelectItem value="all">{tr("All")}</SelectItem>
+                            <SelectItem value="yes">{tr("Converted")}</SelectItem>
+                            <SelectItem value="no">{tr("Not converted")}</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
                       )}
                       {hasFollowups && (
                       <div className="space-y-1">
-                        <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400">Reminder</Label>
+                        <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400">{tr("Reminder")}</Label>
                         <Select value={reminderFilter} onValueChange={(v) => setReminderFilter(v as any)}>
                           <SelectTrigger className="h-9 text-xs"><SelectValue /></SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="all">All</SelectItem>
-                            <SelectItem value="today">Due today</SelectItem>
-                            <SelectItem value="overdue">Overdue</SelectItem>
-                            <SelectItem value="upcoming">Upcoming</SelectItem>
-                            <SelectItem value="none">No reminder</SelectItem>
+                            <SelectItem value="all">{tr("All")}</SelectItem>
+                            <SelectItem value="today">{tr("Due today")}</SelectItem>
+                            <SelectItem value="overdue">{tr("Overdue")}</SelectItem>
+                            <SelectItem value="upcoming">{tr("Upcoming")}</SelectItem>
+                            <SelectItem value="none">{tr("No reminder")}</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
@@ -2397,19 +2398,19 @@ const Leads = () => {
                     <label className="flex items-center gap-2 rounded-xl border border-slate-100 p-2.5 cursor-pointer">
                       <Checkbox checked={whatsappOnly} onCheckedChange={(v) => setWhatsappOnly(!!v)} />
                       <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                        <MessageCircle className="h-3.5 w-3.5 text-green-600" /> WhatsApp leads only
+                        <MessageCircle className="h-3.5 w-3.5 text-green-600" /> {tr("WhatsApp leads only")}
                       </span>
                     </label>
                     )}
                     <label className="flex items-center gap-2 rounded-xl border border-slate-100 p-2.5 cursor-pointer">
                       <Checkbox checked={duplicateOnly} onCheckedChange={(v) => setDuplicateOnly(!!v)} />
                       <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                        <AlertTriangle className="h-3.5 w-3.5 text-amber-600" /> Duplicate leads only
+                        <AlertTriangle className="h-3.5 w-3.5 text-amber-600" /> {tr("Duplicate leads only")}
                       </span>
                     </label>
                     {advancedFilterCount > 0 && (
                       <Button variant="ghost" size="sm" onClick={clearAdvancedFilters} className="w-full h-8 text-xs font-bold text-slate-500">
-                        Clear filters
+                        {tr("Clear filters")}
                       </Button>
                     )}
                   </PopoverContent>
@@ -2418,7 +2419,7 @@ const Leads = () => {
                 <div className="relative w-full lg:w-80">
                   <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 stroke-[3]" />
                   <Input
-                    placeholder="Search leads..."
+                    placeholder={tr("Search leads...")}
                     className="pl-12 h-11 bg-white border-slate-200 rounded-2xl text-xs font-bold transition-all focus:ring-4 focus:ring-primary/5"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
@@ -2437,7 +2438,7 @@ const Leads = () => {
                     {visibleLeadColumns.map((col) => (
                       <TableHead key={col.id} className={col.thClassName} {...tableSort.headProps(col.id)}>{col.label}</TableHead>
                     ))}
-                    <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>{tr("Actions")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -2448,7 +2449,7 @@ const Leads = () => {
                       </TableRow>
                     ))
                   ) : paginated.length === 0 ? (
-                    <TableEmpty colSpan={visibleLeadColumns.length + 3}><div className="flex flex-col items-center gap-3"><Users className="h-12 w-12 text-muted-foreground/30" /><p>No leads found in the pipeline</p></div></TableEmpty>
+                    <TableEmpty colSpan={visibleLeadColumns.length + 3}><div className="flex flex-col items-center gap-3"><Users className="h-12 w-12 text-muted-foreground/30" /><p>{tr("No leads found in the pipeline")}</p></div></TableEmpty>
                   ) : (
                     paginated.map((l, index) => (
                       <TableRow
@@ -2515,34 +2516,34 @@ const Leads = () => {
       <Dialog open={!!importResult} onOpenChange={(o) => { if (!o) { setImportResult(null); setImportWarnings([]); } }}>
         <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-lg font-bold">Import Result</DialogTitle>
+            <DialogTitle className="text-lg font-bold">{tr("Import Result")}</DialogTitle>
           </DialogHeader>
           {importResult && (
             <div className="space-y-4">
               <div className="grid grid-cols-3 gap-2.5">
                 <div className="rounded-xl border bg-emerald-50 border-emerald-200 p-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Imported</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">{tr("Imported")}</p>
                   <p className="text-2xl font-black text-emerald-700">{importResult.count || 0}</p>
                 </div>
                 <div className="rounded-xl border bg-amber-50 border-amber-200 p-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-amber-700">Duplicates</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-amber-700">{tr("Duplicates")}</p>
                   <p className="text-2xl font-black text-amber-700">{importResult.duplicates || 0}</p>
-                  <p className="text-[10px] text-amber-700">imported, marked "Duplicate"</p>
+                  <p className="text-[10px] text-amber-700">{tr("imported, marked \"Duplicate\"")}</p>
                 </div>
                 <div className="rounded-xl border bg-red-50 border-red-200 p-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-red-700">Failed</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-red-700">{tr("Failed")}</p>
                   <p className="text-2xl font-black text-red-700">{importResult.failed || 0}</p>
-                  <p className="text-[10px] text-red-700">not imported</p>
+                  <p className="text-[10px] text-red-700">{tr("not imported")}</p>
                 </div>
               </div>
 
               {importResult.errorRows?.length > 0 && (
                 <div className="space-y-1.5">
-                  <p className="text-sm font-bold text-red-700">Rows that were not imported — fix them in the sheet and import those rows again</p>
+                  <p className="text-sm font-bold text-red-700">{tr("Rows that were not imported — fix them in the sheet and import those rows again")}</p>
                   <div className="rounded-xl border divide-y max-h-[260px] overflow-y-auto">
                     {importResult.errorRows.map((e: any, i: number) => (
                       <div key={i} className="px-3 py-2 text-xs flex gap-3">
-                        <span className="font-black text-red-700 whitespace-nowrap">Row {e.row}</span>
+                        <span className="font-black text-red-700 whitespace-nowrap">{tr("Row")} {e.row}</span>
                         <span className="font-semibold whitespace-nowrap">{e.name || "(no name)"}</span>
                         <span className="text-muted-foreground">{e.message}</span>
                       </div>
@@ -2553,34 +2554,33 @@ const Leads = () => {
 
               {importResult.duplicateRows?.length > 0 && (
                 <div className="space-y-1.5">
-                  <p className="text-sm font-bold text-amber-700">Duplicates (imported and marked "Duplicate" in the Leads list)</p>
+                  <p className="text-sm font-bold text-amber-700">{tr("Duplicates (imported and marked \"Duplicate\" in the Leads list)")}</p>
                   <div className="rounded-xl border divide-y max-h-[260px] overflow-y-auto">
                     {importResult.duplicateRows.map((d: any, i: number) => (
                       <div key={i} className="px-3 py-2 text-xs flex gap-3">
-                        <span className="font-black text-amber-700 whitespace-nowrap">Row {d.row}</span>
+                        <span className="font-black text-amber-700 whitespace-nowrap">{tr("Row")} {d.row}</span>
                         <span className="font-semibold whitespace-nowrap">{d.name}</span>
                         <span className="text-muted-foreground">{d.reason}</span>
                       </div>
                     ))}
                   </div>
-                  <p className="text-[11px] text-muted-foreground">Tip: Leads → Filters → "Duplicate leads only" lists them.</p>
+                  <p className="text-[11px] text-muted-foreground">{tr("Tip: Leads → Filters → \"Duplicate leads only\" lists them.")}</p>
                 </div>
               )}
 
               {importResult.createdFields?.length > 0 && (
                 <div className="rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-900">
-                  <b>New fields created:</b> {importResult.createdFields.map((f: any) => f.name).join(", ")} — they show as Leads table columns and in the lead form
-                  (Setup → Custom Fields to rename, change type or hide).
+                  <b>{tr("New fields created:")}</b> {importResult.createdFields.map((f: any) => f.name).join(", ")} {tr("— they show as Leads table columns and in the lead form (Setup → Custom Fields to rename, change type or hide).")}
                 </div>
               )}
 
               {importWarnings.length > 0 && (
                 <div className="space-y-1.5">
-                  <p className="text-sm font-bold text-blue-700">Imported with the fallback Status / Source (the sheet's value isn't in the CRM)</p>
+                  <p className="text-sm font-bold text-blue-700">{tr("Imported with the fallback Status / Source (the sheet's value isn't in the CRM)")}</p>
                   <div className="rounded-xl border divide-y max-h-[220px] overflow-y-auto">
                     {importWarnings.map((w, i) => (
                       <div key={i} className="px-3 py-2 text-xs flex gap-3">
-                        <span className="font-black text-blue-700 whitespace-nowrap">Row {w.row}</span>
+                        <span className="font-black text-blue-700 whitespace-nowrap">{tr("Row")} {w.row}</span>
                         <span className="font-semibold whitespace-nowrap">{w.name || "(no name)"}</span>
                         <span className="text-muted-foreground">{w.message}</span>
                       </div>
@@ -2590,11 +2590,11 @@ const Leads = () => {
               )}
 
               {!importResult.errorRows?.length && !importResult.duplicateRows?.length && !importWarnings.length && (
-                <p className="text-sm text-emerald-700 font-semibold">All rows were imported — no duplicates, no errors.</p>
+                <p className="text-sm text-emerald-700 font-semibold">{tr("All rows were imported — no duplicates, no errors.")}</p>
               )}
 
               <div className="flex justify-end">
-                <Button onClick={() => { setImportResult(null); setImportWarnings([]); }} className="rounded-xl font-bold">OK</Button>
+                <Button onClick={() => { setImportResult(null); setImportWarnings([]); }} className="rounded-xl font-bold">{tr("OK")}</Button>
               </div>
             </div>
           )}

@@ -77,6 +77,7 @@ import { EkagraTaxInvoiceLayout, ClassicInvoiceLayout, LetterheadInvoiceLayout }
 import { getLetterheadCompany, getLetterheadTitle, isLetterheadFormat } from "@/lib/invoicePdfFormats";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
+import { tr } from "@/lib/i18nText";
 
 const INVOICE_IMPORT_COLUMNS: ImportColumn[] = [
   { key: "Voucher Number", sample: "INV-2201", core: true },
@@ -216,10 +217,10 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["invoices"] });
       queryClient.invalidateQueries({ queryKey: ["invoice-detail", invoice._id || invoice.id] });
-      toast({ title: "Status Updated", description: "Invoice status updated successfully.", className: "bg-green-600 text-white font-bold rounded-2xl" });
+      toast({ title: tr("Status Updated"), description: tr("Invoice status updated successfully."), className: "bg-green-600 text-white font-bold rounded-2xl" });
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.response?.data?.message || err.message || "Failed to update status.", variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message || "Failed to update status.", variant: "destructive" });
     }
   });
 
@@ -227,11 +228,11 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
     mutationFn: (id: string) => salesService.deleteInvoice(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["invoices"] });
-      toast({ title: "Deleted", description: "Invoice deleted successfully.", className: "bg-green-600 text-white font-bold rounded-2xl" });
+      toast({ title: tr("Deleted"), description: tr("Invoice deleted successfully."), className: "bg-green-600 text-white font-bold rounded-2xl" });
       onClose();
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.response?.data?.message || err.message || "Failed to delete invoice.", variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message || "Failed to delete invoice.", variant: "destructive" });
     }
   });
 
@@ -244,8 +245,8 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
     const link = `${window.location.origin}/admin/invoices?view=${d._id || d.id}`;
     navigator.clipboard.writeText(link);
     toast({
-      title: "Copied",
-      description: "Invoice link copied to clipboard!",
+      title: tr("Copied"),
+      description: tr("Invoice link copied to clipboard!"),
       className: "bg-green-600 text-white font-bold rounded-2xl"
     });
   };
@@ -254,7 +255,7 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
     const file = e.target.files?.[0];
     if (file) {
       toast({
-        title: "File Attached",
+        title: tr("File Attached"),
         description: `File "${file.name}" attached successfully (simulation).`,
         className: "bg-green-600 text-white font-bold rounded-2xl"
       });
@@ -295,12 +296,12 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
       queryClient.invalidateQueries({ queryKey: ["invoices"] });
       queryClient.invalidateQueries({ queryKey: ["invoice-detail", invoice._id || invoice.id] });
       queryClient.invalidateQueries({ queryKey: ["invoice-payments", invoice._id || invoice.id] });
-      toast({ title: "Payment Recorded", description: "Invoice status updated based on the new balance.", className: "bg-green-600 text-white font-bold rounded-2xl" });
+      toast({ title: tr("Payment Recorded"), description: tr("Invoice status updated based on the new balance."), className: "bg-green-600 text-white font-bold rounded-2xl" });
       setShowPaymentDialog(false);
       setPaymentForm({ amount: "", paymentmode: "", date: new Date().toISOString().split("T")[0], transactionid: "" });
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.response?.data?.message || err.message || "Failed to record payment.", variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message || "Failed to record payment.", variant: "destructive" });
     }
   });
 
@@ -313,15 +314,15 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
   const handleRecordPayment = () => {
     const amount = Number(paymentForm.amount);
     if (!amount || amount <= 0) {
-      toast({ title: "Validation Error", description: "Enter a valid payment amount.", variant: "destructive" });
+      toast({ title: tr("Validation Error"), description: tr("Enter a valid payment amount."), variant: "destructive" });
       return;
     }
     if (amount > balanceDue + 0.005) {
-      toast({ title: "Validation Error", description: `Amount is more than the balance due (${balanceDue.toFixed(2)}).`, variant: "destructive" });
+      toast({ title: tr("Validation Error"), description: `Amount is more than the balance due (${balanceDue.toFixed(2)}).`, variant: "destructive" });
       return;
     }
     if (!paymentForm.paymentmode) {
-      toast({ title: "Validation Error", description: "Please select a payment mode.", variant: "destructive" });
+      toast({ title: tr("Validation Error"), description: tr("Please select a payment mode."), variant: "destructive" });
       return;
     }
     recordPaymentMutation.mutate({
@@ -587,9 +588,9 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
     if (action === 'download') {
       try {
         (await htmlToPdf(html)).save(pdfFileName);
-        toast({ title: "Download Started", description: `${pdfFileName} is downloading.` });
+        toast({ title: tr("Download Started"), description: `${pdfFileName} is downloading.` });
       } catch (err: any) {
-        toast({ title: "Error", description: err?.message || "Could not create the PDF.", variant: "destructive" });
+        toast({ title: tr("Error"), description: err?.message || "Could not create the PDF.", variant: "destructive" });
       }
       return;
     }
@@ -608,7 +609,7 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
       const draft: any = await salesService.getInvoiceEmailDraft(invoice._id || invoice.id);
       setEmailForm({ to: (draft?.to || []).join(", "), cc: "", subject: draft?.subject || "", message: draft?.message || "" });
     } catch (err: any) {
-      toast({ title: "Error", description: err.response?.data?.message || err.message || "Could not load the email template.", variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message || "Could not load the email template.", variant: "destructive" });
     } finally {
       setEmailDraftLoading(false);
     }
@@ -621,11 +622,11 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
 
   const handleSendEmail = async () => {
     if (!emailForm.to.trim()) {
-      toast({ title: "Validation Error", description: "Please enter at least one email address in To.", variant: "destructive" });
+      toast({ title: tr("Validation Error"), description: tr("Please enter at least one email address in To."), variant: "destructive" });
       return;
     }
     if (!emailForm.subject.trim() || !emailForm.message.trim()) {
-      toast({ title: "Validation Error", description: "Subject and message are required.", variant: "destructive" });
+      toast({ title: tr("Validation Error"), description: tr("Subject and message are required."), variant: "destructive" });
       return;
     }
     setEmailSending(true);
@@ -634,11 +635,11 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
       const res: any = await salesService.sendInvoiceEmail(d._id || d.id, { ...emailForm, pdf_base64 });
       queryClient.invalidateQueries({ queryKey: ["invoices"] });
       queryClient.invalidateQueries({ queryKey: ["invoice-detail", invoice._id || invoice.id] });
-      toast({ title: "Email Sent", description: res?.message || "Invoice emailed.", className: "bg-green-600 text-white font-bold rounded-2xl" });
+      toast({ title: tr("Email Sent"), description: res?.message || "Invoice emailed.", className: "bg-green-600 text-white font-bold rounded-2xl" });
       setShowEmailDialog(false);
       if (emailOnly) onClose();
     } catch (err: any) {
-      toast({ title: "Email not sent", description: err.response?.data?.message || err.message || "Failed to send the email.", variant: "destructive" });
+      toast({ title: tr("Email not sent"), description: err.response?.data?.message || err.message || "Failed to send the email.", variant: "destructive" });
     } finally {
       setEmailSending(false);
     }
@@ -677,7 +678,7 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
               {/* Icon tabs — right side */}
               <div className="flex items-center gap-0.5 pb-1 ml-2 shrink-0">
                 <button
-                  title="Emails Tracking"
+                  title={tr("Emails Tracking")}
                   onClick={() => setActiveTab("Emails Tracking")}
                   className={cn(
                     "p-1.5 rounded-md transition-colors",
@@ -689,7 +690,7 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
                   <Mail className="h-4 w-4" />
                 </button>
                 <button
-                  title="View Tracking"
+                  title={tr("View Tracking")}
                   onClick={() => setActiveTab("View Tracking")}
                   className={cn(
                     "p-1.5 rounded-md transition-colors",
@@ -701,7 +702,7 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
                   <Eye className="h-4 w-4" />
                 </button>
                 <button
-                  title="Toggle full view"
+                  title={tr("Toggle full view")}
                   onClick={() => setIsFullscreen(!isFullscreen)}
                   className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
                 >
@@ -735,7 +736,7 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
                   onClick={() => openPaymentDialog(balanceDue)}
                 >
                   <Wallet className="h-3.5 w-3.5" />
-                  Record Payment
+                  {tr("Record Payment")}
                 </Button>
               )}
 
@@ -748,10 +749,10 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={() => handlePdfAction('view')}>View PDF</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => handlePdfAction('new_tab')}>View PDF in New Tab</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => handlePdfAction('download')}>Download</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => handlePdfAction('print')}>Print</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handlePdfAction('view')}>{tr("View PDF")}</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handlePdfAction('new_tab')}>{tr("View PDF in New Tab")}</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handlePdfAction('download')}>{tr("Download")}</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handlePdfAction('print')}>{tr("Print")}</DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
 
@@ -772,22 +773,22 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button size="sm" variant="outline" className="h-8 px-2.5 rounded-lg gap-1 text-xs font-medium">
-                    More <ChevronDown className="h-3 w-3" />
+                    {tr("More")} <ChevronDown className="h-3 w-3" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={onView}>View Invoice</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => fileInputRef.current?.click()}>Attach File</DropdownMenuItem>
-                  <DropdownMenuItem onClick={handleCopy}>Copy link</DropdownMenuItem>
-                  {can("Invoices", "Edit") && totalPaid === 0 && <DropdownMenuItem onClick={() => updateStatusMutation.mutate("unpaid")}>Mark as Unpaid</DropdownMenuItem>}
+                  <DropdownMenuItem onClick={onView}>{tr("View Invoice")}</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => fileInputRef.current?.click()}>{tr("Attach File")}</DropdownMenuItem>
+                  <DropdownMenuItem onClick={handleCopy}>{tr("Copy link")}</DropdownMenuItem>
+                  {can("Invoices", "Edit") && totalPaid === 0 && <DropdownMenuItem onClick={() => updateStatusMutation.mutate("unpaid")}>{tr("Mark as Unpaid")}</DropdownMenuItem>}
                   {can("Payments", "Create") && d.status !== "cancelled" && balanceDue > 0 && (
                     <>
-                      <DropdownMenuItem onClick={() => openPaymentDialog(balanceDue)}>Mark as Paid (record payment)</DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => openPaymentDialog("")}>Mark as Partially Paid (record payment)</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => openPaymentDialog(balanceDue)}>{tr("Mark as Paid (record payment)")}</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => openPaymentDialog("")}>{tr("Mark as Partially Paid (record payment)")}</DropdownMenuItem>
                     </>
                   )}
-                  {can("Invoices", "Edit") && <DropdownMenuItem onClick={() => updateStatusMutation.mutate("cancelled")}>Mark as Cancelled</DropdownMenuItem>}
-                  {can("Invoices", "Delete") && <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={handleDelete}>Delete</DropdownMenuItem>}
+                  {can("Invoices", "Edit") && <DropdownMenuItem onClick={() => updateStatusMutation.mutate("cancelled")}>{tr("Mark as Cancelled")}</DropdownMenuItem>}
+                  {can("Invoices", "Delete") && <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={handleDelete}>{tr("Delete")}</DropdownMenuItem>}
                 </DropdownMenuContent>
               </DropdownMenu>
 
@@ -795,7 +796,7 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
               {can("Invoices", "Create") && <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button size="sm" className="h-8 px-3 rounded-lg gap-1 text-xs font-bold bg-green-600 hover:bg-green-700 text-white">
-                    Convert <ChevronDown className="h-3 w-3" />
+                    {tr("Convert")} <ChevronDown className="h-3 w-3" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
@@ -814,7 +815,7 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
                       })
                     }
                   >
-                    Convert to Credit Note
+                    {tr("Convert to Credit Note")}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>}
@@ -844,12 +845,12 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
                         {d.client?.country && <p className="text-xs text-muted-foreground">{d.client?.country}</p>}
                         {d.gstin && (
                           <p className="text-xs font-mono font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded px-2 py-0.5 mt-2 inline-block">
-                            GSTIN: {d.gstin}
+                            {tr("GSTIN:")} {d.gstin}
                           </p>
                         )}
                       </div>
                       <div className="text-right shrink-0">
-                        <p className="text-xs text-muted-foreground mb-0.5">To:</p>
+                        <p className="text-xs text-muted-foreground mb-0.5">{tr("To:")}</p>
                         <p className="text-sm font-semibold text-primary">{d.client?.company || "—"}</p>
                       </div>
                     </div>
@@ -885,11 +886,11 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
                           <TableHeader>
                             <TableRow>
                               <TableHead className="text-left w-12">#</TableHead>
-                              <TableHead className="text-left">Item</TableHead>
-                              <TableHead className="text-left w-16">Qty</TableHead>
-                              <TableHead className="text-left w-24">Rate</TableHead>
-                              <TableHead className="text-left w-16">Tax</TableHead>
-                              <TableHead className="text-left w-28">Amount</TableHead>
+                              <TableHead className="text-left">{tr("Item")}</TableHead>
+                              <TableHead className="text-left w-16">{tr("Qty")}</TableHead>
+                              <TableHead className="text-left w-24">{tr("Rate")}</TableHead>
+                              <TableHead className="text-left w-16">{tr("Tax")}</TableHead>
+                              <TableHead className="text-left w-28">{tr("Amount")}</TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
@@ -911,30 +912,30 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
                         <div className="flex flex-col items-end gap-1.5 pt-2 border-t border-border/30">
                           {d.subtotal !== undefined && (
                             <div className="flex gap-4 text-xs">
-                              <span className="text-muted-foreground font-medium">Sub Total:</span>
+                              <span className="text-muted-foreground font-medium">{tr("Sub Total:")}</span>
                               <span className="font-bold">{formatRowAmount(d, Number(d.subtotal))}</span>
                             </div>
                           )}
                           {d.discount_percent > 0 && (
                             <div className="flex gap-4 text-xs text-destructive">
-                              <span className="font-medium">Discount ({d.discount_percent}%):</span>
+                              <span className="font-medium">{tr("Discount (")}{d.discount_percent}%):</span>
                               <span className="font-bold">-{formatRowAmount(d, Number(d.subtotal * (d.discount_percent / 100)))}</span>
                             </div>
                           )}
                           {d.total_tax > 0 && (
                             <div className="flex gap-4 text-xs">
-                              <span className="text-muted-foreground font-medium">Total Tax:</span>
+                              <span className="text-muted-foreground font-medium">{tr("Total Tax:")}</span>
                               <span className="font-bold">{formatRowAmount(d, Number(d.total_tax))}</span>
                             </div>
                           )}
                           {d.adjustment !== 0 && d.adjustment !== undefined && (
                             <div className="flex gap-4 text-xs">
-                              <span className="text-muted-foreground font-medium">Adjustment:</span>
+                              <span className="text-muted-foreground font-medium">{tr("Adjustment:")}</span>
                               <span className="font-bold">{formatRowAmount(d, Number(d.adjustment))}</span>
                             </div>
                           )}
                           <div className="text-right mt-1 pt-1 border-t border-border/20 w-40">
-                            <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Total</p>
+                            <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{tr("Total")}</p>
                             <p className="text-lg font-black text-foreground">
                               {formatRowAmount(d, d.total || 0)}
                             </p>
@@ -942,11 +943,11 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
                           {totalPaid > 0 && (
                             <>
                               <div className="flex gap-4 text-xs text-emerald-600">
-                                <span className="font-medium">Amount Paid:</span>
+                                <span className="font-medium">{tr("Amount Paid:")}</span>
                                 <span className="font-bold">{formatRowAmount(d, totalPaid)}</span>
                               </div>
                               <div className="text-right w-40">
-                                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Balance Due</p>
+                                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{tr("Balance Due")}</p>
                                 <p className={cn("text-sm font-black", balanceDue > 0 ? "text-rose-600" : "text-emerald-600")}>
                                   {formatRowAmount(d, balanceDue)}
                                 </p>
@@ -955,7 +956,7 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
                           )}
                           {appliedCreditNotes.length > 0 && (
                             <div className="text-right w-56 mt-2 pt-2 border-t border-border/20 space-y-1">
-                              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Credit Notes Applied</p>
+                              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{tr("Credit Notes Applied")}</p>
                               {appliedCreditNotes.map((cn: any) => (
                                 <div key={cn._id} className="flex justify-between gap-4 text-xs">
                                   <span className="text-muted-foreground font-medium">{cn.number || `CN-${cn._id?.substring(0, 6)}`}</span>
@@ -1000,33 +1001,33 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
                     className="bg-slate-800 hover:bg-slate-900 text-white font-semibold px-4 h-9 rounded-lg text-xs"
                     onClick={() => setCommentText("")}
                   >
-                    Add Comment
+                    {tr("Add Comment")}
                   </Button>
                 </div>
               </div>
             )}
 
             {activeTab === "Reminders" && (
-              <p className="text-sm text-muted-foreground italic text-center py-10">No reminders set.</p>
+              <p className="text-sm text-muted-foreground italic text-center py-10">{tr("No reminders set.")}</p>
             )}
             {activeTab === "Tasks" && (
-              <p className="text-sm text-muted-foreground italic text-center py-10">No tasks linked.</p>
+              <p className="text-sm text-muted-foreground italic text-center py-10">{tr("No tasks linked.")}</p>
             )}
             {activeTab === "Notes" && (
-              <p className="text-sm text-muted-foreground italic text-center py-10">No notes added.</p>
+              <p className="text-sm text-muted-foreground italic text-center py-10">{tr("No notes added.")}</p>
             )}
             {activeTab === "Templates" && (
-              <p className="text-sm text-muted-foreground italic text-center py-10">No templates available.</p>
+              <p className="text-sm text-muted-foreground italic text-center py-10">{tr("No templates available.")}</p>
             )}
             {activeTab === "Emails Tracking" && (
               (d.email_log || []).length === 0 ? (
-                <p className="text-sm text-muted-foreground italic text-center py-10">No emails sent yet.</p>
+                <p className="text-sm text-muted-foreground italic text-center py-10">{tr("No emails sent yet.")}</p>
               ) : (
                 <div className="divide-y rounded-lg border text-sm">
                   {[...(d.email_log || [])].reverse().map((e: any, i: number) => (
                     <div key={i} className="p-3 space-y-0.5">
                       <div className="font-medium break-words">{e.subject}</div>
-                      <div className="text-muted-foreground break-words">To: {(e.to || []).join(", ")}{(e.cc || []).length ? ` · CC: ${e.cc.join(", ")}` : ""}</div>
+                      <div className="text-muted-foreground break-words">{tr("To:")} {(e.to || []).join(", ")}{(e.cc || []).length ? ` · CC: ${e.cc.join(", ")}` : ""}</div>
                       <div className="text-xs text-muted-foreground">
                         {e.sent_at ? new Date(e.sent_at).toLocaleString() : ""}{e.pdf_attached ? " · PDF attached" : ""}
                       </div>
@@ -1036,7 +1037,7 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
               )
             )}
             {activeTab === "View Tracking" && (
-              <p className="text-sm text-muted-foreground italic text-center py-10">No views tracked yet.</p>
+              <p className="text-sm text-muted-foreground italic text-center py-10">{tr("No views tracked yet.")}</p>
             )}
           </div>
         </div>
@@ -1053,7 +1054,7 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
       >
         <DialogContent className="max-w-2xl p-4 sm:p-6 max-h-[90vh] overflow-y-auto">
           <div className="space-y-4">
-            <h2 className="text-lg font-semibold">Send Invoice to Email</h2>
+            <h2 className="text-lg font-semibold">{tr("Send Invoice to Email")}</h2>
 
             {emailDraftLoading ? (
               <div className="space-y-3">
@@ -1062,7 +1063,7 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
             ) : (
               <>
                 <div className="space-y-1.5">
-                  <Label htmlFor="email-to">To</Label>
+                  <Label htmlFor="email-to">{tr("To")}</Label>
                   <Input
                     id="email-to"
                     placeholder="customer@example.com, accounts@example.com"
@@ -1070,22 +1071,22 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
                     onChange={e => setEmailForm(f => ({ ...f, to: e.target.value }))}
                   />
                   {!emailForm.to && (
-                    <p className="text-xs text-muted-foreground">This customer has no contact with "Invoice emails" ticked. Type an email address.</p>
+                    <p className="text-xs text-muted-foreground">{tr("This customer has no contact with \"Invoice emails\" ticked. Type an email address.")}</p>
                   )}
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="email-cc">CC</Label>
+                  <Label htmlFor="email-cc">{tr("CC")}</Label>
                   <Input
                     id="email-cc"
-                    placeholder="Optional, separate with commas"
+                    placeholder={tr("Optional, separate with commas")}
                     value={emailForm.cc}
                     onChange={e => setEmailForm(f => ({ ...f, cc: e.target.value }))}
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="email-subject">Subject</Label>
+                  <Label htmlFor="email-subject">{tr("Subject")}</Label>
                   <Input
                     id="email-subject"
                     maxLength={300}
@@ -1095,7 +1096,7 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="email-message">Message</Label>
+                  <Label htmlFor="email-message">{tr("Message")}</Label>
                   <Textarea
                     id="email-message"
                     rows={9}
@@ -1112,13 +1113,13 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
                     onChange={e => setAttachPdf(e.target.checked)}
                     className="h-4 w-4 rounded border-border accent-primary cursor-pointer"
                   />
-                  <label htmlFor="attach-pdf" className="text-sm cursor-pointer">Attach PDF ({pdfFileName})</label>
+                  <label htmlFor="attach-pdf" className="text-sm cursor-pointer">{tr("Attach PDF (")}{pdfFileName})</label>
                 </div>
               </>
             )}
 
             <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-1">
-              <Button variant="outline" disabled={emailSending} onClick={() => setShowEmailDialog(false)}>Cancel</Button>
+              <Button variant="outline" disabled={emailSending} onClick={() => setShowEmailDialog(false)}>{tr("Cancel")}</Button>
               <Button disabled={emailSending || emailDraftLoading} onClick={handleSendEmail}>
                 {emailSending ? (attachPdf ? "Creating PDF & sending..." : "Sending...") : "Send"}
               </Button>
@@ -1131,15 +1132,15 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
       <Dialog open={showPaymentDialog} onOpenChange={setShowPaymentDialog}>
         <DialogContent className="max-w-md p-6">
           <DialogHeader>
-            <DialogTitle className="text-lg font-bold text-foreground">Record Payment for {invoiceNumber}</DialogTitle>
+            <DialogTitle className="text-lg font-bold text-foreground">{tr("Record Payment for")} {invoiceNumber}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 pt-2">
             <div className="flex justify-between items-center text-xs font-bold text-muted-foreground bg-muted/30 rounded-lg px-3 py-2">
-              <span>Balance Due</span>
+              <span>{tr("Balance Due")}</span>
               <span className="text-foreground">{formatRowAmount(d, balanceDue)}</span>
             </div>
             <div>
-              <Label className="text-sm font-medium block mb-1.5">Amount</Label>
+              <Label className="text-sm font-medium block mb-1.5">{tr("Amount")}</Label>
               <Input
                 type="number"
                 value={paymentForm.amount}
@@ -1148,10 +1149,10 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
               />
             </div>
             <div>
-              <Label className="text-sm font-medium block mb-1.5">Payment Mode</Label>
+              <Label className="text-sm font-medium block mb-1.5">{tr("Payment Mode")}</Label>
               <Select value={paymentForm.paymentmode} onValueChange={(v) => setPaymentForm(p => ({ ...p, paymentmode: v }))}>
                 <SelectTrigger className="rounded-lg border-border/60">
-                  <SelectValue placeholder="Select mode" />
+                  <SelectValue placeholder={tr("Select mode")} />
                 </SelectTrigger>
                 <SelectContent>
                   {paymentModes.map((m: any) => (
@@ -1161,7 +1162,7 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
               </Select>
             </div>
             <div>
-              <Label className="text-sm font-medium block mb-1.5">Date</Label>
+              <Label className="text-sm font-medium block mb-1.5">{tr("Date")}</Label>
               <Input
                 type="date"
                 value={paymentForm.date}
@@ -1170,16 +1171,16 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
               />
             </div>
             <div>
-              <Label className="text-sm font-medium block mb-1.5">Transaction ID</Label>
+              <Label className="text-sm font-medium block mb-1.5">{tr("Transaction ID")}</Label>
               <Input
                 value={paymentForm.transactionid}
                 onChange={(e) => setPaymentForm(p => ({ ...p, transactionid: e.target.value }))}
                 className="rounded-lg border-border/60"
-                placeholder="Optional"
+                placeholder={tr("Optional")}
               />
             </div>
             <div className="flex justify-end gap-2 pt-1">
-              <Button variant="outline" className="rounded-lg" onClick={() => setShowPaymentDialog(false)}>Cancel</Button>
+              <Button variant="outline" className="rounded-lg" onClick={() => setShowPaymentDialog(false)}>{tr("Cancel")}</Button>
               <Button
                 className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white"
                 onClick={handleRecordPayment}
@@ -1222,10 +1223,10 @@ const Invoices = () => {
           setSelectedInvoice(doc);
           setAutoEmailId(sendNow ? doc._id : null);
         } else {
-          toast({ title: "Invoice not found", variant: "destructive" });
+          toast({ title: tr("Invoice not found"), variant: "destructive" });
         }
       })
-      .catch(() => toast({ title: "Invoice not found", variant: "destructive" }))
+      .catch(() => toast({ title: tr("Invoice not found"), variant: "destructive" }))
       .finally(() => setSearchParams((p) => { p.delete("view"); p.delete("send"); return p; }, { replace: true }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewId]);
@@ -1362,7 +1363,7 @@ const Invoices = () => {
 
   const handleBulkAction = async () => {
     if (selectedIds.length === 0) {
-      toast({ title: "Error", description: "No items selected." });
+      toast({ title: tr("Error"), description: tr("No items selected.") });
       return;
     }
     setIsBulkLoading(true);
@@ -1371,7 +1372,7 @@ const Invoices = () => {
         // The server skips invoices with payments — show its own count/message.
         const res: any = await salesService.bulkDeleteInvoices(selectedIds);
         const body = res?.data ?? res;
-        toast({ title: "Done", description: body?.message || `Deleted ${body?.deletedCount ?? 0} invoice(s).` });
+        toast({ title: tr("Done"), description: body?.message || `Deleted ${body?.deletedCount ?? 0} invoice(s).` });
       } else if (bulkState.status) {
         const results = await Promise.allSettled(selectedIds.map(id => salesService.updateInvoice(id, { status: bulkState.status })));
         const failed = results.filter((r) => r.status === "rejected") as PromiseRejectedResult[];
@@ -1388,7 +1389,7 @@ const Invoices = () => {
       setBulkActionOpen(false);
       setBulkState({ massDelete: false, status: "" });
     } catch (err: any) {
-      toast({ title: "Error", description: err?.response?.data?.message || "Failed to perform bulk action.", variant: "destructive" });
+      toast({ title: tr("Error"), description: err?.response?.data?.message || "Failed to perform bulk action.", variant: "destructive" });
     } finally {
       setIsBulkLoading(false);
     }
@@ -1497,12 +1498,12 @@ const Invoices = () => {
       // The server message says exactly what was renamed / skipped and why.
       toast({ title: count === 0 ? "Nothing Imported" : "Import Successful", description: body?.message || `Imported ${count} invoice(s).`, variant: count === 0 ? "destructive" : "default" });
     },
-    onError: (err: any) => toast({ title: "Import Failed", description: err?.response?.data?.message || err.message, variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Import Failed"), description: err?.response?.data?.message || err.message, variant: "destructive" }),
   });
 
   const handleImportData = (rows: Record<string, any>[]) => {
     const valid = rows.filter(r => r["company"] || r["Company"] || r["number"] || r["Invoice #"] || r["Voucher Number"] || r["total"] || r["Total"] || r["Amount"] || r["Customer"] || r["Party Name"]);
-    if (!valid.length) { toast({ title: "No valid rows", description: "Rows need at least a company/party or invoice/voucher number column.", variant: "destructive" }); return; }
+    if (!valid.length) { toast({ title: tr("No valid rows"), description: tr("Rows need at least a company/party or invoice/voucher number column."), variant: "destructive" }); return; }
     importMutation.mutate(valid as any);
   };
 
@@ -1511,14 +1512,14 @@ const Invoices = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["invoices"] });
       toast({
-        title: "Deleted",
-        description: "Invoice deleted successfully.",
+        title: tr("Deleted"),
+        description: tr("Invoice deleted successfully."),
         className: "bg-emerald-600 text-white border-none",
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: tr("Error"),
         description: error.response?.data?.message || error.message || "Failed to delete invoice.",
         variant: "destructive",
       });
@@ -1611,9 +1612,9 @@ const Invoices = () => {
               <Receipt className="h-6 w-6 text-primary" />
             </div>
             <div>
-              <h2 className="text-xl font-black text-slate-900 tracking-tight">Invoices</h2>
+              <h2 className="text-xl font-black text-slate-900 tracking-tight">{tr("Invoices")}</h2>
               <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-                Manage corporate billing & payments
+                {tr("Manage corporate billing & payments")}
               </p>
             </div>
           </div>
@@ -1623,7 +1624,7 @@ const Invoices = () => {
               onClick={() => navigate("/admin/invoices/create")}
             >
               <Plus className="h-4 w-4" />
-              New Invoice
+              {tr("New Invoice")}
             </Button>
           )}
         </div>
@@ -1686,7 +1687,7 @@ const Invoices = () => {
             </Select>
             {(can("Invoices", "Delete") || can("Invoices", "Edit")) && <Dialog open={bulkActionOpen} onOpenChange={(open) => {
               if (open && selectedIds.length === 0) {
-                toast({ title: "Error", description: "Please select at least one item first." });
+                toast({ title: tr("Error"), description: tr("Please select at least one item first.") });
                 return;
               }
               setBulkState({ massDelete: false, status: "" }); // clear unsaved bulk choices on open/close
@@ -1695,12 +1696,12 @@ const Invoices = () => {
               <DialogTrigger asChild>
                 <Button variant="outline" size="sm" className="h-11 px-6 rounded-xl gap-2 font-black uppercase text-[10px] tracking-widest bg-slate-50 border-slate-200 text-slate-700">
                   <Zap className="h-3.5 w-3.5 text-primary" />
-                  Bulk Actions
+                  {tr("Bulk Actions")}
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-md bg-white">
                 <DialogHeader>
-                  <DialogTitle className="text-lg font-bold">Bulk Actions</DialogTitle>
+                  <DialogTitle className="text-lg font-bold">{tr("Bulk Actions")}</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-4 py-4">
                   {can("Invoices", "Delete") && <div className="flex items-center space-x-2">
@@ -1710,26 +1711,26 @@ const Invoices = () => {
                       checked={bulkState.massDelete}
                       onCheckedChange={(checked) => setBulkState({ ...bulkState, massDelete: checked as boolean })}
                     />
-                    <Label htmlFor="mass_delete" className="text-sm font-semibold text-red-600">Mass Delete</Label>
+                    <Label htmlFor="mass_delete" className="text-sm font-semibold text-red-600">{tr("Mass Delete")}</Label>
                   </div>}
                   {can("Invoices", "Edit") && <div className="space-y-1.5 pt-2">
-                    <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Change Status</Label>
+                    <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{tr("Change Status")}</Label>
                     <Select value={bulkState.status} onValueChange={(val) => setBulkState({ ...bulkState, status: val })} disabled={bulkState.massDelete}>
                       <SelectTrigger className="h-10 bg-slate-50/50 border-slate-200 rounded-lg">
-                        <SelectValue placeholder="Select Status" />
+                        <SelectValue placeholder={tr("Select Status")} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="draft">Draft</SelectItem>
-                        <SelectItem value="sent">Sent</SelectItem>
-                        <SelectItem value="unpaid">Unpaid</SelectItem>
-                        <SelectItem value="overdue">Overdue</SelectItem>
-                        <SelectItem value="cancelled">Cancelled</SelectItem>
+                        <SelectItem value="draft">{tr("Draft")}</SelectItem>
+                        <SelectItem value="sent">{tr("Sent")}</SelectItem>
+                        <SelectItem value="unpaid">{tr("Unpaid")}</SelectItem>
+                        <SelectItem value="overdue">{tr("Overdue")}</SelectItem>
+                        <SelectItem value="cancelled">{tr("Cancelled")}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>}
                 </div>
                 <DialogFooter className="gap-2 sm:gap-0">
-                  <Button variant="ghost" onClick={() => setBulkActionOpen(false)} className="font-bold uppercase tracking-widest text-[10px]">Close</Button>
+                  <Button variant="ghost" onClick={() => setBulkActionOpen(false)} className="font-bold uppercase tracking-widest text-[10px]">{tr("Close")}</Button>
                   <Button onClick={handleBulkAction} disabled={isBulkLoading} className="font-bold uppercase tracking-widest text-[10px]">
                     {isBulkLoading ? "Processing..." : "Confirm"}
                   </Button>
@@ -1754,10 +1755,10 @@ const Invoices = () => {
             {canUseBranch && (
               <Select value={branchFilter} onValueChange={(v) => { setBranchFilter(v); setCurrentPage(1); }}>
                 <SelectTrigger className="h-9 w-[180px] bg-background border-none shadow-sm rounded-lg text-xs font-bold">
-                  <SelectValue placeholder="All Branches" />
+                  <SelectValue placeholder={tr("All Branches")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Branches</SelectItem>
+                  <SelectItem value="all">{tr("All Branches")}</SelectItem>
                   {branches.map((b: any) => (
                     <SelectItem key={b._id || b.id} value={b.name}>{b.name}</SelectItem>
                   ))}
@@ -1768,7 +1769,7 @@ const Invoices = () => {
           <div className="relative w-full md:w-64">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
             <Input
-              placeholder="Search invoices..."
+              placeholder={tr("Search invoices...")}
               className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
               value={search}
               onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
@@ -1792,14 +1793,14 @@ const Invoices = () => {
                     {h}
                   </TableHead>
                 ))}
-                <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
+                <TableHead className={STICKY_ACTION_HEAD}>{tr("Actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoading ? (
                 <SkeletonTableRows rows={6} colSpan={TABLE_COLUMN_COUNT} />
               ) : flatRows.length === 0 ? (
-                <TableEmpty colSpan={TABLE_COLUMN_COUNT}>No invoices found.</TableEmpty>
+                <TableEmpty colSpan={TABLE_COLUMN_COUNT}>{tr("No invoices found.")}</TableEmpty>
               ) : (
                 flatRows.map((row: any) => {
                   const inv = row.invoice;

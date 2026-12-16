@@ -31,6 +31,7 @@ import { WhatsAppQuickChat } from "@/components/shared/WhatsAppQuickChat";
 import { useCurrency } from "@/context/CurrencyContext";
 import { financeService } from "@/api/services/finance.service";
 import { hrmsbranchService } from "@/api/services/hrmsbranch.service";
+import { tr } from "@/lib/i18nText";
 
 const PROPOSAL_IMPORT_COLUMNS: ImportColumn[] = [
   { key: "Subject", sample: "Q3 Marketing Proposal", required: true, core: true },
@@ -122,10 +123,10 @@ const ProposalDetailPanel = ({ proposal, onClose, onEdit, onView, isFullscreen, 
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["proposals"] });
       queryClient.invalidateQueries({ queryKey: ["proposal-detail", proposal._id || proposal.id] });
-      toast({ title: "Status Updated", description: "Proposal status updated successfully.", className: "bg-green-600 text-white font-bold rounded-2xl" });
+      toast({ title: tr("Status Updated"), description: tr("Proposal status updated successfully."), className: "bg-green-600 text-white font-bold rounded-2xl" });
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.message || "Failed to update status.", variant: "destructive" });
+      toast({ title: tr("Error"), description: err.message || "Failed to update status.", variant: "destructive" });
     }
   });
 
@@ -133,11 +134,11 @@ const ProposalDetailPanel = ({ proposal, onClose, onEdit, onView, isFullscreen, 
     mutationFn: (id: string) => salesService.deleteProposal(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["proposals"] });
-      toast({ title: "Deleted", description: "Proposal deleted successfully.", className: "bg-green-600 text-white font-bold rounded-2xl" });
+      toast({ title: tr("Deleted"), description: tr("Proposal deleted successfully."), className: "bg-green-600 text-white font-bold rounded-2xl" });
       onClose();
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.message || "Failed to delete proposal.", variant: "destructive" });
+      toast({ title: tr("Error"), description: err.message || "Failed to delete proposal.", variant: "destructive" });
     }
   });
 
@@ -145,8 +146,8 @@ const ProposalDetailPanel = ({ proposal, onClose, onEdit, onView, isFullscreen, 
     const link = `${window.location.origin}/proposal/${d._id || d.id}`;
     navigator.clipboard.writeText(link);
     toast({
-      title: "Copied",
-      description: "Proposal link copied to clipboard!",
+      title: tr("Copied"),
+      description: tr("Proposal link copied to clipboard!"),
       className: "bg-green-600 text-white font-bold rounded-2xl"
     });
   };
@@ -155,7 +156,7 @@ const ProposalDetailPanel = ({ proposal, onClose, onEdit, onView, isFullscreen, 
     const file = e.target.files?.[0];
     if (file) {
       toast({
-        title: "File Attached",
+        title: tr("File Attached"),
         description: `File "${file.name}" attached successfully (simulation).`,
         className: "bg-green-600 text-white font-bold rounded-2xl"
       });
@@ -203,7 +204,7 @@ const ProposalDetailPanel = ({ proposal, onClose, onEdit, onView, isFullscreen, 
             {/* Icon tabs — right side */}
             <div className="flex items-center gap-0.5 pb-1 ml-2 shrink-0">
               <button
-                title="Emails Tracking"
+                title={tr("Emails Tracking")}
                 onClick={() => setActiveTab("Emails Tracking")}
                 className={cn(
                   "p-1.5 rounded-md transition-colors",
@@ -215,7 +216,7 @@ const ProposalDetailPanel = ({ proposal, onClose, onEdit, onView, isFullscreen, 
                 <Mail className="h-4 w-4" />
               </button>
               <button
-                title="View Tracking"
+                title={tr("View Tracking")}
                 onClick={() => setActiveTab("View Tracking")}
                 className={cn(
                   "p-1.5 rounded-md transition-colors",
@@ -227,7 +228,7 @@ const ProposalDetailPanel = ({ proposal, onClose, onEdit, onView, isFullscreen, 
                 <Eye className="h-4 w-4" />
               </button>
               <button
-                title="Toggle full view"
+                title={tr("Toggle full view")}
                 onClick={() => setIsFullscreen(!isFullscreen)}
                 className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
               >
@@ -257,10 +258,10 @@ const ProposalDetailPanel = ({ proposal, onClose, onEdit, onView, isFullscreen, 
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem>View PDF</DropdownMenuItem>
-                <DropdownMenuItem>View PDF in New Tab</DropdownMenuItem>
-                <DropdownMenuItem>Download</DropdownMenuItem>
-                <DropdownMenuItem>Print</DropdownMenuItem>
+                <DropdownMenuItem>{tr("View PDF")}</DropdownMenuItem>
+                <DropdownMenuItem>{tr("View PDF in New Tab")}</DropdownMenuItem>
+                <DropdownMenuItem>{tr("Download")}</DropdownMenuItem>
+                <DropdownMenuItem>{tr("Print")}</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
 
@@ -279,19 +280,19 @@ const ProposalDetailPanel = ({ proposal, onClose, onEdit, onView, isFullscreen, 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button size="sm" variant="outline" className="h-8 px-2.5 rounded-lg gap-1 text-xs font-medium">
-                  More <ChevronDown className="h-3 w-3" />
+                  {tr("More")} <ChevronDown className="h-3 w-3" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={onView}>View Proposal</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => fileInputRef.current?.click()}>Attach File</DropdownMenuItem>
-                <DropdownMenuItem onClick={handleCopy}>Copy</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => updateStatusMutation.mutate("2")}>Mark as Sent</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => updateStatusMutation.mutate("3")}>Mark as Open</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => updateStatusMutation.mutate("4")}>Mark as Revised</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => updateStatusMutation.mutate("5")}>Mark as Declined</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => updateStatusMutation.mutate("6")}>Mark as Accepted</DropdownMenuItem>
-                <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => deleteMutation.mutate(d._id || d.id)}>Delete</DropdownMenuItem>
+                <DropdownMenuItem onClick={onView}>{tr("View Proposal")}</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => fileInputRef.current?.click()}>{tr("Attach File")}</DropdownMenuItem>
+                <DropdownMenuItem onClick={handleCopy}>{tr("Copy")}</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => updateStatusMutation.mutate("2")}>{tr("Mark as Sent")}</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => updateStatusMutation.mutate("3")}>{tr("Mark as Open")}</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => updateStatusMutation.mutate("4")}>{tr("Mark as Revised")}</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => updateStatusMutation.mutate("5")}>{tr("Mark as Declined")}</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => updateStatusMutation.mutate("6")}>{tr("Mark as Accepted")}</DropdownMenuItem>
+                <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => deleteMutation.mutate(d._id || d.id)}>{tr("Delete")}</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
 
@@ -299,15 +300,15 @@ const ProposalDetailPanel = ({ proposal, onClose, onEdit, onView, isFullscreen, 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button size="sm" className="h-8 px-3 rounded-lg gap-1 text-xs font-bold bg-green-600 hover:bg-green-700 text-white">
-                  Convert <ChevronDown className="h-3 w-3" />
+                  {tr("Convert")} <ChevronDown className="h-3 w-3" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem onClick={() => navigate("/admin/estimates/create", { state: { prepopulate: d } })}>
-                  Estimate
+                  {tr("Estimate")}
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate("/admin/invoices/create", { state: { prepopulate: d } })}>
-                  Invoice
+                  {tr("Invoice")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -338,7 +339,7 @@ const ProposalDetailPanel = ({ proposal, onClose, onEdit, onView, isFullscreen, 
                       {d.country && <p className="text-xs text-muted-foreground">{d.country}</p>}
                     </div>
                     <div className="text-right shrink-0">
-                      <p className="text-xs text-muted-foreground mb-0.5">To:</p>
+                      <p className="text-xs text-muted-foreground mb-0.5">{tr("To:")}</p>
                       <p className="text-sm font-semibold text-primary">{d.proposal_to || d.rel_id || d.customer || "—"}</p>
                       {d.phone && (
                         <WhatsAppQuickChat
@@ -351,7 +352,7 @@ const ProposalDetailPanel = ({ proposal, onClose, onEdit, onView, isFullscreen, 
                     </div>
                   </div>
                   <div className="mt-4 pt-3 border-t border-border/30 text-right">
-                    <button className="text-xs text-primary hover:underline">Available merge fields</button>
+                    <button className="text-xs text-primary hover:underline">{tr("Available merge fields")}</button>
                   </div>
                 </div>
 
@@ -363,11 +364,11 @@ const ProposalDetailPanel = ({ proposal, onClose, onEdit, onView, isFullscreen, 
                         <TableHeader>
                           <TableRow>
                             <TableHead className="text-left w-12">#</TableHead>
-                            <TableHead className="text-left">Item</TableHead>
-                            <TableHead className="text-left w-16">Qty</TableHead>
-                            <TableHead className="text-left w-24">Rate</TableHead>
-                            <TableHead className="text-left w-16">Tax</TableHead>
-                            <TableHead className="text-left w-28">Amount</TableHead>
+                            <TableHead className="text-left">{tr("Item")}</TableHead>
+                            <TableHead className="text-left w-16">{tr("Qty")}</TableHead>
+                            <TableHead className="text-left w-24">{tr("Rate")}</TableHead>
+                            <TableHead className="text-left w-16">{tr("Tax")}</TableHead>
+                            <TableHead className="text-left w-28">{tr("Amount")}</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -389,30 +390,30 @@ const ProposalDetailPanel = ({ proposal, onClose, onEdit, onView, isFullscreen, 
                       <div className="flex flex-col items-end gap-1.5 pt-2 border-t border-border/30">
                         {d.subtotal !== undefined && (
                           <div className="flex gap-4 text-xs">
-                            <span className="text-muted-foreground font-medium">Sub Total:</span>
+                            <span className="text-muted-foreground font-medium">{tr("Sub Total:")}</span>
                             <span className="font-bold">{formatRowAmount(d, Number(d.subtotal))}</span>
                           </div>
                         )}
                         {d.discount_percent > 0 && (
                           <div className="flex gap-4 text-xs text-destructive">
-                            <span className="font-medium">Discount ({d.discount_percent}%):</span>
+                            <span className="font-medium">{tr("Discount (")}{d.discount_percent}%):</span>
                             <span className="font-bold">-{formatRowAmount(d, Number(d.subtotal * (d.discount_percent / 100)))}</span>
                           </div>
                         )}
                         {d.total_tax > 0 && (
                           <div className="flex gap-4 text-xs">
-                            <span className="text-muted-foreground font-medium">Total Tax:</span>
+                            <span className="text-muted-foreground font-medium">{tr("Total Tax:")}</span>
                             <span className="font-bold">{formatRowAmount(d, Number(d.total_tax))}</span>
                           </div>
                         )}
                         {d.adjustment !== 0 && d.adjustment !== undefined && (
                           <div className="flex gap-4 text-xs">
-                            <span className="text-muted-foreground font-medium">Adjustment:</span>
+                            <span className="text-muted-foreground font-medium">{tr("Adjustment:")}</span>
                             <span className="font-bold">{formatRowAmount(d, Number(d.adjustment))}</span>
                           </div>
                         )}
                         <div className="text-right mt-1 pt-1 border-t border-border/20 w-40">
-                          <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Total</p>
+                          <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{tr("Total")}</p>
                           <p className="text-lg font-black text-foreground">
                             {formatRowAmount(d, Number(d.total || d.amount || 0))}
                           </p>
@@ -453,29 +454,29 @@ const ProposalDetailPanel = ({ proposal, onClose, onEdit, onView, isFullscreen, 
                   className="bg-slate-800 hover:bg-slate-900 text-white font-semibold px-4 h-9 rounded-lg text-xs"
                   onClick={() => setCommentText("")}
                 >
-                  Add Comment
+                  {tr("Add Comment")}
                 </Button>
               </div>
             </div>
           )}
 
           {activeTab === "Reminders" && (
-            <p className="text-sm text-muted-foreground italic text-center py-10">No reminders set.</p>
+            <p className="text-sm text-muted-foreground italic text-center py-10">{tr("No reminders set.")}</p>
           )}
           {activeTab === "Tasks" && (
-            <p className="text-sm text-muted-foreground italic text-center py-10">No tasks linked.</p>
+            <p className="text-sm text-muted-foreground italic text-center py-10">{tr("No tasks linked.")}</p>
           )}
           {activeTab === "Notes" && (
-            <p className="text-sm text-muted-foreground italic text-center py-10">No notes added.</p>
+            <p className="text-sm text-muted-foreground italic text-center py-10">{tr("No notes added.")}</p>
           )}
           {activeTab === "Templates" && (
-            <p className="text-sm text-muted-foreground italic text-center py-10">No templates available.</p>
+            <p className="text-sm text-muted-foreground italic text-center py-10">{tr("No templates available.")}</p>
           )}
           {activeTab === "Emails Tracking" && (
-            <p className="text-sm text-muted-foreground italic text-center py-10">No tracked emails sent.</p>
+            <p className="text-sm text-muted-foreground italic text-center py-10">{tr("No tracked emails sent.")}</p>
           )}
           {activeTab === "View Tracking" && (
-            <p className="text-sm text-muted-foreground italic text-center py-10">No views tracked yet.</p>
+            <p className="text-sm text-muted-foreground italic text-center py-10">{tr("No views tracked yet.")}</p>
           )}
         </div>
       </div>
@@ -484,7 +485,7 @@ const ProposalDetailPanel = ({ proposal, onClose, onEdit, onView, isFullscreen, 
       <Dialog open={showEmailDialog} onOpenChange={setShowEmailDialog}>
         <DialogContent className="max-w-2xl p-6">
           <div className="space-y-4">
-            <h2 className="text-lg font-bold text-foreground">Send Proposal to Email</h2>
+            <h2 className="text-lg font-bold text-foreground">{tr("Send Proposal to Email")}</h2>
 
             <div className="flex items-center gap-2">
               <input
@@ -494,11 +495,11 @@ const ProposalDetailPanel = ({ proposal, onClose, onEdit, onView, isFullscreen, 
                 onChange={e => setAttachPdf(e.target.checked)}
                 className="h-4 w-4 rounded border-border accent-primary cursor-pointer"
               />
-              <label htmlFor="attach-pdf" className="text-sm font-medium cursor-pointer">Attach PDF</label>
+              <label htmlFor="attach-pdf" className="text-sm font-medium cursor-pointer">{tr("Attach PDF")}</label>
             </div>
 
             <div>
-              <label className="text-sm font-medium block mb-1.5">CC</label>
+              <label className="text-sm font-medium block mb-1.5">{tr("CC")}</label>
               <Input
                 value={ccEmail}
                 onChange={e => setCcEmail(e.target.value)}
@@ -507,7 +508,7 @@ const ProposalDetailPanel = ({ proposal, onClose, onEdit, onView, isFullscreen, 
             </div>
 
             <div>
-              <label className="text-sm font-medium block mb-1.5">Preview Template</label>
+              <label className="text-sm font-medium block mb-1.5">{tr("Preview Template")}</label>
               <div className="border border-border/50 rounded-xl overflow-hidden">
                 <div className="flex items-center gap-4 px-3 py-2 border-b border-border/40 bg-muted/30 text-xs text-muted-foreground">
                   {["File", "Edit", "View", "Insert", "Format", "Tools", "Table"].map(m => (
@@ -515,7 +516,7 @@ const ProposalDetailPanel = ({ proposal, onClose, onEdit, onView, isFullscreen, 
                   ))}
                 </div>
                 <div className="flex items-center gap-2 px-3 py-1.5 border-b border-border/40 bg-muted/20 text-xs text-muted-foreground">
-                  <span className="border border-border/40 rounded px-2 py-0.5">System Font</span>
+                  <span className="border border-border/40 rounded px-2 py-0.5">{tr("System Font")}</span>
                   <span className="border border-border/40 rounded px-2 py-0.5">12pt</span>
                 </div>
                 <Textarea
@@ -527,8 +528,8 @@ const ProposalDetailPanel = ({ proposal, onClose, onEdit, onView, isFullscreen, 
             </div>
 
             <div className="flex justify-end gap-2 pt-1">
-              <Button variant="outline" className="rounded-lg" onClick={() => setShowEmailDialog(false)}>Cancel</Button>
-              <Button className="rounded-lg">Send</Button>
+              <Button variant="outline" className="rounded-lg" onClick={() => setShowEmailDialog(false)}>{tr("Cancel")}</Button>
+              <Button className="rounded-lg">{tr("Send")}</Button>
             </div>
           </div>
         </DialogContent>
@@ -663,12 +664,12 @@ const Proposals = () => {
       const skipped = data?.data?.skipped ?? data?.skipped ?? 0;
       toast({ title: count === 0 ? "No New Proposals" : "Import Successful", description: count === 0 ? "All proposals already exist." : `Imported ${count} proposal(s)${skipped ? `, skipped ${skipped} duplicate(s)` : ""}.`, variant: count === 0 ? "destructive" : "default" });
     },
-    onError: (err: any) => toast({ title: "Import Failed", description: err?.response?.data?.message || err.message, variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Import Failed"), description: err?.response?.data?.message || err.message, variant: "destructive" }),
   });
 
   const handleImportData = (rows: Record<string, any>[]) => {
     const valid = rows.filter(r => r["subject"] || r["Subject"]);
-    if (!valid.length) { toast({ title: "No valid rows", description: "Each row needs a 'subject' or 'Subject' column.", variant: "destructive" }); return; }
+    if (!valid.length) { toast({ title: tr("No valid rows"), description: tr("Each row needs a 'subject' or 'Subject' column."), variant: "destructive" }); return; }
     importMutation.mutate(valid as any);
   };
 
@@ -676,34 +677,34 @@ const Proposals = () => {
     mutationFn: (id: string) => salesService.deleteProposal(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["proposals"] });
-      toast({ title: "Deleted", description: "Proposal deleted successfully.", className: "bg-green-600 text-white font-bold rounded-2xl" });
+      toast({ title: tr("Deleted"), description: tr("Proposal deleted successfully."), className: "bg-green-600 text-white font-bold rounded-2xl" });
     },
     onError: () => {
-      toast({ title: "Error", description: "Failed to delete proposal.", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Failed to delete proposal."), variant: "destructive" });
     }
   });
 
 
   const handleBulkAction = async () => {
     if (selectedProposals.length === 0) {
-      toast({ title: "Error", description: "No items selected." });
+      toast({ title: tr("Error"), description: tr("No items selected.") });
       return;
     }
     setIsBulkLoading(true);
     try {
       if (bulkState.massDelete) {
         await salesService.bulkDeleteProposals(selectedProposals);
-        toast({ title: "Success", description: `Deleted ${selectedProposals.length} items.` });
+        toast({ title: tr("Success"), description: `Deleted ${selectedProposals.length} items.` });
       } else if (bulkState.status) {
         await Promise.all(selectedProposals.map(id => salesService.updateProposal(id, { status: bulkState.status })));
-        toast({ title: "Success", description: `Updated ${selectedProposals.length} items.` });
+        toast({ title: tr("Success"), description: `Updated ${selectedProposals.length} items.` });
       }
       queryClient.invalidateQueries({ queryKey: ["proposals"] });
       setSelectedProposals([]);
       setBulkActionOpen(false);
       setBulkState({ massDelete: false, status: "" });
     } catch {
-      toast({ title: "Error", description: "Failed to perform bulk action." });
+      toast({ title: tr("Error"), description: tr("Failed to perform bulk action.") });
     } finally {
       setIsBulkLoading(false);
     }
@@ -746,9 +747,9 @@ const Proposals = () => {
               <FileText className="h-6 w-6 text-primary" />
             </div>
             <div>
-              <h2 className="text-xl font-black text-slate-900 tracking-tight">Proposals</h2>
+              <h2 className="text-xl font-black text-slate-900 tracking-tight">{tr("Proposals")}</h2>
               <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-                Manage commercial proposals and quotes
+                {tr("Manage commercial proposals and quotes")}
               </p>
             </div>
           </div>
@@ -759,7 +760,7 @@ const Proposals = () => {
                 onClick={() => navigate(`/admin/proposals/create`)}
               >
                 <Plus className="h-4 w-4" />
-                New Proposal
+                {tr("New Proposal")}
               </Button>
             )}
           </div>
@@ -780,7 +781,7 @@ const Proposals = () => {
             </Select>
             <Dialog open={bulkActionOpen} onOpenChange={(open) => {
               if (open && selectedProposals.length === 0) {
-                toast({ title: "Error", description: "Please select at least one item first." });
+                toast({ title: tr("Error"), description: tr("Please select at least one item first.") });
                 return;
               }
               setBulkState({ massDelete: false, status: "" }); // clear unsaved bulk choices on open/close
@@ -789,12 +790,12 @@ const Proposals = () => {
               <DialogTrigger asChild>
                 <Button variant="outline" size="sm" className="h-11 px-6 rounded-xl gap-2 font-black uppercase text-[10px] tracking-widest bg-slate-50 border-slate-200 text-slate-700">
                   <Zap className="h-3.5 w-3.5 text-primary" />
-                  Bulk Actions
+                  {tr("Bulk Actions")}
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-md bg-white">
                 <DialogHeader>
-                  <DialogTitle className="text-lg font-bold">Bulk Actions</DialogTitle>
+                  <DialogTitle className="text-lg font-bold">{tr("Bulk Actions")}</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-4 py-4">
                   <div className="flex items-center space-x-2">
@@ -804,27 +805,27 @@ const Proposals = () => {
                       checked={bulkState.massDelete}
                       onCheckedChange={(checked) => setBulkState({ ...bulkState, massDelete: checked as boolean })}
                     />
-                    <Label htmlFor="mass_delete" className="text-sm font-semibold text-red-600">Mass Delete</Label>
+                    <Label htmlFor="mass_delete" className="text-sm font-semibold text-red-600">{tr("Mass Delete")}</Label>
                   </div>
                   <div className="space-y-1.5 pt-2">
-                    <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Change Status</Label>
+                    <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{tr("Change Status")}</Label>
                     <Select value={bulkState.status} onValueChange={(val) => setBulkState({ ...bulkState, status: val })} disabled={bulkState.massDelete}>
                       <SelectTrigger className="h-10 bg-slate-50/50 border-slate-200 rounded-lg">
-                        <SelectValue placeholder="Select Status" />
+                        <SelectValue placeholder={tr("Select Status")} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="1">Draft</SelectItem>
-                        <SelectItem value="2">Sent</SelectItem>
-                        <SelectItem value="3">Open</SelectItem>
-                        <SelectItem value="4">Revised</SelectItem>
-                        <SelectItem value="5">Declined</SelectItem>
-                        <SelectItem value="6">Accepted</SelectItem>
+                        <SelectItem value="1">{tr("Draft")}</SelectItem>
+                        <SelectItem value="2">{tr("Sent")}</SelectItem>
+                        <SelectItem value="3">{tr("Open")}</SelectItem>
+                        <SelectItem value="4">{tr("Revised")}</SelectItem>
+                        <SelectItem value="5">{tr("Declined")}</SelectItem>
+                        <SelectItem value="6">{tr("Accepted")}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                 </div>
                 <DialogFooter className="gap-2 sm:gap-0">
-                  <Button variant="ghost" onClick={() => setBulkActionOpen(false)} className="font-bold uppercase tracking-widest text-[10px]">Close</Button>
+                  <Button variant="ghost" onClick={() => setBulkActionOpen(false)} className="font-bold uppercase tracking-widest text-[10px]">{tr("Close")}</Button>
                   <Button onClick={handleBulkAction} disabled={isBulkLoading} className="font-bold uppercase tracking-widest text-[10px]">
                     {isBulkLoading ? "Processing..." : "Confirm"}
                   </Button>
@@ -857,10 +858,10 @@ const Proposals = () => {
             {canUseBranch && (
               <Select value={branchFilter} onValueChange={(v) => { setBranchFilter(v); setCurrentPage(1); }}>
                 <SelectTrigger className="h-9 w-[180px] bg-background border-none shadow-sm rounded-lg text-xs font-bold">
-                  <SelectValue placeholder="All Branches" />
+                  <SelectValue placeholder={tr("All Branches")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Branches</SelectItem>
+                  <SelectItem value="all">{tr("All Branches")}</SelectItem>
                   {branches.map((b: any) => (
                     <SelectItem key={b._id || b.id} value={b.name}>{b.name}</SelectItem>
                   ))}
@@ -871,7 +872,7 @@ const Proposals = () => {
           <div className="relative w-full md:w-64">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
             <Input
-              placeholder="Search proposals or branch..."
+              placeholder={tr("Search proposals or branch...")}
               className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
               value={proposalSearch}
               onChange={(e) => { setProposalSearch(e.target.value); setCurrentPage(1); }}
@@ -895,14 +896,14 @@ const Proposals = () => {
                 {tableHeaders.map(h => (
                   <TableHead key={h} {...(PROPOSAL_SORT_BY_HEADER[h] ? tableSort.headProps(PROPOSAL_SORT_BY_HEADER[h]) : {})}>{h}</TableHead>
                 ))}
-                <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
+                <TableHead className={STICKY_ACTION_HEAD}>{tr("Actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoadingProposals ? (
                 <SkeletonTableRows rows={6} colSpan={11 + (canUseBranch ? 1 : 0)} />
               ) : paginatedProposals.length === 0 ? (
-                <TableEmpty colSpan={11 + (canUseBranch ? 1 : 0)}>No proposals found.</TableEmpty>
+                <TableEmpty colSpan={11 + (canUseBranch ? 1 : 0)}>{tr("No proposals found.")}</TableEmpty>
               ) : (
                 paginatedProposals.map((prop: any) => {
                   const status = getStatus(prop.status);

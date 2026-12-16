@@ -71,6 +71,7 @@ import { cn } from "@/lib/utils";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 import { Linkify } from "@/components/chat/LinkifiedText";
+import { tr } from "@/lib/i18nText";
 
 // Payments table columns the header arrow can sort by (key → header label).
 const PAYMENT_SORT_COLUMNS: [string, string][] = [
@@ -219,7 +220,7 @@ const Payments = () => {
       queryClient.invalidateQueries({ queryKey: ["payments"] });
       if (newPaymentForm.invoice) queryClient.invalidateQueries({ queryKey: ["invoices"] });
       toast({
-        title: "Payment Recorded",
+        title: tr("Payment Recorded"),
         description: newPaymentForm.invoice
           ? "Payment added — the invoice's paid status has been recalculated."
           : "New payment has been added.",
@@ -228,13 +229,13 @@ const Payments = () => {
       setIsNewPaymentOpen(false);
       setNewPaymentForm(emptyNewPaymentForm);
     },
-    onError: (err: any) => toast({ title: "Error", description: err?.response?.data?.message || err.message || "Failed to record payment.", variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Error"), description: err?.response?.data?.message || err.message || "Failed to record payment.", variant: "destructive" }),
   });
 
   const handleCreatePayment = () => {
     const amount = Number(newPaymentForm.amount);
     if (!amount || amount <= 0) {
-      toast({ title: "Validation Error", description: "Enter a valid amount received.", variant: "destructive" });
+      toast({ title: tr("Validation Error"), description: tr("Enter a valid amount received."), variant: "destructive" });
       return;
     }
     createMutation.mutate({
@@ -269,21 +270,21 @@ const Payments = () => {
 
   const handleBulkAction = async () => {
     if (selectedIds.length === 0) {
-      toast({ title: "Error", description: "No items selected."});
+      toast({ title: tr("Error"), description: tr("No items selected.")});
       return;
     }
     setIsBulkLoading(true);
     try {
       if (bulkState.massDelete) {
         await salesService.bulkDeletePayments(selectedIds);
-        toast({ title: "Success", description: `Deleted ${selectedIds.length} items.` });
+        toast({ title: tr("Success"), description: `Deleted ${selectedIds.length} items.` });
       }
       queryClient.invalidateQueries({ queryKey: ["payments"] });
       setSelectedIds([]);
       setBulkActionOpen(false);
       setBulkState({ massDelete: false });
     } catch {
-      toast({ title: "Error", description: "Failed to perform bulk action."});
+      toast({ title: tr("Error"), description: tr("Failed to perform bulk action.")});
     } finally {
       setIsBulkLoading(false);
     }
@@ -360,25 +361,25 @@ const Payments = () => {
       const merged = { ...viewItem, ...(updated?.data || updated) };
       setViewItem(merged);
       setViewTab("receipt");
-      toast({ title: "Payment Updated", description: "Invoice status recalculated based on the new amount.", className: "bg-green-600 text-white font-bold rounded-2xl" });
+      toast({ title: tr("Payment Updated"), description: tr("Invoice status recalculated based on the new amount."), className: "bg-green-600 text-white font-bold rounded-2xl" });
     },
-    onError: (err: any) => toast({ title: "Error", description: err.message || "Failed to update payment.", variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Error"), description: err.message || "Failed to update payment.", variant: "destructive" }),
   });
 
   const deleteOneMutation = useMutation({
     mutationFn: (id: string) => salesService.deletePayment(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["payments"] });
-      toast({ title: "Deleted", description: "Payment deleted successfully.", className: "bg-green-600 text-white font-bold rounded-2xl" });
+      toast({ title: tr("Deleted"), description: tr("Payment deleted successfully."), className: "bg-green-600 text-white font-bold rounded-2xl" });
       setViewItem(null);
     },
-    onError: (err: any) => toast({ title: "Error", description: err.message || "Failed to delete payment.", variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Error"), description: err.message || "Failed to delete payment.", variant: "destructive" }),
   });
 
   const handleSavePayment = () => {
     const amount = Number(paymentForm.amount);
     if (!amount || amount <= 0) {
-      toast({ title: "Validation Error", description: "Enter a valid amount received.", variant: "destructive" });
+      toast({ title: tr("Validation Error"), description: tr("Enter a valid amount received."), variant: "destructive" });
       return;
     }
     updateMutation.mutate({
@@ -403,7 +404,7 @@ const Payments = () => {
       const skipped = data?.data?.skipped ?? data?.skipped ?? 0;
       toast({ title: count === 0 ? "No New Payments" : "Import Successful", description: count === 0 ? "All payments already exist." : `Imported ${count} payment(s)${skipped ? `, skipped ${skipped} duplicate(s)` : ""}.`, variant: count === 0 ? "destructive" : "default" });
     },
-    onError: (err: any) => toast({ title: "Import Failed", description: err?.response?.data?.message || err.message, variant: "destructive" }),
+    onError: (err: any) => toast({ title: tr("Import Failed"), description: err?.response?.data?.message || err.message, variant: "destructive" }),
   });
 
   const handleImportData = (rows: Record<string, any>[]) => {
@@ -415,7 +416,7 @@ const Payments = () => {
       r["Invoice #"] || r["invoice"] ||
       r["Transaction ID"] || r["transactionid"]
     );
-    if (!valid.length) { toast({ title: "No valid rows", description: "File must have at least an 'Amount', 'Company Name', or 'Voucher Number' column.", variant: "destructive" }); return; }
+    if (!valid.length) { toast({ title: tr("No valid rows"), description: tr("File must have at least an 'Amount', 'Company Name', or 'Voucher Number' column."), variant: "destructive" }); return; }
     importMutation.mutate(valid as any);
   };
 
@@ -458,9 +459,9 @@ const Payments = () => {
               <CreditCard className="h-6 w-6 text-primary" />
             </div>
             <div>
-              <h2 className="text-xl font-black text-slate-900 tracking-tight">Payments</h2>
+              <h2 className="text-xl font-black text-slate-900 tracking-tight">{tr("Payments")}</h2>
               <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-                Track all incoming client payments
+                {tr("Track all incoming client payments")}
               </p>
             </div>
           </div>
@@ -472,7 +473,7 @@ const Payments = () => {
             <CardContent className="p-5">
               <div className="flex flex-col gap-1">
                 <span className="text-[9px] font-black uppercase tracking-[0.2em] text-emerald-600">
-                  Total Received
+                  {tr("Total Received")}
                 </span>
                 <div className="flex items-baseline justify-between mt-2">
                   <span className="text-2xl font-black text-slate-900">
@@ -486,7 +487,7 @@ const Payments = () => {
             <CardContent className="p-5">
               <div className="flex flex-col gap-1">
                 <span className="text-[9px] font-black uppercase tracking-[0.2em] text-blue-600">
-                  Total Transactions
+                  {tr("Total Transactions")}
                 </span>
                 <div className="flex items-baseline justify-between mt-2">
                   <span className="text-2xl font-black text-slate-900">
@@ -515,7 +516,7 @@ const Payments = () => {
             </Select>
             <Dialog open={bulkActionOpen} onOpenChange={(open) => {
               if (open && selectedIds.length === 0) {
-                toast({ title: "Error", description: "Please select at least one item first."});
+                toast({ title: tr("Error"), description: tr("Please select at least one item first.")});
                 return;
               }
               setBulkState({ massDelete: false }); // clear unsaved bulk choices on open/close
@@ -524,12 +525,12 @@ const Payments = () => {
               <DialogTrigger asChild>
                 <Button variant="outline" size="sm" className="h-11 px-6 rounded-xl gap-2 font-black uppercase text-[10px] tracking-widest bg-slate-50 border-slate-200 text-slate-700">
                   <Zap className="h-3.5 w-3.5 text-primary" />
-                  Bulk Actions
+                  {tr("Bulk Actions")}
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-md bg-white">
                 <DialogHeader>
-                  <DialogTitle className="text-lg font-bold">Bulk Actions</DialogTitle>
+                  <DialogTitle className="text-lg font-bold">{tr("Bulk Actions")}</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-4 py-4">
                   <div className="flex items-center space-x-2">
@@ -539,11 +540,11 @@ const Payments = () => {
                       checked={bulkState.massDelete}
                       onCheckedChange={(checked) => setBulkState({...bulkState, massDelete: checked as boolean})}
                     />
-                    <Label htmlFor="mass_delete" className="text-sm font-semibold text-red-600">Mass Delete</Label>
+                    <Label htmlFor="mass_delete" className="text-sm font-semibold text-red-600">{tr("Mass Delete")}</Label>
                   </div>
                 </div>
                 <DialogFooter className="gap-2 sm:gap-0">
-                  <Button variant="ghost" onClick={() => setBulkActionOpen(false)} className="font-bold uppercase tracking-widest text-[10px]">Close</Button>
+                  <Button variant="ghost" onClick={() => setBulkActionOpen(false)} className="font-bold uppercase tracking-widest text-[10px]">{tr("Close")}</Button>
                   <Button onClick={handleBulkAction} disabled={isBulkLoading} className="font-bold uppercase tracking-widest text-[10px]">
                     {isBulkLoading ? "Processing..." : "Confirm"}
                   </Button>
@@ -580,14 +581,14 @@ const Payments = () => {
                 onClick={() => setIsNewPaymentOpen(true)}
               >
                 <Plus className="h-3.5 w-3.5" />
-                New Payment
+                {tr("New Payment")}
               </Button>
             )}
           </div>
           <div className="relative w-full md:w-64">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
             <Input
-              placeholder="Search payments..."
+              placeholder={tr("Search payments...")}
               className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
               value={search}
               onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
@@ -611,14 +612,14 @@ const Payments = () => {
                     {label}
                   </TableHead>
                 ))}
-                <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
+                <TableHead className={STICKY_ACTION_HEAD}>{tr("Actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoading ? (
                 <SkeletonTableRows rows={6} colSpan={9} />
               ) : paginatedPayments.length === 0 ? (
-                <TableEmpty colSpan={9}>No payments found.</TableEmpty>
+                <TableEmpty colSpan={9}>{tr("No payments found.")}</TableEmpty>
               ) : (
                 paginatedPayments
                   .map((p: any) => (
@@ -675,7 +676,7 @@ const Payments = () => {
               <div className="bg-slate-50 px-6 pt-5 pb-4 border-b border-slate-200">
                 <DialogHeader>
                   <DialogTitle className="text-lg font-black text-slate-900 tracking-tight">
-                    Payment for Invoice{" "}
+                    {tr("Payment for Invoice")}{" "}
                     <span className="text-primary">{viewItem.invoice?.number || "N/A"}</span>
                   </DialogTitle>
                 </DialogHeader>
@@ -687,7 +688,7 @@ const Payments = () => {
                       viewTab === "receipt" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
                     )}
                   >
-                    Payment Receipt
+                    {tr("Payment Receipt")}
                   </button>
                   <button
                     onClick={() => setViewTab("payment")}
@@ -696,7 +697,7 @@ const Payments = () => {
                       viewTab === "payment" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
                     )}
                   >
-                    Payment
+                    {tr("Payment")}
                   </button>
                 </div>
               </div>
@@ -708,7 +709,7 @@ const Payments = () => {
                     variant="outline"
                     className="h-8 w-8 rounded-lg"
                     title="Email Receipt"
-                    onClick={() => toast({ title: "Email Sent", description: "Receipt emailed to the customer (simulation)." })}
+                    onClick={() => toast({ title: tr("Email Sent"), description: tr("Receipt emailed to the customer (simulation).") })}
                   >
                     <Mail className="h-3.5 w-3.5" />
                   </Button>
@@ -720,9 +721,9 @@ const Payments = () => {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem>View PDF</DropdownMenuItem>
-                      <DropdownMenuItem>Download</DropdownMenuItem>
-                      <DropdownMenuItem>Print</DropdownMenuItem>
+                      <DropdownMenuItem>{tr("View PDF")}</DropdownMenuItem>
+                      <DropdownMenuItem>{tr("Download")}</DropdownMenuItem>
+                      <DropdownMenuItem>{tr("Print")}</DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                   <AlertDialog>
@@ -733,18 +734,18 @@ const Payments = () => {
                     </AlertDialogTrigger>
                     <AlertDialogContent>
                       <AlertDialogHeader>
-                        <AlertDialogTitle>Delete this payment?</AlertDialogTitle>
+                        <AlertDialogTitle>{tr("Delete this payment?")}</AlertDialogTitle>
                         <AlertDialogDescription>
-                          This will permanently remove the payment and recalculate the invoice's status.
+                          {tr("This will permanently remove the payment and recalculate the invoice's status.")}
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogCancel>{tr("Cancel")}</AlertDialogCancel>
                         <AlertDialogAction
                           className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                           onClick={() => deleteOneMutation.mutate(viewItem._id)}
                         >
-                          Delete
+                          {tr("Delete")}
                         </AlertDialogAction>
                       </AlertDialogFooter>
                     </AlertDialogContent>
@@ -767,46 +768,46 @@ const Payments = () => {
                       </p>
                     </div>
 
-                    <h3 className="text-xl font-black text-slate-900 tracking-tight">PAYMENT RECEIPT</h3>
+                    <h3 className="text-xl font-black text-slate-900 tracking-tight">{tr("PAYMENT RECEIPT")}</h3>
 
                     <div className="space-y-2 text-sm">
                       <div className="flex justify-between border-b border-slate-100 pb-2">
-                        <span className="text-slate-500">Payment Date:</span>
+                        <span className="text-slate-500">{tr("Payment Date:")}</span>
                         <span className="font-medium text-slate-800">{viewItem.date ? formatDate(viewItem.date) : "-"}</span>
                       </div>
                       <div className="flex justify-between border-b border-slate-100 pb-2">
-                        <span className="text-slate-500">Payment Mode:</span>
+                        <span className="text-slate-500">{tr("Payment Mode:")}</span>
                         <span className="font-medium text-slate-800">{viewItem.paymentmode || "-"}</span>
                       </div>
                       {viewItem.paymentmethod && (
                         <div className="flex justify-between border-b border-slate-100 pb-2">
-                          <span className="text-slate-500">Payment Method:</span>
+                          <span className="text-slate-500">{tr("Payment Method:")}</span>
                           <span className="font-medium text-slate-800">{viewItem.paymentmethod}</span>
                         </div>
                       )}
                       {viewItem.transactionid && (
                         <div className="flex justify-between border-b border-slate-100 pb-2">
-                          <span className="text-slate-500">Transaction ID:</span>
+                          <span className="text-slate-500">{tr("Transaction ID:")}</span>
                           <span className="font-mono text-slate-800">{viewItem.transactionid}</span>
                         </div>
                       )}
                     </div>
 
                     <div className="bg-slate-50 rounded-xl p-4">
-                      <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Total Amount</p>
+                      <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">{tr("Total Amount")}</p>
                       <p className="text-xl font-black text-slate-900">₹{(viewItem.amount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
                     </div>
 
                     <div>
-                      <p className="text-sm font-bold text-slate-900 mb-2">Payment For</p>
+                      <p className="text-sm font-bold text-slate-900 mb-2">{tr("Payment For")}</p>
                       <TableContainer>
                         <Table>
                           <TableHeader>
                             <TableRow>
-                              <TableHead className="text-left">Invoice Number</TableHead>
-                              <TableHead className="text-left">Invoice Date</TableHead>
-                              <TableHead className="text-left">Invoice Amount</TableHead>
-                              <TableHead className="text-left">Payment Amount</TableHead>
+                              <TableHead className="text-left">{tr("Invoice Number")}</TableHead>
+                              <TableHead className="text-left">{tr("Invoice Date")}</TableHead>
+                              <TableHead className="text-left">{tr("Invoice Amount")}</TableHead>
+                              <TableHead className="text-left">{tr("Payment Amount")}</TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
@@ -823,7 +824,7 @@ const Payments = () => {
 
                     {viewItem.note && (
                       <div className="border-t border-slate-100 pt-4">
-                        <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1">Note</p>
+                        <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1">{tr("Note")}</p>
                         <p className="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100 whitespace-pre-wrap break-words"><Linkify text={viewItem.note} /></p>
                       </div>
                     )}
@@ -832,26 +833,26 @@ const Payments = () => {
                   <div className="space-y-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <Label className="text-sm font-medium block mb-1.5">Company Name</Label>
+                        <Label className="text-sm font-medium block mb-1.5">{tr("Company Name")}</Label>
                         <Input
                           value={paymentForm.companyName}
                           onChange={(e) => setPaymentForm(p => ({ ...p, companyName: e.target.value }))}
                           className="rounded-lg border-border/60"
-                          placeholder="Company name"
+                          placeholder={tr("Company name")}
                         />
                       </div>
                       <div>
-                        <Label className="text-sm font-medium block mb-1.5">Voucher Number</Label>
+                        <Label className="text-sm font-medium block mb-1.5">{tr("Voucher Number")}</Label>
                         <Input
                           value={paymentForm.voucherNumber}
                           onChange={(e) => setPaymentForm(p => ({ ...p, voucherNumber: e.target.value }))}
                           className="rounded-lg border-border/60"
-                          placeholder="Voucher number"
+                          placeholder={tr("Voucher number")}
                         />
                       </div>
                     </div>
                     <div>
-                      <Label className="text-sm font-medium block mb-1.5">Amount Received</Label>
+                      <Label className="text-sm font-medium block mb-1.5">{tr("Amount Received")}</Label>
                       <Input
                         type="number"
                         value={paymentForm.amount}
@@ -860,7 +861,7 @@ const Payments = () => {
                       />
                     </div>
                     <div>
-                      <Label className="text-sm font-medium block mb-1.5">Payment Date</Label>
+                      <Label className="text-sm font-medium block mb-1.5">{tr("Payment Date")}</Label>
                       <Input
                         type="date"
                         value={paymentForm.date}
@@ -869,7 +870,7 @@ const Payments = () => {
                       />
                     </div>
                     <div>
-                      <Label className="text-sm font-medium block mb-1.5">Bill Date</Label>
+                      <Label className="text-sm font-medium block mb-1.5">{tr("Bill Date")}</Label>
                       <Input
                         type="date"
                         value={paymentForm.billDate}
@@ -879,10 +880,10 @@ const Payments = () => {
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <Label className="text-sm font-medium block mb-1.5">Payment Mode</Label>
+                        <Label className="text-sm font-medium block mb-1.5">{tr("Payment Mode")}</Label>
                         <Select value={paymentForm.paymentmode} onValueChange={(v) => setPaymentForm(p => ({ ...p, paymentmode: v }))}>
                           <SelectTrigger className="rounded-lg border-border/60">
-                            <SelectValue placeholder="Select mode" />
+                            <SelectValue placeholder={tr("Select mode")} />
                           </SelectTrigger>
                           <SelectContent>
                             {paymentModes.length > 0 ? (
@@ -891,51 +892,51 @@ const Payments = () => {
                               ))
                             ) : (
                               <>
-                                <SelectItem value="bank">Bank</SelectItem>
-                                <SelectItem value="cash">Cash</SelectItem>
+                                <SelectItem value="bank">{tr("Bank")}</SelectItem>
+                                <SelectItem value="cash">{tr("Cash")}</SelectItem>
                               </>
                             )}
                           </SelectContent>
                         </Select>
                       </div>
                       <div>
-                        <Label className="text-sm font-medium block mb-1.5">Journal</Label>
+                        <Label className="text-sm font-medium block mb-1.5">{tr("Journal")}</Label>
                         <Select value={paymentForm.journal} onValueChange={(v) => setPaymentForm(p => ({ ...p, journal: v }))}>
                           <SelectTrigger className="rounded-lg border-border/60">
-                            <SelectValue placeholder="Select journal" />
+                            <SelectValue placeholder={tr("Select journal")} />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="sales">Sales</SelectItem>
-                            <SelectItem value="purchase">Purchase</SelectItem>
+                            <SelectItem value="sales">{tr("Sales")}</SelectItem>
+                            <SelectItem value="purchase">{tr("Purchase")}</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
                     </div>
                     <div>
-                      <Label className="text-sm font-medium block mb-1.5">Payment Method</Label>
+                      <Label className="text-sm font-medium block mb-1.5">{tr("Payment Method")}</Label>
                       <Input
                         value={paymentForm.paymentmethod}
                         onChange={(e) => setPaymentForm(p => ({ ...p, paymentmethod: e.target.value }))}
                         className="rounded-lg border-border/60"
-                        placeholder="e.g. Bank Transfer"
+                        placeholder={tr("e.g. Bank Transfer")}
                       />
                     </div>
                     <div>
-                      <Label className="text-sm font-medium block mb-1.5">Transaction ID</Label>
+                      <Label className="text-sm font-medium block mb-1.5">{tr("Transaction ID")}</Label>
                       <Input
                         value={paymentForm.transactionid}
                         onChange={(e) => setPaymentForm(p => ({ ...p, transactionid: e.target.value }))}
                         className="rounded-lg border-border/60"
-                        placeholder="Optional"
+                        placeholder={tr("Optional")}
                       />
                     </div>
                     <div>
-                      <Label className="text-sm font-medium block mb-1.5">Note</Label>
+                      <Label className="text-sm font-medium block mb-1.5">{tr("Note")}</Label>
                       <Textarea
                         value={paymentForm.note}
                         onChange={(e) => setPaymentForm(p => ({ ...p, note: e.target.value }))}
                         className="rounded-lg border-border/60 min-h-[90px] resize-none"
-                        placeholder="Optional note..."
+                        placeholder={tr("Optional note...")}
                       />
                     </div>
                     <div className="flex justify-end pt-1">
@@ -958,22 +959,22 @@ const Payments = () => {
       <Dialog open={isNewPaymentOpen} onOpenChange={(open) => { setIsNewPaymentOpen(open); if (!open) setNewPaymentForm(emptyNewPaymentForm); }}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle className="text-lg font-bold">New Payment</DialogTitle>
+            <DialogTitle className="text-lg font-bold">{tr("New Payment")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 pt-2">
             {canUseBranch && (
               <div>
-                <Label className="text-sm font-medium block mb-1.5">Branch</Label>
+                <Label className="text-sm font-medium block mb-1.5">{tr("Branch")}</Label>
                 <SearchableSelect
                   options={hrmsBranches.map((b: any) => ({ label: b.name, value: b._id }))}
                   value={newPaymentForm.branchId}
                   onValueChange={handleSelectBranch}
-                  placeholder="Select a branch first..."
+                  placeholder={tr("Select a branch first...")}
                 />
               </div>
             )}
             <div>
-              <Label className="text-sm font-medium block mb-1.5">Customer</Label>
+              <Label className="text-sm font-medium block mb-1.5">{tr("Customer")}</Label>
               <SearchableSelect
                 options={branchClients.map((c: any) => ({ label: c.company || c.firstname || "Unnamed", value: c._id }))}
                 value={newPaymentForm.client}
@@ -983,7 +984,7 @@ const Payments = () => {
               />
             </div>
             <div>
-              <Label className="text-sm font-medium block mb-1.5">Invoice (optional)</Label>
+              <Label className="text-sm font-medium block mb-1.5">{tr("Invoice (optional)")}</Label>
               <SearchableSelect
                 options={clientInvoices.map((i: any) => ({
                   label: `${i.number} — ₹${(i.total || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })} (${i.status})`,
@@ -996,32 +997,32 @@ const Payments = () => {
               />
               {newPaymentForm.invoice && (
                 <p className="text-[11px] text-muted-foreground mt-1">
-                  Saving this payment will recalculate that invoice's paid status automatically.
+                  {tr("Saving this payment will recalculate that invoice's paid status automatically.")}
                 </p>
               )}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <Label className="text-sm font-medium block mb-1.5">Company Name</Label>
+                <Label className="text-sm font-medium block mb-1.5">{tr("Company Name")}</Label>
                 <Input
                   value={newPaymentForm.companyName}
                   onChange={(e) => setNewPaymentForm(p => ({ ...p, companyName: e.target.value }))}
                   className="rounded-lg border-border/60"
-                  placeholder="Company name"
+                  placeholder={tr("Company name")}
                 />
               </div>
               <div>
-                <Label className="text-sm font-medium block mb-1.5">Voucher Number</Label>
+                <Label className="text-sm font-medium block mb-1.5">{tr("Voucher Number")}</Label>
                 <Input
                   value={newPaymentForm.voucherNumber}
                   onChange={(e) => setNewPaymentForm(p => ({ ...p, voucherNumber: e.target.value }))}
                   className="rounded-lg border-border/60"
-                  placeholder="Voucher number"
+                  placeholder={tr("Voucher number")}
                 />
               </div>
             </div>
             <div>
-              <Label className="text-sm font-medium block mb-1.5">Amount Received</Label>
+              <Label className="text-sm font-medium block mb-1.5">{tr("Amount Received")}</Label>
               <Input
                 type="number"
                 value={newPaymentForm.amount}
@@ -1031,7 +1032,7 @@ const Payments = () => {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <Label className="text-sm font-medium block mb-1.5">Payment Date</Label>
+                <Label className="text-sm font-medium block mb-1.5">{tr("Payment Date")}</Label>
                 <Input
                   type="date"
                   value={newPaymentForm.date}
@@ -1040,7 +1041,7 @@ const Payments = () => {
                 />
               </div>
               <div>
-                <Label className="text-sm font-medium block mb-1.5">Bill Date</Label>
+                <Label className="text-sm font-medium block mb-1.5">{tr("Bill Date")}</Label>
                 <Input
                   type="date"
                   value={newPaymentForm.billDate}
@@ -1051,10 +1052,10 @@ const Payments = () => {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <Label className="text-sm font-medium block mb-1.5">Payment Mode</Label>
+                <Label className="text-sm font-medium block mb-1.5">{tr("Payment Mode")}</Label>
                 <Select value={newPaymentForm.paymentmode} onValueChange={(v) => setNewPaymentForm(p => ({ ...p, paymentmode: v }))}>
                   <SelectTrigger className="rounded-lg border-border/60">
-                    <SelectValue placeholder="Select mode" />
+                    <SelectValue placeholder={tr("Select mode")} />
                   </SelectTrigger>
                   <SelectContent>
                     {paymentModes.length > 0 ? (
@@ -1063,55 +1064,55 @@ const Payments = () => {
                       ))
                     ) : (
                       <>
-                        <SelectItem value="bank">Bank</SelectItem>
-                        <SelectItem value="cash">Cash</SelectItem>
+                        <SelectItem value="bank">{tr("Bank")}</SelectItem>
+                        <SelectItem value="cash">{tr("Cash")}</SelectItem>
                       </>
                     )}
                   </SelectContent>
                 </Select>
               </div>
               <div>
-                <Label className="text-sm font-medium block mb-1.5">Journal</Label>
+                <Label className="text-sm font-medium block mb-1.5">{tr("Journal")}</Label>
                 <Select value={newPaymentForm.journal} onValueChange={(v) => setNewPaymentForm(p => ({ ...p, journal: v }))}>
                   <SelectTrigger className="rounded-lg border-border/60">
-                    <SelectValue placeholder="Select journal" />
+                    <SelectValue placeholder={tr("Select journal")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="sales">Sales</SelectItem>
-                    <SelectItem value="purchase">Purchase</SelectItem>
+                    <SelectItem value="sales">{tr("Sales")}</SelectItem>
+                    <SelectItem value="purchase">{tr("Purchase")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
             </div>
             <div>
-              <Label className="text-sm font-medium block mb-1.5">Payment Method</Label>
+              <Label className="text-sm font-medium block mb-1.5">{tr("Payment Method")}</Label>
               <Input
                 value={newPaymentForm.paymentmethod}
                 onChange={(e) => setNewPaymentForm(p => ({ ...p, paymentmethod: e.target.value }))}
                 className="rounded-lg border-border/60"
-                placeholder="e.g. Bank Transfer"
+                placeholder={tr("e.g. Bank Transfer")}
               />
             </div>
             <div>
-              <Label className="text-sm font-medium block mb-1.5">Transaction ID</Label>
+              <Label className="text-sm font-medium block mb-1.5">{tr("Transaction ID")}</Label>
               <Input
                 value={newPaymentForm.transactionid}
                 onChange={(e) => setNewPaymentForm(p => ({ ...p, transactionid: e.target.value }))}
                 className="rounded-lg border-border/60"
-                placeholder="Optional"
+                placeholder={tr("Optional")}
               />
             </div>
             <div>
-              <Label className="text-sm font-medium block mb-1.5">Note</Label>
+              <Label className="text-sm font-medium block mb-1.5">{tr("Note")}</Label>
               <Textarea
                 value={newPaymentForm.note}
                 onChange={(e) => setNewPaymentForm(p => ({ ...p, note: e.target.value }))}
                 className="rounded-lg border-border/60 min-h-[80px] resize-none"
-                placeholder="Optional note..."
+                placeholder={tr("Optional note...")}
               />
             </div>
             <div className="flex justify-end gap-2 pt-1">
-              <Button variant="ghost" onClick={() => { setIsNewPaymentOpen(false); setNewPaymentForm(emptyNewPaymentForm); }}>Cancel</Button>
+              <Button variant="ghost" onClick={() => { setIsNewPaymentOpen(false); setNewPaymentForm(emptyNewPaymentForm); }}>{tr("Cancel")}</Button>
               <Button className="rounded-lg" onClick={handleCreatePayment} disabled={createMutation.isPending}>
                 {createMutation.isPending ? "Saving..." : "Save Payment"}
               </Button>

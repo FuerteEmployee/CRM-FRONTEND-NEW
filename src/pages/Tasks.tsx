@@ -70,6 +70,7 @@ import { TasksKanban, type KanbanTask } from "@/pages/TasksKanban";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination } from "@/components/ui/table";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
+import { tr } from "@/lib/i18nText";
 
 export const taskStatusConfig = [
   { id: 1, label: "Not Started", bg: "bg-slate-100", text: "text-slate-700", border: "border-slate-200" },
@@ -204,7 +205,7 @@ const Tasks = () => {
         setIsViewModalOpen(true);
       })
       .catch((err: any) => {
-        if (!cancelled) toast({ title: "Task not available", description: err?.message || "It may have been deleted or you no longer have access.", variant: "destructive" });
+        if (!cancelled) toast({ title: tr("Task not available"), description: err?.message || "It may have been deleted or you no longer have access.", variant: "destructive" });
       })
       .finally(() => {
         if (cancelled) return;
@@ -493,10 +494,10 @@ const Tasks = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
       queryClient.invalidateQueries({ queryKey: ["todos"] });
-      toast({ title: "Success", description: "Task deleted successfully" });
+      toast({ title: tr("Success"), description: tr("Task deleted successfully") });
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message, variant: "destructive" });
     }
   });
 
@@ -509,7 +510,7 @@ const Tasks = () => {
           await fileService.uploadFiles(taskId, "task", attachedFiles);
         } catch (uploadErr: any) {
           console.error("Failed to upload attached files/voice notes:", uploadErr);
-          toast({ title: "Task saved, attachments not uploaded", description: uploadErr?.message || "Failed to upload files.", variant: "destructive" });
+          toast({ title: tr("Task saved, attachments not uploaded"), description: uploadErr?.message || "Failed to upload files.", variant: "destructive" });
         }
       }
       return res;
@@ -517,11 +518,11 @@ const Tasks = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
       queryClient.invalidateQueries({ queryKey: ["todos"] });
-      toast({ title: "Success", description: "Task created successfully" });
+      toast({ title: tr("Success"), description: tr("Task created successfully") });
       handleCloseModal();
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message, variant: "destructive" });
     }
   });
 
@@ -540,7 +541,7 @@ const Tasks = () => {
       });
     },
     onError: (err: any) => {
-      toast({ title: "Import Failed", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Import Failed"), description: err.response?.data?.message || err.message, variant: "destructive" });
     }
   });
 
@@ -577,7 +578,7 @@ const Tasks = () => {
 
     const validTasks = tasksData.filter(t => t.name);
     if (validTasks.length === 0) {
-      toast({ title: "Error", description: "No valid tasks found. Make sure a 'Name', 'Subject', or 'Task Name' column exists.", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("No valid tasks found. Make sure a 'Name', 'Subject', or 'Task Name' column exists."), variant: "destructive" });
       return;
     }
     importTasksMutation.mutate(validTasks as any);
@@ -593,7 +594,7 @@ const Tasks = () => {
           queryClient.invalidateQueries({ queryKey: ["task-files", id] });
         } catch (uploadErr: any) {
           console.error("Failed to upload attached files/voice notes:", uploadErr);
-          toast({ title: "Task saved, attachments not uploaded", description: uploadErr?.message || "Failed to upload files.", variant: "destructive" });
+          toast({ title: tr("Task saved, attachments not uploaded"), description: uploadErr?.message || "Failed to upload files.", variant: "destructive" });
         }
       }
       return res;
@@ -601,17 +602,17 @@ const Tasks = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
       queryClient.invalidateQueries({ queryKey: ["todos"] });
-      toast({ title: "Success", description: "Task updated successfully" });
+      toast({ title: tr("Success"), description: tr("Task updated successfully") });
       handleCloseModal();
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.response?.data?.message || err.message, variant: "destructive" });
+      toast({ title: tr("Error"), description: err.response?.data?.message || err.message, variant: "destructive" });
     }
   });
 
   const handleBulkAction = async () => {
     if (selectedTasks.length === 0) {
-      toast({ title: "Error", description: "No tasks selected." });
+      toast({ title: tr("Error"), description: tr("No tasks selected.") });
       return;
     }
     setIsBulkLoading(true);
@@ -626,7 +627,7 @@ const Tasks = () => {
         await Promise.all(selectedTasks.map(id => {
           return isTodoId(id) ? utilityService.deleteTodo(id) : taskService.delete(id);
         }));
-        toast({ title: "Success", description: `Deleted ${selectedTasks.length} tasks.` });
+        toast({ title: tr("Success"), description: `Deleted ${selectedTasks.length} tasks.` });
       } else {
         const updates: any = {};
         if (bulkState.status) updates.status = parseInt(bulkState.status);
@@ -648,7 +649,7 @@ const Tasks = () => {
           const ids = onlyProject ? selectedTasks.filter((id) => !isTodoId(id)) : selectedTasks;
           const skippedTodos = selectedTasks.length - ids.length;
           if (ids.length === 0) {
-            toast({ title: "Nothing to move", description: "Personal todos cannot be moved into a project.", variant: "destructive" });
+            toast({ title: tr("Nothing to move"), description: tr("Personal todos cannot be moved into a project."), variant: "destructive" });
             return;
           }
           const results = await Promise.allSettled(ids.map(id => {
@@ -680,7 +681,7 @@ const Tasks = () => {
           });
           if (bulkState.project) queryClient.invalidateQueries({ queryKey: ["projects"] });
         } else {
-          toast({ title: "Warning", description: "Please select an action or field to update.", variant: "destructive" });
+          toast({ title: tr("Warning"), description: tr("Please select an action or field to update."), variant: "destructive" });
           return;
         }
       }
@@ -690,7 +691,7 @@ const Tasks = () => {
       setBulkActionOpen(false);
       setBulkState({ massDelete: false, status: "", priority: "", assignee: "", billable: "", tags: "", project: "" });
     } catch (err: any) {
-      toast({ title: "Error", description: "Failed to perform bulk action." });
+      toast({ title: tr("Error"), description: tr("Failed to perform bulk action.") });
     } finally {
       setIsBulkLoading(false);
     }
@@ -799,31 +800,31 @@ const Tasks = () => {
   const handleSave = () => {
     if (saveInFlight.current || isSavingTask) return;
     if (canUseBranch && !formData.branch) {
-      toast({ title: "Error", description: "Please select a branch", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Please select a branch"), variant: "destructive" });
       return;
     }
     if (!formData.name?.trim() || !formData.startdate) {
-      toast({ title: "Error", description: "Subject and Start Date are required fields", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Subject and Start Date are required fields"), variant: "destructive" });
       return;
     }
     if (formData.hourly_rate && parseFloat(formData.hourly_rate) < 0) {
-      toast({ title: "Error", description: "Hourly rate cannot be negative", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Hourly rate cannot be negative"), variant: "destructive" });
       return;
     }
     if (formData.duedate && formData.startdate && new Date(formData.duedate) < new Date(formData.startdate)) {
-      toast({ title: "Error", description: "Due date cannot be earlier than start date", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Due date cannot be earlier than start date"), variant: "destructive" });
       return;
     }
     if (formData.related_to === 'customer' && !formData.rel_id) {
-      toast({ title: "Error", description: "Please select a customer", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Please select a customer"), variant: "destructive" });
       return;
     }
     if (formData.related_to === 'project' && !formData.rel_id) {
-      toast({ title: "Error", description: "Please select a project", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("Please select a project"), variant: "destructive" });
       return;
     }
     if (formData.category === "Inquiry" && formData.status === 5 && !formData.inquiry_outcome) {
-      toast({ title: "Error", description: "Please select Won or Lost for the closed inquiry." });
+      toast({ title: tr("Error"), description: tr("Please select Won or Lost for the closed inquiry.") });
       return;
     }
 
@@ -910,8 +911,8 @@ const Tasks = () => {
         />
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex flex-col">
-            <h1 className="text-2xl font-bold">Tasks</h1>
-            <Link to="/admin/tasks/overview" className="text-sm text-primary hover:underline font-medium">Tasks Overview</Link>
+            <h1 className="text-2xl font-bold">{tr("Tasks")}</h1>
+            <Link to="/admin/tasks/overview" className="text-sm text-primary hover:underline font-medium">{tr("Tasks Overview")}</Link>
           </div>
           <div className="flex flex-wrap gap-2 items-center">
             <Tooltip>
@@ -953,7 +954,7 @@ const Tasks = () => {
                 <DialogTrigger asChild>
                   <Button onClick={() => setEditingTask(null)} className="rounded-xl font-black gap-2 shadow-lg shadow-primary/20 px-6 h-11 uppercase text-xs tracking-widest">
                     <Plus className="mr-2 h-4 w-4" />
-                    New Task
+                    {tr("New Task")}
                   </Button>
                 </DialogTrigger>
                 )}
@@ -968,11 +969,11 @@ const Tasks = () => {
                     <div className="flex items-center gap-6 pb-2 border-b border-slate-200">
                       <div className="flex items-center space-x-2">
                         <Checkbox id="public" checked={formData.public} onCheckedChange={(checked) => setFormData(prev => ({ ...prev, public: !!checked }))} className="border-slate-300 data-[state=checked]:bg-primary h-5 w-5" />
-                        <Label htmlFor="public" className="font-bold text-sm text-slate-700 cursor-pointer">Public</Label>
+                        <Label htmlFor="public" className="font-bold text-sm text-slate-700 cursor-pointer">{tr("Public")}</Label>
                       </div>
                       <div className="flex items-center space-x-2">
                         <Checkbox id="billable" checked={formData.billable} onCheckedChange={(checked) => setFormData(prev => ({ ...prev, billable: !!checked }))} className="border-slate-300 data-[state=checked]:bg-primary h-5 w-5" />
-                        <Label htmlFor="billable" className="font-bold text-sm text-slate-700 cursor-pointer">Billable</Label>
+                        <Label htmlFor="billable" className="font-bold text-sm text-slate-700 cursor-pointer">{tr("Billable")}</Label>
                       </div>
                     </div>
 
@@ -988,20 +989,20 @@ const Tasks = () => {
                             onClick={() => setShowAttachment(!showAttachment)}
                           >
                             <Plus className="h-4 w-4" />
-                            Attach Files
+                            {tr("Attach Files")}
                           </span>
 
                           <InlineVoiceRecorder
                             onRecorded={(voiceFile) => {
                               setAttachedFiles((prev) => [...prev, voiceFile]);
-                              toast({ title: "Voice Note Recorded", description: "It will be uploaded when you press Save." });
+                              toast({ title: tr("Voice Note Recorded"), description: tr("It will be uploaded when you press Save.") });
                             }}
                           />
                         </div>
 
                         {showAttachment && (
                           <div className="space-y-1 animate-in fade-in slide-in-from-top-2 duration-300">
-                            <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Attachment</Label>
+                            <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{tr("Attachment")}</Label>
                             <Input
                               type="file"
                               multiple
@@ -1056,7 +1057,7 @@ const Tasks = () => {
                         {canUseBranch && (
                           <div className="col-span-2 space-y-1">
                             <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex gap-1">
-                              <span className="text-red-500">*</span> Branch
+                              <span className="text-red-500">*</span> {tr("Branch")}
                             </Label>
                             <Select
                               value={formData.branch || "none"}
@@ -1069,10 +1070,10 @@ const Tasks = () => {
                               }}
                             >
                               <SelectTrigger className="h-12 bg-white rounded-xl border-slate-200 font-medium">
-                                <SelectValue placeholder="Select Branch" />
+                                <SelectValue placeholder={tr("Select Branch")} />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="none">Select Branch</SelectItem>
+                                <SelectItem value="none">{tr("Select Branch")}</SelectItem>
                                 {branches.map((b) => (
                                   <SelectItem key={b._id} value={b.name}>{b.name}</SelectItem>
                                 ))}
@@ -1083,19 +1084,19 @@ const Tasks = () => {
 
                         <div className="col-span-2 space-y-1">
                           <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex gap-1">
-                            <span className="text-red-500">*</span> Subject
+                            <span className="text-red-500">*</span> {tr("Subject")}
                           </Label>
-                          <Input id="name" value={formData.name} onChange={handleInputChange} className="h-12 bg-white rounded-xl border-slate-200 font-medium" placeholder="e.g. Design Homepage" />
+                          <Input id="name" value={formData.name} onChange={handleInputChange} className="h-12 bg-white rounded-xl border-slate-200 font-medium" placeholder={tr("e.g. Design Homepage")} />
                         </div>
 
                         <div className="space-y-1">
-                          <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Hourly Rate</Label>
+                          <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{tr("Hourly Rate")}</Label>
                           <Input id="hourly_rate" value={formData.hourly_rate} onChange={handleInputChange} type="number" className="h-12 bg-white rounded-xl border-slate-200 font-medium" placeholder="0.00" />
                         </div>
 
                         {/* Related To */}
                         <div className="space-y-1">
-                          <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Related To</Label>
+                          <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{tr("Related To")}</Label>
                           <Select
                             value={formData.related_to || "none"}
                             onValueChange={(v) => {
@@ -1105,17 +1106,17 @@ const Tasks = () => {
                             }}
                           >
                             <SelectTrigger className="h-12 bg-white rounded-xl border-slate-200 font-medium">
-                              <SelectValue placeholder="Nothing Selected" />
+                              <SelectValue placeholder={tr("Nothing Selected")} />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="none">Nothing Selected</SelectItem>
-                              <SelectItem value="project">Project</SelectItem>
-                              <SelectItem value="customer">Customer</SelectItem>
-                              <SelectItem value="invoice">Invoice</SelectItem>
-                              <SelectItem value="lead">Lead</SelectItem>
-                              <SelectItem value="estimate">Estimate</SelectItem>
-                              <SelectItem value="contract">Contract</SelectItem>
-                              <SelectItem value="proposal">Proposal</SelectItem>
+                              <SelectItem value="none">{tr("Nothing Selected")}</SelectItem>
+                              <SelectItem value="project">{tr("Project")}</SelectItem>
+                              <SelectItem value="customer">{tr("Customer")}</SelectItem>
+                              <SelectItem value="invoice">{tr("Invoice")}</SelectItem>
+                              <SelectItem value="lead">{tr("Lead")}</SelectItem>
+                              <SelectItem value="estimate">{tr("Estimate")}</SelectItem>
+                              <SelectItem value="contract">{tr("Contract")}</SelectItem>
+                              <SelectItem value="proposal">{tr("Proposal")}</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>
@@ -1123,13 +1124,13 @@ const Tasks = () => {
                         {formData.related_to === 'project' && (
                           <div className="space-y-1">
                             <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex gap-1">
-                              <span className="text-red-500">*</span> Project
+                              <span className="text-red-500">*</span> {tr("Project")}
                             </Label>
                             <SearchableSelect
                               options={projectOptions}
                               value={formData.rel_id}
                               onValueChange={(v) => handleSelectChange('rel_id', v)}
-                              placeholder="Search project..."
+                              placeholder={tr("Search project...")}
                               className="h-12 rounded-xl border-slate-200 shadow-none bg-white"
                             />
                           </div>
@@ -1138,7 +1139,7 @@ const Tasks = () => {
                         {formData.related_to === 'customer' && (
                           <div className="space-y-1">
                             <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex gap-1">
-                              <span className="text-red-500">*</span> Customer
+                              <span className="text-red-500">*</span> {tr("Customer")}
                             </Label>
                             <SearchableSelect
                               options={customerOptions}
@@ -1152,21 +1153,21 @@ const Tasks = () => {
 
                         <div className="space-y-1">
                           <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex gap-1">
-                            <span className="text-red-500">*</span> Start Date
+                            <span className="text-red-500">*</span> {tr("Start Date")}
                           </Label>
                           <Input id="startdate" value={formData.startdate} onChange={handleInputChange} type="date" className="h-12 bg-white rounded-xl border-slate-200 font-medium" />
                         </div>
 
                         <div className="space-y-1">
-                          <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Due Date</Label>
+                          <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{tr("Due Date")}</Label>
                           <Input id="duedate" value={formData.duedate} onChange={handleInputChange} type="date" className="h-12 bg-white rounded-xl border-slate-200 font-medium" />
                         </div>
 
                         <div className="space-y-1">
-                          <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Status</Label>
+                          <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{tr("Status")}</Label>
                           <Select value={formData.status.toString()} onValueChange={(v) => handleSelectChange('status', parseInt(v))}>
                             <SelectTrigger className="h-12 bg-white rounded-xl border-slate-200 font-medium">
-                              <SelectValue placeholder="Select Status" />
+                              <SelectValue placeholder={tr("Select Status")} />
                             </SelectTrigger>
                             <SelectContent>
                               {taskStatusConfig.map(s => (
@@ -1178,19 +1179,19 @@ const Tasks = () => {
 
                         <div className="space-y-1">
                           <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex gap-1">
-                            <span className="text-red-500">*</span> Category
+                            <span className="text-red-500">*</span> {tr("Category")}
                           </Label>
                           <Select value={formData.category} onValueChange={(v) => handleSelectChange('category', v)}>
                             <SelectTrigger className="h-12 bg-white rounded-xl border-slate-200 font-medium">
-                              <SelectValue placeholder="Select Category" />
+                              <SelectValue placeholder={tr("Select Category")} />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="To-Do">To-Do</SelectItem>
-                              <SelectItem value="Visit">Visit</SelectItem>
-                              <SelectItem value="Unique Visit">Unique Visits</SelectItem>
-                              <SelectItem value="Trial">Trial</SelectItem>
-                              <SelectItem value="Query">Query</SelectItem>
-                              <SelectItem value="Inquiry">Inquiry</SelectItem>
+                              <SelectItem value="To-Do">{tr("To-Do")}</SelectItem>
+                              <SelectItem value="Visit">{tr("Visit")}</SelectItem>
+                              <SelectItem value="Unique Visit">{tr("Unique Visits")}</SelectItem>
+                              <SelectItem value="Trial">{tr("Trial")}</SelectItem>
+                              <SelectItem value="Query">{tr("Query")}</SelectItem>
+                              <SelectItem value="Inquiry">{tr("Inquiry")}</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>
@@ -1198,99 +1199,99 @@ const Tasks = () => {
                         {formData.category === "Inquiry" && formData.status === 5 && (
                           <div className="space-y-1 col-span-2">
                             <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex gap-1">
-                              <span className="text-red-500">*</span> Inquiry Outcome
+                              <span className="text-red-500">*</span> {tr("Inquiry Outcome")}
                             </Label>
                             <Select value={formData.inquiry_outcome} onValueChange={(v) => handleSelectChange('inquiry_outcome', v)}>
                               <SelectTrigger className="h-12 bg-white rounded-xl border-slate-200 font-medium">
-                                <SelectValue placeholder="Select Outcome" />
+                                <SelectValue placeholder={tr("Select Outcome")} />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="Won">Won</SelectItem>
-                                <SelectItem value="Lost">Lost</SelectItem>
+                                <SelectItem value="Won">{tr("Won")}</SelectItem>
+                                <SelectItem value="Lost">{tr("Lost")}</SelectItem>
                               </SelectContent>
                             </Select>
                           </div>
                         )}
 
                         <div className="space-y-1">
-                          <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Priority</Label>
+                          <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{tr("Priority")}</Label>
                           <Select value={formData.priority.toString()} onValueChange={(v) => handleSelectChange('priority', v)}>
                             <SelectTrigger className="h-12 bg-white rounded-xl border-slate-200 font-medium">
-                              <SelectValue placeholder="Select Priority" />
+                              <SelectValue placeholder={tr("Select Priority")} />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="1">Low</SelectItem>
-                              <SelectItem value="2">Medium</SelectItem>
-                              <SelectItem value="3">High</SelectItem>
-                              <SelectItem value="4">Urgent</SelectItem>
+                              <SelectItem value="1">{tr("Low")}</SelectItem>
+                              <SelectItem value="2">{tr("Medium")}</SelectItem>
+                              <SelectItem value="3">{tr("High")}</SelectItem>
+                              <SelectItem value="4">{tr("Urgent")}</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>
 
                         <div className="space-y-1">
-                          <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Repeat Every</Label>
+                          <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{tr("Repeat Every")}</Label>
                           <Select value={formData.repeat_every} onValueChange={(v) => handleSelectChange('repeat_every', v)}>
                             <SelectTrigger className="h-12 bg-white rounded-xl border-slate-200 font-medium">
-                              <SelectValue placeholder="None" />
+                              <SelectValue placeholder={tr("None")} />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="none">None</SelectItem>
-                              <SelectItem value="1_week">1 Week</SelectItem>
-                              <SelectItem value="2_weeks">2 Weeks</SelectItem>
-                              <SelectItem value="1_month">1 Month</SelectItem>
-                              <SelectItem value="2_months">2 Months</SelectItem>
-                              <SelectItem value="3_months">3 Months</SelectItem>
-                              <SelectItem value="6_months">6 Months</SelectItem>
-                              <SelectItem value="1_year">1 Year</SelectItem>
-                              <SelectItem value="custom">Custom</SelectItem>
+                              <SelectItem value="none">{tr("None")}</SelectItem>
+                              <SelectItem value="1_week">{tr("1 Week")}</SelectItem>
+                              <SelectItem value="2_weeks">{tr("2 Weeks")}</SelectItem>
+                              <SelectItem value="1_month">{tr("1 Month")}</SelectItem>
+                              <SelectItem value="2_months">{tr("2 Months")}</SelectItem>
+                              <SelectItem value="3_months">{tr("3 Months")}</SelectItem>
+                              <SelectItem value="6_months">{tr("6 Months")}</SelectItem>
+                              <SelectItem value="1_year">{tr("1 Year")}</SelectItem>
+                              <SelectItem value="custom">{tr("Custom")}</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>
 
                         <div className="space-y-1">
-                          <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Assignees</Label>
+                          <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{tr("Assignees")}</Label>
                           <SearchableSelect
                             options={staffOptions}
                             value={formData.assignees}
                             onValueChange={(v) => handleSelectChange('assignees', v)}
                             multiple
-                            placeholder="Select Assignees"
+                            placeholder={tr("Select Assignees")}
                             className="h-12 rounded-xl border-slate-200 shadow-none"
                           />
                         </div>
 
                         <div className="space-y-1">
-                          <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Followers</Label>
+                          <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{tr("Followers")}</Label>
                           <SearchableSelect
                             options={staffOptions}
                             value={formData.followers}
                             onValueChange={(v) => handleSelectChange('followers', v)}
                             multiple
-                            placeholder="Select Followers"
+                            placeholder={tr("Select Followers")}
                             className="h-12 rounded-xl border-slate-200 shadow-none"
                           />
                         </div>
 
                         <div className="col-span-2 space-y-1">
-                          <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Tags</Label>
+                          <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{tr("Tags")}</Label>
                           <TagInput id="tags" value={splitTags(formData.tags)} onChange={(tags) => setFormData((prev: any) => ({ ...prev, tags: joinTags(tags) }))} className="min-h-12 bg-white rounded-xl border-slate-200" />
                         </div>
                       </div>
 
                       {/* Task Description Editor */}
                       <div className="space-y-2">
-                        <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Task Description</Label>
+                        <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{tr("Task Description")}</Label>
                         <RichTextEditor
                           value={formData.description}
                           onChange={(html) => setFormData((prev) => ({ ...prev, description: html }))}
-                          placeholder="Start writing task description..."
+                          placeholder={tr("Start writing task description...")}
                         />
                       </div>
                     </div>
                   </div>
                   <DialogFooter className="p-6 bg-slate-50 border-t border-slate-100 flex-shrink-0">
                     <DialogClose asChild>
-                      <Button variant="outline" onClick={handleCloseModal} className="font-bold uppercase tracking-wider text-xs px-4 h-9 bg-white hover:bg-slate-100 border-slate-300">Close</Button>
+                      <Button variant="outline" onClick={handleCloseModal} className="font-bold uppercase tracking-wider text-xs px-4 h-9 bg-white hover:bg-slate-100 border-slate-300">{tr("Close")}</Button>
                     </DialogClose>
                     <Button onClick={handleSave} disabled={isSavingTask} className="font-bold uppercase tracking-wider text-xs px-4 h-9 bg-primary text-white hover:bg-primary/90 shadow-sm shadow-primary/20">
                       {isSavingTask
@@ -1315,7 +1316,7 @@ const Tasks = () => {
             >
               <CardContent className="p-4 flex flex-col items-center justify-center text-center gap-1.5">
                 <span className={`text-sm font-extrabold uppercase tracking-tight ${status.text}`}>{status.label}</span>
-                <span className="text-[11px] text-muted-foreground font-bold bg-slate-100 px-2 py-0.5 rounded-full">My Tasks: {status.count}</span>
+                <span className="text-[11px] text-muted-foreground font-bold bg-slate-100 px-2 py-0.5 rounded-full">{tr("My Tasks:")} {status.count}</span>
               </CardContent>
             </Card>
           ))}
@@ -1356,7 +1357,7 @@ const Tasks = () => {
                     <SelectItem value="25">25</SelectItem>
                     <SelectItem value="50">50</SelectItem>
                     <SelectItem value="100">100</SelectItem>
-                    <SelectItem value="All">All</SelectItem>
+                    <SelectItem value="All">{tr("All")}</SelectItem>
                   </SelectContent>
                 </Select>
 
@@ -1368,16 +1369,16 @@ const Tasks = () => {
                   }}
                 >
                   <SelectTrigger className="w-[140px] h-9 text-xs font-bold bg-slate-50 border-slate-200">
-                    <SelectValue placeholder="Category" />
+                    <SelectValue placeholder={tr("Category")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Categories</SelectItem>
-                    <SelectItem value="To-Do">To-Do</SelectItem>
-                    <SelectItem value="Visit">Visit</SelectItem>
-                    <SelectItem value="Unique Visit">Unique Visits</SelectItem>
-                    <SelectItem value="Trial">Trial</SelectItem>
-                    <SelectItem value="Query">Query</SelectItem>
-                    <SelectItem value="Inquiry">Inquiry</SelectItem>
+                    <SelectItem value="all">{tr("All Categories")}</SelectItem>
+                    <SelectItem value="To-Do">{tr("To-Do")}</SelectItem>
+                    <SelectItem value="Visit">{tr("Visit")}</SelectItem>
+                    <SelectItem value="Unique Visit">{tr("Unique Visits")}</SelectItem>
+                    <SelectItem value="Trial">{tr("Trial")}</SelectItem>
+                    <SelectItem value="Query">{tr("Query")}</SelectItem>
+                    <SelectItem value="Inquiry">{tr("Inquiry")}</SelectItem>
                   </SelectContent>
                 </Select>
 
@@ -1399,7 +1400,7 @@ const Tasks = () => {
 
                 <Dialog open={bulkActionOpen} onOpenChange={(open) => {
                   if (open && selectedTasks.length === 0) {
-                    toast({ title: "Error", description: "Please select at least one task first." });
+                    toast({ title: tr("Error"), description: tr("Please select at least one task first.") });
                     return;
                   }
                   setBulkState({ massDelete: false, status: "", priority: "", assignee: "", billable: "", tags: "", project: "" }); // clear unsaved bulk choices on open/close
@@ -1408,12 +1409,12 @@ const Tasks = () => {
                   <DialogTrigger asChild>
                     <Button variant="outline" size="sm" className="h-9 px-3 sm:h-11 sm:px-6 rounded-xl gap-2 font-black uppercase text-[10px] tracking-widest bg-card border-border/60 hover:bg-primary/5 hover:border-primary/40 hover:text-primary transition-all">
                       <Zap className="h-3.5 w-3.5 text-primary" />
-                      <span className="hidden sm:inline">Bulk Actions</span>
+                      <span className="hidden sm:inline">{tr("Bulk Actions")}</span>
                     </Button>
                   </DialogTrigger>
                   <DialogContent className="max-w-md">
                     <DialogHeader>
-                      <DialogTitle>Bulk Actions</DialogTitle>
+                      <DialogTitle>{tr("Bulk Actions")}</DialogTitle>
                     </DialogHeader>
                     <div className="space-y-5 pt-4">
                       <div className="flex items-center space-x-2">
@@ -1423,25 +1424,25 @@ const Tasks = () => {
                           checked={bulkState.massDelete}
                           onCheckedChange={(checked) => setBulkState({ ...bulkState, massDelete: checked as boolean })}
                         />
-                        <Label htmlFor="massDelete" className="text-red-600 font-bold">Mass Delete</Label>
+                        <Label htmlFor="massDelete" className="text-red-600 font-bold">{tr("Mass Delete")}</Label>
                       </div>
                       <div className="grid grid-cols-1 gap-5 mt-2 pt-5 border-t">
                         <div className="space-y-2">
-                          <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">Move to Project</Label>
+                          <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">{tr("Move to Project")}</Label>
                           <SearchableSelect
                             options={projectOptions}
                             value={bulkState.project}
                             onValueChange={(v) => setBulkState({ ...bulkState, project: v })}
-                            placeholder="Search project..."
+                            placeholder={tr("Search project...")}
                             className="h-10"
                             disabled={bulkState.massDelete}
                           />
                           <p className="text-[11px] text-slate-500">The selected tasks become tasks of this project (Related To = Project).</p>
                         </div>
                         <div className="space-y-2">
-                          <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">Status</Label>
+                          <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">{tr("Status")}</Label>
                           <Select value={bulkState.status} onValueChange={(val) => setBulkState({ ...bulkState, status: val })} disabled={bulkState.massDelete}>
-                            <SelectTrigger className="h-10"><SelectValue placeholder="Select Status" /></SelectTrigger>
+                            <SelectTrigger className="h-10"><SelectValue placeholder={tr("Select Status")} /></SelectTrigger>
                             <SelectContent>
                               {taskStatusConfig.map(s => (
                                 <SelectItem key={s.id} value={s.id.toString()}>{s.label}</SelectItem>
@@ -1450,50 +1451,50 @@ const Tasks = () => {
                           </Select>
                         </div>
                         <div className="space-y-2">
-                          <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">Priority</Label>
+                          <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">{tr("Priority")}</Label>
                           <Select value={bulkState.priority} onValueChange={(val) => setBulkState({ ...bulkState, priority: val })} disabled={bulkState.massDelete}>
-                            <SelectTrigger className="h-10"><SelectValue placeholder="Select Priority" /></SelectTrigger>
+                            <SelectTrigger className="h-10"><SelectValue placeholder={tr("Select Priority")} /></SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="1">Low</SelectItem>
-                              <SelectItem value="2">Medium</SelectItem>
-                              <SelectItem value="3">High</SelectItem>
-                              <SelectItem value="4">Urgent</SelectItem>
+                              <SelectItem value="1">{tr("Low")}</SelectItem>
+                              <SelectItem value="2">{tr("Medium")}</SelectItem>
+                              <SelectItem value="3">{tr("High")}</SelectItem>
+                              <SelectItem value="4">{tr("Urgent")}</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>
                         <div className="space-y-2">
                           <div className="flex items-center gap-2">
-                            <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">Assigned to</Label>
+                            <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">{tr("Assigned to")}</Label>
                             <TooltipProvider>
                               <Tooltip>
                                 <TooltipTrigger asChild>
                                   <HelpCircle className="h-3.5 w-3.5 text-blue-500 cursor-help" />
                                 </TooltipTrigger>
                                 <TooltipContent className="max-w-xs p-3">
-                                  <p className="text-xs leading-relaxed">If the task is linked to project and the staff member you are assigning the task to is not project member this staff will be auto added as member.</p>
+                                  <p className="text-xs leading-relaxed">{tr("If the task is linked to project and the staff member you are assigning the task to is not project member this staff will be auto added as member.")}</p>
                                 </TooltipContent>
                               </Tooltip>
                             </TooltipProvider>
                           </div>
                           <Select value={bulkState.assignee} onValueChange={(val) => setBulkState({ ...bulkState, assignee: val })} disabled={bulkState.massDelete}>
-                            <SelectTrigger className="h-10"><SelectValue placeholder="Select Member" /></SelectTrigger>
+                            <SelectTrigger className="h-10"><SelectValue placeholder={tr("Select Member")} /></SelectTrigger>
                             <SelectContent>
                               {staffOptions.map((s: any) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
                             </SelectContent>
                           </Select>
                         </div>
                         <div className="space-y-2">
-                          <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">Billable</Label>
+                          <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">{tr("Billable")}</Label>
                           <Select value={bulkState.billable} onValueChange={(val) => setBulkState({ ...bulkState, billable: val })} disabled={bulkState.massDelete}>
-                            <SelectTrigger className="h-10"><SelectValue placeholder="Select Option" /></SelectTrigger>
+                            <SelectTrigger className="h-10"><SelectValue placeholder={tr("Select Option")} /></SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="yes">Yes</SelectItem>
-                              <SelectItem value="no">No</SelectItem>
+                              <SelectItem value="yes">{tr("Yes")}</SelectItem>
+                              <SelectItem value="no">{tr("No")}</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>
                         <div className="space-y-2">
-                          <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">Tags</Label>
+                          <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">{tr("Tags")}</Label>
                           <TagInput
                             value={splitTags(bulkState.tags)}
                             onChange={(tags) => setBulkState({ ...bulkState, tags: joinTags(tags) })}
@@ -1504,7 +1505,7 @@ const Tasks = () => {
                     </div>
                     <DialogFooter className="mt-6 border-t pt-4">
                       <DialogClose asChild>
-                        <Button variant="outline" className="font-bold uppercase tracking-wider text-xs">Close</Button>
+                        <Button variant="outline" className="font-bold uppercase tracking-wider text-xs">{tr("Close")}</Button>
                       </DialogClose>
                       <Button
                         className="font-bold uppercase tracking-wider text-xs bg-slate-900 text-white hover:bg-slate-800"
@@ -1531,13 +1532,13 @@ const Tasks = () => {
                     }}
                     className="h-9 text-xs text-muted-foreground hover:text-foreground font-semibold"
                   >
-                    Clear Filters
+                    {tr("Clear Filters")}
                   </Button>
                 )}
                 <div className="relative w-full sm:w-auto">
                   <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                   <Input
-                    placeholder="Search tasks..."
+                    placeholder={tr("Search tasks...")}
                     className="pl-9 h-9 w-full sm:w-[250px] text-sm bg-slate-50 border-slate-200 focus-visible:ring-primary/20"
                     value={search}
                     onChange={(e) => {
@@ -1561,23 +1562,23 @@ const Tasks = () => {
                       />
                     </TableHead>
                     <TableHead className="w-16">#</TableHead>
-                    <TableHead className="min-w-[200px]" {...tableSort.headProps("name")}>Name</TableHead>
-                    <TableHead {...tableSort.headProps("category")}>Category</TableHead>
-                    <TableHead {...tableSort.headProps("status")}>Status</TableHead>
-                    <TableHead {...tableSort.headProps("startdate")}>Start Date</TableHead>
-                    <TableHead {...tableSort.headProps("duedate")}>Due Date</TableHead>
-                    <TableHead {...tableSort.headProps("assigned")}>Assigned to</TableHead>
-                    {canUseBranch && <TableHead {...tableSort.headProps("branch")}>Branch</TableHead>}
-                    <TableHead {...tableSort.headProps("tags")}>Tags</TableHead>
-                    <TableHead {...tableSort.headProps("priority")}>Priority</TableHead>
-                    <TableHead className="sticky right-0 bg-muted z-10 text-right shadow-[-6px_0_10px_-4px_rgba(0,0,0,0.06)] border-l border-border/40">Actions</TableHead>
+                    <TableHead className="min-w-[200px]" {...tableSort.headProps("name")}>{tr("Name")}</TableHead>
+                    <TableHead {...tableSort.headProps("category")}>{tr("Category")}</TableHead>
+                    <TableHead {...tableSort.headProps("status")}>{tr("Status")}</TableHead>
+                    <TableHead {...tableSort.headProps("startdate")}>{tr("Start Date")}</TableHead>
+                    <TableHead {...tableSort.headProps("duedate")}>{tr("Due Date")}</TableHead>
+                    <TableHead {...tableSort.headProps("assigned")}>{tr("Assigned to")}</TableHead>
+                    {canUseBranch && <TableHead {...tableSort.headProps("branch")}>{tr("Branch")}</TableHead>}
+                    <TableHead {...tableSort.headProps("tags")}>{tr("Tags")}</TableHead>
+                    <TableHead {...tableSort.headProps("priority")}>{tr("Priority")}</TableHead>
+                    <TableHead className="sticky right-0 bg-muted z-10 text-right shadow-[-6px_0_10px_-4px_rgba(0,0,0,0.06)] border-l border-border/40">{tr("Actions")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {isLoading ? (
                     <SkeletonTableRows rows={6} colSpan={canUseBranch ? 12 : 11} />
                   ) : paginatedTasks.length === 0 ? (
-                    <TableEmpty colSpan={canUseBranch ? 12 : 11}>No tasks found.</TableEmpty>
+                    <TableEmpty colSpan={canUseBranch ? 12 : 11}>{tr("No tasks found.")}</TableEmpty>
                   ) : (
                     paginatedTasks.map((task, index) => {
                       const status = taskStatusConfig.find(s => s.id === task.displayStatus) || taskStatusConfig[0];
@@ -1607,7 +1608,7 @@ const Tasks = () => {
                               >
                                 {task.name}
                               </span>
-                              {task.isTodo && <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Personal Todo</span>}
+                              {task.isTodo && <span className="text-[10px] text-muted-foreground uppercase tracking-wider">{tr("Personal Todo")}</span>}
                             </div>
                           </TableCell>
                           <TableCell>
@@ -1666,7 +1667,7 @@ const Tasks = () => {
                                   );
                                 })
                               ) : (
-                                <span className="text-[10px] text-slate-300 italic">None</span>
+                                <span className="text-[10px] text-slate-300 italic">{tr("None")}</span>
                               )}
                             </div>
                           </TableCell>
@@ -1684,7 +1685,7 @@ const Tasks = () => {
                                   </Badge>
                                 ))
                               ) : (
-                                <span className="text-[10px] text-slate-300 italic">None</span>
+                                <span className="text-[10px] text-slate-300 italic">{tr("None")}</span>
                               )}
                             </div>
                           </TableCell>

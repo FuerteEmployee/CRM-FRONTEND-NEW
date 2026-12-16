@@ -59,6 +59,7 @@ import { htmlToPlainText } from "@/lib/richText";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
+import { tr } from "@/lib/i18nText";
 
 const statusConfig = [
   { id: 1, label: "Not Started", color: "bg-slate-100 text-slate-700 border-slate-200" },
@@ -183,7 +184,7 @@ const Projects = () => {
     mutationFn: projectService.delete,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["projects"] });
-      toast.success("Project deleted successfully");
+      toast.success(tr("Project deleted successfully"));
     },
     onError: (err: any) => {
       toast.error(err.message || "Failed to delete project");
@@ -222,7 +223,7 @@ const Projects = () => {
 
   const handleBulkAction = async () => {
     if (selectedProjects.length === 0) {
-      toast.error("No projects selected.");
+      toast.error(tr("No projects selected."));
       return;
     }
     setIsBulkLoading(true);
@@ -248,7 +249,7 @@ const Projects = () => {
       setBulkActionOpen(false);
       setBulkState(emptyBulkState);
     } catch (err: any) {
-      toast.error("Failed to perform bulk action.");
+      toast.error(tr("Failed to perform bulk action."));
     } finally {
       setIsBulkLoading(false);
     }
@@ -257,7 +258,7 @@ const Projects = () => {
   const handleExport = async (type: "xlsx" | "csv" | "pdf" | "print") => {
     const exportRows = await loadAllFilteredProjects();
     if (exportRows.length === 0) {
-      toast.error("No data to export");
+      toast.error(tr("No data to export"));
       return;
     }
 
@@ -286,7 +287,7 @@ const Projects = () => {
     } else if (type === "print") {
       window.print();
     } else if (type === "pdf") {
-      toast.success("Ready to save - choose Save as PDF in print options");
+      toast.success(tr("Ready to save - choose Save as PDF in print options"));
       window.print();
     }
   };
@@ -302,11 +303,11 @@ const Projects = () => {
     <DashboardLayout>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold">Projects</h1>
+          <h1 className="text-2xl font-bold">{tr("Projects")}</h1>
           {can("Projects", "Create") && (
             <Button onClick={() => navigate("/admin/projects/create")} className="rounded-xl font-black gap-2 shadow-lg shadow-primary/20 px-6 h-11 uppercase text-xs tracking-widest">
               <Plus className="mr-2 h-4 w-4" />
-              New Project
+              {tr("New Project")}
             </Button>
           )}
         </div>
@@ -319,7 +320,7 @@ const Projects = () => {
             onClick={() => { setActiveStatus("all"); setCurrentPage(1); }}
             className="h-8 text-xs font-medium"
           >
-            All
+            {tr("All")}
             <span className="ml-1.5 opacity-60">({totalProjectsOverall})</span>
           </Button>
           {stats.map((status) => (
@@ -353,7 +354,7 @@ const Projects = () => {
                     <SelectItem value="25">25</SelectItem>
                     <SelectItem value="50">50</SelectItem>
                     <SelectItem value="100">100</SelectItem>
-                    <SelectItem value="All">All</SelectItem>
+                    <SelectItem value="All">{tr("All")}</SelectItem>
                   </SelectContent>
                 </Select>
  
@@ -361,33 +362,33 @@ const Projects = () => {
                   <DropdownMenuTrigger asChild>
                     <Button variant="outline" size="sm" className="h-8 gap-2 text-xs font-bold uppercase tracking-wider hover:bg-transparent">
                       <Download className="h-3.5 w-3.5" />
-                      Export
+                      {tr("Export")}
                       <ChevronDown className="h-3 w-3 opacity-50" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="start" className="w-40">
                     <DropdownMenuItem onClick={() => handleExport("xlsx")} className="gap-3 cursor-pointer text-xs font-bold">
                       <FileSpreadsheet className="h-4 w-4 text-green-600" />
-                      <span>Excel</span>
+                      <span>{tr("Excel")}</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => handleExport("csv")} className="gap-3 cursor-pointer text-xs font-bold">
                       <FileJson className="h-4 w-4 text-blue-600" />
-                      <span>CSV</span>
+                      <span>{tr("CSV")}</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => handleExport("pdf")} className="gap-3 cursor-pointer text-xs font-bold">
                       <FileType className="h-4 w-4 text-red-600" />
-                      <span>PDF</span>
+                      <span>{tr("PDF")}</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => handleExport("print")} className="gap-3 cursor-pointer text-xs font-bold">
                       <Printer className="h-4 w-4 text-gray-600" />
-                      <span>Print</span>
+                      <span>{tr("Print")}</span>
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
 
                 <Dialog open={bulkActionOpen} onOpenChange={(open) => {
                   if (open && selectedProjects.length === 0) {
-                    toast.error("Please select at least one project first.");
+                    toast.error(tr("Please select at least one project first."));
                     return;
                   }
                   setBulkState(emptyBulkState); // clear unsaved bulk choices on open/close
@@ -395,12 +396,12 @@ const Projects = () => {
                 }}>
                   <DialogTrigger asChild>
                     <Button variant="outline" size="sm" className="h-8 px-4 rounded-md gap-2 font-black uppercase text-[10px] tracking-widest bg-slate-50 border-slate-200 text-slate-700">
-                      Bulk Actions
+                      {tr("Bulk Actions")}
                     </Button>
                   </DialogTrigger>
                   <DialogContent className="max-w-md">
                     <DialogHeader>
-                      <DialogTitle>Bulk Actions</DialogTitle>
+                      <DialogTitle>{tr("Bulk Actions")}</DialogTitle>
                     </DialogHeader>
                     <div className="space-y-5 pt-4">
                       <div className="flex items-center space-x-2">
@@ -410,13 +411,13 @@ const Projects = () => {
                           checked={bulkState.massDelete}
                           onCheckedChange={(checked) => setBulkState({...bulkState, massDelete: checked as boolean})}
                         />
-                        <Label htmlFor="massDelete" className="text-red-600 font-bold">Mass Delete</Label>
+                        <Label htmlFor="massDelete" className="text-red-600 font-bold">{tr("Mass Delete")}</Label>
                       </div>
                       <div className="grid grid-cols-1 gap-5 mt-2 pt-5 border-t">
                         <div className="space-y-2">
-                          <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">Status</Label>
+                          <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">{tr("Status")}</Label>
                           <Select value={bulkState.status} onValueChange={(val) => setBulkState({...bulkState, status: val})} disabled={bulkState.massDelete}>
-                            <SelectTrigger className="h-10"><SelectValue placeholder="Select Status" /></SelectTrigger>
+                            <SelectTrigger className="h-10"><SelectValue placeholder={tr("Select Status")} /></SelectTrigger>
                             <SelectContent>
                               {statusConfig.map(s => (
                                 <SelectItem key={s.id} value={s.id.toString()}>{s.label}</SelectItem>
@@ -425,13 +426,13 @@ const Projects = () => {
                           </Select>
                         </div>
                         <div className="space-y-2">
-                          <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">Assign Staff</Label>
+                          <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">{tr("Assign Staff")}</Label>
                           <SearchableSelect
                             multiple
                             options={assignStaffOptions}
                             value={bulkState.assignStaff}
                             onValueChange={(val: string[]) => setBulkState({ ...bulkState, assignStaff: Array.isArray(val) ? val : [] })}
-                            placeholder="Select staff to add as members"
+                            placeholder={tr("Select staff to add as members")}
                             disabled={bulkState.massDelete}
                           />
                           <div className="flex items-center space-x-2 pt-1">
@@ -441,12 +442,12 @@ const Projects = () => {
                               onCheckedChange={(checked) => setBulkState({ ...bulkState, replaceMembers: checked as boolean })}
                               disabled={bulkState.massDelete}
                             />
-                            <Label htmlFor="replaceMembers" className="text-xs">Replace existing members</Label>
+                            <Label htmlFor="replaceMembers" className="text-xs">{tr("Replace existing members")}</Label>
                           </div>
                         </div>
                       </div>
                       <div className="flex justify-end gap-2 pt-4 border-t mt-4">
-                        <Button variant="outline" onClick={() => setBulkActionOpen(false)}>Cancel</Button>
+                        <Button variant="outline" onClick={() => setBulkActionOpen(false)}>{tr("Cancel")}</Button>
                         <Button onClick={handleBulkAction} disabled={isBulkLoading}>
                           {isBulkLoading ? "Processing..." : "Confirm"}
                         </Button>
@@ -459,7 +460,7 @@ const Projects = () => {
               <div className="relative w-full sm:w-auto">
                 <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-muted-foreground" />
                 <Input
-                  placeholder="Search projects..."
+                  placeholder={tr("Search projects...")}
                   className="pl-8 h-8 w-full sm:w-[200px] text-xs"
                   value={search}
                   onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
@@ -483,22 +484,22 @@ const Projects = () => {
                       />
                     </TableHead>
                     <TableHead>#</TableHead>
-                    <TableHead {...tableSort.headProps("name")}>Project Name</TableHead>
-                    <TableHead {...tableSort.headProps("customer")}>Customer</TableHead>
-                    {canUseBranch && <TableHead {...tableSort.headProps("branch")}>Branch</TableHead>}
-                    <TableHead {...tableSort.headProps("tags")}>Tags</TableHead>
-                    <TableHead className="text-center" {...tableSort.headProps("start")}>Start Date</TableHead>
-                    <TableHead className="text-center" {...tableSort.headProps("deadline")}>Deadline</TableHead>
-                    <TableHead className="text-center">Members</TableHead>
-                    <TableHead className="text-center" {...tableSort.headProps("status")}>Status</TableHead>
-                    <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
+                    <TableHead {...tableSort.headProps("name")}>{tr("Project Name")}</TableHead>
+                    <TableHead {...tableSort.headProps("customer")}>{tr("Customer")}</TableHead>
+                    {canUseBranch && <TableHead {...tableSort.headProps("branch")}>{tr("Branch")}</TableHead>}
+                    <TableHead {...tableSort.headProps("tags")}>{tr("Tags")}</TableHead>
+                    <TableHead className="text-center" {...tableSort.headProps("start")}>{tr("Start Date")}</TableHead>
+                    <TableHead className="text-center" {...tableSort.headProps("deadline")}>{tr("Deadline")}</TableHead>
+                    <TableHead className="text-center">{tr("Members")}</TableHead>
+                    <TableHead className="text-center" {...tableSort.headProps("status")}>{tr("Status")}</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>{tr("Actions")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {isLoading ? (
                     <SkeletonTableRows rows={6} colSpan={10 + (canUseBranch ? 1 : 0)} />
                   ) : paginatedProjects.length === 0 ? (
-                    <TableEmpty colSpan={10 + (canUseBranch ? 1 : 0)}>No projects found.</TableEmpty>
+                    <TableEmpty colSpan={10 + (canUseBranch ? 1 : 0)}>{tr("No projects found.")}</TableEmpty>
                   ) : (
                     paginatedProjects.map((project, index) => (
                       <TableRow key={project._id}>
@@ -548,7 +549,7 @@ const Projects = () => {
                                 </Badge>
                               ))
                             ) : (
-                              <span className="text-[10px] text-zinc-300">No tags</span>
+                              <span className="text-[10px] text-zinc-300">{tr("No tags")}</span>
                             )}
                           </div>
                         </TableCell>
@@ -561,7 +562,7 @@ const Projects = () => {
                         <TableCell className="text-center">
                           <div className="flex -space-x-2 justify-center">
                             <Avatar className="h-6 w-6 border border-white shadow-sm">
-                              <AvatarFallback className="bg-primary/5 text-primary text-[8px] font-bold">TM</AvatarFallback>
+                              <AvatarFallback className="bg-primary/5 text-primary text-[8px] font-bold">{tr("TM")}</AvatarFallback>
                             </Avatar>
                             <div className="h-6 w-6 border border-white shadow-sm bg-zinc-50 flex items-center justify-center rounded-full text-[8px] font-bold text-zinc-400">
                               +2

@@ -48,6 +48,7 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { useCurrency } from "@/context/CurrencyContext";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
+import { tr } from "@/lib/i18nText";
 
 const EXPENSE_SORT_KEYS = new Set(["category", "amount", "name", "receipt", "date", "project", "invoice", "reference", "paymentmode"]);
 
@@ -120,21 +121,21 @@ const Expenses = () => {
 
   const handleBulkAction = async () => {
     if (selectedExpenses.length === 0) {
-      toast({ title: "Error", description: "No expenses selected"});
+      toast({ title: tr("Error"), description: tr("No expenses selected")});
       return;
     }
     setIsBulkLoading(true);
     try {
       if (bulkState.massDelete) {
         await Promise.all(selectedExpenses.map(id => salesService.deleteExpense(id)));
-        toast({ title: "Success", description: `Deleted ${selectedExpenses.length} expenses.` });
+        toast({ title: tr("Success"), description: `Deleted ${selectedExpenses.length} expenses.` });
       }
       queryClient.invalidateQueries({ queryKey: ["expenses"] });
       setSelectedExpenses([]);
       setBulkActionOpen(false);
       setBulkState({ massDelete: false });
     } catch (err: any) {
-      toast({ title: "Error", description: "Failed to perform bulk action."});
+      toast({ title: tr("Error"), description: tr("Failed to perform bulk action.")});
     } finally {
       setIsBulkLoading(false);
     }
@@ -163,9 +164,9 @@ const Expenses = () => {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-black text-foreground tracking-tight">Expenses</h1>
+            <h1 className="text-3xl font-black text-foreground tracking-tight">{tr("Expenses")}</h1>
             <p className="text-muted-foreground text-sm font-bold uppercase tracking-widest mt-1">
-              Manage and track business expenditures
+              {tr("Manage and track business expenditures")}
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -175,7 +176,7 @@ const Expenses = () => {
                 onClick={() => navigate("/admin/expenses/create")}
               >
                 <Plus className="h-4 w-4" />
-                Record Expense
+                {tr("Record Expense")}
               </Button>
             )}
           </div>
@@ -225,28 +226,28 @@ const Expenses = () => {
                   <DropdownMenuTrigger asChild>
                     <Button variant="outline" className="h-12 rounded-2xl font-black uppercase tracking-widest text-[10px] gap-3 border-none bg-muted/50 px-6">
                       <Download className="h-4 w-4 text-primary" />
-                      Export
+                      {tr("Export")}
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="start" className="w-48 rounded-[1.5rem] border-none shadow-2xl p-2 bg-background/95 backdrop-blur-md">
                     <DropdownMenuItem className="gap-3 py-3 px-4 cursor-pointer rounded-xl hover:bg-primary/5 transition-colors group">
                       <FileText className="h-4 w-4 text-rose-500 group-hover:scale-110 transition-transform" />
-                      <span className="text-xs font-black uppercase tracking-widest">PDF</span>
+                      <span className="text-xs font-black uppercase tracking-widest">{tr("PDF")}</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem className="gap-3 py-3 px-4 cursor-pointer rounded-xl hover:bg-primary/5 transition-colors group">
                       <FileText className="h-4 w-4 text-blue-500 group-hover:scale-110 transition-transform" />
-                      <span className="text-xs font-black uppercase tracking-widest">CSV</span>
+                      <span className="text-xs font-black uppercase tracking-widest">{tr("CSV")}</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem className="gap-3 py-3 px-4 cursor-pointer rounded-xl hover:bg-primary/5 transition-colors group">
                       <Printer className="h-4 w-4 text-slate-600 group-hover:scale-110 transition-transform" />
-                      <span className="text-xs font-black uppercase tracking-widest">Print</span>
+                      <span className="text-xs font-black uppercase tracking-widest">{tr("Print")}</span>
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
 
                 <Dialog open={bulkActionOpen} onOpenChange={(open) => {
                   if (open && selectedExpenses.length === 0) {
-                    toast({ title: "Error", description: "Please select at least one expense first."});
+                    toast({ title: tr("Error"), description: tr("Please select at least one expense first.")});
                     return;
                   }
                   setBulkState({ massDelete: false }); // clear unsaved bulk choices on open/close
@@ -254,12 +255,12 @@ const Expenses = () => {
                 }}>
                   <DialogTrigger asChild>
                     <Button variant="outline" className="h-12 rounded-2xl font-black uppercase tracking-widest text-[10px] gap-3 border-none bg-muted/50 px-6">
-                      Bulk Actions
+                      {tr("Bulk Actions")}
                     </Button>
                   </DialogTrigger>
                   <DialogContent className="max-w-md rounded-3xl p-6">
                     <DialogHeader>
-                      <DialogTitle className="font-black text-xl">Bulk Actions</DialogTitle>
+                      <DialogTitle className="font-black text-xl">{tr("Bulk Actions")}</DialogTitle>
                     </DialogHeader>
                     <div className="space-y-5 pt-4">
                       <div className="flex items-center space-x-2">
@@ -269,10 +270,10 @@ const Expenses = () => {
                           checked={bulkState.massDelete}
                           onCheckedChange={(checked) => setBulkState({...bulkState, massDelete: checked as boolean})}
                         />
-                        <Label htmlFor="massDelete" className="text-red-600 font-bold uppercase tracking-widest text-[10px]">Mass Delete</Label>
+                        <Label htmlFor="massDelete" className="text-red-600 font-bold uppercase tracking-widest text-[10px]">{tr("Mass Delete")}</Label>
                       </div>
                       <div className="flex justify-end gap-2 pt-4 border-t mt-4">
-                        <Button variant="ghost" className="rounded-xl font-bold" onClick={() => setBulkActionOpen(false)}>Cancel</Button>
+                        <Button variant="ghost" className="rounded-xl font-bold" onClick={() => setBulkActionOpen(false)}>{tr("Cancel")}</Button>
                         <Button className="rounded-xl font-bold bg-primary" onClick={handleBulkAction} disabled={!bulkState.massDelete || isBulkLoading}>
                           {isBulkLoading ? "Processing..." : "Confirm"}
                         </Button>
@@ -285,7 +286,7 @@ const Expenses = () => {
               <div className="relative w-full md:w-96 group">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                 <Input
-                  placeholder="Search expenses..."
+                  placeholder={tr("Search expenses...")}
                   className="pl-12 h-12 rounded-2xl border-none bg-muted/50 font-bold text-xs focus-visible:ring-primary/20 transition-all"
                   value={search}
                   onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
@@ -309,16 +310,16 @@ const Expenses = () => {
                         }}
                       />
                     </TableHead>
-                    <TableHead {...tableSort.headProps("category")}>Category</TableHead>
-                    <TableHead {...tableSort.headProps("amount")}>Amount</TableHead>
-                    <TableHead {...tableSort.headProps("name")}>Name</TableHead>
-                    <TableHead {...tableSort.headProps("receipt")}>Receipt</TableHead>
-                    <TableHead {...tableSort.headProps("date")}>Date</TableHead>
-                    <TableHead {...tableSort.headProps("project")}>Project</TableHead>
-                    <TableHead {...tableSort.headProps("invoice")}>Invoice</TableHead>
-                    <TableHead {...tableSort.headProps("reference")}>Reference #</TableHead>
-                    <TableHead {...tableSort.headProps("paymentmode")}>Payment Mode</TableHead>
-                    <TableHead className={STICKY_ACTION_HEAD}>Actions</TableHead>
+                    <TableHead {...tableSort.headProps("category")}>{tr("Category")}</TableHead>
+                    <TableHead {...tableSort.headProps("amount")}>{tr("Amount")}</TableHead>
+                    <TableHead {...tableSort.headProps("name")}>{tr("Name")}</TableHead>
+                    <TableHead {...tableSort.headProps("receipt")}>{tr("Receipt")}</TableHead>
+                    <TableHead {...tableSort.headProps("date")}>{tr("Date")}</TableHead>
+                    <TableHead {...tableSort.headProps("project")}>{tr("Project")}</TableHead>
+                    <TableHead {...tableSort.headProps("invoice")}>{tr("Invoice")}</TableHead>
+                    <TableHead {...tableSort.headProps("reference")}>{tr("Reference #")}</TableHead>
+                    <TableHead {...tableSort.headProps("paymentmode")}>{tr("Payment Mode")}</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>{tr("Actions")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -334,7 +335,7 @@ const Expenses = () => {
                     <TableEmpty colSpan={11} className="py-12">
                       <div className="flex flex-col items-center gap-3 not-italic">
                         <Receipt className="h-10 w-10 text-muted-foreground/30" />
-                        <span>No records found.</span>
+                        <span>{tr("No records found.")}</span>
                       </div>
                     </TableEmpty>
                   ) : (
@@ -368,7 +369,7 @@ const Expenses = () => {
                               <Eye className="h-4 w-4" />
                             </Button>
                           ) : (
-                            <span className="text-[10px] font-bold text-muted-foreground/40 uppercase">No Receipt</span>
+                            <span className="text-[10px] font-bold text-muted-foreground/40 uppercase">{tr("No Receipt")}</span>
                           )}
                         </TableCell>
                         <TableCell>
@@ -404,7 +405,7 @@ const Expenses = () => {
                             <DropdownMenuContent align="end" className="w-40 rounded-xl border-none shadow-2xl p-1 bg-background/95 backdrop-blur-md">
                               <DropdownMenuItem className="gap-3 py-2.5 px-3 cursor-pointer rounded-lg hover:bg-primary/5 transition-colors group">
                                 <Eye className="h-4 w-4 text-slate-400 group-hover:text-primary transition-colors" />
-                                <span className="text-xs font-bold">View Details</span>
+                                <span className="text-xs font-bold">{tr("View Details")}</span>
                               </DropdownMenuItem>
                               {can("Expenses", "Edit") && (
                                 <DropdownMenuItem 
@@ -412,7 +413,7 @@ const Expenses = () => {
                                   className="gap-3 py-2.5 px-3 cursor-pointer rounded-lg hover:bg-primary/5 transition-colors group"
                                 >
                                   <Edit className="h-4 w-4 text-slate-400 group-hover:text-amber-500 transition-colors" />
-                                  <span className="text-xs font-bold">Edit Expense</span>
+                                  <span className="text-xs font-bold">{tr("Edit Expense")}</span>
                                 </DropdownMenuItem>
                               )}
                               {can("Expenses", "Delete") && (
@@ -420,17 +421,17 @@ const Expenses = () => {
                                   onClick={() => {
                                     if (confirm("Are you sure you want to delete this expense?")) {
                                       salesService.deleteExpense(e._id).then(() => {
-                                        toast({ title: "Success", description: "Expense deleted" });
+                                        toast({ title: tr("Success"), description: tr("Expense deleted") });
                                         queryClient.invalidateQueries({ queryKey: ["expenses"] });
                                       }).catch(err => {
-                                        toast({ title: "Error", description: err.message, variant: "destructive" });
+                                        toast({ title: tr("Error"), description: err.message, variant: "destructive" });
                                       });
                                     }
                                   }}
                                   className="gap-3 py-2.5 px-3 cursor-pointer rounded-lg hover:bg-rose-50 transition-colors group"
                                 >
                                   <Trash2 className="h-4 w-4 text-slate-400 group-hover:text-rose-500 transition-colors" />
-                                  <span className="text-xs font-bold text-rose-500">Delete</span>
+                                  <span className="text-xs font-bold text-rose-500">{tr("Delete")}</span>
                                 </DropdownMenuItem>
                               )}
                             </DropdownMenuContent>

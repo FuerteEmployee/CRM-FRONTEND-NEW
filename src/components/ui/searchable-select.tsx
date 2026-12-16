@@ -15,6 +15,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import { tr } from "@/lib/i18nText";
 
 interface SearchableSelectProps {
   options: { label: string; value: string }[]
@@ -115,14 +116,14 @@ export function SearchableSelect({
             <div className="flex items-center justify-between border-b px-3 py-1.5 text-[11px] font-bold">
               <span className="text-muted-foreground">{selected.length} of {options.length} selected</span>
               <span className="flex gap-3">
-                <button type="button" className="text-primary hover:underline" onClick={() => emit(options.map((o) => o.value))}>Select all</button>
-                <button type="button" className="text-rose-500 hover:underline" onClick={() => emit([])}>Clear</button>
+                <button type="button" className="text-primary hover:underline" onClick={() => emit(options.map((o) => o.value))}>{tr("Select all")}</button>
+                <button type="button" className="text-rose-500 hover:underline" onClick={() => emit([])}>{tr("Clear")}</button>
               </span>
             </div>
           )}
           {/* Height never exceeds the room left on screen, so the last rows stay reachable. */}
           <CommandList className="max-h-[min(300px,calc(var(--radix-popover-content-available-height,300px)-90px))] overscroll-contain">
-            <CommandEmpty>No results found.</CommandEmpty>
+            <CommandEmpty>{tr("No results found.")}</CommandEmpty>
             <CommandGroup>
               {options.map((option) => (
                 <CommandItem

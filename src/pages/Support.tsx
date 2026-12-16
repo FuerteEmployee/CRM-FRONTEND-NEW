@@ -44,6 +44,7 @@ import { TagInput, splitTags, joinTags } from "@/components/shared/TagInput";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
+import { tr } from "@/lib/i18nText";
 
 // Page size meaning "All" (every row).
 const ALL_ROWS = Number.MAX_SAFE_INTEGER;
@@ -100,12 +101,12 @@ const Support = () => {
   const deleteMutation = useMutation({
     mutationFn: supportService.deleteTicket,
     onSuccess: () => {
-      toast({ title: "Success", description: "Ticket deleted successfully" });
+      toast({ title: tr("Success"), description: tr("Ticket deleted successfully") });
       refetch();
     },
     onError: (error: any) => {
       toast({ 
-        title: "Error", 
+        title: tr("Error"), 
         description: error.response?.data?.message || "Failed to delete ticket", 
         variant: "destructive" 
       });
@@ -114,14 +115,14 @@ const Support = () => {
 
   const handleBulkAction = async () => {
     if (selectedTickets.length === 0) {
-      toast({ title: "Error", description: "No tickets selected."});
+      toast({ title: tr("Error"), description: tr("No tickets selected.")});
       return;
     }
     setIsBulkLoading(true);
     try {
       if (bulkState.massDelete) {
         await supportService.bulkDeleteTickets(selectedTickets);
-        toast({ title: "Success", description: `Deleted ${selectedTickets.length} tickets.` });
+        toast({ title: tr("Success"), description: `Deleted ${selectedTickets.length} tickets.` });
       } else {
         const updates: any = {};
         if (bulkState.status) updates.status = bulkState.status;
@@ -132,7 +133,7 @@ const Support = () => {
 
         if (Object.keys(updates).length > 0) {
           await Promise.all(selectedTickets.map(id => supportService.updateTicket(id, updates)));
-          toast({ title: "Success", description: `Updated ${selectedTickets.length} tickets.` });
+          toast({ title: tr("Success"), description: `Updated ${selectedTickets.length} tickets.` });
         }
       }
       queryClient.invalidateQueries({ queryKey: ["tickets"] });
@@ -140,7 +141,7 @@ const Support = () => {
       setBulkActionOpen(false);
       setBulkState({ massDelete: false, status: "", department: "", priority: "", tags: "", service: "" });
     } catch (err: any) {
-      toast({ title: "Error", description: "Failed to perform bulk action."});
+      toast({ title: tr("Error"), description: tr("Failed to perform bulk action.")});
     } finally {
       setIsBulkLoading(false);
     }
@@ -178,7 +179,7 @@ const Support = () => {
 
   const handleExport = (type: "xlsx" | "csv" | "pdf" | "print" | "json") => {
     if (filtered.length === 0) {
-      toast({ title: "Error", description: "No data to export", variant: "destructive" });
+      toast({ title: tr("Error"), description: tr("No data to export"), variant: "destructive" });
       return;
     }
 
@@ -206,7 +207,7 @@ const Support = () => {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      toast({ title: "Success", description: `Exported successfully as ${type.toUpperCase()}` });
+      toast({ title: tr("Success"), description: `Exported successfully as ${type.toUpperCase()}` });
     } else if (type === "json") {
       const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(sorted, null, 2));
       const link = document.createElement("a");
@@ -215,11 +216,11 @@ const Support = () => {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      toast({ title: "Success", description: "Exported successfully as JSON" });
+      toast({ title: tr("Success"), description: tr("Exported successfully as JSON") });
     } else if (type === "print") {
       window.print();
     } else if (type === "pdf") {
-      toast({ title: "Print Mode", description: "Ready to save - choose Save as PDF in print options" });
+      toast({ title: tr("Print Mode"), description: tr("Ready to save - choose Save as PDF in print options") });
       window.print();
     }
   };
@@ -236,11 +237,11 @@ const Support = () => {
     <DashboardLayout>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold">Support Tickets</h1>
+          <h1 className="text-2xl font-bold">{tr("Support Tickets")}</h1>
           {can("Support", "Create") && (
             <Button onClick={() => navigate("/admin/support/create")} className="rounded-xl font-black gap-2 shadow-lg shadow-primary/20 px-6 h-11 uppercase text-xs tracking-widest">
               <Plus className="h-4 w-4" />
-              New Ticket
+              {tr("New Ticket")}
             </Button>
           )}
         </div>
@@ -259,27 +260,27 @@ const Support = () => {
                     <SelectItem value="25">25</SelectItem>
                     <SelectItem value="50">50</SelectItem>
                     <SelectItem value="100">100</SelectItem>
-                    <SelectItem value="all">All</SelectItem>
+                    <SelectItem value="all">{tr("All")}</SelectItem>
                   </SelectContent>
                 </Select>
                 
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="outline" className="h-9 text-xs font-bold bg-white border-slate-200 rounded-lg uppercase tracking-wider">
-                      Export <ChevronDown className="ml-2 h-3 w-3" />
+                      {tr("Export")} <ChevronDown className="ml-2 h-3 w-3" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="start" className="w-40">
-                    <DropdownMenuItem onClick={() => handleExport("xlsx")} className="text-xs font-medium cursor-pointer"><FileSpreadsheet className="mr-2 h-3.5 w-3.5 text-green-600" /> Excel</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleExport("pdf")} className="text-xs font-medium cursor-pointer"><FileType className="mr-2 h-3.5 w-3.5 text-red-600" /> PDF</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleExport("json")} className="text-xs font-medium cursor-pointer"><FileJson className="mr-2 h-3.5 w-3.5 text-blue-600" /> JSON</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleExport("print")} className="text-xs font-medium cursor-pointer"><Printer className="mr-2 h-3.5 w-3.5 text-slate-600" /> Print</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleExport("xlsx")} className="text-xs font-medium cursor-pointer"><FileSpreadsheet className="mr-2 h-3.5 w-3.5 text-green-600" /> {tr("Excel")}</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleExport("pdf")} className="text-xs font-medium cursor-pointer"><FileType className="mr-2 h-3.5 w-3.5 text-red-600" /> {tr("PDF")}</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleExport("json")} className="text-xs font-medium cursor-pointer"><FileJson className="mr-2 h-3.5 w-3.5 text-blue-600" /> {tr("JSON")}</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleExport("print")} className="text-xs font-medium cursor-pointer"><Printer className="mr-2 h-3.5 w-3.5 text-slate-600" /> {tr("Print")}</DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
 
                 <Dialog open={bulkActionOpen} onOpenChange={(open) => {
                   if (open && selectedTickets.length === 0) {
-                    toast({ title: "Error", description: "Please select at least one ticket first."});
+                    toast({ title: tr("Error"), description: tr("Please select at least one ticket first.")});
                     return;
                   }
                   setBulkState({ massDelete: false, status: "", department: "", priority: "", tags: "", service: "" }); // clear unsaved bulk choices on open/close
@@ -287,17 +288,17 @@ const Support = () => {
                 }}>
                   <DialogTrigger asChild>
                     <Button variant="outline" className="h-11 px-6 rounded-xl font-black gap-2 uppercase tracking-widest text-[10px] bg-slate-50 border-slate-200 text-slate-700">
-                      Bulk Actions
+                      {tr("Bulk Actions")}
                     </Button>
                   </DialogTrigger>
                   <DialogContent className="max-w-md bg-white">
                     <DialogHeader>
-                      <DialogTitle className="text-lg font-bold">Bulk Actions</DialogTitle>
+                      <DialogTitle className="text-lg font-bold">{tr("Bulk Actions")}</DialogTitle>
                     </DialogHeader>
                     <div className="space-y-4 py-4">
                       <div className="flex items-center space-x-2">
                         <Checkbox id="merge" disabled />
-                        <Label htmlFor="merge" className="text-sm font-semibold text-slate-400">Merge Tickets (Not Supported)</Label>
+                        <Label htmlFor="merge" className="text-sm font-semibold text-slate-400">{tr("Merge Tickets (Not Supported)")}</Label>
                       </div>
                       <div className="flex items-center space-x-2">
                         <Checkbox 
@@ -306,50 +307,50 @@ const Support = () => {
                           checked={bulkState.massDelete}
                           onCheckedChange={(checked) => setBulkState({...bulkState, massDelete: checked as boolean})}
                         />
-                        <Label htmlFor="mass_delete" className="text-sm font-semibold text-red-600">Mass Delete</Label>
+                        <Label htmlFor="mass_delete" className="text-sm font-semibold text-red-600">{tr("Mass Delete")}</Label>
                       </div>
                       
                       <div className="grid gap-4 pt-2">
                         <div className="space-y-1.5">
-                          <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Change Status</Label>
+                          <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{tr("Change Status")}</Label>
                           <Select value={bulkState.status} onValueChange={(val) => setBulkState({...bulkState, status: val})} disabled={bulkState.massDelete}>
                             <SelectTrigger className="h-10 bg-slate-50/50 border-slate-200 rounded-lg">
-                              <SelectValue placeholder="Select Status" />
+                              <SelectValue placeholder={tr("Select Status")} />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="open">Open</SelectItem>
-                              <SelectItem value="progress">In Progress</SelectItem>
-                              <SelectItem value="closed">Closed</SelectItem>
+                              <SelectItem value="open">{tr("Open")}</SelectItem>
+                              <SelectItem value="progress">{tr("In Progress")}</SelectItem>
+                              <SelectItem value="closed">{tr("Closed")}</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>
                         <div className="space-y-1.5">
-                          <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Department</Label>
+                          <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{tr("Department")}</Label>
                           <Select value={bulkState.department} onValueChange={(val) => setBulkState({...bulkState, department: val})} disabled={bulkState.massDelete}>
                             <SelectTrigger className="h-10 bg-slate-50/50 border-slate-200 rounded-lg">
-                              <SelectValue placeholder="Select Department" />
+                              <SelectValue placeholder={tr("Select Department")} />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="support">Support</SelectItem>
-                              <SelectItem value="sales">Sales</SelectItem>
+                              <SelectItem value="support">{tr("Support")}</SelectItem>
+                              <SelectItem value="sales">{tr("Sales")}</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>
                         <div className="space-y-1.5">
-                          <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Ticket Priority</Label>
+                          <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{tr("Ticket Priority")}</Label>
                           <Select value={bulkState.priority} onValueChange={(val) => setBulkState({...bulkState, priority: val})} disabled={bulkState.massDelete}>
                             <SelectTrigger className="h-10 bg-slate-50/50 border-slate-200 rounded-lg">
-                              <SelectValue placeholder="Select Priority" />
+                              <SelectValue placeholder={tr("Select Priority")} />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="low">Low</SelectItem>
-                              <SelectItem value="medium">Medium</SelectItem>
-                              <SelectItem value="high">High</SelectItem>
+                              <SelectItem value="low">{tr("Low")}</SelectItem>
+                              <SelectItem value="medium">{tr("Medium")}</SelectItem>
+                              <SelectItem value="high">{tr("High")}</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>
                         <div className="space-y-1.5">
-                          <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Tags</Label>
+                          <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{tr("Tags")}</Label>
                           <TagInput
                             value={splitTags(bulkState.tags)}
                             onChange={(tags) => setBulkState({ ...bulkState, tags: joinTags(tags) })}
@@ -358,14 +359,14 @@ const Support = () => {
                           />
                         </div>
                         <div className="space-y-1.5">
-                          <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Service</Label>
+                          <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{tr("Service")}</Label>
                           <Select value={bulkState.service} onValueChange={(val) => setBulkState({...bulkState, service: val})} disabled={bulkState.massDelete}>
                             <SelectTrigger className="h-10 bg-slate-50/50 border-slate-200 rounded-lg">
-                              <SelectValue placeholder="Search Service..." />
+                              <SelectValue placeholder={tr("Search Service...")} />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="s1">Support</SelectItem>
-                              <SelectItem value="s2">Billing</SelectItem>
+                              <SelectItem value="s1">{tr("Support")}</SelectItem>
+                              <SelectItem value="s2">{tr("Billing")}</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>
@@ -373,7 +374,7 @@ const Support = () => {
                     </div>
                     <DialogFooter className="gap-2 sm:gap-0">
                       <DialogClose asChild>
-                        <Button variant="ghost" className="font-bold uppercase tracking-widest text-[10px]">Close</Button>
+                        <Button variant="ghost" className="font-bold uppercase tracking-widest text-[10px]">{tr("Close")}</Button>
                       </DialogClose>
                       <Button 
                         className="font-bold uppercase tracking-widest text-[10px]"
@@ -390,7 +391,7 @@ const Support = () => {
               <div className="relative w-full md:w-64">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                 <Input 
-                  placeholder="Search..." 
+                  placeholder={tr("Search...")} 
                   className="pl-9 h-9 bg-white border-slate-200 rounded-lg text-xs"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
@@ -410,23 +411,23 @@ const Support = () => {
                       />
                     </TableHead>
                     <TableHead className="w-12">#</TableHead>
-                    <TableHead className="min-w-[200px]" {...tableSort.headProps("subject")}>Subject</TableHead>
-                    <TableHead {...tableSort.headProps("tags")}>Tags</TableHead>
-                    <TableHead {...tableSort.headProps("department")}>Department</TableHead>
-                    <TableHead {...tableSort.headProps("service")}>Service</TableHead>
-                    <TableHead {...tableSort.headProps("contact")}>Contact</TableHead>
-                    <TableHead {...tableSort.headProps("status")}>Status</TableHead>
-                    <TableHead {...tableSort.headProps("priority")}>Priority</TableHead>
-                    <TableHead {...tableSort.headProps("last_reply")}>Last Reply</TableHead>
-                    <TableHead {...tableSort.headProps("created")}>Created</TableHead>
-                    <TableHead className={STICKY_ACTION_HEAD}>Options</TableHead>
+                    <TableHead className="min-w-[200px]" {...tableSort.headProps("subject")}>{tr("Subject")}</TableHead>
+                    <TableHead {...tableSort.headProps("tags")}>{tr("Tags")}</TableHead>
+                    <TableHead {...tableSort.headProps("department")}>{tr("Department")}</TableHead>
+                    <TableHead {...tableSort.headProps("service")}>{tr("Service")}</TableHead>
+                    <TableHead {...tableSort.headProps("contact")}>{tr("Contact")}</TableHead>
+                    <TableHead {...tableSort.headProps("status")}>{tr("Status")}</TableHead>
+                    <TableHead {...tableSort.headProps("priority")}>{tr("Priority")}</TableHead>
+                    <TableHead {...tableSort.headProps("last_reply")}>{tr("Last Reply")}</TableHead>
+                    <TableHead {...tableSort.headProps("created")}>{tr("Created")}</TableHead>
+                    <TableHead className={STICKY_ACTION_HEAD}>{tr("Options")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {isLoading ? (
                     <SkeletonTableRows rows={6} colSpan={12} />
                   ) : paginated.length === 0 ? (
-                    <TableEmpty colSpan={12}>No tickets found</TableEmpty>
+                    <TableEmpty colSpan={12}>{tr("No tickets found")}</TableEmpty>
                   ) : (
                     paginated.map((ticket, index) => (
                       <TableRow key={ticket._id} className="group">

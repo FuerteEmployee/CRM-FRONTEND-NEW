@@ -46,6 +46,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "@/hooks/use-toast";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { sortRows } from "@/lib/tableSort";
+import { tr } from "@/lib/i18nText";
 
 // Header arrow sort (same look and rules as the other list pages, see
 // lib/tableSort): ▲ asc → ▼ desc → off; empty values last both ways, text
@@ -214,7 +215,7 @@ export function DataTable<T extends Record<string, any>>({
 
   const handleExportCSV = () => {
     if (sortedData.length === 0) {
-      toast({ title: "No Data", description: "There is no data to export.", variant: "destructive" });
+      toast({ title: tr("No Data"), description: tr("There is no data to export."), variant: "destructive" });
       return;
     }
 
@@ -233,13 +234,13 @@ export function DataTable<T extends Record<string, any>>({
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
     } catch (err: any) {
-      toast({ title: "Export Failed", description: err.message || "Could not export CSV.", variant: "destructive" });
+      toast({ title: tr("Export Failed"), description: err.message || "Could not export CSV.", variant: "destructive" });
     }
   };
 
   const handleExportExcel = () => {
     if (sortedData.length === 0) {
-      toast({ title: "No Data", description: "There is no data to export.", variant: "destructive" });
+      toast({ title: tr("No Data"), description: tr("There is no data to export."), variant: "destructive" });
       return;
     }
 
@@ -252,13 +253,13 @@ export function DataTable<T extends Record<string, any>>({
       XLSX.utils.book_append_sheet(workbook, worksheet, "Data");
       XLSX.writeFile(workbook, `${exportFilename || "export"}_${new Date().toISOString().split("T")[0]}.xlsx`);
     } catch (err: any) {
-      toast({ title: "Export Failed", description: err.message || "Could not export Excel.", variant: "destructive" });
+      toast({ title: tr("Export Failed"), description: err.message || "Could not export Excel.", variant: "destructive" });
     }
   };
 
   const handleExportPDF = () => {
     if (sortedData.length === 0) {
-      toast({ title: "No Data", description: "There is no data to export.", variant: "destructive" });
+      toast({ title: tr("No Data"), description: tr("There is no data to export."), variant: "destructive" });
       return;
     }
 
@@ -290,13 +291,13 @@ export function DataTable<T extends Record<string, any>>({
       doc.save(`${exportFilename || "export"}_${new Date().toISOString().split("T")[0]}.pdf`);
     } catch (err: any) {
       console.error(err);
-      toast({ title: "Export Failed", description: err.message || "Could not generate PDF.", variant: "destructive" });
+      toast({ title: tr("Export Failed"), description: err.message || "Could not generate PDF.", variant: "destructive" });
     }
   };
 
   const handlePrint = () => {
     if (sortedData.length === 0) {
-      toast({ title: "No Data", description: "There is no data to print.", variant: "destructive" });
+      toast({ title: tr("No Data"), description: tr("There is no data to print."), variant: "destructive" });
       return;
     }
 
@@ -350,10 +351,10 @@ export function DataTable<T extends Record<string, any>>({
         printWindow.document.write(html);
         printWindow.document.close();
       } else {
-        toast({ title: "Error", description: "Please allow pop-ups to print the data.", variant: "destructive" });
+        toast({ title: tr("Error"), description: tr("Please allow pop-ups to print the data."), variant: "destructive" });
       }
     } catch (err: any) {
-      toast({ title: "Print Failed", description: err.message || "Could not prepare print data.", variant: "destructive" });
+      toast({ title: tr("Print Failed"), description: err.message || "Could not prepare print data.", variant: "destructive" });
     }
   };
 
@@ -395,27 +396,27 @@ export function DataTable<T extends Record<string, any>>({
               <SelectItem value="25">25</SelectItem>
               <SelectItem value="50">50</SelectItem>
               <SelectItem value="100">100</SelectItem>
-              <SelectItem value="All">All</SelectItem>
+              <SelectItem value="All">{tr("All")}</SelectItem>
             </SelectContent>
           </Select>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" className="h-10 rounded-xl px-4 border-slate-200 bg-white font-black uppercase text-[10px] tracking-widest text-muted-foreground hover:text-primary hover:bg-slate-50 transition-all duration-200">
-                Export <ChevronDown className="ml-2 h-3 w-3" />
+                {tr("Export")} <ChevronDown className="ml-2 h-3 w-3" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-44 rounded-2xl p-2 border-slate-100 shadow-2xl">
               <DropdownMenuItem className="rounded-xl h-10 font-bold text-xs cursor-pointer text-slate-700 hover:bg-slate-50 focus:bg-slate-50" onClick={handleExportExcel}>
-                <FileSpreadsheet className="mr-2 h-4 w-4 text-green-600" /> Excel (.xlsx)
+                <FileSpreadsheet className="mr-2 h-4 w-4 text-green-600" /> {tr("Excel (.xlsx)")}
               </DropdownMenuItem>
               <DropdownMenuItem className="rounded-xl h-10 font-bold text-xs cursor-pointer text-slate-700 hover:bg-slate-50 focus:bg-slate-50" onClick={handleExportCSV}>
-                <FileType className="mr-2 h-4 w-4 text-rose-600" /> CSV
+                <FileType className="mr-2 h-4 w-4 text-rose-600" /> {tr("CSV")}
               </DropdownMenuItem>
               <DropdownMenuItem className="rounded-xl h-10 font-bold text-xs cursor-pointer text-slate-700 hover:bg-slate-50 focus:bg-slate-50" onClick={handleExportPDF}>
-                <FileDown className="mr-2 h-4 w-4 text-blue-600" /> PDF
+                <FileDown className="mr-2 h-4 w-4 text-blue-600" /> {tr("PDF")}
               </DropdownMenuItem>
               <DropdownMenuItem className="rounded-xl h-10 font-bold text-xs cursor-pointer text-slate-700 hover:bg-slate-50 focus:bg-slate-50" onClick={handlePrint}>
-                <Printer className="mr-2 h-4 w-4 text-slate-600" /> Print Data
+                <Printer className="mr-2 h-4 w-4 text-slate-600" /> {tr("Print Data")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -434,10 +435,10 @@ export function DataTable<T extends Record<string, any>>({
             <Button
               variant="outline"
               className="flex items-center gap-2 h-11 px-6 rounded-xl border-border hover:border-primary/50 hover:bg-primary/5 text-muted-foreground hover:text-primary transition-all duration-200 font-black text-[10px] uppercase tracking-widest"
-              onClick={() => toast({ title: "Bulk Actions", description: "Select items first to apply bulk actions." })}
+              onClick={() => toast({ title: tr("Bulk Actions"), description: tr("Select items first to apply bulk actions.") })}
             >
               <Zap className="h-4 w-4 text-primary" />
-              Bulk Actions
+              {tr("Bulk Actions")}
             </Button>
           )}
           {enableBulkActions && selectedItems.length > 0 && (
@@ -454,7 +455,7 @@ export function DataTable<T extends Record<string, any>>({
                   }}
                   className="h-11 px-4 text-xs font-bold uppercase tracking-widest rounded-xl"
                 >
-                  <Trash2 className="h-4 w-4 mr-2" /> Bulk Delete
+                  <Trash2 className="h-4 w-4 mr-2" /> {tr("Bulk Delete")}
                 </Button>
               )}
               {bulkActions?.map((action, i) => (
@@ -504,7 +505,7 @@ export function DataTable<T extends Record<string, any>>({
                     className="w-16 font-semibold text-foreground py-3 px-4 border-r whitespace-nowrap"
                     {...sortHeadProps(ID_SORT_KEY)}
                   >
-                    ID
+                    {tr("ID")}
                   </TableHead>
                 )}
                 {columns.map((col, i) => (
@@ -519,7 +520,7 @@ export function DataTable<T extends Record<string, any>>({
                 ))}
                 {(onEdit || onDelete || renderCustomActions) && (
                   <TableHead className={`${STICKY_ACTION_HEAD} font-semibold text-foreground py-3 px-4 w-28 uppercase tracking-wider text-[11px] whitespace-nowrap`}>
-                    Options
+                    {tr("Options")}
                   </TableHead>
                 )}
               </TableRow>
@@ -564,7 +565,7 @@ export function DataTable<T extends Record<string, any>>({
                     }
                     className="h-32 text-center text-muted-foreground italic"
                   >
-                    No records found.
+                    {tr("No records found.")}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -607,7 +608,7 @@ export function DataTable<T extends Record<string, any>>({
                               size="icon"
                               className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-primary/5"
                               onClick={() => onEdit(item)}
-                              aria-label="Edit"
+                              aria-label={tr("Edit")}
                               title="Edit"
                             >
                               <Pencil className="h-4 w-4" />
@@ -619,7 +620,7 @@ export function DataTable<T extends Record<string, any>>({
                               size="icon"
                               className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/5"
                               onClick={() => onDelete(item)}
-                              aria-label="Delete"
+                              aria-label={tr("Delete")}
                               title="Delete"
                             >
                               <Trash2 className="h-4 w-4" />

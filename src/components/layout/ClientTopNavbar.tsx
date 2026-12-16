@@ -13,6 +13,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { authService } from "@/api/services/auth.service";
 import { usePermissionContext } from "@/context/PermissionContext";
+import { tr } from "@/lib/i18nText";
 
 const clientNavLinks = [
   { title: "Knowledge Base", url: "/knowledge-base" },
@@ -45,7 +46,7 @@ export function ClientTopNavbar() {
               C
             </div>
             <span className="text-xl font-bold tracking-tight hidden sm:inline-block">
-              CRM<span className="text-primary">Pro</span>
+              {tr("CRM")}<span className="text-primary">{tr("Pro")}</span>
             </span>
           </NavLink>
         </div>
@@ -68,7 +69,7 @@ export function ClientTopNavbar() {
         <div className="flex items-center gap-4">
           <div className="relative hidden lg:block group">
             <Input
-              placeholder="Search..."
+              placeholder={tr("Search...")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="h-9 w-64 rounded-md border border-input bg-transparent pl-4 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
@@ -80,7 +81,7 @@ export function ClientTopNavbar() {
               <button className="flex items-center gap-2 outline-none group">
                 <Avatar className="h-8 w-8 ring-2 ring-transparent group-hover:ring-primary/30 transition-all">
                   <AvatarFallback className="bg-primary text-primary-foreground font-semibold text-xs">
-                    CL
+                    {tr("CL")}
                   </AvatarFallback>
                 </Avatar>
               </button>
@@ -88,27 +89,27 @@ export function ClientTopNavbar() {
             <DropdownMenuContent align="end" className="w-56">
               <div className="flex items-center gap-2 p-2 px-3 mb-1">
                 <div className="flex flex-col space-y-0.5">
-                  <p className="text-sm font-medium">Client User</p>
+                  <p className="text-sm font-medium">{tr("Client User")}</p>
                   <p className="text-xs text-muted-foreground">client@example.com</p>
                 </div>
               </div>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => navigate("/profile")}>
                 <User className="mr-2 h-4 w-4" />
-                Profile
+                {tr("Profile")}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => navigate("/settings")}>
                 <Settings className="mr-2 h-4 w-4" />
-                Settings
+                {tr("Settings")}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => navigate("/knowledge-base")}>
                 <HelpCircle className="mr-2 h-4 w-4" />
-                Help Center
+                {tr("Help Center")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleLogout} className="text-destructive focus:text-destructive">
                 <LogOut className="mr-2 h-4 w-4" />
-                Logout
+                {tr("Logout")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
