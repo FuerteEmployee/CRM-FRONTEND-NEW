@@ -118,6 +118,19 @@ describe("Task view ⋯ menu", () => {
     expect(screen.getByText("Task Info")).toBeInTheDocument();
   });
 
+  it("shows the project the task belongs to and opens it", () => {
+    const { onClose } = show({ task: { ...task, rel_type: "project", rel_id: "p9", rel_name: "Website Revamp" } }, "/staff/tasks");
+    expect(screen.getByTestId("task-related")).toHaveTextContent("Project:Website Revamp");
+    fireEvent.click(screen.getByRole("button", { name: "Website Revamp" }));
+    expect(onClose).toHaveBeenCalled();
+    expect(screen.getByTestId("where")).toHaveTextContent("/staff/projects/view/p9");
+  });
+
+  it("no Related To row for a task without a project/customer/lead", () => {
+    show();
+    expect(screen.queryByTestId("task-related")).toBeNull();
+  });
+
   it("no Edit and no Create right → no ⋯ button at all", () => {
     perm.isAdmin = false;
     show({ onEdit: vi.fn(), onCopy: vi.fn() });

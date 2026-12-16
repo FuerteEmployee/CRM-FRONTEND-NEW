@@ -109,6 +109,23 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
     const prefix = location.pathname.startsWith("/staff") ? "/staff" : "/admin";
     navigate(`${prefix}/tasks?taskId=${task._id}&action=${action}`);
   };
+  // Which project / customer / lead the task belongs to (rel_name comes from the API).
+  const related = (() => {
+    if (!task?.rel_type || !task?.rel_id) return null;
+    const relObj = typeof task.rel_id === "object" ? task.rel_id : null;
+    const relId = String(relObj?._id ?? task.rel_id);
+    const name = task.rel_name || relObj?.name || relObj?.company;
+    const prefix = location.pathname.startsWith("/staff") ? "/staff" : "/admin";
+    const kinds: Record<string, { label: string; path: string }> = {
+      project: { label: "Project", path: `${prefix}/projects/view/${relId}` },
+      customer: { label: "Customer", path: `${prefix}/customers/${relId}` },
+      lead: { label: "Lead", path: `${prefix}/leads/${relId}` },
+    };
+    const kind = kinds[task.rel_type];
+    if (!kind) return null;
+    // Record deleted or not readable: still say what it was linked to, without a link.
+    return name ? { ...kind, name } : { label: kind.label, name: tr("(not found)"), path: "" };
+  })();
   const isPilot = isTrinetraPilotUser(user?.email);
   // Branch is sourced from the HRMS module — only show it when the
   // tenant's plan actually includes HRMS, even for a pilot-flagged user.
@@ -817,6 +834,30 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
                     )}
                   </span>
                 </div>
+                {related && (
+                  <div className="flex items-center gap-3" data-testid="task-related">
+                    <div className="w-6 flex justify-center"><div className="h-4 w-4 text-slate-400">📁</div></div>
+                    <span className="text-slate-500 font-medium w-24">{tr("Related To:")}</span>
+                    <span className="min-w-0 font-bold text-slate-800">
+                      <span className="mr-1 text-xs font-medium text-slate-500">{tr(related.label)}:</span>
+                      {related.path ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onClose();
+                            navigate(related.path!);
+                          }}
+                          className="text-blue-600 hover:underline break-words text-left"
+                          title={tr("Open")}
+                        >
+                          {related.name}
+                        </button>
+                      ) : (
+                        related.name
+                      )}
+                    </span>
+                  </div>
+                )}
                 <div className="flex items-center gap-3">
                   <div className="w-6 flex justify-center"><div className="h-4 w-4 text-slate-400">📅</div></div>
                   <span className="text-slate-500 font-medium w-24">{tr("Start Date:")}</span>
