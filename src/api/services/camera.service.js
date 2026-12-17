@@ -11,6 +11,9 @@ export const cameraService = {
   deleteCamera: (id) => apiClient.delete(`/cameras/${id}`),
   testCamera: (id) => apiClient.post(`/cameras/${id}/test`, {}),
   getHealth: (id) => apiClient.get(`/cameras/${id}/health`),
+  /** Start / keep live video on (call every keepalive_sec while the player is open). */
+  startLive: (id) => apiClient.post(`/cameras/${id}/live`, {}),
+  stopLive: (id) => apiClient.post(`/cameras/${id}/live/stop`, {}),
 
   getAgents: () => apiClient.get("/cameras/agents"),
   createAgent: (name) => apiClient.post("/cameras/agents", { name }),

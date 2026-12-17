@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Cctv, CheckCircle2, Copy, KeyRound, Loader2, Pencil, Plus, RefreshCw, Trash2, WifiOff, Wifi, HelpCircle, ImageOff } from "lucide-react";
+import { Cctv, CheckCircle2, Copy, KeyRound, Loader2, Pencil, Plus, RefreshCw, Trash2, WifiOff, Wifi, HelpCircle, ImageOff, Video } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,7 @@ import { cameraService } from "@/api/services/camera.service";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useToast } from "@/hooks/use-toast";
 import { tr } from "@/lib/i18nText";
+import { LivePlayer } from "./LivePlayer";
 
 const MODULE = "AI Camera Tracking";
 const errMsg = (e: any) => e?.response?.data?.message || e?.message || "Something went wrong";
@@ -107,6 +108,7 @@ function Overview() {
   const { data, isLoading, refetch, isFetching } = useQuery({ queryKey: ["cameras-overview"], queryFn: (): Promise<any> => cameraService.getOverview(), refetchInterval: 15000 });
   const { data: list } = useQuery({ queryKey: ["cameras"], queryFn: (): Promise<any> => cameraService.getCameras(), refetchInterval: 15000 });
   const cams: Camera[] = (list?.data || []).filter((c: Camera) => c.enabled);
+  const [live, setLive] = useState<Camera | null>(null);
 
   const stats = [
     { label: "Total Cameras", value: data?.total, cls: "text-slate-900" },
@@ -155,12 +157,17 @@ function Overview() {
                     <StatusBadge cam={c} />
                   </div>
                   {c.status === "offline" && c.last_error && <p className="px-1 text-xs text-red-600">{c.last_error}</p>}
+                  <Button size="sm" variant="outline" className="w-full" onClick={() => setLive(c)} disabled={c.status === "offline"}>
+                    <Video className="mr-1 h-4 w-4" /> {tr("Watch live")}
+                  </Button>
                 </div>
               ))}
             </div>
           )}
         </CardContent>
       </Card>
+
+      <LivePlayer cam={live} onClose={() => setLive(null)} />
 
       <Card>
         <CardHeader><CardTitle className="text-base">{tr("Camera health")}</CardTitle></CardHeader>
@@ -401,6 +408,7 @@ function CameraSettings() {
   const canDelete = isAdmin || can(MODULE, "Delete");
   const [editing, setEditing] = useState<Camera | "new" | null>(null);
   const [testing, setTesting] = useState<string | null>(null);
+  const [live, setLive] = useState<Camera | null>(null);
   const { data, isLoading } = useQuery({ queryKey: ["cameras"], queryFn: (): Promise<any> => cameraService.getCameras(), refetchInterval: testing ? 3000 : 15000 });
   const cams: Camera[] = data?.data || [];
 
@@ -494,6 +502,10 @@ function CameraSettings() {
                     <td className="py-2 text-xs">{when(c.last_checked_at)}</td>
                     <td className="py-2">
                       <div className="flex justify-end gap-1">
+                        <Button size="sm" variant="outline" onClick={() => setLive(c)} disabled={!c.enabled} title={tr("Watch live")}>
+                          <Video className="h-4 w-4" />
+                          <span className="ml-1 hidden lg:inline">{tr("Live")}</span>
+                        </Button>
                         {canEdit && (
                           <Button size="sm" variant="outline" onClick={() => test.mutate(c._id)} disabled={!c.enabled || testing === c._id} title={tr("Test Connection")}>
                             {testing === c._id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Cctv className="h-4 w-4" />}
@@ -517,6 +529,7 @@ function CameraSettings() {
         </CardContent>
       </Card>
       <CameraDialog cam={editing} onClose={() => setEditing(null)} />
+      <LivePlayer cam={live} onClose={() => setLive(null)} />
     </div>
   );
 }
@@ -530,7 +543,7 @@ export default function CameraTracking({ view }: { view: "overview" | "cameras" 
             <Cctv className="h-5 w-5 text-primary" /> {view === "overview" ? tr("Tracking Overview") : tr("Camera Settings")}
           </h1>
           <p className="text-sm text-muted-foreground">
-            {tr("AI Camera Tracking — basic setup: cameras, connection status and latest pictures. Live video and AI detection come in the next phases.")}
+            {tr("AI Camera Tracking — cameras, connection status, latest pictures and live video. AI detection comes in the next phases.")}
           </p>
         </div>
         {view === "overview" ? <Overview /> : <CameraSettings />}
