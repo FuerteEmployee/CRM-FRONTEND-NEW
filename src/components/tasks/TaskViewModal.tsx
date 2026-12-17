@@ -126,6 +126,18 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
     // Record deleted or not readable: still say what it was linked to, without a link.
     return name ? { ...kind, name } : { label: kind.label, name: tr("(not found)"), path: "" };
   })();
+  // "Every 1 Week · next 24 Dec · 2 / 5 done" for a repeating task; copies say where they came from.
+  const repeatText = (() => {
+    if (task?.recurring_from) return tr("Created by a recurring task");
+    if (!task?.repeat_every || task.repeat_every === "none") return "";
+    const presets: Record<string, string> = { "1_week": "1 Week", "2_weeks": "2 Weeks", "1_month": "1 Month", "2_months": "2 Months", "3_months": "3 Months", "6_months": "6 Months", "1_year": "1 Year" };
+    const units: Record<string, string> = { day: "Day(s)", week: "Week(s)", month: "Month(s)", year: "Year(s)" };
+    const every = task.repeat_every === "custom" ? `${task.repeat_every_custom || 1} ${tr(units[task.repeat_type_custom] || "Day(s)")}` : tr(presets[task.repeat_every] || task.repeat_every);
+    const parts = [`${tr("Every")} ${every}`];
+    if (task.next_recurring_date) parts.push(`${tr("next")} ${new Date(task.next_recurring_date).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" })}`);
+    parts.push(Number(task.cycles) > 0 ? `${task.total_cycles || 0} / ${task.cycles} ${tr("done")}` : tr("no end"));
+    return parts.join(" · ");
+  })();
   const isPilot = isTrinetraPilotUser(user?.email);
   // Branch is sourced from the HRMS module — only show it when the
   // tenant's plan actually includes HRMS, even for a pilot-flagged user.
@@ -856,6 +868,13 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
                         related.name
                       )}
                     </span>
+                  </div>
+                )}
+                {repeatText && (
+                  <div className="flex items-center gap-3" data-testid="task-repeat">
+                    <div className="w-6 flex justify-center"><div className="h-4 w-4 text-slate-400">🔁</div></div>
+                    <span className="text-slate-500 font-medium w-24">{tr("Repeat:")}</span>
+                    <span className="font-bold text-slate-800">{repeatText}</span>
                   </div>
                 )}
                 <div className="flex items-center gap-3">
