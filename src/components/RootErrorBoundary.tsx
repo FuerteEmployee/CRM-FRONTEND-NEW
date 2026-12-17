@@ -114,6 +114,10 @@ export class RootErrorBoundary extends Component<Props, State> {
           >
             {message}
           </code>
+          {/* Which page broke: production component names are minified, the path is not. */}
+          <small data-testid="root-error-page" style={{ color: "#888", fontSize: 11 }}>
+            {tr("Page")}: {typeof window !== "undefined" ? window.location.pathname : ""}
+          </small>
           <button
             onClick={this.handleReload}
             style={{
