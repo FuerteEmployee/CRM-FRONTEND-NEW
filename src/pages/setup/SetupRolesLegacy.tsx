@@ -156,6 +156,7 @@ const FEATURES_CONFIG = [
   { name: "Goals", caps: ["View(Global)", "Create", "Edit", "Delete"] },
   { name: "WhatsApp", caps: ["View(Global)", "Create", "Edit", "Delete"] },
   { name: "Social Media", caps: ["View(Global)", "Edit"] },
+  { name: "AI Camera Tracking", caps: ["View(Global)", "Create", "Edit", "Delete"] },
   { name: "Marketing Spend", caps: ["View(Global)", "Create", "Edit", "Delete"] },
   { name: "HRMS Staff Directory", caps: ["View(Global)", "Create", "Edit", "Delete"] },
   { name: "HRMS Attendance", caps: ["View(Global)", "Create", "Edit", "Delete"] },

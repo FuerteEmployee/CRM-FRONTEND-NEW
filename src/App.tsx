@@ -69,6 +69,7 @@ import CallingAgent from "./pages/CallingAgent";
 import WebsiteForms from "./pages/WebsiteForms";
 import WhatsAppMarketing from "./pages/WhatsAppMarketing";
 import SocialOverview from "./pages/social/SocialOverview";
+import CameraTracking from "./pages/camera/CameraTracking";
 import SocialAccounts from "./pages/social/SocialAccounts";
 import SocialPosts from "./pages/social/SocialPosts";
 import SocialComments from "./pages/social/SocialComments";
@@ -334,6 +335,9 @@ const renderCommonRoutes = (Wrapper: React.FC<{ children: React.ReactNode }>) =>
     <Route path="social/employee-activities" element={<Wrapper><SocialEmployeeActivities /></Wrapper>} />
     <Route path="social/activity-history" element={<Wrapper><SocialActivityHistory /></Wrapper>} />
     <Route path="social/sync" element={<Wrapper><SocialSyncManagement /></Wrapper>} />
+    <Route path="camera-tracking" element={<Navigate to="overview" replace />} />
+    <Route path="camera-tracking/overview" element={<Wrapper><CameraTracking view="overview" /></Wrapper>} />
+    <Route path="camera-tracking/cameras" element={<Wrapper><CameraTracking view="cameras" /></Wrapper>} />
     <Route path="subscriptions" element={<Wrapper><Subscriptions /></Wrapper>} />
     <Route path="subscriptions/create" element={<Wrapper><SubscriptionCreate /></Wrapper>} />
     <Route path="subscriptions/create/:clientId" element={<Wrapper><SubscriptionCreate /></Wrapper>} />

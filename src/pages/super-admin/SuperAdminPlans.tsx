@@ -56,6 +56,7 @@ interface SaasPlan {
     website_forms: boolean;
     whatsapp: boolean;
     social_media: boolean;
+    camera_tracking: boolean;
   };
 }
 
@@ -86,6 +87,7 @@ const MODULE_META: { key: keyof SaasPlan["module_access"]; label: string; icon: 
   { key: "website_forms",    label: "Website Forms",      icon: FormInput,      color: "text-cyan-600" },
   { key: "whatsapp",         label: "WhatsApp Marketing", icon: MessageCircle,  color: "text-green-600" },
   { key: "social_media",     label: "Social Media",       icon: Globe,          color: "text-indigo-500" },
+  { key: "camera_tracking",  label: "AI Camera Tracking", icon: Globe,          color: "text-sky-500" },
 ];
 
 const BANNER_PRESETS = [
@@ -109,7 +111,7 @@ const DEFAULT_PLAN: Partial<SaasPlan> = {
     chat: true, meetings: true, subscriptions: true, expenses: true, estimates: true,
     proposals: true, estimate_request: true, knowledge_base: true, reports: true,
     time_tracking: true, goals: true, announcements: true, calendar: true, bookmarks: true,
-    hrms: true, sales: true, utility: true, website_forms: true, whatsapp: true, social_media: true,
+    hrms: true, sales: true, utility: true, website_forms: true, whatsapp: true, social_media: true, camera_tracking: true,
   },
 };
 
