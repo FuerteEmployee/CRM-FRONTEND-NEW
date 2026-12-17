@@ -157,9 +157,11 @@ function Overview() {
                     <StatusBadge cam={c} />
                   </div>
                   {c.status === "offline" && c.last_error && <p className="px-1 text-xs text-red-600">{c.last_error}</p>}
-                  <Button size="sm" variant="outline" className="w-full" onClick={() => setLive(c)} disabled={c.status === "offline"}>
-                    <Video className="mr-1 h-4 w-4" /> {tr("Watch live")}
-                  </Button>
+                  {list?.live_enabled && (
+                    <Button size="sm" variant="outline" className="w-full" onClick={() => setLive(c)} disabled={c.status === "offline"}>
+                      <Video className="mr-1 h-4 w-4" /> {tr("Watch live")}
+                    </Button>
+                  )}
                 </div>
               ))}
             </div>
@@ -502,10 +504,12 @@ function CameraSettings() {
                     <td className="py-2 text-xs">{when(c.last_checked_at)}</td>
                     <td className="py-2">
                       <div className="flex justify-end gap-1">
-                        <Button size="sm" variant="outline" onClick={() => setLive(c)} disabled={!c.enabled} title={tr("Watch live")}>
-                          <Video className="h-4 w-4" />
-                          <span className="ml-1 hidden lg:inline">{tr("Live")}</span>
-                        </Button>
+                        {data?.live_enabled && (
+                          <Button size="sm" variant="outline" onClick={() => setLive(c)} disabled={!c.enabled} title={tr("Watch live")}>
+                            <Video className="h-4 w-4" />
+                            <span className="ml-1 hidden lg:inline">{tr("Live")}</span>
+                          </Button>
+                        )}
                         {canEdit && (
                           <Button size="sm" variant="outline" onClick={() => test.mutate(c._id)} disabled={!c.enabled || testing === c._id} title={tr("Test Connection")}>
                             {testing === c._id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Cctv className="h-4 w-4" />}
@@ -543,7 +547,7 @@ export default function CameraTracking({ view }: { view: "overview" | "cameras" 
             <Cctv className="h-5 w-5 text-primary" /> {view === "overview" ? tr("Tracking Overview") : tr("Camera Settings")}
           </h1>
           <p className="text-sm text-muted-foreground">
-            {tr("AI Camera Tracking — cameras, connection status, latest pictures and live video. AI detection comes in the next phases.")}
+            {tr("AI Camera Tracking — cameras, connection status and latest pictures. AI detection comes in the next phases.")}
           </p>
         </div>
         {view === "overview" ? <Overview /> : <CameraSettings />}

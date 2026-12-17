@@ -26,6 +26,7 @@ vi.mock("@/api/services/camera.service", () => ({
 }));
 
 import CameraTracking from "@/pages/camera/CameraTracking";
+import { cameraService } from "@/api/services/camera.service";
 
 const show = (view: "overview" | "cameras") =>
   render(
@@ -61,5 +62,15 @@ describe("AI Camera Tracking", () => {
     show("overview");
     expect(await screen.findByText("Total Cameras")).toBeInTheDocument();
     expect(await screen.findByText("No picture yet")).toBeInTheDocument();
+  });
+
+  it("Watch live is hidden until live video is set up on the server", async () => {
+    show("overview");
+    expect(await screen.findByText("Entry Gate")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Watch live/ })).toBeNull();
+    cleanup();
+    (cameraService.getCameras as any).mockResolvedValueOnce({ data: [{ ...cam, status: "online" }], live_enabled: true, agents: 1, agent_online: true });
+    show("overview");
+    expect(await screen.findByRole("button", { name: /Watch live/ })).toBeInTheDocument();
   });
 });
