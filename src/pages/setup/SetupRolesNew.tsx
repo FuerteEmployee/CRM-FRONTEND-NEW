@@ -60,6 +60,7 @@ const newRolePermissions = (): Record<string, string[]> => ({ "Dashboard Notific
 const FEATURES_CONFIG = [
   { name: "Bulk PDF Export", caps: ["View(Global)"] },
   { name: "Dashboard Notifications", caps: ["View(Global)"] },
+  { name: "Dashboard Team Activity", caps: ["View(Global)"] },
   { name: "Chat", caps: ["View(Global)"] },
   { name: "Meetings", caps: ["View(Global)", "Create", "Edit", "Delete"] },
   { name: "Credentials", caps: ["View (Own)", "Create", "Edit", "Delete", "View Password"] },
@@ -196,6 +197,7 @@ const FEATURES_CONFIG = [
 // up, just under the "Other" catch-all group instead of disappearing.
 const FEATURE_GROUP_META: Record<string, { group: string; emoji: string }> = {
   "Dashboard Notifications": { group: "Workspace", emoji: "🔔" },
+  "Dashboard Team Activity": { group: "Workspace", emoji: "👥" },
   "Chat": { group: "Workspace", emoji: "🏠" },
   "Meetings": { group: "Workspace", emoji: "🏠" },
   "Credentials": { group: "Workspace", emoji: "🔑" },
