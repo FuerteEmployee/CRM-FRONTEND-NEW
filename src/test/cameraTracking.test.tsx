@@ -24,6 +24,7 @@ vi.mock("@/api/services/camera.service", () => ({
     getSnapshotUrl: vi.fn().mockResolvedValue(null),
     getZones: vi.fn().mockResolvedValue({ data: [] }),
     createZone: vi.fn().mockResolvedValue({}),
+    updateZone: vi.fn().mockResolvedValue({}),
     deleteZone: vi.fn().mockResolvedValue({}),
   },
 }));
@@ -140,5 +141,20 @@ describe("AI Camera Tracking", () => {
     fireEvent.click(screen.getByRole("button", { name: /Save zone/ }));
     await waitFor(() => expect(cameraService.createZone).toHaveBeenCalled());
     expect((cameraService.createZone as any).mock.calls[0]).toEqual(["c1", { name: "Desk 1", kind: "desk", staff_id: null, points: [[0.1, 0.1], [0.5, 0.1], [0.5, 0.6], [0.1, 0.6]] }]);
+  });
+
+  it("edits an existing zone: rename and assign staff", async () => {
+    (cameraService.getSnapshotUrl as any).mockResolvedValueOnce({ url: "blob:e", takenAt: null });
+    (cameraService.getZones as any).mockResolvedValue({
+      data: [{ _id: "z9", camera_id: "c1", name: "Desk A", kind: "desk", points: [[0.1, 0.1], [0.4, 0.1], [0.4, 0.5], [0.1, 0.5]], staff_id: null, occupied_now: false, people_now: 0, occupied_sec: 0 }],
+    });
+    show("cameras");
+    fireEvent.click(await screen.findByTitle("Zones"));
+    fireEvent.click(await screen.findByTestId("zone-item"));
+    expect(await screen.findByText("Edit zone")).toBeInTheDocument();
+    fireEvent.change(screen.getByDisplayValue("Desk A"), { target: { value: "Desk - Ramesh" } });
+    fireEvent.click(screen.getByRole("button", { name: /^Save$/ }));
+    await waitFor(() => expect(cameraService.updateZone).toHaveBeenCalledWith("z9", { name: "Desk - Ramesh", kind: "desk", staff_id: null }));
+    (cameraService.getZones as any).mockResolvedValue({ data: [] });
   });
 });
