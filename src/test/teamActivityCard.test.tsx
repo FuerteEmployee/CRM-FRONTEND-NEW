@@ -7,8 +7,13 @@ import { MemoryRouter } from "react-router-dom";
 
 const teamActivity = vi.fn();
 const teamMemberActivity = vi.fn();
+const teamMemberMore = vi.fn();
 vi.mock("@/api/services/utility.service", () => ({
-  utilityService: { teamActivity: () => teamActivity(), teamMemberActivity: (...a: any[]) => teamMemberActivity(...a) },
+  utilityService: {
+    teamActivity: () => teamActivity(),
+    teamMemberActivity: (...a: any[]) => teamMemberActivity(...a),
+    teamMemberMore: (...a: any[]) => teamMemberMore(...a),
+  },
 }));
 vi.mock("@/context/PermissionContext", () => ({ usePermissionContext: () => ({ canView: () => true }) }));
 vi.mock("@/components/reports/StaffWorkReportDialog", () => ({ StaffWorkReportDialog: () => null }));
@@ -91,5 +96,39 @@ describe("TeamActivityCard", () => {
     expect(teamMemberActivity).toHaveBeenLastCalledWith("Asha", { period: "today" });
     fireEvent.click(within(panel).getByRole("button", { name: "Yesterday" }));
     expect(teamMemberActivity).toHaveBeenLastCalledWith("Asha", { period: "yesterday" });
+    // Leads / Chat / Browser are not loaded until one of those tabs is opened
+    expect(teamMemberMore).not.toHaveBeenCalled();
+  });
+
+  it("Leads, Chat and Browser tabs load on demand", async () => {
+    teamMemberActivity.mockResolvedValue({
+      range: { start: new Date().toISOString(), end: new Date().toISOString() },
+      summary: { workedSeconds: 0, breakSeconds: 0, taskSeconds: 0, firstStart: null, tasksDone: 0, openTasks: 0, overdueTasks: 0 },
+      timeline: [], tasks: { done: [], open: [] }, time: { sessions: [], tasks: [] },
+    });
+    teamMemberMore.mockResolvedValue({
+      leads: {
+        assignedTotal: 5,
+        created: [{ id: "l1", name: "Mehta", company: "Mehta Ent", status: "Contacted", color: null, dateadded: new Date().toISOString(), lastcontact: null }],
+        contacted: [], actions: [],
+      },
+      chat: { sent: 12, received: 7, conversations: 3 },
+      browser: { totalSeconds: 2400, domains: [{ domain: "github.com", seconds: 1800, visits: 4, last: null }, { domain: "youtube.com", seconds: 600, visits: 2, last: null }] },
+    });
+    renderCard();
+    fireEvent.click((await screen.findAllByTestId("team-member"))[0]);
+    const panel = await screen.findByTestId("team-member-panel");
+    const openTab = async (name: string) => {
+      const t = await within(panel).findByRole("tab", { name });
+      fireEvent.mouseDown(t);
+      fireEvent.click(t);
+    };
+    await openTab("Leads");
+    expect(await within(panel).findAllByTestId("lead-row")).toHaveLength(1);
+    expect(teamMemberMore).toHaveBeenCalledWith("Asha", { period: "today" });
+    await openTab("Chat");
+    expect(await within(panel).findByText("12")).toBeTruthy();
+    await openTab("Browser");
+    expect(await within(panel).findAllByTestId("domain-row")).toHaveLength(2);
   });
 });

@@ -1,10 +1,12 @@
 // Side panel opened from the Dashboard "Team Activity" card: one staff
-// member's activity timeline, tasks and time for a chosen period.
-// Data: GET /work/team-activity/:staffId (same permission as the card).
+// member's activity timeline, tasks, time, leads, chat counts and browser use
+// for a chosen period. Data: GET /work/team-activity/:staffId and, when the
+// Leads / Chat / Browser tab is opened, /:staffId/more (same permission as the card).
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   PlayCircle, PauseCircle, LogIn, LogOut, CheckCircle2, Timer, Coffee, FileText, AlertTriangle, ListTodo, BarChart3,
+  UserPlus, PhoneCall, MessageSquare, Globe,
 } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -33,6 +35,14 @@ interface MemberActivity {
     tasks: { taskId: string; task: string; project: string | null; seconds: number; entries: number }[];
   };
 }
+
+interface LeadRow { id: string; name: string; company: string; status: string; color: string | null; dateadded: string | null; lastcontact: string | null }
+interface MemberMore {
+  leads: { assignedTotal: number; created: LeadRow[]; contacted: LeadRow[]; actions: { at: string; text: string }[] };
+  chat: { sent: number; received: number; conversations: number };
+  browser: { totalSeconds: number; domains: { domain: string; seconds: number; visits: number; last: string | null }[] };
+}
+const MORE_TABS = new Set(["leads", "chat", "browser"]);
 
 const PERIODS: { key: Period; label: string }[] = [
   { key: "today", label: "Today" },
@@ -72,6 +82,7 @@ export function TeamMemberPanel({ member, base, onClose }: { member: TeamMember;
   const [from, setFrom] = useState(ymd(new Date()));
   const [to, setTo] = useState(ymd(new Date()));
   const [reportOpen, setReportOpen] = useState(false);
+  const [tab, setTab] = useState("activity");
 
   const params = period === "custom" ? { period, fromDate: from, toDate: to } : { period };
   const { data, isLoading, isError } = useQuery<MemberActivity>({
@@ -79,6 +90,15 @@ export function TeamMemberPanel({ member, base, onClose }: { member: TeamMember;
     queryFn: async () => (await utilityService.teamMemberActivity(member.staffId, params)) as MemberActivity,
     refetchInterval: period === "today" ? 30_000 : false,
   });
+  // Leads / Chat / Browser load only once one of those tabs is opened.
+  const more = useQuery<MemberMore>({
+    queryKey: ["team-member-more", member.staffId, params],
+    queryFn: async () => (await utilityService.teamMemberMore(member.staffId, params)) as MemberMore,
+    enabled: MORE_TABS.has(tab),
+    refetchInterval: period === "today" && MORE_TABS.has(tab) ? 30_000 : false,
+  });
+  const m = more.data;
+  const maxDomain = Math.max(1, ...(m?.browser.domains || []).map((d) => d.seconds));
 
   // Show the date next to times when the period covers more than one day.
   const multiDay = !!data && new Date(data.range.end).getTime() - new Date(data.range.start).getTime() > 864e5;
@@ -139,11 +159,14 @@ export function TeamMemberPanel({ member, base, onClose }: { member: TeamMember;
               <Stat label={tr("Overdue")} value={s!.overdueTasks} tone={s!.overdueTasks ? "text-destructive" : undefined} />
             </div>
 
-            <Tabs defaultValue="activity" className="mt-4">
-              <TabsList className="grid w-full grid-cols-3">
-                <TabsTrigger value="activity">{tr("Activity")}</TabsTrigger>
-                <TabsTrigger value="tasks">{tr("Tasks")}</TabsTrigger>
-                <TabsTrigger value="time">{tr("Time")}</TabsTrigger>
+            <Tabs value={tab} onValueChange={setTab} className="mt-4">
+              <TabsList className="grid h-auto w-full grid-cols-3 sm:grid-cols-6">
+                <TabsTrigger value="activity" className="text-xs">{tr("Activity")}</TabsTrigger>
+                <TabsTrigger value="tasks" className="text-xs">{tr("Tasks")}</TabsTrigger>
+                <TabsTrigger value="time" className="text-xs">{tr("Time")}</TabsTrigger>
+                <TabsTrigger value="leads" className="text-xs">{tr("Leads")}</TabsTrigger>
+                <TabsTrigger value="chat" className="text-xs">{tr("Chat")}</TabsTrigger>
+                <TabsTrigger value="browser" className="text-xs">{tr("Browser")}</TabsTrigger>
               </TabsList>
 
               {/* Activity timeline, newest first */}
@@ -272,6 +295,111 @@ export function TeamMemberPanel({ member, base, onClose }: { member: TeamMember;
                     </ul>
                   )}
                 </section>
+              </TabsContent>
+              {/* Leads / Chat / Browser (loaded on demand) */}
+              {MORE_TABS.has(tab) && (more.isLoading ? (
+                <Empty text={tr("Loading...")} />
+              ) : more.isError || !m ? (
+                <p className="py-8 text-center text-sm text-destructive">{tr("Could not load this tab.")}</p>
+              ) : null)}
+
+              <TabsContent value="leads" className="space-y-4">
+                {m && (
+                  <>
+                    <div className="grid grid-cols-3 gap-2">
+                      <Stat label={tr("Assigned (all)")} value={m.leads.assignedTotal} />
+                      <Stat label={tr("New leads")} value={m.leads.created.length} tone="text-emerald-600" />
+                      <Stat label={tr("Contacted")} value={m.leads.contacted.length} tone="text-blue-600" />
+                    </div>
+                    {[
+                      { key: "created", title: "New leads added", icon: UserPlus, rows: m.leads.created, at: (l: LeadRow) => l.dateadded },
+                      { key: "contacted", title: "Leads contacted", icon: PhoneCall, rows: m.leads.contacted, at: (l: LeadRow) => l.lastcontact },
+                    ].map((g) => (
+                      <section key={g.key}>
+                        <h4 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase text-muted-foreground">
+                          <g.icon className="h-3.5 w-3.5" /> {tr(g.title)} ({g.rows.length})
+                        </h4>
+                        {g.rows.length === 0 ? (
+                          <Empty text={tr("None in this period.")} />
+                        ) : (
+                          <ul className="space-y-1.5">
+                            {g.rows.map((l) => (
+                              <li key={l.id} className="flex items-center justify-between gap-2 rounded-lg border border-border/70 px-3 py-2" data-testid="lead-row">
+                                <div className="min-w-0">
+                                  <p className="truncate text-sm font-medium">{l.name}</p>
+                                  {l.company && l.company !== l.name && <p className="truncate text-[11px] text-muted-foreground">{l.company}</p>}
+                                </div>
+                                <div className="flex shrink-0 items-center gap-2">
+                                  {l.status && (
+                                    <Badge variant="outline" className="text-[10px]" style={l.color ? { borderColor: l.color, color: l.color } : undefined}>
+                                      {l.status}
+                                    </Badge>
+                                  )}
+                                  {g.at(l) && <span className="text-[11px] text-muted-foreground">{when(g.at(l)!)}</span>}
+                                </div>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </section>
+                    ))}
+                    {m.leads.actions.length > 0 && (
+                      <section>
+                        <h4 className="mb-2 text-xs font-semibold uppercase text-muted-foreground">{tr("Lead actions")} ({m.leads.actions.length})</h4>
+                        <ul className="space-y-1 text-sm">
+                          {m.leads.actions.map((a, i) => (
+                            <li key={i} className="flex gap-2">
+                              <span className="w-14 shrink-0 text-[11px] text-muted-foreground">{when(a.at)}</span>
+                              <span>{a.text}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    )}
+                  </>
+                )}
+              </TabsContent>
+
+              <TabsContent value="chat">
+                {m && (
+                  <>
+                    <div className="grid grid-cols-3 gap-2">
+                      <Stat label={tr("Messages sent")} value={m.chat.sent} tone="text-blue-600" />
+                      <Stat label={tr("Received")} value={m.chat.received} />
+                      <Stat label={tr("Chats")} value={m.chat.conversations} />
+                    </div>
+                    <p className="mt-4 flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <MessageSquare className="h-3.5 w-3.5" /> {tr("Only counts are shown. Message text stays private.")}
+                    </p>
+                  </>
+                )}
+              </TabsContent>
+
+              <TabsContent value="browser">
+                {m && (m.browser.domains.length === 0 ? (
+                  <Empty text={tr("No browser data in this period (the CRM browser extension may not be installed).")} />
+                ) : (
+                  <>
+                    <p className="mb-3 flex items-center gap-1.5 text-sm">
+                      <Globe className="h-4 w-4 text-primary" /> {tr("Active browser time")}: <span className="font-semibold">{formatDuration(m.browser.totalSeconds)}</span>
+                    </p>
+                    <ul className="space-y-2">
+                      {m.browser.domains.map((d) => (
+                        <li key={d.domain} data-testid="domain-row">
+                          <div className="flex items-center justify-between gap-2 text-sm">
+                            <span className="truncate">{d.domain}</span>
+                            <span className="shrink-0 text-xs text-muted-foreground">
+                              <span className="font-medium text-foreground">{formatDuration(d.seconds)}</span> · {d.visits} {tr("visits")}
+                            </span>
+                          </div>
+                          <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                            <div className="h-1.5 rounded-full bg-primary" style={{ width: `${Math.round((d.seconds / maxDomain) * 100)}%` }} />
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                ))}
               </TabsContent>
             </Tabs>
           </>
