@@ -6,10 +6,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 
 const teamActivity = vi.fn();
-vi.mock("@/api/services/utility.service", () => ({ utilityService: { teamActivity: () => teamActivity() } }));
-vi.mock("@/components/reports/StaffWorkReportDialog", () => ({
-  StaffWorkReportDialog: ({ open, staffName }: any) => (open ? <div data-testid="report">{staffName}</div> : null),
+const teamMemberActivity = vi.fn();
+vi.mock("@/api/services/utility.service", () => ({
+  utilityService: { teamActivity: () => teamActivity(), teamMemberActivity: (...a: any[]) => teamMemberActivity(...a) },
 }));
+vi.mock("@/context/PermissionContext", () => ({ usePermissionContext: () => ({ canView: () => true }) }));
+vi.mock("@/components/reports/StaffWorkReportDialog", () => ({ StaffWorkReportDialog: () => null }));
 
 import { TeamActivityCard } from "@/components/dashboard/TeamActivityCard";
 
@@ -65,10 +67,29 @@ describe("TeamActivityCard", () => {
     expect(within(left[0]).getByText("Zara")).toBeTruthy();
   });
 
-  it("opens the staff report when a member is clicked", async () => {
+  it("opens the side panel with activity, tasks and time; period buttons reload", async () => {
+    const now = Date.now();
+    teamMemberActivity.mockResolvedValue({
+      range: { start: new Date(now - 3600e3).toISOString(), end: new Date(now).toISOString() },
+      summary: { workedSeconds: 3600, breakSeconds: 600, taskSeconds: 1800, firstStart: null, tasksDone: 1, openTasks: 1, overdueTasks: 1 },
+      timeline: [
+        { at: new Date(now - 60e3).toISOString(), type: "task_done", text: "Completed task", task: "Done one" },
+        { at: new Date(now - 120e3).toISOString(), type: "check_in", text: "Started work" },
+      ],
+      tasks: {
+        done: [{ id: "d", name: "Done one", statusLabel: "Complete", duedate: null, datefinished: new Date(now).toISOString(), overdue: false, project: null }],
+        open: [{ id: "o", name: "Late one", statusLabel: "Not Started", duedate: new Date(now - 864e5 * 3).toISOString(), overdue: true, project: "CRM" }],
+      },
+      time: { sessions: [], tasks: [{ taskId: "t", task: "Fix invoice PDF", project: null, seconds: 1800, entries: 1 }] },
+    });
     renderCard();
     const cards = await screen.findAllByTestId("team-member");
     fireEvent.click(cards[0]);
-    expect(screen.getByTestId("report").textContent).toBe("Asha");
+    const panel = await screen.findByTestId("team-member-panel");
+    expect(await within(panel).findAllByTestId("timeline-item")).toHaveLength(2);
+    expect(within(panel).getByText("Done one")).toBeTruthy();
+    expect(teamMemberActivity).toHaveBeenLastCalledWith("Asha", { period: "today" });
+    fireEvent.click(within(panel).getByRole("button", { name: "Yesterday" }));
+    expect(teamMemberActivity).toHaveBeenLastCalledWith("Asha", { period: "yesterday" });
   });
 });

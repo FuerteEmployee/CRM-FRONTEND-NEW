@@ -77,6 +77,8 @@ export const utilityService = {
   completeMyTask: (id) => apiClient.post(`/work/tasks/${id}/complete`),
   // Dashboard "Team Activity" card (admins + "Dashboard Team Activity" permission)
   teamActivity: () => apiClient.get('/work/team-activity'),
+  teamMemberActivity: (staffId, { period = 'today', fromDate = '', toDate = '' } = {}) =>
+    apiClient.get(`/work/team-activity/${staffId}?period=${period}&fromDate=${fromDate}&toDate=${toDate}`),
 
   // Work-day timer (top bar) + server-side task timer
   workStatus: () => apiClient.get('/work/status'),

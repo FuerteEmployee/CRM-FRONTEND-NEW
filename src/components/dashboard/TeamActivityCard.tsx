@@ -1,6 +1,6 @@
 // Dashboard "Team Activity" card: every staff member's live status for today
 // (working / idle / on break / offline / not checked in), hours, current task
-// and task counts. Refreshes every 30 seconds. Shown to admins and roles with
+// and task counts. Refreshes every 30 seconds. Click a member for the side panel. Shown to admins and roles with
 // Setup > Roles > "Dashboard Team Activity". Data: GET /work/team-activity.
 import { useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { utilityService } from "@/api/services/utility.service";
-import { StaffWorkReportDialog } from "@/components/reports/StaffWorkReportDialog";
+import { TeamMemberPanel } from "./TeamMemberPanel";
 import { formatDuration } from "@/lib/duration";
 import { tr } from "@/lib/i18nText";
 import { cn } from "@/lib/utils";
@@ -230,17 +230,7 @@ export function TeamActivityCard() {
         )}
       </CardContent>
 
-      {openFor && (
-        <StaffWorkReportDialog
-          key={openFor.staffId}
-          open
-          onOpenChange={(o) => !o && setOpenFor(null)}
-          staffId={openFor.staffId}
-          staffName={openFor.name}
-          period="today"
-          base={base}
-        />
-      )}
+      {openFor && <TeamMemberPanel key={openFor.staffId} member={openFor} base={base} onClose={() => setOpenFor(null)} />}
     </Card>
   );
 }
