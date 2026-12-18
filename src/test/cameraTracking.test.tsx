@@ -35,6 +35,8 @@ const show = (view: "overview" | "cameras") =>
     </QueryClientProvider>,
   );
 
+// jsdom has no object URLs; the snapshot component frees its picture URL on unmount.
+if (!URL.revokeObjectURL) (URL as any).revokeObjectURL = () => {};
 beforeEach(() => { perm.isAdmin = true; perm.rights = []; });
 afterEach(() => cleanup());
 
@@ -62,6 +64,31 @@ describe("AI Camera Tracking", () => {
     show("overview");
     expect(await screen.findByText("Total Cameras")).toBeInTheDocument();
     expect(await screen.findByText("No picture yet")).toBeInTheDocument();
+  });
+
+  it("AI: people count, boxes on the analysed picture, 'People now' card", async () => {
+    const at = new Date().toISOString();
+    const seen = { ...cam, status: "online", has_snapshot: true, people_now: 2, people_at: at, people_boxes: [[0.1, 0.2, 0.3, 0.4, 0.9], [0.5, 0.2, 0.2, 0.5, 0.8]] };
+    (cameraService.getCameras as any).mockResolvedValueOnce({ data: [seen], agents: 1, agent_online: true });
+    (cameraService.getOverview as any).mockResolvedValueOnce({ total: 1, online: 1, offline: 0, not_checked: 0, recent_health: [], agents: 1, agent_online: true, people_now: 2, ai_cameras: 1 });
+    (cameraService.getSnapshotUrl as any).mockResolvedValueOnce({ url: "blob:x", takenAt: at });
+    show("overview");
+    expect(await screen.findByText("People now")).toBeInTheDocument();
+    expect(await screen.findByTestId("people-badge")).toHaveTextContent("2 people");
+    const boxes = await screen.findAllByTestId("person-box");
+    expect(boxes).toHaveLength(2);
+    expect(boxes[0]).toHaveStyle({ left: "10%", top: "20%", width: "30%", height: "40%" });
+  });
+
+  it("no AI: no 'People now' card and no badge; agent row shows AI on", async () => {
+    show("overview");
+    expect(await screen.findByText("Total Cameras")).toBeInTheDocument();
+    expect(screen.queryByText("People now")).toBeNull();
+    expect(screen.queryByTestId("people-badge")).toBeNull();
+    cleanup();
+    (cameraService.getAgents as any).mockResolvedValueOnce([{ _id: "a1", name: "Office agent", key_hint: "camagent_abc", online: true, revoked: false, ai_model: "yolox_tiny" }]);
+    show("cameras");
+    expect(await screen.findByTestId("agent-ai")).toHaveTextContent("AI on");
   });
 
   it("Watch live is hidden until live video is set up on the server", async () => {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Cctv, CheckCircle2, Copy, KeyRound, Loader2, Pencil, Plus, RefreshCw, Trash2, WifiOff, Wifi, HelpCircle, ImageOff, Video } from "lucide-react";
+import { Cctv, CheckCircle2, Copy, KeyRound, Loader2, Pencil, Plus, RefreshCw, Trash2, WifiOff, Wifi, HelpCircle, ImageOff, Video, Users, Sparkles } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -26,7 +26,23 @@ type Camera = {
   stream: string; rtsp_path: string; username: string; has_password: boolean; location: string; zone: string;
   enabled: boolean; status: "unknown" | "online" | "offline"; last_error: string; last_checked_at?: string;
   last_online_at?: string; has_snapshot: boolean; rtsp_preview: string; test_requested_at?: string;
+  // AI person detection (Phase 3): boxes are [x, y, w, h, score], 0..1 of the picture
+  people_now?: number | null; people_boxes?: number[][]; people_at?: string;
 };
+
+// A people count older than this is not shown (the agent analyses a picture every ~30 s).
+const PEOPLE_FRESH_MS = 3 * 60 * 1000;
+const freshPeople = (cam: Camera) =>
+  cam.status === "online" && typeof cam.people_now === "number" && !!cam.people_at && Date.now() - new Date(cam.people_at).getTime() < PEOPLE_FRESH_MS;
+
+function PeopleBadge({ cam }: { cam: Camera }) {
+  if (!freshPeople(cam)) return null;
+  return (
+    <span data-testid="people-badge" className="inline-flex items-center gap-1 rounded bg-amber-400/95 px-1.5 py-0.5 text-[11px] font-semibold text-slate-900">
+      <Users className="h-3 w-3" /> {cam.people_now} {tr("people")}
+    </span>
+  );
+}
 
 const BRANDS = [
   { value: "hikvision", label: "Hikvision" },
@@ -46,6 +62,7 @@ function StatusBadge({ cam }: { cam: Pick<Camera, "status" | "enabled"> }) {
 /** Latest picture from the office agent; refreshes every 15 s. */
 function Snapshot({ cam }: { cam: Camera }) {
   const [img, setImg] = useState<{ url: string; takenAt: string | null } | null>(null);
+  const [ratio, setRatio] = useState(16 / 9);
   useEffect(() => {
     let alive = true;
     let current: string | null = null;
@@ -66,16 +83,41 @@ function Snapshot({ cam }: { cam: Camera }) {
     };
   }, [cam._id, cam.has_snapshot]);
 
+  // Draw the AI boxes only on the picture they were found in.
+  const showBoxes =
+    freshPeople(cam) && !!img?.takenAt && Math.abs(new Date(img.takenAt).getTime() - new Date(cam.people_at as string).getTime()) < 5000;
+
   return (
     <div className="relative aspect-video w-full overflow-hidden rounded-md bg-slate-900">
       {img ? (
-        <img src={img.url} alt={cam.name} className="h-full w-full object-cover" />
+        // Box positions are fractions of the picture, so the frame takes the picture's own shape.
+        <div className="relative mx-auto h-full max-w-full" style={{ aspectRatio: ratio }}>
+          <img
+            src={img.url}
+            alt={cam.name}
+            className="h-full w-full object-fill"
+            onLoad={(e) => {
+              const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
+              if (w && h) setRatio(w / h);
+            }}
+          />
+          {showBoxes &&
+            (cam.people_boxes || []).map((b, i) => (
+              <div
+                key={i}
+                data-testid="person-box"
+                className="pointer-events-none absolute rounded-sm border-2 border-amber-400"
+                style={{ left: `${b[0] * 100}%`, top: `${b[1] * 100}%`, width: `${b[2] * 100}%`, height: `${b[3] * 100}%` }}
+              />
+            ))}
+        </div>
       ) : (
         <div className="flex h-full flex-col items-center justify-center gap-1 text-xs text-slate-400">
           <ImageOff className="h-6 w-6" />
           {tr("No picture yet")}
         </div>
       )}
+      <span className="absolute left-1 top-1"><PeopleBadge cam={cam} /></span>
       {img?.takenAt && (
         <span className="absolute bottom-1 right-1 rounded bg-black/60 px-1.5 py-0.5 text-[10px] text-white">
           {new Date(img.takenAt).toLocaleTimeString()}
@@ -115,12 +157,14 @@ function Overview() {
     { label: "Online", value: data?.online, cls: "text-emerald-600" },
     { label: "Offline", value: data?.offline, cls: "text-red-600" },
     { label: "Not checked", value: data?.not_checked, cls: "text-slate-500" },
+    // Phase 3 AI: only when the agent analyses pictures
+    ...(data?.people_now !== null && data?.people_now !== undefined ? [{ label: "People now", value: data.people_now, cls: "text-amber-600" }] : []),
   ];
 
   return (
     <div className="space-y-4">
       {data && <AgentBanner online={data.agent_online} lastSeen={data.agent_last_seen_at} agents={data.agents} />}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className={`grid grid-cols-2 gap-3 ${stats.length > 4 ? "md:grid-cols-5" : "md:grid-cols-4"}`}>
         {stats.map((s) => (
           <Card key={s.label}>
             <CardContent className="p-4">
@@ -369,7 +413,14 @@ function AgentPanel() {
               {a.revoked ? (
                 <Badge variant="outline">{tr("Revoked")}</Badge>
               ) : a.online ? (
-                <Badge className="bg-emerald-600 hover:bg-emerald-600">{tr("Running")}</Badge>
+                <>
+                  <Badge className="bg-emerald-600 hover:bg-emerald-600">{tr("Running")}</Badge>
+                  {a.ai_model && (
+                    <Badge data-testid="agent-ai" variant="outline" className="ml-1 gap-1 border-amber-400 text-amber-700">
+                      <Sparkles className="h-3 w-3" /> {tr("AI on")}
+                    </Badge>
+                  )}
+                </>
               ) : (
                 <Badge variant="secondary">{tr("Not running")}</Badge>
               )}
