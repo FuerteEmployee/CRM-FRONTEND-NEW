@@ -15,6 +15,12 @@ export const cameraService = {
   startLive: (id) => apiClient.post(`/cameras/${id}/live`, {}),
   stopLive: (id) => apiClient.post(`/cameras/${id}/live/stop`, {}),
 
+  // Zones (Phase 4)
+  getZones: (params = {}) => apiClient.get("/cameras/zones", { params }),
+  createZone: (cameraId, data) => apiClient.post(`/cameras/${cameraId}/zones`, data),
+  updateZone: (id, data) => apiClient.put(`/cameras/zones/${id}`, data),
+  deleteZone: (id) => apiClient.delete(`/cameras/zones/${id}`),
+
   getAgents: () => apiClient.get("/cameras/agents"),
   createAgent: (name) => apiClient.post("/cameras/agents", { name }),
   revokeAgent: (id) => apiClient.delete(`/cameras/agents/${id}`),

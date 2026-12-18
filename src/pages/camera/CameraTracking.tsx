@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Cctv, CheckCircle2, Copy, KeyRound, Loader2, Pencil, Plus, RefreshCw, Trash2, WifiOff, Wifi, HelpCircle, ImageOff, Video, Users, Sparkles } from "lucide-react";
+import { Cctv, CheckCircle2, Copy, KeyRound, Loader2, Pencil, Plus, RefreshCw, Trash2, WifiOff, Wifi, HelpCircle, ImageOff, Video, Users, Sparkles, MapPin } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { useToast } from "@/hooks/use-toast";
 import { tr } from "@/lib/i18nText";
 import { LivePlayer } from "./LivePlayer";
+import { ZoneEditor, ZonesToday } from "./Zones";
 
 const MODULE = "AI Camera Tracking";
 const errMsg = (e: any) => e?.response?.data?.message || e?.message || "Something went wrong";
@@ -214,6 +215,8 @@ function Overview() {
       </Card>
 
       <LivePlayer cam={live} onClose={() => setLive(null)} />
+
+      <ZonesToday />
 
       <Card>
         <CardHeader><CardTitle className="text-base">{tr("Camera health")}</CardTitle></CardHeader>
@@ -462,6 +465,7 @@ function CameraSettings() {
   const [editing, setEditing] = useState<Camera | "new" | null>(null);
   const [testing, setTesting] = useState<string | null>(null);
   const [live, setLive] = useState<Camera | null>(null);
+  const [zonesFor, setZonesFor] = useState<Camera | null>(null);
   const { data, isLoading } = useQuery({ queryKey: ["cameras"], queryFn: (): Promise<any> => cameraService.getCameras(), refetchInterval: testing ? 3000 : 15000 });
   const cams: Camera[] = data?.data || [];
 
@@ -567,6 +571,12 @@ function CameraSettings() {
                             <span className="ml-1 hidden lg:inline">{tr("Test")}</span>
                           </Button>
                         )}
+                        {canEdit && (
+                          <Button size="sm" variant="outline" onClick={() => setZonesFor(c)} title={tr("Zones")}>
+                            <MapPin className="h-4 w-4" />
+                            <span className="ml-1 hidden lg:inline">{tr("Zones")}</span>
+                          </Button>
+                        )}
                         {canEdit && <Switch checked={c.enabled} onCheckedChange={() => toggle.mutate(c)} title={tr("Enabled")} className="mt-1.5" />}
                         {canEdit && <Button size="icon" variant="ghost" onClick={() => setEditing(c)} title={tr("Edit")}><Pencil className="h-4 w-4" /></Button>}
                         {canDelete && (
@@ -584,6 +594,7 @@ function CameraSettings() {
         </CardContent>
       </Card>
       <CameraDialog cam={editing} onClose={() => setEditing(null)} />
+      <ZoneEditor cam={zonesFor} onClose={() => setZonesFor(null)} />
       <LivePlayer cam={live} onClose={() => setLive(null)} />
     </div>
   );
@@ -598,7 +609,7 @@ export default function CameraTracking({ view }: { view: "overview" | "cameras" 
             <Cctv className="h-5 w-5 text-primary" /> {view === "overview" ? tr("Tracking Overview") : tr("Camera Settings")}
           </h1>
           <p className="text-sm text-muted-foreground">
-            {tr("AI Camera Tracking — cameras, connection status and latest pictures. AI detection comes in the next phases.")}
+            {tr("AI Camera Tracking — cameras, connection status, latest pictures, people count and zones.")}
           </p>
         </div>
         {view === "overview" ? <Overview /> : <CameraSettings />}
