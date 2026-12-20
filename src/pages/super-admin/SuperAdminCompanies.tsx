@@ -2,8 +2,9 @@ import React, { useEffect, useState } from "react";
 import {
   Building2, Plus, Search, Activity, Ban, PlayCircle,
   Package, CheckCircle2, XCircle, Settings, Clock,
-  AlertTriangle, X, Mail, Lock, Eye, EyeOff, Edit, Bell, Globe, RefreshCw, Phone, Link2, Copy, Server
+  AlertTriangle, X, Mail, Lock, Eye, EyeOff, Edit, Bell, Globe, RefreshCw, Phone, Link2, Copy, Server, KeyRound
 } from "lucide-react";
+import AgentApiDialog from "./AgentApiDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -122,6 +123,7 @@ const parseDomains = (value: string) =>
 const DEFAULT_COUNTS = { active: 0, inactive: 0, trial: 0, expired: 0 };
 
 export default function SuperAdminCompanies() {
+  const [agentApiOpen, setAgentApiOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -355,6 +357,7 @@ export default function SuperAdminCompanies() {
 
   return (
     <>
+      <AgentApiDialog open={agentApiOpen} onClose={() => setAgentApiOpen(false)} />
       <div className="p-6 max-w-7xl mx-auto space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -362,10 +365,16 @@ export default function SuperAdminCompanies() {
           <h1 className="text-2xl font-bold tracking-tight text-gray-900">Customer</h1>
           <p className="text-gray-500 text-sm mt-1">Manage tenant customers, subscriptions, and account status.</p>
         </div>
+        <div className="flex items-center gap-2">
+        <Button variant="outline" onClick={() => setAgentApiOpen(true)} className="gap-2">
+          <KeyRound className="h-4 w-4" />
+          Agent API
+        </Button>
         <Button onClick={() => { setCreateForm(DEFAULT_CREATE); setCreateErrors({}); setCreateSeparate(false); setCreateRemote(EMPTY_REMOTE_FORM); setIsCreateOpen(true); }} className="bg-blue-600 hover:bg-blue-700 text-white gap-2">
           <Plus className="h-4 w-4" />
           Add Customer
         </Button>
+        </div>
       </div>
 
       {/* Status summary cards */}
