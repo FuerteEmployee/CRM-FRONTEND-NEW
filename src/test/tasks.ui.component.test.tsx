@@ -249,6 +249,24 @@ describe("New Task modal", () => {
     expect(api.taskCreate).toHaveBeenCalledTimes(1);
   });
 
+  it("Repeat every → Custom: number + unit and Total Cycles are sent (Infinity = 0)", async () => {
+    api.taskCreate.mockReset().mockResolvedValue({ _id: "new2" });
+    renderTasks("/admin/tasks?new=1");
+    await screen.findByText("Add new task");
+    fireEvent.change(screen.getByPlaceholderText("e.g. Design Homepage"), { target: { value: "Backup" } });
+    const repeat = screen.getAllByTestId("select").find((s) => s.querySelector('option[value="1_week"]'))!;
+    expect(screen.queryByTestId("repeat-cycles")).toBeNull(); // nothing extra while "None"
+    fireEvent.change(repeat, { target: { value: "custom" } });
+    fireEvent.change(screen.getByLabelText("Repeat every number"), { target: { value: "3" } });
+    fireEvent.change(screen.getByTestId("repeat-custom").querySelector("select")!, { target: { value: "week" } });
+    expect(screen.getByLabelText("Total Cycles")).toBeDisabled(); // Infinity ticked by default
+    fireEvent.click(screen.getByRole("checkbox", { name: "Infinity" }));
+    fireEvent.change(screen.getByLabelText("Total Cycles"), { target: { value: "5" } });
+    fireEvent.click(screen.getByRole("button", { name: /^save$/i }));
+    await waitFor(() => expect(api.taskCreate).toHaveBeenCalledTimes(1));
+    expect(api.taskCreate.mock.calls[0][0]).toMatchObject({ repeat_every: "custom", repeat_every_custom: 3, repeat_type_custom: "week", cycles: 5 });
+  });
+
   it("EDIT task: a voice note recorded in the Edit form is uploaded (it used to be dropped)", async () => {
     api.getById.mockReset().mockResolvedValue({ ...TASKS[1], startdate: "2026-12-01" });
     api.uploadFiles.mockReset().mockResolvedValue([{ _id: "f2" }]);

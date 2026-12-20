@@ -75,6 +75,12 @@ export const utilityService = {
   // attempt=true when the person pressed Logout (admins are told if blocked).
   logoutCheck: (attempt) => apiClient.get(`/work/logout-check${attempt ? '?attempt=1' : ''}`),
   completeMyTask: (id) => apiClient.post(`/work/tasks/${id}/complete`),
+  // Dashboard "Team Activity" card (admins + "Dashboard Team Activity" permission)
+  teamActivity: () => apiClient.get('/work/team-activity'),
+  teamMemberActivity: (staffId, { period = 'today', fromDate = '', toDate = '' } = {}) =>
+    apiClient.get(`/work/team-activity/${staffId}?period=${period}&fromDate=${fromDate}&toDate=${toDate}`),
+  teamMemberMore: (staffId, { period = 'today', fromDate = '', toDate = '' } = {}) =>
+    apiClient.get(`/work/team-activity/${staffId}/more?period=${period}&fromDate=${fromDate}&toDate=${toDate}`),
 
   // Work-day timer (top bar) + server-side task timer
   workStatus: () => apiClient.get('/work/status'),

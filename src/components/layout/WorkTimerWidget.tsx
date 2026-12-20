@@ -28,7 +28,7 @@ export function WorkTimerWidget({ compact = false }: { compact?: boolean }) {
   const session = w.status?.session || null;
   const task = w.status?.taskTimer || null;
   useTick(!!session || open);
-  if (!w.enabled || !w.status) return null;
+  if (!w.enabled || !w.status?.today) return null;
 
   const run = (fn: () => Promise<any>, ok?: string) => fn().then(() => ok && toast.success(ok)).catch((e) => toast.error(errText(e)));
   const worked = w.workedToday();

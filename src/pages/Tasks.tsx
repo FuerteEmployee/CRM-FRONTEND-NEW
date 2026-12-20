@@ -127,6 +127,14 @@ const Tasks = () => {
     duedate: "",
     priority: "2",
     repeat_every: "none",
+
+    repeat_every_custom: "1",
+
+    repeat_type_custom: "day",
+
+    cycles: "0",
+
+    cycles_infinity: true,
     tags: "",
     description: "",
     status: 1,
@@ -720,6 +728,14 @@ const Tasks = () => {
       duedate: "",
       priority: "2",
       repeat_every: "none",
+
+      repeat_every_custom: "1",
+
+      repeat_type_custom: "day",
+
+      cycles: "0",
+
+      cycles_infinity: true,
       tags: "",
       description: "",
       status: 1,
@@ -757,6 +773,10 @@ const Tasks = () => {
       duedate: task.duedate ? new Date(task.duedate).toISOString().split('T')[0] : "",
       priority: (task.priority || 2).toString(),
       repeat_every: task.repeat_every || "none",
+      repeat_every_custom: String(task.repeat_every_custom || 1),
+      repeat_type_custom: task.repeat_type_custom || "day",
+      cycles: String(task.cycles || 0),
+      cycles_infinity: !(Number(task.cycles) > 0),
       tags: task.tags ? task.tags.join(", ") : "",
       description: task.description || "",
       status: task.status || 1,
@@ -833,7 +853,12 @@ const Tasks = () => {
       tags: formData.tags ? formData.tags.split(',').map(t => t.trim()) : [],
       hourly_rate: formData.hourly_rate ? parseFloat(formData.hourly_rate) : 0,
       priority: parseInt(formData.priority),
-      inquiry_outcome: formData.inquiry_outcome || null
+      inquiry_outcome: formData.inquiry_outcome || null,
+      // Repeat every: custom number + unit, Total Cycles (0 = Infinity)
+      repeat_every_custom: formData.repeat_every === "custom" ? parseInt(formData.repeat_every_custom) || 1 : undefined,
+      repeat_type_custom: formData.repeat_every === "custom" ? formData.repeat_type_custom : undefined,
+      cycles: formData.cycles_infinity ? 0 : Math.max(parseInt(formData.cycles) || 0, 0),
+      cycles_infinity: undefined,
     };
 
     saveInFlight.current = true;
@@ -1247,6 +1272,37 @@ const Tasks = () => {
                             </SelectContent>
                           </Select>
                         </div>
+
+                        {formData.repeat_every === "custom" && (
+                          <div className="sm:col-span-2 grid grid-cols-2 gap-6" data-testid="repeat-custom">
+                            <Input type="number" min={1} value={formData.repeat_every_custom} onChange={(e) => setFormData((p) => ({ ...p, repeat_every_custom: e.target.value }))} className="h-12 bg-white rounded-xl border-slate-200" aria-label={tr("Repeat every number")} />
+                            <Select value={formData.repeat_type_custom} onValueChange={(v) => handleSelectChange("repeat_type_custom", v)}>
+                              <SelectTrigger className="h-12 bg-white rounded-xl border-slate-200 font-medium"><SelectValue /></SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="day">{tr("Day(s)")}</SelectItem>
+                                <SelectItem value="week">{tr("Week(s)")}</SelectItem>
+                                <SelectItem value="month">{tr("Month(s)")}</SelectItem>
+                                <SelectItem value="year">{tr("Year(s)")}</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        )}
+
+                        {formData.repeat_every !== "none" && (
+                          <div className="sm:col-span-2 space-y-1" data-testid="repeat-cycles">
+                            <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{tr("Total Cycles")}</Label>
+                            <div className="flex h-12 items-stretch overflow-hidden rounded-xl border border-slate-200 bg-white">
+                              <Input type="number" min={1} disabled={formData.cycles_infinity} value={formData.cycles_infinity ? "0" : formData.cycles} onChange={(e) => setFormData((p) => ({ ...p, cycles: e.target.value }))} className="h-full flex-1 rounded-none border-0 disabled:bg-slate-50" aria-label={tr("Total Cycles")} />
+                              <label className="flex items-center gap-2 border-l border-slate-200 bg-slate-50 px-4 text-sm font-medium text-slate-600">
+                                <Checkbox checked={formData.cycles_infinity} onCheckedChange={(c) => setFormData((p) => ({ ...p, cycles_infinity: !!c, cycles: !c && !(parseInt(p.cycles) > 0) ? "1" : p.cycles }))} aria-label={tr("Infinity")} />
+                                {tr("Infinity")}
+                              </label>
+                            </div>
+                            {editingTask?.next_recurring_date && (
+                              <p className="text-xs text-slate-500">{tr("Next copy on")} {new Date(editingTask.next_recurring_date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}</p>
+                            )}
+                          </div>
+                        )}
 
                         <div className="space-y-1">
                           <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{tr("Assignees")}</Label>

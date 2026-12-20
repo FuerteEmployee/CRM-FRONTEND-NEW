@@ -1282,7 +1282,9 @@ const Chat = () => {
                 {msg.message && (
                   <LinkifiedText
                     text={msg.message}
-                    className="text-sm break-words whitespace-pre-wrap"
+                    // overflow-wrap:anywhere (not break-words) so a long unbroken
+                    // token (API key, URL) wraps instead of widening the column.
+                    className="text-sm [overflow-wrap:anywhere] whitespace-pre-wrap"
                     linkClassName={`underline underline-offset-2 font-medium ${isMe ? "text-primary-foreground" : "text-primary"}`}
                   />
                 )}

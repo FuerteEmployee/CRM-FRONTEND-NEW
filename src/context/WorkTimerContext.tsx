@@ -45,6 +45,9 @@ type Ctx = {
 const WorkTimerContext = createContext<Ctx | null>(null);
 const KEY = ["work-status"];
 const HEARTBEAT_MS = 60 * 1000;
+// A server without the work timer (older backend, or an HTML page from a
+// proxy) must not crash every screen: anything without today{} counts as "no timer".
+const isStatus = (r: any): r is WorkStatus => !!r && typeof r === "object" && !!r.today && typeof r.today === "object";
 
 export function WorkTimerProvider({ children }: { children: React.ReactNode }) {
   const { user } = usePermissionContext();
@@ -59,8 +62,9 @@ export function WorkTimerProvider({ children }: { children: React.ReactNode }) {
     queryKey: KEY,
     queryFn: async () => {
       const r: any = await utilityService.workStatus();
-      if (r?.serverNow) offset.current = new Date(r.serverNow).getTime() - Date.now();
-      return r as WorkStatus;
+      if (!isStatus(r)) return null;
+      if (r.serverNow) offset.current = new Date(r.serverNow).getTime() - Date.now();
+      return r;
     },
     enabled,
     refetchInterval: 5 * 60 * 1000,
@@ -104,7 +108,7 @@ export function WorkTimerProvider({ children }: { children: React.ReactNode }) {
   const workedToday = useCallback((atMs?: number) => {
     if (!status) return 0;
     const t = atMs ?? now();
-    const base = status.today.workedSeconds;
+    const base = Number(status.today?.workedSeconds) || 0;
     // today's total was computed at serverNow; add what ran since then (not during a break)
     const since = Math.max(0, Math.floor((t - new Date(status.serverNow).getTime()) / 1000));
     return base + (status.session?.status === "running" ? since : 0);
@@ -114,8 +118,8 @@ export function WorkTimerProvider({ children }: { children: React.ReactNode }) {
     setBusy(true);
     try {
       const r: any = await fn();
-      if (r?.serverNow) {
-        offset.current = new Date(r.serverNow).getTime() - Date.now();
+      if (isStatus(r)) {
+        if (r.serverNow) offset.current = new Date(r.serverNow).getTime() - Date.now();
         qc.setQueryData(KEY, r);
       } else {
         await qc.invalidateQueries({ queryKey: KEY });

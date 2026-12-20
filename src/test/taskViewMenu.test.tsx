@@ -126,6 +126,11 @@ describe("Task view ⋯ menu", () => {
     expect(screen.getByTestId("where")).toHaveTextContent("/staff/projects/view/p9");
   });
 
+  it("shows how a recurring task repeats", () => {
+    show({ task: { ...task, repeat_every: "custom", repeat_every_custom: 3, repeat_type_custom: "day", cycles: 5, total_cycles: 2, next_recurring_date: "2026-12-20T00:00:00.000Z" } });
+    expect(screen.getByTestId("task-repeat")).toHaveTextContent("Every 3 Day(s) · next 20 Dec · 2 / 5 done");
+  });
+
   it("no Related To row for a task without a project/customer/lead", () => {
     show();
     expect(screen.queryByTestId("task-related")).toBeNull();

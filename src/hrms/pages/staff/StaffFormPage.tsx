@@ -85,6 +85,7 @@ import { tr } from "@/lib/i18nText";
 const FEATURES_CONFIG = [
   { name: "Bulk PDF Export", caps: ["View(Global)"] },
   { name: "Dashboard Notifications", caps: ["View(Global)"] },
+  { name: "Dashboard Team Activity", caps: ["View(Global)"] },
   { name: "Chat", caps: ["View(Global)"] },
   { name: "Meetings", caps: ["View(Global)", "Create", "Edit", "Delete"] },
   { name: "Credentials", caps: ["View (Own)", "Create", "Edit", "Delete", "View Password"] },

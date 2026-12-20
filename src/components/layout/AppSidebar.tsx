@@ -562,6 +562,11 @@ export function AppSidebar() {
       order: t.order,
     }));
 
+  const cameraTrackingNav = [
+    { _id: "cam-overview", title: "Tracking Overview", url: "/admin/camera-tracking/overview", icon: "LayoutDashboard", permission: "AI Camera Tracking" },
+    { _id: "cam-settings", title: "Camera Settings", url: "/admin/camera-tracking/cameras", icon: "Cctv", permission: "AI Camera Tracking" },
+  ];
+
   const socialMediaNav = [
     { _id: "social-overview", title: "Social Overview", url: "/admin/social/overview", icon: "Activity", permission: "Social Media" },
     ...(isAdmin ? [{ _id: "social-accounts", title: "Connected Accounts", url: "/admin/social/accounts", icon: "Link", permission: "Social Media" }] : []),
@@ -1264,6 +1269,7 @@ export function AppSidebar() {
                         renderItems via moduleForPath, independent of Sales. */}
                     {renderDraggableSection(dynamicNav.marketingNav, mainSidebarDragCtx)}
                     {isModuleEnabled("social_media") && renderCollapsibleItem("Social Media", Icons.Globe, socialMediaNav)}
+                    {isModuleEnabled("camera_tracking") && renderCollapsibleItem("AI Camera Tracking", Icons.Cctv, cameraTrackingNav)}
                     {renderSectionGroup(salesGroupOrder, "sidebarSalesGroupOrder", setSalesGroupOrder)}
                     {renderDraggableSection(dynamicNav.managementNav, mainSidebarDragCtx)}
                   </>

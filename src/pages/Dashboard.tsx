@@ -65,6 +65,7 @@ import { isPastGrace } from "@/lib/tenantExpiry";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty } from "@/components/ui/table";
 import { Linkify } from "@/components/chat/LinkifiedText";
 import { tr } from "@/lib/i18nText";
+import { TeamActivityCard } from "@/components/dashboard/TeamActivityCard";
 
 const OverviewSection = ({ title, icon: Icon, items }: { title: string; icon: React.ElementType; items: { label: string; value: number; percentage: string; color?: string }[] }) => (
   <div className="space-y-3">
@@ -943,6 +944,9 @@ const Dashboard = () => {
             </Card>
           ))}
         </div>
+
+        {/* Team Activity: admins + "Dashboard Team Activity" permission */}
+        {!isExpired && canView("Dashboard Team Activity") && <TeamActivityCard />}
 
         {/* Invoice / Estimate / Proposal / Quotation Overview + To Do */}
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">

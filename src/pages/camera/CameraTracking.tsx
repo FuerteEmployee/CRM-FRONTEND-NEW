@@ -1,0 +1,619 @@
+import { useEffect, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Cctv, CheckCircle2, Copy, KeyRound, Loader2, Pencil, Plus, RefreshCw, Trash2, WifiOff, Wifi, HelpCircle, ImageOff, Video, Users, Sparkles, MapPin } from "lucide-react";
+import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { cameraService } from "@/api/services/camera.service";
+import { usePermissions } from "@/hooks/usePermissions";
+import { useToast } from "@/hooks/use-toast";
+import { tr } from "@/lib/i18nText";
+import { LivePlayer } from "./LivePlayer";
+import { ZoneEditor, ZonesToday } from "./Zones";
+
+const MODULE = "AI Camera Tracking";
+const errMsg = (e: any) => e?.response?.data?.message || e?.message || "Something went wrong";
+const when = (d?: string | null) => (d ? new Date(d).toLocaleString() : "—");
+
+type Camera = {
+  _id: string; name: string; brand: string; camera_type: string; ip: string; port: number; channel: number;
+  stream: string; rtsp_path: string; username: string; has_password: boolean; location: string; zone: string;
+  enabled: boolean; status: "unknown" | "online" | "offline"; last_error: string; last_checked_at?: string;
+  last_online_at?: string; has_snapshot: boolean; rtsp_preview: string; test_requested_at?: string;
+  // AI person detection (Phase 3): boxes are [x, y, w, h, score], 0..1 of the picture
+  people_now?: number | null; people_boxes?: number[][]; people_at?: string;
+};
+
+// A people count older than this is not shown (the agent analyses a picture every ~30 s).
+const PEOPLE_FRESH_MS = 3 * 60 * 1000;
+const freshPeople = (cam: Camera) =>
+  cam.status === "online" && typeof cam.people_now === "number" && !!cam.people_at && Date.now() - new Date(cam.people_at).getTime() < PEOPLE_FRESH_MS;
+
+function PeopleBadge({ cam }: { cam: Camera }) {
+  if (!freshPeople(cam)) return null;
+  return (
+    <span data-testid="people-badge" className="inline-flex items-center gap-1 rounded bg-amber-400/95 px-1.5 py-0.5 text-[11px] font-semibold text-slate-900">
+      <Users className="h-3 w-3" /> {cam.people_now} {tr("people")}
+    </span>
+  );
+}
+
+const BRANDS = [
+  { value: "hikvision", label: "Hikvision" },
+  { value: "cpplus", label: "CP Plus" },
+  { value: "dahua", label: "Dahua" },
+  { value: "generic", label: "Other (ONVIF / generic)" },
+  { value: "custom", label: "Custom RTSP path" },
+];
+
+function StatusBadge({ cam }: { cam: Pick<Camera, "status" | "enabled"> }) {
+  if (!cam.enabled) return <Badge variant="outline" className="text-slate-500">{tr("Disabled")}</Badge>;
+  if (cam.status === "online") return <Badge className="bg-emerald-600 hover:bg-emerald-600 gap-1"><Wifi className="h-3 w-3" />{tr("Online")}</Badge>;
+  if (cam.status === "offline") return <Badge variant="destructive" className="gap-1"><WifiOff className="h-3 w-3" />{tr("Offline")}</Badge>;
+  return <Badge variant="secondary" className="gap-1"><HelpCircle className="h-3 w-3" />{tr("Not checked")}</Badge>;
+}
+
+/** Latest picture from the office agent; refreshes every 15 s. */
+function Snapshot({ cam }: { cam: Camera }) {
+  const [img, setImg] = useState<{ url: string; takenAt: string | null } | null>(null);
+  const [ratio, setRatio] = useState(16 / 9);
+  useEffect(() => {
+    let alive = true;
+    let current: string | null = null;
+    const load = async () => {
+      if (!cam.has_snapshot) return;
+      const r = await cameraService.getSnapshotUrl(cam._id).catch(() => null);
+      if (!alive || !r) return;
+      if (current) URL.revokeObjectURL(current);
+      current = r.url;
+      setImg(r);
+    };
+    load();
+    const t = window.setInterval(load, 15000);
+    return () => {
+      alive = false;
+      window.clearInterval(t);
+      if (current) URL.revokeObjectURL(current);
+    };
+  }, [cam._id, cam.has_snapshot]);
+
+  // Draw the AI boxes only on the picture they were found in.
+  const showBoxes =
+    freshPeople(cam) && !!img?.takenAt && Math.abs(new Date(img.takenAt).getTime() - new Date(cam.people_at as string).getTime()) < 5000;
+
+  return (
+    <div className="relative aspect-video w-full overflow-hidden rounded-md bg-slate-900">
+      {img ? (
+        // Box positions are fractions of the picture, so the frame takes the picture's own shape.
+        <div className="relative mx-auto h-full max-w-full" style={{ aspectRatio: ratio }}>
+          <img
+            src={img.url}
+            alt={cam.name}
+            className="h-full w-full object-fill"
+            onLoad={(e) => {
+              const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
+              if (w && h) setRatio(w / h);
+            }}
+          />
+          {showBoxes &&
+            (cam.people_boxes || []).map((b, i) => (
+              <div
+                key={i}
+                data-testid="person-box"
+                className="pointer-events-none absolute rounded-sm border-2 border-amber-400"
+                style={{ left: `${b[0] * 100}%`, top: `${b[1] * 100}%`, width: `${b[2] * 100}%`, height: `${b[3] * 100}%` }}
+              />
+            ))}
+        </div>
+      ) : (
+        <div className="flex h-full flex-col items-center justify-center gap-1 text-xs text-slate-400">
+          <ImageOff className="h-6 w-6" />
+          {tr("No picture yet")}
+        </div>
+      )}
+      <span className="absolute left-1 top-1"><PeopleBadge cam={cam} /></span>
+      {img?.takenAt && (
+        <span className="absolute bottom-1 right-1 rounded bg-black/60 px-1.5 py-0.5 text-[10px] text-white">
+          {new Date(img.takenAt).toLocaleTimeString()}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function AgentBanner({ online, lastSeen, agents }: { online: boolean; lastSeen?: string | null; agents: number }) {
+  if (online) {
+    return (
+      <div className="flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+        <CheckCircle2 className="h-4 w-4" /> {tr("Office agent is running")} · {tr("last seen")} {when(lastSeen)}
+      </div>
+    );
+  }
+  return (
+    <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+      <b>{tr("Office agent is not running.")}</b>{" "}
+      {agents
+        ? tr("Start the agent on the office PC; camera status and pictures update only while it runs.")
+        : tr("Create an agent key in Camera Settings and run the agent on a PC in the office network.")}
+      {lastSeen ? ` (${tr("last seen")} ${when(lastSeen)})` : ""}
+    </div>
+  );
+}
+
+function Overview() {
+  const { data, isLoading, refetch, isFetching } = useQuery({ queryKey: ["cameras-overview"], queryFn: (): Promise<any> => cameraService.getOverview(), refetchInterval: 15000 });
+  const { data: list } = useQuery({ queryKey: ["cameras"], queryFn: (): Promise<any> => cameraService.getCameras(), refetchInterval: 15000 });
+  const cams: Camera[] = (list?.data || []).filter((c: Camera) => c.enabled);
+  const [live, setLive] = useState<Camera | null>(null);
+
+  const stats = [
+    { label: "Total Cameras", value: data?.total, cls: "text-slate-900" },
+    { label: "Online", value: data?.online, cls: "text-emerald-600" },
+    { label: "Offline", value: data?.offline, cls: "text-red-600" },
+    { label: "Not checked", value: data?.not_checked, cls: "text-slate-500" },
+    // Phase 3 AI: only when the agent analyses pictures
+    ...(data?.people_now !== null && data?.people_now !== undefined ? [{ label: "People now", value: data.people_now, cls: "text-amber-600" }] : []),
+  ];
+
+  return (
+    <div className="space-y-4">
+      {data && <AgentBanner online={data.agent_online} lastSeen={data.agent_last_seen_at} agents={data.agents} />}
+      <div className={`grid grid-cols-2 gap-3 ${stats.length > 4 ? "md:grid-cols-5" : "md:grid-cols-4"}`}>
+        {stats.map((s) => (
+          <Card key={s.label}>
+            <CardContent className="p-4">
+              <p className="text-xs text-muted-foreground">{tr(s.label)}</p>
+              {isLoading ? <Skeleton className="mt-2 h-7 w-12" /> : <p className={`mt-1 text-2xl font-bold ${s.cls}`}>{s.value ?? 0}</p>}
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0">
+          <div>
+            <CardTitle className="text-base">{tr("Cameras")}</CardTitle>
+            <CardDescription>{tr("Latest picture from each camera (updates every 15 seconds while the office agent runs).")}</CardDescription>
+          </div>
+          <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
+            <RefreshCw className={`mr-1 h-4 w-4 ${isFetching ? "animate-spin" : ""}`} /> {tr("Refresh")}
+          </Button>
+        </CardHeader>
+        <CardContent>
+          {cams.length === 0 ? (
+            <p className="py-8 text-center text-sm text-muted-foreground">{tr("No cameras yet. Add one in Camera Settings.")}</p>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {cams.map((c) => (
+                <div key={c._id} className="space-y-2 rounded-lg border p-2">
+                  <Snapshot cam={c} />
+                  <div className="flex items-start justify-between gap-2 px-1">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold">{c.name}</p>
+                      <p className="truncate text-xs text-muted-foreground">{[c.location, c.zone].filter(Boolean).join(" · ") || "—"}</p>
+                    </div>
+                    <StatusBadge cam={c} />
+                  </div>
+                  {c.status === "offline" && c.last_error && <p className="px-1 text-xs text-red-600">{c.last_error}</p>}
+                  {list?.live_enabled && (
+                    <Button size="sm" variant="outline" className="w-full" onClick={() => setLive(c)} disabled={c.status === "offline"}>
+                      <Video className="mr-1 h-4 w-4" /> {tr("Watch live")}
+                    </Button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <LivePlayer cam={live} onClose={() => setLive(null)} />
+
+      <ZonesToday />
+
+      <Card>
+        <CardHeader><CardTitle className="text-base">{tr("Camera health")}</CardTitle></CardHeader>
+        <CardContent>
+          {!data?.recent_health?.length ? (
+            <p className="text-sm text-muted-foreground">{tr("No status changes yet.")}</p>
+          ) : (
+            <ul className="divide-y text-sm">
+              {data.recent_health.map((h: any) => (
+                <li key={h._id} className="flex items-center justify-between gap-2 py-2">
+                  <span className="min-w-0 truncate">
+                    <b>{h.camera_name}</b> {h.status === "online" ? tr("came online") : tr("went offline")}
+                    {h.error ? <span className="text-muted-foreground"> — {h.error}</span> : null}
+                  </span>
+                  <span className="shrink-0 text-xs text-muted-foreground">{when(h.at)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+const EMPTY = { name: "", brand: "hikvision", camera_type: "ip_camera", ip: "", port: 554, channel: 1, stream: "sub", rtsp_path: "", username: "", password: "", location: "", zone: "", enabled: true };
+
+function CameraDialog({ cam, onClose }: { cam: Camera | "new" | null; onClose: () => void }) {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const [form, setForm] = useState<any>(EMPTY);
+  useEffect(() => {
+    if (cam && cam !== "new") setForm({ ...EMPTY, ...cam, password: "" });
+    else setForm(EMPTY);
+  }, [cam]);
+  const set = (k: string, v: any) => setForm((f: any) => ({ ...f, [k]: v }));
+  const save = useMutation({
+    mutationFn: () => {
+      const body = { ...form };
+      delete body._id;
+      return cam && cam !== "new" ? cameraService.updateCamera(cam._id, body) : cameraService.createCamera(body);
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["cameras"] });
+      qc.invalidateQueries({ queryKey: ["cameras-overview"] });
+      toast({ title: tr("Camera saved"), description: tr("The office agent will check it within a few seconds.") });
+      onClose();
+    },
+    onError: (e) => toast({ title: tr("Could not save"), description: errMsg(e), variant: "destructive" }),
+  });
+  const custom = form.brand === "custom" || form.brand === "generic";
+
+  return (
+    <Dialog open={!!cam} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{cam === "new" ? tr("Add Camera") : tr("Edit Camera")}</DialogTitle>
+          <DialogDescription>{tr("The password is stored encrypted and is never shown again.")}</DialogDescription>
+        </DialogHeader>
+        <form
+          className="grid grid-cols-2 gap-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            save.mutate();
+          }}
+        >
+          <div className="col-span-2 space-y-1">
+            <Label>{tr("Camera Name")} *</Label>
+            <Input value={form.name} onChange={(e) => set("name", e.target.value)} placeholder={tr("e.g. Entry Gate")} required />
+          </div>
+          <div className="space-y-1">
+            <Label>{tr("Brand")}</Label>
+            <Select value={form.brand} onValueChange={(v) => set("brand", v)}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>{BRANDS.map((b) => <SelectItem key={b.value} value={b.value}>{b.label}</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1">
+            <Label>{tr("Camera Type")}</Label>
+            <Select value={form.camera_type} onValueChange={(v) => set("camera_type", v)}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ip_camera">{tr("IP Camera")}</SelectItem>
+                <SelectItem value="nvr_channel">{tr("NVR Channel")}</SelectItem>
+                <SelectItem value="dvr_channel">{tr("DVR Channel")}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1">
+            <Label>{tr("Camera / NVR IP")} *</Label>
+            <Input value={form.ip} onChange={(e) => set("ip", e.target.value)} placeholder="192.168.1.64" required />
+          </div>
+          <div className="space-y-1">
+            <Label>{tr("RTSP Port")}</Label>
+            <Input type="number" value={form.port} onChange={(e) => set("port", e.target.value)} />
+          </div>
+          {custom ? (
+            <div className="col-span-2 space-y-1">
+              <Label>{tr("Stream path")}</Label>
+              <Input value={form.rtsp_path} onChange={(e) => set("rtsp_path", e.target.value)} placeholder="/stream1" />
+            </div>
+          ) : (
+            <>
+              <div className="space-y-1">
+                <Label>{tr("Channel")}</Label>
+                <Input type="number" min={1} value={form.channel} onChange={(e) => set("channel", e.target.value)} />
+              </div>
+              <div className="space-y-1">
+                <Label>{tr("Stream")}</Label>
+                <Select value={form.stream} onValueChange={(v) => set("stream", v)}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="sub">{tr("Sub stream (light, recommended)")}</SelectItem>
+                    <SelectItem value="main">{tr("Main stream (full quality)")}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </>
+          )}
+          <div className="space-y-1">
+            <Label>{tr("Username")}</Label>
+            <Input value={form.username} onChange={(e) => set("username", e.target.value)} autoComplete="off" />
+          </div>
+          <div className="space-y-1">
+            <Label>{tr("Password")}</Label>
+            <Input
+              type="password"
+              value={form.password}
+              onChange={(e) => set("password", e.target.value)}
+              autoComplete="new-password"
+              placeholder={cam !== "new" && (cam as Camera)?.has_password ? tr("Saved — leave empty to keep") : ""}
+            />
+          </div>
+          <div className="space-y-1">
+            <Label>{tr("Location")}</Label>
+            <Input value={form.location} onChange={(e) => set("location", e.target.value)} placeholder={tr("e.g. Ground floor")} />
+          </div>
+          <div className="space-y-1">
+            <Label>{tr("Zone")}</Label>
+            <Input value={form.zone} onChange={(e) => set("zone", e.target.value)} placeholder={tr("e.g. Entry Gate")} />
+          </div>
+          <div className="col-span-2 flex items-center gap-2">
+            <Switch checked={form.enabled} onCheckedChange={(v) => set("enabled", v)} id="cam-enabled" />
+            <Label htmlFor="cam-enabled">{tr("Enabled")}</Label>
+          </div>
+          <DialogFooter className="col-span-2">
+            <Button type="button" variant="outline" onClick={onClose}>{tr("Cancel")}</Button>
+            <Button type="submit" disabled={save.isPending}>
+              {save.isPending && <Loader2 className="mr-1 h-4 w-4 animate-spin" />} {tr("Save")}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function AgentPanel() {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const { data: agents = [] } = useQuery({ queryKey: ["camera-agents"], queryFn: (): Promise<any> => cameraService.getAgents(), refetchInterval: 15000 });
+  const [newKey, setNewKey] = useState<string | null>(null);
+  const apiUrl = (import.meta.env.VITE_API_URL || `${window.location.origin}/api`).replace(/\/+$/, "");
+
+  const create = useMutation({
+    mutationFn: () => cameraService.createAgent("Office agent"),
+    onSuccess: (r: any) => {
+      setNewKey(r.key);
+      qc.invalidateQueries({ queryKey: ["camera-agents"] });
+    },
+    onError: (e) => toast({ title: tr("Could not create key"), description: errMsg(e), variant: "destructive" }),
+  });
+  const revoke = useMutation({
+    mutationFn: (id: string) => cameraService.revokeAgent(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["camera-agents"] }),
+  });
+  const copy = (t: string) => navigator.clipboard?.writeText(t).then(() => toast({ title: tr("Copied") }));
+  const cmd = newKey ? `set CRM_API_URL=${apiUrl}\nset CAMERA_AGENT_KEY=${newKey}\nnode camera-agent.js` : "";
+
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between space-y-0">
+        <div>
+          <CardTitle className="text-base">{tr("Office Agent")}</CardTitle>
+          <CardDescription>{tr("A small program on an office PC that can reach the cameras. It checks them and sends status and pictures to the CRM.")}</CardDescription>
+        </div>
+        <Button size="sm" variant="outline" onClick={() => create.mutate()} disabled={create.isPending}>
+          <KeyRound className="mr-1 h-4 w-4" /> {tr("New agent key")}
+        </Button>
+      </CardHeader>
+      <CardContent className="space-y-2">
+        {agents.length === 0 && <p className="text-sm text-muted-foreground">{tr("No agent key yet.")}</p>}
+        {agents.map((a: any) => (
+          <div key={a._id} className="flex items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm">
+            <span className="min-w-0 truncate">
+              <b>{a.name}</b> <span className="font-mono text-xs text-muted-foreground">{a.key_hint}…</span>{" "}
+              {a.revoked ? (
+                <Badge variant="outline">{tr("Revoked")}</Badge>
+              ) : a.online ? (
+                <>
+                  <Badge className="bg-emerald-600 hover:bg-emerald-600">{tr("Running")}</Badge>
+                  {a.ai_model && (
+                    <Badge data-testid="agent-ai" variant="outline" className="ml-1 gap-1 border-amber-400 text-amber-700">
+                      <Sparkles className="h-3 w-3" /> {tr("AI on")}
+                    </Badge>
+                  )}
+                </>
+              ) : (
+                <Badge variant="secondary">{tr("Not running")}</Badge>
+              )}
+              <span className="ml-2 text-xs text-muted-foreground">{tr("last seen")} {when(a.last_seen_at)}</span>
+            </span>
+            {!a.revoked && (
+              <Button size="sm" variant="ghost" className="text-red-600" onClick={() => window.confirm(tr("Revoke this key? The agent using it stops working.")) && revoke.mutate(a._id)}>
+                {tr("Revoke")}
+              </Button>
+            )}
+          </div>
+        ))}
+      </CardContent>
+
+      <Dialog open={!!newKey} onOpenChange={(o) => !o && setNewKey(null)}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{tr("Agent key created")}</DialogTitle>
+            <DialogDescription>{tr("Copy it now — it is shown only once. Run these lines on the office PC (in the camera-agent folder):")}</DialogDescription>
+          </DialogHeader>
+          <pre className="whitespace-pre-wrap break-all rounded-md bg-slate-900 p-3 text-xs text-emerald-300">{cmd}</pre>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => copy(newKey || "")}><Copy className="mr-1 h-4 w-4" />{tr("Copy key")}</Button>
+            <Button onClick={() => copy(cmd)}><Copy className="mr-1 h-4 w-4" />{tr("Copy commands")}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </Card>
+  );
+}
+
+function CameraSettings() {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const { isAdmin, can } = usePermissions();
+  const canCreate = isAdmin || can(MODULE, "Create");
+  const canEdit = isAdmin || can(MODULE, "Edit");
+  const canDelete = isAdmin || can(MODULE, "Delete");
+  const [editing, setEditing] = useState<Camera | "new" | null>(null);
+  const [testing, setTesting] = useState<string | null>(null);
+  const [live, setLive] = useState<Camera | null>(null);
+  const [zonesFor, setZonesFor] = useState<Camera | null>(null);
+  const { data, isLoading } = useQuery({ queryKey: ["cameras"], queryFn: (): Promise<any> => cameraService.getCameras(), refetchInterval: testing ? 3000 : 15000 });
+  const cams: Camera[] = data?.data || [];
+
+  // Stop the quick refresh once the agent answered the test (or after 40 s).
+  useEffect(() => {
+    if (!testing) return;
+    const cam = cams.find((c) => c._id === testing);
+    if (cam && cam.last_checked_at && cam.test_requested_at && cam.last_checked_at >= cam.test_requested_at) {
+      toast({
+        title: cam.status === "online" ? tr("Camera connected") : tr("Camera not reachable"),
+        description: cam.status === "online" ? cam.name : cam.last_error || cam.name,
+        variant: cam.status === "online" ? undefined : "destructive",
+      });
+      setTesting(null);
+    }
+  }, [cams, testing, toast]);
+  useEffect(() => {
+    if (!testing) return;
+    const t = window.setTimeout(() => {
+      setTesting(null);
+      toast({ title: tr("No answer from the office agent"), description: tr("Make sure the agent is running on the office PC."), variant: "destructive" });
+    }, 40000);
+    return () => window.clearTimeout(t);
+  }, [testing, toast]);
+
+  const refresh = () => {
+    qc.invalidateQueries({ queryKey: ["cameras"] });
+    qc.invalidateQueries({ queryKey: ["cameras-overview"] });
+  };
+  const test = useMutation({
+    mutationFn: (id: string) => cameraService.testCamera(id),
+    onSuccess: (r: any, id) => {
+      if (!r.agent_online) {
+        toast({ title: tr("Office agent is not running"), description: tr("The test runs as soon as the agent starts."), variant: "destructive" });
+        return;
+      }
+      setTesting(id);
+      refresh();
+    },
+    onError: (e) => toast({ title: tr("Test failed"), description: errMsg(e), variant: "destructive" }),
+  });
+  const toggle = useMutation({
+    mutationFn: (c: Camera) => cameraService.updateCamera(c._id, { enabled: !c.enabled }),
+    onSuccess: refresh,
+    onError: (e) => toast({ title: tr("Could not update"), description: errMsg(e), variant: "destructive" }),
+  });
+  const remove = useMutation({
+    mutationFn: (id: string) => cameraService.deleteCamera(id),
+    onSuccess: refresh,
+    onError: (e) => toast({ title: tr("Could not delete"), description: errMsg(e), variant: "destructive" }),
+  });
+
+  return (
+    <div className="space-y-4">
+      {data && <AgentBanner online={data.agent_online} lastSeen={data.agent_last_seen_at} agents={data.agents} />}
+      {isAdmin && <AgentPanel />}
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0">
+          <CardTitle className="text-base">{tr("Cameras")}</CardTitle>
+          {canCreate && (
+            <Button size="sm" onClick={() => setEditing("new")}><Plus className="mr-1 h-4 w-4" />{tr("Add Camera")}</Button>
+          )}
+        </CardHeader>
+        <CardContent className="overflow-x-auto">
+          {isLoading ? (
+            <Skeleton className="h-24 w-full" />
+          ) : cams.length === 0 ? (
+            <p className="py-8 text-center text-sm text-muted-foreground">{tr("No cameras yet.")}</p>
+          ) : (
+            <table className="w-full min-w-[760px] text-sm">
+              <thead>
+                <tr className="border-b text-left text-xs text-muted-foreground">
+                  <th className="py-2">{tr("Camera")}</th>
+                  <th>{tr("Location / Zone")}</th>
+                  <th>{tr("Address")}</th>
+                  <th>{tr("Status")}</th>
+                  <th>{tr("Last checked")}</th>
+                  <th className="text-right">{tr("Actions")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {cams.map((c) => (
+                  <tr key={c._id} className="border-b last:border-0 align-top">
+                    <td className="py-2 font-medium">{c.name}<div className="text-xs font-normal text-muted-foreground">{BRANDS.find((b) => b.value === c.brand)?.label}</div></td>
+                    <td className="py-2">{c.location || "—"}<div className="text-xs text-muted-foreground">{c.zone}</div></td>
+                    <td className="py-2 font-mono text-xs break-all">{c.rtsp_preview}</td>
+                    <td className="py-2">
+                      <StatusBadge cam={c} />
+                      {c.enabled && c.status === "offline" && c.last_error && <div className="mt-1 max-w-[220px] text-xs text-red-600">{c.last_error}</div>}
+                    </td>
+                    <td className="py-2 text-xs">{when(c.last_checked_at)}</td>
+                    <td className="py-2">
+                      <div className="flex justify-end gap-1">
+                        {data?.live_enabled && (
+                          <Button size="sm" variant="outline" onClick={() => setLive(c)} disabled={!c.enabled} title={tr("Watch live")}>
+                            <Video className="h-4 w-4" />
+                            <span className="ml-1 hidden lg:inline">{tr("Live")}</span>
+                          </Button>
+                        )}
+                        {canEdit && (
+                          <Button size="sm" variant="outline" onClick={() => test.mutate(c._id)} disabled={!c.enabled || testing === c._id} title={tr("Test Connection")}>
+                            {testing === c._id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Cctv className="h-4 w-4" />}
+                            <span className="ml-1 hidden lg:inline">{tr("Test")}</span>
+                          </Button>
+                        )}
+                        {canEdit && (
+                          <Button size="sm" variant="outline" onClick={() => setZonesFor(c)} title={tr("Zones")}>
+                            <MapPin className="h-4 w-4" />
+                            <span className="ml-1 hidden lg:inline">{tr("Zones")}</span>
+                          </Button>
+                        )}
+                        {canEdit && <Switch checked={c.enabled} onCheckedChange={() => toggle.mutate(c)} title={tr("Enabled")} className="mt-1.5" />}
+                        {canEdit && <Button size="icon" variant="ghost" onClick={() => setEditing(c)} title={tr("Edit")}><Pencil className="h-4 w-4" /></Button>}
+                        {canDelete && (
+                          <Button size="icon" variant="ghost" className="text-red-600" title={tr("Delete")} onClick={() => window.confirm(tr("Delete this camera?")) && remove.mutate(c._id)}>
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </CardContent>
+      </Card>
+      <CameraDialog cam={editing} onClose={() => setEditing(null)} />
+      <ZoneEditor cam={zonesFor} onClose={() => setZonesFor(null)} />
+      <LivePlayer cam={live} onClose={() => setLive(null)} />
+    </div>
+  );
+}
+
+export default function CameraTracking({ view }: { view: "overview" | "cameras" }) {
+  return (
+    <DashboardLayout>
+      <div className="space-y-4 p-4 md:p-6">
+        <div>
+          <h1 className="flex items-center gap-2 text-xl font-bold">
+            <Cctv className="h-5 w-5 text-primary" /> {view === "overview" ? tr("Tracking Overview") : tr("Camera Settings")}
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            {tr("AI Camera Tracking — cameras, connection status, latest pictures, people count and zones.")}
+          </p>
+        </div>
+        {view === "overview" ? <Overview /> : <CameraSettings />}
+      </div>
+    </DashboardLayout>
+  );
+}

@@ -41,6 +41,7 @@ const newRolePermissions = (): Record<string, string[]> => ({ "Dashboard Notific
 const FEATURES_CONFIG = [
   { name: "Bulk PDF Export", caps: ["View(Global)"] },
   { name: "Dashboard Notifications", caps: ["View(Global)"] },
+  { name: "Dashboard Team Activity", caps: ["View(Global)"] },
   { name: "Chat", caps: ["View(Global)"] },
   { name: "Meetings", caps: ["View(Global)", "Create", "Edit", "Delete"] },
   { name: "Credentials", caps: ["View (Own)", "Create", "Edit", "Delete", "View Password"] },
@@ -156,6 +157,7 @@ const FEATURES_CONFIG = [
   { name: "Goals", caps: ["View(Global)", "Create", "Edit", "Delete"] },
   { name: "WhatsApp", caps: ["View(Global)", "Create", "Edit", "Delete"] },
   { name: "Social Media", caps: ["View(Global)", "Edit"] },
+  { name: "AI Camera Tracking", caps: ["View(Global)", "Create", "Edit", "Delete"] },
   { name: "Marketing Spend", caps: ["View(Global)", "Create", "Edit", "Delete"] },
   { name: "HRMS Staff Directory", caps: ["View(Global)", "Create", "Edit", "Delete"] },
   { name: "HRMS Attendance", caps: ["View(Global)", "Create", "Edit", "Delete"] },
