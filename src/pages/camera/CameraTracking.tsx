@@ -17,6 +17,7 @@ import { useToast } from "@/hooks/use-toast";
 import { tr } from "@/lib/i18nText";
 import { LivePlayer } from "./LivePlayer";
 import { ZoneEditor, ZonesToday } from "./Zones";
+import { FacesAndAlerts, PresenceToday } from "./Presence";
 
 const MODULE = "AI Camera Tracking";
 const errMsg = (e: any) => e?.response?.data?.message || e?.message || "Something went wrong";
@@ -216,6 +217,7 @@ function Overview() {
 
       <LivePlayer cam={live} onClose={() => setLive(null)} />
 
+      <PresenceToday />
       <ZonesToday />
 
       <Card>
@@ -522,6 +524,7 @@ function CameraSettings() {
     <div className="space-y-4">
       {data && <AgentBanner online={data.agent_online} lastSeen={data.agent_last_seen_at} agents={data.agents} />}
       {isAdmin && <AgentPanel />}
+      {isAdmin && <FacesAndAlerts />}
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0">
           <CardTitle className="text-base">{tr("Cameras")}</CardTitle>

@@ -26,6 +26,11 @@ vi.mock("@/api/services/camera.service", () => ({
     createZone: vi.fn().mockResolvedValue({}),
     updateZone: vi.fn().mockResolvedValue({}),
     deleteZone: vi.fn().mockResolvedValue({}),
+    getPresence: vi.fn().mockResolvedValue({ people: [] }),
+    getFaces: vi.fn().mockResolvedValue({ faces: [] }),
+    deleteFace: vi.fn().mockResolvedValue({}),
+    getAlertSettings: vi.fn().mockResolvedValue({ enabled: false, notify_in: true, away_min: 5, out_min: 30, seat_min: 2, start_hour: 9, end_hour: 19 }),
+    saveAlertSettings: vi.fn().mockResolvedValue({}),
   },
 }));
 vi.mock("@/api/services/staff.service", () => ({

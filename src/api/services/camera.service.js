@@ -20,6 +20,12 @@ export const cameraService = {
   createZone: (cameraId, data) => apiClient.post(`/cameras/${cameraId}/zones`, data),
   updateZone: (id, data) => apiClient.put(`/cameras/zones/${id}`, data),
   deleteZone: (id) => apiClient.delete(`/cameras/zones/${id}`),
+  // Staff presence from faces + admin alerts
+  getPresence: () => apiClient.get("/cameras/presence"),
+  getFaces: () => apiClient.get("/cameras/faces"),
+  deleteFace: (id) => apiClient.delete(`/cameras/faces/${id}`),
+  getAlertSettings: () => apiClient.get("/cameras/alert-settings"),
+  saveAlertSettings: (data) => apiClient.put("/cameras/alert-settings", data),
 
   getAgents: () => apiClient.get("/cameras/agents"),
   createAgent: (name) => apiClient.post("/cameras/agents", { name }),
