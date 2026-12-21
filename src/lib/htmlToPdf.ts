@@ -1,6 +1,7 @@
 import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
 import { paginateForPdf } from "@/lib/printDocument";
+import { fitGstInvoiceToPage } from "@/lib/gstInvoiceFit";
 
 // Turns one of the invoice print layouts (a full <html> string) into a real
 // A4 PDF, so Download and "Send Invoice to Email" use exactly what View PDF shows.
@@ -35,6 +36,8 @@ export async function htmlToPdf(html: string): Promise<jsPDF> {
 
     // Where each page will be cut: rows / totals that would be cut move to the
     // next page under a copy of the header (documents marked up for it).
+    // GST Tax Invoice: fill exactly one page (or whole pages) of this PDF.
+    fitGstInvoiceToPage(doc, ((A4_PAGE_CSS_PX - 80) * 25.4) / 96 - 1, ((A4_WIDTH_PX - 48) * 25.4) / 96);
     paginateForPdf(doc, A4_PAGE_CSS_PX, { top: 40, bottom: 40 });
 
     const body = doc.body;

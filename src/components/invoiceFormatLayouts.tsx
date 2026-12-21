@@ -47,6 +47,7 @@ export function GstTaxInvoiceLayout({ data, date, profile, bankDetail }: { data:
   const sans = "Arial, Helvetica, sans-serif";
   // Font sizes are set on cells: the print HTML has no doctype, and quirks-mode tables do not inherit them.
   const col = { borderLeft: B, padding: "3px 5px", verticalAlign: "top", fontSize: "11px", fontFamily: sans, lineHeight: 1.45 } as CSSProperties;
+  const cell0 = { padding: 0, fontSize: "11px", fontFamily: sans, lineHeight: 1.45, color: "#000" } as CSSProperties;
   const head = { border: B, padding: "3px 5px", fontWeight: "normal", fontSize: "11px", fontFamily: sans, textAlign: "center" } as CSSProperties;
   const labelRow = (label: string, value: string, w = 92) => (
     <div style={{ display: "flex" }}><span style={{ width: w }}>{label}</span><span>: {value || ""}</span></div>
@@ -61,7 +62,10 @@ export function GstTaxInvoiceLayout({ data, date, profile, bankDetail }: { data:
     - items.reduce((h, it) => h + 18 + (it.long_description ? 16 * Math.ceil(String(it.long_description).length / 60) : 0), 0));
 
   return (
-    <div style={{ border: B, fontFamily: sans, fontSize: "11px", color: "#000", lineHeight: 1.45 }} data-testid="gst-tax-invoice">
+    <div style={{ borderLeft: B, borderRight: B, borderBottom: B, fontFamily: sans, fontSize: "11px", color: "#000", lineHeight: 1.45 }} data-testid="gst-tax-invoice" data-gst-invoice="">
+      {/* The header sits in a table head, so a bill that runs past one page repeats it on the next. */}
+      <table style={{ width: "100%", borderCollapse: "collapse" }}>
+      <thead><tr><td style={{ ...cell0, borderTop: B }}>
       {/* Company band */}
       <div style={{ background: GRAY, borderBottom: B, textAlign: "center", padding: "6px 4px", fontFamily: serif, fontWeight: "bold", fontSize: "24px", letterSpacing: "0.5px" }}>
         {companyName}
@@ -74,6 +78,8 @@ export function GstTaxInvoiceLayout({ data, date, profile, bankDetail }: { data:
         <div style={{ flex: 1, textAlign: "center", letterSpacing: "1px" }}>{title}</div>
         <div style={{ flex: 1, textAlign: "right" }}>Original</div>
       </div>
+      </td></tr></thead>
+      <tbody><tr><td style={cell0}>
 
       {/* Buyer + invoice number/date */}
       <div style={{ display: "flex", borderBottom: B }}>
@@ -125,7 +131,7 @@ export function GstTaxInvoiceLayout({ data, date, profile, bankDetail }: { data:
               <td style={{ ...col, textAlign: "right" }}>{plain(lineAmount(it))}</td>
             </tr>
           ))}
-          <tr style={{ height: filler }}>
+          <tr style={{ height: filler }} data-gst-filler="">
             <td style={{ ...col, borderLeft: "none" }} /><td style={col} /><td style={col} /><td style={col} /><td style={col} /><td style={col} /><td style={col} />
           </tr>
         </tbody>
@@ -194,6 +200,8 @@ export function GstTaxInvoiceLayout({ data, date, profile, bankDetail }: { data:
           <div style={{ fontSize: "10.5px" }}>(Authorised Signatory)</div>
         </div>
       </div>
+      </td></tr></tbody>
+      </table>
     </div>
   );
 }

@@ -75,6 +75,7 @@ import { isEkagraUser } from "@/lib/ekagraTenant";
 import { renderToStaticMarkup } from "react-dom/server";
 import { EkagraTaxInvoiceLayout, ClassicInvoiceLayout, LetterheadInvoiceLayout, GstTaxInvoiceLayout } from "@/components/invoiceFormatLayouts";
 import { parseInvoiceProfiles, pickInvoiceProfile, companyProfileFallback } from "@/lib/invoiceProfiles";
+import { fitGstInvoiceToPage } from "@/lib/gstInvoiceFit";
 import { getLetterheadCompany, getLetterheadTitle, isLetterheadFormat } from "@/lib/invoicePdfFormats";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
@@ -467,7 +468,7 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
             }
           </style>
         </head>
-        <body>${markup}</body>
+        <body>${markup}<script>(${fitGstInvoiceToPage.toString()})(document, 277, 190);</script></body>
       </html>
     `;
   };

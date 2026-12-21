@@ -3,6 +3,7 @@ import { describe, it, expect } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { writeFileSync } from "node:fs";
 import { GstTaxInvoiceLayout } from "@/components/invoiceFormatLayouts";
+import { fitGstInvoiceToPage, previewPrintArea } from "@/lib/gstInvoiceFit";
 import { parseInvoiceProfiles, pickInvoiceProfile, upiLink, upiQrSvg, companyProfileFallback } from "@/lib/invoiceProfiles";
 
 const profiles = parseInvoiceProfiles(JSON.stringify([
@@ -80,8 +81,12 @@ describe("GstTaxInvoiceLayout", () => {
     const notes = "BANK : KOTAK BANK\n\nACCOUNT NAME : FUERTE DEVELOPERS PRIVATE LIMITED\n\nA/C NO. : 1626888881\n\nIFSC : KKBK0002812";
     const long = renderToStaticMarkup(<GstTaxInvoiceLayout data={{ ...invoice, notes }} date="x" profile={profiles[1]} />);
     expect(fillerOf(short) - fillerOf(long)).toBe(16 * 6);
+    // Visual check files (not assertions): printed with the Preview dialog's margins and the print-time fit.
     if (process.env.GST_INVOICE_HTML_LONG) {
-      writeFileSync(process.env.GST_INVOICE_HTML_LONG, `<html><head><meta charset="utf-8"><style>@page{size:A4;margin:1cm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0}</style></head><body>${long}</body></html>`);
+      const many = renderToStaticMarkup(<GstTaxInvoiceLayout data={{ ...invoice, notes, items: Array.from({ length: 40 }, (_, i) => ({ ...invoice.items[i % 2] })) }} date="x" profile={profiles[1]} />);
+      const page = (body: string) => `<!DOCTYPE html><html><head><meta charset="utf-8"><style>@page{size:A4 portrait;margin:12mm 14mm;@bottom-right{content:"Page " counter(page) " of " counter(pages);font-size:9px}}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0}</style></head><body>${body}<script>(${fitGstInvoiceToPage.toString()})(document, 273, 182);</script></body></html>`;
+      writeFileSync(process.env.GST_INVOICE_HTML_LONG, page(long));
+      writeFileSync(process.env.GST_INVOICE_HTML_LONG.replace(".html", "_many.html"), page(many));
     }
   });
 
@@ -92,5 +97,12 @@ describe("GstTaxInvoiceLayout", () => {
     expect(html).toContain("FUERTE DEVELOPERS PRIVATE LIMITED");
     expect(html).toContain("RAJKOT - 360007");
     expect(html).not.toContain("<svg"); // no UPI id → no QR
+  });
+});
+
+describe("print page area", () => {
+  it("Preview print area is the page minus 12 mm / 14 mm margins", () => {
+    expect(previewPrintArea("A4 portrait")).toEqual({ height: 273, width: 182 });
+    expect(previewPrintArea("letter portrait")).toEqual({ height: 279.4 - 24, width: 215.9 - 28 });
   });
 });

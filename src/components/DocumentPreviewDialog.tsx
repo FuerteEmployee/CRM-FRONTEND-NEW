@@ -16,6 +16,7 @@ import { canAccessBankDetails } from "@/lib/bankDetailsAccess";
 import { isEkagraUser } from "@/lib/ekagraTenant";
 import { EkagraTaxInvoiceLayout, ClassicInvoiceLayout, LetterheadInvoiceLayout, GstTaxInvoiceLayout } from "@/components/invoiceFormatLayouts";
 import { parseInvoiceProfiles, pickInvoiceProfile, companyProfileFallback } from "@/lib/invoiceProfiles";
+import { fitGstInvoiceToPage, previewPrintArea } from "@/lib/gstInvoiceFit";
 import { getLetterheadCompany, getLetterheadTitle, isLetterheadFormat } from "@/lib/invoicePdfFormats";
 import { usePermissions } from "@/hooks/usePermissions";
 import { settingsService } from "@/api/services/settings.service";
@@ -294,6 +295,10 @@ export function DocumentPreviewDialog({ open, onOpenChange, type, data }: Docume
       const win = iframe.contentWindow;
       if (!win) return cleanup();
       win.addEventListener("afterprint", () => setTimeout(cleanup, 100));
+      if (showGstTaxInvoice) {
+        const area = previewPrintArea(pdfPageSize);
+        fitGstInvoiceToPage(win.document, area.height, area.width);
+      }
       win.focus();
       win.print();
       setTimeout(cleanup, 60000); // in case "afterprint" never fires
