@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { EKAGRA_COMPANY_INFO, getPlaceOfSupply, amountToWords, getDefaultTermsText } from "@/lib/ekagraTaxInvoice";
-import { upiLink, upiQrSvg, type InvoiceProfile } from "@/lib/invoiceProfiles";
+import { pickGstin, profileQrHtml, type InvoiceProfile } from "@/lib/invoiceProfiles";
 
 // "GST Tax Invoice" — the printed-bill layout (company band, Debit Memo /
 // TAX INVOICE / Original, M/s buyer box, full-height item table with only
@@ -37,7 +37,8 @@ export function GstTaxInvoiceLayout({ data, date, profile, bankDetail }: { data:
   const bank = bankDetail
     ? { name: bankDetail.bankName, account: bankDetail.accountNumber, ifsc: bankDetail.ifscCode }
     : { name: p?.bankName, account: p?.accountNumber, ifsc: p?.ifsc };
-  const qr = p?.upiId?.trim() ? upiQrSvg(upiLink(p, total, data.number ? `Invoice ${data.number}` : ""), 74) : "";
+  const qr = profileQrHtml(p, 74, total, data.number ? `Invoice ${data.number}` : "");
+  const sellerGstin = pickGstin(p, data.invoice_gstin);
   const terms = String(data.terms || p?.terms || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
     .map((l, i) => (/^\d+[.)]/.test(l) ? l : `${i + 1}. ${l}`));
 
@@ -140,7 +141,7 @@ export function GstTaxInvoiceLayout({ data, date, profile, bankDetail }: { data:
       {/* GSTIN + Sub Total */}
       <div style={{ display: "flex", borderTop: B, borderBottom: B }}>
         <div style={{ flex: "0 0 63%", background: GRAY, padding: "2px 6px", fontSize: "12.5px", letterSpacing: "0.4px", borderRight: B }}>
-          GSTIN No.: {p?.gstin || ""}
+          GSTIN No.: {sellerGstin}
         </div>
         <div style={{ flex: 1, display: "flex", justifyContent: "space-between", padding: "2px 6px", fontSize: "11.5px" }}>
           <span>Sub Total</span><span>{plain(subtotal)}</span>

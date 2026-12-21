@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { writeFileSync } from "node:fs";
 import { GstTaxInvoiceLayout } from "@/components/invoiceFormatLayouts";
 import { fitGstInvoiceToPage, previewPrintArea } from "@/lib/gstInvoiceFit";
-import { parseInvoiceProfiles, pickInvoiceProfile, upiLink, upiQrSvg, companyProfileFallback } from "@/lib/invoiceProfiles";
+import { parseInvoiceProfiles, pickInvoiceProfile, upiLink, upiQrSvg, companyProfileFallback, pickGstin, profileGstins, profileQrHtml } from "@/lib/invoiceProfiles";
 
 const profiles = parseInvoiceProfiles(JSON.stringify([
   { id: "a", label: "Fuerte Developers", companyName: "FUERTE DEVELOPERS", upiId: "7903955297@okbizaxis", upiName: "Fuerte Developers", isDefault: true },
@@ -115,5 +115,36 @@ describe("GST Tax Invoice print", () => {
     const tables = html.match(/<table[^>]*>/g) || [];
     expect(tables.length).toBeGreaterThan(0);
     for (const t of tables) expect(t).toContain('class="printable-table"');
+  });
+});
+
+describe("several GST numbers + uploaded QR", () => {
+  const multi = parseInvoiceProfiles(JSON.stringify([
+    { id: "m", label: "Pvt Ltd", companyName: "FUERTE DEVELOPERS PRIVATE LIMITED", gstins: ["24aafcf8326a1z1", " 27AAFCF8326A1Z5", "", "24AAFCF8326A1Z1"],
+      upiId: "fuertedevelopers@kotak", qrImage: "data:image/png;base64,iVBORw0KGgo=" },
+  ]))[0];
+
+  it("old profiles with one gstin still work; lists are cleaned", () => {
+    expect(profileGstins(profiles[1])).toEqual(["24AAFCF8326A1Z1"]);
+    expect(profileGstins(multi)).toEqual(["24AAFCF8326A1Z1", "27AAFCF8326A1Z5"]);
+    expect(multi.gstin).toBe("24AAFCF8326A1Z1");
+  });
+
+  it("the invoice's chosen GST number is used when it belongs to the profile", () => {
+    expect(pickGstin(multi, "27aafcf8326a1z5")).toBe("27AAFCF8326A1Z5");
+    expect(pickGstin(multi, "")).toBe("24AAFCF8326A1Z1");
+    expect(pickGstin(multi, "09XXXXX0000X1Z1")).toBe("24AAFCF8326A1Z1"); // not this company's → first
+    const html = renderToStaticMarkup(<GstTaxInvoiceLayout data={{ ...invoice, invoice_gstin: "27AAFCF8326A1Z5" }} date="x" profile={multi} />);
+    expect(html).toContain("GSTIN No.: 27AAFCF8326A1Z5");
+  });
+
+  it("an uploaded QR replaces the UPI-made one; non-image data is ignored", () => {
+    expect(profileQrHtml(multi, 74)).toMatch(/^<img src="data:image\/png;base64,iVBORw0KGgo="/);
+    const html = renderToStaticMarkup(<GstTaxInvoiceLayout data={invoice} date="x" profile={multi} />);
+    expect(html).toContain('src="data:image/png;base64,iVBORw0KGgo="');
+    expect(html).not.toContain("<svg");
+    const bad = parseInvoiceProfiles([{ id: "x", upiId: "a@b", qrImage: "javascript:alert(1)" }])[0];
+    expect(bad.qrImage).toBe("");
+    expect(profileQrHtml(bad, 74)).toMatch(/^<svg/);
   });
 });

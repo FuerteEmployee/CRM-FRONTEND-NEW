@@ -63,7 +63,7 @@ import { cn } from "@/lib/utils";
 import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { useCurrency } from "@/context/CurrencyContext";
 import { useSettings } from "@/context/SettingsContext";
-import { parseInvoiceProfiles, pickInvoiceProfile, upiLink, upiQrSvg } from "@/lib/invoiceProfiles";
+import { parseInvoiceProfiles, pickInvoiceProfile, pickGstin, profileGstins, profileQrHtml } from "@/lib/invoiceProfiles";
 import { hrmsbranchService } from "@/hrms/services/hrmsbranchService";
 import { tr } from "@/lib/i18nText";
 
@@ -117,6 +117,7 @@ export default function InvoiceCreate() {
     branch: "",
     bank_detail: "",
     invoice_profile: "",
+    invoice_gstin: "",
   });
 
   const [status, setStatus] = useState("unpaid");
@@ -312,6 +313,7 @@ export default function InvoiceCreate() {
   const invoiceProfiles = useMemo(() => parseInvoiceProfiles(getSetting("invoiceProfiles", "")), [getSetting]);
   // Only the profile names are offered; an invoice without one shows (and prints with) the default.
   const selectedInvoiceProfile = pickInvoiceProfile(invoiceProfiles, formData.invoice_profile);
+  const selectedProfileGstins = profileGstins(selectedInvoiceProfile);
   const settingOn = (v: any) => v === true || v === 1 || v === "1" || v === "true";
   // Default Tax is stored as a tax id (or, from older settings, a percentage).
   const defaultTaxId = (() => {
@@ -393,6 +395,7 @@ export default function InvoiceCreate() {
         branch: typeof invoice.branch === "object" ? (invoice.branch?.name || "") : (invoice.branch || ""),
         bank_detail: (invoice.bank_detail?._id || invoice.bank_detail || "").toString(),
         invoice_profile: invoice.invoice_profile || "",
+        invoice_gstin: invoice.invoice_gstin || "",
       });
 
       if (invoice.status) {
@@ -669,6 +672,7 @@ export default function InvoiceCreate() {
       branch: formData.branch || "",
       bank_detail: formData.bank_detail || undefined,
       invoice_profile: formData.invoice_profile || "",
+      invoice_gstin: formData.invoice_gstin || "",
       items: items.map(item => ({
         description: item.description,
         long_description: item.long_description,
@@ -1081,7 +1085,7 @@ export default function InvoiceCreate() {
                   <Label className="text-sm font-medium text-foreground">{tr("Invoice Profile")}</Label>
                   <Select
                     value={selectedInvoiceProfile?.id || ""}
-                    onValueChange={(v) => setFormData(p => ({ ...p, invoice_profile: v }))}
+                    onValueChange={(v) => setFormData(p => ({ ...p, invoice_profile: v, invoice_gstin: "" }))}
                   >
                     <SelectTrigger className="h-10 rounded-lg bg-background border-border/50 shadow-sm font-medium" aria-label={tr("Invoice Profile")}>
                       <SelectValue />
@@ -1092,12 +1096,30 @@ export default function InvoiceCreate() {
                       ))}
                     </SelectContent>
                   </Select>
-                  {selectedInvoiceProfile?.upiId && (
+                  {selectedProfileGstins.length > 0 && (
+                    <div className="space-y-1.5">
+                      <Label className="text-sm font-medium text-foreground">{tr("GST Number")}</Label>
+                      <Select
+                        value={pickGstin(selectedInvoiceProfile, formData.invoice_gstin)}
+                        onValueChange={(v) => setFormData(p => ({ ...p, invoice_gstin: v }))}
+                      >
+                        <SelectTrigger className="h-10 rounded-lg bg-background border-border/50 shadow-sm font-mono" aria-label={tr("GST Number")}>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="rounded-xl border-border/50 shadow-xl">
+                          {selectedProfileGstins.map((g) => (
+                            <SelectItem key={g} value={g} className="font-mono">{g}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+                  {(selectedInvoiceProfile?.qrImage || selectedInvoiceProfile?.upiId) && (
                     <div className="flex items-center gap-3 rounded-lg border border-border/50 bg-white p-2" data-testid="invoice-profile-qr">
-                      <div dangerouslySetInnerHTML={{ __html: upiQrSvg(upiLink(selectedInvoiceProfile), 72) }} />
+                      <div dangerouslySetInnerHTML={{ __html: profileQrHtml(selectedInvoiceProfile, 72) }} />
                       <div className="text-xs text-slate-700 leading-5">
                         <div className="font-semibold">{selectedInvoiceProfile.companyName || selectedInvoiceProfile.label}</div>
-                        <div>UPI: {selectedInvoiceProfile.upiId}</div>
+                        {selectedInvoiceProfile.upiId && <div>UPI: {selectedInvoiceProfile.upiId}</div>}
                       </div>
                     </div>
                   )}

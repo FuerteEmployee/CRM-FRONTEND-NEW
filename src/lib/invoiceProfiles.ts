@@ -10,13 +10,18 @@ export interface InvoiceProfile {
   label: string;
   companyName: string;
   address: string;
+  /** First of gstins — kept for older readers. */
   gstin: string;
+  /** Every GST number of this company; an invoice picks one (invoice.invoice_gstin). */
+  gstins: string[];
   state: string;
   bankName: string;
   accountNumber: string;
   ifsc: string;
   upiId: string;
   upiName: string;
+  /** Uploaded QR image (data URL). Empty → the QR is made from the UPI ID. */
+  qrImage: string;
   terms: string;
   isDefault: boolean;
 }
@@ -27,12 +32,14 @@ export const emptyInvoiceProfile = (): InvoiceProfile => ({
   companyName: "",
   address: "",
   gstin: "",
+  gstins: [],
   state: "",
   bankName: "",
   accountNumber: "",
   ifsc: "",
   upiId: "",
   upiName: "",
+  qrImage: "",
   terms: "",
   isDefault: false,
 });
@@ -46,7 +53,31 @@ export const parseInvoiceProfiles = (raw: unknown): InvoiceProfile[] => {
   if (!Array.isArray(list)) return [];
   return list
     .filter((p) => p && typeof p === "object")
-    .map((p: any) => ({ ...emptyInvoiceProfile(), ...p, id: String(p.id || emptyInvoiceProfile().id), isDefault: !!p.isDefault }));
+    .map((p: any) => {
+      // Kept as typed (the editor needs empty rows); read through profileGstins().
+      const gstins: string[] = Array.isArray(p.gstins) && p.gstins.length ? p.gstins.map((g: unknown) => String(g ?? "")) : (p.gstin ? [String(p.gstin)] : []);
+      return {
+        ...emptyInvoiceProfile(), ...p,
+        id: String(p.id || emptyInvoiceProfile().id),
+        gstins, gstin: cleanGstins(gstins)[0] || "",
+        qrImage: typeof p.qrImage === "string" && p.qrImage.startsWith("data:image/") ? p.qrImage : "",
+        isDefault: !!p.isDefault,
+      };
+    });
+};
+
+const cleanGstins = (list: unknown[]): string[] =>
+  [...new Set(list.map((g) => String(g ?? "").trim().toUpperCase()).filter(Boolean))];
+
+/** The invoice's chosen GST number when it is one of the profile's, else the profile's first. */
+/** A profile's GST numbers, trimmed, upper-case, no blanks or repeats. */
+export const profileGstins = (p: Pick<InvoiceProfile, "gstins" | "gstin"> | null): string[] =>
+  p ? cleanGstins(p.gstins?.length ? p.gstins : [p.gstin]) : [];
+
+export const pickGstin = (p: Pick<InvoiceProfile, "gstins" | "gstin"> | null, chosen?: string | null): string => {
+  const list = profileGstins(p);
+  const want = String(chosen || "").trim().toUpperCase();
+  return (want && list.find((g) => g === want)) || list[0] || "";
 };
 
 /** The invoice's own profile, else the default one, else the first. */
@@ -67,6 +98,13 @@ export const companyProfileFallback = (get: (key: string) => unknown): InvoicePr
     state: s("compState"),
     isDefault: true,
   };
+};
+
+/** The QR shown for a profile: its uploaded image, else one made from the UPI ID (with the amount). */
+export const profileQrHtml = (p: InvoiceProfile | null, size: number, amount?: number, note?: string): string => {
+  if (!p) return "";
+  if (p.qrImage) return `<img src="${p.qrImage.replace(/"/g, "&quot;")}" alt="QR" width="${size}" height="${size}" style="display:block;width:${size}px;height:${size}px;object-fit:contain" />`;
+  return p.upiId?.trim() ? upiQrSvg(upiLink(p, amount, note), size) : "";
 };
 
 /** UPI payment link; the amount and invoice number are filled in when known. */
