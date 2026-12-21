@@ -63,6 +63,7 @@ import { cn } from "@/lib/utils";
 import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { useCurrency } from "@/context/CurrencyContext";
 import { useSettings } from "@/context/SettingsContext";
+import { parseInvoiceProfiles, pickInvoiceProfile } from "@/lib/invoiceProfiles";
 import { hrmsbranchService } from "@/hrms/services/hrmsbranchService";
 import { tr } from "@/lib/i18nText";
 
@@ -115,6 +116,7 @@ export default function InvoiceCreate() {
     salesPerson: "",
     branch: "",
     bank_detail: "",
+    invoice_profile: "",
   });
 
   const [status, setStatus] = useState("unpaid");
@@ -307,6 +309,7 @@ export default function InvoiceCreate() {
 
   // ── Setup > Settings defaults for a NEW invoice ──
   const { getSetting } = useSettings();
+  const invoiceProfiles = useMemo(() => parseInvoiceProfiles(getSetting("invoiceProfiles", "")), [getSetting]);
   const settingOn = (v: any) => v === true || v === 1 || v === "1" || v === "true";
   // Default Tax is stored as a tax id (or, from older settings, a percentage).
   const defaultTaxId = (() => {
@@ -387,6 +390,7 @@ export default function InvoiceCreate() {
         salesPerson: invoice.salesPerson || "",
         branch: typeof invoice.branch === "object" ? (invoice.branch?.name || "") : (invoice.branch || ""),
         bank_detail: (invoice.bank_detail?._id || invoice.bank_detail || "").toString(),
+        invoice_profile: invoice.invoice_profile || "",
       });
 
       if (invoice.status) {
@@ -662,6 +666,7 @@ export default function InvoiceCreate() {
       salesPerson: formData.salesPerson || "",
       branch: formData.branch || "",
       bank_detail: formData.bank_detail || undefined,
+      invoice_profile: formData.invoice_profile || "",
       items: items.map(item => ({
         description: item.description,
         long_description: item.long_description,
@@ -1062,6 +1067,29 @@ export default function InvoiceCreate() {
                         <SelectItem key={bd._id} value={bd._id}>
                           {bd.bankName} — {bd.accountNumber}
                         </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
+              {/* Invoice Profile (letterhead + UPI QR for the GST Tax Invoice PDF) */}
+              {invoiceProfiles.length > 0 && (
+                <div className="space-y-2.5">
+                  <Label className="text-sm font-medium text-foreground">{tr("Invoice Profile")}</Label>
+                  <Select
+                    value={formData.invoice_profile || "default"}
+                    onValueChange={(v) => setFormData(p => ({ ...p, invoice_profile: v === "default" ? "" : v }))}
+                  >
+                    <SelectTrigger className="h-10 rounded-lg bg-background border-border/50 shadow-sm font-medium" aria-label={tr("Invoice Profile")}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="rounded-xl border-border/50 shadow-xl">
+                      <SelectItem value="default">
+                        {tr("Default")} ({pickInvoiceProfile(invoiceProfiles)?.label || "-"})
+                      </SelectItem>
+                      {invoiceProfiles.map((ip) => (
+                        <SelectItem key={ip.id} value={ip.id}>{ip.label || ip.companyName}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>

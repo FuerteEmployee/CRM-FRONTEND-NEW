@@ -1,0 +1,63 @@
+// "GST Tax Invoice" PDF layout + Invoice Profiles helpers.
+import { describe, it, expect } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { writeFileSync } from "node:fs";
+import { GstTaxInvoiceLayout } from "@/components/invoiceFormatLayouts";
+import { parseInvoiceProfiles, pickInvoiceProfile, upiLink, upiQrSvg } from "@/lib/invoiceProfiles";
+
+const profiles = parseInvoiceProfiles(JSON.stringify([
+  { id: "a", label: "Fuerte Developers", companyName: "FUERTE DEVELOPERS", upiId: "7903955297@okbizaxis", upiName: "Fuerte Developers", isDefault: true },
+  {
+    id: "b", label: "Fuerte Developers Private Limited", companyName: "FUERTE DEVELOPERS PRIVATE LIMITED",
+    address: "THE SPIRE 405, 4TH FLOOR, 150 FT RING RD.\nRAJKOT - 360007", gstin: "24AAFCF8326A1Z1",
+    bankName: "KOTAK MAHINDRA BANK", accountNumber: "1234567890", ifsc: "KKBK0000001",
+    upiId: "fuertedevelopers@kotak", upiName: "FUERTE DEVELOPERS PRIVATE LIMITED",
+    terms: "Interest @18% p.a. will be charged if payment is not made within due date.\nSubject to 'RAJKOT' Jurisdiction only. E.&.O.E",
+  },
+]));
+
+const invoice = {
+  number: "GT/203",
+  invoice_profile: "b",
+  client: { company: "CLASSIC ART", address: "404/405, ONE DWARKA, TAGOR MARG", city: "RAJKOT", zip: "360002", state: "Gujarat", gst_number: "24ADNPD2828F1ZT" },
+  items: [
+    { description: "PAMPHLET", long_description: "130 GSM FRONT BACK MULTICOLOUR PRINTING (A4 SIZE )", itemHSN: "490110", qty: 5000, rate: 2.2, tax: 18 },
+    { description: "VISITING CARD", long_description: "300 GSM MULTICOLOUR PRINTING FRONT BACK", itemHSN: "4909", qty: 2000, rate: 1.5, tax: 18 },
+  ],
+  subtotal: 14000, total_cgst: 1260, total_sgst: 1260, total: 16520,
+};
+
+describe("invoice profiles", () => {
+  it("picks the invoice's profile, else the default", () => {
+    expect(pickInvoiceProfile(profiles, "b")?.label).toBe("Fuerte Developers Private Limited");
+    expect(pickInvoiceProfile(profiles, "")?.label).toBe("Fuerte Developers");
+    expect(pickInvoiceProfile(profiles, "gone")?.label).toBe("Fuerte Developers");
+    expect(parseInvoiceProfiles("not json")).toEqual([]);
+  });
+
+  it("UPI link carries payee, amount and note; QR is an SVG", () => {
+    const link = upiLink(profiles[1], 16520, "Invoice GT/203");
+    expect(link).toContain("pa=fuertedevelopers%40kotak");
+    expect(link).toContain("am=16520.00");
+    expect(upiQrSvg(link)).toMatch(/^<svg[\s\S]*<path d="M/);
+  });
+});
+
+describe("GstTaxInvoiceLayout", () => {
+  it("renders the printed-bill layout with dynamic data", () => {
+    const html = renderToStaticMarkup(
+      <GstTaxInvoiceLayout data={invoice} date="19/11/2026" profile={pickInvoiceProfile(profiles, invoice.invoice_profile)} />
+    );
+    for (const text of [
+      "FUERTE DEVELOPERS PRIVATE LIMITED", "TAX INVOICE", "Debit Memo", "Original", "CLASSIC ART", "GT/203", "19/11/2026",
+      "24-Gujarat", "24ADNPD2828F1ZT", "GSTIN No.: 24AAFCF8326A1Z1", "5000.000", "11000.00", "3000.00", "14000.00",
+      "1260.00", "9.00%", "16,520.00", "Sixteen Thousand Five Hundred Twenty Only", "Two Thousand Five Hundred Twenty Only",
+      "KOTAK MAHINDRA BANK", "fuertedevelopers@kotak", "1. Interest @18%", "For, FUERTE DEVELOPERS PRIVATE LIMITED", "(Authorised Signatory)",
+    ]) expect(html).toContain(text.replace(/&/g, "&amp;").replace(/'/g, "&#x27;"));
+    expect(html).toContain("<svg");
+    // Visual check file (not an assertion): open in a browser to compare with the reference PDF.
+    if (process.env.GST_INVOICE_HTML) {
+      writeFileSync(process.env.GST_INVOICE_HTML, `<html><head><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0;padding:38px;width:794px}</style></head><body>${html}</body></html>`);
+    }
+  });
+});

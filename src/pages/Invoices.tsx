@@ -73,7 +73,8 @@ import { escapeHtml } from "@/lib/richText";
 import { canAccessBankDetails } from "@/lib/bankDetailsAccess";
 import { isEkagraUser } from "@/lib/ekagraTenant";
 import { renderToStaticMarkup } from "react-dom/server";
-import { EkagraTaxInvoiceLayout, ClassicInvoiceLayout, LetterheadInvoiceLayout } from "@/components/invoiceFormatLayouts";
+import { EkagraTaxInvoiceLayout, ClassicInvoiceLayout, LetterheadInvoiceLayout, GstTaxInvoiceLayout } from "@/components/invoiceFormatLayouts";
+import { parseInvoiceProfiles, pickInvoiceProfile } from "@/lib/invoiceProfiles";
 import { getLetterheadCompany, getLetterheadTitle, isLetterheadFormat } from "@/lib/invoicePdfFormats";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
@@ -441,8 +442,40 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
     `;
   };
 
+  const generateGstTaxInvoiceHtml = () => {
+    const profile = pickInvoiceProfile(parseInvoiceProfiles(getSetting("invoiceProfiles", "")), d.invoice_profile);
+    const markup = renderToStaticMarkup(
+      <GstTaxInvoiceLayout
+        data={d}
+        date={d.date ? formatDate(d.date) : "-"}
+        profile={profile}
+        bankDetail={canUseBankDetails ? d.bank_detail : null}
+      />
+    );
+    return `
+      <html>
+        <head>
+          <meta charset="utf-8">
+          <title>${d.document_type === "proforma" ? "Proforma Invoice" : "Tax Invoice"} ${escapeHtml(invoiceNumber)}</title>
+          <style>
+            * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            body { margin: 0; padding: 24px; background: #fff; }
+            @media print {
+              body { padding: 0; }
+              @page { size: A4 portrait; margin: 1cm; }
+            }
+          </style>
+        </head>
+        <body>${markup}</body>
+      </html>
+    `;
+  };
+
   const generatePdfHtml = () => {
     const pdfFormat = getSetting("invPdfFormat", "generic");
+    if (pdfFormat === "gst_tax_invoice") {
+      return generateGstTaxInvoiceHtml();
+    }
     if (isLetterheadFormat(pdfFormat) && isEkagraUser(user?.email)) {
       return generateLetterheadInvoiceHtml(pdfFormat);
     }

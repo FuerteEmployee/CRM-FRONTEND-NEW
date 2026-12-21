@@ -14,7 +14,8 @@ import { resolveImageUrl } from "@/lib/resolveImageUrl";
 import { isRudraverseTenant } from "@/lib/rudraverseTenant";
 import { canAccessBankDetails } from "@/lib/bankDetailsAccess";
 import { isEkagraUser } from "@/lib/ekagraTenant";
-import { EkagraTaxInvoiceLayout, ClassicInvoiceLayout, LetterheadInvoiceLayout } from "@/components/invoiceFormatLayouts";
+import { EkagraTaxInvoiceLayout, ClassicInvoiceLayout, LetterheadInvoiceLayout, GstTaxInvoiceLayout } from "@/components/invoiceFormatLayouts";
+import { parseInvoiceProfiles, pickInvoiceProfile } from "@/lib/invoiceProfiles";
 import { getLetterheadCompany, getLetterheadTitle, isLetterheadFormat } from "@/lib/invoicePdfFormats";
 import { usePermissions } from "@/hooks/usePermissions";
 import { settingsService } from "@/api/services/settings.service";
@@ -79,6 +80,7 @@ export function DocumentPreviewDialog({ open, onOpenChange, type, data }: Docume
   const bankDetail = canUseBankDetails ? data.bank_detail : null;
   const showEkagraTaxInvoice = isInvoice && S.invPdfFormat === "ekagra_tax_invoice" && isEkagraUser(user?.email);
   const showClassicInvoice = isInvoice && S.invPdfFormat === "classic_invoice";
+  const showGstTaxInvoice = isInvoice && S.invPdfFormat === "gst_tax_invoice";
   const showLetterhead = isInvoice && isLetterheadFormat(S.invPdfFormat) && isEkagraUser(user?.email);
 
   const payments = paymentsData || [];
@@ -260,7 +262,7 @@ export function DocumentPreviewDialog({ open, onOpenChange, type, data }: Docume
   // Invoice / Estimate / Proposal: the top header (company, title, number) is
   // printed again on every page of a long document (lib/printDocument.ts). The
   // special invoice formats (Letterhead, Ekagra, Classic) keep their own design.
-  const repeatHeaderOnPages = !showLetterhead && !showEkagraTaxInvoice && !showClassicInvoice;
+  const repeatHeaderOnPages = !showLetterhead && !showEkagraTaxInvoice && !showClassicInvoice && !showGstTaxInvoice;
   const handlePrint = () => {
     const el = document.getElementById("official-invoice-printable");
     if (!el) return;
@@ -370,7 +372,14 @@ export function DocumentPreviewDialog({ open, onOpenChange, type, data }: Docume
                 overflow: "hidden",
               }}
             >
-              {showLetterhead ? (
+              {showGstTaxInvoice ? (
+                <GstTaxInvoiceLayout
+                  data={data}
+                  date={date}
+                  profile={pickInvoiceProfile(parseInvoiceProfiles(S.invoiceProfiles), data.invoice_profile)}
+                  bankDetail={bankDetail}
+                />
+              ) : showLetterhead ? (
                 <LetterheadInvoiceLayout
                   data={data}
                   title={getLetterheadTitle(data.document_type, S.invPdfFormat)}

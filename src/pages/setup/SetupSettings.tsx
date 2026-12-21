@@ -26,6 +26,8 @@ import { ReminderSettingsTab } from "./ReminderSettingsTab";
 import { usePermissions } from "@/hooks/usePermissions";
 import { isProcurementTypesEnabled } from "@/lib/procurement";
 import { getAvailableInvoicePdfFormats, DEFAULT_INVOICE_PDF_FORMAT } from "@/lib/invoicePdfFormats";
+import { InvoiceProfilesEditor } from "@/components/setup/InvoiceProfilesEditor";
+import { parseInvoiceProfiles, type InvoiceProfile } from "@/lib/invoiceProfiles";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { financeService } from "@/api/services/finance.service";
@@ -315,6 +317,7 @@ export default function SetupSettings() {
   const [invClientNote, setInvClientNote] = useState(() => getInit("invClientNote", ""));
   const [invTerms, setInvTerms] = useState(() => getInit("invTerms", ""));
   const [invPdfFormat, setInvPdfFormat] = useState(() => getInit("invPdfFormat", DEFAULT_INVOICE_PDF_FORMAT));
+  const [invoiceProfiles, setInvoiceProfiles] = useState<InvoiceProfile[]>(() => parseInvoiceProfiles(getInit("invoiceProfiles", "")));
   const { data: taxRates = [] } = useQuery({
     queryKey: ["taxes"],
     queryFn: () => financeService.getTaxes().then((res: any) => res.data || res),
@@ -986,6 +989,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
     invClientNote: [invClientNote, setInvClientNote],
     invTerms: [invTerms, setInvTerms],
     invPdfFormat: [invPdfFormat, setInvPdfFormat],
+    invoiceProfiles: [invoiceProfiles, setInvoiceProfiles],
     propPrefix: [propPrefix, setPropPrefix],
     propNextNumber: [propNextNumber, setPropNextNumber],
     propDueAfter: [propDueAfter, setPropDueAfter],
@@ -2566,6 +2570,11 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                         ))}
                       </SelectContent>
                     </Select>
+                  </div>
+
+                  {/* Invoice Profiles (GST Tax Invoice letterheads + UPI QR) */}
+                  <div className="pt-6 border-t">
+                    <InvoiceProfilesEditor value={invoiceProfiles} onChange={setInvoiceProfiles} />
                   </div>
 
                   {/* Format Section */}

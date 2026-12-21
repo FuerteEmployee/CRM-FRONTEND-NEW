@@ -13,6 +13,8 @@ export interface InvoicePdfFormat {
 export const INVOICE_PDF_FORMATS: InvoicePdfFormat[] = [
   { key: "generic", label: "Standard", isAvailable: () => true },
   { key: "classic_invoice", label: "Classic Invoice", isAvailable: () => true },
+  // Letterhead, bank, UPI QR and terms come from Setup > Settings > Invoice Profiles.
+  { key: "gst_tax_invoice", label: "GST Tax Invoice (Invoice Profiles + UPI QR)", isAvailable: () => true },
   { key: "ekagra_tax_invoice", label: "Tax Invoice (GST)", isAvailable: (email) => isEkagraUser(email) },
   { key: "letterhead_invoice", label: "Letterhead — Invoice", isAvailable: (email) => isEkagraUser(email) },
   { key: "letterhead_proforma", label: "Letterhead — Proforma Invoice", isAvailable: (email) => isEkagraUser(email) },

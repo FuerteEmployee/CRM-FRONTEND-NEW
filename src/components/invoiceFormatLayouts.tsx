@@ -1,5 +1,196 @@
 import type { CSSProperties } from "react";
 import { EKAGRA_COMPANY_INFO, getPlaceOfSupply, amountToWords, getDefaultTermsText } from "@/lib/ekagraTaxInvoice";
+import { upiLink, upiQrSvg, type InvoiceProfile } from "@/lib/invoiceProfiles";
+
+// "GST Tax Invoice" — the printed-bill layout (company band, Debit Memo /
+// TAX INVOICE / Original, M/s buyer box, full-height item table with only
+// column lines, bank + UPI QR, GST and bill amount in words, terms and
+// signatory). The letterhead, bank, UPI and default terms come from the
+// invoice's profile (Setup > Settings > Invoices > Invoice Profiles).
+export function GstTaxInvoiceLayout({ data, date, profile, bankDetail }: { data: any; date: string; profile: InvoiceProfile | null; bankDetail?: any }) {
+  const p = profile;
+  const client = data.client || {};
+  const items: any[] = data.items || [];
+  const subtotal = Number(data.subtotal || 0);
+  const discount = Number(data.discount_total || 0);
+  const adjustment = Number(data.adjustment || 0);
+  const taxable = subtotal - discount;
+  const cgst = Number(data.total_cgst || 0);
+  const sgst = Number(data.total_sgst || 0);
+  const igst = Number(data.total_igst || 0);
+  const totalGst = cgst + sgst + igst || Number(data.total_tax || 0);
+  const total = Number(data.total || 0);
+  const pct = (v: number) => (taxable > 0 ? `${((v / taxable) * 100).toFixed(2)}%` : "0.00%");
+  const plain = (n: number) => Number(n || 0).toFixed(2);
+  const grand = (n: number) => Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const lineAmount = (it: any) => Number(it.qty || 0) * Number(it.rate || 0) + Number(it.freight_charge || 0);
+  const gstOf = (it: any) => Number(it.gstPercentage || it.tax || 0);
+
+  const companyName = p?.companyName || "";
+  const addressLines = String(p?.address || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const buyerName = client.company || [client.firstname, client.lastname].filter(Boolean).join(" ") || "";
+  const buyerAddress = String(data.partyAddress || client.address || "").split(/\r?\n/).filter((l) => l.trim());
+  const buyerCity = [client.city, client.zip].filter(Boolean).join(" - ");
+  const buyerGstin = data.gstin || client.gst_number || client.vat || "";
+  const title = data.document_type === "proforma" ? "PROFORMA INVOICE" : "TAX INVOICE";
+
+  const bank = bankDetail
+    ? { name: bankDetail.bankName, account: bankDetail.accountNumber, ifsc: bankDetail.ifscCode }
+    : { name: p?.bankName, account: p?.accountNumber, ifsc: p?.ifsc };
+  const qr = p?.upiId?.trim() ? upiQrSvg(upiLink(p, total, data.number ? `Invoice ${data.number}` : ""), 74) : "";
+  const terms = String(data.terms || p?.terms || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
+    .map((l, i) => (/^\d+[.)]/.test(l) ? l : `${i + 1}. ${l}`));
+
+  const B = "1px solid #000";
+  const GRAY = "#e6e6e6";
+  const serif = '"Times New Roman", Times, serif';
+  const sans = "Arial, Helvetica, sans-serif";
+  // Font sizes are set on cells: the print HTML has no doctype, and quirks-mode tables do not inherit them.
+  const col = { borderLeft: B, padding: "3px 5px", verticalAlign: "top", fontSize: "11px", fontFamily: sans, lineHeight: 1.45 } as CSSProperties;
+  const head = { border: B, padding: "3px 5px", fontWeight: "normal", fontSize: "11px", fontFamily: sans, textAlign: "center" } as CSSProperties;
+  const labelRow = (label: string, value: string, w = 92) => (
+    <div style={{ display: "flex" }}><span style={{ width: w }}>{label}</span><span>: {value || ""}</span></div>
+  );
+  // Rows only have column lines; a filler row stretches the table to a full page.
+  const filler = Math.max(40, 470 - items.reduce((h, it) => h + 18 + (it.long_description ? 16 * Math.ceil(String(it.long_description).length / 60) : 0), 0));
+
+  return (
+    <div style={{ border: B, fontFamily: sans, fontSize: "11px", color: "#000", lineHeight: 1.45 }} data-testid="gst-tax-invoice">
+      {/* Company band */}
+      <div style={{ background: GRAY, borderBottom: B, textAlign: "center", padding: "6px 4px", fontFamily: serif, fontWeight: "bold", fontSize: "24px", letterSpacing: "0.5px" }}>
+        {companyName}
+      </div>
+      <div style={{ textAlign: "center", padding: "3px 4px", fontFamily: serif, fontSize: "12.5px", borderBottom: B }}>
+        {addressLines.map((l, i) => <div key={i}>{l}</div>)}
+      </div>
+      <div style={{ display: "flex", background: GRAY, borderBottom: B, padding: "1px 4px", fontSize: "11.5px" }}>
+        <div style={{ flex: 1 }}>{data.voucherType || "Debit Memo"}</div>
+        <div style={{ flex: 1, textAlign: "center", letterSpacing: "1px" }}>{title}</div>
+        <div style={{ flex: 1, textAlign: "right" }}>Original</div>
+      </div>
+
+      {/* Buyer + invoice number/date */}
+      <div style={{ display: "flex", borderBottom: B }}>
+        <div style={{ flex: "0 0 59%", padding: "4px 6px", borderRight: B }}>
+          <div style={{ display: "flex", fontSize: "13px", letterSpacing: "0.6px" }}>
+            <span style={{ width: 44 }}>M/s. :</span><span>{buyerName}</span>
+          </div>
+          <div style={{ paddingLeft: 44, minHeight: 34 }}>
+            {buyerAddress.map((l, i) => <div key={i}>{l}</div>)}
+          </div>
+          <div style={{ paddingLeft: 44 }}>{buyerCity}</div>
+          <div><span style={{ fontFamily: serif, fontWeight: "bold" }}>Place of Supply :</span> {client.state ? getPlaceOfSupply(client.state).replace(" - ", "-") : ""}</div>
+          <div><span style={{ fontFamily: serif, fontWeight: "bold", display: "inline-block", width: 80 }}>GSTIN No.</span> : <span style={{ fontFamily: serif }}>{buyerGstin}</span></div>
+        </div>
+        <div style={{ flex: 1 }}>
+          <div style={{ background: GRAY, borderBottom: B, padding: "6px 8px", fontFamily: serif, fontWeight: "bold", fontSize: "12px" }}>
+            <div style={{ display: "flex", marginBottom: 6 }}><span style={{ width: 90 }}>Invoice No.</span><span>: {data.number || ""}</span></div>
+            <div style={{ display: "flex" }}><span style={{ width: 90 }}>Date</span><span>: {date}</span></div>
+          </div>
+          {data.duedate && <div style={{ padding: "4px 8px", fontSize: "11px" }}>Due Date : {new Date(data.duedate).toLocaleDateString("en-GB")}</div>}
+        </div>
+      </div>
+
+      {/* Items */}
+      <table style={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed" }}>
+        <thead>
+          <tr>
+            <th style={{ ...head, width: "5.5%", borderLeft: "none" }}>SrNo</th>
+            <th style={head}>Product Name</th>
+            <th style={{ ...head, width: "8.5%" }}>HSN/SAC</th>
+            <th style={{ ...head, width: "10%" }}>Qty</th>
+            <th style={{ ...head, width: "10%" }}>Rate</th>
+            <th style={{ ...head, width: "6.5%" }}>GST %</th>
+            <th style={{ ...head, width: "12%", borderRight: "none" }}>Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((it, i) => (
+            <tr key={i}>
+              <td style={{ ...col, borderLeft: "none", textAlign: "right" }}>{i + 1}</td>
+              <td style={{ ...col, wordBreak: "break-word" }}>
+                <div>{it.description || ""}</div>
+                {it.long_description && <div style={{ whiteSpace: "pre-wrap" }}>{it.long_description}</div>}
+              </td>
+              <td style={{ ...col, textAlign: "center", fontSize: "10px" }}>{it.itemHSN || ""}</td>
+              <td style={{ ...col, textAlign: "right" }}>{Number(it.qty || 0).toFixed(3)}</td>
+              <td style={{ ...col, textAlign: "right" }}>{plain(it.rate)}</td>
+              <td style={{ ...col, textAlign: "center" }}>{plain(gstOf(it))}</td>
+              <td style={{ ...col, textAlign: "right" }}>{plain(lineAmount(it))}</td>
+            </tr>
+          ))}
+          <tr style={{ height: filler }}>
+            <td style={{ ...col, borderLeft: "none" }} /><td style={col} /><td style={col} /><td style={col} /><td style={col} /><td style={col} /><td style={col} />
+          </tr>
+        </tbody>
+      </table>
+
+      {/* GSTIN + Sub Total */}
+      <div style={{ display: "flex", borderTop: B, borderBottom: B }}>
+        <div style={{ flex: "0 0 63%", background: GRAY, padding: "2px 6px", fontSize: "12.5px", letterSpacing: "0.4px", borderRight: B }}>
+          GSTIN No.: {p?.gstin || ""}
+        </div>
+        <div style={{ flex: 1, display: "flex", justifyContent: "space-between", padding: "2px 6px", fontSize: "11.5px" }}>
+          <span>Sub Total</span><span>{plain(subtotal)}</span>
+        </div>
+      </div>
+
+      {/* Bank + QR + words | taxes */}
+      <div style={{ display: "flex", borderBottom: B }}>
+        <div style={{ flex: "0 0 63%", borderRight: B }}>
+          <div style={{ display: "flex", justifyContent: "space-between", padding: "2px 6px", borderBottom: B }}>
+            <div>
+              {labelRow("Bank Name", bank.name || "")}
+              {labelRow("Bank A/c. No.", bank.account || "")}
+              {labelRow("RTGS/IFSC Code", bank.ifsc || "")}
+              {p?.upiId && labelRow("UPI ID", p.upiId)}
+            </div>
+            {qr && <div style={{ alignSelf: "center", lineHeight: 0 }} dangerouslySetInnerHTML={{ __html: qr }} />}
+          </div>
+          <div style={{ padding: "4px 6px" }}>
+            <div style={{ display: "flex" }}><span style={{ width: 68 }}>Total GST :</span><span style={{ fontSize: "12px" }}>{amountToWords(totalGst)}</span></div>
+            <div style={{ display: "flex", marginTop: 14 }}><span style={{ width: 68 }}>Bill Amount :</span><span style={{ fontSize: "12px" }}>{amountToWords(total)}</span></div>
+          </div>
+        </div>
+        <div style={{ flex: 1, padding: "26px 6px 4px", fontSize: "11.5px" }}>
+          {discount > 0 && <div style={{ display: "flex", justifyContent: "space-between" }}><span>Discount</span><span>-{plain(discount)}</span></div>}
+          <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3 }}><span>Taxable Amount</span><span>{plain(taxable)}</span></div>
+          {igst > 0 ? (
+            <div style={{ display: "flex" }}><span style={{ flex: 1 }}>Integrated Tax</span><span style={{ width: 50, textAlign: "right" }}>{pct(igst)}</span><span style={{ width: 70, textAlign: "right" }}>{plain(igst)}</span></div>
+          ) : (
+            <>
+              <div style={{ display: "flex" }}><span style={{ flex: 1 }}>Central Tax</span><span style={{ width: 50, textAlign: "right" }}>{pct(cgst)}</span><span style={{ width: 70, textAlign: "right" }}>{plain(cgst)}</span></div>
+              <div style={{ display: "flex" }}><span style={{ flex: 1 }}>State/UT Tax</span><span style={{ width: 50, textAlign: "right" }}>{pct(sgst)}</span><span style={{ width: 70, textAlign: "right" }}>{plain(sgst)}</span></div>
+            </>
+          )}
+          {adjustment !== 0 && <div style={{ display: "flex", justifyContent: "space-between" }}><span>Adjustment</span><span>{plain(adjustment)}</span></div>}
+        </div>
+      </div>
+
+      {/* Note | Grand Total */}
+      <div style={{ display: "flex", borderBottom: B }}>
+        <div style={{ flex: "0 0 63%", borderRight: B, padding: "2px 6px", minHeight: 40, fontSize: "10.5px" }}>
+          Note : {data.notes ? <span style={{ whiteSpace: "pre-wrap" }}>{data.notes}</span> : null}
+        </div>
+        <div style={{ flex: 1, display: "flex", justifyContent: "space-between", alignItems: "center", padding: "4px 6px", fontSize: "14px", borderBottom: "2px solid #000" }}>
+          <span>Grand Total</span><span>{grand(total)}</span>
+        </div>
+      </div>
+
+      {/* Terms | signatory */}
+      <div style={{ display: "flex", padding: "6px 6px 4px", fontSize: "10px", minHeight: 96 }}>
+        <div style={{ flex: 1 }}>
+          <div>Terms &amp; Condition :</div>
+          {terms.map((t, i) => <div key={i}>{t}</div>)}
+        </div>
+        <div style={{ width: "34%", display: "flex", flexDirection: "column", justifyContent: "space-between", alignItems: "flex-end", fontSize: "11px" }}>
+          <div>For, {companyName}</div>
+          <div style={{ fontSize: "10.5px" }}>(Authorised Signatory)</div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 // Single source of truth for each non-default invoice PDF format's visual
 // layout. Both the "View" preview (DocumentPreviewDialog.tsx, rendered live
