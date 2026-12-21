@@ -41,6 +41,19 @@ describe("invoice profiles", () => {
     expect(link).toContain("am=16520.00");
     expect(upiQrSvg(link)).toMatch(/^<svg[\s\S]*<path d="M/);
   });
+
+  it("each of the 2 names gets its own QR", () => {
+    const [qrA, qrB] = profiles.map((p) => upiQrSvg(upiLink(p, 16520, "Invoice GT/203")));
+    expect(qrA).not.toBe(qrB);
+    // Layout prints the chosen profile's QR, not the other one.
+    const html = (id: string) => renderToStaticMarkup(
+      <GstTaxInvoiceLayout data={{ ...invoice, invoice_profile: id }} date="21-12-2026" profile={pickInvoiceProfile(profiles, id)} />
+    );
+    expect(html("a")).toContain("7903955297@okbizaxis");
+    expect(html("a")).not.toContain("fuertedevelopers@kotak");
+    expect(html("b")).toContain("fuertedevelopers@kotak");
+    expect(html("b")).not.toContain("7903955297@okbizaxis");
+  });
 });
 
 describe("GstTaxInvoiceLayout", () => {

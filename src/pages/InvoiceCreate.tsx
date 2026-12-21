@@ -63,7 +63,7 @@ import { cn } from "@/lib/utils";
 import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { useCurrency } from "@/context/CurrencyContext";
 import { useSettings } from "@/context/SettingsContext";
-import { parseInvoiceProfiles, pickInvoiceProfile } from "@/lib/invoiceProfiles";
+import { parseInvoiceProfiles, pickInvoiceProfile, upiLink, upiQrSvg } from "@/lib/invoiceProfiles";
 import { hrmsbranchService } from "@/hrms/services/hrmsbranchService";
 import { tr } from "@/lib/i18nText";
 
@@ -310,6 +310,8 @@ export default function InvoiceCreate() {
   // ── Setup > Settings defaults for a NEW invoice ──
   const { getSetting } = useSettings();
   const invoiceProfiles = useMemo(() => parseInvoiceProfiles(getSetting("invoiceProfiles", "")), [getSetting]);
+  // Only the profile names are offered; an invoice without one shows (and prints with) the default.
+  const selectedInvoiceProfile = pickInvoiceProfile(invoiceProfiles, formData.invoice_profile);
   const settingOn = (v: any) => v === true || v === 1 || v === "1" || v === "true";
   // Default Tax is stored as a tax id (or, from older settings, a percentage).
   const defaultTaxId = (() => {
@@ -1078,21 +1080,27 @@ export default function InvoiceCreate() {
                 <div className="space-y-2.5">
                   <Label className="text-sm font-medium text-foreground">{tr("Invoice Profile")}</Label>
                   <Select
-                    value={formData.invoice_profile || "default"}
-                    onValueChange={(v) => setFormData(p => ({ ...p, invoice_profile: v === "default" ? "" : v }))}
+                    value={selectedInvoiceProfile?.id || ""}
+                    onValueChange={(v) => setFormData(p => ({ ...p, invoice_profile: v }))}
                   >
                     <SelectTrigger className="h-10 rounded-lg bg-background border-border/50 shadow-sm font-medium" aria-label={tr("Invoice Profile")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl border-border/50 shadow-xl">
-                      <SelectItem value="default">
-                        {tr("Default")} ({pickInvoiceProfile(invoiceProfiles)?.label || "-"})
-                      </SelectItem>
                       {invoiceProfiles.map((ip) => (
                         <SelectItem key={ip.id} value={ip.id}>{ip.label || ip.companyName}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
+                  {selectedInvoiceProfile?.upiId && (
+                    <div className="flex items-center gap-3 rounded-lg border border-border/50 bg-white p-2" data-testid="invoice-profile-qr">
+                      <div dangerouslySetInnerHTML={{ __html: upiQrSvg(upiLink(selectedInvoiceProfile), 72) }} />
+                      <div className="text-xs text-slate-700 leading-5">
+                        <div className="font-semibold">{selectedInvoiceProfile.companyName || selectedInvoiceProfile.label}</div>
+                        <div>UPI: {selectedInvoiceProfile.upiId}</div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
