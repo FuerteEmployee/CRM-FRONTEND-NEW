@@ -64,7 +64,7 @@ export function GstTaxInvoiceLayout({ data, date, profile, bankDetail }: { data:
   return (
     <div style={{ borderLeft: B, borderRight: B, borderBottom: B, fontFamily: sans, fontSize: "11px", color: "#000", lineHeight: 1.45 }} data-testid="gst-tax-invoice" data-gst-invoice="">
       {/* The header sits in a table head, so a bill that runs past one page repeats it on the next. */}
-      <table style={{ width: "100%", borderCollapse: "collapse" }}>
+      <table className="printable-table" style={{ width: "100%", borderCollapse: "collapse" }}>
       <thead><tr><td style={{ ...cell0, borderTop: B }}>
       {/* Company band */}
       <div style={{ background: GRAY, borderBottom: B, textAlign: "center", padding: "6px 4px", fontFamily: serif, fontWeight: "bold", fontSize: "24px", letterSpacing: "0.5px" }}>
@@ -104,7 +104,7 @@ export function GstTaxInvoiceLayout({ data, date, profile, bankDetail }: { data:
       </div>
 
       {/* Items */}
-      <table style={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed" }}>
+      <table className="printable-table" style={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed" }}>
         <thead>
           <tr>
             <th style={{ ...head, width: "5.5%", borderLeft: "none" }}>SrNo</th>

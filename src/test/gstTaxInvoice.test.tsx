@@ -106,3 +106,14 @@ describe("print page area", () => {
     expect(previewPrintArea("letter portrait")).toEqual({ height: 279.4 - 24, width: 215.9 - 28 });
   });
 });
+
+describe("GST Tax Invoice print", () => {
+  it("every table is a printable-table (the app's print CSS hides the first/last cell of other tables — that printed a blank page)", () => {
+    const html = renderToStaticMarkup(
+      <GstTaxInvoiceLayout data={invoice} date="19/11/2026" profile={pickInvoiceProfile(profiles, invoice.invoice_profile)} />
+    );
+    const tables = html.match(/<table[^>]*>/g) || [];
+    expect(tables.length).toBeGreaterThan(0);
+    for (const t of tables) expect(t).toContain('class="printable-table"');
+  });
+});
