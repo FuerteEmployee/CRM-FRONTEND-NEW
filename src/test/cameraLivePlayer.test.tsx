@@ -77,3 +77,49 @@ describe("LivePlayer", () => {
     expect(hlsState.instances).toHaveLength(0);
   });
 });
+
+describe("LivePlayer zoom and sound", () => {
+  it("zoomAt keeps the pointed spot in place and clampView stops black edges", async () => {
+    const { zoomAt, clampView, NO_ZOOM, MAX_ZOOM } = await import("@/pages/camera/LivePlayer");
+    // zoom 2x at the centre of a 400x200 box
+    expect(zoomAt(NO_ZOOM, 2, 200, 100, 400, 200)).toEqual({ s: 2, x: -200, y: -100 });
+    // zoom at the top-left corner stays at the corner
+    expect(zoomAt(NO_ZOOM, 2, 0, 0, 400, 200)).toEqual({ s: 2, x: 0, y: 0 });
+    // never smaller than 1x, never bigger than MAX_ZOOM
+    expect(zoomAt({ s: 2, x: -200, y: -100 }, 0.1, 10, 10, 400, 200)).toEqual(NO_ZOOM);
+    expect(zoomAt(NO_ZOOM, 100, 0, 0, 400, 200).s).toBe(MAX_ZOOM);
+    // dragging too far is stopped at the picture edge
+    expect(clampView({ s: 2, x: 50, y: -999 }, 400, 200)).toEqual({ s: 2, x: 0, y: -200 });
+  });
+
+  it("has zoom buttons and a sound button that unmutes the video", async () => {
+    const { fireEvent } = await import("@testing-library/react");
+    svc.startLive.mockResolvedValue(LIVE);
+    render(<LivePlayer cam={CAM} onClose={() => {}} />);
+    await waitFor(() => expect(hlsState.instances).toHaveLength(1));
+    const { act } = await import("react");
+    await act(async () => hlsState.instances[0].handlers.manifestParsed?.("manifestParsed", { audio: true, video: true }));
+
+    const video = screen.getByTestId("live-video") as HTMLVideoElement;
+    expect(video.muted).toBe(true);
+    fireEvent.click(screen.getByTestId("live-sound"));
+    expect(video.muted).toBe(false);
+
+    expect(screen.getByTestId("live-zoom-level")).toHaveTextContent("100%");
+    fireEvent.click(screen.getByTestId("live-zoom-in"));
+    expect(screen.getByTestId("live-zoom-level")).toHaveTextContent("150%");
+    expect(video.style.transform).toContain("scale(1.5)");
+    fireEvent.click(screen.getByTestId("live-zoom-reset"));
+    expect(screen.getByTestId("live-zoom-level")).toHaveTextContent("100%");
+  });
+
+  it("says when a camera sends no sound", async () => {
+    svc.startLive.mockResolvedValue(LIVE);
+    render(<LivePlayer cam={CAM} onClose={() => {}} />);
+    await waitFor(() => expect(hlsState.instances).toHaveLength(1));
+    const { act } = await import("react");
+    await act(async () => hlsState.instances[0].handlers.manifestParsed?.("manifestParsed", { audio: false, video: true }));
+    expect(screen.getByTestId("live-sound")).toBeDisabled();
+    expect(screen.getByText("No sound")).toBeInTheDocument();
+  });
+});
