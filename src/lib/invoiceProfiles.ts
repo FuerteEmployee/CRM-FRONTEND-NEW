@@ -53,6 +53,22 @@ export const parseInvoiceProfiles = (raw: unknown): InvoiceProfile[] => {
 export const pickInvoiceProfile = (profiles: InvoiceProfile[], id?: string | null): InvoiceProfile | null =>
   (id && profiles.find((p) => p.id === id)) || profiles.find((p) => p.isDefault) || profiles[0] || null;
 
+/** With no profile saved, the letterhead comes from Setup > Settings > Company Information. */
+export const companyProfileFallback = (get: (key: string) => unknown): InvoiceProfile => {
+  const s = (k: string) => String(get(k) ?? "").trim();
+  const cityLine = [s("compCity"), s("compZip")].filter(Boolean).join(" - ");
+  return {
+    ...emptyInvoiceProfile(),
+    id: "company",
+    label: s("companyName"),
+    companyName: s("companyName").toUpperCase(),
+    address: [s("compAddress"), cityLine].filter(Boolean).join("\n").toUpperCase(),
+    gstin: s("compVat"),
+    state: s("compState"),
+    isDefault: true,
+  };
+};
+
 /** UPI payment link; the amount and invoice number are filled in when known. */
 export const upiLink = (p: Pick<InvoiceProfile, "upiId" | "upiName">, amount?: number, note?: string): string => {
   const q = new URLSearchParams({ pa: p.upiId.trim(), pn: (p.upiName || "").trim(), cu: "INR" });

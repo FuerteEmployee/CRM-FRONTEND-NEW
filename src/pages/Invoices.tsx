@@ -74,7 +74,7 @@ import { canAccessBankDetails } from "@/lib/bankDetailsAccess";
 import { isEkagraUser } from "@/lib/ekagraTenant";
 import { renderToStaticMarkup } from "react-dom/server";
 import { EkagraTaxInvoiceLayout, ClassicInvoiceLayout, LetterheadInvoiceLayout, GstTaxInvoiceLayout } from "@/components/invoiceFormatLayouts";
-import { parseInvoiceProfiles, pickInvoiceProfile } from "@/lib/invoiceProfiles";
+import { parseInvoiceProfiles, pickInvoiceProfile, companyProfileFallback } from "@/lib/invoiceProfiles";
 import { getLetterheadCompany, getLetterheadTitle, isLetterheadFormat } from "@/lib/invoicePdfFormats";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
@@ -443,7 +443,8 @@ export const InvoiceDetailPanel = ({ invoice, onClose, onEdit, onView, isFullscr
   };
 
   const generateGstTaxInvoiceHtml = () => {
-    const profile = pickInvoiceProfile(parseInvoiceProfiles(getSetting("invoiceProfiles", "")), d.invoice_profile);
+    const profile = pickInvoiceProfile(parseInvoiceProfiles(getSetting("invoiceProfiles", "")), d.invoice_profile)
+      || companyProfileFallback((k) => getSetting(k, ""));
     const markup = renderToStaticMarkup(
       <GstTaxInvoiceLayout
         data={d}

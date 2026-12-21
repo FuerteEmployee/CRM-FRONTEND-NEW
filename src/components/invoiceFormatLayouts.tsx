@@ -52,7 +52,13 @@ export function GstTaxInvoiceLayout({ data, date, profile, bankDetail }: { data:
     <div style={{ display: "flex" }}><span style={{ width: w }}>{label}</span><span>: {value || ""}</span></div>
   );
   // Rows only have column lines; a filler row stretches the table to a full page.
-  const filler = Math.max(40, 470 - items.reduce((h, it) => h + 18 + (it.long_description ? 16 * Math.ceil(String(it.long_description).length / 60) : 0), 0));
+  // A longer note, terms or buyer address than the printed bill's (1 / 2 / 1 lines) takes from the filler,
+  // so the bill stays on one A4 page.
+  const wrapped = (text: string, perLine: number) =>
+    String(text || "").split(/\r?\n/).reduce((n, l) => n + Math.max(1, Math.ceil(l.length / perLine)), 0);
+  const extraLines = Math.max(0, wrapped(data.notes, 60) - 1) + Math.max(0, terms.length - 2) + Math.max(0, buyerAddress.length - 1);
+  const filler = Math.max(40, 470 - 16 * extraLines
+    - items.reduce((h, it) => h + 18 + (it.long_description ? 16 * Math.ceil(String(it.long_description).length / 60) : 0), 0));
 
   return (
     <div style={{ border: B, fontFamily: sans, fontSize: "11px", color: "#000", lineHeight: 1.45 }} data-testid="gst-tax-invoice">

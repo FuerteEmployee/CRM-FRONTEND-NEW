@@ -15,7 +15,7 @@ import { isRudraverseTenant } from "@/lib/rudraverseTenant";
 import { canAccessBankDetails } from "@/lib/bankDetailsAccess";
 import { isEkagraUser } from "@/lib/ekagraTenant";
 import { EkagraTaxInvoiceLayout, ClassicInvoiceLayout, LetterheadInvoiceLayout, GstTaxInvoiceLayout } from "@/components/invoiceFormatLayouts";
-import { parseInvoiceProfiles, pickInvoiceProfile } from "@/lib/invoiceProfiles";
+import { parseInvoiceProfiles, pickInvoiceProfile, companyProfileFallback } from "@/lib/invoiceProfiles";
 import { getLetterheadCompany, getLetterheadTitle, isLetterheadFormat } from "@/lib/invoicePdfFormats";
 import { usePermissions } from "@/hooks/usePermissions";
 import { settingsService } from "@/api/services/settings.service";
@@ -376,7 +376,7 @@ export function DocumentPreviewDialog({ open, onOpenChange, type, data }: Docume
                 <GstTaxInvoiceLayout
                   data={data}
                   date={date}
-                  profile={pickInvoiceProfile(parseInvoiceProfiles(S.invoiceProfiles), data.invoice_profile)}
+                  profile={pickInvoiceProfile(parseInvoiceProfiles(S.invoiceProfiles), data.invoice_profile) || companyProfileFallback((k) => S[k])}
                   bankDetail={bankDetail}
                 />
               ) : showLetterhead ? (

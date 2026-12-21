@@ -3,7 +3,7 @@ import { describe, it, expect } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { writeFileSync } from "node:fs";
 import { GstTaxInvoiceLayout } from "@/components/invoiceFormatLayouts";
-import { parseInvoiceProfiles, pickInvoiceProfile, upiLink, upiQrSvg } from "@/lib/invoiceProfiles";
+import { parseInvoiceProfiles, pickInvoiceProfile, upiLink, upiQrSvg, companyProfileFallback } from "@/lib/invoiceProfiles";
 
 const profiles = parseInvoiceProfiles(JSON.stringify([
   { id: "a", label: "Fuerte Developers", companyName: "FUERTE DEVELOPERS", upiId: "7903955297@okbizaxis", upiName: "Fuerte Developers", isDefault: true },
@@ -72,5 +72,25 @@ describe("GstTaxInvoiceLayout", () => {
     if (process.env.GST_INVOICE_HTML) {
       writeFileSync(process.env.GST_INVOICE_HTML, `<html><head><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0;padding:38px;width:794px}</style></head><body>${html}</body></html>`);
     }
+  });
+
+  it("a long note shrinks the blank item space (bill stays one page)", () => {
+    const fillerOf = (html: string) => Number(/<tr style="height:(\d+)px"/.exec(html)?.[1]);
+    const short = renderToStaticMarkup(<GstTaxInvoiceLayout data={invoice} date="x" profile={profiles[1]} />);
+    const notes = "BANK : KOTAK BANK\n\nACCOUNT NAME : FUERTE DEVELOPERS PRIVATE LIMITED\n\nA/C NO. : 1626888881\n\nIFSC : KKBK0002812";
+    const long = renderToStaticMarkup(<GstTaxInvoiceLayout data={{ ...invoice, notes }} date="x" profile={profiles[1]} />);
+    expect(fillerOf(short) - fillerOf(long)).toBe(16 * 6);
+    if (process.env.GST_INVOICE_HTML_LONG) {
+      writeFileSync(process.env.GST_INVOICE_HTML_LONG, `<html><head><meta charset="utf-8"><style>@page{size:A4;margin:1cm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0}</style></head><body>${long}</body></html>`);
+    }
+  });
+
+  it("with no profile saved, the letterhead comes from Company Information", () => {
+    const S: Record<string, string> = { companyName: "Fuerte Developers Private Limited", compAddress: "The Spire 405", compCity: "Rajkot", compZip: "360007", compVat: "24AAFCF8326A1Z1" };
+    const p = pickInvoiceProfile(parseInvoiceProfiles("[]"), "") || companyProfileFallback((k) => S[k]);
+    const html = renderToStaticMarkup(<GstTaxInvoiceLayout data={invoice} date="x" profile={p} />);
+    expect(html).toContain("FUERTE DEVELOPERS PRIVATE LIMITED");
+    expect(html).toContain("RAJKOT - 360007");
+    expect(html).not.toContain("<svg"); // no UPI id → no QR
   });
 });
