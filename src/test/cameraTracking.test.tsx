@@ -31,13 +31,14 @@ vi.mock("@/api/services/camera.service", () => ({
     deleteFace: vi.fn().mockResolvedValue({}),
     getAlertSettings: vi.fn().mockResolvedValue({ enabled: false, notify_in: true, away_min: 5, out_min: 30, seat_min: 2, start_hour: 9, end_hour: 19 }),
     saveAlertSettings: vi.fn().mockResolvedValue({}),
+    downloadAgentSetup: vi.fn().mockResolvedValue("crm-camera-agent-1.6.0.zip"),
   },
 }));
 vi.mock("@/api/services/staff.service", () => ({
   staffService: { getAssignable: vi.fn().mockResolvedValue([{ _id: "s1", firstname: "Ramesh", lastname: "Patel" }]) },
 }));
 
-import CameraTracking from "@/pages/camera/CameraTracking";
+import CameraTracking, { SETUP_CMD } from "@/pages/camera/CameraTracking";
 import { cameraService } from "@/api/services/camera.service";
 
 const show = (view: "overview" | "cameras") =>
@@ -70,6 +71,16 @@ describe("AI Camera Tracking", () => {
     expect(screen.queryByRole("button", { name: /Add Camera/ })).toBeNull();
     expect(screen.queryByTitle("Delete")).toBeNull();
     expect(screen.queryByText("Office Agent")).toBeNull();
+    expect(screen.queryByTestId("agent-setup")).toBeNull();
+  });
+
+  it("admin: one-time agent setup card downloads the zip and shows the highlighted line", async () => {
+    show("cameras");
+    expect(await screen.findByTestId("agent-setup")).toBeInTheDocument();
+    expect(screen.getByTestId("agent-setup-cmd").textContent).toBe(SETUP_CMD);
+    expect(SETUP_CMD).toContain("install-agent.ps1");
+    fireEvent.click(screen.getByTestId("agent-setup-download"));
+    await waitFor(() => expect(cameraService.downloadAgentSetup).toHaveBeenCalled());
   });
 
   it("Overview shows real counts", async () => {

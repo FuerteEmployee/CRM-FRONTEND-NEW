@@ -42,4 +42,24 @@ export const cameraService = {
     if (!res.ok) return null;
     return { url: URL.createObjectURL(await res.blob()), takenAt: res.headers.get("X-Taken-At") };
   },
+  /** One-time office PC setup (agent + install-agent.ps1) as a zip download. */
+  async downloadAgentSetup() {
+    const token = getAccessToken();
+    const res = await fetch(`${BASE_URL}/cameras/agent-setup`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      credentials: "include",
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || `Download failed (${res.status})`);
+    const name = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") || "")?.[1] || "crm-camera-agent.zip";
+    const url = URL.createObjectURL(await res.blob());
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = name;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    return name;
+  },
 };

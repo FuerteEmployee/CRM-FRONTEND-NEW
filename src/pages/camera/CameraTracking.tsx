@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Cctv, CheckCircle2, Copy, KeyRound, Loader2, Pencil, Plus, RefreshCw, Trash2, WifiOff, Wifi, HelpCircle, ImageOff, Video, Users, Sparkles, MapPin } from "lucide-react";
+import { Cctv, CheckCircle2, Copy, Download, KeyRound, Loader2, Pencil, Plus, RefreshCw, Trash2, WifiOff, Wifi, HelpCircle, ImageOff, Video, Users, Sparkles, MapPin } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -376,6 +376,52 @@ function CameraDialog({ cam, onClose }: { cam: Camera | "new" | null; onClose: (
   );
 }
 
+/** One-time setup on an office PC: download, run one line, paste the key once. */
+// Finds the newest unzipped install-agent.ps1 in Downloads, whatever the folder is called.
+export const SETUP_CMD =
+  'powershell -ExecutionPolicy Bypass -File (Get-ChildItem "$HOME\\Downloads" -Recurse -Filter install-agent.ps1 | Sort-Object LastWriteTime | Select-Object -Last 1).FullName';
+
+function AgentSetupCard() {
+  const { toast } = useToast();
+  const download = useMutation({
+    mutationFn: () => cameraService.downloadAgentSetup(),
+    onSuccess: (name: string) => toast({ title: tr("Downloaded"), description: name }),
+    onError: (e) => toast({ title: tr("Could not download"), description: errMsg(e), variant: "destructive" }),
+  });
+  const copy = () => navigator.clipboard?.writeText(SETUP_CMD).then(() => toast({ title: tr("Copied") }));
+  const steps = [
+    tr("Click \"Download setup\" on the office PC (it must stay in the office, on the DVR network, and stay switched on)."),
+    tr("Open Downloads, right-click the zip > Extract All > Extract."),
+    tr("Click \"New agent key\" below and copy the key."),
+    tr("Open PowerShell, paste the line below and press Enter. Click Yes, then paste the key once (it stays hidden)."),
+  ];
+  return (
+    <Card data-testid="agent-setup">
+      <CardHeader className="flex flex-row items-center justify-between space-y-0">
+        <div>
+          <CardTitle className="text-base">{tr("Office agent setup (one time)")}</CardTitle>
+          <CardDescription>{tr("After this the agent starts by itself when the PC starts, runs hidden and restarts itself. Nobody has to run a command again.")}</CardDescription>
+        </div>
+        <Button size="sm" onClick={() => download.mutate()} disabled={download.isPending} data-testid="agent-setup-download">
+          {download.isPending ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Download className="mr-1 h-4 w-4" />} {tr("Download setup")}
+        </Button>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <ol className="list-decimal space-y-1 pl-5 text-sm">
+          {steps.map((s) => <li key={s}>{s}</li>)}
+        </ol>
+        <div className="flex items-start gap-2 rounded-md border-2 border-amber-400 bg-slate-900 p-3">
+          <pre data-testid="agent-setup-cmd" className="min-w-0 flex-1 whitespace-pre-wrap break-all font-mono text-sm text-amber-300">{SETUP_CMD}</pre>
+          <Button size="sm" variant="secondary" onClick={copy}><Copy className="mr-1 h-4 w-4" />{tr("Copy")}</Button>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          {tr("On / off later: Desktop > \"CRM Camera Agent\" folder > start-agent, stop-agent, agent-status. Remove: run the same line with -Uninstall at the end.")}
+        </p>
+      </CardContent>
+    </Card>
+  );
+}
+
 function AgentPanel() {
   const qc = useQueryClient();
   const { toast } = useToast();
@@ -523,6 +569,7 @@ function CameraSettings() {
   return (
     <div className="space-y-4">
       {data && <AgentBanner online={data.agent_online} lastSeen={data.agent_last_seen_at} agents={data.agents} />}
+      {isAdmin && <AgentSetupCard />}
       {isAdmin && <AgentPanel />}
       {isAdmin && <FacesAndAlerts />}
       <Card>
