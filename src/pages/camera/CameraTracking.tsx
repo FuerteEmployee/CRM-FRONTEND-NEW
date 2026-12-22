@@ -377,9 +377,11 @@ function CameraDialog({ cam, onClose }: { cam: Camera | "new" | null; onClose: (
 }
 
 /** One-time setup on an office PC: download, run one line, paste the key once. */
-// Finds the newest unzipped install-agent.ps1 in Downloads, whatever the folder is called.
-export const SETUP_CMD =
-  'powershell -ExecutionPolicy Bypass -File (Get-ChildItem "$HOME\\Downloads" -Recurse -Filter install-agent.ps1 | Sort-Object LastWriteTime | Select-Object -Last 1).FullName';
+// Finds the newest downloaded setup zip (any user's Downloads / OneDrive / Desktop), unzips it, runs the setup.
+export const SETUP_CMD = [
+  '$z = Get-ChildItem "C:\\Users\\*\\Downloads\\crm-camera-agent*.zip", "C:\\Users\\*\\OneDrive\\Downloads\\crm-camera-agent*.zip", "C:\\Users\\*\\Desktop\\crm-camera-agent*.zip" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1',
+  'if (-not $z) { Write-Host "Setup zip not found - click Download setup again" -ForegroundColor Red } else { Expand-Archive $z.FullName "C:\\crm-agent-setup" -Force; powershell -ExecutionPolicy Bypass -File "C:\\crm-agent-setup\\crm-camera-agent\\install-agent.ps1" }',
+].join("\n");
 
 function AgentSetupCard() {
   const { toast } = useToast();
@@ -391,9 +393,8 @@ function AgentSetupCard() {
   const copy = () => navigator.clipboard?.writeText(SETUP_CMD).then(() => toast({ title: tr("Copied") }));
   const steps = [
     tr("Click \"Download setup\" on the office PC (it must stay in the office, on the DVR network, and stay switched on)."),
-    tr("Open Downloads, right-click the zip > Extract All > Extract."),
-    tr("Click \"New agent key\" below and copy the key."),
-    tr("Open PowerShell, paste the line below and press Enter. Click Yes, then paste the key once (it stays hidden)."),
+        tr("Click \"New agent key\" below and copy the key."),
+    tr("Open PowerShell, paste the lines below and press Enter (no need to unzip). Click Yes, then paste the key once (it stays hidden)."),
   ];
   return (
     <Card data-testid="agent-setup">
