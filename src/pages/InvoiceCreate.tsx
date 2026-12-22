@@ -48,7 +48,7 @@ import {
   AlertCircle,
   ChevronDown
 } from "lucide-react";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { customerService } from "@/api/services/customer.service";
 import { projectService } from "@/api/services/project.service";
 import { staffService } from "@/api/services/staff.service";
@@ -98,7 +98,8 @@ export default function InvoiceCreate() {
     project: "",
     number: "",
     date: new Date().toISOString().split('T')[0],
-    duedate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    // Empty until Setup > Settings > Invoices "Invoice due after (days)" (> 0) fills it, or the user picks one.
+    duedate: "",
     tags: [] as string[],
     allowed_payment_modes: [] as string[],
     currency: "",
@@ -127,7 +128,17 @@ export default function InvoiceCreate() {
   // Save & Send: after saving, open the invoice with the "Send Invoice to Email" window.
   const sendAfterSaveRef = useRef(false);
   // Set synchronously on the first click, so a double click cannot save twice.
+  // Stays set after a successful save: this page has made its invoice.
   const savingRef = useRef(false);
+  const queryClient = useQueryClient();
+  // One id for this open form; the server makes one invoice per id even if
+  // the same form is sent again.
+  const requestIdRef = useRef(
+    typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`
+  );
+  // Settings defaults (note, terms) are filled once; a later refetch must not
+  // bring back text the user removed.
+  const defaultsAppliedRef = useRef(false);
 
   const { data: payments = [] } = useQuery({
     queryKey: ["invoice-payments", id],
@@ -325,11 +336,13 @@ export default function InvoiceCreate() {
 
   useEffect(() => {
     if (isEdit || !invoiceDefaults) return;
+    const first = !defaultsAppliedRef.current;
+    defaultsAppliedRef.current = true;
     setFormData((p) => ({
       ...p,
       number: autoNumber ? invoiceDefaults.number : p.number,
-      client_note: p.client_note || invoiceDefaults.clientNote || "",
-      terms: p.terms || invoiceDefaults.terms || "",
+      client_note: first ? p.client_note || invoiceDefaults.clientNote || "" : p.client_note,
+      terms: first ? p.terms || invoiceDefaults.terms || "" : p.terms,
     }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [invoiceDefaults, isEdit]);
@@ -337,6 +350,8 @@ export default function InvoiceCreate() {
   // Due date = invoice date + "Invoice due after (days)", until changed by hand.
   useEffect(() => {
     if (isEdit || dueTouched || !invoiceDefaults || !formData.date) return;
+    // 0 days = no automatic due date.
+    if (!(Number(invoiceDefaults.dueAfter) > 0)) return;
     const d = new Date(formData.date);
     if (isNaN(d.getTime())) return;
     d.setDate(d.getDate() + Number(invoiceDefaults.dueAfter || 0));
@@ -376,7 +391,7 @@ export default function InvoiceCreate() {
           : new Date().toISOString().split('T')[0],
         duedate: invoice.duedate && !isNaN(new Date(invoice.duedate).getTime())
           ? new Date(invoice.duedate).toISOString().split('T')[0]
-          : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+          : "",
         tags: invoice.tags || [],
         allowed_payment_modes: invoice.allowed_payment_modes || [],
         currency: invoice.currency || "",
@@ -533,6 +548,7 @@ export default function InvoiceCreate() {
   const mutation = useMutation({
     mutationFn: (payload: any) => isEdit ? salesService.updateInvoice(id!, payload) : salesService.createInvoice(payload),
     onSuccess: async (createdInvoice: any) => {
+      queryClient.invalidateQueries({ queryKey: ["invoices"] });
       // Record the initial payment; the server then sets Paid / Partially Paid.
       const initialPayment = initialPaymentRef.current;
       if (!isEdit && initialPayment > 0) {
@@ -701,7 +717,8 @@ export default function InvoiceCreate() {
     
     savingRef.current = true;
     sendAfterSaveRef.current = statusArg === 'sent';
-    mutation.mutate(payload, { onSettled: () => { savingRef.current = false; } });
+    if (!isEdit) payload.client_request_id = requestIdRef.current;
+    mutation.mutate(payload, { onError: () => { savingRef.current = false; } });
   };
 
   return (

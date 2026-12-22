@@ -2634,7 +2634,7 @@ export default function CustomerView() {
                           },
                           {
                             label: "Past Due Invoices",
-                            value: formatAmount(invoices.reduce((acc: number, inv: any) => (inv.status !== "paid" && new Date(inv.duedate) < new Date()) ? acc + inv.total : acc, 0)),
+                            value: formatAmount(invoices.reduce((acc: number, inv: any) => (inv.status !== "paid" && inv.duedate && new Date(inv.duedate) < new Date()) ? acc + inv.total : acc, 0)),
                             color: "text-destructive",
                             bg: "bg-destructive/5"
                           },
