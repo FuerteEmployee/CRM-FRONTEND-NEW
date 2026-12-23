@@ -5,22 +5,28 @@
 // The rules go to the list API as ?filters=<JSON>&tz=<minutes> and are
 // checked there against that list's own field whitelist
 // (Backend src/utils/ruleFilter.js), so paging and counts stay right.
+// Saved filters live on the server (/api/saved-filters): mine, shared with
+// the team, and one "default" per person that the list opens with.
 //
 // Usage:
 //   const [filter, setFilter] = useRuleFilter("tasks");
 //   <RuleFilter moduleKey="tasks" fields={TASK_FILTER_FIELDS} value={filter} onChange={setFilter} />
 //   api.list({ ...params, ...ruleFilterParams(filter) })
-import { useEffect, useMemo, useState } from "react";
-import { Check, ChevronDown, Filter, Trash2, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Check, ChevronDown, Filter, Share2, Star, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { savedFilterService } from "@/api/services/savedFilter.service";
 import { cn } from "@/lib/utils";
 import { tr } from "@/lib/i18nText";
 
@@ -41,14 +47,19 @@ export interface FilterRule {
 export interface FilterState {
   match: "all" | "any";
   rules: FilterRule[];
-  /** Name of the saved filter in use, if any. */
+  /** Saved filter in use, if any. */
   name?: string;
+  id?: string;
 }
 interface SavedFilter {
-  id: string;
+  _id: string;
   name: string;
   match: "all" | "any";
   rules: FilterRule[];
+  shared: boolean;
+  is_mine: boolean;
+  is_default: boolean;
+  created_by_name?: string;
 }
 
 export const FILTER_OPS: Record<Exclude<FilterFieldType, "preset">, { value: string; label: string }[]> = {
@@ -93,40 +104,42 @@ export const FILTER_OPS: Record<Exclude<FilterFieldType, "preset">, { value: str
 const NO_VALUE = new Set(["empty", "not_empty"]);
 const DEFAULT_OP: Record<FilterFieldType, string | undefined> = { text: "contains", number: "eq", date: "on", select: "is", preset: undefined };
 
-const savedKey = (m: string) => `crm.filters.${m}`;
+// The filter in use is kept for this browser tab session; a new visit opens
+// the list with the person's default filter (if they marked one).
 const activeKey = (m: string) => `crm.filters.${m}.active`;
-const readJson = <T,>(key: string, fallback: T): T => {
+const touchedKey = (m: string) => `crm.filters.${m}.touched`;
+const readSession = <T,>(key: string, fallback: T): T => {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = sessionStorage.getItem(key);
     return raw ? (JSON.parse(raw) as T) : fallback;
   } catch {
     return fallback;
   }
 };
-const writeJson = (key: string, v: unknown) => {
+const writeSession = (key: string, v: unknown) => {
   try {
-    if (v === null || v === undefined) localStorage.removeItem(key);
-    else localStorage.setItem(key, JSON.stringify(v));
+    if (v === null || v === undefined) sessionStorage.removeItem(key);
+    else sessionStorage.setItem(key, JSON.stringify(v));
   } catch {
-    /* storage full / private mode: the filter still works for this visit */
+    /* private mode: the filter still works on this page */
   }
 };
 
-/** Filter in use for a list, kept for the next visit (per browser). */
+/** Filter in use for a list (this tab session). */
 export function useRuleFilter(moduleKey: string) {
   const [state, setState] = useState<FilterState | null>(() => {
-    const s = readJson<FilterState | null>(activeKey(moduleKey), null);
+    const s = readSession<FilterState | null>(activeKey(moduleKey), null);
     return s && Array.isArray(s.rules) && s.rules.length ? s : null;
   });
   const set = (s: FilterState | null) => {
     const next = s && s.rules.length ? s : null;
-    writeJson(activeKey(moduleKey), next);
+    writeSession(activeKey(moduleKey), next);
+    writeSession(touchedKey(moduleKey), true);
     setState(next);
   };
   return [state, set] as const;
 }
 
-/** Query params for the list API ({} when no filter). */
 export const ruleFilterParams = (state: FilterState | null | undefined): { filters?: string; tz?: number } =>
   state && state.rules.length
     ? { filters: JSON.stringify({ match: state.match, rules: state.rules }), tz: -new Date().getTimezoneOffset() }
@@ -216,27 +229,46 @@ interface RuleFilterProps {
 }
 
 export function RuleFilter({ moduleKey, fields, value, onChange, className }: RuleFilterProps) {
+  const queryClient = useQueryClient();
   const [menuOpen, setMenuOpen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [draft, setDraft] = useState<FilterState>({ match: "all", rules: [] });
   const [name, setName] = useState("");
+  const [shared, setShared] = useState(false);
+  const [isDefault, setIsDefault] = useState(false);
+  const [saveIt, setSaveIt] = useState(true);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [mode, setMode] = useState<"new" | "edit">("new");
-  const [saved, setSaved] = useState<SavedFilter[]>(() => readJson<SavedFilter[]>(savedKey(moduleKey), []));
-  useEffect(() => setSaved(readJson<SavedFilter[]>(savedKey(moduleKey), [])), [moduleKey]);
+
+  const savedQueryKey = ["saved-filters", moduleKey];
+  const { data: saved = [], isSuccess } = useQuery<SavedFilter[]>({
+    queryKey: savedQueryKey,
+    queryFn: () => savedFilterService.list(moduleKey),
+    staleTime: 60_000,
+  });
+  const reloadSaved = () => queryClient.invalidateQueries({ queryKey: savedQueryKey });
+
+  // New visit: open the list with my default filter (once, and only if I did
+  // not pick or clear a filter in this tab already).
+  const defaultTried = useRef(false);
+  useEffect(() => {
+    if (!isSuccess || defaultTried.current) return;
+    defaultTried.current = true;
+    if (value || readSession(touchedKey(moduleKey), false)) return;
+    const d = saved.find((s) => s.is_default);
+    if (d) onChange({ match: d.match, rules: d.rules, name: d.name, id: d._id });
+  }, [isSuccess, saved, value, moduleKey, onChange]);
 
   const byKey = useMemo(() => Object.fromEntries(fields.map((f) => [f.key, f])), [fields]);
   const fieldOptions = fields.map((f) => ({ value: f.key, label: tr(f.label) }));
   const count = value?.rules.length || 0;
 
-  const storeSaved = (list: SavedFilter[]) => {
-    setSaved(list);
-    writeJson(savedKey(moduleKey), list);
-  };
-
   const openNew = () => {
     setDraft({ match: "all", rules: [] });
     setName("");
+    setShared(false);
+    setIsDefault(false);
+    setSaveIt(true);
     setEditingId(null);
     setMode("new");
     setMenuOpen(false);
@@ -245,9 +277,13 @@ export function RuleFilter({ moduleKey, fields, value, onChange, className }: Ru
   const openEdit = () => {
     const current = value || { match: "all" as const, rules: [] };
     setDraft({ match: current.match, rules: current.rules.map((r) => ({ ...r })) });
-    const s = saved.find((x) => x.name === current.name);
-    setName(s?.name || "");
-    setEditingId(s?.id || null);
+    const s = saved.find((x) => x._id === current.id) || saved.find((x) => x.name === current.name);
+    const mine = !!s?.is_mine;
+    setName(mine ? s!.name : "");
+    setShared(mine ? s!.shared : false);
+    setIsDefault(!!s?.is_default);
+    setSaveIt(true);
+    setEditingId(mine ? s!._id : null);
     setMode("edit");
     setMenuOpen(false);
     setDialogOpen(true);
@@ -273,31 +309,70 @@ export function RuleFilter({ moduleKey, fields, value, onChange, className }: Ru
       return out;
     });
 
-  const apply = (save: boolean) => {
-    if (!draft.rules.length) return toast.error(tr("Add at least one rule"));
+  const saveMutation = useMutation({
+    mutationFn: (body: any) => (editingId ? savedFilterService.update(editingId, body) : savedFilterService.create({ module: moduleKey, ...body })),
+  });
+
+  const check = (): FilterRule[] | null => {
+    if (!draft.rules.length) {
+      toast.error(tr("Add at least one rule"));
+      return null;
+    }
     for (const r of draft.rules) {
       const problem = ruleProblem(r, byKey[r.field]);
-      if (problem) return toast.error(`${tr(byKey[r.field]?.label || r.field)}: ${problem}`);
+      if (problem) {
+        toast.error(`${tr(byKey[r.field]?.label || r.field)}: ${problem}`);
+        return null;
+      }
     }
-    const rules = cleanRules(draft.rules);
-    let filterName: string | undefined;
-    if (save) {
-      const n = name.trim();
-      if (!n) return toast.error(tr("Enter a name to save the filter"));
-      filterName = n;
-      const entry: SavedFilter = { id: editingId || `${Date.now()}`, name: n, match: draft.match, rules };
-      const rest = saved.filter((s) => s.id !== entry.id && s.name.toLowerCase() !== n.toLowerCase());
-      storeSaved([...rest, entry]);
+    return cleanRules(draft.rules);
+  };
+
+  const submit = async () => {
+    const rules = check();
+    if (!rules) return;
+    if (!saveIt) {
+      onChange({ match: draft.match, rules });
+      setDialogOpen(false);
+      return;
     }
-    onChange({ match: draft.match, rules, name: filterName });
-    setDialogOpen(false);
+    const n = name.trim();
+    if (!n) return toast.error(tr("Enter the filter name"));
+    try {
+      const row = (await saveMutation.mutateAsync({ name: n, match: draft.match, rules, shared, is_default: isDefault })) as SavedFilter;
+      reloadSaved();
+      onChange({ match: row.match, rules: row.rules, name: row.name, id: row._id });
+      toast.success(tr("Filter saved"));
+      setDialogOpen(false);
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message || e?.message || tr("Could not save the filter"));
+    }
   };
 
   const useSaved = (s: SavedFilter) => {
-    onChange({ match: s.match, rules: s.rules, name: s.name });
+    onChange({ match: s.match, rules: s.rules, name: s.name, id: s._id });
     setMenuOpen(false);
   };
-  const removeSaved = (s: SavedFilter) => storeSaved(saved.filter((x) => x.id !== s.id));
+  const removeSaved = async (s: SavedFilter) => {
+    if (!window.confirm(`${tr("Delete filter")} "${s.name}"?`)) return;
+    try {
+      await savedFilterService.remove(s._id);
+      reloadSaved();
+      if (value?.id === s._id) onChange(null);
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message || e?.message || tr("Could not delete the filter"));
+    }
+  };
+  const toggleDefault = async (s: SavedFilter) => {
+    try {
+      await savedFilterService.update(s._id, { is_default: !s.is_default });
+      reloadSaved();
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message || e?.message || tr("Could not change the default"));
+    }
+  };
+
+  const canSubmit = !saveIt || !!name.trim();
 
   return (
     <>
@@ -318,25 +393,38 @@ export function RuleFilter({ moduleKey, fields, value, onChange, className }: Ru
             )}
           </Button>
         </PopoverTrigger>
-        <PopoverContent align="start" className="w-72 p-0">
+        <PopoverContent align="start" className="w-80 p-0">
           <div className="flex items-center divide-x divide-border border-b px-1 py-2 text-sm">
             <button type="button" className="px-3 text-primary hover:underline" onClick={openNew}>{tr("New Filter")}</button>
             <button type="button" className="px-3 text-primary hover:underline disabled:text-muted-foreground disabled:no-underline" disabled={!count} onClick={clear}>{tr("Clear Filter")}</button>
             <button type="button" className="px-3 text-primary hover:underline disabled:text-muted-foreground disabled:no-underline" disabled={!count} onClick={openEdit}>{tr("Edit")}</button>
           </div>
-          <div className="max-h-64 overflow-y-auto py-1">
+          <div className="max-h-72 overflow-y-auto py-1">
             {saved.length === 0 ? (
-              <p className="px-3 py-3 text-xs text-muted-foreground">{tr("No saved filters yet. Make one with New Filter and give it a name.")}</p>
+              <p className="px-3 py-3 text-xs text-muted-foreground">{tr("No saved filters yet. Make one with New Filter.")}</p>
             ) : (
               saved.map((s) => (
-                <div key={s.id} className="group flex items-center gap-2 px-3 py-1.5 hover:bg-muted/60">
-                  <button type="button" className="flex flex-1 items-center gap-2 text-left text-sm" onClick={() => useSaved(s)}>
-                    <Check className={cn("h-3.5 w-3.5", value?.name === s.name ? "opacity-100 text-primary" : "opacity-0")} />
-                    {s.name}
+                <div key={s._id} className="group flex items-center gap-2 px-3 py-1.5 hover:bg-muted/60" data-testid="saved-filter">
+                  <button type="button" className="flex min-w-0 flex-1 items-center gap-2 text-left text-sm" onClick={() => useSaved(s)}>
+                    <Check className={cn("h-3.5 w-3.5 shrink-0", value?.id === s._id ? "opacity-100 text-primary" : "opacity-0")} />
+                    <span className="truncate">{s.name}</span>
+                    {s.shared && <Share2 className="h-3 w-3 shrink-0 text-muted-foreground" aria-label={tr("Shared")} />}
+                    {!s.is_mine && s.created_by_name && <span className="truncate text-[11px] text-muted-foreground">· {s.created_by_name}</span>}
                   </button>
-                  <button type="button" className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-red-600" onClick={() => removeSaved(s)} aria-label={`${tr("Delete")} ${s.name}`}>
-                    <Trash2 className="h-3.5 w-3.5" />
+                  <button
+                    type="button"
+                    className={cn("shrink-0", s.is_default ? "text-amber-500" : "text-muted-foreground opacity-0 group-hover:opacity-100")}
+                    onClick={() => toggleDefault(s)}
+                    title={s.is_default ? tr("Default - click to remove") : tr("Mark as default")}
+                    aria-label={s.is_default ? tr("Remove default") : tr("Mark as default")}
+                  >
+                    <Star className={cn("h-3.5 w-3.5", s.is_default && "fill-current")} />
                   </button>
+                  {s.is_mine && (
+                    <button type="button" className="shrink-0 text-muted-foreground opacity-0 hover:text-red-600 group-hover:opacity-100" onClick={() => removeSaved(s)} aria-label={`${tr("Delete")} ${s.name}`}>
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  )}
                 </div>
               ))
             )}
@@ -378,15 +466,34 @@ export function RuleFilter({ moduleKey, fields, value, onChange, className }: Ru
                 ))}
               </div>
             )}
-            <div className="space-y-1.5 pt-2">
-              <Label htmlFor={`filter-name-${moduleKey}`}>{tr("Filter name (to save it)")}</Label>
-              <Input id={`filter-name-${moduleKey}`} value={name} maxLength={60} placeholder={tr("e.g. My overdue tasks")} onChange={(e) => setName(e.target.value)} />
-            </div>
+
+            {saveIt && (
+              <div className="space-y-3 border-t pt-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor={`filter-name-${moduleKey}`}>
+                    <span className="text-red-500">*</span> {tr("Filter name")}
+                  </Label>
+                  <Input id={`filter-name-${moduleKey}`} value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
+                </div>
+                <label className="flex items-center gap-2 text-sm">
+                  <Checkbox checked={shared} onCheckedChange={(v) => setShared(!!v)} aria-label={tr("Share with other team members?")} />
+                  {tr("Share with other team members?")}
+                </label>
+                <label className="flex items-center gap-2 text-sm">
+                  <Checkbox checked={isDefault} onCheckedChange={(v) => setIsDefault(!!v)} aria-label={tr("Mark as default")} />
+                  {tr("Mark as default")}
+                </label>
+              </div>
+            )}
           </div>
-          <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setDialogOpen(false)}>{tr("Cancel")}</Button>
-            <Button variant="outline" onClick={() => apply(false)}>{tr("Apply")}</Button>
-            <Button onClick={() => apply(true)}>{tr("Save & Apply")}</Button>
+          <DialogFooter className="items-center gap-3 sm:justify-end">
+            <label className="flex items-center gap-2 text-sm">
+              {tr("Save Filter")}
+              <Switch checked={saveIt} onCheckedChange={setSaveIt} aria-label={tr("Save Filter")} />
+            </label>
+            <Button onClick={submit} disabled={!canSubmit || saveMutation.isPending} data-testid="filter-submit">
+              {saveIt ? (saveMutation.isPending ? tr("Saving...") : tr("Apply and Save")) : tr("Apply")}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
