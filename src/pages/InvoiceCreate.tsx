@@ -45,6 +45,7 @@ import {
   Settings,
   Check,
   Trash2,
+  X,
   AlertCircle,
   ChevronDown
 } from "lucide-react";
@@ -161,7 +162,7 @@ export default function InvoiceCreate() {
     itemBatch: "",
     gstPercentage: 0,
     freight_charge: 0,
-    freight_percent: 1,
+    freight_percent: 0,
     amount: 0
   });
   const [discountValue, setDiscountValue] = useState(0);
@@ -503,7 +504,7 @@ export default function InvoiceCreate() {
   }, [items, discountValue, discountType, adjustmentValue, taxes]);
 
   // Freight is entered as a percentage of the draft row's Sub Total (qty ×
-  // rate), defaulting to 1%, and always drives the stored rupee freight_charge
+  // rate), defaulting to 0%, and always drives the stored rupee freight_charge
   // that the rest of this file (calculations, saved items) already expects.
   useEffect(() => {
     const subTotal = (Number(newItem.qty) || 0) * (Number(newItem.rate) || 0);
@@ -511,6 +512,39 @@ export default function InvoiceCreate() {
     const calcFreight = subTotal > 0 && pct > 0 ? Math.round(subTotal * (pct / 100) * 100) / 100 : 0;
     setNewItem(p => (p.freight_charge === calcFreight ? p : { ...p, freight_charge: calcFreight }));
   }, [newItem.qty, newItem.rate, newItem.freight_percent]);
+
+  // Item being edited (its id); the input row then holds its values.
+  const [editingItemId, setEditingItemId] = useState<string | null>(null);
+
+  const emptyItem = () => ({
+    description: "",
+    long_description: "",
+    qty: 1,
+    rate: 0,
+    tax: isEdit ? "" : defaultTaxId,
+    unit: "",
+    itemGroup: "",
+    itemHSN: "",
+    itemBatch: "",
+    gstPercentage: 0,
+    freight_charge: 0,
+    freight_percent: 0,
+    amount: 0
+  });
+
+  const startEditItem = (item: any) => {
+    const sub = (Number(item.qty) || 0) * (Number(item.rate) || 0);
+    const freight = Number(item.freight_charge) || 0;
+    // Saved invoices keep the rupee freight only: show it back as a % of the line.
+    const pct = item.freight_percent ?? (sub > 0 && freight > 0 ? Math.round((freight / sub) * 100 * 10000) / 10000 : 0);
+    setNewItem({ ...emptyItem(), ...item, freight_percent: pct, freight_charge: freight });
+    setEditingItemId(item.id);
+  };
+
+  const cancelEditItem = () => {
+    setEditingItemId(null);
+    setNewItem(emptyItem());
+  };
 
   const addItem = () => {
     if (!String(newItem.description || "").trim()) {
@@ -521,27 +555,20 @@ export default function InvoiceCreate() {
       toast({ title: tr("Validation Error"), description: tr("Quantity, rate, freight and GST cannot be negative."), variant: "destructive" });
       return;
     }
-    const amount = newItem.amount || Number(newItem.qty) * Number(newItem.rate);
-    setItems([...items, { ...newItem, amount, id: Date.now().toString() }]);
-    setNewItem({
-      description: "",
-      long_description: "",
-      qty: 1,
-      rate: 0,
-      tax: isEdit ? "" : defaultTaxId,
-      unit: "",
-      itemGroup: "",
-      itemHSN: "",
-      itemBatch: "",
-      gstPercentage: 0,
-      freight_charge: 0,
-      freight_percent: 1,
-      amount: 0
-    });
+    const amount = Number(newItem.qty) * Number(newItem.rate);
+    if (editingItemId) {
+      // Same place in the list, same id.
+      setItems(items.map((i) => (i.id === editingItemId ? { ...newItem, amount, id: editingItemId } : i)));
+      setEditingItemId(null);
+    } else {
+      setItems([...items, { ...newItem, amount, id: Date.now().toString() }]);
+    }
+    setNewItem(emptyItem());
     setIsAddItemModalOpen(false);
   };
 
   const removeItem = (id: string) => {
+    if (id === editingItemId) cancelEditItem();
     setItems(items.filter(i => i.id !== id));
   };
 
@@ -1243,7 +1270,7 @@ export default function InvoiceCreate() {
                         itemBatch: "",
                         gstPercentage: gstPct,
                         freight_charge: 0,
-                        freight_percent: 1,
+                        freight_percent: 0,
                         amount: qty * rate
                       });
                     }}
@@ -1410,9 +1437,22 @@ export default function InvoiceCreate() {
                       );
                     })()}
                     <TableCell className="align-top text-right">
-                      <Button size="icon" className="h-8 w-8 rounded-lg bg-slate-900 shadow-md hover:scale-110 transition-transform" onClick={addItem}>
-                        <Check className="h-4 w-4" />
-                      </Button>
+                      <div className="flex flex-col items-end gap-1">
+                        <Button
+                          size="icon"
+                          className="h-8 w-8 rounded-lg bg-slate-900 shadow-md hover:scale-110 transition-transform"
+                          onClick={addItem}
+                          title={editingItemId ? tr("Update item") : tr("Add item")}
+                          aria-label={editingItemId ? tr("Update item") : tr("Add item")}
+                        >
+                          <Check className="h-4 w-4" />
+                        </Button>
+                        {editingItemId && (
+                          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" onClick={cancelEditItem} title={tr("Cancel edit")} aria-label={tr("Cancel edit")}>
+                            <X className="h-4 w-4" />
+                          </Button>
+                        )}
+                      </div>
                     </TableCell>
                   </TableRow>
 
@@ -1423,8 +1463,11 @@ export default function InvoiceCreate() {
                     const taxable = item.qty * item.rate + itemFreight;
                     const taxAmt = taxable * (taxRate / 100);
                     return (
-                    <TableRow key={item.id}>
-                      <TableCell className="align-top font-bold">{item.description}</TableCell>
+                    <TableRow key={item.id} data-testid="invoice-item-row" className={editingItemId === item.id ? "bg-amber-50 dark:bg-amber-950/30" : undefined}>
+                      <TableCell className="align-top font-bold">
+                        {item.description}
+                        {editingItemId === item.id && <span className="ml-2 text-[10px] font-semibold text-amber-600">{tr("Editing above")}</span>}
+                      </TableCell>
                       <TableCell className="align-top text-muted-foreground leading-relaxed">{item.long_description}</TableCell>
                       <TableCell className="align-top font-medium text-muted-foreground">{item.itemGroup || "-"}</TableCell>
                       <TableCell className="align-top font-medium text-muted-foreground">{item.itemHSN || "-"}</TableCell>
@@ -1441,9 +1484,14 @@ export default function InvoiceCreate() {
                       <TableCell className="align-top font-bold text-muted-foreground">{formatDocAmount(taxAmt)}</TableCell>
                       <TableCell className="align-top font-black text-primary">{formatDocAmount(taxable + taxAmt)}</TableCell>
                       <TableCell className="align-top text-right">
-                        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg text-destructive hover:bg-destructive/10" onClick={() => removeItem(item.id)}>
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                        <div className="flex justify-end gap-1">
+                          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" onClick={() => startEditItem(item)} title={tr("Edit item")} aria-label={tr("Edit item")}>
+                            <Edit2 className="h-4 w-4" />
+                          </Button>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg text-destructive hover:bg-destructive/10" onClick={() => removeItem(item.id)} title={tr("Remove item")} aria-label={tr("Remove item")}>
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                     );
