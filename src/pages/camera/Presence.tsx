@@ -172,11 +172,6 @@ export function FacesAndAlerts() {
               ))}
             </ul>
           )}
-          <p className="text-xs text-muted-foreground">
-            {tr("Add a face on the office PC, from 3-10 photos of the person (the photos stay on that PC, only numbers are sent):")}
-          </p>
-          <code className="block rounded bg-muted px-2 py-1 text-xs">node camera-agent.js enroll staff@company.com C:\photos\name</code>
-          <p className="text-xs text-muted-foreground">{tr("Staff must agree in writing before their face is used. Faces are only recognised when a camera sees them from the front.")}</p>
         </div>
       </CardContent>
     </Card>
