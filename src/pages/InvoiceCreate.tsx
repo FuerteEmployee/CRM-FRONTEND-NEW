@@ -1324,29 +1324,29 @@ export default function InvoiceCreate() {
 
             {/* Items Table */}
             <TableContainer>
-              <Table className="min-w-[1800px]">
+              <Table className="min-w-[2000px]">
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="text-left">
+                    <TableHead className="text-left min-w-[220px] whitespace-nowrap">
                       <span className="flex items-center gap-2">
                         <AlertCircle className="h-3.5 w-3.5" />
                         {tr("Item")}
                       </span>
                     </TableHead>
-                    <TableHead className="text-left">{tr("Description")}</TableHead>
-                    <TableHead className="text-left">{tr("Item Group")}</TableHead>
-                    <TableHead className="text-left">{tr("HSN")}</TableHead>
-                    <TableHead className="text-left">{tr("Batch")}</TableHead>
-                    <TableHead className="text-left">{tr("Qty")}</TableHead>
-                    <TableHead className="text-left">{tr("Unit")}</TableHead>
-                    <TableHead className="text-left">{tr("Rate")}</TableHead>
-                    <TableHead className="text-left">{tr("Sub Total")}</TableHead>
-                    <TableHead className="text-left">{tr("Freight %")}</TableHead>
-                    <TableHead className="text-left">{tr("GST %")}</TableHead>
-                    <TableHead className="text-left">{tr("Tax")}</TableHead>
-                    <TableHead className="text-left">{tr("Tax Amount")}</TableHead>
-                    <TableHead className="text-left">{tr("Amount")}</TableHead>
-                    <TableHead className="text-right">
+                    <TableHead className="text-left min-w-[240px] whitespace-nowrap">{tr("Description")}</TableHead>
+                    <TableHead className="text-left min-w-[150px] whitespace-nowrap">{tr("Item Group")}</TableHead>
+                    <TableHead className="text-left min-w-[130px] whitespace-nowrap">{tr("HSN")}</TableHead>
+                    <TableHead className="text-left min-w-[130px] whitespace-nowrap">{tr("Batch")}</TableHead>
+                    <TableHead className="text-left min-w-[100px] whitespace-nowrap">{tr("Qty")}</TableHead>
+                    <TableHead className="text-left min-w-[110px] whitespace-nowrap">{tr("Unit")}</TableHead>
+                    <TableHead className="text-left min-w-[130px] whitespace-nowrap">{tr("Rate")}</TableHead>
+                    <TableHead className="text-left min-w-[130px] whitespace-nowrap">{tr("Sub Total")}</TableHead>
+                    <TableHead className="text-left min-w-[120px] whitespace-nowrap">{tr("Freight %")}</TableHead>
+                    <TableHead className="text-left min-w-[100px] whitespace-nowrap">{tr("GST %")}</TableHead>
+                    <TableHead className="text-left min-w-[180px] whitespace-nowrap">{tr("Tax")}</TableHead>
+                    <TableHead className="text-left min-w-[130px] whitespace-nowrap">{tr("Tax Amount")}</TableHead>
+                    <TableHead className="text-left min-w-[140px] whitespace-nowrap">{tr("Amount")}</TableHead>
+                    <TableHead className="text-right min-w-[80px]">
                       <Settings className="h-4 w-4 ml-auto opacity-50" />
                     </TableHead>
                   </TableRow>
@@ -1354,7 +1354,7 @@ export default function InvoiceCreate() {
                 <TableBody>
                   {/* New Item Input Row */}
                   <TableRow className="bg-primary/5 group">
-                    <TableCell className="align-top w-[250px]">
+                    <TableCell className="align-top">
                       <Textarea 
                         placeholder={tr("Description")} 
                         className="min-h-[80px] rounded-xl border-border/50 bg-background shadow-sm text-xs font-medium resize-none"
@@ -1372,86 +1372,86 @@ export default function InvoiceCreate() {
                         disableVoice
                       />
                     </TableCell>
-                    <TableCell className="align-top w-[130px]">
+                    <TableCell className="align-top">
                       <Input
                         placeholder={tr("Item Group")}
                         value={newItem.itemGroup}
                         onChange={(e) => setNewItem(p => ({ ...p, itemGroup: e.target.value }))}
-                        className="h-10 rounded-xl border-border/50 bg-background shadow-sm text-xs font-bold"
+                        className="h-10 w-full min-w-0 px-2.5 rounded-xl border-border/50 bg-background shadow-sm text-xs font-bold [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                         disableVoice
                       />
                     </TableCell>
-                    <TableCell className="align-top w-[110px]">
+                    <TableCell className="align-top">
                       <Input
                         placeholder={tr("HSN")}
                         value={newItem.itemHSN}
                         onChange={(e) => setNewItem(p => ({ ...p, itemHSN: e.target.value }))}
-                        className="h-10 rounded-xl border-border/50 bg-background shadow-sm text-xs font-bold"
+                        className="h-10 w-full min-w-0 px-2.5 rounded-xl border-border/50 bg-background shadow-sm text-xs font-bold [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                         disableVoice
                       />
                     </TableCell>
-                    <TableCell className="align-top w-[110px]">
+                    <TableCell className="align-top">
                       <Input
                         placeholder={tr("Batch")}
                         value={newItem.itemBatch}
                         onChange={(e) => setNewItem(p => ({ ...p, itemBatch: e.target.value }))}
-                        className="h-10 rounded-xl border-border/50 bg-background shadow-sm text-xs font-bold"
+                        className="h-10 w-full min-w-0 px-2.5 rounded-xl border-border/50 bg-background shadow-sm text-xs font-bold [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                         disableVoice
                       />
                     </TableCell>
-                    <TableCell className="align-top w-[100px]">
+                    <TableCell className="align-top">
                       <Input
                         type="number"
                         value={newItem.qty}
                         onChange={(e) => setNewItem(p => ({ ...p, qty: Number(e.target.value) }))}
-                        className="h-10 rounded-xl border-border/50 bg-background shadow-sm text-xs font-bold"
+                        className="h-10 w-full min-w-0 px-2.5 rounded-xl border-border/50 bg-background shadow-sm text-xs font-bold [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                         disableVoice
                       />
                     </TableCell>
-                    <TableCell className="align-top w-[100px]">
+                    <TableCell className="align-top">
                       <Input
                         placeholder={tr("Unit")}
                         value={newItem.unit}
                         onChange={(e) => setNewItem(p => ({ ...p, unit: e.target.value }))}
-                        className="h-10 rounded-xl border-border/50 bg-background shadow-sm text-xs font-bold"
+                        className="h-10 w-full min-w-0 px-2.5 rounded-xl border-border/50 bg-background shadow-sm text-xs font-bold [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                         disableVoice
                       />
                     </TableCell>
-                    <TableCell className="align-top w-[150px]">
+                    <TableCell className="align-top">
                       <Input
                         placeholder={tr("Rate")}
                         type="number"
                         value={newItem.rate}
                         onChange={(e) => setNewItem(p => ({ ...p, rate: Number(e.target.value) }))}
-                        className="h-10 rounded-xl border-border/50 bg-background shadow-sm text-xs font-bold"
+                        className="h-10 w-full min-w-0 px-2.5 rounded-xl border-border/50 bg-background shadow-sm text-xs font-bold [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                         disableVoice
                       />
                     </TableCell>
-                    <TableCell className="align-top w-[110px] font-bold text-muted-foreground">
+                    <TableCell className="align-top font-bold text-muted-foreground">
                       {formatDocAmount(newItem.qty * newItem.rate)}
                     </TableCell>
-                    <TableCell className="align-top w-[130px]">
+                    <TableCell className="align-top">
                       <Input
                         placeholder={tr("Freight %")}
                         type="number"
                         value={newItem.freight_percent}
                         onChange={(e) => setNewItem(p => ({ ...p, freight_percent: Number(e.target.value) }))}
-                        className="h-10 rounded-xl border-border/50 bg-background shadow-sm text-xs font-bold"
+                        className="h-10 w-full min-w-0 px-2.5 rounded-xl border-border/50 bg-background shadow-sm text-xs font-bold [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                         disableVoice
                       />
                       <p className="text-[10px] text-muted-foreground mt-1">= {formatDocAmount(newItem.freight_charge)}</p>
                     </TableCell>
-                    <TableCell className="align-top w-[100px]">
+                    <TableCell className="align-top">
                       <Input
                         type="number"
                         placeholder={tr("GST %")}
                         value={newItem.gstPercentage}
                         onChange={(e) => setNewItem(p => ({ ...p, gstPercentage: Number(e.target.value) }))}
-                        className="h-10 rounded-xl border-border/50 bg-background shadow-sm text-xs font-bold"
+                        className="h-10 w-full min-w-0 px-2.5 rounded-xl border-border/50 bg-background shadow-sm text-xs font-bold [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                         disableVoice
                       />
                     </TableCell>
-                    <TableCell className="align-top w-[180px]">
+                    <TableCell className="align-top">
                       <Select value={newItem.tax} onValueChange={(v) => setNewItem(p => ({ ...p, tax: v }))}>
                         <SelectTrigger className="h-10 rounded-xl bg-background border-border/50 shadow-sm text-xs font-bold">
                           <SelectValue placeholder={tr("No Tax")} />
@@ -1517,15 +1517,15 @@ export default function InvoiceCreate() {
                       <TableCell className="align-top font-medium text-muted-foreground">{item.itemBatch || "-"}</TableCell>
                       <TableCell className="align-top font-bold">{item.qty}</TableCell>
                       <TableCell className="align-top font-medium text-muted-foreground">{item.unit || "-"}</TableCell>
-                      <TableCell className="align-top font-bold">{formatDocAmount(item.rate)}</TableCell>
-                      <TableCell className="align-top font-bold text-muted-foreground">{formatDocAmount(item.qty * item.rate)}</TableCell>
-                      <TableCell className="align-top font-bold text-muted-foreground">{formatDocAmount(itemFreight)}</TableCell>
+                      <TableCell className="align-top font-bold whitespace-nowrap">{formatDocAmount(item.rate)}</TableCell>
+                      <TableCell className="align-top font-bold text-muted-foreground whitespace-nowrap">{formatDocAmount(item.qty * item.rate)}</TableCell>
+                      <TableCell className="align-top font-bold text-muted-foreground whitespace-nowrap">{formatDocAmount(itemFreight)}</TableCell>
                       <TableCell className="align-top font-medium text-muted-foreground">{item.gstPercentage || 0}%</TableCell>
                       <TableCell className="align-top font-black text-muted-foreground">
                         {taxes.find(t => t._id === item.tax)?.name || (item.gstPercentage ? `${item.gstPercentage}%` : "No Tax")}
                       </TableCell>
-                      <TableCell className="align-top font-bold text-muted-foreground">{formatDocAmount(taxAmt)}</TableCell>
-                      <TableCell className="align-top font-black text-primary">{formatDocAmount(taxable + taxAmt)}</TableCell>
+                      <TableCell className="align-top font-bold text-muted-foreground whitespace-nowrap">{formatDocAmount(taxAmt)}</TableCell>
+                      <TableCell className="align-top font-black text-primary whitespace-nowrap">{formatDocAmount(taxable + taxAmt)}</TableCell>
                       <TableCell className="align-top text-right">
                         <div className="flex justify-end gap-1">
                           <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" onClick={() => startEditItem(item)} title={tr("Edit item")} aria-label={tr("Edit item")}>
