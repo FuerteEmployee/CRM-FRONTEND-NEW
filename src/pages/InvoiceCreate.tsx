@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useRef } from "react";
-import { customerDetails } from "@/lib/customerAutofill";
+import { customerDetails, formatCustomerAddress } from "@/lib/customerAutofill";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
@@ -111,6 +111,7 @@ export default function InvoiceCreate() {
     document_type: "",
     voucherType: "",
     partyAddress: "",
+    shipToAddress: "",
     partyGroup: "",
     termsOfPayment: "",
     gstin: "",
@@ -286,6 +287,7 @@ export default function InvoiceCreate() {
       gstin: pick(p.gstin, d.gstNumber),
       vat: pick(p.vat, d.vat),
       partyAddress: pick(p.partyAddress, d.billingText),
+      shipToAddress: pick(p.shipToAddress, formatCustomerAddress(customer, "shipping")),
       currency: pickIfAny(p.currency, knownCurrency),
       sale_agent: pickIfAny(p.sale_agent, d.salesPerson.id),
       salesPerson: pickIfAny(p.salesPerson, d.salesPerson.name),
@@ -403,6 +405,7 @@ export default function InvoiceCreate() {
         document_type: invoice.document_type || "",
         voucherType: invoice.voucherType || "",
         partyAddress: invoice.partyAddress || "",
+        shipToAddress: (invoice as any).shipToAddress || "",
         partyGroup: invoice.partyGroup || "",
         termsOfPayment: invoice.termsOfPayment || "",
         gstin: invoice.gstin || "",
@@ -512,6 +515,10 @@ export default function InvoiceCreate() {
     const calcFreight = subTotal > 0 && pct > 0 ? Math.round(subTotal * (pct / 100) * 100) / 100 : 0;
     setNewItem(p => (p.freight_charge === calcFreight ? p : { ...p, freight_charge: calcFreight }));
   }, [newItem.qty, newItem.rate, newItem.freight_percent]);
+
+  // Bill To / Ship To boxes: text or textarea.
+  const [editBillTo, setEditBillTo] = useState(false);
+  const [editShipTo, setEditShipTo] = useState(false);
 
   // Item being edited (its id); the input row then holds its values.
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
@@ -707,6 +714,7 @@ export default function InvoiceCreate() {
       document_type: formData.document_type,
       voucherType: formData.voucherType,
       partyAddress: formData.partyAddress,
+      shipToAddress: formData.shipToAddress,
       partyGroup: formData.partyGroup,
       termsOfPayment: formData.termsOfPayment,
       gstin: formData.gstin,
@@ -833,33 +841,68 @@ export default function InvoiceCreate() {
                 </Select>
               </div>
 
-              {/* Bill To / Ship To */}
+              {/* Bill To / Ship To — click the pencil to type the address.
+                  Bill To is the same text as "Party Address" below. */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 py-4 border-y border-border/30 border-dashed">
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2 text-primary">
-                    <Edit2 className="h-3.5 w-3.5" />
+                <div className="space-y-3" data-testid="bill-to">
+                  <button
+                    type="button"
+                    className="flex items-center gap-2 text-primary hover:opacity-80"
+                    onClick={() => setEditBillTo((v) => !v)}
+                    aria-label={tr("Edit Bill To")}
+                  >
+                    {editBillTo ? <Check className="h-3.5 w-3.5" /> : <Edit2 className="h-3.5 w-3.5" />}
                     <span className="text-[11px] font-black uppercase tracking-widest">{tr("Bill To")}</span>
-                  </div>
-                  <div className="text-xs text-muted-foreground leading-relaxed space-y-0.5 italic">
-                    {customer ? (
-                      <>
-                        <p className="font-bold text-foreground not-italic">{customer.company}</p>
-                        <p>{customer.address}</p>
-                        <p>{customer.city}, {customer.state} {customer.zip}</p>
-                        <p>{customer.country}</p>
-                      </>
-                    ) : (
-                      <p>-- <br /> --, -- <br /> --, --</p>
+                  </button>
+                  {customer && <p className="text-xs font-bold text-foreground">{customer.company}</p>}
+                  {editBillTo ? (
+                    <Textarea
+                      autoFocus
+                      className="min-h-[90px] rounded-xl border-border/50 bg-background p-3 text-xs resize-none"
+                      placeholder={tr("Bill to address...")}
+                      value={formData.partyAddress}
+                      onChange={(e) => setFormData((p) => ({ ...p, partyAddress: e.target.value }))}
+                    />
+                  ) : (
+                    <p className="text-xs text-muted-foreground leading-relaxed whitespace-pre-line cursor-pointer" onClick={() => setEditBillTo(true)}>
+                      {formData.partyAddress || "--\n--, --\n--, --"}
+                    </p>
+                  )}
+                </div>
+                <div className="space-y-3 sm:border-l border-border/30 sm:pl-8" data-testid="ship-to">
+                  <div className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      className="flex items-center gap-2 text-primary hover:opacity-80"
+                      onClick={() => setEditShipTo((v) => !v)}
+                      aria-label={tr("Edit Ship To")}
+                    >
+                      {editShipTo ? <Check className="h-3.5 w-3.5" /> : <Edit2 className="h-3.5 w-3.5" />}
+                      <span className="text-[11px] font-black uppercase tracking-widest">{tr("Ship To")}</span>
+                    </button>
+                    {editShipTo && (
+                      <button
+                        type="button"
+                        className="text-[11px] font-semibold text-primary hover:underline"
+                        onClick={() => setFormData((p) => ({ ...p, shipToAddress: p.partyAddress }))}
+                      >
+                        {tr("Same as Bill To")}
+                      </button>
                     )}
                   </div>
-                </div>
-                <div className="space-y-3 border-l border-border/30 pl-8">
-                  <div className="flex items-center gap-2 text-muted-foreground">
-                    <span className="text-[11px] font-black uppercase tracking-widest">{tr("Ship To")}</span>
-                  </div>
-                  <div className="text-xs text-muted-foreground leading-relaxed space-y-0.5 italic">
-                    <p>-- <br /> --, -- <br /> --, --</p>
-                  </div>
+                  {editShipTo ? (
+                    <Textarea
+                      autoFocus
+                      className="min-h-[90px] rounded-xl border-border/50 bg-background p-3 text-xs resize-none"
+                      placeholder={tr("Ship to address...")}
+                      value={formData.shipToAddress}
+                      onChange={(e) => setFormData((p) => ({ ...p, shipToAddress: e.target.value }))}
+                    />
+                  ) : (
+                    <p className="text-xs text-muted-foreground leading-relaxed whitespace-pre-line cursor-pointer" onClick={() => setEditShipTo(true)}>
+                      {formData.shipToAddress || "--\n--, --\n--, --"}
+                    </p>
+                  )}
                 </div>
               </div>
 
