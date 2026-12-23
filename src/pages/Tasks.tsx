@@ -16,6 +16,7 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { RuleFilter, useRuleFilter, ruleFilterParams, type FilterField } from "@/components/ui/rule-filter";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -156,6 +157,9 @@ const Tasks = () => {
 
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
+  // "Filter" button rules (sent to the API as ?filters=); kept for the next visit.
+  const [ruleFilter, setRuleFilter] = useRuleFilter("tasks");
+  const filterKey = ruleFilter ? JSON.stringify(ruleFilter.rules) + ruleFilter.match : "";
   useEffect(() => {
     const t = setTimeout(() => setDebouncedSearch(search.trim()), 350);
     return () => clearTimeout(t);
@@ -168,7 +172,7 @@ const Tasks = () => {
   const tableSort = useTableSort((k) => TASK_SORT_KEYS.has(k));
   useEffect(() => {
     setCurrentPage(1);
-  }, [debouncedSearch, activeStatus, activeCategory, tableSort.key, tableSort.dir]);
+  }, [debouncedSearch, activeStatus, activeCategory, tableSort.key, tableSort.dir, filterKey]);
   const [showAttachment, setShowAttachment] = useState(false);
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
   const [isNewTaskModalOpen, setIsNewTaskModalOpen] = useState(false);
@@ -261,6 +265,7 @@ const Tasks = () => {
   );
 
   const filteredTodos = useMemo(() => {
+    if (filterKey) return []; // to-dos have none of the task fields the filter uses
     const q = debouncedSearch.toLowerCase();
     return normalizedTodos.filter((t: any) => {
       const matchesSearch = !q || (t.name || "").toLowerCase().includes(q);
@@ -269,7 +274,7 @@ const Tasks = () => {
       const matchesCategory = activeCategory === "all" || activeCategory === "To-Do";
       return matchesSearch && matchesStatus && matchesCategory;
     });
-  }, [normalizedTodos, debouncedSearch, activeStatus, activeCategory]);
+  }, [normalizedTodos, debouncedSearch, activeStatus, activeCategory, filterKey]);
 
   // Tasks appear before Todos in the combined list (matching the order this
   // page has always used). Fetching exactly `itemsPerPage` tasks starting at
@@ -307,13 +312,13 @@ const Tasks = () => {
 
   interface TasksPage { rows: any[]; total: number; statusCounts: Record<number, number> }
   const { data: tasksResult, isLoading: tasksLoading } = useQuery<TasksPage>({
-    queryKey: ["tasks", itemsPerPage, currentPage, debouncedSearch, activeStatus, activeCategory, itemsPerPage === "all" ? null : tableSort.key, itemsPerPage === "all" ? null : tableSort.dir],
+    queryKey: ["tasks", itemsPerPage, currentPage, debouncedSearch, activeStatus, activeCategory, filterKey, itemsPerPage === "all" ? null : tableSort.key, itemsPerPage === "all" ? null : tableSort.dir],
     queryFn: async () => {
       if (itemsPerPage === "all") {
         // "All" keeps the legacy full fetch, filtered client-side exactly
         // as this page always has — the paginated endpoint's 500-row cap
         // wouldn't be a true "everything" view for a large tenant.
-        const response: any = await projectService.getTasks();
+        const response: any = await projectService.getTasks(filterKey ? ruleFilterParams(ruleFilter) : undefined);
         const rows: any[] = Array.isArray(response) ? response : response?.data || [];
         const q = debouncedSearch.toLowerCase();
         const rowsFiltered = rows.filter((t: any) => taskMatchesFilters(t, q));
@@ -333,6 +338,7 @@ const Tasks = () => {
         category: activeCategory !== "all" ? activeCategory : undefined,
         sort: tableSort.key || undefined,
         dir: tableSort.key ? tableSort.dir : undefined,
+        ...ruleFilterParams(ruleFilter),
       });
       if (Array.isArray(res)) return { rows: [], total: 0, statusCounts: {} };
       const statusCounts: Record<number, number> = {};
@@ -407,6 +413,32 @@ const Tasks = () => {
     staffMembers.filter((member: any) => member.active !== false).map(toStaffOption)
     , [staffMembers]);
   const allStaffOptions = useMemo(() => staffMembers.map(toStaffOption), [staffMembers]);
+
+  // Fields of the "Filter" button — the same keys the Tasks API allows (task_controller TASK_FILTER_FIELDS).
+  const taskFilterFields: FilterField[] = useMemo(() => [
+    { key: "name", label: "Name", type: "text" },
+    { key: "description", label: "Description", type: "text" },
+    { key: "startdate", label: "Start Date", type: "date" },
+    { key: "duedate", label: "Due Date", type: "date" },
+    { key: "datefinished", label: "Finished Date", type: "date" },
+    { key: "dateadded", label: "Created Date", type: "date" },
+    { key: "status", label: "Status", type: "select", options: taskStatusConfig.map((s) => ({ value: String(s.id), label: s.label })) },
+    { key: "priority", label: "Priority", type: "select", options: Object.entries(priorityLabels).map(([v, l]) => ({ value: v, label: l })) },
+    { key: "assignees", label: "Assigned To", type: "select", options: allStaffOptions.map((o: any) => ({ value: String(o.value), label: o.label })) },
+    { key: "followers", label: "Followers", type: "select", options: allStaffOptions.map((o: any) => ({ value: String(o.value), label: o.label })) },
+    { key: "rel_type", label: "Related To", type: "select", options: ["project", "customer", "lead", "invoice", "estimate", "contract", "ticket", "expense", "proposal"].map((v) => ({ value: v, label: v.charAt(0).toUpperCase() + v.slice(1) })) },
+    { key: "category", label: "Category", type: "text" },
+    { key: "tags", label: "Tags", type: "text" },
+    { key: "branch", label: "Branch", type: "text" },
+    { key: "billable", label: "Billable", type: "select", options: [{ value: "true", label: "Yes" }, { value: "false", label: "No" }] },
+    { key: "today", label: "Today's tasks", type: "preset" },
+    { key: "due_passed", label: "Due Date Passed", type: "preset" },
+    { key: "not_assigned", label: "Not Assigned", type: "preset" },
+    { key: "assigned_to_me", label: "Tasks assigned to me", type: "preset" },
+    { key: "following", label: "Tasks i'm following", type: "preset" },
+    { key: "upcoming", label: "Upcoming Tasks", type: "preset" },
+    { key: "recurring", label: "Recurring", type: "preset" },
+  ], [allStaffOptions]);
 
   const isLoading = tasksLoading || todosLoading;
 
@@ -1591,6 +1623,7 @@ const Tasks = () => {
                     {tr("Clear Filters")}
                   </Button>
                 )}
+                <RuleFilter moduleKey="tasks" fields={taskFilterFields} value={ruleFilter} onChange={setRuleFilter} />
                 <div className="relative w-full sm:w-auto">
                   <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                   <Input
