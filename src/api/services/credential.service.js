@@ -42,6 +42,8 @@ export const credentialService = {
   create: (data) => apiClient.post("/credentials", data),
   update: (id, data) => apiClient.put(`/credentials/${id}`, data),
   remove: (id) => apiClient.delete(`/credentials/${id}`),
+  // link many credentials to one project -> { updated, unchanged, skipped, not_found }
+  bulkProject: (ids, project) => apiClient.post("/credentials/bulk-project", { ids, project }),
   // action: "view" | "copy" | "edit" (what the log says)
   getSecret: (id, action = "view") => apiClient.get(`/credentials/${id}/secret`, { params: { action } }),
   // replaced passwords, newest first (logged on the server)

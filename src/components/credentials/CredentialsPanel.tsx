@@ -8,8 +8,9 @@ import { format } from "date-fns";
 import { toast } from "sonner";
 import {
   AlarmClock, Copy, CreditCard, Download, Eye, EyeOff, ExternalLink, History, KeyRound, Paperclip, Pencil, Plus, RefreshCw, Search,
-  ShieldAlert, ShieldCheck, Trash2, Upload, Users,
+  ShieldAlert, ShieldCheck, Trash2, Upload, Users, FolderKanban, X,
 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
 import { credentialService, saveBlob } from "@/api/services/credential.service";
 import { ImportDialog, type ImportColumn } from "@/components/ui/import-dialog";
 import { Button } from "@/components/ui/button";
@@ -217,6 +218,10 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
   const [oldPasswords, setOldPasswords] = useState<any[] | null>(null);
   const [oldLoading, setOldLoading] = useState(false);
   const [expiryFilter, setExpiryFilter] = useState("all");
+  // Bulk "Assign to project" (main Credentials page) and the read-only view.
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [bulkProject, setBulkProject] = useState("");
+  const [viewing, setViewing] = useState<Row | null>(null);
   const [otpFor, setOtpFor] = useState<Row | null>(null);
   const [otp, setOtp] = useState<{ code: string; expires_in: number; period: number; issuer?: string; account?: string } | null>(null);
   const [otpLeft, setOtpLeft] = useState(0);
@@ -540,7 +545,35 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
       setOldLoading(false);
     }
   };
-  const colSpan = embedded ? 7 : 8;
+  const canBulk = !embedded;
+  const colSpan = embedded ? 7 : 9;
+  const editableOnPage = pageRows.filter((r) => r.can_edit);
+  const allOnPage = editableOnPage.length > 0 && editableOnPage.every((r) => selected.has(r._id));
+  const toggleOne = (id: string, on: boolean) =>
+    setSelected((s) => { const n = new Set(s); if (on) n.add(id); else n.delete(id); return n; });
+  const toggleAllOnPage = (on: boolean) =>
+    setSelected((s) => { const n = new Set(s); editableOnPage.forEach((r) => (on ? n.add(r._id) : n.delete(r._id))); return n; });
+
+  const bulkMutation = useMutation({
+    mutationFn: () => credentialService.bulkProject([...selected], bulkProject),
+    onSuccess: (r: any) => {
+      const name = projectOptions.find((p: any) => p.value === bulkProject)?.label || "the project";
+      const parts = [`${r.updated} assigned to ${name}`];
+      if (r.unchanged) parts.push(`${r.unchanged} already there`);
+      if (r.skipped?.length) parts.push(`${r.skipped.length} skipped (no Edit permission)`);
+      toast.success(parts.join(" · "));
+      setSelected(new Set());
+      setBulkProject("");
+      refresh();
+    },
+    onError: (e: any) => toast.error(errMsg(e, "Could not assign the credentials")),
+  });
+
+  // A click on the row (not on a button, link or checkbox) opens the view.
+  const openViewFromRow = (e: React.MouseEvent, r: Row) => {
+    if ((e.target as HTMLElement).closest("button, a, input, label, [role='checkbox']")) return;
+    setViewing(r);
+  };
 
   return (
     <div className="space-y-4">
@@ -620,10 +653,35 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
         </div>
       </div>
 
+      {canBulk && selected.size > 0 && (
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2" data-testid="cred-bulk-bar">
+          <span className="text-sm font-semibold">{selected.size} {tr("selected")}</span>
+          <div className="w-[260px]">
+            <SearchableSelect options={projectOptions} value={bulkProject} onValueChange={setBulkProject} placeholder={tr("Choose project")} />
+          </div>
+          <Button size="sm" className="gap-2" disabled={!bulkProject || bulkMutation.isPending} onClick={() => bulkMutation.mutate()}>
+            <FolderKanban className="h-4 w-4" /> {bulkMutation.isPending ? tr("Assigning...") : tr("Assign to project")}
+          </Button>
+          <Button size="sm" variant="ghost" className="gap-1" onClick={() => setSelected(new Set())}>
+            <X className="h-4 w-4" /> {tr("Clear")}
+          </Button>
+        </div>
+      )}
+
       <div className="rounded-lg border border-border/50 bg-card">
         <Table>
           <TableHeader>
             <TableRow>
+              {canBulk && (
+                <TableHead className="w-10">
+                  <Checkbox
+                    aria-label={tr("Select all on this page")}
+                    checked={allOnPage}
+                    disabled={editableOnPage.length === 0}
+                    onCheckedChange={(v) => toggleAllOnPage(!!v)}
+                  />
+                </TableHead>
+              )}
               <TableHead>{tr("Title")}</TableHead>
               <TableHead>{tr("Type")}</TableHead>
               {!embedded && <TableHead>{tr("Linked to")}</TableHead>}
@@ -643,11 +701,21 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
               <TableEmpty colSpan={colSpan}>{tr("No credentials found.")}</TableEmpty>
             ) : (
               pageRows.map((r) => (
-                <TableRow key={r._id}>
+                <TableRow key={r._id} className="cursor-pointer" onClick={(e) => openViewFromRow(e, r)} data-testid={`cred-row-${r._id}`}>
+                  {canBulk && (
+                    <TableCell className="w-10">
+                      <Checkbox
+                        aria-label={`Select ${r.title}`}
+                        checked={selected.has(r._id)}
+                        disabled={!r.can_edit}
+                        onCheckedChange={(v) => toggleOne(r._id, !!v)}
+                      />
+                    </TableCell>
+                  )}
                   <TableCell>
                     <div className="flex items-center gap-2 font-medium">
                       <KeyRound className="h-4 w-4 text-primary shrink-0" />
-                      <span>{r.title}</span>
+                      <button type="button" className="text-left hover:text-primary hover:underline" onClick={() => setViewing(r)}>{r.title}</button>
                       {r.url && (
                         <a href={/^https?:\/\//i.test(r.url) ? r.url : `https://${r.url}`} target="_blank" rel="noopener noreferrer"
                           className="text-muted-foreground hover:text-primary" title={r.url}>
@@ -784,6 +852,81 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
         </Table>
         <TablePagination page={currentPage} pageSize={size} total={filtered.length} onPageChange={setPage} />
       </div>
+
+      {/* View (read-only): what the list shows, on one card */}
+      <Dialog open={!!viewing} onOpenChange={(o) => !o && setViewing(null)}>
+        <DialogContent className="max-w-lg" data-testid="cred-view">
+          {viewing && (() => {
+            const r = rows.find((x) => x._id === viewing._id) || viewing;
+            const line = (label: string, value: React.ReactNode) => (
+              <div className="grid grid-cols-[130px_1fr] gap-3 py-1.5 border-b border-border/40 last:border-0">
+                <span className="text-xs font-medium text-muted-foreground">{label}</span>
+                <div className="text-sm break-all">{value || <span className="text-muted-foreground">—</span>}</div>
+              </div>
+            );
+            return (
+              <>
+                <DialogHeader>
+                  <DialogTitle className="flex items-center gap-2">
+                    <KeyRound className="h-5 w-5 text-primary" /> {r.title}
+                  </DialogTitle>
+                </DialogHeader>
+                <div className="py-1">
+                  {line(tr("Type"), <Badge variant="secondary">{CATEGORY_LABEL[r.category] || r.category}</Badge>)}
+                  {line(tr("Linked to"), linkText(r))}
+                  {line(tr("Login link"), r.url ? (
+                    <a href={/^https?:\/\//i.test(r.url) ? r.url : `https://${r.url}`} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline inline-flex items-center gap-1">
+                      {r.url} <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  ) : null)}
+                  {(r.host || r.port) && line(tr("Host / server"), `${r.host}${r.port ? `:${r.port}` : ""}`)}
+                  {line(tr("Username"), r.username ? (
+                    <span className="inline-flex items-center gap-1">
+                      {r.username}
+                      <Button variant="ghost" size="icon" className="h-7 w-7" title="Copy username" onClick={() => copyText(r.username, "Username")}>
+                        <Copy className="h-3.5 w-3.5" />
+                      </Button>
+                    </span>
+                  ) : null)}
+                  {r.has_password && line(tr("Password"), (
+                    <span className="inline-flex items-center gap-1">
+                      <span className="font-mono">{revealed[r._id] !== undefined ? revealed[r._id] : "••••••••"}</span>
+                      {r.can_view_password && (
+                        <>
+                          <Button variant="ghost" size="icon" className="h-7 w-7" title={revealed[r._id] !== undefined ? "Hide password" : "Show password"} onClick={() => reveal(r)}>
+                            {revealed[r._id] !== undefined ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                          </Button>
+                          <Button variant="ghost" size="icon" className="h-7 w-7" title="Copy password" onClick={() => copyPassword(r)}>
+                            <Copy className="h-3.5 w-3.5" />
+                          </Button>
+                        </>
+                      )}
+                    </span>
+                  ))}
+                  {r.has_card && line(tr("Card"), `${r.card_brand || "Card"} •••• ${r.card_last4} · ${tr("Exp")} ${r.card_expiry}`)}
+                  {line(tr("Who can see"), r.visibility === "selected" ? (r.shared_with || []).map((x) => x.name).join(", ") || VISIBILITY_LABEL.selected : (VISIBILITY_LABEL[r.visibility] || r.visibility))}
+                  {line(tr("Change password"), rotateLabel(r.rotate_days || 0) + (expiryText(r.expiry_status, r.expires_at) ? ` · ${expiryText(r.expiry_status, r.expires_at)}` : ""))}
+                  {line(tr("Updated"), `${r.updatedAt ? format(new Date(r.updatedAt), "dd MMM yyyy") : ""}${r.created_by?.name ? ` · added by ${r.created_by.name}` : ""}`)}
+                </div>
+                <DialogFooter className="flex-wrap gap-2 sm:justify-start">
+                  {r.has_totp && r.can_view_password && (
+                    <Button variant="outline" size="sm" className="gap-1" onClick={() => { setViewing(null); openOtp(r); }}><ShieldCheck className="h-4 w-4" /> {tr("2FA code")}</Button>
+                  )}
+                  {(r.can_edit || (r.file_count || 0) > 0) && (
+                    <Button variant="outline" size="sm" className="gap-1" onClick={() => { setViewing(null); setFilesFor(r); }}><Paperclip className="h-4 w-4" /> {tr("Files")}{r.file_count ? ` (${r.file_count})` : ""}</Button>
+                  )}
+                  {(can.admin || r.can_edit) && (
+                    <Button variant="outline" size="sm" className="gap-1" onClick={() => { setViewing(null); openHistory(r); }}><History className="h-4 w-4" /> {tr("History")}</Button>
+                  )}
+                  {r.can_edit && (
+                    <Button size="sm" className="gap-1" onClick={() => { setViewing(null); openEdit(r); }}><Pencil className="h-4 w-4" /> {tr("Edit")}</Button>
+                  )}
+                </DialogFooter>
+              </>
+            );
+          })()}
+        </DialogContent>
+      </Dialog>
 
       {/* Add / Edit */}
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
