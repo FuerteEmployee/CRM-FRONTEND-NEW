@@ -21,6 +21,7 @@ vi.mock("@/api/services/camera.service", () => ({
     getCameras: vi.fn().mockResolvedValue({ data: [cam], agents: 1, agent_online: false, agent_last_seen_at: null }),
     getOverview: vi.fn().mockResolvedValue({ total: 1, online: 0, offline: 1, not_checked: 0, recent_health: [], agents: 1, agent_online: false }),
     getAgents: vi.fn().mockResolvedValue([]),
+    showAgentKey: vi.fn().mockResolvedValue({ key: "camagent_0123456789abcdef" }),
     getSnapshotUrl: vi.fn().mockResolvedValue(null),
     getZones: vi.fn().mockResolvedValue({ data: [] }),
     createZone: vi.fn().mockResolvedValue({}),
@@ -112,6 +113,20 @@ describe("AI Camera Tracking", () => {
     (cameraService.getAgents as any).mockResolvedValueOnce([{ _id: "a1", name: "Office agent", key_hint: "camagent_abc", online: true, revoked: false, ai_model: "yolox_tiny" }]);
     show("cameras");
     expect(await screen.findByTestId("agent-ai")).toHaveTextContent("AI on");
+  });
+
+  it("Show key opens the existing key again; only keys with a stored copy offer it", async () => {
+    (cameraService.getAgents as any).mockResolvedValueOnce([
+      { _id: "a1", name: "Office agent", key_hint: "camagent_abc", online: true, can_show_key: true },
+      { _id: "a2", name: "Old agent", key_hint: "camagent_old", online: false, can_show_key: false },
+    ]);
+    show("cameras");
+    const btns = await screen.findAllByRole("button", { name: /Show key/ });
+    expect(btns).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: /Revoke/ })).toHaveLength(2);
+    fireEvent.click(btns[0]);
+    expect(await screen.findByText(/camagent_0123456789abcdef/)).toBeInTheDocument();
+    expect(cameraService.showAgentKey).toHaveBeenCalledWith("a1");
   });
 
   it("Watch live is hidden until live video is set up on the server", async () => {

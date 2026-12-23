@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Cctv, CheckCircle2, Copy, Download, KeyRound, Loader2, Pencil, Plus, RefreshCw, Trash2, WifiOff, Wifi, HelpCircle, ImageOff, Video, Users, Sparkles, MapPin } from "lucide-react";
+import { Cctv, CheckCircle2, Copy, Download, KeyRound, Loader2, Pencil, Plus, RefreshCw, Trash2, WifiOff, Wifi, HelpCircle, ImageOff, Video, Users, Sparkles, MapPin, Eye } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -428,11 +428,14 @@ function AgentPanel() {
   const { toast } = useToast();
   const { data: agents = [] } = useQuery({ queryKey: ["camera-agents"], queryFn: (): Promise<any> => cameraService.getAgents(), refetchInterval: 15000 });
   const [newKey, setNewKey] = useState<string | null>(null);
+  // true = the dialog shows a key that already existed ("Show key"), not a new one.
+  const [shownAgain, setShownAgain] = useState(false);
   const apiUrl = (import.meta.env.VITE_API_URL || `${window.location.origin}/api`).replace(/\/+$/, "");
 
   const create = useMutation({
     mutationFn: () => cameraService.createAgent("Office agent"),
     onSuccess: (r: any) => {
+      setShownAgain(false);
       setNewKey(r.key);
       qc.invalidateQueries({ queryKey: ["camera-agents"] });
     },
@@ -440,7 +443,20 @@ function AgentPanel() {
   });
   const revoke = useMutation({
     mutationFn: (id: string) => cameraService.revokeAgent(id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["camera-agents"] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["camera-agents"] });
+      toast({ title: tr("Key revoked and deleted") });
+    },
+    onError: (e) => toast({ title: tr("Could not revoke key"), description: errMsg(e), variant: "destructive" }),
+  });
+  const showKey = useMutation({
+    mutationFn: (id: string) => cameraService.showAgentKey(id),
+    onSuccess: (r: any) => {
+      if (!r?.key) return toast({ title: tr("Key not available"), variant: "destructive" });
+      setShownAgain(true);
+      setNewKey(r.key);
+    },
+    onError: (e) => toast({ title: tr("Key not available"), description: errMsg(e), variant: "destructive" }),
   });
   const copy = (t: string) => navigator.clipboard?.writeText(t).then(() => toast({ title: tr("Copied") }));
   const cmd = newKey ? `set CRM_API_URL=${apiUrl}\nset CAMERA_AGENT_KEY=${newKey}\nnode camera-agent.js` : "";
@@ -478,20 +494,25 @@ function AgentPanel() {
               )}
               <span className="ml-2 text-xs text-muted-foreground">{tr("last seen")} {when(a.last_seen_at)}</span>
             </span>
-            {!a.revoked && (
-              <Button size="sm" variant="ghost" className="text-red-600" onClick={() => window.confirm(tr("Revoke this key? The agent using it stops working.")) && revoke.mutate(a._id)}>
+            <span className="flex shrink-0 items-center gap-1">
+              {a.can_show_key && (
+                <Button size="sm" variant="ghost" onClick={() => showKey.mutate(a._id)} disabled={showKey.isPending}>
+                  <Eye className="mr-1 h-4 w-4" /> {tr("Show key")}
+                </Button>
+              )}
+              <Button size="sm" variant="ghost" className="text-red-600" onClick={() => window.confirm(tr("Revoke this key? The agent using it stops working and the key is deleted.")) && revoke.mutate(a._id)}>
                 {tr("Revoke")}
               </Button>
-            )}
+            </span>
           </div>
         ))}
       </CardContent>
 
-      <Dialog open={!!newKey} onOpenChange={(o) => !o && setNewKey(null)}>
+      <Dialog open={!!newKey} onOpenChange={(o) => { if (!o) { setNewKey(null); setShownAgain(false); } }}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>{tr("Agent key created")}</DialogTitle>
-            <DialogDescription>{tr("Copy it now — it is shown only once. Run these lines on the office PC (in the camera-agent folder):")}</DialogDescription>
+            <DialogTitle>{shownAgain ? tr("Agent key") : tr("Agent key created")}</DialogTitle>
+            <DialogDescription>{tr("Keep it private. You can open it again later with Show key. Run these lines on the office PC (in the camera-agent folder):")}</DialogDescription>
           </DialogHeader>
           <pre className="whitespace-pre-wrap break-all rounded-md bg-slate-900 p-3 text-xs text-emerald-300">{cmd}</pre>
           <DialogFooter>

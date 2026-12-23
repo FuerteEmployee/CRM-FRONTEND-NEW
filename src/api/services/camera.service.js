@@ -30,6 +30,8 @@ export const cameraService = {
   getAgents: () => apiClient.get("/cameras/agents"),
   createAgent: (name) => apiClient.post("/cameras/agents", { name }),
   revokeAgent: (id) => apiClient.delete(`/cameras/agents/${id}`),
+  // The agent key again (admin only; keys made before 2026-12-23 cannot be shown).
+  showAgentKey: (id) => apiClient.get(`/cameras/agents/${id}/key`),
 
   /** Latest snapshot as an object URL (camera pictures need the login, so no plain <img src>). */
   async getSnapshotUrl(id) {
