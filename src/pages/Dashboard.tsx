@@ -65,6 +65,7 @@ import { isPastGrace } from "@/lib/tenantExpiry";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty } from "@/components/ui/table";
 import { Linkify } from "@/components/chat/LinkifiedText";
 import { tr } from "@/lib/i18nText";
+import { WidgetBoard, DashboardOptionsButton, DashboardOptionsPanel, useDashboardLayout, type DashboardWidget } from "@/components/dashboard/DashboardWidgets";
 import { TeamActivityCard } from "@/components/dashboard/TeamActivityCard";
 
 const OverviewSection = ({ title, icon: Icon, items }: { title: string; icon: React.ElementType; items: { label: string; value: number; percentage: string; color?: string }[] }) => (
@@ -869,6 +870,29 @@ const Dashboard = () => {
 
   useAutoTour("/admin/dashboard", startTour);
 
+  // Widgets: drag anywhere, show / hide, width, reset (saved per person on the server).
+  const { layout: dashLayout, update: updateDashLayout, reset: resetDashLayout } = useDashboardLayout();
+  const [optionsOpen, setOptionsOpen] = useState(false);
+  const [editingWidgets, setEditingWidgets] = useState(false);
+  const renderWidgets = (list: (DashboardWidget & { show: boolean })[]) => {
+    const widgets = list.filter((w) => w.show);
+    return (
+      <>
+        {optionsOpen && (
+          <DashboardOptionsPanel
+            widgets={widgets}
+            layout={dashLayout}
+            onChange={updateDashLayout}
+            onReset={resetDashLayout}
+            editing={editingWidgets}
+            onEditing={setEditingWidgets}
+          />
+        )}
+        <WidgetBoard widgets={widgets} layout={dashLayout} onChange={updateDashLayout} editing={editingWidgets} />
+      </>
+    );
+  };
+
   const showSkeleton = useMinimumLoading(isLoading);
 
   if (isExpired) {
@@ -893,6 +917,7 @@ const Dashboard = () => {
             <p className="text-muted-foreground">{tr("Welcome back,")} {user?.firstname || "User"}{tr(". Here's what's happening.")}</p>
           </div>
           <div className="flex items-center gap-2 flex-wrap justify-end">
+            <DashboardOptionsButton open={optionsOpen} onToggle={() => setOptionsOpen((v) => !v)} />
             <Button onClick={startTour} className="gap-2 rounded-xl shadow-lg shadow-primary/20 bg-primary font-bold uppercase tracking-widest text-[10px]">
               <Megaphone className="h-4 w-4" />
               {tr("Start Demo Tour")}
@@ -900,7 +925,8 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* Stat Cards */}
+        {renderWidgets([
+          { id: "stats", label: "Quick Statistics", defaultSize: "full", show: !!(true), node: (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="tour-stats">
           {statCards.map((s) => (
             <Card
@@ -944,17 +970,13 @@ const Dashboard = () => {
             </Card>
           ))}
         </div>
-
-        {/* Team Activity: admins + "Dashboard Team Activity" permission */}
-        {!isExpired && canView("Dashboard Team Activity") && <TeamActivityCard />}
-
-        {/* Invoice / Estimate / Proposal / Quotation Overview + To Do */}
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
-          {((isModuleEnabled("finance") && canView("Invoices")) ||
+          ) },
+          { id: "team_activity", label: "Team Activity", defaultSize: "full", show: !isExpired && canView("Dashboard Team Activity"), node: <TeamActivityCard /> },
+          { id: "overview", label: "Sales Overview", defaultSize: "twothird", show: !!((isModuleEnabled("finance") && canView("Invoices")) ||
             (isModuleEnabled("estimates") && canView("Estimates")) ||
             (isModuleEnabled("proposals") && canView("Proposals")) ||
-            (isModuleEnabled("sales") && canView("Quotations"))) && (
-              <Card className="lg:col-span-3" id="tour-overview">
+            (isModuleEnabled("sales") && canView("Quotations"))), node: (
+              <Card id="tour-overview">
                 <CardContent className="p-5">
                   <div className={cn(
                     "grid grid-cols-1 gap-6 divide-y md:divide-y-0 md:divide-x divide-border",
@@ -1018,10 +1040,9 @@ const Dashboard = () => {
                   </div>
                 </CardContent>
               </Card>
-            )}
-
-          {/* To Do Items */}
-          <Card className={!((isModuleEnabled("finance") && canView("Invoices")) || (isModuleEnabled("estimates") && canView("Estimates")) || (isModuleEnabled("proposals") && canView("Proposals")) || (isModuleEnabled("sales") && canView("Quotations"))) ? "lg:col-span-4" : ""} id="tour-todo">
+          ) },
+          { id: "todo", label: "My To Do Items", defaultSize: "third", show: !!(true), node: (
+          <Card id="tour-todo">
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
                 <CardTitle className="text-sm flex items-center gap-2">
@@ -1064,10 +1085,8 @@ const Dashboard = () => {
               </div>
             </CardContent>
           </Card>
-        </div>
-
-        {/* Invoice Summary Cards */}
-        {isModuleEnabled("finance") && canView("Invoices") && (
+          ) },
+          { id: "invoice_summary", label: "Invoice Summary", defaultSize: "full", show: !!(isModuleEnabled("finance") && canView("Invoices")), node: (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <Card className="border-l-4 border-l-yellow-500">
               <CardContent className="p-4">
@@ -1088,10 +1107,8 @@ const Dashboard = () => {
               </CardContent>
             </Card>
           </div>
-        )}
-
-        {/* Payment Summary Cards */}
-        {isModuleEnabled("finance") && canView("Invoices") && (
+          ) },
+          { id: "payment_summary", label: "Payment Summary", defaultSize: "full", show: !!(isModuleEnabled("finance") && canView("Invoices")), node: (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4" data-testid="payment-summary">
             {[
               { label: "Outstanding Payment", data: paymentSummary?.outstanding, unit: "invoice", border: "border-l-yellow-500", text: "text-yellow-600" },
@@ -1110,12 +1127,9 @@ const Dashboard = () => {
               );
             })}
           </div>
-        )}
-
-        {/* Tabbed Section + Side Widgets */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4" id="tour-charts">
-          {/* My Tasks / Projects / Reminders / Tickets / Announcements */}
-          <Card className="lg:col-span-2">
+          ) },
+          { id: "my_work", label: "My Work (Tasks, Projects, Tickets)", defaultSize: "twothird", show: !!(true), node: (
+          <Card id="tour-charts">
             <CardContent className="p-0">
               <Tabs defaultValue={isModuleEnabled("tasks") ? "tasks" : isModuleEnabled("projects") ? "projects" : isModuleEnabled("support") ? "tickets" : isModuleEnabled("announcements") ? "announcements" : isModuleEnabled("sales") ? "quotations" : "reminders"}>
                 <TabsList className="w-full justify-start rounded-none border-b bg-transparent h-auto p-0 flex-wrap">
@@ -1360,11 +1374,8 @@ const Dashboard = () => {
               </Tabs>
             </CardContent>
           </Card>
-
-
-          {/* Leads Overview + Project Status */}
-          <div className="space-y-4">
-            {isModuleEnabled("leads") && (
+          ) },
+          { id: "leads_chart", label: "Leads Chart", defaultSize: "third", show: !!(isModuleEnabled("leads")), node: (
               <Card>
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm flex items-center gap-2">
@@ -1395,9 +1406,8 @@ const Dashboard = () => {
                   </div>
                 </CardContent>
               </Card>
-            )}
-
-            {isModuleEnabled("projects") && (
+          ) },
+          { id: "projects_chart", label: "Projects Chart", defaultSize: "third", show: !!(isModuleEnabled("projects")), node: (
               <Card>
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm flex items-center gap-2">
@@ -1428,14 +1438,9 @@ const Dashboard = () => {
                   </div>
                 </CardContent>
               </Card>
-            )}
-          </div>
-        </div>
-
-        {/* Charts */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          {(isModuleEnabled("finance") || isModuleEnabled("expenses")) && (
-            <Card className="lg:col-span-2">
+          ) },
+          { id: "revenue_chart", label: "Revenue & Expenses", defaultSize: "twothird", show: !!(isModuleEnabled("finance") || isModuleEnabled("expenses")), node: (
+            <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-base">{tr("Revenue & Expenses")}</CardTitle>
               </CardHeader>
@@ -1469,10 +1474,9 @@ const Dashboard = () => {
                 </div>
               </CardContent>
             </Card>
-          )}
-
-          {isModuleEnabled("tasks") && (
-            <Card className={!(isModuleEnabled("finance") || isModuleEnabled("expenses")) ? "lg:col-span-3" : ""}>
+          ) },
+          { id: "tasks_chart", label: "Task Progress", defaultSize: "third", show: !!(isModuleEnabled("tasks")), node: (
+            <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-base">{tr("Task Progress")}</CardTitle>
               </CardHeader>
@@ -1492,11 +1496,8 @@ const Dashboard = () => {
                 </div>
               </CardContent>
             </Card>
-          )}
-        </div>
-
-        {/* Recent Activities */}
-        {isModuleEnabled("utility") && canView("Activity Log") && (
+          ) },
+          { id: "recent_activity", label: "Latest Activity", defaultSize: "full", show: !!(isModuleEnabled("utility") && canView("Activity Log")), node: (
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-base">{tr("Recent Activity")}</CardTitle>
@@ -1521,7 +1522,8 @@ const Dashboard = () => {
               </div>
             </CardContent>
           </Card>
-        )}
+          ) },
+        ])}
       </div>
     </DashboardLayout>
   );
