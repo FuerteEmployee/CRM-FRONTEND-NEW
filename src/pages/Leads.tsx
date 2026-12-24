@@ -77,6 +77,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmp
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, ruleFilterParams, type FilterField } from "@/components/ui/rule-filter";
 
 const DATE_FILTER_OPTIONS = [
   { value: "all", label: "All Time" },
@@ -175,9 +176,11 @@ const Leads = () => {
   };
   // Table header arrows (?sort=&dir=): the backend sorts paged lists, "All" mode sorts here.
   const tableSort = useTableSort((k) => LEAD_SORT_KEYS.has(k) || /^cf_[0-9a-f]{24}$/i.test(k));
+  // "Filter" button (Perfex style): rules run in the API (?filters=).
+  const [ruleFilter, setRuleFilter] = useRuleFilter("leads");
   useEffect(() => {
     setCurrentPage(1);
-  }, [debouncedSearch, statusFilter, metaFormFilter, dateFilter, customDateFrom, customDateTo, sourceFilter, assignedFilter, debouncedCampaign, whatsappOnly, duplicateOnly, convertedFilter, reminderFilter, tableSort.key, tableSort.dir]);
+  }, [debouncedSearch, statusFilter, metaFormFilter, dateFilter, customDateFrom, customDateTo, sourceFilter, assignedFilter, debouncedCampaign, whatsappOnly, duplicateOnly, convertedFilter, reminderFilter, ruleFilter, tableSort.key, tableSort.dir]);
   const [selectedLeads, setSelectedLeads] = useState<string[]>([]);
   const [viewItem, setViewItem] = useState(null);
   const [editItem, setEditItem] = useState(null);
@@ -282,10 +285,10 @@ const Leads = () => {
   const uniqueCampaigns = (rows: any[]): string[] =>
     Array.from(new Set(rows.map((l: any) => String(l.campaign || "").trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b));
   const { data: leadsResult, isLoading } = useQuery<LeadsPage>({
-    queryKey: ["leads", itemsPerPage, currentPage, debouncedSearch, statusFilter, metaFormFilter, dateFilter, customDateFrom, customDateTo, sourceFilter, assignedFilter, debouncedCampaign, whatsappOnly, duplicateOnly, convertedFilter, reminderFilter, tableSort.key, tableSort.dir],
+    queryKey: ["leads", itemsPerPage, currentPage, debouncedSearch, statusFilter, metaFormFilter, dateFilter, customDateFrom, customDateTo, sourceFilter, assignedFilter, debouncedCampaign, whatsappOnly, duplicateOnly, convertedFilter, reminderFilter, ruleFilter, tableSort.key, tableSort.dir],
     queryFn: async () => {
       if (itemsPerPage === "all") {
-        const response = await leadService.getAll({ insights: "1" });
+        const response = await leadService.getAll({ insights: "1", ...ruleFilterParams(ruleFilter) });
         const rows: any[] = Array.isArray(response) ? response : response?.data || [];
         // Status-card counts always reflect the whole tenant, before any
         // filters — matches the paginated path's server-side aggregate.
@@ -313,6 +316,7 @@ const Leads = () => {
         duplicate: duplicateOnly ? "1" : undefined,
         converted: convertedFilter !== "all" ? convertedFilter : undefined,
         reminder: reminderFilter !== "all" ? reminderFilter : undefined,
+        ...ruleFilterParams(ruleFilter),
         sort: tableSort.key || undefined,
         dir: tableSort.key ? tableSort.dir : undefined,
       });
@@ -358,6 +362,50 @@ const Leads = () => {
     },
   });
   const activeStaff = useMemo(() => staff.filter((s: any) => s.active !== false), [staff]);
+
+  const leadFilterFields: FilterField[] = useMemo(() => [
+    { key: "name", label: "Name", type: "text" },
+    { key: "company", label: "Company", type: "text" },
+    { key: "title", label: "Position", type: "text" },
+    { key: "email", label: "Email", type: "text" },
+    { key: "phonenumber", label: "Phone", type: "text" },
+    { key: "website", label: "Website", type: "text" },
+    { key: "address", label: "Address", type: "text" },
+    { key: "city", label: "City", type: "text" },
+    { key: "state", label: "State", type: "text" },
+    { key: "country", label: "Country", type: "text" },
+    { key: "zip", label: "Zip Code", type: "text" },
+    { key: "description", label: "Description", type: "text" },
+    { key: "tags", label: "Tags", type: "text" },
+    { key: "lead_value", label: "Lead Value", type: "text" },
+    { key: "salesPerson", label: "Sales Person", type: "text" },
+    { key: "branch", label: "Branch", type: "text" },
+    { key: "campaign", label: "Campaign", type: "text" },
+    { key: "meta_form_name", label: "Meta Form", type: "text" },
+    { key: "status", label: "Status", type: "select", options: orderedStatuses.map((s: any) => ({ value: String(s._id), label: s.name })) },
+    { key: "source", label: "Source", type: "select", options: sources.map((s: any) => ({ value: String(s._id), label: s.name })) },
+    { key: "assigned", label: "Assigned To", type: "select", options: staff.map((s: any) => ({ value: String(s._id), label: `${s.firstname || ""} ${s.lastname || ""}`.trim() || s.email })) },
+    { key: "addedfrom", label: "Added By", type: "select", options: staff.map((s: any) => ({ value: String(s._id), label: `${s.firstname || ""} ${s.lastname || ""}`.trim() || s.email })) },
+    { key: "dateadded", label: "Date Added", type: "date" },
+    { key: "createdAt", label: "Created Date", type: "date" },
+    { key: "lastcontact", label: "Last Contact", type: "date" },
+    { key: "followup_date", label: "Follow-up Date", type: "date" },
+    { key: "converted_at", label: "Converted Date", type: "date" },
+    { key: "converted", label: "Converted", type: "select", options: [{ value: "true", label: "Yes" }, { value: "false", label: "No" }] },
+    { key: "assigned_to_me", label: "Assigned to me", type: "preset" },
+    { key: "not_assigned", label: "Not Assigned", type: "preset" },
+    { key: "is_converted", label: "Converted to customer", type: "preset" },
+    { key: "not_converted", label: "Not converted", type: "preset" },
+    { key: "junk", label: "Junk", type: "preset" },
+    { key: "lost", label: "Lost", type: "preset" },
+    { key: "duplicate", label: "Duplicate", type: "preset" },
+    { key: "public_lead", label: "Public", type: "preset" },
+    { key: "from_meta", label: "From Meta ads", type: "preset" },
+    { key: "from_whatsapp", label: "From WhatsApp", type: "preset" },
+    { key: "followup_today", label: "Follow-up today", type: "preset" },
+    { key: "followup_overdue", label: "Follow-up overdue", type: "preset" },
+    { key: "added_today", label: "Added today", type: "preset" },
+  ], [orderedStatuses, sources, staff]);
 
   // Mirrors the backend's whatsappLeadCondition: created by the WhatsApp
   // integration, or tagged with the "WhatsApp" source.
@@ -2416,6 +2464,7 @@ const Leads = () => {
                   </PopoverContent>
                 </Popover>
 
+                <RuleFilter moduleKey="leads" fields={leadFilterFields} value={ruleFilter} onChange={setRuleFilter} />
                 <div className="relative w-full lg:w-80">
                   <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 stroke-[3]" />
                   <Input

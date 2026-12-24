@@ -60,6 +60,8 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmp
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, ruleFilterParams, type FilterField } from "@/components/ui/rule-filter";
+import { customerService } from "@/api/services/customer.service";
 
 const statusConfig = [
   { id: 1, label: "Not Started", color: "bg-slate-100 text-slate-700 border-slate-200" },
@@ -125,9 +127,41 @@ const Projects = () => {
   const canUseBranch = isPilot && isModuleEnabled("hrms");
   const navigate = useNavigate();
   const tableSort = useTableSort((k) => PROJECT_SORT_KEYS.has(k));
+  // "Filter" button (Perfex style): rules run in the API (?filters=).
+  const [ruleFilter, setRuleFilter] = useRuleFilter("projects");
   useEffect(() => {
     setCurrentPage(1);
-  }, [tableSort.key, tableSort.dir]);
+  }, [tableSort.key, tableSort.dir, ruleFilter]);
+  const { data: staff = [] } = useQuery<any[]>({ queryKey: ["staff"], queryFn: staffService.getAll, staleTime: 5 * 60 * 1000 });
+  const { data: filterCustomers = [] } = useQuery<any[]>({
+    queryKey: ["customers-filter-options"],
+    queryFn: async () => { const r: any = await customerService.getAll(); return Array.isArray(r) ? r : r?.data || []; },
+    staleTime: 5 * 60 * 1000,
+  });
+  const projectFilterFields: FilterField[] = useMemo(() => [
+    { key: "name", label: "Project Name", type: "text" },
+    { key: "description", label: "Description", type: "text" },
+    { key: "tags", label: "Tags", type: "text" },
+    { key: "branch", label: "Branch", type: "text" },
+    { key: "status", label: "Status", type: "select", options: statusConfig.map((s) => ({ value: String(s.id), label: s.label })) },
+    { key: "billing_type", label: "Billing Type", type: "select", options: [{ value: "1", label: "Fixed Rate" }, { value: "2", label: "Project Hours" }, { value: "3", label: "Task Hours" }] },
+    { key: "clientid", label: "Customer", type: "select", options: filterCustomers.map((c: any) => ({ value: String(c._id), label: c.company })) },
+    { key: "team", label: "Members", type: "select", options: (Array.isArray(staff) ? staff : []).map((s: any) => ({ value: String(s._id), label: `${s.firstname || ""} ${s.lastname || ""}`.trim() || s.email })) },
+    { key: "created_by", label: "Created By", type: "select", options: (Array.isArray(staff) ? staff : []).map((s: any) => ({ value: String(s._id), label: `${s.firstname || ""} ${s.lastname || ""}`.trim() || s.email })) },
+    { key: "start_date", label: "Start Date", type: "date" },
+    { key: "deadline", label: "Deadline", type: "date" },
+    { key: "createdAt", label: "Created Date", type: "date" },
+    { key: "progress", label: "Progress %", type: "number" },
+    { key: "project_cost", label: "Total Rate", type: "number" },
+    { key: "project_rate_per_hour", label: "Rate Per Hour", type: "number" },
+    { key: "estimated_hours", label: "Estimated Hours", type: "number" },
+    { key: "my_projects", label: "My projects", type: "preset" },
+    { key: "overdue", label: "Deadline passed", type: "preset" },
+    { key: "no_deadline", label: "No deadline", type: "preset" },
+    { key: "no_members", label: "No members", type: "preset" },
+    { key: "pinned", label: "Pinned", type: "preset" },
+    { key: "started_today", label: "Starts today", type: "preset" },
+  ], [staff, filterCustomers]);
   const sortProjectRows = (rows: any[]) =>
     tableSort.key ? sortRows(rows, (p) => projectSortValue(p, tableSort.key as string), tableSort.dir) : rows;
 
@@ -135,10 +169,11 @@ const Projects = () => {
   // >= 999999) keeps the legacy full fetch, filtered client-side exactly as
   // this page always has — same split used on Invoices/Leads/Items.
   const { data: projectsResult, isLoading } = useQuery({
-    queryKey: ["projects", itemsPerPage, currentPage, debouncedSearch, activeStatus, tableSort.key, tableSort.dir],
+    queryKey: ["projects", itemsPerPage, currentPage, debouncedSearch, activeStatus, ruleFilter, tableSort.key, tableSort.dir],
     queryFn: async () => {
       if (itemsPerPage >= 999999) {
-        const response = await projectService.getAll();
+        const rp = ruleFilterParams(ruleFilter);
+        const response = await projectService.getAll(rp.filters ? rp : undefined);
         const rows: any[] = Array.isArray(response) ? response : response?.data || [];
         const q = debouncedSearch.toLowerCase();
         const rowsFiltered = rows.filter((p: any) => {
@@ -164,6 +199,7 @@ const Projects = () => {
         limit: itemsPerPage,
         search: debouncedSearch || undefined,
         status: activeStatus !== "all" ? activeStatus : undefined,
+        ...ruleFilterParams(ruleFilter),
         sort: tableSort.key || undefined,
         dir: tableSort.key ? tableSort.dir : undefined,
       });
@@ -457,6 +493,7 @@ const Projects = () => {
                 </Dialog>
               </div>
 
+              <RuleFilter moduleKey="projects" fields={projectFilterFields} value={ruleFilter} onChange={setRuleFilter} />
               <div className="relative w-full sm:w-auto">
                 <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-muted-foreground" />
                 <Input

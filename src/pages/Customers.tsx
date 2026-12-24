@@ -73,6 +73,7 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, ruleFilterParams, type FilterField } from "@/components/ui/rule-filter";
 
 // Columns of the customers table that have a header sort arrow (backend:
 // client_controller CLIENT_SORT_COLUMNS).
@@ -133,11 +134,13 @@ const Customers = () => {
   }, [search]);
   const [statusFilter, setStatusFilter] = useState("all");
   const [branchFilter, setBranchFilter] = useState("all");
+  // "Filter" button (Perfex style): rules run in the API (?filters=).
+  const [ruleFilter, setRuleFilter] = useRuleFilter("customers");
   const [currentPage, setCurrentPage] = useState(1);
   const tableSort = useTableSort((k) => CUSTOMER_SORT_KEYS.has(k));
   useEffect(() => {
     setCurrentPage(1);
-  }, [debouncedSearch, statusFilter, branchFilter, tableSort.key, tableSort.dir]);
+  }, [debouncedSearch, statusFilter, branchFilter, ruleFilter, tableSort.key, tableSort.dir]);
   const [showFilters, setShowFilters] = useState(false);
   const [viewItem, setViewItem] = useState(null);
   const [editItem, setEditItem] = useState(null);
@@ -199,13 +202,14 @@ const Customers = () => {
     isLoading,
     error,
   } = useQuery<CustomersPage>({
-    queryKey: ["customers", itemsPerPage, currentPage, debouncedSearch, statusFilter, branchFilter, tableSort.key, tableSort.dir],
+    queryKey: ["customers", itemsPerPage, currentPage, debouncedSearch, statusFilter, branchFilter, ruleFilter, tableSort.key, tableSort.dir],
     queryFn: async () => {
       // "All" keeps the legacy unpaginated fetch (needed anyway for dropdown
       // consumers elsewhere in the app), filtered the same way this page
       // always has — company/branch-name search, status, branch.
       if (itemsPerPage === "all") {
-        const all = await customerService.getAll();
+        const rp = ruleFilterParams(ruleFilter);
+        const all = await customerService.getAll(rp.filters ? rp : undefined);
         const rows: any[] = Array.isArray(all) ? all : (all?.data ?? []);
         const searchLower = debouncedSearch.toLowerCase();
         const rowsFiltered = rows.filter((c: any) => {
@@ -240,6 +244,7 @@ const Customers = () => {
         search: debouncedSearch || undefined,
         status: statusFilter !== "all" ? statusFilter : undefined,
         branch: branchFilter !== "all" ? branchFilter : undefined,
+        ...ruleFilterParams(ruleFilter),
         sort: tableSort.key || undefined,
         dir: tableSort.key ? tableSort.dir : undefined,
       });
@@ -281,6 +286,36 @@ const Customers = () => {
     queryFn: async () => (await hrmsbranchService.getAll()).data,
     staleTime: 5 * 60 * 1000,
   });
+
+  const customerFilterFields: FilterField[] = useMemo(() => [
+    { key: "company", label: "Company", type: "text" },
+    { key: "contact_person", label: "Contact Person", type: "text" },
+    { key: "email", label: "Email", type: "text" },
+    { key: "phonenumber", label: "Phone", type: "text" },
+    { key: "website", label: "Website", type: "text" },
+    { key: "vat", label: "VAT Number", type: "text" },
+    { key: "gst_number", label: "GST Number", type: "text" },
+    { key: "pan_number", label: "PAN Number", type: "text" },
+    { key: "customer_reference", label: "Customer Reference", type: "text" },
+    { key: "currency", label: "Currency", type: "text" },
+    { key: "address", label: "Address", type: "text" },
+    { key: "city", label: "City", type: "text" },
+    { key: "state", label: "State", type: "text" },
+    { key: "zip", label: "Zip Code", type: "text" },
+    { key: "country", label: "Country", type: "text" },
+    { key: "active", label: "Active", type: "select", options: [{ value: "true", label: "Yes" }, { value: "false", label: "No" }] },
+    { key: "groups", label: "Groups", type: "select", options: (Array.isArray(groups) ? groups : []).map((g: any) => ({ value: String(g._id), label: g.name })) },
+    { key: "sales_person", label: "Sales Person", type: "select", options: (Array.isArray(staff) ? staff : []).map((s: any) => ({ value: String(s._id), label: `${s.firstname || ""} ${s.lastname || ""}`.trim() || s.email })) },
+    { key: "branch", label: "Branch", type: "select", options: (Array.isArray(branches) ? branches : []).map((b: any) => ({ value: String(b._id), label: b.name })) },
+    { key: "created_by", label: "Created By", type: "select", options: (Array.isArray(staff) ? staff : []).map((s: any) => ({ value: String(s._id), label: `${s.firstname || ""} ${s.lastname || ""}`.trim() || s.email })) },
+    { key: "datecreated", label: "Date Created", type: "date" },
+    { key: "is_active", label: "Active customers", type: "preset" },
+    { key: "inactive", label: "Inactive customers", type: "preset" },
+    { key: "my_customers", label: "My customers", type: "preset" },
+    { key: "no_sales_person", label: "No sales person", type: "preset" },
+    { key: "no_group", label: "No group", type: "preset" },
+    { key: "added_today", label: "Added today", type: "preset" },
+  ], [groups, staff, branches]);
 
   const branchCities = useMemo(
     () => Array.from(new Set(branches.map((b) => b.city).filter(Boolean))).sort() as string[],
@@ -1617,6 +1652,7 @@ const Customers = () => {
                   </DialogContent>
                 </Dialog>
               </div>
+              <RuleFilter moduleKey="customers" fields={customerFilterFields} value={ruleFilter} onChange={setRuleFilter} />
               <div className="relative w-full sm:w-auto">
                 <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                 <Input
