@@ -26,6 +26,7 @@ import {
   STICKY_ACTION_CELL, STICKY_ACTION_HEAD,
 } from "@/components/ui/table";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, ruleFilterParams, type FilterField } from "@/components/ui/rule-filter";
 
 export const CREDENTIAL_CATEGORIES: { value: string; label: string }[] = [
   { value: "website", label: "Website admin" },
@@ -200,8 +201,9 @@ interface Props {
 export function CredentialsPanel({ clientId, projectId, embedded = false }: Props) {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("all");
-  const [linkType, setLinkType] = useState("all");
+  // Type / password age / link etc. live in the "Filter" button (rules run in the API).
+  const filterKey = embedded ? "credentials-tab" : "credentials";
+  const [ruleFilter, setRuleFilter] = useRuleFilter(filterKey);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState("25");
   const [revealed, setRevealed] = useState<Record<string, string>>({});
@@ -217,7 +219,6 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
   const [historyFor, setHistoryFor] = useState<Row | null>(null);
   const [oldPasswords, setOldPasswords] = useState<any[] | null>(null);
   const [oldLoading, setOldLoading] = useState(false);
-  const [expiryFilter, setExpiryFilter] = useState("all");
   // Bulk "Assign to project" (main Credentials page) and the read-only view.
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [bulkProject, setBulkProject] = useState("");
@@ -236,13 +237,44 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
 
   useEffect(() => () => Object.values(timers.current).forEach(clearTimeout), []);
 
-  const params = { client: clientId, project: projectId };
+  const params = { client: clientId, project: projectId, ...ruleFilterParams(ruleFilter) };
   const { data: rows = [], isLoading, error } = useQuery<Row[]>({
     queryKey: ["credentials", params],
     queryFn: () => credentialService.list(params),
   });
   const { data: options } = useQuery<any>({ queryKey: ["credentials-options"], queryFn: credentialService.options });
   const can = options?.can || {};
+
+  const filterFields: FilterField[] = useMemo(() => {
+    const staffOpts = (options?.staff || []).map((x: any) => ({ value: String(x._id), label: x.name }));
+    return [
+      { key: "title", label: "Title", type: "text" },
+      { key: "username", label: "Username", type: "text" },
+      { key: "url", label: "Login link", type: "text" },
+      { key: "host", label: "Host / server", type: "text" },
+      { key: "port", label: "Port", type: "text" },
+      { key: "category", label: "Type", type: "select", options: CREDENTIAL_CATEGORIES },
+      ...(embedded ? [] : ([
+        { key: "link_type", label: "Linked To", type: "select", options: [{ value: "internal", label: "Internal" }, { value: "customer", label: "Customer" }, { value: "project", label: "Project" }] },
+        { key: "client", label: "Customer", type: "select", options: (options?.clients || []).map((c: any) => ({ value: String(c._id), label: c.company })) },
+        { key: "project", label: "Project", type: "select", options: (options?.projects || []).map((p: any) => ({ value: String(p._id), label: p.name })) },
+      ] as FilterField[])),
+      { key: "visibility", label: "Who Can See", type: "select", options: Object.entries(VISIBILITY_LABEL).map(([value, label]) => ({ value, label })) },
+      { key: "shared_with", label: "Shared With", type: "select", options: staffOpts },
+      { key: "created_by", label: "Created By", type: "select", options: staffOpts },
+      { key: "rotate_days", label: "Change password every (days)", type: "number" },
+      { key: "password_changed_at", label: "Password changed", type: "date" },
+      { key: "expires_at", label: "Password change due", type: "date" },
+      { key: "createdAt", label: "Created Date", type: "date" },
+      { key: "updatedAt", label: "Last Updated", type: "date" },
+      { key: "due_for_change", label: "Due for change", type: "preset" },
+      { key: "expired", label: "Password expired", type: "preset" },
+      { key: "has_totp", label: "Has 2FA", type: "preset" },
+      { key: "has_card", label: "Has card", type: "preset" },
+      { key: "no_password", label: "No password", type: "preset" },
+      { key: "created_by_me", label: "Created by me", type: "preset" },
+    ];
+  }, [options, embedded]);
 
   const { data: history = [], isLoading: historyLoading } = useQuery<any[]>({
     queryKey: ["credential-logs", historyFor?._id],
@@ -285,14 +317,9 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
   const filtered = useMemo(() => {
     const s = search.trim().toLowerCase();
     return rows.filter((r) =>
-      (category === "all" || r.category === category) &&
-      (linkType === "all" || r.link_type === linkType) &&
-      (expiryFilter === "all" ||
-        (expiryFilter === "due" && (r.expiry_status === "soon" || r.expiry_status === "expired")) ||
-        (expiryFilter === "expired" && r.expiry_status === "expired")) &&
       (!s || [r.title, r.username, r.url, r.host, r.client?.company, r.project?.name, r.card_last4].some((v) => (v || "").toLowerCase().includes(s))),
     );
-  }, [rows, search, category, linkType, expiryFilter]);
+  }, [rows, search]);
 
   const size = pageSize === "All" ? Math.max(filtered.length, 1) : parseInt(pageSize, 10) || 25;
   const totalPages = Math.max(1, Math.ceil(filtered.length / size));
@@ -594,32 +621,7 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
           />
         </div>
-        <Select value={category} onValueChange={(v) => { setCategory(v); setPage(1); }}>
-          <SelectTrigger className="w-[190px] h-9" aria-label={tr("Type filter")}><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{tr("All types")}</SelectItem>
-            {CREDENTIAL_CATEGORIES.map((c) => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
-          </SelectContent>
-        </Select>
-        <Select value={expiryFilter} onValueChange={(v) => { setExpiryFilter(v); setPage(1); }}>
-          <SelectTrigger className="w-[190px] h-9" aria-label={tr("Password change filter")}><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{tr("Any password age")}</SelectItem>
-            <SelectItem value="due">{tr("Due for change")}</SelectItem>
-            <SelectItem value="expired">{tr("Expired")}</SelectItem>
-          </SelectContent>
-        </Select>
-        {!embedded && (
-          <Select value={linkType} onValueChange={(v) => { setLinkType(v); setPage(1); }}>
-            <SelectTrigger className="w-[160px] h-9" aria-label={tr("Linked to filter")}><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{tr("All links")}</SelectItem>
-              <SelectItem value="internal">{tr("Internal")}</SelectItem>
-              <SelectItem value="customer">{tr("Customers")}</SelectItem>
-              <SelectItem value="project">{tr("Projects")}</SelectItem>
-            </SelectContent>
-          </Select>
-        )}
+        <RuleFilter moduleKey={filterKey} fields={filterFields} value={ruleFilter} onChange={(v) => { setRuleFilter(v); setPage(1); }} />
         <Select value={pageSize} onValueChange={(v) => { setPageSize(v); setPage(1); }}>
           <SelectTrigger className="w-[80px] h-9" aria-label={tr("Rows per page")}><SelectValue /></SelectTrigger>
           <SelectContent>

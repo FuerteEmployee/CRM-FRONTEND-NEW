@@ -114,7 +114,7 @@ describe("share with selected staff", () => {
 });
 
 describe("change-password reminder", () => {
-  it("badges: expired in red, due soon in amber; the filter shows only those", async () => {
+  it("badges: expired in red, due soon in amber", async () => {
     const past = new Date(Date.now() - 3 * 86_400_000).toISOString();
     const soon = new Date(Date.now() + 4 * 86_400_000).toISOString();
     renderPanel([
@@ -127,13 +127,8 @@ describe("change-password reminder", () => {
     expect(screen.getByTestId("expiry-b").textContent).toMatch(/Change by \d{2} \w{3}/);
     expect(screen.queryByTestId("expiry-c")).toBeNull();
 
-    fireEvent.change(screen.getByLabelText("Password change filter"), { target: { value: "due" } });
-    expect(screen.getByText("Old one")).toBeTruthy();
-    expect(screen.getByText("Soon one")).toBeTruthy();
-    expect(screen.queryByText("Fine one")).toBeNull();
-    fireEvent.change(screen.getByLabelText("Password change filter"), { target: { value: "expired" } });
-    expect(screen.queryByText("Soon one")).toBeNull();
-    expect(screen.getByText("Old one")).toBeTruthy();
+    // "Due for change" / "Password expired" moved into the Filter button (rules run in the API).
+    expect(screen.queryByLabelText("Password change filter")).toBeNull();
   });
 
   it("helpers", () => {
