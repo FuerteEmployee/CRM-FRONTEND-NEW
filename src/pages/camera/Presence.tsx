@@ -16,22 +16,39 @@ import { tr } from "@/lib/i18nText";
 type Person = {
   staff_id: string;
   staff_name: string;
-  state: "in" | "away" | "out";
+  state: "in" | "elsewhere" | "away" | "out";
+  checking?: boolean; // false: a camera that decides their state is live, offline or not analysing
+  has_seat?: boolean;
+  seat_confirmed?: boolean; // false: the person on the seat was not recognised by face
   first_in_at: string | null;
+  in_camera_name?: string;
+  in_score?: number | null;
   last_seen_at: string | null;
   last_camera_name: string;
   seat_camera_name: string;
   away_since: string | null;
+  seen_elsewhere_at?: string | null;
+  elsewhere_camera_name?: string;
 };
 type Face = { _id: string; staff_name: string; email: string; photos: number; updated_at: string };
 type Settings = { enabled: boolean; notify_in: boolean; away_min: number; out_min: number; seat_min: number; start_hour: number; end_hour: number };
 
 const time = (d: string | null) => (d ? new Date(d).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "—");
-const STATE: Record<Person["state"], { label: string; cls: string }> = {
-  in: { label: "In", cls: "bg-emerald-100 text-emerald-800 hover:bg-emerald-100" },
-  away: { label: "Away from place", cls: "bg-amber-100 text-amber-800 hover:bg-amber-100" },
-  out: { label: "Not in office", cls: "bg-slate-100 text-slate-700 hover:bg-slate-100" },
+const CLS = {
+  green: "bg-emerald-100 text-emerald-800 hover:bg-emerald-100",
+  blue: "bg-sky-100 text-sky-800 hover:bg-sky-100",
+  amber: "bg-amber-100 text-amber-800 hover:bg-amber-100",
+  grey: "bg-slate-100 text-slate-700 hover:bg-slate-100",
+  muted: "bg-zinc-100 text-zinc-600 hover:bg-zinc-100 border border-dashed border-zinc-300",
 };
+/** The badge for a person's state. "Camera not checking" wins: then the state is not known. */
+function presenceLabel(p: Person): { label: string; cls: string } {
+  if (p.state !== "out" && p.checking === false) return { label: "Camera not checking", cls: CLS.muted };
+  if (p.state === "in") return { label: "At seat", cls: CLS.green };
+  if (p.state === "elsewhere") return { label: p.has_seat ? "In office (not at seat)" : "In office", cls: CLS.blue };
+  if (p.state === "away") return { label: "Away", cls: CLS.amber };
+  return { label: "Not seen", cls: CLS.grey };
+}
 const errMsg = (e: any) => e?.response?.data?.message || e?.message || "Something went wrong";
 
 /** Overview: who is in, away from their place, or not in the office today. */
@@ -43,7 +60,7 @@ export function PresenceToday() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base"><UserCheck className="h-4 w-4" /> {tr("Staff presence today")}</CardTitle>
-        <CardDescription>{tr("From faces recognised by the cameras. Seats are not fixed: a place is where the person last sat for a while.")}</CardDescription>
+        <CardDescription>{tr("A face names the person once, then the cameras follow their body. Seats are not fixed: a seat is where the person first sat still today.")}</CardDescription>
       </CardHeader>
       <CardContent className="overflow-x-auto">
         <table className="w-full text-sm">
@@ -53,22 +70,35 @@ export function PresenceToday() {
               <th className="py-2">{tr("Now")}</th>
               <th className="py-2">{tr("Came in")}</th>
               <th className="py-2">{tr("Last seen")}</th>
-              <th className="py-2">{tr("Place")}</th>
+              <th className="py-2">{tr("Seat")}</th>
             </tr>
           </thead>
           <tbody>
-            {people.map((p) => (
+            {people.map((p) => {
+              const badge = presenceLabel(p);
+              const known = p.checking !== false;
+              return (
               <tr key={p.staff_id} className="border-b last:border-0" data-testid="presence-row">
                 <td className="py-2 font-medium">{p.staff_name}</td>
                 <td className="py-2">
-                  <Badge className={STATE[p.state].cls}>{tr(STATE[p.state].label)}</Badge>
-                  {p.state === "away" && p.away_since && <span className="ml-2 text-xs text-muted-foreground">{tr("since")} {time(p.away_since)}</span>}
+                  <Badge className={badge.cls}>{tr(badge.label)}</Badge>
+                  {known && p.state === "in" && p.seat_confirmed === false && (
+                    <span className="ml-2 text-xs text-muted-foreground" title={tr("Someone is on the seat, but their face was not seen")}>{tr("not confirmed")}</span>
+                  )}
+                  {known && p.state === "elsewhere" && p.elsewhere_camera_name && <span className="ml-2 text-xs text-muted-foreground">{p.elsewhere_camera_name}</span>}
+                  {known && (p.state === "away" || p.state === "elsewhere") && p.away_since && (
+                    <span className="ml-2 text-xs text-muted-foreground">{tr("seat empty since")} {time(p.away_since)}</span>
+                  )}
                 </td>
-                <td className="py-2">{time(p.first_in_at)}</td>
+                <td className="py-2" title={p.in_camera_name ? `${p.in_camera_name}${p.in_score != null ? ` · ${tr("face match")} ${p.in_score.toFixed(2)}` : ""}` : undefined}>
+                  {time(p.first_in_at)}
+                  {p.first_in_at && p.in_camera_name && <span className="ml-1 text-xs text-muted-foreground">· {p.in_camera_name}</span>}
+                </td>
                 <td className="py-2">{p.last_seen_at ? `${time(p.last_seen_at)}${p.last_camera_name ? ` · ${p.last_camera_name}` : ""}` : "—"}</td>
                 <td className="py-2 text-muted-foreground">{p.seat_camera_name || "—"}</td>
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
       </CardContent>
@@ -112,7 +142,7 @@ export function FacesAndAlerts() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base"><UserCheck className="h-4 w-4" /> {tr("Staff faces & alerts")}</CardTitle>
         <CardDescription>
-          {tr("Admins are notified when a recognised staff member comes in, leaves their place, comes back, or may have left the office.")}
+          {tr("Admins are notified when a recognised staff member comes in, leaves their seat, comes back, or may have left the office. A name is used only after the face is recognised twice. No alert while a camera is shown live or offline.")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
@@ -134,7 +164,7 @@ export function FacesAndAlerts() {
                 <Input type="number" min={5} max={600} value={form.out_min} onChange={num("out_min")} />
               </div>
               <div className="space-y-1">
-                <Label>{tr("Sits still = place (min)")}</Label>
+                <Label>{tr("Sits still = seat (min)")}</Label>
                 <Input type="number" min={1} max={60} value={form.seat_min} onChange={num("seat_min")} />
               </div>
               <div className="space-y-1">

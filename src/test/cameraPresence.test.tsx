@@ -19,21 +19,36 @@ const wrap = (ui: any) => render(<QueryClientProvider client={new QueryClient({ 
 afterEach(() => cleanup());
 
 describe("PresenceToday", () => {
-  it("lists staff with their state, came-in time and place", async () => {
+  it("shows the clear labels: at seat, in office (not at seat), away, not seen, camera not checking", async () => {
+    const base = { first_in_at: "2026-12-21T04:00:00Z", last_seen_at: "2026-12-21T06:00:00Z", last_camera_name: "Camera 2", seat_camera_name: "Camera 2", away_since: null, checking: true, has_seat: true };
     svc.getPresence.mockResolvedValue({
       people: [
-        { staff_id: "1", staff_name: "Ramesh Patel", state: "in", first_in_at: "2026-12-21T04:00:00Z", last_seen_at: "2026-12-21T06:00:00Z", last_camera_name: "Camera 2", seat_camera_name: "Camera 2", away_since: null },
-        { staff_id: "2", staff_name: "Sita", state: "away", first_in_at: "2026-12-21T04:10:00Z", last_seen_at: null, last_camera_name: "", seat_camera_name: "Camera 1", away_since: "2026-12-21T06:30:00Z" },
-        { staff_id: "3", staff_name: "Tirth", state: "out", first_in_at: null, last_seen_at: null, last_camera_name: "", seat_camera_name: "", away_since: null },
+        { ...base, staff_id: "1", staff_name: "Ramesh Patel", state: "in", seat_confirmed: true, in_camera_name: "Camera 2", in_score: 0.62 },
+        { ...base, staff_id: "2", staff_name: "Sita", state: "elsewhere", away_since: "2026-12-21T06:30:00Z", elsewhere_camera_name: "Camera 3" },
+        { ...base, staff_id: "3", staff_name: "Aryan", state: "away", away_since: "2026-12-21T06:30:00Z" },
+        { ...base, staff_id: "4", staff_name: "Tirth", state: "out", first_in_at: null, last_seen_at: null, seat_camera_name: "", has_seat: false },
+        { ...base, staff_id: "5", staff_name: "Meera", state: "in", checking: false },
+        { ...base, staff_id: "6", staff_name: "Kiran", state: "in", seat_confirmed: false },
+        { ...base, staff_id: "7", staff_name: "Dev", state: "elsewhere", has_seat: false },
       ],
     });
     wrap(<PresenceToday />);
     const rows = await screen.findAllByTestId("presence-row");
-    expect(rows).toHaveLength(3);
-    expect(rows[0]).toHaveTextContent("Ramesh Patel");
-    expect(rows[0]).toHaveTextContent("In");
-    expect(rows[1]).toHaveTextContent("Away from place");
-    expect(rows[2]).toHaveTextContent("Not in office");
+    expect(rows).toHaveLength(7);
+    expect(rows[0]).toHaveTextContent("At seat");
+    expect(rows[0]).not.toHaveTextContent("not confirmed");
+    expect(rows[0].querySelectorAll("td")[2].getAttribute("title")).toMatch(/Camera 2 · face match 0\.62/);
+    expect(rows[1]).toHaveTextContent("In office (not at seat)");
+    expect(rows[1]).toHaveTextContent("Camera 3");
+    expect(rows[1]).toHaveTextContent("seat empty since");
+    expect(rows[2]).toHaveTextContent("Away");
+    expect(rows[3]).toHaveTextContent("Not seen");
+    expect(rows[4]).toHaveTextContent("Camera not checking");
+    expect(rows[4]).not.toHaveTextContent("At seat");
+    expect(rows[5]).toHaveTextContent("not confirmed");
+    expect(rows[6]).toHaveTextContent("In office");
+    expect(rows[6]).not.toHaveTextContent("not at seat");
+    for (const r of rows) expect(r).not.toHaveTextContent(/not working/i);
   });
   it("shows nothing when no face is enrolled", async () => {
     svc.getPresence.mockResolvedValue({ people: [] });
