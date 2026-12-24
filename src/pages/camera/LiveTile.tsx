@@ -18,12 +18,14 @@ export function LiveTile({
   peopleAt,
   fallback,
   onOpen,
+  showScore = false,
 }: {
   cam: { _id: string; name: string };
   people: PersonBox[];
   peopleAt: string | null;
   fallback: ReactNode;
   onOpen: () => void;
+  showScore?: boolean;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -121,7 +123,7 @@ export function LiveTile({
       />
       {showBoxes && (
         <div className="pointer-events-none absolute" style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }}>
-          <PeopleBoxes people={people} />
+          <PeopleBoxes people={people} showScore={showScore} />
         </div>
       )}
       {playing ? (

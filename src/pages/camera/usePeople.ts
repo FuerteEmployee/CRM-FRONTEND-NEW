@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { cameraService } from "@/api/services/camera.service";
 
 /** One person the AI found: box = [x, y, w, h] as 0..1 of the picture; name only when the face was recognised. */
-export type PersonBox = { box: number[]; staff_id: string | null; name: string };
+export type PersonBox = { box: number[]; staff_id: string | null; name: string; score?: number | null };
 export type CameraPeople = { _id: string; at: string | null; fresh: boolean; people: PersonBox[] };
 
 /**

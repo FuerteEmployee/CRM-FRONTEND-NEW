@@ -43,7 +43,17 @@ export function zoomAt(v: View, factor: number, cx: number, cy: number, w: numbe
  * Live video of one camera. While open it pings /live every keepalive_sec so
  * the office agent keeps streaming; closing it tells the server to stop.
  */
-export function LivePlayer({ cam, onClose, people }: { cam: { _id: string; name: string } | null; onClose: () => void; people?: CameraPeople }) {
+export function LivePlayer({
+  cam,
+  onClose,
+  people,
+  showScore = false,
+}: {
+  cam: { _id: string; name: string } | null;
+  onClose: () => void;
+  people?: CameraPeople;
+  showScore?: boolean;
+}) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const tokenRef = useRef("");
   const [phase, setPhase] = useState<Phase>("starting");
@@ -288,7 +298,7 @@ export function LivePlayer({ cam, onClose, people }: { cam: { _id: string; name:
               data-testid="live-people"
             >
               <div className="absolute" style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }}>
-                <PeopleBoxes people={people!.people} />
+                <PeopleBoxes people={people!.people} showScore={showScore} />
               </div>
             </div>
           )}

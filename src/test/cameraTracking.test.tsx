@@ -155,13 +155,13 @@ describe("AI Camera Tracking", () => {
     (cameraService.getSnapshotUrl as any).mockResolvedValueOnce({ url: "blob:n", takenAt: at });
     (cameraService.getPeople as any).mockResolvedValueOnce({
       cameras: [{ _id: "c1", at, fresh: true, people: [
-        { box: [0.1, 0.2, 0.3, 0.4], staff_id: "s1", name: "Vijay Devaliya" },
+        { box: [0.1, 0.2, 0.3, 0.4], staff_id: "s1", name: "Vijay Devaliya", score: 0.62 },
         { box: [0.5, 0.2, 0.2, 0.5], staff_id: null, name: "" },
       ] }],
     });
     show("overview");
     const labels = await screen.findAllByTestId("person-label");
-    expect(labels.map((l) => l.textContent)).toEqual(["Vijay Devaliya", "Unknown"]);
+    expect(labels.map((l) => l.textContent)).toEqual(["Vijay Devaliya0.62", "Unknown"]); // admins see the match score
     const boxes = screen.getAllByTestId("person-box");
     expect(boxes[0].className).toContain("border-emerald-400");
     expect(boxes[1].className).toContain("border-amber-400");

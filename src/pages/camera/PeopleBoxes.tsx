@@ -2,7 +2,7 @@ import { tr } from "@/lib/i18nText";
 import type { PersonBox } from "./usePeople";
 
 /** Boxes of the people the AI found, with the name of each recognised person. */
-export function PeopleBoxes({ people }: { people: PersonBox[] }) {
+export function PeopleBoxes({ people, showScore = false }: { people: PersonBox[]; showScore?: boolean }) {
   return (
     <>
       {people.map((p, i) => {
@@ -22,6 +22,7 @@ export function PeopleBoxes({ people }: { people: PersonBox[] }) {
               }`}
             >
               {known ? p.name : tr("Unknown")}
+              {known && showScore && typeof p.score === "number" && <span className="ml-1 font-normal opacity-90">{p.score.toFixed(2)}</span>}
             </span>
           </div>
         );

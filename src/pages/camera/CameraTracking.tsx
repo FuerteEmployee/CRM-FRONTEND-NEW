@@ -64,7 +64,7 @@ function StatusBadge({ cam }: { cam: Pick<Camera, "status" | "enabled"> }) {
 }
 
 /** Latest picture from the office agent; refreshes every 15 s. */
-function Snapshot({ cam, people }: { cam: Camera; people?: CameraPeople }) {
+function Snapshot({ cam, people, showScore = false }: { cam: Camera; people?: CameraPeople; showScore?: boolean }) {
   const [img, setImg] = useState<{ url: string; takenAt: string | null } | null>(null);
   const [ratio, setRatio] = useState(16 / 9);
   useEffect(() => {
@@ -107,7 +107,7 @@ function Snapshot({ cam, people }: { cam: Camera; people?: CameraPeople }) {
               if (w && h) setRatio(w / h);
             }}
           />
-          {named && <PeopleBoxes people={named} />}
+          {named && <PeopleBoxes people={named} showScore={showScore} />}
           {showBoxes &&
             !named &&
             (cam.people_boxes || []).map((b, i) => (
@@ -159,6 +159,8 @@ function Overview() {
   const { data: list } = useQuery({ queryKey: ["cameras"], queryFn: (): Promise<any> => cameraService.getCameras(), refetchInterval: 15000 });
   const cams: Camera[] = (list?.data || []).filter((c: Camera) => c.enabled);
   const [live, setLive] = useState<Camera | null>(null);
+  // Admins see how sure each face match was (e.g. "Ramesh 0.62").
+  const { isAdmin } = usePermissions();
   // "Keep live video on" (Camera Settings): every tile plays live video with name boxes.
   const alwaysLive = !!(list?.live_enabled && list?.always_live);
   const people = usePeople(alwaysLive || !!live, cams.length > 0);
@@ -212,11 +214,12 @@ function Overview() {
                       cam={c}
                       people={people.get(c._id)?.people || []}
                       peopleAt={people.get(c._id)?.at || null}
-                      fallback={<Snapshot cam={c} people={people.get(c._id)} />}
+                      fallback={<Snapshot cam={c} people={people.get(c._id)} showScore={isAdmin} />}
+                      showScore={isAdmin}
                       onOpen={() => setLive(c)}
                     />
                   ) : (
-                    <Snapshot cam={c} people={people.get(c._id)} />
+                    <Snapshot cam={c} people={people.get(c._id)} showScore={isAdmin} />
                   )}
                   <div className="flex items-start justify-between gap-2 px-1">
                     <div className="min-w-0">
@@ -238,7 +241,7 @@ function Overview() {
         </CardContent>
       </Card>
 
-      <LivePlayer cam={live} onClose={() => setLive(null)} people={live ? people.get(live._id) : undefined} />
+      <LivePlayer cam={live} onClose={() => setLive(null)} people={live ? people.get(live._id) : undefined} showScore={isAdmin} />
 
       <PresenceToday />
 
