@@ -23,10 +23,9 @@ vi.mock("@/api/services/camera.service", () => ({
     getAgents: vi.fn().mockResolvedValue([]),
     showAgentKey: vi.fn().mockResolvedValue({ key: "camagent_0123456789abcdef" }),
     getSnapshotUrl: vi.fn().mockResolvedValue(null),
-    getZones: vi.fn().mockResolvedValue({ data: [] }),
-    createZone: vi.fn().mockResolvedValue({}),
-    updateZone: vi.fn().mockResolvedValue({}),
-    deleteZone: vi.fn().mockResolvedValue({}),
+    getPeople: vi.fn().mockResolvedValue({ cameras: [] }),
+    startLive: vi.fn().mockResolvedValue({ hls_url: "https://api.test/camera-live/cam_c1/index.m3u8", token: "1.t", keepalive_sec: 30, agent_online: true }),
+    stopLive: vi.fn().mockResolvedValue({ ok: true }),
     getPresence: vi.fn().mockResolvedValue({ people: [] }),
     getFaces: vi.fn().mockResolvedValue({ faces: [] }),
     deleteFace: vi.fn().mockResolvedValue({}),
@@ -139,53 +138,44 @@ describe("AI Camera Tracking", () => {
     expect(await screen.findByRole("button", { name: /Watch live/ })).toBeInTheDocument();
   });
 
-  it("Zones today: occupied now, time today, staff", async () => {
-    (cameraService.getZones as any).mockResolvedValueOnce({
-      data: [{ _id: "z1", camera_id: "c1", name: "Desk - Ramesh", kind: "desk", points: [], staff_name: "Ramesh Patel", camera_name: "Entry Gate",
-        camera_online: true, occupied_now: true, people_now: 1, occupied_sec: 3900, first_seen_at: "2026-12-18T04:00:00Z", last_seen_at: "2026-12-18T10:00:00Z" }],
-    });
-    show("overview");
-    expect(await screen.findByText("Zones today")).toBeInTheDocument();
-    const row = await screen.findByTestId("zone-row");
-    expect(row).toHaveTextContent("Desk - Ramesh");
-    expect(row).toHaveTextContent("Ramesh Patel");
-    expect(row).toHaveTextContent("Occupied (1)");
-    expect(row).toHaveTextContent("1h 05m 00s");
-  });
-
-  it("no zones: no Zones today card", async () => {
+  it("Zones are gone: no Zones button and no Zones today card", async () => {
+    show("cameras");
+    expect(await screen.findByText("Entry Gate")).toBeInTheDocument();
+    expect(screen.queryByTitle("Zones")).toBeNull();
+    cleanup();
     show("overview");
     expect(await screen.findByText("Total Cameras")).toBeInTheDocument();
     expect(screen.queryByText("Zones today")).toBeNull();
   });
 
-  it("draws a zone on the picture and saves it", async () => {
-    (cameraService.getSnapshotUrl as any).mockResolvedValueOnce({ url: "blob:z", takenAt: null });
-    show("cameras");
-    fireEvent.click(await screen.findByTitle("Zones"));
-    const canvas = await screen.findByTestId("zone-canvas");
-    canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 200, height: 100, right: 200, bottom: 100, x: 0, y: 0, toJSON: () => {} }) as DOMRect;
-    fireEvent.pointerDown(canvas, { clientX: 20, clientY: 10, pointerId: 1 });
-    fireEvent.pointerMove(canvas, { clientX: 100, clientY: 60, pointerId: 1 });
-    fireEvent.pointerUp(canvas, { clientX: 100, clientY: 60, pointerId: 1 });
-    fireEvent.change(await screen.findByPlaceholderText("e.g. Desk - Ramesh"), { target: { value: "Desk 1" } });
-    fireEvent.click(screen.getByRole("button", { name: /Save zone/ }));
-    await waitFor(() => expect(cameraService.createZone).toHaveBeenCalled());
-    expect((cameraService.createZone as any).mock.calls[0]).toEqual(["c1", { name: "Desk 1", kind: "desk", staff_id: null, points: [[0.1, 0.1], [0.5, 0.1], [0.5, 0.6], [0.1, 0.6]] }]);
+  it("names on the boxes: recognised person green with the name, the other 'Unknown'", async () => {
+    const at = new Date().toISOString();
+    const seen = { ...cam, status: "online", has_snapshot: true, people_now: 2, people_at: at, people_boxes: [[0.1, 0.2, 0.3, 0.4, 0.9], [0.5, 0.2, 0.2, 0.5, 0.8]] };
+    (cameraService.getCameras as any).mockResolvedValueOnce({ data: [seen], agents: 1, agent_online: true });
+    (cameraService.getSnapshotUrl as any).mockResolvedValueOnce({ url: "blob:n", takenAt: at });
+    (cameraService.getPeople as any).mockResolvedValueOnce({
+      cameras: [{ _id: "c1", at, fresh: true, people: [
+        { box: [0.1, 0.2, 0.3, 0.4], staff_id: "s1", name: "Vijay Devaliya" },
+        { box: [0.5, 0.2, 0.2, 0.5], staff_id: null, name: "" },
+      ] }],
+    });
+    show("overview");
+    const labels = await screen.findAllByTestId("person-label");
+    expect(labels.map((l) => l.textContent)).toEqual(["Vijay Devaliya", "Unknown"]);
+    const boxes = screen.getAllByTestId("person-box");
+    expect(boxes[0].className).toContain("border-emerald-400");
+    expect(boxes[1].className).toContain("border-amber-400");
   });
 
-  it("edits an existing zone: rename and assign staff", async () => {
-    (cameraService.getSnapshotUrl as any).mockResolvedValueOnce({ url: "blob:e", takenAt: null });
-    (cameraService.getZones as any).mockResolvedValue({
-      data: [{ _id: "z9", camera_id: "c1", name: "Desk A", kind: "desk", points: [[0.1, 0.1], [0.4, 0.1], [0.4, 0.5], [0.1, 0.5]], staff_id: null, occupied_now: false, people_now: 0, occupied_sec: 0 }],
-    });
-    show("cameras");
-    fireEvent.click(await screen.findByTitle("Zones"));
-    fireEvent.click(await screen.findByTestId("zone-item"));
-    expect(await screen.findByText("Edit zone")).toBeInTheDocument();
-    fireEvent.change(screen.getByDisplayValue("Desk A"), { target: { value: "Desk - Ramesh" } });
-    fireEvent.click(screen.getByRole("button", { name: /^Save$/ }));
-    await waitFor(() => expect(cameraService.updateZone).toHaveBeenCalledWith("z9", { name: "Desk - Ramesh", kind: "desk", staff_id: null }));
-    (cameraService.getZones as any).mockResolvedValue({ data: [] });
+  it("'Keep live video on': every online tile plays live video; offline ones keep the picture", async () => {
+    const on = { ...cam, _id: "c2", name: "Desk Camera", status: "online" };
+    (cameraService.getCameras as any).mockResolvedValue({ data: [cam, on], live_enabled: true, always_live: true, agents: 1, agent_online: true });
+    show("overview");
+    expect(await screen.findByTestId("live-tile")).toBeInTheDocument();
+    expect(screen.getAllByTestId("live-tile")).toHaveLength(1);
+    await waitFor(() => expect(cameraService.startLive).toHaveBeenCalledWith("c2"));
+    expect(cameraService.startLive).not.toHaveBeenCalledWith("c1");
+    expect(screen.getAllByRole("button", { name: /Open large/ })).toHaveLength(2);
+    (cameraService.getCameras as any).mockResolvedValue({ data: [cam], agents: 1, agent_online: false, agent_last_seen_at: null });
   });
 });

@@ -22,6 +22,8 @@ export const cameraService = {
   deleteZone: (id) => apiClient.delete(`/cameras/zones/${id}`),
   // Staff presence from faces + admin alerts
   getPresence: () => apiClient.get("/cameras/presence"),
+  // AI boxes with names (live video overlay); every 2 s when "Keep live video on" is set.
+  getPeople: () => apiClient.get("/cameras/people"),
   getFaces: () => apiClient.get("/cameras/faces"),
   deleteFace: (id) => apiClient.delete(`/cameras/faces/${id}`),
   getAlertSettings: () => apiClient.get("/cameras/alert-settings"),

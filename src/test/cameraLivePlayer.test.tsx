@@ -122,4 +122,17 @@ describe("LivePlayer zoom and sound", () => {
     expect(screen.getByTestId("live-sound")).toBeDisabled();
     expect(screen.getByText("No sound")).toBeInTheDocument();
   });
+
+  it("draws the AI boxes with names over the live video, and hides old ones", async () => {
+    svc.startLive.mockResolvedValue(LIVE);
+    const fresh = { _id: "c1", at: new Date().toISOString(), fresh: true, people: [{ box: [0.1, 0.1, 0.2, 0.5], staff_id: "s1", name: "Aryan Fuerte" }] };
+    const { rerender } = render(<LivePlayer cam={CAM} onClose={() => {}} people={fresh} />);
+    await waitFor(() => expect(hlsState.instances).toHaveLength(1));
+    const { act } = await import("react");
+    await act(async () => hlsState.instances[0].handlers.manifestParsed?.("manifestParsed", { audio: false, video: true }));
+    expect(screen.getByTestId("person-label")).toHaveTextContent("Aryan Fuerte");
+    const old = { ...fresh, at: new Date(Date.now() - 60000).toISOString() };
+    rerender(<LivePlayer cam={CAM} onClose={() => {}} people={old} />);
+    expect(screen.queryByTestId("person-label")).toBeNull();
+  });
 });

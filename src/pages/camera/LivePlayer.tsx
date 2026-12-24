@@ -4,6 +4,8 @@ import { Loader2, Maximize, Minimize, RotateCcw, Volume2, VolumeX, VideoOff, Zoo
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cameraService } from "@/api/services/camera.service";
 import { tr } from "@/lib/i18nText";
+import { PeopleBoxes } from "./PeopleBoxes";
+import { fitRect, liveBoxesFresh, type CameraPeople } from "./usePeople";
 
 const errMsg = (e: any) => e?.response?.data?.message || e?.message || "Something went wrong";
 // The agent polls every 3 s and ffmpeg needs a few seconds to connect.
@@ -41,7 +43,7 @@ export function zoomAt(v: View, factor: number, cx: number, cy: number, w: numbe
  * Live video of one camera. While open it pings /live every keepalive_sec so
  * the office agent keeps streaming; closing it tells the server to stop.
  */
-export function LivePlayer({ cam, onClose }: { cam: { _id: string; name: string } | null; onClose: () => void }) {
+export function LivePlayer({ cam, onClose, people }: { cam: { _id: string; name: string } | null; onClose: () => void; people?: CameraPeople }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const tokenRef = useRef("");
   const [phase, setPhase] = useState<Phase>("starting");
@@ -54,6 +56,7 @@ export function LivePlayer({ cam, onClose }: { cam: { _id: string; name: string 
   const [volume, setVolume] = useState(1);
   const [hasAudio, setHasAudio] = useState<boolean | null>(null);
   const [full, setFull] = useState(false);
+  const [ratio, setRatio] = useState(16 / 9);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const camId = cam?._id;
 
@@ -238,6 +241,11 @@ export function LivePlayer({ cam, onClose }: { cam: { _id: string; name: string 
     else boxRef.current?.requestFullscreen?.().catch(() => {});
   };
 
+  // AI boxes with names, drawn over the picture part of the video (it is letter-boxed).
+  const boxSize = boxRef.current?.getBoundingClientRect();
+  const rect = fitRect(boxSize?.width || 0, boxSize?.height || 0, ratio);
+  const showPeople = phase === "playing" && !!people?.people.length && liveBoxesFresh(people.at);
+
   const btn = "flex h-8 w-8 items-center justify-center rounded-md text-white hover:bg-white/20 disabled:opacity-40";
   const noSound = hasAudio === false;
 
@@ -267,8 +275,23 @@ export function LivePlayer({ cam, onClose }: { cam: { _id: string; name: string 
             style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})` }}
             muted
             playsInline
+            onLoadedMetadata={(e) => {
+              const { videoWidth: w, videoHeight: h } = e.currentTarget;
+              if (w && h) setRatio(w / h);
+            }}
             data-testid="live-video"
           />
+          {showPeople && (
+            <div
+              className="pointer-events-none absolute inset-0 origin-top-left"
+              style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})` }}
+              data-testid="live-people"
+            >
+              <div className="absolute" style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }}>
+                <PeopleBoxes people={people!.people} />
+              </div>
+            </div>
+          )}
           {phase === "playing" && (
             <div data-live-controls className="absolute inset-x-0 bottom-0 flex items-center gap-1 bg-gradient-to-t from-black/70 to-transparent px-2 pb-2 pt-6">
               <button

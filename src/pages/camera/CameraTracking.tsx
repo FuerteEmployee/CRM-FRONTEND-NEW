@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Cctv, CheckCircle2, Copy, Download, KeyRound, Loader2, Pencil, Plus, RefreshCw, Trash2, WifiOff, Wifi, HelpCircle, ImageOff, Video, Users, Sparkles, MapPin, Eye } from "lucide-react";
+import { Cctv, CheckCircle2, Copy, Download, KeyRound, Loader2, Pencil, Plus, RefreshCw, Trash2, WifiOff, Wifi, HelpCircle, ImageOff, Video, Users, Sparkles, Eye } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,9 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { useToast } from "@/hooks/use-toast";
 import { tr } from "@/lib/i18nText";
 import { LivePlayer } from "./LivePlayer";
-import { ZoneEditor, ZonesToday } from "./Zones";
+import { LiveTile } from "./LiveTile";
+import { PeopleBoxes } from "./PeopleBoxes";
+import { usePeople, type CameraPeople } from "./usePeople";
 import { FacesAndAlerts, PresenceToday } from "./Presence";
 
 const MODULE = "AI Camera Tracking";
@@ -62,7 +64,7 @@ function StatusBadge({ cam }: { cam: Pick<Camera, "status" | "enabled"> }) {
 }
 
 /** Latest picture from the office agent; refreshes every 15 s. */
-function Snapshot({ cam }: { cam: Camera }) {
+function Snapshot({ cam, people }: { cam: Camera; people?: CameraPeople }) {
   const [img, setImg] = useState<{ url: string; takenAt: string | null } | null>(null);
   const [ratio, setRatio] = useState(16 / 9);
   useEffect(() => {
@@ -86,8 +88,10 @@ function Snapshot({ cam }: { cam: Camera }) {
   }, [cam._id, cam.has_snapshot]);
 
   // Draw the AI boxes only on the picture they were found in.
-  const showBoxes =
-    freshPeople(cam) && !!img?.takenAt && Math.abs(new Date(img.takenAt).getTime() - new Date(cam.people_at as string).getTime()) < 5000;
+  const samePicture = (at?: string | null) => !!at && !!img?.takenAt && Math.abs(new Date(img.takenAt).getTime() - new Date(at).getTime()) < 5000;
+  const showBoxes = freshPeople(cam) && samePicture(cam.people_at);
+  // With names when the AI tracks of that same picture are known.
+  const named = people?.fresh && samePicture(people.at) && people.people.length ? people.people : null;
 
   return (
     <div className="relative aspect-video w-full overflow-hidden rounded-md bg-slate-900">
@@ -103,7 +107,9 @@ function Snapshot({ cam }: { cam: Camera }) {
               if (w && h) setRatio(w / h);
             }}
           />
+          {named && <PeopleBoxes people={named} />}
           {showBoxes &&
+            !named &&
             (cam.people_boxes || []).map((b, i) => (
               <div
                 key={i}
@@ -153,6 +159,9 @@ function Overview() {
   const { data: list } = useQuery({ queryKey: ["cameras"], queryFn: (): Promise<any> => cameraService.getCameras(), refetchInterval: 15000 });
   const cams: Camera[] = (list?.data || []).filter((c: Camera) => c.enabled);
   const [live, setLive] = useState<Camera | null>(null);
+  // "Keep live video on" (Camera Settings): every tile plays live video with name boxes.
+  const alwaysLive = !!(list?.live_enabled && list?.always_live);
+  const people = usePeople(alwaysLive || !!live, cams.length > 0);
 
   const stats = [
     { label: "Total Cameras", value: data?.total, cls: "text-slate-900" },
@@ -181,7 +190,11 @@ function Overview() {
         <CardHeader className="flex flex-row items-center justify-between space-y-0">
           <div>
             <CardTitle className="text-base">{tr("Cameras")}</CardTitle>
-            <CardDescription>{tr("Latest picture from each camera (updates every 15 seconds while the office agent runs).")}</CardDescription>
+            <CardDescription>
+              {alwaysLive
+                ? tr("Live video from each camera. Boxes show the people the AI sees, with names when the face is recognised (updates every few seconds).")
+                : tr("Latest picture from each camera (updates every 15 seconds while the office agent runs).")}
+            </CardDescription>
           </div>
           <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
             <RefreshCw className={`mr-1 h-4 w-4 ${isFetching ? "animate-spin" : ""}`} /> {tr("Refresh")}
@@ -194,7 +207,17 @@ function Overview() {
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {cams.map((c) => (
                 <div key={c._id} className="space-y-2 rounded-lg border p-2">
-                  <Snapshot cam={c} />
+                  {alwaysLive && c.status !== "offline" ? (
+                    <LiveTile
+                      cam={c}
+                      people={people.get(c._id)?.people || []}
+                      peopleAt={people.get(c._id)?.at || null}
+                      fallback={<Snapshot cam={c} people={people.get(c._id)} />}
+                      onOpen={() => setLive(c)}
+                    />
+                  ) : (
+                    <Snapshot cam={c} people={people.get(c._id)} />
+                  )}
                   <div className="flex items-start justify-between gap-2 px-1">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold">{c.name}</p>
@@ -205,7 +228,7 @@ function Overview() {
                   {c.status === "offline" && c.last_error && <p className="px-1 text-xs text-red-600">{c.last_error}</p>}
                   {list?.live_enabled && (
                     <Button size="sm" variant="outline" className="w-full" onClick={() => setLive(c)} disabled={c.status === "offline"}>
-                      <Video className="mr-1 h-4 w-4" /> {tr("Watch live")}
+                      <Video className="mr-1 h-4 w-4" /> {alwaysLive ? tr("Open large") : tr("Watch live")}
                     </Button>
                   )}
                 </div>
@@ -215,10 +238,9 @@ function Overview() {
         </CardContent>
       </Card>
 
-      <LivePlayer cam={live} onClose={() => setLive(null)} />
+      <LivePlayer cam={live} onClose={() => setLive(null)} people={live ? people.get(live._id) : undefined} />
 
       <PresenceToday />
-      <ZonesToday />
 
       <Card>
         <CardHeader><CardTitle className="text-base">{tr("Camera health")}</CardTitle></CardHeader>
@@ -535,7 +557,6 @@ function CameraSettings() {
   const [editing, setEditing] = useState<Camera | "new" | null>(null);
   const [testing, setTesting] = useState<string | null>(null);
   const [live, setLive] = useState<Camera | null>(null);
-  const [zonesFor, setZonesFor] = useState<Camera | null>(null);
   const { data, isLoading } = useQuery({ queryKey: ["cameras"], queryFn: (): Promise<any> => cameraService.getCameras(), refetchInterval: testing ? 3000 : 15000 });
   const cams: Camera[] = data?.data || [];
 
@@ -643,12 +664,6 @@ function CameraSettings() {
                             <span className="ml-1 hidden lg:inline">{tr("Test")}</span>
                           </Button>
                         )}
-                        {canEdit && (
-                          <Button size="sm" variant="outline" onClick={() => setZonesFor(c)} title={tr("Zones")}>
-                            <MapPin className="h-4 w-4" />
-                            <span className="ml-1 hidden lg:inline">{tr("Zones")}</span>
-                          </Button>
-                        )}
                         {canEdit && <Switch checked={c.enabled} onCheckedChange={() => toggle.mutate(c)} title={tr("Enabled")} className="mt-1.5" />}
                         {canEdit && <Button size="icon" variant="ghost" onClick={() => setEditing(c)} title={tr("Edit")}><Pencil className="h-4 w-4" /></Button>}
                         {canDelete && (
@@ -666,7 +681,6 @@ function CameraSettings() {
         </CardContent>
       </Card>
       <CameraDialog cam={editing} onClose={() => setEditing(null)} />
-      <ZoneEditor cam={zonesFor} onClose={() => setZonesFor(null)} />
       <LivePlayer cam={live} onClose={() => setLive(null)} />
     </div>
   );
@@ -681,7 +695,7 @@ export default function CameraTracking({ view }: { view: "overview" | "cameras" 
             <Cctv className="h-5 w-5 text-primary" /> {view === "overview" ? tr("Tracking Overview") : tr("Camera Settings")}
           </h1>
           <p className="text-sm text-muted-foreground">
-            {tr("AI Camera Tracking — cameras, connection status, latest pictures, people count and zones.")}
+            {tr("AI Camera Tracking — cameras, connection status, live video, people count and staff presence.")}
           </p>
         </div>
         {view === "overview" ? <Overview /> : <CameraSettings />}

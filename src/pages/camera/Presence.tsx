@@ -31,7 +31,7 @@ type Person = {
   elsewhere_camera_name?: string;
 };
 type Face = { _id: string; staff_name: string; email: string; photos: number; updated_at: string };
-type Settings = { enabled: boolean; notify_in: boolean; away_min: number; out_min: number; seat_min: number; start_hour: number; end_hour: number };
+type Settings = { enabled: boolean; notify_in: boolean; away_min: number; out_min: number; seat_min: number; start_hour: number; end_hour: number; always_live?: boolean };
 
 const time = (d: string | null) => (d ? new Date(d).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "—");
 const CLS = {
@@ -142,7 +142,7 @@ export function FacesAndAlerts() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base"><UserCheck className="h-4 w-4" /> {tr("Staff faces & alerts")}</CardTitle>
         <CardDescription>
-          {tr("Admins are notified when a recognised staff member comes in, leaves their seat, comes back, or may have left the office. A name is used only after the face is recognised twice. No alert while a camera is shown live or offline.")}
+          {tr("Admins are notified when a recognised staff member comes in, leaves their seat, comes back, or may have left the office. A name is used only after the face is recognised twice. No alert while a camera is offline or not checking.")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
@@ -153,6 +153,21 @@ export function FacesAndAlerts() {
               <span className="text-sm font-medium">{tr("Alerts on")}</span>
               <Switch checked={form.notify_in} onCheckedChange={(v) => setForm({ ...form, notify_in: v })} aria-label={tr("Tell when someone comes in")} className="ml-6" />
               <span className="text-sm">{tr("Tell when someone comes in")}</span>
+            </div>
+            <div className="flex items-start gap-3 rounded-md bg-muted/40 p-2">
+              <Switch
+                checked={!!form.always_live}
+                onCheckedChange={(v) => setForm({ ...form, always_live: v })}
+                aria-label={tr("Keep live video on")}
+                data-testid="always-live"
+                className="mt-0.5"
+              />
+              <div>
+                <p className="text-sm font-medium">{tr("Keep live video on")}</p>
+                <p className="text-xs text-muted-foreground">
+                  {tr("Every camera streams live all day while the office agent runs, and the Overview shows live video with name boxes. Uses about 0.5 Mbps of the office internet upload per camera. The AI keeps checking during live video.")}
+                </p>
+              </div>
             </div>
             <div className="grid gap-3 sm:grid-cols-5">
               <div className="space-y-1">
