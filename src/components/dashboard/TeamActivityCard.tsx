@@ -5,7 +5,7 @@
 import { useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Users, Search, Timer, CheckCircle2, ListTodo, AlertTriangle, ChevronDown, ChevronUp } from "lucide-react";
+import { Users, Search, Timer, CheckCircle2, ChevronDown, ChevronUp } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
@@ -41,13 +41,14 @@ interface TeamActivity {
   generatedAt: string;
 }
 
-export const STATUS: Record<TeamStatus, { label: string; dot: string; text: string }> = {
-  working: { label: "Working", dot: "bg-emerald-500", text: "text-emerald-600" },
-  idle: { label: "Idle", dot: "bg-amber-400", text: "text-amber-600" },
-  break: { label: "On break", dot: "bg-sky-400", text: "text-sky-600" },
-  offline: { label: "Offline", dot: "bg-slate-400", text: "text-slate-500" },
-  not_in: { label: "Not checked in", dot: "bg-slate-300", text: "text-slate-400" },
+export const STATUS: Record<TeamStatus, { label: string; dot: string; text: string; pill: string; border: string }> = {
+  working: { label: "Working", dot: "bg-emerald-500", text: "text-emerald-600", pill: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400", border: "border-l-emerald-500" },
+  idle: { label: "Idle", dot: "bg-amber-400", text: "text-amber-600", pill: "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400", border: "border-l-amber-400" },
+  break: { label: "On break", dot: "bg-sky-400", text: "text-sky-600", pill: "bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-400", border: "border-l-sky-400" },
+  offline: { label: "Offline", dot: "bg-slate-400", text: "text-slate-500", pill: "bg-slate-100 text-slate-600 dark:bg-slate-500/15 dark:text-slate-400", border: "border-l-slate-400" },
+  not_in: { label: "Not checked in", dot: "bg-slate-300", text: "text-slate-400", pill: "bg-slate-100 text-slate-500 dark:bg-slate-500/10 dark:text-slate-400", border: "border-l-slate-300" },
 };
+const clockOf = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 const ORDER: TeamStatus[] = ["working", "idle", "break", "offline", "not_in"];
 const COLLAPSED = 8;
 
@@ -180,11 +181,15 @@ export function TeamActivityCard() {
                   type="button"
                   onClick={() => setOpenFor(m)}
                   data-testid="team-member"
-                  className="rounded-xl border border-border/70 bg-card p-3 text-left transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md"
+                  className={cn(
+                    "flex flex-col rounded-xl border border-l-4 border-border/70 bg-card p-3 text-left transition-all hover:-translate-y-0.5 hover:shadow-md",
+                    STATUS[m.status].border
+                  )}
                 >
-                  <div className="flex items-center gap-2">
-                    <div className="relative">
-                      <Avatar className="h-9 w-9">
+                  {/* Name + status */}
+                  <div className="flex items-center gap-2.5">
+                    <div className="relative shrink-0">
+                      <Avatar className="h-10 w-10">
                         <AvatarFallback className="text-xs font-semibold">{initials(m.name)}</AvatarFallback>
                       </Avatar>
                       <span
@@ -192,28 +197,48 @@ export function TeamActivityCard() {
                         title={tr(STATUS[m.status].label)}
                       />
                     </div>
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold">{m.name}</p>
-                      <p className={cn("text-[11px] font-medium", STATUS[m.status].text)}>{tr(STATUS[m.status].label)}</p>
+                      <span className={cn("mt-0.5 inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold", STATUS[m.status].pill)}>
+                        {tr(STATUS[m.status].label)}
+                      </span>
                     </div>
                   </div>
-                  <div className="mt-2 flex items-center gap-1 text-xs">
-                    <Timer className="h-3.5 w-3.5 text-muted-foreground" />
-                    <span className="font-semibold">{formatDuration(m.workedSeconds)}</span>
+
+                  {/* Check-in + worked hours */}
+                  <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                      <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{tr("Check-in")}</p>
+                      <p className="font-semibold">{m.checkIn ? clockOf(m.checkIn) : "-"}</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{tr("Worked today")}</p>
+                      <p className="flex items-center gap-1 font-semibold">
+                        <Timer className="h-3.5 w-3.5 text-muted-foreground" /> {formatDuration(m.workedSeconds)}
+                      </p>
+                    </div>
                   </div>
-                  <p className="mt-1 truncate text-xs text-muted-foreground" title={nowLine(m)}>{nowLine(m)}</p>
-                  <div className="mt-2 flex items-center gap-3 text-xs">
-                    <span className="flex items-center gap-1" title={tr("Tasks done today")}>
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> {m.doneToday}
-                    </span>
-                    <span className="flex items-center gap-1" title={tr("Open tasks")}>
-                      <ListTodo className="h-3.5 w-3.5 text-blue-600" /> {m.openTasks}
-                    </span>
-                    {m.overdueTasks > 0 && (
-                      <span className="flex items-center gap-1 text-destructive" title={tr("Overdue tasks")}>
-                        <AlertTriangle className="h-3.5 w-3.5" /> {m.overdueTasks}
-                      </span>
-                    )}
+
+                  {/* Right now */}
+                  <div className="mt-2 rounded-md bg-muted/50 px-2 py-1.5">
+                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{tr("Right now")}</p>
+                    <p className="truncate text-xs font-medium" title={nowLine(m)}>{nowLine(m)}</p>
+                  </div>
+
+                  {/* Task counts, each with its own label */}
+                  <div className="mt-2 grid grid-cols-3 gap-1.5 text-center">
+                    <div className="rounded-md border border-border/60 px-1 py-1">
+                      <p className="text-sm font-bold text-emerald-600">{m.doneToday}</p>
+                      <p className="text-[10px] text-muted-foreground">{tr("Done today")}</p>
+                    </div>
+                    <div className="rounded-md border border-border/60 px-1 py-1">
+                      <p className="text-sm font-bold text-blue-600">{m.openTasks}</p>
+                      <p className="text-[10px] text-muted-foreground">{tr("Open")}</p>
+                    </div>
+                    <div className={cn("rounded-md border px-1 py-1", m.overdueTasks > 0 ? "border-destructive/40 bg-destructive/5" : "border-border/60")}>
+                      <p className={cn("text-sm font-bold", m.overdueTasks > 0 ? "text-destructive" : "text-muted-foreground")}>{m.overdueTasks}</p>
+                      <p className="text-[10px] text-muted-foreground">{tr("Overdue")}</p>
+                    </div>
                   </div>
                 </button>
               ))}

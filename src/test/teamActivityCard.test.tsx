@@ -100,6 +100,43 @@ describe("TeamActivityCard", () => {
     expect(teamMemberMore).not.toHaveBeenCalled();
   });
 
+  it("period presets send a date range, Clear goes back to Today, Tasks tab shows only done / worked-on", async () => {
+    const now = Date.now();
+    teamMemberActivity.mockResolvedValue({
+      range: { start: new Date(now - 3600e3).toISOString(), end: new Date(now).toISOString() },
+      summary: { workedSeconds: 0, breakSeconds: 0, taskSeconds: 0, firstStart: null, tasksDone: 1, openTasks: 1, overdueTasks: 0 },
+      timeline: [],
+      tasks: {
+        done: [{ id: "d", name: "Done one", statusLabel: "Complete", duedate: null, datefinished: new Date(now).toISOString(), overdue: false, project: null }],
+        open: [{ id: "o", name: "Untouched open task", statusLabel: "Not Started", duedate: null, overdue: false, project: null }],
+      },
+      time: { sessions: [], tasks: [
+        { taskId: "d", task: "Done one", project: null, seconds: 600, entries: 1 },
+        { taskId: "w", task: "Half way task", project: null, seconds: 1200, entries: 1 },
+      ] },
+    });
+    renderCard();
+    fireEvent.click((await screen.findAllByTestId("team-member"))[0]);
+    const panel = await screen.findByTestId("team-member-panel");
+    const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const today = ymd(new Date());
+    const sixAgo = new Date(); sixAgo.setDate(sixAgo.getDate() - 6);
+
+    for (const label of ["Today", "Yesterday", "7 days", "9 days", "15 days", "30 days", "3 months", "6 months", "12 months", "Custom range"]) {
+      expect(within(panel).getByRole("button", { name: label })).toBeTruthy();
+    }
+    expect(within(panel).queryByRole("button", { name: /Clear/ })).toBeNull();
+    fireEvent.click(within(panel).getByRole("button", { name: "7 days" }));
+    expect(teamMemberActivity).toHaveBeenLastCalledWith("Asha", { period: "custom", fromDate: ymd(sixAgo), toDate: today });
+    fireEvent.click(within(panel).getByRole("button", { name: /Clear/ }));
+    expect(teamMemberActivity).toHaveBeenLastCalledWith("Asha", { period: "today" });
+
+    const tasksTab = await within(panel).findByRole("tab", { name: /Tasks/ });
+    fireEvent.mouseDown(tasksTab); fireEvent.click(tasksTab);
+    expect(await within(panel).findByText("Half way task")).toBeTruthy();
+    expect(within(panel).queryByText("Untouched open task")).toBeNull();
+  });
+
   it("Leads, Chat and Browser tabs load on demand", async () => {
     teamMemberActivity.mockResolvedValue({
       range: { start: new Date().toISOString(), end: new Date().toISOString() },

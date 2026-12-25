@@ -5,8 +5,8 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
-  PlayCircle, PauseCircle, LogIn, LogOut, CheckCircle2, Timer, Coffee, FileText, AlertTriangle, ListTodo, BarChart3,
-  UserPlus, PhoneCall, MessageSquare, Globe,
+  PlayCircle, PauseCircle, LogIn, LogOut, CheckCircle2, Timer, Coffee, FileText, BarChart3,
+  UserPlus, PhoneCall, MessageSquare, Globe, X,
 } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -21,7 +21,7 @@ import { tr } from "@/lib/i18nText";
 import { cn } from "@/lib/utils";
 import { STATUS, type TeamMember } from "./TeamActivityCard";
 
-type Period = "today" | "yesterday" | "this_week" | "custom";
+type Period = "today" | "yesterday" | "7d" | "9d" | "15d" | "30d" | "3m" | "6m" | "12m" | "custom";
 
 interface TimelineItem { at: string; type: string; text: string; task?: string; seconds?: number; end?: string | null }
 interface TaskRow { id: string; name: string; statusLabel: string; duedate: string | null; datefinished: string | null; overdue: boolean; project: string | null }
@@ -47,9 +47,20 @@ const MORE_TABS = new Set(["leads", "chat", "browser"]);
 const PERIODS: { key: Period; label: string }[] = [
   { key: "today", label: "Today" },
   { key: "yesterday", label: "Yesterday" },
-  { key: "this_week", label: "This week" },
-  { key: "custom", label: "Custom" },
+  { key: "7d", label: "7 days" },
+  { key: "9d", label: "9 days" },
+  { key: "15d", label: "15 days" },
+  { key: "30d", label: "30 days" },
+  { key: "3m", label: "3 months" },
+  { key: "6m", label: "6 months" },
+  { key: "12m", label: "12 months" },
+  { key: "custom", label: "Custom range" },
 ];
+/** "N days" / "N months" back from today (today included). */
+const BACK: Partial<Record<Period, { days?: number; months?: number }>> = {
+  "7d": { days: 7 }, "9d": { days: 9 }, "15d": { days: 15 }, "30d": { days: 30 },
+  "3m": { months: 3 }, "6m": { months: 6 }, "12m": { months: 12 },
+};
 
 const ICON: Record<string, { icon: typeof Timer; color: string }> = {
   check_in: { icon: LogIn, color: "text-emerald-600" },
@@ -84,7 +95,16 @@ export function TeamMemberPanel({ member, base, onClose }: { member: TeamMember;
   const [reportOpen, setReportOpen] = useState(false);
   const [tab, setTab] = useState("activity");
 
-  const params = period === "custom" ? { period, fromDate: from, toDate: to } : { period };
+  // Today / Yesterday go to the server as they are; every other choice is a date range.
+  const params = (() => {
+    if (period === "today" || period === "yesterday") return { period };
+    if (period === "custom") return { period: "custom", fromDate: from, toDate: to };
+    const back = BACK[period]!;
+    const start = new Date();
+    if (back.days) start.setDate(start.getDate() - (back.days - 1));
+    if (back.months) { start.setMonth(start.getMonth() - back.months); start.setDate(start.getDate() + 1); }
+    return { period: "custom", fromDate: ymd(start), toDate: ymd(new Date()) };
+  })();
   const { data, isLoading, isError } = useQuery<MemberActivity>({
     queryKey: ["team-member-activity", member.staffId, params],
     queryFn: async () => (await utilityService.teamMemberActivity(member.staffId, params)) as MemberActivity,
@@ -106,6 +126,9 @@ export function TeamMemberPanel({ member, base, onClose }: { member: TeamMember;
   const s = data?.summary;
   const st = STATUS[member.status];
   const maxTask = Math.max(1, ...(data?.time.tasks || []).map((x) => x.seconds));
+  // Tasks with time logged in the period that were not completed in it.
+  const doneIds = new Set((data?.tasks.done || []).map((x) => x.id));
+  const workedOn = (data?.time.tasks || []).filter((x) => x.taskId && !doneIds.has(x.taskId));
 
   return (
     <Sheet open onOpenChange={(o) => !o && onClose()}>
@@ -123,18 +146,28 @@ export function TeamMemberPanel({ member, base, onClose }: { member: TeamMember;
         </SheetHeader>
 
         {/* Period */}
-        <div className="mt-4 flex flex-wrap items-center gap-1.5">
+        <div className="mt-4 flex flex-wrap items-center gap-1.5" data-testid="member-period">
           {PERIODS.map((p) => (
             <Button
               key={p.key}
               size="sm"
               variant={period === p.key ? "default" : "outline"}
-              className="h-7 text-xs"
+              className="h-7 px-2.5 text-xs"
               onClick={() => setPeriod(p.key)}
             >
               {tr(p.label)}
             </Button>
           ))}
+          {period !== "today" && (
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-7 gap-1 px-2 text-xs text-muted-foreground"
+              onClick={() => { setPeriod("today"); setFrom(ymd(new Date())); setTo(ymd(new Date())); }}
+            >
+              <X className="h-3.5 w-3.5" /> {tr("Clear")}
+            </Button>
+          )}
           {period === "custom" && (
             <div className="flex items-center gap-1">
               <Input type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} className="h-7 w-36 text-xs" aria-label={tr("From")} />
@@ -198,47 +231,20 @@ export function TeamMemberPanel({ member, base, onClose }: { member: TeamMember;
                 )}
               </TabsContent>
 
-              {/* Tasks: overdue / open / done */}
+              {/* Tasks: only what this person did in the chosen period */}
               <TabsContent value="tasks" className="space-y-4">
                 <section>
                   <h4 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase text-muted-foreground">
-                    <ListTodo className="h-3.5 w-3.5" /> {tr("Open tasks")} ({data.tasks.open.length})
-                  </h4>
-                  {data.tasks.open.length === 0 ? (
-                    <Empty text={tr("No open tasks.")} />
-                  ) : (
-                    <ul className="space-y-1.5">
-                      {data.tasks.open.map((x) => (
-                        <li key={x.id} className="flex items-start justify-between gap-2 rounded-lg border border-border/70 px-3 py-2">
-                          <div className="min-w-0">
-                            <p className="truncate text-sm font-medium">{x.name}</p>
-                            <p className="text-[11px] text-muted-foreground">
-                              {x.project ? `${x.project} · ` : ""}{tr(x.statusLabel)}
-                            </p>
-                          </div>
-                          {x.duedate && (
-                            <span className={cn("flex shrink-0 items-center gap-1 text-[11px]", x.overdue ? "text-destructive" : "text-muted-foreground")}>
-                              {x.overdue && <AlertTriangle className="h-3 w-3" />}
-                              {dayLabel(x.duedate)}
-                            </span>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </section>
-                <section>
-                  <h4 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase text-muted-foreground">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> {tr("Completed in this period")} ({data.tasks.done.length})
+                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> {tr("Completed")} ({data.tasks.done.length})
                   </h4>
                   {data.tasks.done.length === 0 ? (
                     <Empty text={tr("No tasks completed in this period.")} />
                   ) : (
                     <ul className="space-y-1.5">
                       {data.tasks.done.map((x) => (
-                        <li key={x.id} className="flex items-center justify-between gap-2 rounded-lg border border-border/70 px-3 py-2">
+                        <li key={x.id} className="flex items-center justify-between gap-2 rounded-lg border border-emerald-200/70 bg-emerald-50/40 px-3 py-2 dark:border-emerald-500/20 dark:bg-emerald-500/5">
                           <div className="min-w-0">
-                            <p className="truncate text-sm">{x.name}</p>
+                            <p className="truncate text-sm font-medium">{x.name}</p>
                             {x.project && <p className="text-[11px] text-muted-foreground">{x.project}</p>}
                           </div>
                           {x.datefinished && <span className="shrink-0 text-[11px] text-muted-foreground">{when(x.datefinished)}</span>}
@@ -247,6 +253,24 @@ export function TeamMemberPanel({ member, base, onClose }: { member: TeamMember;
                     </ul>
                   )}
                 </section>
+                {workedOn.length > 0 && (
+                  <section>
+                    <h4 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase text-muted-foreground">
+                      <Timer className="h-3.5 w-3.5 text-violet-600" /> {tr("Worked on (not finished)")} ({workedOn.length})
+                    </h4>
+                    <ul className="space-y-1.5">
+                      {workedOn.map((x) => (
+                        <li key={x.taskId} className="flex items-center justify-between gap-2 rounded-lg border border-border/70 px-3 py-2">
+                          <div className="min-w-0">
+                            <p className="truncate text-sm">{x.task}</p>
+                            {x.project && <p className="text-[11px] text-muted-foreground">{x.project}</p>}
+                          </div>
+                          <span className="shrink-0 text-[11px] font-medium">{formatDuration(x.seconds)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
               </TabsContent>
 
               {/* Time: work-day sessions + time per task */}
