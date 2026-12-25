@@ -38,7 +38,6 @@ import {
   Plus,
   Search,
   Upload,
-  Filter,
   ChevronRight,
   ChevronDown,
   Download,
@@ -141,7 +140,6 @@ const Customers = () => {
   useEffect(() => {
     setCurrentPage(1);
   }, [debouncedSearch, statusFilter, branchFilter, ruleFilter, tableSort.key, tableSort.dir]);
-  const [showFilters, setShowFilters] = useState(false);
   const [viewItem, setViewItem] = useState(null);
   const [editItem, setEditItem] = useState(null);
   const { toast } = useToast();
@@ -1488,41 +1486,8 @@ const Customers = () => {
               </div>
             )}
           </div>
-          <Button
-            variant="outline"
-            onClick={() => setShowFilters(!showFilters)}
-            className="hover:bg-primary/5 hover:border-primary/40 hover:text-primary transition-all"
-          >
-            <Filter className="mr-2 h-4 w-4" />
-            {tr("Filters")}
-          </Button>
+          {/* Status / Branch / everything else: the Filter button next to Search. */}
         </div>
-
-        {showFilters && (
-          <div className="flex flex-col sm:flex-row gap-3">
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-[180px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{tr("All Status")}</SelectItem>
-                <SelectItem value="Active">{tr("Active")}</SelectItem>
-                <SelectItem value="Inactive">{tr("Inactive")}</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select value={branchFilter} onValueChange={setBranchFilter}>
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder={tr("All Branches")} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{tr("All Branches")}</SelectItem>
-                {branches.map((b: any) => (
-                  <SelectItem key={b._id} value={b._id}>{b.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        )}
 
         <Card className="overflow-hidden">
           <CardContent className="p-0">
@@ -1652,15 +1617,17 @@ const Customers = () => {
                   </DialogContent>
                 </Dialog>
               </div>
-              <RuleFilter moduleKey="customers" fields={customerFilterFields} value={ruleFilter} onChange={setRuleFilter} />
-              <div className="relative w-full sm:w-auto">
-                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-                <Input
-                  placeholder={tr("Search...")}
-                  className="pl-8 h-11 rounded-xl w-full sm:w-[200px] text-xs font-bold"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
+              <div className="flex w-full items-center gap-2 sm:w-auto">
+                <RuleFilter moduleKey="customers" fields={customerFilterFields} value={ruleFilter} onChange={setRuleFilter} />
+                <div className="relative flex-1 sm:flex-none">
+                  <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+                  <Input
+                    placeholder={tr("Search...")}
+                    className="pl-8 h-11 rounded-xl w-full sm:w-[200px] text-xs font-bold"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                  />
+                </div>
               </div>
             </div>
 

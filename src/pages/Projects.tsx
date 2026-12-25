@@ -493,15 +493,17 @@ const Projects = () => {
                 </Dialog>
               </div>
 
-              <RuleFilter moduleKey="projects" fields={projectFilterFields} value={ruleFilter} onChange={setRuleFilter} />
-              <div className="relative w-full sm:w-auto">
-                <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-muted-foreground" />
-                <Input
-                  placeholder={tr("Search projects...")}
-                  className="pl-8 h-8 w-full sm:w-[200px] text-xs"
-                  value={search}
-                  onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
-                />
+              <div className="flex w-full items-center gap-2 sm:w-auto">
+                <RuleFilter moduleKey="projects" fields={projectFilterFields} value={ruleFilter} onChange={setRuleFilter} />
+                <div className="relative flex-1 sm:flex-none">
+                  <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-muted-foreground" />
+                  <Input
+                    placeholder={tr("Search projects...")}
+                    className="pl-8 h-8 w-full sm:w-[200px] text-xs"
+                    value={search}
+                    onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
+                  />
+                </div>
               </div>
             </div>
 
