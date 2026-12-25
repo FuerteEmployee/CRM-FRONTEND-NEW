@@ -653,6 +653,8 @@ export function ProjectFilesTab({ projectId, readOnly }: { projectId: string; re
   const queryClient = useQueryClient();
   const inputRef = useRef<HTMLInputElement>(null);
   const key = ["project-files", projectId];
+  // Upload progress: % sent, plus what is being sent (shown under the drop box).
+  const [progress, setProgress] = useState<{ pct: number; label: string } | null>(null);
 
   const { data: files = [], isLoading, error } = useQuery<any[]>({
     queryKey: key,
@@ -660,7 +662,13 @@ export function ProjectFilesTab({ projectId, readOnly }: { projectId: string; re
   });
 
   const upload = useMutation({
-    mutationFn: (list: File[]) => fileService.uploadFiles(projectId, "project", list),
+    mutationFn: (list: File[]) => {
+      const mb = list.reduce((n, x) => n + (x.size || 0), 0) / (1024 * 1024);
+      const label = `${list.length === 1 ? list[0].name : `${list.length} files`} · ${mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.max(1, Math.round(mb * 1024))} KB`}`;
+      setProgress({ pct: 0, label });
+      return fileService.uploadFiles(projectId, "project", list, (pct: number) => setProgress({ pct, label }));
+    },
+    onSettled: () => setProgress(null),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: key });
       queryClient.invalidateQueries({ queryKey: ["project-activity", projectId] });
@@ -725,6 +733,17 @@ export function ProjectFilesTab({ projectId, readOnly }: { projectId: string; re
               {upload.isPending ? "Uploading..." : "Drop files here or click to upload"}
             </span>
           </div>
+          {progress && (
+            <div data-testid="project-upload-progress" className="rounded-xl border border-border p-3 space-y-1.5">
+              <div className="flex justify-between gap-3 text-xs">
+                <span className="truncate text-muted-foreground">{progress.label}</span>
+                <span className="font-bold">{progress.pct < 100 ? `${progress.pct}%` : tr("Saving...")}</span>
+              </div>
+              <div className="h-2 rounded-full bg-muted overflow-hidden">
+                <div className="h-full bg-primary transition-all" style={{ width: `${progress.pct}%` }} />
+              </div>
+            </div>
+          )}
         </>
       )}
 
