@@ -1,400 +1,218 @@
 import { describe, expect, test, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, cleanup, within } from "@testing-library/react";
 import React from "react";
+import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-
-// Target Component
 import Bookmarks from "../pages/Bookmarks";
-
-// Service Mock
 import { bookmarkService } from "@/api/services/bookmark.service";
 
-// Mock Layout
+// Universal Bookmarks page (Phase 2): tabs, cards, filters, add / edit / share,
+// favorites, trash, categories and the admin history tab.
+
 vi.mock("@/components/layout/DashboardLayout", () => ({
-  DashboardLayout: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="dashboard-layout">{children}</div>
-  ),
+  DashboardLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
-
-// Mock react-router-dom navigate
 const mockNavigate = vi.fn();
-vi.mock("react-router-dom", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("react-router-dom")>();
-  return {
-    ...actual,
-    useNavigate: () => mockNavigate,
-  };
-});
-
-// Mock Toast
+vi.mock("react-router-dom", async (orig) => ({ ...(await orig<typeof import("react-router-dom")>()), useNavigate: () => mockNavigate }));
 const mockToast = vi.fn();
-vi.mock("@/hooks/use-toast", () => ({
-  useToast: () => ({ toast: mockToast }),
-}));
-
-// Permission Context State
-let mockCurrentUser: any = {
-  _id: "staff-101",
-  firstname: "Vikram",
-  lastname: "Shah",
-  email: "vikram@example.com",
-  admin: true,
-  tenant_id: "tenant-999",
-};
-let mockIsAdmin = true;
-
+vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: mockToast }) }));
+let mockIsAdmin = false;
 vi.mock("@/context/PermissionContext", () => ({
-  usePermissionContext: () => ({
-    user: mockCurrentUser,
-    isAdmin: mockIsAdmin,
-    isStaff: !mockIsAdmin,
-    can: vi.fn(() => true),
-    canView: vi.fn(() => true),
-    isModuleEnabled: vi.fn(() => true),
-  }),
+  usePermissionContext: () => ({ user: { _id: "me" }, isAdmin: mockIsAdmin, can: () => true, canView: () => true }),
 }));
-
-const sampleBookmarks = [
-  {
-    _id: "bm-1",
-    title: "All Invoices",
-    url: "/admin/invoices",
-    folder: "CRM Shortcuts",
-    is_private: false,
-    created_by: { _id: "staff-101", firstname: "Vikram", lastname: "Shah" },
+vi.mock("@/api/services/bookmark.service", () => ({
+  bookmarkService: {
+    list: vi.fn(), stats: vi.fn(), options: vi.fn(), categories: vi.fn(), audit: vi.fn(),
+    createBookmark: vi.fn(), updateBookmark: vi.fn(), share: vi.fn(), favorite: vi.fn(),
+    deleteBookmark: vi.fn(), restore: vi.fn(), purge: vi.fn(), deleteAllBookmarks: vi.fn(),
+    createCategory: vi.fn(), updateCategory: vi.fn(), deleteCategory: vi.fn(),
   },
-  {
-    _id: "bm-2",
-    title: "GST Filing Portal",
-    url: "https://services.gst.gov.in",
-    folder: "External Portals",
-    is_private: true,
-    created_by: { _id: "staff-101", firstname: "Vikram", lastname: "Shah" },
-  },
-  {
-    _id: "bm-3",
-    title: "Customer Directory",
-    url: "/admin/customers",
-    folder: "CRM Shortcuts",
-    is_private: false,
-    created_by: { _id: "staff-202", firstname: "Pooja", lastname: "Patel" },
-  },
-];
+}));
+const svc = bookmarkService as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
-describe("13-Tier Deep Quality & Multi-Tenant Audit: Bookmarks Module", () => {
-  let queryClient: QueryClient;
+const mine = {
+  _id: "b1", title: "GST Portal", url: "https://www.gst.gov.in/", domain: "gst.gov.in", visibility: "company",
+  tags: ["tax"], notes: "File by 20th", created_by: { _id: "me", firstname: "Tirth" }, can_edit: true, is_favorite: false,
+  category_id: { _id: "c1", name: "Finance", color: "#16a34a" }, createdAt: "2026-12-20T10:00:00Z",
+};
+const theirs = {
+  _id: "b2", title: "Team Wiki", url: "/admin/tasks", visibility: "team", department_ids: ["Sales"],
+  created_by: { _id: "x", firstname: "Vijay" }, can_edit: false, is_favorite: true,
+};
+const page = (items: unknown[]) => ({ items, total: items.length, page: 1, limit: 24, pages: 1 });
 
-  beforeEach(() => {
-    vi.clearAllMocks();
+const renderPage = (url = "/admin/bookmarks") => {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  return render(
+    <QueryClientProvider client={qc}>
+      <MemoryRouter initialEntries={[url]}><Bookmarks /></MemoryRouter>
+    </QueryClientProvider>,
+  );
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mockIsAdmin = false;
+  svc.list.mockResolvedValue(page([mine, theirs]));
+  svc.stats.mockResolvedValue({ all: 2, my: 1, team: 1, company: 1, shared: 0, favorites: 1, recent: 2, trash: 0 });
+  svc.options.mockResolvedValue({ is_admin: false, my_departments: ["Sales"], departments: ["Sales"], staff: [{ _id: "s2", name: "Vijay Patel" }], trash_days: 30 });
+  svc.categories.mockResolvedValue([{ _id: "c1", name: "Finance", color: "#16a34a", count: 1, can_edit: true }]);
+  svc.createBookmark.mockResolvedValue({});
+  svc.updateBookmark.mockResolvedValue({});
+  svc.share.mockResolvedValue({});
+  svc.favorite.mockResolvedValue({});
+  svc.deleteBookmark.mockResolvedValue({});
+  svc.restore.mockResolvedValue({});
+  svc.purge.mockResolvedValue({});
+});
+afterEach(cleanup);
+
+describe("Universal Bookmarks page", () => {
+  test("shows stat cards and cards with domain, category, tags, notes, owner and visibility", async () => {
+    renderPage();
+    expect(await screen.findByText("GST Portal")).toBeInTheDocument();
+    expect(screen.getByText("gst.gov.in")).toBeInTheDocument();
+    expect(screen.getByText("#tax")).toBeInTheDocument();
+    expect(screen.getByText("File by 20th")).toBeInTheDocument();
+    expect(screen.getAllByText("Finance").length).toBeGreaterThan(0);
+    expect(screen.getByText(/Team: Sales/)).toBeInTheDocument();
+    await waitFor(() => expect(within(screen.getByTestId("stat-all")).getByText("2")).toBeInTheDocument());
+  });
+
+  test("only the owner's card has Edit / Share / Delete", async () => {
+    renderPage();
+    const own = await screen.findByTestId("bookmark-card-b1");
+    const other = screen.getByTestId("bookmark-card-b2");
+    expect(within(own).getByTitle("Edit")).toBeInTheDocument();
+    expect(within(own).getByTitle("Share")).toBeInTheDocument();
+    expect(within(other).queryByTitle("Edit")).toBeNull();
+    expect(within(other).queryByTitle("Delete")).toBeNull();
+  });
+
+  test("switching tabs asks the server for that view; ?view= opens a tab", async () => {
+    renderPage("/admin/bookmarks?view=shared");
+    await waitFor(() => expect(svc.list).toHaveBeenCalledWith(expect.objectContaining({ view: "shared" })));
+    fireEvent.click(within(screen.getByRole("navigation")).getByRole("button", { name: /Favorites/ }));
+    await waitFor(() => expect(svc.list).toHaveBeenCalledWith(expect.objectContaining({ view: "favorites", page: 1 })));
+  });
+
+  test("search is sent after typing; filters are sent too", async () => {
+    renderPage();
+    await screen.findByText("GST Portal");
+    fireEvent.change(screen.getByPlaceholderText(/Search title/), { target: { value: "gst" } });
+    await waitFor(() => expect(svc.list).toHaveBeenCalledWith(expect.objectContaining({ q: "gst" })));
+    fireEvent.change(screen.getByLabelText("Visibility"), { target: { value: "team" } });
+    await waitFor(() => expect(svc.list).toHaveBeenCalledWith(expect.objectContaining({ visibility: "team" })));
+  });
+
+  test("add bookmark: blocks unsafe URL, then saves with visibility and tags", async () => {
+    renderPage();
+    await screen.findByText("GST Portal");
+    fireEvent.click(screen.getAllByRole("button", { name: /Add bookmark/ })[0]);
+    fireEvent.change(await screen.findByLabelText(/^\*?Title/), { target: { value: "Docs" } });
+    fireEvent.change(screen.getByLabelText(/^\*?URL/), { target: { value: "javascript:alert(1)" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save bookmark" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/blocked/);
+    expect(svc.createBookmark).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText(/^\*?URL/), { target: { value: "https://docs.example.com" } });
+    fireEvent.change(screen.getByLabelText("Tags"), { target: { value: "help, docs" } });
+    fireEvent.click(screen.getByTestId("vis-team"));
+    fireEvent.click(screen.getByRole("button", { name: "Save bookmark" }));
+    await waitFor(() => expect(svc.createBookmark).toHaveBeenCalledWith(expect.objectContaining({
+      title: "Docs", url: "https://docs.example.com", tags: ["help", "docs"], visibility: "team", department_ids: ["Sales"],
+    })));
+  });
+
+  test("duplicate save shows 'Already saved'", async () => {
+    svc.createBookmark.mockRejectedValue(Object.assign(new Error("dup"), { response: { status: 409, data: {} } }));
+    renderPage();
+    await screen.findByText("GST Portal");
+    fireEvent.click(screen.getAllByRole("button", { name: /Add bookmark/ })[0]);
+    fireEvent.change(await screen.findByLabelText(/^\*?Title/), { target: { value: "Docs" } });
+    fireEvent.change(screen.getByLabelText(/^\*?URL/), { target: { value: "https://docs.example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save bookmark" }));
+    await waitFor(() => expect(mockToast).toHaveBeenCalledWith(expect.objectContaining({ title: "Already saved" })));
+  });
+
+  test("edit pre-fills the form and sends an update", async () => {
+    renderPage();
+    const own = await screen.findByTestId("bookmark-card-b1");
+    fireEvent.click(within(own).getByTitle("Edit"));
+    expect(await screen.findByLabelText(/^\*?Title/)).toHaveValue("GST Portal");
+    fireEvent.change(screen.getByLabelText(/^\*?Title/), { target: { value: "GST" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(svc.updateBookmark).toHaveBeenCalledWith("b1", expect.objectContaining({ title: "GST", category_id: "c1" })));
+  });
+
+  test("share with a person", async () => {
+    renderPage();
+    const own = await screen.findByTestId("bookmark-card-b1");
+    fireEvent.click(within(own).getByTitle("Share"));
+    fireEvent.click(within(await screen.findByRole("dialog")).getByText("Vijay Patel"));
+    fireEvent.click(screen.getByRole("button", { name: "Share" }));
+    await waitFor(() => expect(svc.share).toHaveBeenCalledWith("b1", expect.objectContaining({ visibility: "company", shared_with: ["s2"] })));
+  });
+
+  test("favorite star toggles", async () => {
+    renderPage();
+    const own = await screen.findByTestId("bookmark-card-b1");
+    fireEvent.click(within(own).getByLabelText("Add to favorites"));
+    await waitFor(() => expect(svc.favorite).toHaveBeenCalledWith("b1", true));
+  });
+
+  test("delete asks first and moves to Trash", async () => {
+    renderPage();
+    const own = await screen.findByTestId("bookmark-card-b1");
+    fireEvent.click(within(own).getByTitle("Delete"));
+    fireEvent.click(await screen.findByRole("button", { name: "Move to Trash" }));
+    await waitFor(() => expect(svc.deleteBookmark).toHaveBeenCalledWith("b1"));
+  });
+
+  test("Trash tab: restore and delete forever", async () => {
+    svc.list.mockResolvedValue(page([{ ...mine, is_deleted: true }]));
+    renderPage("/admin/bookmarks?view=trash");
+    expect(await screen.findByText(/deleted for good after/)).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: /Restore/ }));
+    await waitFor(() => expect(svc.restore).toHaveBeenCalledWith("b1"));
+    fireEvent.click(screen.getByRole("button", { name: "Delete forever" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+    await waitFor(() => expect(svc.purge).toHaveBeenCalledWith("b1"));
+  });
+
+  test("open: CRM paths use the router, websites open in a new tab safely", async () => {
+    const open = vi.spyOn(window, "open").mockImplementation(() => null);
+    renderPage();
+    fireEvent.click(await screen.findByText("Team Wiki"));
+    expect(mockNavigate).toHaveBeenCalledWith("/admin/tasks");
+    fireEvent.click(screen.getByText("GST Portal"));
+    expect(open).toHaveBeenCalledWith("https://www.gst.gov.in/", "_blank", "noopener,noreferrer");
+    open.mockRestore();
+  });
+
+  test("categories tab adds a category; History tab only for admin", async () => {
+    svc.createCategory.mockResolvedValue({});
+    renderPage("/admin/bookmarks?view=categories");
+    fireEvent.change(await screen.findByPlaceholderText("New category name"), { target: { value: "Tools" } });
+    fireEvent.click(screen.getByRole("button", { name: /Add$/ }));
+    await waitFor(() => expect(svc.createCategory).toHaveBeenCalledWith(expect.objectContaining({ name: "Tools" })));
+    expect(screen.queryByRole("button", { name: /History/ })).toBeNull();
+  });
+
+  test("admin sees History with audit rows", async () => {
+    mockIsAdmin = true;
+    svc.audit.mockResolvedValue({ items: [{ _id: "a1", action: "shared", title: "GST Portal", createdAt: "2026-12-20T10:00:00Z", staff_id: { firstname: "Tirth" } }], total: 1, page: 1, pages: 1 });
+    renderPage("/admin/bookmarks?view=history");
+    expect(await screen.findByText("Shared")).toBeInTheDocument();
+    expect(screen.getByText("Tirth")).toBeInTheDocument();
+  });
+
+  test("empty and error states", async () => {
+    svc.list.mockResolvedValueOnce(page([]));
+    renderPage();
+    expect(await screen.findByText("No bookmarks here yet.")).toBeInTheDocument();
     cleanup();
-    queryClient = new QueryClient({
-      defaultOptions: {
-        queries: { retry: false },
-      },
-    });
-
-    mockCurrentUser = {
-      _id: "staff-101",
-      firstname: "Vikram",
-      lastname: "Shah",
-      email: "vikram@example.com",
-      admin: true,
-      tenant_id: "tenant-999",
-    };
-    mockIsAdmin = true;
-
-    // Default mock service responses
-    vi.spyOn(bookmarkService, "getBookmarks").mockResolvedValue(sampleBookmarks as any);
-    vi.spyOn(bookmarkService, "createBookmark").mockResolvedValue({ _id: "bm-new", title: "New", url: "/admin/leads" } as any);
-    vi.spyOn(bookmarkService, "updateBookmark").mockResolvedValue({ _id: "bm-1", title: "Updated Invoices" } as any);
-    vi.spyOn(bookmarkService, "deleteBookmark").mockResolvedValue({ message: "Bookmark removed" } as any);
-    vi.spyOn(bookmarkService, "deleteAllBookmarks").mockResolvedValue({ deleted: 3 } as any);
-
-    // Mock window.open
-    vi.stubGlobal("open", vi.fn());
-  });
-
-  afterEach(() => {
-    cleanup();
-  });
-
-  const renderComponent = () =>
-    render(
-      <QueryClientProvider client={queryClient}>
-        <Bookmarks />
-      </QueryClientProvider>
-    );
-
-  // =========================================================================
-  // Tier 1: Smoke & Mount Testing
-  // =========================================================================
-  test("Tier 1: Smoke Test - renders Bookmarks page header, search bar, and Add Bookmark CTA", async () => {
-    renderComponent();
-
-    expect(await screen.findByRole("heading", { name: /Bookmarks/i })).toBeDefined();
-    expect(screen.getByPlaceholderText(/Search by title, url, or folder/i)).toBeDefined();
-    expect(screen.getByRole("button", { name: /Add Bookmark/i })).toBeDefined();
-  });
-
-  // =========================================================================
-  // Tier 2: Functional Testing (Add Bookmark with Quick Shortcuts)
-  // =========================================================================
-  test("Tier 2: Functional Test - clicking Add Bookmark opens dialog with shortcuts and creates bookmark", async () => {
-    renderComponent();
-
-    const addBtn = await screen.findByRole("button", { name: /Add Bookmark/i });
-    fireEvent.click(addBtn);
-
-    // Dialog title
-    expect(screen.getByRole("heading", { name: /Add New Bookmark/i })).toBeDefined();
-
-    // Quick shortcut buttons exist
-    const customerShortcut = screen.getByRole("button", { name: /\+ Customers/i });
-    expect(customerShortcut).toBeDefined();
-
-    // Click + Customers shortcut to autofill form
-    fireEvent.click(customerShortcut);
-
-    // Inputs should be pre-populated
-    const titleInput = screen.getByLabelText(/Bookmark Title/i) as HTMLInputElement;
-    const urlInput = screen.getByLabelText(/Destination URL or Path/i) as HTMLInputElement;
-    expect(titleInput.value).toBe("Customers");
-    expect(urlInput.value).toBe("/admin/customers");
-
-    // Click submit button in dialog
-    const submitBtn = screen.getByRole("button", { name: /^Add Bookmark$/i });
-    fireEvent.click(submitBtn);
-
-    await waitFor(() => {
-      expect(bookmarkService.createBookmark).toHaveBeenCalledWith({
-        title: "Customers",
-        url: "/admin/customers",
-        folder: "CRM Shortcuts",
-        is_private: false,
-      });
-    });
-  });
-
-  // =========================================================================
-  // Tier 2: Functional Testing (Edit Bookmark)
-  // =========================================================================
-  test("Tier 2: Functional Test - clicking Edit opens pre-populated dialog and saves changes", async () => {
-    renderComponent();
-
-    await screen.findByText("All Invoices");
-
-    // Click edit button for the first bookmark
-    const editButtons = screen.getAllByTitle("Edit bookmark");
-    expect(editButtons.length).toBeGreaterThan(0);
-    fireEvent.click(editButtons[0]);
-
-    // Dialog header switches to Edit
-    expect(await screen.findByRole("heading", { name: /Edit Bookmark/i })).toBeDefined();
-
-    const titleInput = screen.getByLabelText(/Bookmark Title/i) as HTMLInputElement;
-    expect(titleInput.value).toBe("All Invoices");
-
-    // Update title
-    fireEvent.change(titleInput, { target: { value: "Updated Invoices & Billing" } });
-
-    // Click Save Changes
-    const saveBtn = screen.getByRole("button", { name: /Save Changes/i });
-    fireEvent.click(saveBtn);
-
-    await waitFor(() => {
-      expect(bookmarkService.updateBookmark).toHaveBeenCalledWith("bm-1", {
-        title: "Updated Invoices & Billing",
-        url: "/admin/invoices",
-        folder: "CRM Shortcuts",
-        is_private: false,
-      });
-    });
-  });
-
-  // =========================================================================
-  // Tier 2: Functional Testing (Delete Bookmark)
-  // =========================================================================
-  test("Tier 2: Functional Test - clicking Delete removes the bookmark", async () => {
-    renderComponent();
-
-    await screen.findByText("All Invoices");
-
-    const deleteButtons = screen.getAllByTitle("Delete bookmark");
-    expect(deleteButtons.length).toBeGreaterThan(0);
-    fireEvent.click(deleteButtons[0]);
-
-    await waitFor(() => {
-      expect(bookmarkService.deleteBookmark).toHaveBeenCalledWith("bm-1");
-    });
-  });
-
-  // =========================================================================
-  // Tier 3: Search & Folder Filtering
-  // =========================================================================
-  test("Tier 3: Search & Filter - filters list when typing in search box", async () => {
-    renderComponent();
-
-    await screen.findByText("All Invoices");
-    expect(screen.getByText("GST Filing Portal")).toBeDefined();
-
-    const searchInput = screen.getByPlaceholderText(/Search by title, url, or folder/i);
-    fireEvent.change(searchInput, { target: { value: "GST" } });
-
-    expect(screen.getByText("GST Filing Portal")).toBeDefined();
-    expect(screen.queryByText("All Invoices")).toBeNull();
-  });
-
-  test("Tier 3: Folder Filter - clicking folder pill filters items to that folder", async () => {
-    renderComponent();
-
-    await screen.findByText("All Invoices");
-
-    // Find and click the "External Portals" pill
-    const folderPill = screen.getByRole("button", { name: /External Portals/i });
-    fireEvent.click(folderPill);
-
-    expect(screen.getByText("GST Filing Portal")).toBeDefined();
-    expect(screen.queryByText("All Invoices")).toBeNull();
-
-    // Click "All" restores all
-    const allPill = screen.getByRole("button", { name: /^All \(/i });
-    fireEvent.click(allPill);
-
-    expect(screen.getByText("All Invoices")).toBeDefined();
-    expect(screen.getByText("GST Filing Portal")).toBeDefined();
-  });
-
-  // =========================================================================
-  // Tier 4: RBAC & Permission Scoping
-  // =========================================================================
-  test("Tier 4: RBAC - Admin sees Delete All button, standard staff does not", async () => {
-    // 1. As Admin
-    mockIsAdmin = true;
-    const { unmount } = renderComponent();
-
-    expect(await screen.findByRole("button", { name: /Delete All/i })).toBeDefined();
-    unmount();
-
-    // 2. As Standard Staff
-    mockIsAdmin = false;
-    mockCurrentUser = {
-      _id: "staff-101",
-      firstname: "Vikram",
-      admin: false,
-    };
-    renderComponent();
-
-    await screen.findByText("All Invoices");
-    expect(screen.queryByRole("button", { name: /Delete All/i })).toBeNull();
-  });
-
-  test("Tier 4: RBAC - Standard staff can only edit their own bookmarks", async () => {
-    mockIsAdmin = false;
-    mockCurrentUser = {
-      _id: "staff-101",
-      firstname: "Vikram",
-      admin: false,
-    };
-
-    renderComponent();
-
-    await screen.findByText("All Invoices");
-
-    // bm-1 (owned by staff-101) should have edit button
-    // bm-3 (owned by staff-202) should NOT have edit button for staff-101
-    const editButtons = screen.getAllByTitle("Edit bookmark");
-    // bm-1 and bm-2 are owned by staff-101 (2 bookmarks), bm-3 is owned by staff-202 (1 bookmark)
-    expect(editButtons.length).toBe(2);
-  });
-
-  // =========================================================================
-  // Tier 5: Inter-Module & SPA Navigation
-  // =========================================================================
-  test("Tier 5: Inter-Module - clicking internal CRM bookmark navigates via SPA navigate() without reload", async () => {
-    renderComponent();
-
-    await screen.findByText("All Invoices");
-
-    // Click title or "Open" button for /admin/invoices
-    const titleBtn = screen.getByText("All Invoices");
-    fireEvent.click(titleBtn);
-
-    expect(mockNavigate).toHaveBeenCalledWith("/admin/invoices");
-  });
-
-  test("Tier 5: External Navigation - clicking external link opens in new tab securely", async () => {
-    renderComponent();
-
-    await screen.findByText("GST Filing Portal");
-
-    const externalBtn = screen.getByText("GST Filing Portal");
-    fireEvent.click(externalBtn);
-
-    expect(window.open).toHaveBeenCalledWith(
-      "https://services.gst.gov.in",
-      "_blank",
-      "noopener,noreferrer"
-    );
-  });
-
-  // =========================================================================
-  // Tier 6: Defensive Security & Stored XSS Prevention
-  // =========================================================================
-  test("Tier 6: Security - blocks submission of dangerous javascript: or data: URIs", async () => {
-    renderComponent();
-
-    const addBtn = await screen.findByRole("button", { name: /Add Bookmark/i });
-    fireEvent.click(addBtn);
-
-    const titleInput = screen.getByLabelText(/Bookmark Title/i);
-    const urlInput = screen.getByLabelText(/Destination URL or Path/i);
-
-    fireEvent.change(titleInput, { target: { value: "Malicious Bookmark" } });
-    fireEvent.change(urlInput, { target: { value: "javascript:alert(document.cookie)" } });
-
-    const submitBtn = screen.getByRole("button", { name: /^Add Bookmark$/i });
-    fireEvent.click(submitBtn);
-
-    // Form displays error and aborts mutation
-    expect(
-      await screen.findByText(/Dangerous URL detected. URLs starting with javascript:, data:, or vbscript: are blocked for security./i)
-    ).toBeDefined();
-
-    expect(bookmarkService.createBookmark).not.toHaveBeenCalled();
-  });
-
-  // =========================================================================
-  // Tier 8: Empty State Testing
-  // =========================================================================
-  test("Tier 8: Empty State - displays Add First Bookmark CTA when 0 bookmarks exist", async () => {
-    vi.spyOn(bookmarkService, "getBookmarks").mockResolvedValue([] as any);
-
-    renderComponent();
-
-    expect(await screen.findByText(/No bookmarks added yet/i)).toBeDefined();
-    expect(screen.getByRole("button", { name: /Add First Bookmark/i })).toBeDefined();
-  });
-
-  // =========================================================================
-  // Tier 11: Bulk Action Verification
-  // =========================================================================
-  test("Tier 11: Bulk Action - Admin clicking Delete All triggers alert dialog and confirms deletion", async () => {
-    mockIsAdmin = true;
-    renderComponent();
-
-    const deleteAllBtn = await screen.findByRole("button", { name: /Delete All/i });
-    fireEvent.click(deleteAllBtn);
-
-    // Alert dialog opens
-    expect(await screen.findByText(/Delete all 3 bookmarks\?/i)).toBeDefined();
-
-    // Click confirm in alert dialog
-    const confirmBtn = screen.getByRole("button", { name: /^Delete All$/i });
-    fireEvent.click(confirmBtn);
-
-    await waitFor(() => {
-      expect(bookmarkService.deleteAllBookmarks).toHaveBeenCalled();
-    });
+    svc.list.mockRejectedValue(new Error("down"));
+    renderPage();
+    expect(await screen.findByText("Could not load bookmarks.")).toBeInTheDocument();
   });
 });
-

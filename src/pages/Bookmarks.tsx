@@ -1,788 +1,348 @@
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { bookmarkService } from "@/api/services/bookmark.service";
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
-import {
-  Search,
-  ExternalLink,
-  Trash2,
-  Bookmark as BookmarkIcon,
-  Folder as FolderIcon,
-  Globe,
-  Plus,
-  Pencil,
-  Lock,
-  Compass,
-  ArrowRight,
-  ShieldAlert,
-} from "lucide-react";
-import { useState, useMemo } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  Bookmark as BookmarkIcon, Plus, Search, Star, User, Users, Building2, Clock, Trash2, UserCheck,
+  FolderTree, History, Layers, X,
+} from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { usePermissionContext } from "@/context/PermissionContext";
-import { useNavigate } from "react-router-dom";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { tr } from "@/lib/i18nText";
+import { bookmarkService } from "@/api/services/bookmark.service";
+import { BookmarkCard } from "@/components/bookmarks/BookmarkCard";
+import { BookmarkFormDialog, ShareDialog, SharingValue, selectCls } from "@/components/bookmarks/BookmarkDialogs";
+import { AuditPanel, CategoriesPanel } from "@/components/bookmarks/BookmarkPanels";
+import { BookmarkCategory, BookmarkItem, BookmarkOptions, BookmarkView } from "@/components/bookmarks/types";
 
-interface BookmarkItem {
-  _id: string;
-  title: string;
-  url: string;
-  folder?: string;
-  is_private?: boolean;
-  created_by?: {
-    _id?: string;
-    firstname?: string;
-    lastname?: string;
-    email?: string;
-  } | string;
-  client?: {
-    _id?: string;
-    company?: string;
-    name?: string;
-  };
-  createdAt?: string;
-}
+type Tab = BookmarkView | "categories" | "history";
 
-const CRM_QUICK_SHORTCUTS = [
-  { title: "Customers", url: "/admin/customers", folder: "CRM Shortcuts" },
-  { title: "Invoices", url: "/admin/invoices", folder: "CRM Shortcuts" },
-  { title: "Tasks", url: "/admin/tasks", folder: "CRM Shortcuts" },
-  { title: "Leads", url: "/admin/leads", folder: "CRM Shortcuts" },
-  { title: "Reports", url: "/admin/reports", folder: "CRM Shortcuts" },
-  { title: "Vendors", url: "/admin/vendors", folder: "CRM Shortcuts" },
+const VIEW_TABS: { key: BookmarkView; icon: typeof Star }[] = [
+  { key: "all", icon: Layers },
+  { key: "my", icon: User },
+  { key: "team", icon: Users },
+  { key: "company", icon: Building2 },
+  { key: "shared", icon: UserCheck },
+  { key: "favorites", icon: Star },
+  { key: "recent", icon: Clock },
 ];
+// Literal tr() calls so the translation script finds them.
+const viewLabel = (k: string) => ({
+  all: tr("All Bookmarks"), my: tr("My Bookmarks"), team: tr("Team Bookmarks"), company: tr("Company Bookmarks"),
+  shared: tr("Shared With Me"), favorites: tr("Favorites"), recent: tr("Recently Added"), categories: tr("Categories"),
+  trash: tr("Trash"), history: tr("History"),
+} as Record<string, string>)[k] || k;
+const ALL_TABS = [...VIEW_TABS.map((t) => t.key), "categories", "history", "trash"];
+const PAGE_SIZE = 24;
+const errMsg = (e: any) => e?.response?.data?.message || e?.message || tr("Something went wrong.");
 
 export default function Bookmarks() {
-  const [search, setSearch] = useState("");
-  const [selectedFolder, setSelectedFolder] = useState<string>("ALL");
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [editingBookmark, setEditingBookmark] = useState<BookmarkItem | null>(null);
-
-  // Form State
-  const [formTitle, setFormTitle] = useState("");
-  const [formUrl, setFormUrl] = useState("");
-  const [formFolder, setFormFolder] = useState("CRM Shortcuts");
-  const [formIsPrivate, setFormIsPrivate] = useState(false);
-  const [formError, setFormError] = useState("");
-
-  const { toast } = useToast();
+  const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const { user, isAdmin } = usePermissionContext();
+  const { toast } = useToast();
+  const qc = useQueryClient();
+  const { isAdmin } = usePermissionContext();
 
-  const { data: bookmarks = [], isLoading } = useQuery<BookmarkItem[]>({
-    queryKey: ["bookmarks"],
-    queryFn: async () => {
-      const res = await bookmarkService.getBookmarks();
-      return Array.isArray(res) ? res : res?.data || [];
+  const initial = params.get("view") || "all";
+  const [tab, setTabState] = useState<Tab>((ALL_TABS.includes(initial) ? initial : "all") as Tab);
+  const [searchInput, setSearchInput] = useState("");
+  const [search, setSearch] = useState("");
+  const [filters, setFilters] = useState({ category_id: "", created_by: "", department: "", visibility: "", from: "", to: "", sort: "newest" });
+  const [page, setPage] = useState(1);
+  const [formOpen, setFormOpen] = useState(false);
+  const [editing, setEditing] = useState<BookmarkItem | null>(null);
+  const [sharing, setSharing] = useState<BookmarkItem | null>(null);
+  const [confirm, setConfirm] = useState<null | { kind: "delete" | "purge" | "all" | "category"; item?: BookmarkItem; cat?: BookmarkCategory }>(null);
+
+  const setTab = (t: Tab) => {
+    setTabState(t);
+    setPage(1);
+    const next = new URLSearchParams(params);
+    if (t === "all") next.delete("view"); else next.set("view", t);
+    setParams(next, { replace: true });
+  };
+
+  useEffect(() => {
+    const id = setTimeout(() => { setSearch(searchInput.trim()); setPage(1); }, 300);
+    return () => clearTimeout(id);
+  }, [searchInput]);
+
+  const isList = tab !== "categories" && tab !== "history";
+  const listParams = { view: tab, q: search, page, limit: PAGE_SIZE, ...filters };
+
+  const { data: stats } = useQuery<Record<string, number>>({ queryKey: ["bookmark-stats"], queryFn: () => bookmarkService.stats() });
+  const { data: options } = useQuery<BookmarkOptions>({ queryKey: ["bookmark-options"], queryFn: () => bookmarkService.options(), staleTime: 5 * 60 * 1000 });
+  const { data: categories = [] } = useQuery<BookmarkCategory[]>({ queryKey: ["bookmark-categories"], queryFn: () => bookmarkService.categories() });
+  const { data: list, isLoading, isError, refetch } = useQuery({
+    queryKey: ["bookmarks", listParams],
+    queryFn: () => bookmarkService.list(listParams),
+    enabled: isList,
+    placeholderData: (prev: any) => prev,
+  });
+  const items: BookmarkItem[] = list?.items || [];
+  const admin = Boolean(isAdmin || options?.is_admin);
+
+  const refresh = () => {
+    qc.invalidateQueries({ queryKey: ["bookmarks"] });
+    qc.invalidateQueries({ queryKey: ["bookmark-stats"] });
+    qc.invalidateQueries({ queryKey: ["bookmark-categories"] });
+  };
+  const done = (title: string) => () => { refresh(); toast({ title }); };
+  const failed = (title: string) => (e: any) => toast({ title, description: errMsg(e), variant: "destructive" });
+
+  const saveMut = useMutation({
+    mutationFn: (payload: Record<string, unknown>) =>
+      editing ? bookmarkService.updateBookmark(editing._id, payload) : bookmarkService.createBookmark(payload),
+    onSuccess: () => { done(editing ? tr("Bookmark updated") : tr("Bookmark saved"))(); setFormOpen(false); setEditing(null); },
+    onError: (e: any) => {
+      if (e?.response?.status === 409) toast({ title: tr("Already saved"), description: tr("You have already saved this page."), variant: "destructive" });
+      else failed(tr("Could not save the bookmark"))(e);
     },
   });
-
-  const createMutation = useMutation({
-    mutationFn: (payload: { title: string; url: string; folder: string; is_private: boolean }) =>
-      bookmarkService.createBookmark(payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["bookmarks"] });
-      toast({ title: tr("Bookmark Added"), description: tr("Bookmark created successfully.") });
-      closeDialog();
-    },
-    onError: (err: any) => {
-      toast({
-        title: tr("Failed to Add Bookmark"),
-        description: err?.response?.data?.message || err?.message || "Validation error.",
-        variant: "destructive",
-      });
-    },
+  const shareMut = useMutation({
+    mutationFn: ({ id, v }: { id: string; v: SharingValue }) => bookmarkService.share(id, v),
+    onSuccess: () => { done(tr("Sharing updated"))(); setSharing(null); },
+    onError: failed(tr("Could not share")),
   });
-
-  const updateMutation = useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: any }) =>
-      bookmarkService.updateBookmark(id, payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["bookmarks"] });
-      toast({ title: tr("Bookmark Updated"), description: tr("Changes saved successfully.") });
-      closeDialog();
-    },
-    onError: (err: any) => {
-      toast({
-        title: tr("Failed to Update"),
-        description: err?.response?.data?.message || err?.message || "Validation error.",
-        variant: "destructive",
-      });
-    },
+  const favMut = useMutation({
+    mutationFn: (b: BookmarkItem) => bookmarkService.favorite(b._id, !b.is_favorite),
+    onSuccess: () => refresh(),
+    onError: failed(tr("Could not update favorites")),
   });
+  const deleteMut = useMutation({ mutationFn: (id: string) => bookmarkService.deleteBookmark(id), onSuccess: done(tr("Moved to Trash")), onError: failed(tr("Could not delete")) });
+  const restoreMut = useMutation({ mutationFn: (id: string) => bookmarkService.restore(id), onSuccess: done(tr("Bookmark restored")), onError: failed(tr("Could not restore")) });
+  const purgeMut = useMutation({ mutationFn: (id: string) => bookmarkService.purge(id), onSuccess: done(tr("Deleted forever")), onError: failed(tr("Could not delete")) });
+  const deleteAllMut = useMutation({ mutationFn: () => bookmarkService.deleteAllBookmarks(), onSuccess: done(tr("All bookmarks moved to Trash")), onError: failed(tr("Could not delete")) });
+  const catCreate = useMutation({ mutationFn: (d: { name: string; color: string }) => bookmarkService.createCategory(d), onSuccess: done(tr("Category added")), onError: failed(tr("Could not add the category")) });
+  const catUpdate = useMutation({ mutationFn: ({ id, ...d }: { id: string; name: string; color: string }) => bookmarkService.updateCategory(id, d), onSuccess: done(tr("Category updated")), onError: failed(tr("Could not update the category")) });
+  const catDelete = useMutation({ mutationFn: (id: string) => bookmarkService.deleteCategory(id), onSuccess: done(tr("Category deleted")), onError: failed(tr("Could not delete the category")) });
 
-  const deleteMutation = useMutation({
-    mutationFn: (id: string) => bookmarkService.deleteBookmark(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["bookmarks"] });
-      toast({ title: tr("Deleted"), description: tr("Bookmark removed.") });
-    },
-    onError: (err: any) => {
-      toast({
-        title: tr("Failed to Delete"),
-        description: err?.response?.data?.message || err?.message || "Permission denied.",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const deleteAllMutation = useMutation({
-    mutationFn: () => bookmarkService.deleteAllBookmarks(),
-    onSuccess: (res: any) => {
-      queryClient.invalidateQueries({ queryKey: ["bookmarks"] });
-      toast({ title: tr("Deleted"), description: `${res?.deleted ?? 0} bookmarks removed from the CRM.` });
-    },
-    onError: (err: any) => {
-      toast({ title: tr("Could not delete"), description: err?.message || "Something went wrong.", variant: "destructive" });
-    },
-  });
-
-  // Unique folders list
-  const existingFolders = useMemo(() => {
-    const set = new Set<string>(["CRM Shortcuts", "Work", "Personal"]);
-    bookmarks.forEach((b) => {
-      if (b.folder && b.folder.trim()) set.add(b.folder.trim());
-    });
-    return Array.from(set);
-  }, [bookmarks]);
-
-  const filteredBookmarks = useMemo(() => {
-    const term = search.toLowerCase();
-    return bookmarks.filter((b) => {
-      const matchesSearch =
-        (b.title || "").toLowerCase().includes(term) ||
-        (b.url || "").toLowerCase().includes(term) ||
-        (b.folder || "Uncategorized").toLowerCase().includes(term);
-
-      const matchesFolder =
-        selectedFolder === "ALL" || (b.folder || "Uncategorized") === selectedFolder;
-
-      return matchesSearch && matchesFolder;
-    });
-  }, [bookmarks, search, selectedFolder]);
-
-  const groupedBookmarks = useMemo(() => {
-    const groups: Record<string, BookmarkItem[]> = {};
-    filteredBookmarks.forEach((b) => {
-      const folder = b.folder?.trim() || "Uncategorized";
-      if (!groups[folder]) groups[folder] = [];
-      groups[folder].push(b);
-    });
-    return groups;
-  }, [filteredBookmarks]);
-
-  const openAddDialog = () => {
-    setEditingBookmark(null);
-    setFormTitle("");
-    setFormUrl("");
-    setFormFolder(selectedFolder !== "ALL" ? selectedFolder : "CRM Shortcuts");
-    setFormIsPrivate(false);
-    setFormError("");
-    setIsDialogOpen(true);
-  };
-
-  const openEditDialog = (b: BookmarkItem) => {
-    setEditingBookmark(b);
-    setFormTitle(b.title || "");
-    setFormUrl(b.url || "");
-    setFormFolder(b.folder || "Uncategorized");
-    setFormIsPrivate(Boolean(b.is_private));
-    setFormError("");
-    setIsDialogOpen(true);
-  };
-
-  const closeDialog = () => {
-    setIsDialogOpen(false);
-    setEditingBookmark(null);
-    setFormTitle("");
-    setFormUrl("");
-    setFormFolder("CRM Shortcuts");
-    setFormIsPrivate(false);
-    setFormError("");
-  };
-
-  const handleSaveBookmark = (e: React.FormEvent) => {
-    e.preventDefault();
-    setFormError("");
-
-    const title = formTitle.trim();
-    const url = formUrl.trim();
-    const folder = formFolder.trim() || "Uncategorized";
-
-    if (!title) {
-      setFormError("Bookmark title is required.");
+  const openUrl = (b: BookmarkItem) => {
+    const url = b.url.trim();
+    if (/^(javascript|data|vbscript|file):/i.test(url)) {
+      toast({ title: tr("Blocked unsafe link"), variant: "destructive" });
       return;
     }
-
-    if (!url) {
-      setFormError("Bookmark URL is required.");
-      return;
-    }
-
-    // Defensive check: reject javascript:, data:, vbscript: protocols (Stored XSS defense)
-    if (/^(javascript|data|vbscript):/i.test(url)) {
-      setFormError("Dangerous URL detected. URLs starting with javascript:, data:, or vbscript: are blocked for security.");
-      return;
-    }
-
-    // Must be either an internal SPA path (starts with /) or a valid web protocol (http:// or https://)
-    if (!url.startsWith("/") && !/^https?:\/\//i.test(url)) {
-      setFormError("URL must start with 'http://', 'https://', or an internal path starting with '/'.");
-      return;
-    }
-
-    if (editingBookmark) {
-      updateMutation.mutate({
-        id: editingBookmark._id,
-        payload: {
-          title,
-          url,
-          folder,
-          is_private: formIsPrivate,
-        },
-      });
-    } else {
-      createMutation.mutate({
-        title,
-        url,
-        folder,
-        is_private: formIsPrivate,
-      });
-    }
+    if (url.startsWith("/")) navigate(url);
+    else window.open(url, "_blank", "noopener,noreferrer");
   };
-
-  const handleNavigate = (url: string) => {
-    if (!url) return;
-    const clean = url.trim();
-
-    // Stored XSS defense
-    if (/^(javascript|data|vbscript):/i.test(clean)) {
-      toast({
-        title: tr("Blocked Suspicious URL"),
-        description: tr("This link contains an unsafe protocol and was blocked for your security."),
-        variant: "destructive",
-      });
-      return;
-    }
-
-    // Internal CRM link -> navigate via React Router SPA
-    if (clean.startsWith("/")) {
-      navigate(clean);
-      return;
-    }
-
-    // External link -> open in new tab securely
-    window.open(clean, "_blank", "noopener,noreferrer");
-  };
-
-  const canEditOrDelete = (b: BookmarkItem) => {
-    if (isAdmin) return true;
-    if (!b.created_by) return true;
-    const creatorId = typeof b.created_by === "object" ? b.created_by._id : b.created_by;
-    return user?._id && creatorId === user._id;
-  };
-
-  const renderFavicon = (url: string) => {
+  const copyUrl = async (b: BookmarkItem) => {
+    const full = b.url.startsWith("/") ? `${window.location.origin}${b.url}` : b.url;
     try {
-      if (url.startsWith("/")) {
-        return <Compass className="h-5 w-5 text-blue-600" />;
-      }
-      const urlObj = new URL(url);
-      const hostname = urlObj.hostname;
-
-      if (
-        hostname === "localhost" ||
-        hostname === "127.0.0.1" ||
-        hostname === "newtab" ||
-        urlObj.protocol === "chrome:" ||
-        urlObj.protocol === "edge:" ||
-        !hostname.includes(".")
-      ) {
-        return <Globe className="h-5 w-5 text-slate-400" />;
-      }
-
-      return (
-        <img
-          src={`https://icons.duckduckgo.com/ip3/${hostname}.ico`}
-          alt=""
-          className="h-5 w-5 rounded object-contain"
-          onError={(e: any) => {
-            e.target.style.display = "none";
-          }}
-        />
-      );
+      await navigator.clipboard.writeText(full);
+      toast({ title: tr("URL copied") });
     } catch {
-      return <Globe className="h-5 w-5 text-slate-400" />;
+      toast({ title: tr("Could not copy"), variant: "destructive" });
     }
   };
 
-  const renderBookmark = (bookmark: BookmarkItem) => {
-    const isInternal = bookmark.url.startsWith("/");
-    const userCanManage = canEditOrDelete(bookmark);
-    const creatorName =
-      typeof bookmark.created_by === "object" && bookmark.created_by?.firstname
-        ? `${bookmark.created_by.firstname} ${bookmark.created_by.lastname || ""}`.trim()
-        : null;
+  const cards = useMemo(() => [
+    { key: "all" as Tab, label: tr("Total Bookmarks"), icon: Layers, cls: "text-blue-600 bg-blue-50" },
+    { key: "my" as Tab, label: tr("My Bookmarks"), icon: User, cls: "text-slate-700 bg-slate-100" },
+    { key: "team" as Tab, label: tr("Team Bookmarks"), icon: Users, cls: "text-violet-600 bg-violet-50" },
+    { key: "company" as Tab, label: tr("Company Bookmarks"), icon: Building2, cls: "text-emerald-600 bg-emerald-50" },
+    { key: "favorites" as Tab, label: tr("Favorites"), icon: Star, cls: "text-amber-600 bg-amber-50" },
+    { key: "recent" as Tab, label: tr("Recently Added"), icon: Clock, cls: "text-sky-600 bg-sky-50" },
+  ], []);
 
-    return (
-      <div
-        key={bookmark._id}
-        className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 bg-white border border-slate-200/80 rounded-xl shadow-xs hover:shadow-md transition-all hover:border-blue-400/40 group gap-3"
-      >
-        <div className="flex items-start gap-3.5 min-w-0 flex-1">
-          <div
-            onClick={() => handleNavigate(bookmark.url)}
-            className="h-10 w-10 rounded-lg bg-slate-50 flex items-center justify-center shrink-0 border border-slate-200/70 group-hover:bg-blue-50 group-hover:border-blue-200 transition-colors cursor-pointer"
-            title={tr("Click to open")}
-          >
-            {renderFavicon(bookmark.url)}
-          </div>
-          <div className="flex flex-col min-w-0 flex-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <button
-                type="button"
-                onClick={() => handleNavigate(bookmark.url)}
-                className="font-semibold text-slate-800 hover:text-blue-600 transition-colors truncate max-w-[400px] text-sm text-left flex items-center gap-1.5 focus:outline-none"
-              >
-                {bookmark.title}
-                {isInternal ? (
-                  <ArrowRight className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity text-blue-500" />
-                ) : (
-                  <ExternalLink className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity text-blue-500" />
-                )}
-              </button>
+  const anyFilter = search || Object.entries(filters).some(([k, v]) => k !== "sort" && v);
+  const clearFilters = () => { setSearchInput(""); setSearch(""); setFilters({ category_id: "", created_by: "", department: "", visibility: "", from: "", to: "", sort: "newest" }); setPage(1); };
+  const setFilter = (k: keyof typeof filters, v: string) => { setFilters((f) => ({ ...f, [k]: v })); setPage(1); };
 
-              {bookmark.is_private && (
-                <Badge
-                  variant="outline"
-                  className="bg-amber-50 text-amber-700 border-amber-300 text-[10px] px-1.5 py-0 h-4 gap-1 font-medium inline-flex items-center"
-                >
-                  <Lock className="h-2.5 w-2.5" />
-                  {tr("Private")}
-                </Badge>
-              )}
-
-              {isInternal && (
-                <Badge
-                  variant="secondary"
-                  className="bg-blue-50 text-blue-700 border-blue-200 text-[10px] px-1.5 py-0 h-4 font-normal"
-                >
-                  {tr("CRM Shortcut")}
-                </Badge>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2 text-xs text-slate-400 mt-1 flex-wrap">
-              <span className="truncate max-w-[320px] font-mono text-[11px] text-slate-500">
-                {bookmark.url}
-              </span>
-              {creatorName && (
-                <>
-                  <span className="text-slate-300">•</span>
-                  <span className="text-[11px] text-slate-400">by {creatorName}</span>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Actions */}
-        <div className="flex items-center gap-1 self-end sm:self-center shrink-0">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-8 px-2.5 text-blue-600 hover:text-blue-700 hover:bg-blue-50 text-xs font-medium gap-1"
-            onClick={() => handleNavigate(bookmark.url)}
-            title="Open link"
-          >
-            {isInternal ? "Open" : "Visit"}
-            {isInternal ? <ArrowRight className="h-3.5 w-3.5" /> : <ExternalLink className="h-3.5 w-3.5" />}
-          </Button>
-
-          {userCanManage && (
-            <>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8 text-slate-400 hover:text-blue-600 hover:bg-blue-50"
-                onClick={() => openEditDialog(bookmark)}
-                title="Edit bookmark"
-              >
-                <Pencil className="h-3.5 w-3.5" />
-              </Button>
-
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8 text-slate-400 hover:text-red-600 hover:bg-red-50"
-                onClick={() => deleteMutation.mutate(bookmark._id)}
-                title="Delete bookmark"
-                disabled={deleteMutation.isPending}
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </Button>
-            </>
-          )}
-        </div>
-      </div>
-    );
-  };
+  const sideTabs: { key: Tab; label: string; icon: typeof Star; count?: number }[] = [
+    ...VIEW_TABS.map((t) => ({ ...t, label: viewLabel(t.key), count: stats?.[t.key] })),
+    { key: "categories", label: viewLabel("categories"), icon: FolderTree, count: categories.length },
+    { key: "trash", label: viewLabel("trash"), icon: Trash2, count: stats?.trash },
+    ...(admin ? [{ key: "history" as Tab, label: viewLabel("history"), icon: History }] : []),
+  ];
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
-        {/* Top Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex flex-col">
-            <h1 className="text-2xl font-bold flex items-center gap-2 text-slate-900">
-              <BookmarkIcon className="h-6 w-6 text-blue-600" />
-              {tr("Bookmarks")}
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              {tr("Save, organize, and access frequently used CRM pages and external websites")}
-            </p>
+      <div className="space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-xl bg-blue-600 text-white flex items-center justify-center"><BookmarkIcon className="h-5 w-5" /></div>
+            <div>
+              <h1 className="text-xl font-bold text-slate-900">{tr("Universal Bookmarks")}</h1>
+              <p className="text-xs text-slate-500">{tr("Save websites for yourself, your team or the whole company.")}</p>
+            </div>
           </div>
-
-          <div className="flex items-center gap-2 flex-wrap">
-            {isAdmin && bookmarks.length > 0 && (
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="gap-1.5 text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200"
-                    disabled={deleteAllMutation.isPending}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                    {tr("Delete All")}
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>{tr("Delete all")} {bookmarks.length} {tr("bookmarks?")}</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      {tr("This removes every bookmark for your entire organization. This action cannot be undone.")}
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>{tr("Cancel")}</AlertDialogCancel>
-                    <AlertDialogAction
-                      className="bg-red-600 hover:bg-red-700"
-                      onClick={() => deleteAllMutation.mutate()}
-                    >
-                      {tr("Delete All")}
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
+          <div className="flex gap-2">
+            {admin && (stats?.all || 0) > 0 && (
+              <Button variant="outline" className="text-red-600" onClick={() => setConfirm({ kind: "all" })}>{tr("Delete all")}</Button>
             )}
-
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => queryClient.invalidateQueries({ queryKey: ["bookmarks"] })}
-              className="gap-1.5"
-            >
-              {tr("Refresh")}
-            </Button>
-
-            <Button
-              size="sm"
-              onClick={openAddDialog}
-              className="gap-1.5 bg-blue-600 hover:bg-blue-700 text-white shadow-xs font-semibold"
-            >
-              <Plus className="h-4 w-4" />
-              {tr("Add Bookmark")}
-            </Button>
+            <Button className="gap-1.5" onClick={() => { setEditing(null); setFormOpen(true); }}><Plus className="h-4 w-4" />{tr("Add bookmark")}</Button>
           </div>
         </div>
 
-        {/* Main Content Card */}
-        <Card className="border border-slate-200/80 shadow-xs">
-          <CardContent className="p-0">
-            {/* Search & Folder Filter Pills */}
-            <div className="p-4 border-b bg-slate-50/60 flex flex-col md:flex-row md:items-center justify-between gap-3">
-              <div className="relative w-full md:max-w-xs">
-                <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-                <Input
-                  placeholder={tr("Search by title, url, or folder...")}
-                  className="pl-9 h-9 w-full text-sm bg-white"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-              </div>
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+          {cards.map((c) => {
+            const Icon = c.icon;
+            return (
+              <button key={c.key} type="button" onClick={() => setTab(c.key)} data-testid={`stat-${c.key}`}
+                className={`text-left rounded-xl border bg-white p-3 hover:shadow-sm transition ${tab === c.key ? "border-blue-400 ring-1 ring-blue-200" : "border-slate-200"}`}>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-slate-500">{c.label}</span>
+                  <span className={`h-7 w-7 rounded-lg flex items-center justify-center ${c.cls}`}><Icon className="h-4 w-4" /></span>
+                </div>
+                <div className="text-2xl font-bold text-slate-900 mt-1">{stats ? stats[c.key as string] ?? 0 : "–"}</div>
+              </button>
+            );
+          })}
+        </div>
 
-              {/* Folder Pills */}
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
-                <Button
-                  variant={selectedFolder === "ALL" ? "default" : "outline"}
-                  size="sm"
-                  className={`h-8 text-xs rounded-full px-3 shrink-0 ${
-                    selectedFolder === "ALL" ? "bg-blue-600 hover:bg-blue-700" : "bg-white"
-                  }`}
-                  onClick={() => setSelectedFolder("ALL")}
-                >
-                  {tr("All (")}{bookmarks.length})
-                </Button>
-                {existingFolders.map((folder) => {
-                  const count = bookmarks.filter((b) => (b.folder || "Uncategorized") === folder).length;
-                  if (count === 0 && folder !== "CRM Shortcuts") return null;
-                  return (
-                    <Button
-                      key={folder}
-                      variant={selectedFolder === folder ? "default" : "outline"}
-                      size="sm"
-                      className={`h-8 text-xs rounded-full px-3 shrink-0 ${
-                        selectedFolder === folder ? "bg-blue-600 hover:bg-blue-700" : "bg-white"
-                      }`}
-                      onClick={() => setSelectedFolder(folder)}
-                    >
-                      {folder} ({count})
-                    </Button>
-                  );
-                })}
-              </div>
-            </div>
+        <div className="flex flex-col lg:flex-row gap-5">
+          <nav className="lg:w-56 shrink-0 flex lg:flex-col gap-1 overflow-x-auto" aria-label={tr("Bookmark sections")}>
+            {sideTabs.map((t) => {
+              const Icon = t.icon;
+              const on = tab === t.key;
+              return (
+                <button key={t.key} type="button" onClick={() => setTab(t.key)} aria-current={on ? "page" : undefined}
+                  className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm whitespace-nowrap ${on ? "bg-blue-600 text-white" : "text-slate-600 hover:bg-slate-100"}`}>
+                  <Icon className="h-4 w-4" /><span className="flex-1 text-left">{t.label}</span>
+                  {t.count !== undefined && <span className={`text-[11px] ${on ? "text-blue-100" : "text-slate-400"}`}>{t.count}</span>}
+                </button>
+              );
+            })}
+          </nav>
 
-            {/* List / Groups */}
-            <div className="p-4 sm:p-6 grid gap-4">
-              {isLoading ? (
-                Array.from({ length: 4 }).map((_, i) => (
-                  <Skeleton key={i} className="h-16 w-full rounded-xl" />
-                ))
-              ) : filteredBookmarks.length === 0 ? (
-                <div className="text-center py-16 px-4 flex flex-col items-center max-w-md mx-auto">
-                  <div className="h-14 w-14 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center mb-4">
-                    <BookmarkIcon className="h-7 w-7 text-blue-500" />
+          <div className="flex-1 min-w-0 space-y-4">
+            {tab === "categories" ? (
+              <CategoriesPanel
+                categories={categories}
+                busy={catCreate.isPending}
+                onCreate={(name, color) => catCreate.mutate({ name, color })}
+                onRename={(id, name, color) => name && catUpdate.mutate({ id, name, color })}
+                onDelete={(cat) => setConfirm({ kind: "category", cat })}
+                onPick={(id) => { setFilters((f) => ({ ...f, category_id: id })); setTab("all"); }}
+              />
+            ) : tab === "history" ? (
+              <AuditPanel />
+            ) : (
+              <>
+                <div className="bg-white border rounded-xl p-3 space-y-2">
+                  <div className="relative">
+                    <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <Input className="pl-9" placeholder={tr("Search title, website, notes or tags")} value={searchInput} onChange={(e) => setSearchInput(e.target.value)} />
                   </div>
-                  <h3 className="text-lg font-bold text-slate-800">
-                    {search ? "No matching bookmarks" : "No bookmarks added yet"}
-                  </h3>
-                  <p className="text-sm text-slate-500 mt-1.5 leading-relaxed">
-                    {search
-                      ? `No bookmarks match "${search}". Try clearing your search term.`
-                      : "Easily bookmark your frequently visited CRM pages (e.g. Customers, Invoices) or external websites for fast 1-click access."}
-                  </p>
+                  <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-2">
+                    <select aria-label={tr("Category")} className={selectCls} value={filters.category_id} onChange={(e) => setFilter("category_id", e.target.value)}>
+                      <option value="">{tr("All categories")}</option>
+                      {categories.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
+                    </select>
+                    <select aria-label={tr("Saved by")} className={selectCls} value={filters.created_by} onChange={(e) => setFilter("created_by", e.target.value)}>
+                      <option value="">{tr("Anyone")}</option>
+                      {(options?.staff || []).map((s) => <option key={s._id} value={s._id}>{s.name}</option>)}
+                    </select>
+                    <select aria-label={tr("Department")} className={selectCls} value={filters.department} onChange={(e) => setFilter("department", e.target.value)}>
+                      <option value="">{tr("All departments")}</option>
+                      {(options?.departments || []).map((d) => <option key={d} value={d}>{d}</option>)}
+                    </select>
+                    <select aria-label={tr("Visibility")} className={selectCls} value={filters.visibility} onChange={(e) => setFilter("visibility", e.target.value)}>
+                      <option value="">{tr("Any visibility")}</option>
+                      <option value="private">{tr("Private")}</option>
+                      <option value="team">{tr("Team")}</option>
+                      <option value="company">{tr("Company")}</option>
+                    </select>
+                    <Input type="date" aria-label={tr("From")} value={filters.from} onChange={(e) => setFilter("from", e.target.value)} />
+                    <Input type="date" aria-label={tr("To")} value={filters.to} onChange={(e) => setFilter("to", e.target.value)} />
+                    <select aria-label={tr("Sort")} className={selectCls} value={filters.sort} onChange={(e) => setFilter("sort", e.target.value)}>
+                      <option value="newest">{tr("Newest first")}</option>
+                      <option value="oldest">{tr("Oldest first")}</option>
+                      <option value="title">{tr("Title A–Z")}</option>
+                    </select>
+                  </div>
+                  {anyFilter && (
+                    <button type="button" onClick={clearFilters} className="text-xs text-blue-600 inline-flex items-center gap-1"><X className="h-3 w-3" />{tr("Clear filters")}</button>
+                  )}
+                </div>
 
-                  <div className="mt-5 flex gap-2">
-                    {search ? (
-                      <Button variant="outline" size="sm" onClick={() => setSearch("")}>
-                        {tr("Clear Search")}
-                      </Button>
-                    ) : (
-                      <Button
-                        size="sm"
-                        onClick={openAddDialog}
-                        className="bg-blue-600 hover:bg-blue-700 text-white gap-1.5"
-                      >
-                        <Plus className="h-4 w-4" />
-                        {tr("Add First Bookmark")}
-                      </Button>
+                {tab === "trash" && (
+                  <p className="text-xs text-slate-500">{tr("Bookmarks in Trash are deleted for good after")} {options?.trash_days || 30} {tr("days")}.</p>
+                )}
+
+                {isLoading ? (
+                  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                    {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-40 rounded-xl" />)}
+                  </div>
+                ) : isError ? (
+                  <div className="text-center py-12 border rounded-xl bg-white">
+                    <p className="text-sm text-red-600">{tr("Could not load bookmarks.")}</p>
+                    <Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}>{tr("Try again")}</Button>
+                  </div>
+                ) : items.length === 0 ? (
+                  <div className="text-center py-14 border border-dashed rounded-xl bg-white">
+                    <BookmarkIcon className="h-8 w-8 mx-auto text-slate-300" />
+                    <p className="mt-2 text-sm text-slate-500">{anyFilter ? tr("No bookmarks match these filters.") : tab === "trash" ? tr("Trash is empty.") : tr("No bookmarks here yet.")}</p>
+                    {!anyFilter && tab !== "trash" && (
+                      <Button size="sm" className="mt-3 gap-1" onClick={() => { setEditing(null); setFormOpen(true); }}><Plus className="h-4 w-4" />{tr("Add bookmark")}</Button>
                     )}
                   </div>
-                </div>
-              ) : (
-                Object.entries(groupedBookmarks).map(([folderName, items]) => (
-                  <div key={folderName} className="mb-6 last:mb-0">
-                    <div className="flex items-center gap-2 mb-3 px-1">
-                      <FolderIcon className="h-4 w-4 text-blue-600" />
-                      <h3 className="font-bold text-xs uppercase tracking-wider text-slate-600">
-                        {folderName}
-                      </h3>
-                      <div className="h-px bg-slate-200/80 flex-1 ml-2"></div>
-                      <span className="text-[11px] font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">
-                        {items.length}
-                      </span>
-                    </div>
-
-                    <div className="grid gap-2.5">
-                      {items.map((bookmark) => renderBookmark(bookmark))}
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Add / Edit Bookmark Modal Dialog */}
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogContent className="sm:max-w-lg">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-slate-900">
-                <BookmarkIcon className="h-5 w-5 text-blue-600" />
-                {editingBookmark ? "Edit Bookmark" : "Add New Bookmark"}
-              </DialogTitle>
-              <DialogDescription>
-                {editingBookmark
-                  ? "Update your bookmark title, destination URL, or folder."
-                  : "Quickly save a CRM shortcut or an external website link."}
-              </DialogDescription>
-            </DialogHeader>
-
-            <form onSubmit={handleSaveBookmark} className="space-y-4 pt-2">
-              {formError && (
-                <div className="p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg text-xs flex items-center gap-2">
-                  <ShieldAlert className="h-4 w-4 shrink-0 text-red-600" />
-                  <span>{formError}</span>
-                </div>
-              )}
-
-              {/* Quick CRM Presets (Only in Add mode) */}
-              {!editingBookmark && (
-                <div className="space-y-1.5">
-                  <Label className="text-xs text-slate-500 font-medium">{tr("Quick CRM Shortcuts")}</Label>
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    {CRM_QUICK_SHORTCUTS.map((item) => (
-                      <button
-                        key={item.url}
-                        type="button"
-                        onClick={() => {
-                          setFormTitle(item.title);
-                          setFormUrl(item.url);
-                          setFormFolder(item.folder);
-                        }}
-                        className="text-[11px] px-2.5 py-1 bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 rounded-md border border-slate-200/60 transition-colors"
-                      >
-                        + {item.title}
-                      </button>
+                ) : (
+                  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                    {items.map((b) => (
+                      <BookmarkCard key={b._id} b={b} trash={tab === "trash"}
+                        onOpen={openUrl} onCopy={copyUrl} onFavorite={(x) => favMut.mutate(x)}
+                        onEdit={(x) => { setEditing(x); setFormOpen(true); }} onShare={setSharing}
+                        onDelete={(x) => setConfirm({ kind: "delete", item: x })}
+                        onRestore={(x) => restoreMut.mutate(x._id)} onPurge={(x) => setConfirm({ kind: "purge", item: x })} />
                     ))}
                   </div>
-                </div>
-              )}
+                )}
 
-              {/* Title */}
-              <div className="space-y-1.5">
-                <Label htmlFor="title" className="text-xs font-semibold text-slate-700">
-                  {tr("Bookmark Title")} <span className="text-red-500">*</span>
-                </Label>
-                <Input
-                  id="title"
-                  placeholder={tr("e.g. Invoices & Billing, GST Portal, Documentation")}
-                  value={formTitle}
-                  onChange={(e) => setFormTitle(e.target.value)}
-                  className="h-9 text-sm"
-                  required
-                />
-              </div>
-
-              {/* URL */}
-              <div className="space-y-1.5">
-                <Label htmlFor="url" className="text-xs font-semibold text-slate-700">
-                  {tr("Destination URL or Path")} <span className="text-red-500">*</span>
-                </Label>
-                <Input
-                  id="url"
-                  placeholder="e.g. /admin/invoices or https://services.gst.gov.in"
-                  value={formUrl}
-                  onChange={(e) => setFormUrl(e.target.value)}
-                  className="h-9 text-sm font-mono"
-                  required
-                />
-                <p className="text-[11px] text-slate-400">
-                  {tr("Internal CRM paths start with")} <code className="text-blue-600 font-semibold">/</code> {tr("(e.g. /admin/customers). External sites start with")} <code className="text-blue-600 font-semibold">https://</code>.
-                </p>
-              </div>
-
-              {/* Folder */}
-              <div className="space-y-1.5">
-                <Label htmlFor="folder" className="text-xs font-semibold text-slate-700">
-                  {tr("Folder / Category")}
-                </Label>
-                <Input
-                  id="folder"
-                  placeholder={tr("e.g. CRM Shortcuts, Finance, Work, External")}
-                  value={formFolder}
-                  onChange={(e) => setFormFolder(e.target.value)}
-                  className="h-9 text-sm"
-                />
-                <div className="flex items-center gap-1.5 flex-wrap pt-1">
-                  {existingFolders.slice(0, 4).map((f) => (
-                    <button
-                      key={f}
-                      type="button"
-                      onClick={() => setFormFolder(f)}
-                      className={`text-[10px] px-2 py-0.5 rounded border transition-colors ${
-                        formFolder === f
-                          ? "bg-blue-50 border-blue-300 text-blue-700 font-semibold"
-                          : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100"
-                      }`}
-                    >
-                      {f}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Private Toggle */}
-              <div className="flex items-center justify-between p-3 rounded-lg border border-slate-200/80 bg-slate-50/50">
-                <div className="space-y-0.5">
-                  <Label htmlFor="is_private" className="text-xs font-semibold text-slate-700 flex items-center gap-1.5 cursor-pointer">
-                    <Lock className="h-3.5 w-3.5 text-amber-600" />
-                    {tr("Personal Bookmark")}
-                  </Label>
-                  <p className="text-[11px] text-slate-500">
-                    {tr("When enabled, only you can see this bookmark.")}
-                  </p>
-                </div>
-                <Switch
-                  id="is_private"
-                  checked={formIsPrivate}
-                  onCheckedChange={setFormIsPrivate}
-                />
-              </div>
-
-              <DialogFooter className="pt-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={closeDialog}
-                >
-                  {tr("Cancel")}
-                </Button>
-                <Button
-                  type="submit"
-                  size="sm"
-                  className="bg-blue-600 hover:bg-blue-700 text-white font-semibold"
-                  disabled={createMutation.isPending || updateMutation.isPending}
-                >
-                  {createMutation.isPending || updateMutation.isPending
-                    ? "Saving..."
-                    : editingBookmark
-                    ? "Save Changes"
-                    : "Add Bookmark"}
-                </Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
+                {(list?.pages || 1) > 1 && (
+                  <div className="flex items-center justify-center gap-3 text-sm">
+                    <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>{tr("Previous")}</Button>
+                    <span>{tr("Page")} {page} / {list.pages} · {list.total} {tr("bookmarks")}</span>
+                    <Button size="sm" variant="outline" disabled={page >= list.pages} onClick={() => setPage(page + 1)}>{tr("Next")}</Button>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        </div>
       </div>
+
+      <BookmarkFormDialog open={formOpen} onOpenChange={(o) => { setFormOpen(o); if (!o) setEditing(null); }}
+        editing={editing} categories={categories} options={options} saving={saveMut.isPending} onSubmit={(p) => saveMut.mutate(p)} />
+      <ShareDialog bookmark={sharing} onClose={() => setSharing(null)} options={options} saving={shareMut.isPending}
+        onSubmit={(id, v) => shareMut.mutate({ id, v })} />
+
+      <AlertDialog open={!!confirm} onOpenChange={(o) => !o && setConfirm(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {confirm?.kind === "delete" ? tr("Move to Trash?") : confirm?.kind === "purge" ? tr("Delete forever?") : confirm?.kind === "all" ? tr("Move all bookmarks to Trash?") : tr("Delete category?")}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {confirm?.kind === "delete" && `"${confirm.item?.title}" ${tr("can be restored from Trash.")}`}
+              {confirm?.kind === "purge" && `"${confirm.item?.title}" ${tr("will be removed for good. This cannot be undone.")}`}
+              {confirm?.kind === "all" && tr("Every company bookmark goes to Trash. They can be restored from there.")}
+              {confirm?.kind === "category" && `"${confirm.cat?.name}": ${tr("bookmarks in it stay, without a category.")}`}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{tr("Cancel")}</AlertDialogCancel>
+            <AlertDialogAction className="bg-red-600 hover:bg-red-700" onClick={() => {
+              if (!confirm) return;
+              if (confirm.kind === "delete" && confirm.item) deleteMut.mutate(confirm.item._id);
+              if (confirm.kind === "purge" && confirm.item) purgeMut.mutate(confirm.item._id);
+              if (confirm.kind === "all") deleteAllMut.mutate();
+              if (confirm.kind === "category" && confirm.cat) catDelete.mutate(confirm.cat._id);
+              setConfirm(null);
+            }}>
+              {confirm?.kind === "delete" ? tr("Move to Trash") : tr("Delete")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </DashboardLayout>
   );
 }
