@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { LeadDetailDialog } from "@/components/leads/LeadDetailDialog";
 import { WhatsAppQuickChat } from "@/components/shared/WhatsAppQuickChat";
 import { useOpenCreateModal } from "@/hooks/useOpenCreateModal";
-import { Plus, Search, ChevronDown, MoreHorizontal, Filter, Mail, User, Building2, Calendar, Tag as TagIcon, X, Trash2, Users, Edit, Eye, UserCheck, AlertTriangle, AlertOctagon, KanbanSquare, List, StickyNote, SlidersHorizontal, MessageCircle, Bell } from "lucide-react";
+import { Plus, Search, ChevronDown, MoreHorizontal, Mail, User, Building2, Calendar, Tag as TagIcon, X, Trash2, Users, Edit, Eye, UserCheck, AlertTriangle, AlertOctagon, KanbanSquare, List, StickyNote, SlidersHorizontal, MessageCircle, Bell } from "lucide-react";
 import { ConvertLeadDialog } from "@/components/leads/ConvertLeadDialog";
 import { LeadsOverview } from "@/components/leads/LeadsOverview";
 import { MarketingSpendDialog } from "@/components/leads/MarketingSpendDialog";
@@ -77,18 +77,9 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmp
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 import { tr } from "@/lib/i18nText";
+import { DateFilter } from "@/components/ui/date-filter";
+import { ALL_DATES, dateFilterParams, inDateFilter, type DateFilterValue } from "@/lib/dateRange";
 import { RuleFilter, useRuleFilter, ruleFilterParams, type FilterField } from "@/components/ui/rule-filter";
-
-const DATE_FILTER_OPTIONS = [
-  { value: "all", label: "All Time" },
-  { value: "today", label: "Today" },
-  { value: "yesterday", label: "Yesterday" },
-  { value: "this_week", label: "This Week" },
-  { value: "this_month", label: "This Month" },
-  { value: "last_7_days", label: "Last 7 Days" },
-  { value: "last_30_days", label: "Last 30 Days" },
-  { value: "custom", label: "Custom Range" },
-];
 
 // Import popup columns = sample-file headers; processLeadRows reads these keys.
 const LEAD_IMPORT_COLUMNS: ImportColumn[] = [
@@ -127,9 +118,7 @@ const Leads = () => {
   }, [search]);
   const [statusFilter, setStatusFilter] = useState("all");
   const [metaFormFilter, setMetaFormFilter] = useState("all");
-  const [dateFilter, setDateFilter] = useState("all");
-  const [customDateFrom, setCustomDateFrom] = useState("");
-  const [customDateTo, setCustomDateTo] = useState("");
+  const [dateFilter, setDateFilter] = useState<DateFilterValue>(ALL_DATES); // by created date
   const [itemsPerPage, setItemsPerPage] = useState<number | "all">(() => defaultPageSize(25));
   const [currentPage, setCurrentPage] = useState(1);
   const [sourceFilter, setSourceFilter] = useState("all");
@@ -201,7 +190,7 @@ const Leads = () => {
   const [ruleFilter, setRuleFilter] = useRuleFilter("leads");
   useEffect(() => {
     setCurrentPage(1);
-  }, [debouncedSearch, statusFilter, metaFormFilter, dateFilter, customDateFrom, customDateTo, sourceFilter, assignedFilter, debouncedCampaign, whatsappOnly, duplicateOnly, convertedFilter, reminderFilter, ruleFilter, tableSort.key, tableSort.dir]);
+  }, [debouncedSearch, statusFilter, metaFormFilter, dateFilter, sourceFilter, assignedFilter, debouncedCampaign, whatsappOnly, duplicateOnly, convertedFilter, reminderFilter, ruleFilter, tableSort.key, tableSort.dir]);
   const [selectedLeads, setSelectedLeads] = useState<string[]>([]);
   const [viewItem, setViewItem] = useState(null);
   const [editItem, setEditItem] = useState(null);
@@ -259,54 +248,11 @@ const Leads = () => {
     followup_date: ""
   });
 
-  // Resolves the symbolic date-range filter into explicit boundaries using
-  // the BROWSER's local "now" (matching what this filter always compared
-  // against), so the server just does a plain range query instead of
-  // re-deriving "today" in its own timezone.
-  const resolveDateRange = (): { from?: Date; to?: Date } => {
-    if (dateFilter === "all") return {};
-    const now = new Date();
-    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    switch (dateFilter) {
-      case "today":
-        return { from: startOfToday };
-      case "yesterday": {
-        const start = new Date(startOfToday);
-        start.setDate(start.getDate() - 1);
-        return { from: start, to: new Date(startOfToday.getTime() - 1) };
-      }
-      case "this_week": {
-        const start = new Date(startOfToday);
-        start.setDate(start.getDate() - start.getDay());
-        return { from: start };
-      }
-      case "this_month":
-        return { from: new Date(now.getFullYear(), now.getMonth(), 1) };
-      case "last_7_days": {
-        const start = new Date(startOfToday);
-        start.setDate(start.getDate() - 6);
-        return { from: start };
-      }
-      case "last_30_days": {
-        const start = new Date(startOfToday);
-        start.setDate(start.getDate() - 29);
-        return { from: start };
-      }
-      case "custom":
-        return {
-          from: customDateFrom ? new Date(`${customDateFrom}T00:00:00`) : undefined,
-          to: customDateTo ? new Date(`${customDateTo}T23:59:59.999`) : undefined,
-        };
-      default:
-        return {};
-    }
-  };
-
   interface LeadsPage { rows: any[]; total: number; pages: number; statusCounts: Record<string, number>; campaigns: string[] }
   const uniqueCampaigns = (rows: any[]): string[] =>
     Array.from(new Set(rows.map((l: any) => String(l.campaign || "").trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b));
   const { data: leadsResult, isLoading } = useQuery<LeadsPage>({
-    queryKey: ["leads", itemsPerPage, currentPage, debouncedSearch, statusFilter, metaFormFilter, dateFilter, customDateFrom, customDateTo, sourceFilter, assignedFilter, debouncedCampaign, whatsappOnly, duplicateOnly, convertedFilter, reminderFilter, ruleFilter, tableSort.key, tableSort.dir],
+    queryKey: ["leads", itemsPerPage, currentPage, debouncedSearch, statusFilter, metaFormFilter, dateFilter, sourceFilter, assignedFilter, debouncedCampaign, whatsappOnly, duplicateOnly, convertedFilter, reminderFilter, ruleFilter, tableSort.key, tableSort.dir],
     queryFn: async () => {
       if (itemsPerPage === "all") {
         const response = await leadService.getAll({ insights: "1", ...ruleFilterParams(ruleFilter) });
@@ -321,15 +267,13 @@ const Leads = () => {
         return { rows, total: rows.length, pages: 1, statusCounts, campaigns: uniqueCampaigns(rows) };
       }
 
-      const range = resolveDateRange();
       const res: any = await leadService.getAll({
         page: currentPage,
         limit: itemsPerPage,
         search: debouncedSearch || undefined,
         status: statusFilter !== "all" ? statusFilter : undefined,
         metaForm: metaFormFilter !== "all" ? metaFormFilter : undefined,
-        dateFrom: range.from?.toISOString(),
-        dateTo: range.to?.toISOString(),
+        ...dateFilterParams(dateFilter),
         source: sourceFilter !== "all" ? sourceFilter : undefined,
         assigned: assignedFilter !== "all" ? assignedFilter : undefined,
         campaign: debouncedCampaign || undefined,
@@ -994,52 +938,6 @@ const Leads = () => {
     return Array.from(forms.entries()).map(([id, name]) => ({ id, name }));
   }, [metaIntegrationData, leads]);
 
-  // "custom" compares against local-day boundaries so the picked from/to
-  // dates are inclusive regardless of what time of day the lead was created.
-  const matchesDateFilter = (createdAt: string) => {
-    if (dateFilter === "all") return true;
-    if (!createdAt) return false;
-    const d = new Date(createdAt);
-    if (isNaN(d.getTime())) return false;
-
-    const now = new Date();
-    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-
-    switch (dateFilter) {
-      case "today":
-        return d >= startOfToday;
-      case "yesterday": {
-        const start = new Date(startOfToday);
-        start.setDate(start.getDate() - 1);
-        return d >= start && d < startOfToday;
-      }
-      case "this_week": {
-        const start = new Date(startOfToday);
-        start.setDate(start.getDate() - start.getDay());
-        return d >= start;
-      }
-      case "this_month":
-        return d >= new Date(now.getFullYear(), now.getMonth(), 1);
-      case "last_7_days": {
-        const start = new Date(startOfToday);
-        start.setDate(start.getDate() - 6);
-        return d >= start;
-      }
-      case "last_30_days": {
-        const start = new Date(startOfToday);
-        start.setDate(start.getDate() - 29);
-        return d >= start;
-      }
-      case "custom": {
-        if (customDateFrom && d < new Date(`${customDateFrom}T00:00:00`)) return false;
-        if (customDateTo && d > new Date(`${customDateTo}T23:59:59.999`)) return false;
-        return true;
-      }
-      default:
-        return true;
-    }
-  };
-
   // Only needed in "all" mode: the server already applies this exact
   // search/status/metaForm/date filtering when paginated, so `leads` there
   // is already the correct (current-page) result.
@@ -1075,7 +973,7 @@ const Leads = () => {
                             dbName === filterVal ||
                             dbName.includes(filterVal);
         const matchMetaForm = metaFormFilter === "all" || l.meta_form_id === metaFormFilter;
-        const matchDate = matchesDateFilter(l.createdAt);
+        const matchDate = inDateFilter(l.createdAt, dateFilter);
 
         const lSourceId = typeof l.source === "object" ? l.source?._id : l.source;
         const lAssignedId = typeof l.assigned === "object" ? l.assigned?._id : l.assigned;
@@ -1146,7 +1044,7 @@ const Leads = () => {
     if (itemsPerPage !== "all") return leads;
     return sortLeadRows(filterLeadsClientSide(leads, debouncedSearch.toLowerCase()));
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [leads, debouncedSearch, statusFilter, metaFormFilter, dateFilter, customDateFrom, customDateTo, statuses, itemsPerPage, sourceFilter, assignedFilter, debouncedCampaign, whatsappOnly, duplicateOnly, convertedFilter, reminderFilter, tableSort.key, tableSort.dir, staff, sources, tableCustomFields]);
+  }, [leads, debouncedSearch, statusFilter, metaFormFilter, dateFilter, statuses, itemsPerPage, sourceFilter, assignedFilter, debouncedCampaign, whatsappOnly, duplicateOnly, convertedFilter, reminderFilter, tableSort.key, tableSort.dir, staff, sources, tableCustomFields]);
 
   const paginated = filtered;
   const totalPages = itemsPerPage === "all" ? 1 : (leadsResult?.pages ?? 1);
@@ -2325,56 +2223,7 @@ const Leads = () => {
               </div>
 
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="icon"
-                      aria-label={tr("Filter leads by date")}
-                      className="h-11 w-11 shrink-0 bg-white border-slate-200 rounded-2xl"
-                    >
-                      <Filter className={cn("h-4 w-4", dateFilter !== "all" ? "text-primary" : "text-slate-400")} />
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent align="start" className="w-64 max-w-[calc(100vw-2rem)] rounded-2xl p-2 space-y-1">
-                    {DATE_FILTER_OPTIONS.map((opt) => (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        onClick={() => setDateFilter(opt.value)}
-                        className={cn(
-                          "w-full text-left rounded-xl px-3 py-2 text-xs font-bold transition-colors",
-                          dateFilter === opt.value ? "bg-primary/10 text-primary" : "text-slate-600 hover:bg-slate-50"
-                        )}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                    {dateFilter === "custom" && (
-                      <div className="space-y-2 mt-1 pt-2 border-t border-slate-100">
-                        <div className="space-y-1">
-                          <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400 ml-1">{tr("From")}</Label>
-                          <Input
-                            type="date"
-                            className="h-9 w-full text-xs"
-                            value={customDateFrom}
-                            onChange={(e) => setCustomDateFrom(e.target.value)}
-                          />
-                        </div>
-                        <div className="space-y-1">
-                          <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400 ml-1">{tr("To")}</Label>
-                          <Input
-                            type="date"
-                            className="h-9 w-full text-xs"
-                            value={customDateTo}
-                            onChange={(e) => setCustomDateTo(e.target.value)}
-                          />
-                        </div>
-                      </div>
-                    )}
-                  </PopoverContent>
-                </Popover>
+                <DateFilter value={dateFilter} onChange={setDateFilter} field="Created date" className="h-11 rounded-2xl border-slate-200 bg-white px-3" />
 
                 {convertedFilter !== "all" && (
                   <Badge

@@ -61,6 +61,8 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmp
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 import { tr } from "@/lib/i18nText";
+import { DateFilter } from "@/components/ui/date-filter";
+import { ALL_DATES, dateFilterParams, inDateFilter, type DateFilterValue } from "@/lib/dateRange";
 import { RuleFilter, useRuleFilter, ruleFilterParams, type FilterField } from "@/components/ui/rule-filter";
 import { customerService } from "@/api/services/customer.service";
 
@@ -101,6 +103,7 @@ const Projects = () => {
     return () => clearTimeout(t);
   }, [search]);
   const [activeStatus, setActiveStatus] = useState<number | "all">("all");
+  const [dateFilter, setDateFilter] = useState<DateFilterValue>(ALL_DATES); // by start date
   const [itemsPerPage, setItemsPerPage] = useState(() => defaultPageSize(25));
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedProjects, setSelectedProjects] = useState<string[]>([]);
@@ -173,7 +176,7 @@ const Projects = () => {
   // >= 999999) keeps the legacy full fetch, filtered client-side exactly as
   // this page always has — same split used on Invoices/Leads/Items.
   const { data: projectsResult, isLoading } = useQuery({
-    queryKey: ["projects", itemsPerPage, currentPage, debouncedSearch, activeStatus, ruleFilter, tableSort.key, tableSort.dir],
+    queryKey: ["projects", itemsPerPage, currentPage, debouncedSearch, activeStatus, dateFilter, ruleFilter, tableSort.key, tableSort.dir],
     queryFn: async () => {
       if (itemsPerPage >= 999999) {
         const rp = ruleFilterParams(ruleFilter);
@@ -190,7 +193,7 @@ const Projects = () => {
             (Array.isArray(p.tags) ? p.tags.join(" ") : (p.tags || "")).toLowerCase().includes(q) ||
             branchName.toLowerCase().includes(q);
           const matchesStatus = activeStatus === "all" || p.status === activeStatus;
-          return matchesSearch && matchesStatus;
+          return matchesSearch && matchesStatus && inDateFilter(p.start_date, dateFilter);
         });
         const aggMap = new Map<number, number>();
         rows.forEach((p: any) => aggMap.set(p.status, (aggMap.get(p.status) || 0) + 1));
@@ -203,6 +206,7 @@ const Projects = () => {
         limit: itemsPerPage,
         search: debouncedSearch || undefined,
         status: activeStatus !== "all" ? activeStatus : undefined,
+        ...dateFilterParams(dateFilter),
         ...ruleFilterParams(ruleFilter),
         sort: tableSort.key || undefined,
         dir: tableSort.key ? tableSort.dir : undefined,
@@ -247,7 +251,7 @@ const Projects = () => {
         (Array.isArray(p.tags) ? p.tags.join(" ") : (p.tags || "")).toLowerCase().includes(q) ||
         branchName.toLowerCase().includes(q);
       const matchesStatus = activeStatus === "all" || p.status === activeStatus;
-      return matchesSearch && matchesStatus;
+      return matchesSearch && matchesStatus && inDateFilter(p.start_date, dateFilter);
     }));
   };
 
@@ -497,6 +501,7 @@ const Projects = () => {
               </div>
 
               <div className="flex w-full items-center gap-2 sm:w-auto">
+                <DateFilter value={dateFilter} onChange={(v) => { setDateFilter(v); setCurrentPage(1); }} field="Start date" className="h-8" />
                 <RuleFilter moduleKey="projects" fields={projectFilterFields} value={ruleFilter} onChange={setRuleFilter} />
                 <div className="relative flex-1 sm:flex-none">
                   <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-muted-foreground" />

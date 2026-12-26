@@ -26,6 +26,8 @@ import {
   STICKY_ACTION_CELL, STICKY_ACTION_HEAD,
 } from "@/components/ui/table";
 import { tr } from "@/lib/i18nText";
+import { DateFilter } from "@/components/ui/date-filter";
+import { ALL_DATES, inDateFilter, type DateFilterValue } from "@/lib/dateRange";
 import { RuleFilter, useRuleFilter, ruleFilterParams, type FilterField } from "@/components/ui/rule-filter";
 
 export const CREDENTIAL_CATEGORIES: { value: string; label: string }[] = [
@@ -201,6 +203,7 @@ interface Props {
 export function CredentialsPanel({ clientId, projectId, embedded = false }: Props) {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
+  const [dateFilter, setDateFilter] = useState<DateFilterValue>(ALL_DATES); // Project > Credentials, by last update
   // Type / password age / link etc. live in the "Filter" button (rules run in the API).
   const filterKey = embedded ? "credentials-tab" : "credentials";
   const [ruleFilter, setRuleFilter] = useRuleFilter(filterKey);
@@ -317,9 +320,10 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
   const filtered = useMemo(() => {
     const s = search.trim().toLowerCase();
     return rows.filter((r) =>
+      inDateFilter(r.updatedAt, dateFilter) &&
       (!s || [r.title, r.username, r.url, r.host, r.client?.company, r.project?.name, r.card_last4].some((v) => (v || "").toLowerCase().includes(s))),
     );
-  }, [rows, search]);
+  }, [rows, search, dateFilter]);
 
   const size = pageSize === "All" ? Math.max(filtered.length, 1) : parseInt(pageSize, 10) || 25;
   const totalPages = Math.max(1, Math.ceil(filtered.length / size));
@@ -621,6 +625,7 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
           />
         </div>
+        {projectId && <DateFilter value={dateFilter} onChange={(v) => { setDateFilter(v); setPage(1); }} field="Last updated" />}
         <RuleFilter moduleKey={filterKey} fields={filterFields} value={ruleFilter} onChange={(v) => { setRuleFilter(v); setPage(1); }} />
         <Select value={pageSize} onValueChange={(v) => { setPageSize(v); setPage(1); }}>
           <SelectTrigger className="w-[80px] h-9" aria-label={tr("Rows per page")}><SelectValue /></SelectTrigger>

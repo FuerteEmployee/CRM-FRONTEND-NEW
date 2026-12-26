@@ -81,6 +81,8 @@ import { getLetterheadCompany, getLetterheadTitle, isLetterheadFormat } from "@/
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 import { tr } from "@/lib/i18nText";
+import { DateFilter } from "@/components/ui/date-filter";
+import { ALL_DATES, dateFilterParams, inDateFilter, type DateFilterValue } from "@/lib/dateRange";
 
 const INVOICE_IMPORT_COLUMNS: ImportColumn[] = [
   { key: "Voucher Number", sample: "INV-2201", core: true },
@@ -1258,6 +1260,7 @@ const Invoices = () => {
   };
   const [statusFilter, setStatusFilter] = useState(urlStatus);
   const [branchFilter, setBranchFilter] = useState("all");
+  const [dateFilter, setDateFilter] = useState<DateFilterValue>(ALL_DATES); // by invoice date
   const [itemsPerPage, setItemsPerPage] = useState(() => String(defaultPageSize(10)));
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedInvoice, setSelectedInvoice] = useState<any>(null);
@@ -1501,7 +1504,7 @@ const Invoices = () => {
   // filtered client-side exactly as this page always has.
   const { data: invoicesResult, isLoading } = useQuery<InvoicesPage>({
     // "All" mode sorts in the browser (below), so a sort change doesn't refetch it.
-    queryKey: ["invoices", itemsPerPage, currentPage, debouncedSearch, statusFilter, branchFilter, itemsPerPage === "All" ? null : tableSort.key, itemsPerPage === "All" ? null : tableSort.dir],
+    queryKey: ["invoices", itemsPerPage, currentPage, debouncedSearch, statusFilter, branchFilter, dateFilter, itemsPerPage === "All" ? null : tableSort.key, itemsPerPage === "All" ? null : tableSort.dir],
     queryFn: async () => {
       if (itemsPerPage === "All") {
         const response = await salesService.getInvoices();
@@ -1526,7 +1529,7 @@ const Invoices = () => {
           const matchSearch = invoiceMatchesSearch(i, q);
           const matchStatus = matchesStatusFilter(i.status, statusFilter);
           const matchBranch = branchFilter === "all" || getInvoiceBranchName(i) === branchFilter;
-          return matchSearch && matchStatus && matchBranch;
+          return matchSearch && matchStatus && matchBranch && inDateFilter(i.date, dateFilter);
         });
         return { rows: rowsFiltered, total: rowsFiltered.length, pages: 1, statusAgg };
       }
@@ -1537,6 +1540,7 @@ const Invoices = () => {
         search: debouncedSearch || undefined,
         status: statusFilter !== "all" ? statusFilter : undefined,
         branch: branchFilter !== "all" ? branchFilter : undefined,
+        ...dateFilterParams(dateFilter),
         sort: tableSort.key || undefined,
         dir: tableSort.key ? tableSort.dir : undefined,
       });
@@ -1661,7 +1665,7 @@ const Invoices = () => {
       const matchSearch = invoiceMatchesSearch(i, q);
       const matchStatus = matchesStatusFilter(i.status, statusFilter);
       const matchBranch = branchFilter === "all" || getInvoiceBranchName(i) === branchFilter;
-      return matchSearch && matchStatus && matchBranch;
+      return matchSearch && matchStatus && matchBranch && inDateFilter(i.date, dateFilter);
     }));
   };
 
@@ -1844,14 +1848,17 @@ const Invoices = () => {
               </Select>
             )}
           </div>
-          <div className="relative w-full md:w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-            <Input
-              placeholder={tr("Search invoices...")}
-              className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
-              value={search}
-              onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
-            />
+          <div className="flex w-full items-center gap-2 md:w-auto">
+            <DateFilter value={dateFilter} onChange={(v) => { setDateFilter(v); setCurrentPage(1); }} field="Invoice date" />
+            <div className="relative min-w-0 flex-1 md:w-64 md:flex-none">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+              <Input
+                placeholder={tr("Search invoices...")}
+                className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
+                value={search}
+                onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
+              />
+            </div>
           </div>
         </div>
 
