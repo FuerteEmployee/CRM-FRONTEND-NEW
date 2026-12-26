@@ -35,6 +35,28 @@ export const socialService = {
   getEmployeeActivities: (employeeId, params) =>
     apiClient.get(`/social/activities/employee/${employeeId}${qs(params)}`),
 
+  // Comments inbox actions
+  replyToComment: (id, text) => apiClient.post(`/social/comments/${id}/reply`, { text }),
+  assignComment: (id, staffId) => apiClient.post(`/social/comments/${id}/assign`, { staffId }),
+  setCommentStatus: (id, replyStatus) => apiClient.post(`/social/comments/${id}/status`, { replyStatus }),
+  hideComment: (id, hidden) => apiClient.post(`/social/comments/${id}/hide`, { hidden }),
+  deleteComment: (id) => apiClient.delete(`/social/comments/${id}`),
+
+  // Posts written in the CRM
+  getPublishMeta: () => apiClient.get("/social/publish/meta"),
+  updatePublishSettings: (payload) => apiClient.put("/social/publish/settings", payload),
+  uploadPublishMedia: (file) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    return apiClient.post("/social/publish/media", fd);
+  },
+  getPublishPosts: (params) => apiClient.get(`/social/publish${qs(params)}`),
+  getPublishPost: (id) => apiClient.get(`/social/publish/${id}`),
+  createPublishPost: (payload) => apiClient.post("/social/publish", payload),
+  updatePublishPost: (id, payload) => apiClient.put(`/social/publish/${id}`, payload),
+  deletePublishPost: (id) => apiClient.delete(`/social/publish/${id}`),
+  publishPostAction: (id, action, payload = {}) => apiClient.post(`/social/publish/${id}/${action}`, payload),
+
   getSyncStatus: (params) => apiClient.get(`/social/sync/status${qs(params)}`),
   triggerManualSync: (payload = {}) => apiClient.post("/social/sync/manual", payload),
 };

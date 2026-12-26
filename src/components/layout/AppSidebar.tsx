@@ -586,8 +586,9 @@ export function AppSidebar() {
   const socialMediaNav = [
     { _id: "social-overview", title: "Social Overview", url: "/admin/social/overview", icon: "Activity", permission: "Social Media" },
     ...(isAdmin ? [{ _id: "social-accounts", title: "Connected Accounts", url: "/admin/social/accounts", icon: "Link", permission: "Social Media" }] : []),
+    { _id: "social-publishing", title: "Publishing", url: "/admin/social/publishing", icon: "Send", permission: "Social Media" },
     { _id: "social-posts", title: "Posts Monitor", url: "/admin/social/posts", icon: "FileText", permission: "Social Media" },
-    { _id: "social-comments", title: "Comments Monitor", url: "/admin/social/comments", icon: "MessageSquare", permission: "Social Media" },
+    { _id: "social-comments", title: "Comments", url: "/admin/social/comments", icon: "MessageSquare", permission: "Social Media" },
     { _id: "social-analytics", title: "Analytics", url: "/admin/social/analytics", icon: "BarChart3", permission: "Social Media" },
     ...(isAdmin ? [
       { _id: "social-emp-act", title: "Employee Activities", url: "/admin/social/employee-activities", icon: "Users", permission: "Social Media" },

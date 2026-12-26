@@ -34,13 +34,35 @@ const ACTION_OPTIONS = [
   { value: "analytics_synced", label: "Analytics Synced" },
   { value: "token_expired", label: "Token Expired" },
   { value: "api_error", label: "API Error" },
+  { value: "post_created", label: "Post Created" },
+  { value: "post_updated", label: "Post Edited" },
+  { value: "post_deleted", label: "Post Deleted" },
+  { value: "post_submitted", label: "Submitted for Approval" },
+  { value: "post_approved", label: "Post Approved" },
+  { value: "post_rejected", label: "Post Rejected" },
+  { value: "post_scheduled", label: "Post Scheduled" },
+  { value: "post_unscheduled", label: "Schedule Removed" },
+  { value: "post_published", label: "Post Published" },
+  { value: "post_publish_failed", label: "Publish Failed" },
+  { value: "media_uploaded", label: "Media Uploaded" },
+  { value: "comment_replied", label: "Comment Replied" },
+  { value: "comment_assigned", label: "Comment Assigned" },
+  { value: "comment_status_changed", label: "Comment Status" },
+  { value: "comment_hidden", label: "Comment Hidden" },
+  { value: "comment_unhidden", label: "Comment Unhidden" },
+  { value: "comment_deleted", label: "Comment Deleted" },
+  { value: "approval_setting_changed", label: "Approval Setting" },
 ];
 
 const ACTION_LABELS: Record<string, string> = Object.fromEntries(ACTION_OPTIONS.map((o) => [o.value, o.label]));
 
 const actionTone = (action: string) => {
-  if (action === "api_error" || action === "token_expired" || action === "account_disconnected")
+  if (action === "api_error" || action === "token_expired" || action === "account_disconnected" || action === "post_publish_failed" || action === "comment_deleted" || action === "post_rejected")
     return "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-300";
+  if (action === "post_published" || action === "post_approved" || action === "comment_replied")
+    return "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300";
+  if (action.startsWith("post_") || action.startsWith("comment_"))
+    return "bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/40 dark:text-violet-300";
   if (action.startsWith("account_")) return "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300";
   if (action.endsWith("_detected") || action.endsWith("_synced") || action === "manual_sync")
     return "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/40 dark:text-sky-300";
@@ -176,6 +198,7 @@ export function SocialActivityTable({
                     <th className="p-3 font-medium">{tr("Action")}</th>
                     <th className="p-3 font-medium">{tr("Platform")}</th>
                     <th className="p-3 font-medium">{tr("Source")}</th>
+                    <th className="p-3 font-medium">{tr("Result")}</th>
                     <th className="p-3 font-medium">{tr("Description")}</th>
                   </tr>
                 </thead>
@@ -199,6 +222,15 @@ export function SocialActivityTable({
                         )}
                       </td>
                       <td className="p-3 text-xs text-muted-foreground">{a.source}</td>
+                      <td className="p-3">
+                        {a.result === "failed" ? (
+                          <Badge variant="outline" className="border-red-200 bg-red-50 text-[11px] text-red-700 dark:bg-red-950/40 dark:text-red-300" title={a.errorMessage || ""}>
+                            {tr("Failed")}
+                          </Badge>
+                        ) : (
+                          <span className="text-[11px] text-emerald-600">{tr("Success")}</span>
+                        )}
+                      </td>
                       <td className="p-3 text-xs">{a.description}</td>
                     </tr>
                   ))}

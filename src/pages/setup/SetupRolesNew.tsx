@@ -177,7 +177,8 @@ const FEATURES_CONFIG = [
   },
   { name: "Goals", caps: ["View(Global)", "Create", "Edit", "Delete"] },
   { name: "WhatsApp", caps: ["View(Global)", "Create", "Edit", "Delete"] },
-  { name: "Social Media", caps: ["View(Global)", "Edit"] },
+  // Edit = run syncs. Create / Publish / Approve / Reply: posting from the CRM.
+  { name: "Social Media", caps: ["View(Global)", "Edit", "Create", "Publish", "Approve", "Reply"] },
   { name: "AI Camera Tracking", caps: ["View(Global)", "Create", "Edit", "Delete"] },
   { name: "Marketing Spend", caps: ["View(Global)", "Create", "Edit", "Delete"] },
   { name: "Announcements", caps: ["View(Global)", "Create", "Edit", "Delete"] },

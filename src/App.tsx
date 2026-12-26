@@ -73,6 +73,7 @@ import CameraTracking from "./pages/camera/CameraTracking";
 import SocialAccounts from "./pages/social/SocialAccounts";
 import SocialPosts from "./pages/social/SocialPosts";
 import SocialComments from "./pages/social/SocialComments";
+import SocialPublishing from "./pages/social/SocialPublishing";
 import SocialAnalytics from "./pages/social/SocialAnalytics";
 import SocialEmployeeActivities from "./pages/social/SocialEmployeeActivities";
 import SocialActivityHistory from "./pages/social/SocialActivityHistory";
@@ -333,6 +334,7 @@ const renderCommonRoutes = (Wrapper: React.FC<{ children: React.ReactNode }>) =>
     <Route path="social/accounts" element={<Wrapper><SocialAccounts /></Wrapper>} />
     <Route path="social/posts" element={<Wrapper><SocialPosts /></Wrapper>} />
     <Route path="social/comments" element={<Wrapper><SocialComments /></Wrapper>} />
+    <Route path="social/publishing" element={<Wrapper><SocialPublishing /></Wrapper>} />
     <Route path="social/analytics" element={<Wrapper><SocialAnalytics /></Wrapper>} />
     <Route path="social/employee-activities" element={<Wrapper><SocialEmployeeActivities /></Wrapper>} />
     <Route path="social/activity-history" element={<Wrapper><SocialActivityHistory /></Wrapper>} />
