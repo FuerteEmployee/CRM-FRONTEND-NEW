@@ -26,6 +26,7 @@ vi.mock("@/api/services/bookmark.service", () => ({
     createBookmark: vi.fn(), updateBookmark: vi.fn(), share: vi.fn(), favorite: vi.fn(),
     deleteBookmark: vi.fn(), restore: vi.fn(), purge: vi.fn(), deleteAllBookmarks: vi.fn(),
     createCategory: vi.fn(), updateCategory: vi.fn(), deleteCategory: vi.fn(),
+    extPairCode: vi.fn(), extDevices: vi.fn(), extRevoke: vi.fn(),
   },
 }));
 const svc = bookmarkService as unknown as Record<string, ReturnType<typeof vi.fn>>;
@@ -64,6 +65,9 @@ beforeEach(() => {
   svc.deleteBookmark.mockResolvedValue({});
   svc.restore.mockResolvedValue({});
   svc.purge.mockResolvedValue({});
+  svc.extDevices.mockResolvedValue([{ _id: "d1", name: "Chrome on Windows", last_seen_at: "2026-12-26T10:00:00Z" }]);
+  svc.extPairCode.mockResolvedValue({ code: "ABCD-2345", expires_at: new Date(Date.now() + 600000).toISOString() });
+  svc.extRevoke.mockResolvedValue({});
 });
 afterEach(cleanup);
 
@@ -214,5 +218,22 @@ describe("Universal Bookmarks page", () => {
     svc.list.mockRejectedValue(new Error("down"));
     renderPage();
     expect(await screen.findByText("Could not load bookmarks.")).toBeInTheDocument();
+  });
+
+  test("Connect extension: download link, connect key the extension can read, disconnect a browser", async () => {
+    renderPage();
+    fireEvent.click(await screen.findByRole("button", { name: /Connect extension/ }));
+    const dlg = await screen.findByRole("dialog");
+    expect(within(dlg).getByRole("link", { name: /Download extension/ })).toHaveAttribute("href", "/downloads/fuerte-crm-save-to-crm.zip");
+    expect(await within(dlg).findByText("Chrome on Windows")).toBeInTheDocument();
+    fireEvent.click(within(dlg).getByRole("button", { name: /Make connect key/ }));
+    const key = (await within(dlg).findByTestId("connect-key")).textContent || "";
+    const { parseConnectKey } = await import("../../bookmark-extension/lib.js");
+    const parsed = parseConnectKey(key);
+    expect(parsed.code).toBe("ABCD-2345");
+    expect(parsed.apiBase).toMatch(/\/api$/);
+    expect(parsed.webBase).toBe(window.location.origin);
+    fireEvent.click(within(dlg).getByRole("button", { name: /Disconnect/ }));
+    await waitFor(() => expect(svc.extRevoke).toHaveBeenCalledWith("d1"));
   });
 });

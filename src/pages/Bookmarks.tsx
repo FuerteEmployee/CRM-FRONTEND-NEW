@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import {
   Bookmark as BookmarkIcon, Plus, Search, Star, User, Users, Building2, Clock, Trash2, UserCheck,
-  FolderTree, History, Layers, X,
+  FolderTree, History, Layers, X, Chrome,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { usePermissionContext } from "@/context/PermissionContext";
@@ -20,6 +20,7 @@ import { bookmarkService } from "@/api/services/bookmark.service";
 import { BookmarkCard } from "@/components/bookmarks/BookmarkCard";
 import { BookmarkFormDialog, ShareDialog, SharingValue, selectCls } from "@/components/bookmarks/BookmarkDialogs";
 import { AuditPanel, CategoriesPanel } from "@/components/bookmarks/BookmarkPanels";
+import { ExtensionDialog } from "@/components/bookmarks/ExtensionDialog";
 import { BookmarkCategory, BookmarkItem, BookmarkOptions, BookmarkView } from "@/components/bookmarks/types";
 
 type Tab = BookmarkView | "categories" | "history";
@@ -59,6 +60,7 @@ export default function Bookmarks() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<BookmarkItem | null>(null);
   const [sharing, setSharing] = useState<BookmarkItem | null>(null);
+  const [extOpen, setExtOpen] = useState(false);
   const [confirm, setConfirm] = useState<null | { kind: "delete" | "purge" | "all" | "category"; item?: BookmarkItem; cat?: BookmarkCategory }>(null);
 
   const setTab = (t: Tab) => {
@@ -174,7 +176,8 @@ export default function Bookmarks() {
               <p className="text-xs text-slate-500">{tr("Save websites for yourself, your team or the whole company.")}</p>
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2 flex-wrap">
+            <Button variant="outline" className="gap-1.5" onClick={() => setExtOpen(true)}><Chrome className="h-4 w-4" />{tr("Connect extension")}</Button>
             {admin && (stats?.all || 0) > 0 && (
               <Button variant="outline" className="text-red-600" onClick={() => setConfirm({ kind: "all" })}>{tr("Delete all")}</Button>
             )}
@@ -312,6 +315,7 @@ export default function Bookmarks() {
 
       <BookmarkFormDialog open={formOpen} onOpenChange={(o) => { setFormOpen(o); if (!o) setEditing(null); }}
         editing={editing} categories={categories} options={options} saving={saveMut.isPending} onSubmit={(p) => saveMut.mutate(p)} />
+      <ExtensionDialog open={extOpen} onOpenChange={setExtOpen} isAdmin={admin} />
       <ShareDialog bookmark={sharing} onClose={() => setSharing(null)} options={options} saving={shareMut.isPending}
         onSubmit={(id, v) => shareMut.mutate({ id, v })} />
 

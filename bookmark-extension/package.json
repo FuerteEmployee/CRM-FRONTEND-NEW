@@ -1,0 +1,8 @@
+{
+  "name": "fuerte-crm-save-to-crm",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

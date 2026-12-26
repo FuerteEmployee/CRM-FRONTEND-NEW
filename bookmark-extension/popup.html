@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Save to CRM</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">🔖 Save to CRM</div>
+    <div id="status" class="status off">Not connected</div>
+  </header>
+
+  <div id="msg" class="msg hidden" role="status"></div>
+
+  <!-- Not connected -->
+  <section id="connect" class="hidden">
+    <p class="hint">In the CRM open <b>Universal Bookmarks</b> → <b>Connect extension</b>, copy the connect key and paste it here. The key works once, for 10 minutes.</p>
+    <textarea id="key" rows="3" placeholder="FCBM1.…" spellcheck="false"></textarea>
+    <button id="connectBtn" class="primary">Connect</button>
+    <p class="small">Your CRM password is never stored in this extension.</p>
+  </section>
+
+  <!-- Connected -->
+  <section id="main" class="hidden">
+    <div class="who"><span id="whoName"></span><span id="whoCompany" class="muted"></span></div>
+
+    <div id="unsavable" class="note hidden">This page cannot be saved (only normal http/https websites).</div>
+
+    <form id="form" class="hidden" autocomplete="off">
+      <div class="page">
+        <img id="fav" alt="" />
+        <div class="pageText">
+          <input id="title" maxlength="300" aria-label="Title" />
+          <div id="url" class="url"></div>
+        </div>
+      </div>
+
+      <div id="already" class="note warn hidden">You have already saved this page. <a href="#" id="openSaved">Open in CRM</a></div>
+
+      <div class="row">
+        <label>Category
+          <select id="category"><option value="">No category</option></select>
+        </label>
+        <label>Who can see it
+          <select id="visibility">
+            <option value="private">Private (only me)</option>
+            <option value="team">Team (my department)</option>
+            <option value="company">Company (everyone)</option>
+          </select>
+        </label>
+      </div>
+      <div id="deptBox" class="depts hidden"></div>
+      <label>Tags <input id="tags" placeholder="comma, separated" /></label>
+      <label>Notes <textarea id="notes" rows="2" maxlength="5000"></textarea></label>
+      <button id="saveBtn" type="submit" class="primary">Save Bookmark</button>
+    </form>
+
+    <div class="actions">
+      <button id="openCrm" class="link">Open CRM</button>
+      <button id="disconnect" class="link danger">Disconnect</button>
+    </div>
+
+    <h3>Recently saved</h3>
+    <ul id="recent"><li class="muted">…</li></ul>
+  </section>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

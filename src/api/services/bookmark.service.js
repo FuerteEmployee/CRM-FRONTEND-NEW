@@ -27,6 +27,11 @@ export const bookmarkService = {
   purge: async (id) => apiClient.delete(`/bookmarks/${id}/permanent`),
   deleteAllBookmarks: async () => apiClient.delete('/bookmarks'),
 
+  // Save to CRM Chrome extension
+  extPairCode: async () => apiClient.post('/bookmarks/ext/pair-code', {}),
+  extDevices: async (all) => apiClient.get(`/bookmarks/ext/devices${all ? '?all=1' : ''}`),
+  extRevoke: async (id) => apiClient.delete(`/bookmarks/ext/devices/${id}`),
+
   audit: async (params) => apiClient.get(`/bookmarks/audit${qs(params)}`),
 
   categories: async () => apiClient.get('/bookmarks/categories'),
