@@ -33,16 +33,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import {
   ChevronLeft,
   ChevronDown,
   Plus,
@@ -102,6 +92,8 @@ import { useCurrency } from "@/context/CurrencyContext";
 import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty } from "@/components/ui/table";
 import { formatHours } from "@/lib/duration";
 import { tr } from "@/lib/i18nText";
+import { TwoStepDeleteDialog } from "@/components/shared/TwoStepDeleteDialog";
+import { MemberList } from "@/components/shared/MemberAvatars";
 
 const statusConfig = [
   { id: 1, label: "Not Started", color: "bg-slate-100 text-slate-700 border-slate-200" },
@@ -548,6 +540,10 @@ export default function ProjectView() {
                     <p className="text-sm font-bold">{formatHM(totalLoggedHours)}</p>
                   </div>
                   <div className="col-span-2">
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1.5">{tr("Members")}</p>
+                    <MemberList members={project.team} />
+                  </div>
+                  <div className="col-span-2">
                     <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{tr("Description")}</p>
                     <RichTextContent value={project.description} className="text-sm text-muted-foreground" empty={<p className="text-sm text-muted-foreground">{tr("No description for this project")}</p>} />
                   </div>
@@ -742,26 +738,14 @@ export default function ProjectView() {
         </DialogContent>
       </Dialog>
 
-      {/* Delete Confirmation */}
-      <AlertDialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{tr("Delete this project?")}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {tr("This will permanently delete \"")}{project.name}{tr("\". This action cannot be undone.")}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{tr("Cancel")}</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              onClick={() => deleteMutation.mutate()}
-            >
-              {tr("Delete")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {/* Delete Confirmation: asks twice */}
+      <TwoStepDeleteDialog
+        open={showDeleteConfirm}
+        onOpenChange={setShowDeleteConfirm}
+        title="Delete this project?"
+        itemLabel={project.name}
+        onConfirm={() => deleteMutation.mutateAsync()}
+      />
     </DashboardLayout>
   );
 }

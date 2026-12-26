@@ -21,3 +21,19 @@ export const phone10Error = (value: unknown, required = true) => {
   if (!v) return required ? PHONE_REQUIRED_MESSAGE : "";
   return isValidPhone10(v) ? "" : PHONE_10_MESSAGE;
 };
+
+// Email: the app shows its own message under the field (forms use noValidate,
+// so Chrome's popup never covers links like "Forgot password?").
+export const EMAIL_REQUIRED_MESSAGE = "Email is required";
+export const EMAIL_INVALID_MESSAGE = "Please enter a valid email address";
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/** True when the value looks like name@domain.tld. */
+export const isValidEmail = (value: unknown) => EMAIL_RE.test(String(value ?? "").trim());
+
+/** Error text for an email field, or "" when fine. */
+export const emailError = (value: unknown, required = true) => {
+  const v = String(value ?? "").trim();
+  if (!v) return required ? EMAIL_REQUIRED_MESSAGE : "";
+  return isValidEmail(v) ? "" : EMAIL_INVALID_MESSAGE;
+};

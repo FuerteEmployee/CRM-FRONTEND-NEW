@@ -45,7 +45,8 @@ import {
   Maximize2,
   Pencil,
   ChevronDown,
-  Wallet
+  Wallet,
+  X
 } from "lucide-react";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { salesService } from "@/api/services/sales.service";
@@ -129,6 +130,15 @@ const statusCardConfig = [
 // the same buckets the server uses for the paginated list.
 const statusBucket = (raw: string) =>
   raw === "sent" || raw === "sent_later" ? "unpaid" : raw === "recorded" ? "paid" : (raw || "unpaid");
+
+// Status filter values the page understands (also read from ?status=).
+// "awaiting_payment" = every invoice with money still to come in, the same
+// set the backend's STATUS_BUCKETS.awaiting_payment returns.
+const INVOICE_STATUS_FILTERS = ["all", "unpaid", "paid", "partially_paid", "overdue", "cancelled", "draft", "awaiting_payment"];
+const AWAITING_BUCKETS = ["unpaid", "partially_paid", "overdue"];
+const matchesStatusFilter = (raw: string, filter: string) =>
+  filter === "all" ||
+  (filter === "awaiting_payment" ? AWAITING_BUCKETS.includes(statusBucket(raw)) : statusBucket(raw) === filter);
 
 const getStatus = (statusId: any) => {
   return statusMap[String(statusId)] ?? { label: "Unpaid", color: "bg-yellow-50 text-yellow-700 border-yellow-200" };
@@ -1238,13 +1248,35 @@ const Invoices = () => {
     const t = setTimeout(() => setDebouncedSearch(search.trim()), 350);
     return () => clearTimeout(t);
   }, [search]);
-  const [statusFilter, setStatusFilter] = useState("all");
+  // "Copy link" gives /admin/invoices?view=<id>: open that invoice's panel.
+  const [searchParams, setSearchParams] = useSearchParams();
+  // ?status=<filter> (e.g. awaiting_payment from the Dashboard card) sets the
+  // status filter, and the URL follows it, so refresh and Back keep it.
+  const urlStatus = () => {
+    const v = searchParams.get("status") || "all";
+    return INVOICE_STATUS_FILTERS.includes(v) ? v : "all";
+  };
+  const [statusFilter, setStatusFilter] = useState(urlStatus);
   const [branchFilter, setBranchFilter] = useState("all");
   const [itemsPerPage, setItemsPerPage] = useState(() => String(defaultPageSize(10)));
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedInvoice, setSelectedInvoice] = useState<any>(null);
-  // "Copy link" gives /admin/invoices?view=<id>: open that invoice's panel.
-  const [searchParams, setSearchParams] = useSearchParams();
+  useEffect(() => {
+    const fromUrl = urlStatus();
+    setStatusFilter((cur) => (cur === fromUrl ? cur : fromUrl));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
+  useEffect(() => {
+    if (urlStatus() === statusFilter) return;
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (statusFilter === "all") next.delete("status");
+      else next.set("status", statusFilter);
+      return next;
+    }, { replace: true });
+    setCurrentPage(1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [statusFilter]);
   const viewId = searchParams.get("view");
   // Save & Send on the create page lands here with ?view=<id>&send=1.
   const [autoEmailId, setAutoEmailId] = useState<string | null>(null);
@@ -1492,7 +1524,7 @@ const Invoices = () => {
         const q = debouncedSearch.toLowerCase();
         const rowsFiltered = rows.filter((i: any) => {
           const matchSearch = invoiceMatchesSearch(i, q);
-          const matchStatus = statusFilter === "all" || statusBucket(i.status) === statusFilter;
+          const matchStatus = matchesStatusFilter(i.status, statusFilter);
           const matchBranch = branchFilter === "all" || getInvoiceBranchName(i) === branchFilter;
           return matchSearch && matchStatus && matchBranch;
         });
@@ -1627,7 +1659,7 @@ const Invoices = () => {
     const q = debouncedSearch.toLowerCase();
     return sortInvoiceRows(rows.filter((i: any) => {
       const matchSearch = invoiceMatchesSearch(i, q);
-      const matchStatus = statusFilter === "all" || statusBucket(i.status) === statusFilter;
+      const matchStatus = matchesStatusFilter(i.status, statusFilter);
       const matchBranch = branchFilter === "all" || getInvoiceBranchName(i) === branchFilter;
       return matchSearch && matchStatus && matchBranch;
     }));
@@ -1663,6 +1695,17 @@ const Invoices = () => {
             </Button>
           )}
         </div>
+
+        {statusFilter === "awaiting_payment" && (
+          <div className="flex items-center gap-2" data-testid="awaiting-filter-chip">
+            <Badge variant="secondary" className="rounded-full gap-1.5 px-3 py-1 text-xs font-bold bg-primary/10 text-primary">
+              {tr("Awaiting payment: Unpaid, Partially Paid, Overdue")}
+              <button type="button" aria-label={tr("Clear filter")} onClick={() => setStatusFilter("all")} className="ml-1 rounded-full hover:bg-primary/20 p-0.5">
+                <X className="h-3 w-3" />
+              </button>
+            </Badge>
+          </div>
+        )}
 
         {/* Dynamic Status Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">

@@ -8,9 +8,13 @@ import { useSettings } from "@/context/SettingsContext";
 import { resolveImageUrl } from "@/lib/resolveImageUrl";
 import { APP_LANGUAGES, appLanguageFromSetting, applyAppLanguage, currentAppLanguage } from "@/lib/appLanguage";
 import { tr } from "@/lib/i18nText";
+import { cn } from "@/lib/utils";
+import { emailError } from "@/lib/validation";
+import { FieldError } from "@/components/ui/field-error";
 
 const ClientLogin = () => {
   const [email, setEmail] = useState("");
+  const [emailErr, setEmailErr] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
@@ -27,6 +31,12 @@ const ClientLogin = () => {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
+    const err = emailError(email);
+    setEmailErr(err);
+    if (err) {
+      document.getElementById("email")?.focus();
+      return;
+    }
     setIsLoading(true);
     
     // Mock login — store client session so root redirect knows who is logged in
@@ -92,7 +102,7 @@ const ClientLogin = () => {
           </div>
 
           <div className="bg-white rounded-xl shadow-[0_4px_20px_rgb(0,0,0,0.03)] border border-[#E2E8F0] p-6 md:p-8 transition-all">
-            <form onSubmit={handleLogin} className="space-y-5">
+            <form onSubmit={handleLogin} noValidate className="space-y-5">
               <div className="space-y-1.5">
                 <label className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] ml-0.5">{tr("Language")}</label>
                 <select
@@ -111,15 +121,18 @@ const ClientLogin = () => {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] ml-0.5">{tr("Email Address")}</label>
+                <label htmlFor="email" className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] ml-0.5">{tr("Email Address")}</label>
                 <Input
+                  id="email"
                   type="email"
                   placeholder="bhaveshfuerte@gmail.com"
-                  className="h-10 rounded-lg border-[#E2E8F0] px-3 text-sm focus:ring-2 focus:ring-[#2563EB]/5 focus:border-[#2563EB] transition-all"
+                  className={cn("h-10 rounded-lg border-[#E2E8F0] px-3 text-sm focus:ring-2 focus:ring-[#2563EB]/5 focus:border-[#2563EB] transition-all", emailErr && "border-destructive")}
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
+                  onChange={(e) => { setEmail(e.target.value); if (emailErr) setEmailErr(""); }}
+                  aria-invalid={!!emailErr}
+                  aria-describedby={emailErr ? "email-error" : undefined}
                 />
+                <FieldError id="email-error" message={emailErr} />
               </div>
 
               <div className="space-y-1.5 relative">
