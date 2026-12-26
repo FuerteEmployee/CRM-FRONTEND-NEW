@@ -1,12 +1,12 @@
-# Save to CRM (Chrome extension)
+# Fuerte Bookmarks (Chrome extension)
 
 Saves the website you are on to **Universal Bookmarks** in your company CRM.
 
 ## Install (once)
 1. In the CRM open **Universal Bookmarks → Connect extension → Download** and unzip the file.
 2. In Chrome open `chrome://extensions`, switch on **Developer mode** (top right).
-3. Click **Load unpacked** and choose the unzipped `fuerte-crm-save-to-crm` folder.
-4. Pin it: puzzle icon → pin **Save to CRM**.
+3. Click **Load unpacked** and choose the unzipped `fuerte-bookmarks` folder.
+4. Pin it: puzzle icon → pin **Fuerte Bookmarks**.
 
 ## Connect (once per browser)
 1. In the CRM: **Universal Bookmarks → Connect extension → Make connect key** → **Copy**.

@@ -8,7 +8,7 @@ test("connect key: server, code and CRM address", () => {
   const r = parseConnectKey(key({ a: "https://api.co.com/api", c: "abcd2345", w: "https://crm.co.com" }));
   assert.deepEqual(r, { apiBase: "https://api.co.com/api", code: "ABCD-2345", webBase: "https://crm.co.com" });
   assert.match(parseConnectKey("").error, /Paste/);
-  assert.match(parseConnectKey("FCRM1.xyz").error, /not a Save to CRM/);
+  assert.match(parseConnectKey("FCRM1.xyz").error, /not a Fuerte Bookmarks/);
   assert.match(parseConnectKey(KEY_PREFIX + "%%%").error, /not valid/);
   assert.match(parseConnectKey(key({ a: "http://evil.com/api", c: "ABCD2345" })).error, /server address/);
   assert.match(parseConnectKey(key({ a: "https://x.com", c: "ABC" })).error, /code/);

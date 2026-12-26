@@ -224,7 +224,7 @@ describe("Universal Bookmarks page", () => {
     renderPage();
     fireEvent.click(await screen.findByRole("button", { name: /Connect extension/ }));
     const dlg = await screen.findByRole("dialog");
-    expect(within(dlg).getByRole("link", { name: /Download extension/ })).toHaveAttribute("href", "/downloads/fuerte-crm-save-to-crm.zip");
+    expect(within(dlg).getByRole("link", { name: /Download extension/ })).toHaveAttribute("href", "/downloads/fuerte-bookmarks.zip");
     expect(await within(dlg).findByText("Chrome on Windows")).toBeInTheDocument();
     fireEvent.click(within(dlg).getByRole("button", { name: /Make connect key/ }));
     const key = (await within(dlg).findByTestId("connect-key")).textContent || "";

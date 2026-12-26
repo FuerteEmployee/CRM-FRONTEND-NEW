@@ -8,7 +8,7 @@ import { tr } from "@/lib/i18nText";
 import { bookmarkService } from "@/api/services/bookmark.service";
 import { apiBaseAbsolute } from "@/lib/browserConnectKey";
 
-export const SAVE_TO_CRM_ZIP = "/downloads/fuerte-crm-save-to-crm.zip";
+export const SAVE_TO_CRM_ZIP = "/downloads/fuerte-bookmarks.zip";
 
 const b64url = (s: string) =>
   btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -74,7 +74,7 @@ export function ExtensionDialog({ open, onOpenChange, isAdmin }: { open: boolean
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{tr("Save to CRM – Chrome extension")}</DialogTitle>
+          <DialogTitle>{tr("Fuerte Bookmarks – Chrome extension")}</DialogTitle>
           <DialogDescription>{tr("Save any website to these bookmarks straight from Chrome.")}</DialogDescription>
         </DialogHeader>
 

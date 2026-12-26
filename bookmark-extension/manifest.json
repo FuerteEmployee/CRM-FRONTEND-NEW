@@ -1,20 +1,20 @@
 {
   "manifest_version": 3,
-  "name": "Fuerte CRM – Save to CRM",
-  "short_name": "Save to CRM",
-  "version": "1.0.0",
+  "name": "Fuerte Bookmarks",
+  "short_name": "Fuerte Bookmarks",
+  "version": "1.0.1",
   "description": "Save the website you are on to your company CRM bookmarks (Universal Bookmarks) with notes, category and who can see it.",
   "permissions": ["activeTab", "storage"],
   "incognito": "not_allowed",
   "minimum_chrome_version": "116",
   "action": {
-    "default_title": "Save to CRM",
+    "default_title": "Fuerte Bookmarks",
     "default_popup": "popup.html"
   },
   "commands": {
     "_execute_action": {
       "suggested_key": { "default": "Alt+Shift+S" },
-      "description": "Open Save to CRM"
+      "description": "Open Fuerte Bookmarks"
     }
   }
 }

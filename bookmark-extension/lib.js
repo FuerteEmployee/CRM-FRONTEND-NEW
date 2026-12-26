@@ -1,7 +1,7 @@
-// Pure helpers for the "Save to CRM" extension (no chrome.* calls) — tested with `npm test`.
+// Pure helpers for the "Fuerte Bookmarks" extension (no chrome.* calls) — tested with `npm test`.
 
 export const KEY_PREFIX = "FCBM1.";
-export const VERSION = "1.0.0";
+export const VERSION = "1.0.1";
 
 const b64urlDecode = (str) => {
   const s = str.replace(/-/g, "+").replace(/_/g, "/");
@@ -23,7 +23,7 @@ export function cleanApiBase(raw) {
 export function parseConnectKey(raw) {
   const text = String(raw || "").trim();
   if (!text) return { error: "Paste the connect key from the CRM" };
-  if (!text.startsWith(KEY_PREFIX)) return { error: "This is not a Save to CRM connect key. Copy it from CRM > Universal Bookmarks > Connect extension." };
+  if (!text.startsWith(KEY_PREFIX)) return { error: "This is not a Fuerte Bookmarks connect key. Copy it from CRM > Universal Bookmarks > Connect extension." };
   let obj;
   try { obj = JSON.parse(b64urlDecode(text.slice(KEY_PREFIX.length))); } catch { return { error: "This connect key is not valid. Copy it again from the CRM." }; }
   const apiBase = cleanApiBase(obj.a);

@@ -1,10 +1,10 @@
-# Save to CRM extension – ગુજરાતી steps
+# Fuerte Bookmarks extension – ગુજરાતી steps
 
 ## 1. Install (એક જ વાર)
 1. CRM માં **Universal Bookmarks → Connect extension → Download** પર click કરો અને zip ને unzip કરો.
 2. Chrome માં `chrome://extensions` ખોલો, ઉપર જમણી બાજુ **Developer mode** ચાલુ કરો.
-3. **Load unpacked** પર click કરો અને unzip કરેલો `fuerte-crm-save-to-crm` folder પસંદ કરો.
-4. Puzzle (🧩) icon → **Save to CRM** ને pin કરો.
+3. **Load unpacked** પર click કરો અને unzip કરેલો `fuerte-bookmarks` folder પસંદ કરો.
+4. Puzzle (🧩) icon → **Fuerte Bookmarks** ને pin કરો.
 
 ## 2. Connect (દરેક browser માં એક જ વાર)
 1. CRM માં **Universal Bookmarks → Connect extension → Make connect key → Copy** કરો.
