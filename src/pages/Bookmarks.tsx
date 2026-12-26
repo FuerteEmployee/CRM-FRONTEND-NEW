@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { usePermissionContext } from "@/context/PermissionContext";
+import { useNotificationContext } from "@/context/NotificationContext";
 import { tr } from "@/lib/i18nText";
 import { bookmarkService } from "@/api/services/bookmark.service";
 import { BookmarkCard } from "@/components/bookmarks/BookmarkCard";
@@ -50,6 +51,7 @@ export default function Bookmarks() {
   const { toast } = useToast();
   const qc = useQueryClient();
   const { isAdmin } = usePermissionContext();
+  const { socket } = useNotificationContext();
 
   const initial = params.get("view") || "all";
   const [tab, setTabState] = useState<Tab>((ALL_TABS.includes(initial) ? initial : "all") as Tab);
@@ -87,6 +89,7 @@ export default function Bookmarks() {
     queryFn: () => bookmarkService.list(listParams),
     enabled: isList,
     placeholderData: (prev: any) => prev,
+    refetchOnWindowFocus: true,
   });
   const items: BookmarkItem[] = list?.items || [];
   const admin = Boolean(isAdmin || options?.is_admin);
@@ -96,6 +99,28 @@ export default function Bookmarks() {
     qc.invalidateQueries({ queryKey: ["bookmark-stats"] });
     qc.invalidateQueries({ queryKey: ["bookmark-categories"] });
   };
+  // Live: someone in the company added / changed / deleted a bookmark (or the
+  // Chrome extension saved one) → reload what this person may see. Several
+  // changes close together cause one reload.
+  useEffect(() => {
+    if (!socket) return;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const onChange = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        qc.invalidateQueries({ queryKey: ["bookmarks"] });
+        qc.invalidateQueries({ queryKey: ["bookmark-stats"] });
+        qc.invalidateQueries({ queryKey: ["bookmark-categories"] });
+        qc.invalidateQueries({ queryKey: ["bookmark-audit"] });
+      }, 400);
+    };
+    socket.on("bookmarks:changed", onChange);
+    return () => {
+      socket.off("bookmarks:changed", onChange);
+      if (timer) clearTimeout(timer);
+    };
+  }, [socket, qc]);
+
   const done = (title: string) => () => { refresh(); toast({ title }); };
   const failed = (title: string) => (e: any) => toast({ title, description: errMsg(e), variant: "destructive" });
 

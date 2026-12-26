@@ -20,6 +20,13 @@ let mockIsAdmin = false;
 vi.mock("@/context/PermissionContext", () => ({
   usePermissionContext: () => ({ user: { _id: "me" }, isAdmin: mockIsAdmin, can: () => true, canView: () => true }),
 }));
+// Fake live socket: tests fire "bookmarks:changed" by hand.
+const socketHandlers: Record<string, ((p?: unknown) => void)[]> = {};
+const fakeSocket = {
+  on: (e: string, fn: (p?: unknown) => void) => { (socketHandlers[e] ||= []).push(fn); },
+  off: (e: string, fn: (p?: unknown) => void) => { socketHandlers[e] = (socketHandlers[e] || []).filter((x) => x !== fn); },
+};
+vi.mock("@/context/NotificationContext", () => ({ useNotificationContext: () => ({ socket: fakeSocket }) }));
 vi.mock("@/api/services/bookmark.service", () => ({
   bookmarkService: {
     list: vi.fn(), stats: vi.fn(), options: vi.fn(), categories: vi.fn(), audit: vi.fn(),
@@ -235,5 +242,14 @@ describe("Universal Bookmarks page", () => {
     expect(parsed.webBase).toBe(window.location.origin);
     fireEvent.click(within(dlg).getByRole("button", { name: /Disconnect/ }));
     await waitFor(() => expect(svc.extRevoke).toHaveBeenCalledWith("d1"));
+  });
+
+  test("live: when someone else saves a bookmark the list reloads without a page refresh", async () => {
+    renderPage();
+    await screen.findByText("GST Portal");
+    expect(screen.queryByText("New from Vijay")).toBeNull();
+    svc.list.mockResolvedValue(page([{ ...theirs, _id: "b9", title: "New from Vijay" }, mine, theirs]));
+    (socketHandlers["bookmarks:changed"] || []).forEach((fn) => fn({ action: "created", id: "b9" }));
+    expect(await screen.findByText("New from Vijay", {}, { timeout: 3000 })).toBeInTheDocument();
   });
 });
