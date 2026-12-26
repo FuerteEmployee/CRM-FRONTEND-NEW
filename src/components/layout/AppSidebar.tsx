@@ -69,6 +69,7 @@ import React, { useState, useEffect } from "react";
 import { usePermissions } from "@/hooks/usePermissions";
 import { canAccessBankDetails } from "@/lib/bankDetailsAccess";
 import { hasPurchaseOrders, PO_MODULE, PO_URL } from "@/lib/purchaseOrders";
+import { hasIntegrations, ORDERS_MODULE, ORDERS_URL } from "@/lib/salesOrders";
 import { isProcurementTypesEnabled } from "@/lib/procurement";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -548,6 +549,21 @@ export function AppSidebar() {
         order: (Number(after?.order) || 0) + 0.5,
       });
     }
+  }
+
+  // Online Orders (integration add-on): like Purchase Orders above, not a DB
+  // row, so other companies' menus don't change. Last item of the main menu.
+  if (hasIntegrations(user) && !dynamicNav.mainNav.some((i: any) => i.url === ORDERS_URL)) {
+    const last = dynamicNav.mainNav[dynamicNav.mainNav.length - 1];
+    dynamicNav.mainNav.push({
+      _id: "addon-online-orders",
+      title: "Online Orders",
+      url: ORDERS_URL,
+      icon: "ShoppingCart",
+      permission: ORDERS_MODULE,
+      locked: true,
+      order: (Number(last?.order) || 0) + 0.5,
+    });
   }
 
   // Each active QuotationType becomes its own sidebar link to the Quotation

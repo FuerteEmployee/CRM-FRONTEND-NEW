@@ -21,6 +21,8 @@ import { DEFAULT_WHATSAPP_QC_TEMPLATES, type WhatsappQcTemplateEntry } from "@/l
 import { WhatsappQuickChatSettingsTab } from "./WhatsappQuickChatSettingsTab";
 import { ClaudeConnectorSettingsTab } from "./ClaudeConnectorSettingsTab";
 import { VoiceAgentSettingsTab } from "./VoiceAgentSettingsTab";
+import { IntegrationsSettingsTab } from "./IntegrationsSettingsTab";
+import { hasIntegrations } from "@/lib/salesOrders";
 import { PurchaseSettingsTab } from "./PurchaseSettingsTab";
 import { ReminderSettingsTab } from "./ReminderSettingsTab";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -181,6 +183,7 @@ const settingsNavigation: SettingCategory[] = [
     title: "Integrations",
     icon: Plug,
     items: [
+      { id: "int-apps", label: "Connected Apps", icon: ShoppingCart },
       { id: "int-google", label: "Google", icon: Search },
       { id: "int-pusher", label: "Pusher.com", icon: ExternalLink },
       { id: "int-external-api", label: "External APIs", icon: Plug },
@@ -228,6 +231,8 @@ export default function SetupSettings() {
   const isKiranProcurement = isProcurementTypesEnabled(currentUser);
   // AI Voice Agent tab only for companies with the "voice_agent" add-on.
   const hasVoiceAgent = ((currentUser as any)?.tenant?.enabled_features || []).includes("voice_agent");
+  // Connected Apps (Shopify, ...) only for company admins with an integration add-on.
+  const hasApps = !!(currentUser as any)?.admin && hasIntegrations(currentUser);
 
   const { data: estimateForms = [] } = useQuery({
     queryKey: ["estimate-request-forms"],
@@ -1514,8 +1519,8 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
               {tr("Manage your CRM configuration across all modules.")}
             </p>
           </div>
-          {/* Reminders has its own "Save reminder settings" button. */}
-          {activeTab !== "oth-reminders" && (
+          {/* Reminders and Connected Apps have their own buttons. */}
+          {activeTab !== "oth-reminders" && activeTab !== "int-apps" && (
             <Button
               className="shadow-md"
               onClick={handleSave}
@@ -1541,7 +1546,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
                     </AccordionTrigger>
                     <AccordionContent className="pt-1 pb-2 px-2">
                       <div className="flex flex-col gap-1">
-                        {category.items.filter((item) => item.id !== "int-voice-agent" || hasVoiceAgent).map((item) => (
+                        {category.items.filter((item) => (item.id !== "int-voice-agent" || hasVoiceAgent) && (item.id !== "int-apps" || hasApps)).map((item) => (
                           <button
                             key={item.id}
                             onClick={() => setActiveTab(item.id)}
@@ -1726,6 +1731,8 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
             )}
 
             {activeTab === "int-claude" && <ClaudeConnectorSettingsTab />}
+
+            {activeTab === "int-apps" && hasApps && <IntegrationsSettingsTab />}
 
             {activeTab === "int-voice-agent" && hasVoiceAgent && <VoiceAgentSettingsTab />}
 
@@ -6860,7 +6867,7 @@ body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line
             )}
 
             {/* Placeholder for other tabs */}
-            {!["gen-general", "gen-company", "gen-localization", "gen-email", "gen-update", "gen-server", "fin-general", "fin-invoices", "fin-proposals", "fin-estimates", "fin-credit-notes", "fin-subscriptions", "fin-gateways", "fin-purchases", "feat-customers", "feat-tasks", "feat-support", "feat-leads", "int-google", "int-pusher", "int-external-api", "int-whatsapp-qc", "oth-calendar", "oth-pdf", "oth-esign", "oth-tags", "oth-sms", "misc-misc", "misc-tables", "misc-inline", "misc-cron"].includes(activeTab) && (
+            {!["gen-general", "gen-company", "gen-localization", "gen-email", "gen-update", "gen-server", "fin-general", "fin-invoices", "fin-proposals", "fin-estimates", "fin-credit-notes", "fin-subscriptions", "fin-gateways", "fin-purchases", "feat-customers", "feat-tasks", "feat-support", "feat-leads", "int-google", "int-pusher", "int-external-api", "int-whatsapp-qc", "int-apps", "oth-calendar", "oth-pdf", "oth-esign", "oth-tags", "oth-sms", "misc-misc", "misc-tables", "misc-inline", "misc-cron"].includes(activeTab) && (
               <Card className="border shadow-sm min-h-[400px] flex items-center justify-center bg-muted/10">
                 <div className="text-center space-y-3">
                   <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto">

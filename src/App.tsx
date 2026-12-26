@@ -119,6 +119,7 @@ import CustomerView from "./pages/CustomerView";
 import InvoiceCreate from "./pages/InvoiceCreate";
 import QuotationModule from "./pages/quotations/QuotationModule";
 import PurchaseOrders from "./pages/purchase-orders/PurchaseOrders";
+import OnlineOrders from "./pages/OnlineOrders";
 import FAQ from "./pages/FAQ";
 import NotFound from "./pages/NotFound";
 import SessionExpired from "./pages/SessionExpired";
@@ -312,6 +313,7 @@ const renderCommonRoutes = (Wrapper: React.FC<{ children: React.ReactNode }>) =>
     <Route path="quotations" element={<Wrapper><QuotationModule /></Wrapper>} />
     <Route path="purchases" element={<Wrapper><Purchases /></Wrapper>} />
     <Route path="purchase-orders" element={<Wrapper><PurchaseOrders /></Wrapper>} />
+    <Route path="online-orders" element={<Wrapper><OnlineOrders /></Wrapper>} />
     <Route path="vendors" element={<Wrapper><Vendors /></Wrapper>} />
     <Route path="vendors/:id" element={<Wrapper><VendorView /></Wrapper>} />
     <Route path="expenses" element={<Wrapper><Expenses /></Wrapper>} />

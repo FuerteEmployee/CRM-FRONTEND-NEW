@@ -46,6 +46,7 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { hasQuotationApproval, QUOTATION_APPROVE_PERMISSION } from "@/lib/quotationApproval";
 import { hasBranchSalaryManagement } from "@/lib/branchSalary";
 import { hasPurchaseOrders, PURCHASE_ORDERS_PERMISSION } from "@/lib/purchaseOrders";
+import { hasIntegrations, ONLINE_ORDERS_PERMISSION } from "@/lib/salesOrders";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Select,
@@ -283,6 +284,7 @@ export default function SetupStaffForm() {
     ...FEATURES_CONFIG,
     ...(hasQuotationApproval(user) ? [QUOTATION_APPROVE_PERMISSION] : []),
     ...(hasPurchaseOrders(user) ? [PURCHASE_ORDERS_PERMISSION] : []),
+    ...(hasIntegrations(user) ? [ONLINE_ORDERS_PERMISSION] : []),
   ];
   // Branch salary management add-on shows "Salary Managed By" / "Managing Branch".
   const branchSalaryEnabled = hasBranchSalaryManagement(user);

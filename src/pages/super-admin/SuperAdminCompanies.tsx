@@ -72,6 +72,7 @@ const TENANT_FEATURES: { key: string; label: string; hint: string }[] = [
   { key: "quotation_approval", label: "Quotation approval", hint: "Makers request approval; staff with Quotations > Approve sign off before sending" },
   { key: "purchase_orders", label: "Purchase Orders", hint: "Purchase/Sales POs, price master, margin rules with approver Yes/No, PO PDF on WhatsApp" },
   { key: "voice_agent", label: "AI Voice Agent", hint: "Appointment booking by voice (Gujarati/Hindi/English); adds Setup > Settings > AI Voice Agent" },
+  { key: "shopify_integration", label: "Shopify integration", hint: "Company connects its own Shopify store (Setup > Settings > Connected Apps); orders show in Online Orders" },
 ];
 
 const STATUS_CONFIG = {

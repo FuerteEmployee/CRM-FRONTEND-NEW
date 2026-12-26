@@ -43,6 +43,7 @@ import { useToast } from "@/hooks/use-toast";
 import { usePermissions } from "@/hooks/usePermissions";
 import { hasQuotationApproval, QUOTATION_APPROVE_PERMISSION } from "@/lib/quotationApproval";
 import { hasPurchaseOrders, PURCHASE_ORDERS_PERMISSION } from "@/lib/purchaseOrders";
+import { hasIntegrations, ONLINE_ORDERS_PERMISSION } from "@/lib/salesOrders";
 import { tr } from "@/lib/i18nText";
 
 interface Role {
@@ -473,13 +474,15 @@ export default function SetupRolesNew() {
   const { can, user } = usePermissions();
   const approvalOn = hasQuotationApproval(user);
   const poOn = hasPurchaseOrders(user);
+  const ordersOn = hasIntegrations(user);
   const features = useMemo(
     () => [
       ...FEATURES_CONFIG,
       ...(approvalOn ? [QUOTATION_APPROVE_PERMISSION] : []),
       ...(poOn ? [PURCHASE_ORDERS_PERMISSION] : []),
+      ...(ordersOn ? [ONLINE_ORDERS_PERMISSION] : []),
     ],
-    [approvalOn, poOn],
+    [approvalOn, poOn, ordersOn],
   );
   const groupedFeatures = useMemo(() => groupFeatures(features), [features]);
 

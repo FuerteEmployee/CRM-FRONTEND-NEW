@@ -53,6 +53,7 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { hasBranchSalaryManagement } from "@/lib/branchSalary";
 import { hasQuotationApproval, QUOTATION_APPROVE_PERMISSION } from "@/lib/quotationApproval";
 import { hasPurchaseOrders, PURCHASE_ORDERS_PERMISSION } from "@/lib/purchaseOrders";
+import { hasIntegrations, ONLINE_ORDERS_PERMISSION } from "@/lib/salesOrders";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
@@ -403,6 +404,7 @@ export default function StaffFormPage() {
     ...FEATURES_CONFIG,
     ...(hasQuotationApproval(crmUser) ? [QUOTATION_APPROVE_PERMISSION] : []),
     ...(hasPurchaseOrders(crmUser) ? [PURCHASE_ORDERS_PERMISSION] : []),
+    ...(hasIntegrations(crmUser) ? [ONLINE_ORDERS_PERMISSION] : []),
   ];
   // Branch salary management add-on shows "Salary Managed By" / "Managing Branch".
   const branchSalaryEnabled = hasBranchSalaryManagement(crmUser);
