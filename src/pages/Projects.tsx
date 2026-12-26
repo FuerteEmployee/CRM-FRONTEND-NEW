@@ -4,7 +4,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import {
@@ -51,6 +50,8 @@ import { SearchableSelect } from "@/components/ui/searchable-select";
 import { useNavigate } from "react-router-dom";
 import { formatDate } from "@/lib/dateFormat";
 import { TableActions } from "@/components/TableActions";
+import { TwoStepDeleteDialog } from "@/components/shared/TwoStepDeleteDialog";
+import { MemberAvatars } from "@/components/shared/MemberAvatars";
 import { SkeletonTableRows } from "@/components/ui/skeleton-table-rows";
 import { toast } from "sonner";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -103,6 +104,9 @@ const Projects = () => {
   const [itemsPerPage, setItemsPerPage] = useState(() => defaultPageSize(25));
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedProjects, setSelectedProjects] = useState<string[]>([]);
+  // Delete always asks twice (TwoStepDeleteDialog): one project from the row,
+  // or the selected projects from Bulk Actions > Mass Delete.
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | "bulk" | null>(null);
   const [bulkActionOpen, setBulkActionOpen] = useState(false);
   const emptyBulkState = { massDelete: false, status: "", assignStaff: [] as string[], replaceMembers: false };
   const [bulkState, setBulkState] = useState(emptyBulkState);
@@ -217,7 +221,7 @@ const Projects = () => {
   const totalProjectsOverall = statusAgg.reduce((sum, s) => sum + s.count, 0);
 
   const deleteMutation = useMutation({
-    mutationFn: projectService.delete,
+    mutationFn: (id: string) => projectService.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["projects"] });
       toast.success(tr("Project deleted successfully"));
@@ -262,23 +266,22 @@ const Projects = () => {
       toast.error(tr("No projects selected."));
       return;
     }
+    if (bulkState.massDelete) {
+      setDeleteTarget("bulk");
+      return;
+    }
     setIsBulkLoading(true);
     try {
-      if (bulkState.massDelete) {
-        await projectService.bulkDelete(selectedProjects);
-        toast.success(`Deleted ${selectedProjects.length} projects.`);
-      } else {
-        if (bulkState.status) {
-          const status = parseInt(bulkState.status);
-          await Promise.all(selectedProjects.map(id => projectService.update(id, { status })));
-          toast.success(`Updated ${selectedProjects.length} projects.`);
-        }
-        if (bulkState.assignStaff.length > 0) {
-          const res: any = await projectService.bulkAssign(selectedProjects, bulkState.assignStaff, bulkState.replaceMembers);
-          const n = bulkState.assignStaff.length;
-          const m = res?.updated ?? selectedProjects.length;
-          toast.success(`Assigned ${n} staff to ${m} project${m === 1 ? "" : "s"}`);
-        }
+      if (bulkState.status) {
+        const status = parseInt(bulkState.status);
+        await Promise.all(selectedProjects.map(id => projectService.update(id, { status })));
+        toast.success(`Updated ${selectedProjects.length} projects.`);
+      }
+      if (bulkState.assignStaff.length > 0) {
+        const res: any = await projectService.bulkAssign(selectedProjects, bulkState.assignStaff, bulkState.replaceMembers);
+        const n = bulkState.assignStaff.length;
+        const m = res?.updated ?? selectedProjects.length;
+        toast.success(`Assigned ${n} staff to ${m} project${m === 1 ? "" : "s"}`);
       }
       queryClient.invalidateQueries({ queryKey: ["projects"] });
       setSelectedProjects([]);
@@ -599,14 +602,7 @@ const Projects = () => {
                           {project.deadline ? formatDate(project.deadline) : "-"}
                         </TableCell>
                         <TableCell className="text-center">
-                          <div className="flex -space-x-2 justify-center">
-                            <Avatar className="h-6 w-6 border border-white shadow-sm">
-                              <AvatarFallback className="bg-primary/5 text-primary text-[8px] font-bold">{tr("TM")}</AvatarFallback>
-                            </Avatar>
-                            <div className="h-6 w-6 border border-white shadow-sm bg-zinc-50 flex items-center justify-center rounded-full text-[8px] font-bold text-zinc-400">
-                              +2
-                            </div>
-                          </div>
+                          <MemberAvatars members={project.team} />
                         </TableCell>
                         <TableCell className="text-center">
                           <Badge className={`rounded-md px-1.5 py-0.5 font-bold text-[9px] uppercase tracking-tighter ${statusConfig.find(s => s.id === project.status)?.color || statusConfig[0].color}`}>
@@ -617,11 +613,7 @@ const Projects = () => {
                           <TableActions
                             onView={() => navigate(`/admin/projects/view/${project._id}`)}
                             onEdit={() => navigate(`/admin/projects/edit/${project._id}`)}
-                            onDelete={() => {
-                              if (confirm("Are you sure you want to delete this project?")) {
-                                deleteMutation.mutate(project._id);
-                              }
-                            }}
+                            onDeleteRequest={() => setDeleteTarget({ id: project._id, name: project.name || "" })}
                           />
                         </TableCell>
                       </TableRow>
@@ -641,6 +633,33 @@ const Projects = () => {
           </CardContent>
         </Card>
       </div>
+      <TwoStepDeleteDialog
+        open={deleteTarget !== null}
+        onOpenChange={(o) => { if (!o) setDeleteTarget(null); }}
+        title={deleteTarget === "bulk" ? "Delete these projects?" : "Delete this project?"}
+        itemLabel={
+          deleteTarget === "bulk"
+            ? `${selectedProjects.length} ${selectedProjects.length === 1 ? tr("project") : tr("projects")}`
+            : deleteTarget?.name
+        }
+        onConfirm={async () => {
+          if (deleteTarget === "bulk") {
+            try {
+              await projectService.bulkDelete(selectedProjects);
+            } catch (err: any) {
+              toast.error(err?.message || tr("Failed to perform bulk action."));
+              throw err;
+            }
+            toast.success(`Deleted ${selectedProjects.length} projects.`);
+            queryClient.invalidateQueries({ queryKey: ["projects"] });
+            setSelectedProjects([]);
+            setBulkActionOpen(false);
+            setBulkState(emptyBulkState);
+          } else if (deleteTarget) {
+            await deleteMutation.mutateAsync(deleteTarget.id);
+          }
+        }}
+      />
     </DashboardLayout>
   );
 };

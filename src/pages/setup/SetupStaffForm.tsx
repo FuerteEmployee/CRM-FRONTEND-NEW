@@ -83,6 +83,7 @@ const FEATURES_CONFIG = [
   { name: "Credentials", caps: ["View (Own)", "Create", "Edit", "Delete", "View Password"] },
   { name: "Bookmarks", caps: ["View(Global)"] },
   { name: "Media", caps: ["View(Global)"] },
+  { name: "Browser Analytics", caps: ["View (Own)"] },
   { name: "Calendar", caps: ["View(Global)"] },
   { name: "FAQ", caps: ["View(Global)"] },
   {
@@ -195,7 +196,7 @@ const FEATURES_CONFIG = [
   { name: "Social Media", caps: ["View(Global)", "Edit"] },
   { name: "AI Camera Tracking", caps: ["View(Global)", "Create", "Edit", "Delete"] },
   { name: "Marketing Spend", caps: ["View(Global)", "Create", "Edit", "Delete"] },
-  { name: "Announcements", caps: ["View(Global)"] },
+  { name: "Announcements", caps: ["View(Global)", "Create", "Edit", "Delete"] },
   { name: "Activity Log", caps: ["View(Global)"] },
   { name: "Ticket Pipe Log", caps: ["View(Global)"] },
   { name: "HRMS Staff Directory", caps: ["View(Global)", "Create", "Edit", "Delete"] },

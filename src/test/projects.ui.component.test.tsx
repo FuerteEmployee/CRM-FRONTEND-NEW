@@ -149,11 +149,12 @@ describe("Projects list page", () => {
     expect(screen.getByRole("columnheader", { name: "Actions" }).className).toMatch(/sticky.*right-0|right-0.*sticky/);
   });
 
-  it("row Delete asks ONCE (AlertDialog only, no extra window.confirm) and calls delete once", async () => {
+  it("row Delete asks TWICE (Continue, then Delete) and calls delete once; no window.confirm", async () => {
     const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(true);
     wrap(<Projects />);
     const row = (await screen.findByText("Website Revamp")).closest("tr")!;
     fireEvent.click(within(row).getByTitle("Delete"));
+    fireEvent.click(await screen.findByRole("button", { name: "Continue" }));
     fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
     await waitFor(() => expect(api.del).toHaveBeenCalledTimes(1));
     expect(confirmSpy).not.toHaveBeenCalled();
@@ -167,6 +168,8 @@ describe("Projects list page", () => {
     fireEvent.click(screen.getByText("Bulk Actions"));
     fireEvent.click(await screen.findByLabelText(/mass delete/i));
     fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Continue" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
     await waitFor(() => expect(api.bulkDelete).toHaveBeenCalledWith(["p2"]));
     await waitFor(() => expect(screen.queryByRole("button", { name: "Confirm" })).toBeNull());
   });

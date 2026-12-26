@@ -1361,8 +1361,7 @@ const Tasks = () => {
                         </div>
 
                         <div className="col-span-2 space-y-1">
-                          <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{tr("Tags")}</Label>
-                          <TagInput id="tags" value={splitTags(formData.tags)} onChange={(tags) => setFormData((prev: any) => ({ ...prev, tags: joinTags(tags) }))} className="min-h-12 bg-white rounded-xl border-slate-200" />
+                          <TagInput id="tags" value={splitTags(formData.tags)} onChange={(tags) => setFormData((prev: any) => ({ ...prev, tags: joinTags(tags) }))} />
                         </div>
                       </div>
 
@@ -1582,7 +1581,6 @@ const Tasks = () => {
                           </Select>
                         </div>
                         <div className="space-y-2">
-                          <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">{tr("Tags")}</Label>
                           <TagInput
                             value={splitTags(bulkState.tags)}
                             onChange={(tags) => setBulkState({ ...bulkState, tags: joinTags(tags) })}

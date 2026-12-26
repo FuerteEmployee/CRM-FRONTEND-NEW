@@ -7,6 +7,7 @@ import React from "react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
+vi.mock("@/components/dashboard/DashboardCalendar", () => ({ DashboardCalendar: () => null })); // has its own test (phase2)
 vi.mock("@/hooks/useMinimumLoading", () => ({ useMinimumLoading: () => false }));
 vi.mock("@/components/layout/DashboardLayout", () => ({
   DashboardLayout: ({ children }: any) => <div data-testid="layout">{children}</div>,
@@ -78,19 +79,19 @@ afterEach(cleanup);
 describe("Dashboard Payments cards", () => {
   it("shows Outstanding / Past Due / Paid amount and count from the server summary", async () => {
     renderDash();
-    await waitFor(() => expect(within(cardOf("Outstanding Payment")).getByText("₹3550.00")).toBeInTheDocument());
-    expect(within(cardOf("Outstanding Payment")).getByText("5 invoices")).toBeInTheDocument();
+    await waitFor(() => expect(within(cardOf("Money Still Owed")).getByText("₹3550.00")).toBeInTheDocument());
+    expect(within(cardOf("Money Still Owed")).getByText("5 invoices")).toBeInTheDocument();
     expect(within(cardOf("Past Due Payment")).getByText("₹2200.50")).toBeInTheDocument();
     expect(within(cardOf("Past Due Payment")).getByText("1 invoice")).toBeInTheDocument();
-    expect(within(cardOf("Paid Payment")).getByText("₹1250.00")).toBeInTheDocument();
-    expect(within(cardOf("Paid Payment")).getByText("4 payments")).toBeInTheDocument();
+    expect(within(cardOf("Payments Received")).getByText("₹1250.00")).toBeInTheDocument();
+    expect(within(cardOf("Payments Received")).getByText("4 payments")).toBeInTheDocument();
     expect(svc.getInvoicePaymentSummary).toHaveBeenCalledTimes(1);
   });
 
   it("shows zeros (no NaN / undefined) when the summary fails to load", async () => {
     svc.getInvoicePaymentSummary.mockRejectedValue(new Error("boom"));
     renderDash();
-    await screen.findByText("Outstanding Payment");
+    await screen.findByText("Money Still Owed");
     await waitFor(() => expect(svc.getInvoicePaymentSummary).toHaveBeenCalled());
     const box = screen.getByTestId("payment-summary");
     expect(within(box).getAllByText("₹0.00")).toHaveLength(3);
@@ -101,7 +102,7 @@ describe("Dashboard Payments cards", () => {
     setCtx({ admin: false, perms: { Tasks: { "View (Own)": true } } });
     renderDash();
     await screen.findByText("Tasks Not Finished");
-    expect(screen.queryByText("Outstanding Payment")).toBeNull();
+    expect(screen.queryByText("Money Still Owed")).toBeNull();
     expect(svc.getInvoicePaymentSummary).not.toHaveBeenCalled();
   });
 
@@ -109,7 +110,7 @@ describe("Dashboard Payments cards", () => {
     setCtx({ off: ["finance"] });
     renderDash();
     await screen.findByText("Tasks Not Finished");
-    expect(screen.queryByText("Paid Payment")).toBeNull();
+    expect(screen.queryByText("Payments Received")).toBeNull();
     expect(svc.getInvoicePaymentSummary).not.toHaveBeenCalled();
   });
 });

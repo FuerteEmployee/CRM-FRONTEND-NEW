@@ -65,8 +65,10 @@ import { isPastGrace } from "@/lib/tenantExpiry";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty } from "@/components/ui/table";
 import { Linkify } from "@/components/chat/LinkifiedText";
 import { tr } from "@/lib/i18nText";
+import { InfoHint } from "@/components/ui/info-hint";
 import { WidgetBoard, DashboardOptionsButton, DashboardOptionsPanel, useDashboardLayout, type DashboardWidget } from "@/components/dashboard/DashboardWidgets";
 import { TeamActivityCard } from "@/components/dashboard/TeamActivityCard";
+import { DashboardCalendar } from "@/components/dashboard/DashboardCalendar";
 
 const OverviewSection = ({ title, icon: Icon, items }: { title: string; icon: React.ElementType; items: { label: string; value: number; percentage: string; color?: string }[] }) => (
   <div className="space-y-3">
@@ -404,10 +406,9 @@ const Dashboard = () => {
   const invoicesProgress = totalInvoicesCount > 0 ? (unpaidInvoicesCount / totalInvoicesCount) * 100 : 0;
 
   // - Converted Leads
-  const convertedLeadsCount = leadsList.filter((l: any) => {
-    const statusName = (typeof l.status === "object" && l.status?.name) || String(l.status || "");
-    return l.converted === true || l.isConverted === true || statusName.toLowerCase().includes("customer");
-  }).length;
+  // Same rule as the Leads page "Converted" filter (converted = true), so the
+  // number here matches the list the card opens.
+  const convertedLeadsCount = leadsList.filter((l: any) => l.converted === true).length;
   const totalLeadsCount = leadsList.length;
   const leadsProgress = totalLeadsCount > 0 ? (convertedLeadsCount / totalLeadsCount) * 100 : 0;
 
@@ -433,14 +434,14 @@ const Dashboard = () => {
       value: `${unpaidInvoicesCount} / ${totalInvoicesCount}`,
       icon: FileText,
       progress: invoicesProgress,
-      link: `${basePath}/invoices`,
+      link: `${basePath}/invoices?status=awaiting_payment`,
     },
     isModuleEnabled("leads") && canView("Leads") && {
       label: "Converted Leads",
       value: `${convertedLeadsCount} / ${totalLeadsCount}`,
       icon: TrendingUp,
       progress: leadsProgress,
-      link: `${basePath}/leads`,
+      link: `${basePath}/leads?converted=yes`,
     },
     isModuleEnabled("projects") && canView("Projects") && {
       label: "Projects In Progress",
@@ -1090,7 +1091,7 @@ const Dashboard = () => {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <Card className="border-l-4 border-l-yellow-500">
               <CardContent className="p-4">
-                <p className="text-sm text-yellow-600 font-medium">{tr("Outstanding Invoices")}</p>
+                <p className="text-sm text-yellow-600 font-medium flex items-center gap-1">{tr("Unpaid Invoices (Full Total)")} <InfoHint text="Full total of every invoice not fully paid yet, before any part payments are taken off." /></p>
                 <p className="text-xl font-bold">{formatAmount(outstandingInvoicesTotal)}</p>
               </CardContent>
             </Card>
@@ -1102,7 +1103,7 @@ const Dashboard = () => {
             </Card>
             <Card className="border-l-4 border-l-green-500">
               <CardContent className="p-4">
-                <p className="text-sm text-green-600 font-medium">{tr("Paid Invoices")}</p>
+                <p className="text-sm text-green-600 font-medium flex items-center gap-1">{tr("Fully Paid Invoices (Total)")} <InfoHint text="Total of the invoices marked Paid. Part payments on other invoices are not in this number." /></p>
                 <p className="text-xl font-bold">{formatAmount(paidInvoicesTotal)}</p>
               </CardContent>
             </Card>
@@ -1111,15 +1112,15 @@ const Dashboard = () => {
           { id: "payment_summary", label: "Payment Summary", defaultSize: "full", show: !!(isModuleEnabled("finance") && canView("Invoices")), node: (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4" data-testid="payment-summary">
             {[
-              { label: "Outstanding Payment", data: paymentSummary?.outstanding, unit: "invoice", border: "border-l-yellow-500", text: "text-yellow-600" },
-              { label: "Past Due Payment", data: paymentSummary?.pastDue, unit: "invoice", border: "border-l-destructive", text: "text-destructive" },
-              { label: "Paid Payment", data: paymentSummary?.paid, unit: "payment", border: "border-l-green-500", text: "text-green-600" },
-            ].map(({ label, data, unit, border, text }) => {
+              { label: "Money Still Owed", hint: "What customers still have to pay: invoice totals minus the payments already received.", data: paymentSummary?.outstanding, unit: "invoice", border: "border-l-yellow-500", text: "text-yellow-600" },
+              { label: "Past Due Payment", hint: "Money still owed on invoices whose due date has passed.", data: paymentSummary?.pastDue, unit: "invoice", border: "border-l-destructive", text: "text-destructive" },
+              { label: "Payments Received", hint: "Every payment received, including part payments on invoices that are not fully paid yet.", data: paymentSummary?.paid, unit: "payment", border: "border-l-green-500", text: "text-green-600" },
+            ].map(({ label, hint, data, unit, border, text }) => {
               const count = Number(data?.count) || 0;
               return (
                 <Card key={label} className={cn("border-l-4", border)}>
                   <CardContent className="p-4">
-                    <p className={cn("text-sm font-medium", text)}>{label}</p>
+                    <p className={cn("text-sm font-medium flex items-center gap-1", text)}>{tr(label)} <InfoHint text={hint} /></p>
                     <p className="text-xl font-bold">{formatAmount(Number(data?.amount) || 0)}</p>
                     <p className="text-xs text-muted-foreground">{count} {unit}{count === 1 ? "" : "s"}</p>
                   </CardContent>
@@ -1375,6 +1376,7 @@ const Dashboard = () => {
             </CardContent>
           </Card>
           ) },
+          { id: "calendar", label: "Calendar", defaultSize: "half", show: !!(isModuleEnabled("calendar") && canView("Calendar")), node: <DashboardCalendar basePath={basePath} /> },
           { id: "leads_chart", label: "Leads Chart", defaultSize: "third", show: !!(isModuleEnabled("leads")), node: (
               <Card>
                 <CardHeader className="pb-2">

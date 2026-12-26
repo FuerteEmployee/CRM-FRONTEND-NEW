@@ -34,7 +34,6 @@ import { EKAGRA_COMPANY_INFO } from "@/lib/ekagraTaxInvoice";
 import { 
   ChevronLeft, 
   HelpCircle, 
-  Tag as TagIcon, 
   CreditCard, 
   Globe, 
   User, 
@@ -1051,14 +1050,9 @@ export default function InvoiceCreate() {
             <CardContent className="p-4 sm:p-6 space-y-5">
               {/* Tags */}
               <div className="space-y-2.5">
-                <div className="flex items-center gap-2">
-                  <TagIcon className="h-3.5 w-3.5 text-primary" />
-                  <Label className="text-sm font-medium text-foreground">{tr("Tags")}</Label>
-                </div>
                 <TagInput
                   value={formData.tags}
                   onChange={(tags) => setFormData(p => ({ ...p, tags }))}
-                  className="min-h-10 border-border/50 shadow-sm"
                 />
               </div>
 

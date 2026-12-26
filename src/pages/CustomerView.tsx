@@ -4002,8 +4002,7 @@ export default function CustomerView() {
                                     <SearchableSelect options={staffOptions} value={taskFormData.followers} onValueChange={(v) => handleTaskSelectChange('followers', v)} multiple placeholder={tr("Select Followers")} className="h-12 rounded-xl border-slate-200 shadow-none" />
                                   </div>
                                   <div className="col-span-2 space-y-1">
-                                    <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{tr("Tags")}</Label>
-                                    <TagInput id="tags" value={splitTags(taskFormData.tags)} onChange={(tags) => setTaskFormData((prev: any) => ({ ...prev, tags: joinTags(tags) }))} className="min-h-12 bg-white rounded-xl border-slate-200" />
+                                    <TagInput id="tags" value={splitTags(taskFormData.tags)} onChange={(tags) => setTaskFormData((prev: any) => ({ ...prev, tags: joinTags(tags) }))} />
                                   </div>
                                 </div>
                                 <div className="space-y-2">

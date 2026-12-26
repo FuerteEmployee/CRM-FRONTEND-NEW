@@ -350,12 +350,10 @@ const Support = () => {
                           </Select>
                         </div>
                         <div className="space-y-1.5">
-                          <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{tr("Tags")}</Label>
                           <TagInput
                             value={splitTags(bulkState.tags)}
                             onChange={(tags) => setBulkState({ ...bulkState, tags: joinTags(tags) })}
                             disabled={bulkState.massDelete}
-                            className="min-h-10 bg-slate-50/50 border-slate-200"
                           />
                         </div>
                         <div className="space-y-1.5">

@@ -33,7 +33,6 @@ import {
 import { 
   ChevronLeft, 
   HelpCircle, 
-  Tag as TagIcon, 
   User, 
   Plus,
   Check,
@@ -639,14 +638,9 @@ export default function ProposalCreate() {
               {/* Tags & Allow Comments */}
               <div className="space-y-6">
                 <div className="space-y-2.5">
-                  <div className="flex items-center gap-2">
-                    <TagIcon className="h-3.5 w-3.5 text-primary" />
-                    <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("Tags")}</Label>
-                  </div>
                   <TagInput
                     value={formData.tags || []}
                     onChange={(tags) => setFormData(p => ({ ...p, tags }))}
-                    className="min-h-12 rounded-2xl border-border/50 shadow-sm"
                   />
                 </div>
                 <div className="flex items-center justify-between p-5 rounded-[1.5rem] bg-primary/5 border border-primary/10">

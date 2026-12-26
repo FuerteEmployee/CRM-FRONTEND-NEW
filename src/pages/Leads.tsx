@@ -151,7 +151,28 @@ const Leads = () => {
   const [importWarnings, setImportWarnings] = useState<{ row: number; name: string; message: string }[]>([]);
   // Custom field values in the New / Edit lead form, by field slug.
   const [leadCustom, setLeadCustom] = useState<Record<string, string>>({});
-  const [convertedFilter, setConvertedFilter] = useState<"all" | "yes" | "no">("all");
+  // ?converted=yes|no (e.g. from the Dashboard "Converted Leads" card) sets
+  // this filter, and the URL follows it, so refresh and Back keep it.
+  const urlConverted = (): "all" | "yes" | "no" => {
+    const v = searchParams.get("converted");
+    return v === "yes" || v === "no" ? v : "all";
+  };
+  const [convertedFilter, setConvertedFilter] = useState<"all" | "yes" | "no">(urlConverted);
+  useEffect(() => {
+    const fromUrl = urlConverted();
+    setConvertedFilter((cur) => (cur === fromUrl ? cur : fromUrl));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
+  useEffect(() => {
+    if (urlConverted() === convertedFilter) return;
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (convertedFilter === "all") next.delete("converted");
+      else next.set("converted", convertedFilter);
+      return next;
+    }, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [convertedFilter]);
   const [reminderFilter, setReminderFilter] = useState<"all" | "today" | "overdue" | "upcoming" | "none">("all");
   const [followUpsOpen, setFollowUpsOpen] = useState(false);
   const [followUpsBucket, setFollowUpsBucket] = useState<FollowUpBucket>("today");
@@ -1691,8 +1712,7 @@ const Leads = () => {
                       )}
 
                       <div className="space-y-2">
-                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">{tr("Tags")}</Label>
-                        <TagInput readOnly={modalMode === "view"} value={splitTags(leadForm.tags)} onChange={(tags) => setLeadForm(prev => ({ ...prev, tags: joinTags(tags) }))} className="min-h-11 rounded-xl bg-slate-50/50 border-slate-300" />
+                        <TagInput readOnly={modalMode === "view"} value={splitTags(leadForm.tags)} onChange={(tags) => setLeadForm(prev => ({ ...prev, tags: joinTags(tags) }))} />
                       </div>
 
                       <div className="space-y-2">
@@ -2257,12 +2277,10 @@ const Leads = () => {
                         )}
 
                         <div className={cn("space-y-2", (bulkState.massDelete || bulkState.convertToCustomer) && "opacity-40 pointer-events-none")}>
-                            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">{tr("Tags")}</Label>
                             <TagInput
                               value={splitTags(bulkState.tags)}
                               onChange={(tags) => setBulkState({ ...bulkState, tags: joinTags(tags) })}
                               disabled={bulkState.massDelete || bulkState.convertToCustomer}
-                              className="min-h-11 rounded-xl border-slate-100 bg-slate-50/50"
                             />
                         </div>
 
@@ -2358,6 +2376,18 @@ const Leads = () => {
                   </PopoverContent>
                 </Popover>
 
+                {convertedFilter !== "all" && (
+                  <Badge
+                    variant="secondary"
+                    data-testid="converted-filter-chip"
+                    className="h-11 shrink-0 rounded-2xl gap-1.5 px-3 text-xs font-bold bg-primary/10 text-primary"
+                  >
+                    {convertedFilter === "yes" ? tr("Converted leads only") : tr("Not converted only")}
+                    <button type="button" aria-label={tr("Clear filter")} onClick={() => setConvertedFilter("all")} className="ml-1 rounded-full hover:bg-primary/20 p-0.5">
+                      <X className="h-3 w-3" />
+                    </button>
+                  </Badge>
+                )}
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button
