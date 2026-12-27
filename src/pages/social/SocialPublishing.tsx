@@ -139,7 +139,9 @@ export default function SocialPublishing() {
               {tr(t.label)} <span className="text-muted-foreground">({tabCount(t)})</span>
             </button>
           ))}
-          <Input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder={tr("Search posts")} className="ml-auto h-8 w-full sm:w-56" />
+          <div className="ml-auto w-full sm:w-56">
+            <Input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder={tr("Search posts")} className="h-8" />
+          </div>
         </div>
 
         {list.isLoading ? (

@@ -170,15 +170,16 @@ export default function SocialComments() {
           }}
           searchPlaceholder="Search comment text or author..."
           extra={
-            <Input
-              placeholder={tr("Filter by external Post ID...")}
-              value={postId}
-              onChange={(e) => {
-                setPostId(e.target.value);
-                setPage(1);
-              }}
-              className="w-full sm:w-[210px]"
-            />
+            <div className="w-full sm:w-[230px]">
+              <Input
+                placeholder={tr("Filter by external Post ID...")}
+                value={postId}
+                onChange={(e) => {
+                  setPostId(e.target.value);
+                  setPage(1);
+                }}
+              />
+            </div>
           }
         />
 
