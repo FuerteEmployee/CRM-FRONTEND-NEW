@@ -23,15 +23,34 @@ import {
   isSocialPlatform,
 } from "@/components/social/SocialShared";
 import { tr } from "@/lib/i18nText";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { DateFilter } from "@/components/ui/date-filter";
+import { ALL_DATES, dateFilterDays, type DateFilterValue } from "@/lib/dateRange";
 
 export default function SocialOverview() {
   const [platform, setPlatform] = useState("all");
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
+  const [accountId, setAccountId] = useState("all");
+  const [dateFilter, setDateFilter] = useState<DateFilterValue>(ALL_DATES);
+
+  // Days are India days: send exact +05:30 start/end so the server counts the same day.
+  const days = dateFilterDays(dateFilter);
+  const from = days ? `${days.from}T00:00:00.000+05:30` : "";
+  const to = days ? `${days.to}T23:59:59.999+05:30` : "";
+
+  const accountsQuery = useQuery({
+    queryKey: ["social-accounts"],
+    queryFn: () => socialService.getAccounts(),
+  });
+  const allAccounts: any[] = (accountsQuery.data as any)?.accounts || [];
+  const pickableAccounts = allAccounts.filter(
+    (a) => a.connectionStatus !== "disconnected" && (platform === "all" || a.platform === platform),
+  );
+  const selectedAccount = allAccounts.find((a) => a._id === accountId);
 
   const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
-    queryKey: ["social-overview", platform, from, to],
-    queryFn: () => socialService.getOverview({ platform, from, to }),
+    queryKey: ["social-overview", platform, accountId, from, to],
+    queryFn: () =>
+      socialService.getOverview({ platform, from, to, ...(accountId !== "all" ? { accountId } : {}) }),
   });
 
   const totals = data?.totals || {};
@@ -62,18 +81,61 @@ export default function SocialOverview() {
         <SocialPageHeader
           icon={Radio}
           title="Social Media Overview"
-          description="Read-only monitoring across Facebook Pages, Instagram, LinkedIn, and YouTube."
+          description="Monitoring across Facebook Pages, Instagram, LinkedIn, and YouTube. Pick one page to see only its numbers."
           actions={<SocialLastSync value={totals.lastSyncedAt} />}
         />
 
         <SocialFiltersBar
           platform={platform}
-          onPlatformChange={setPlatform}
-          from={from}
-          to={to}
-          onFromChange={setFrom}
-          onToChange={setTo}
+          onPlatformChange={(v) => {
+            setPlatform(v);
+            // Keep the chosen page only if it belongs to the new platform.
+            if (v !== "all" && selectedAccount && selectedAccount.platform !== v) setAccountId("all");
+          }}
+          extra={
+            <>
+              <Select value={accountId} onValueChange={setAccountId}>
+                <SelectTrigger className="w-full sm:w-[240px]" aria-label={tr("Page / Account")}>
+                  <SelectValue placeholder={tr("All Pages")} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">{tr("All Pages")}</SelectItem>
+                  {pickableAccounts.map((a) => (
+                    <SelectItem key={a._id} value={a._id}>
+                      <span className="flex items-center gap-2">
+                        <PlatformLogo platform={a.platform} size={14} decorative />
+                        {a.accountName}
+                      </span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <DateFilter value={dateFilter} onChange={setDateFilter} field="Post date" />
+            </>
+          }
         />
+
+        {selectedAccount && (
+          <Card className="shadow-sm border-l-4" style={{ borderLeftColor: PLATFORM_META[selectedAccount.platform as keyof typeof PLATFORM_META]?.brandColor }} data-testid="overview-selected-account">
+            <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+              <div className="flex items-center gap-3 min-w-0">
+                <SocialAccountAvatar platform={selectedAccount.platform} src={selectedAccount.profileImage} name={selectedAccount.accountName} size={44} />
+                <div className="min-w-0">
+                  <p className="font-semibold truncate">{selectedAccount.accountName}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {tr("Showing this page only")} · {tr("Last synced:")} {formatDateTime(selectedAccount.lastSyncedAt)}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <ConnectionStatusBadge status={selectedAccount.connectionStatus} />
+                <button type="button" className="text-xs text-primary hover:underline" onClick={() => setAccountId("all")}>
+                  {tr("Show all pages")}
+                </button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         {isError ? (
           <SocialErrorState

@@ -81,6 +81,7 @@ describe("Publishing page", () => {
     const dlg = await screen.findByTestId("social-composer");
     fireEvent.click(within(dlg).getByRole("button", { name: /Fuerte FB/ }));
     fireEvent.change(within(dlg).getByLabelText("Caption / description"), { target: { value: "Diwali offer" } });
+    fireEvent.click(within(dlg).getByTitle("Hashtags")); // hashtags field opens from the # button
     fireEvent.change(within(dlg).getByLabelText("Hashtags"), { target: { value: "#sale" } });
     const preview = within(dlg).getByTestId("preview-facebook").textContent || "";
     expect(preview).toContain("Diwali offer");
