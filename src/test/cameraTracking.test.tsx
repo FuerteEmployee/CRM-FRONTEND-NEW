@@ -179,3 +179,27 @@ describe("AI Camera Tracking", () => {
     (cameraService.getCameras as any).mockResolvedValue({ data: [cam], agents: 1, agent_online: false, agent_last_seen_at: null });
   });
 });
+
+describe("Auto Register cameras", () => {
+  it("hide the office agent banner and show the Device ID in the list", async () => {
+    (cameraService.getCameras as any).mockResolvedValue({ data: [{ ...cam, connection: "autoreg", device_id: "dvr-office-1", channel: 2 }], agents: 0, agent_online: false });
+    show("cameras");
+    expect((await screen.findByTestId("autoreg-row")).textContent).toContain("dvr-office-1");
+    expect(screen.queryByText("Office agent is not running.")).toBeNull();
+  });
+
+  it("editing one shows the Device ID, where the DVR must dial, and an optional IP", async () => {
+    (cameraService.getCameras as any).mockResolvedValue({
+      data: [{ ...cam, connection: "autoreg", device_id: "dvr-office-1", ip: "" }], agents: 0, agent_online: false,
+      gateway: { enabled: true, host: "gw.example.test", port: 9500 },
+    });
+    show("cameras");
+    await screen.findByTestId("autoreg-row");
+    fireEvent.click(screen.getByTitle("Edit"));
+    const help = await screen.findByTestId("autoreg-help");
+    expect(help.textContent).toContain("gw.example.test");
+    expect(help.textContent).toContain("9500");
+    expect(help.textContent).toContain("dvr-office-1");
+    expect(screen.getByPlaceholderText("192.168.1.64")).not.toBeRequired();
+  });
+});

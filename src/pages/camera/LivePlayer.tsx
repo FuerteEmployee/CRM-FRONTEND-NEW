@@ -134,7 +134,7 @@ export function LivePlayer({
         if (!alive) return;
         tokenRef.current = r.token;
         if (first) {
-          if (!r.agent_online) {
+          if (!r.agent_online && !r.via_gateway) {
             fail(tr("Office agent is not running. Start it on the office PC to watch live video."));
             return;
           }
