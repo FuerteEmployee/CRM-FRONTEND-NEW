@@ -26,6 +26,9 @@ export const cameraService = {
   getPeople: () => apiClient.get("/cameras/people"),
   getFaces: () => apiClient.get("/cameras/faces"),
   deleteFace: (id) => apiClient.delete(`/cameras/faces/${id}`),
+  // "Add face from camera" (admin): the office agent takes the face; poll until done.
+  startFaceCapture: (data) => apiClient.post("/cameras/faces/capture", data),
+  getFaceCapture: (id) => apiClient.get(`/cameras/faces/capture/${id}`),
   getAlertSettings: () => apiClient.get("/cameras/alert-settings"),
   saveAlertSettings: (data) => apiClient.put("/cameras/alert-settings", data),
 
