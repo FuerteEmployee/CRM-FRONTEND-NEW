@@ -60,13 +60,21 @@ describe("PresenceToday", () => {
 
 describe("FacesAndAlerts", () => {
   it("shows faces, removes one, and saves the alert settings", async () => {
-    svc.getFaces.mockResolvedValue({ faces: [{ _id: "f1", staff_name: "Ramesh Patel", email: "r@x.test", photos: 5, updated_at: "" }] });
+    svc.getFaces.mockResolvedValue({
+      faces: [
+        { _id: "f1", staff_name: "Ramesh Patel", email: "r@x.test", photos: 5, updated_at: "" },
+        { _id: "f2", staff_name: "Sita Shah", email: "s@x.test", photos: 3, updated_at: "", needs_reenrol: true },
+      ],
+    });
     svc.getAlertSettings.mockResolvedValue({ enabled: false, notify_in: true, away_min: 5, out_min: 30, seat_min: 2, start_hour: 9, end_hour: 19 });
     svc.saveAlertSettings.mockImplementation(async (d: any) => d);
     svc.deleteFace.mockResolvedValue({ ok: true });
     wrap(<FacesAndAlerts />);
-    expect(await screen.findByTestId("face-item")).toHaveTextContent("Ramesh Patel");
-    fireEvent.click(screen.getByLabelText("Remove face"));
+    expect((await screen.findAllByTestId("face-item"))[0]).toHaveTextContent("Ramesh Patel");
+    // only the face saved another way asks to be enrolled again
+    expect(screen.getAllByTestId("face-reenrol")).toHaveLength(1);
+    expect(screen.getAllByTestId("face-item")[1]).toHaveTextContent("enrol again");
+    fireEvent.click(screen.getAllByLabelText("Remove face")[0]);
     await waitFor(() => expect(svc.deleteFace).toHaveBeenCalledWith("f1"));
 
     await screen.findByTestId("alert-settings");
