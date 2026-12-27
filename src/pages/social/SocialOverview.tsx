@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -29,6 +30,7 @@ import { ALL_DATES, dateFilterDays, type DateFilterValue } from "@/lib/dateRange
 
 export default function SocialOverview() {
   const [platform, setPlatform] = useState("all");
+  const navigate = useNavigate();
   const [accountId, setAccountId] = useState("all");
   const [dateFilter, setDateFilter] = useState<DateFilterValue>(ALL_DATES);
 
@@ -57,15 +59,26 @@ export default function SocialOverview() {
   const accounts = data?.accounts || [];
   const recentActivities = data?.recentActivities || [];
 
+  // Each card opens the matching page with the same platform / page / dates.
+  const go = (path: string, extra: Record<string, string> = {}) => {
+    const q = new URLSearchParams();
+    if (platform !== "all") q.set("platform", platform);
+    if (accountId !== "all") q.set("accountId", accountId);
+    if (days) { q.set("from", days.from); q.set("to", days.to); }
+    for (const [k, v] of Object.entries(extra)) q.set(k, v);
+    const s = q.toString();
+    navigate(`/admin/social/${path}${s ? `?${s}` : ""}`);
+  };
+
   const statCards = [
-    { label: "Connected Accounts", value: totals.connectedAccounts ?? 0, sub: `${Number(totals.totalAccounts ?? 0).toLocaleString()} total linked`, icon: Link2, tone: "text-primary bg-primary/10" },
-    { label: "Posts Collected", value: totals.totalPosts ?? 0, icon: Share2, tone: "text-indigo-600 bg-indigo-500/10" },
-    { label: "Comments Collected", value: totals.totalComments ?? 0, icon: MessageSquare, tone: "text-sky-600 bg-sky-500/10" },
-    { label: "Total Views", metric: totals.totalViews, icon: Eye, tone: "text-emerald-600 bg-emerald-500/10" },
-    { label: "Total Likes & Reactions", metric: totals.totalLikes, icon: Heart, tone: "text-rose-600 bg-rose-500/10" },
-    { label: "Total Reach", metric: totals.totalReach, icon: Users, tone: "text-violet-600 bg-violet-500/10" },
-    { label: "Total Impressions", metric: totals.totalImpressions, icon: BarChart2, tone: "text-amber-600 bg-amber-500/10" },
-    { label: "Failed Syncs", value: totals.failedSyncCount ?? 0, icon: AlertCircle, tone: "text-red-600 bg-red-500/10" },
+    { label: "Connected Accounts", value: totals.connectedAccounts ?? 0, sub: `${Number(totals.totalAccounts ?? 0).toLocaleString()} total linked`, icon: Link2, tone: "text-primary bg-primary/10", to: "accounts" },
+    { label: "Posts Collected", value: totals.totalPosts ?? 0, icon: Share2, tone: "text-indigo-600 bg-indigo-500/10", to: "posts" },
+    { label: "Comments Collected", value: totals.totalComments ?? 0, icon: MessageSquare, tone: "text-sky-600 bg-sky-500/10", to: "comments" },
+    { label: "Total Views", metric: totals.totalViews, icon: Eye, tone: "text-emerald-600 bg-emerald-500/10", to: "analytics" },
+    { label: "Total Likes & Reactions", metric: totals.totalLikes, icon: Heart, tone: "text-rose-600 bg-rose-500/10", to: "analytics" },
+    { label: "Total Reach", metric: totals.totalReach, icon: Users, tone: "text-violet-600 bg-violet-500/10", to: "analytics" },
+    { label: "Total Impressions", metric: totals.totalImpressions, icon: BarChart2, tone: "text-amber-600 bg-amber-500/10", to: "analytics" },
+    { label: "Failed Syncs", value: totals.failedSyncCount ?? 0, icon: AlertCircle, tone: "text-red-600 bg-red-500/10", to: "sync", extra: { status: "failed" } },
   ];
 
   const visiblePlatforms = platform === "all" ? SOCIAL_PLATFORMS : SOCIAL_PLATFORMS.filter((p) => p === platform);
@@ -173,6 +186,7 @@ export default function SocialOverview() {
                   metric={(c as any).metric}
                   value={(c as any).value}
                   sub={(c as any).sub}
+                  onClick={() => go((c as any).to, (c as any).extra)}
                 />
               ))}
             </div>

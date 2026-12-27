@@ -28,7 +28,7 @@ export default function SocialPosts() {
   // Analytics drill-down links pass ?platform=&from=&to= as starting filters.
   const [params] = useSearchParams();
   const [platform, setPlatform] = useState(params.get("platform") || "all");
-  const [accountId, setAccountId] = useState("all");
+  const [accountId, setAccountId] = useState(params.get("accountId") || "all");
   const [from, setFrom] = useState(params.get("from") || "");
   const [to, setTo] = useState(params.get("to") || "");
   const [search, setSearch] = useState("");

@@ -1,4 +1,5 @@
 import { useState, type ElementType } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -36,9 +37,11 @@ export default function SocialSyncManagement() {
   // Syncing needs Social Media "Edit" on the server; View-only staff only see the health/logs.
   const { can } = usePermissions();
   const canSync = can("Social Media", "Edit");
-  const [platform, setPlatform] = useState("all");
+  // Overview "Failed Syncs" card links here with ?status=failed.
+  const [params] = useSearchParams();
+  const [platform, setPlatform] = useState(params.get("platform") || "all");
   const [syncType, setSyncType] = useState("full");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState(params.get("status") || "all");
   const [page, setPage] = useState(1);
 
   const statusQuery = useQuery({
