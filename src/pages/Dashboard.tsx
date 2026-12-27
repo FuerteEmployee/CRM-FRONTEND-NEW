@@ -77,13 +77,14 @@ const OverviewSection = ({ title, icon: Icon, items }: { title: string; icon: Re
       {title}
     </div>
     {items.map((item) => (
-      <div key={item.label} className="flex items-center justify-between text-sm">
-        <span className={item.color || "text-foreground"}>{item.value} {item.label}</span>
-        <div className="flex items-center gap-2">
+      <div key={item.label} className="flex items-center justify-between gap-2 text-sm min-w-0">
+        {/* One line only: long labels ("Partially Paid") are cut with "…" instead of wrapping over the bar. */}
+        <span className={cn("min-w-0 flex-1 truncate whitespace-nowrap", item.color || "text-foreground")} title={`${item.value} ${item.label}`}>{item.value} {item.label}</span>
+        <div className="flex items-center gap-2 shrink-0">
           {parseFloat(item.percentage) > 0 && (
-            <Progress value={Math.min(100, Math.max(0, parseFloat(item.percentage) || 0))} className="w-16 h-1.5" />
+            <Progress value={Math.min(100, Math.max(0, parseFloat(item.percentage) || 0))} className="w-10 xl:w-14 h-1.5" />
           )}
-          <span className="text-muted-foreground text-xs w-12 text-right">{item.percentage}%</span>
+          <span className="text-muted-foreground text-xs w-11 text-right whitespace-nowrap tabular-nums">{item.percentage}%</span>
         </div>
       </div>
     ))}

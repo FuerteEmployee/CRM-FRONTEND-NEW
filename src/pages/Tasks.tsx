@@ -191,6 +191,7 @@ const Tasks = () => {
     assignee: "",
     billable: "",
     tags: "",
+    duedate: "", // "YYYY-MM-DD": new due date for every selected task
     project: "" // move the selected tasks into this project
   });
   const [isBulkLoading, setIsBulkLoading] = useState(false);
@@ -675,6 +676,7 @@ const Tasks = () => {
         if (bulkState.assignee) updates.assignees = [bulkState.assignee];
         if (bulkState.tags) updates.tags = bulkState.tags.split(",").map(s => s.trim());
         if (bulkState.billable) updates.billable = bulkState.billable === "yes";
+        if (bulkState.duedate) updates.duedate = bulkState.duedate;
         // Move to project: same fields the task form sends (server maps
         // related_to -> rel_type/rel_type_model and checks the project's company).
         if (bulkState.project) {
@@ -697,6 +699,7 @@ const Tasks = () => {
               const todoUpdates: any = {};
               if (bulkState.status === "5") todoUpdates.finished = true;
               else if (bulkState.status) todoUpdates.finished = false;
+              if (bulkState.duedate) todoUpdates.dueDate = bulkState.duedate;
               return utilityService.updateTodo(id, todoUpdates);
             } else {
               return taskService.update(id, updates);
@@ -729,7 +732,7 @@ const Tasks = () => {
       queryClient.invalidateQueries({ queryKey: ["todos"] });
       setSelectedTasks([]);
       setBulkActionOpen(false);
-      setBulkState({ massDelete: false, status: "", priority: "", assignee: "", billable: "", tags: "", project: "" });
+      setBulkState({ massDelete: false, status: "", priority: "", assignee: "", billable: "", tags: "", duedate: "", project: "" });
     } catch (err: any) {
       toast({ title: tr("Error"), description: tr("Failed to perform bulk action.") });
     } finally {
@@ -1490,7 +1493,7 @@ const Tasks = () => {
                     toast({ title: tr("Error"), description: tr("Please select at least one task first.") });
                     return;
                   }
-                  setBulkState({ massDelete: false, status: "", priority: "", assignee: "", billable: "", tags: "", project: "" }); // clear unsaved bulk choices on open/close
+                  setBulkState({ massDelete: false, status: "", priority: "", assignee: "", billable: "", tags: "", duedate: "", project: "" }); // clear unsaved bulk choices on open/close
                   setBulkActionOpen(open);
                 }}>
                   <DialogTrigger asChild>
@@ -1579,6 +1582,10 @@ const Tasks = () => {
                               <SelectItem value="no">{tr("No")}</SelectItem>
                             </SelectContent>
                           </Select>
+                        </div>
+                        <div className="space-y-2">
+                          <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">{tr("Due Date")}</Label>
+                          <Input type="date" className="h-10" value={bulkState.duedate} onChange={(e) => setBulkState({ ...bulkState, duedate: e.target.value })} disabled={bulkState.massDelete} />
                         </div>
                         <div className="space-y-2">
                           <TagInput
