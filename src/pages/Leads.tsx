@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { LeadDetailDialog } from "@/components/leads/LeadDetailDialog";
 import { WhatsAppQuickChat } from "@/components/shared/WhatsAppQuickChat";
 import { useOpenCreateModal } from "@/hooks/useOpenCreateModal";
-import { Plus, Search, ChevronDown, MoreHorizontal, Mail, User, Building2, Calendar, Tag as TagIcon, X, Trash2, Users, Edit, Eye, UserCheck, AlertTriangle, AlertOctagon, KanbanSquare, List, StickyNote, SlidersHorizontal, MessageCircle, Bell } from "lucide-react";
+import { Plus, Search, ChevronDown, MoreHorizontal, Mail, User, Building2, Calendar, Tag as TagIcon, X, Trash2, Users, Edit, Eye, UserCheck, AlertTriangle, AlertOctagon, KanbanSquare, List, StickyNote, MessageCircle, Bell } from "lucide-react";
 import { ConvertLeadDialog } from "@/components/leads/ConvertLeadDialog";
 import { LeadsOverview } from "@/components/leads/LeadsOverview";
 import { MarketingSpendDialog } from "@/components/leads/MarketingSpendDialog";
@@ -77,7 +77,6 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmp
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 import { tr } from "@/lib/i18nText";
-import { DateFilter } from "@/components/ui/date-filter";
 import { ALL_DATES, dateFilterParams, inDateFilter, type DateFilterValue } from "@/lib/dateRange";
 import { RuleFilter, useRuleFilter, ruleFilterParams, type FilterField } from "@/components/ui/rule-filter";
 
@@ -2223,8 +2222,6 @@ const Leads = () => {
               </div>
 
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
-                <DateFilter value={dateFilter} onChange={setDateFilter} field="Created date" className="h-11 rounded-2xl border-slate-200 bg-white px-3" />
-
                 {convertedFilter !== "all" && (
                   <Badge
                     variant="secondary"
@@ -2237,113 +2234,106 @@ const Leads = () => {
                     </button>
                   </Badge>
                 )}
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      aria-label={tr("More lead filters")}
-                      className="h-11 shrink-0 bg-white border-slate-200 rounded-2xl gap-2 px-3 text-xs font-black"
-                    >
-                      <SlidersHorizontal className={cn("h-4 w-4", advancedFilterCount ? "text-primary" : "text-slate-400")} />
-                      {tr("Filters")}
-                      {advancedFilterCount > 0 && (
-                        <span className="h-5 min-w-5 px-1 rounded-full bg-primary text-white text-[10px] flex items-center justify-center">{advancedFilterCount}</span>
-                      )}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent align="end" className="w-80 max-w-[calc(100vw-2rem)] rounded-2xl p-4 space-y-3">
-                    <div className="space-y-1">
-                      <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400">{tr("Lead source")}</Label>
-                      <Select value={sourceFilter} onValueChange={setSourceFilter}>
-                        <SelectTrigger className="h-9 text-xs"><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="all">{tr("All sources")}</SelectItem>
-                          {(sources as any[]).map((s) => <SelectItem key={s._id} value={s._id}>{s.name}</SelectItem>)}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-1">
-                      <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400">{tr("Campaign")}</Label>
-                      <Input
-                        list="lead-campaign-options"
-                        value={campaignFilter}
-                        onChange={(e) => setCampaignFilter(e.target.value)}
-                        placeholder={tr("Any campaign")}
-                        className="h-9 text-xs"
-                      />
-                      <datalist id="lead-campaign-options">
-                        {campaignOptions.map((c) => (
-                          <option key={c} value={c} />
-                        ))}
-                      </datalist>
-                    </div>
-                    <div className="space-y-1">
-                      <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400">{tr("Assigned staff")}</Label>
-                      <Select value={assignedFilter} onValueChange={setAssignedFilter}>
-                        <SelectTrigger className="h-9 text-xs"><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="all">{tr("Anyone")}</SelectItem>
-                          <SelectItem value="unassigned">{tr("Unassigned")}</SelectItem>
-                          {(activeStaff as any[]).map((s) => (
-                            <SelectItem key={s._id} value={s._id}>{`${s.firstname || ""} ${s.lastname || ""}`.trim() || s.email}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      {hasConversion && (
-                      <div className="space-y-1">
-                        <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400">{tr("Conversion")}</Label>
-                        <Select value={convertedFilter} onValueChange={(v) => setConvertedFilter(v as any)}>
-                          <SelectTrigger className="h-9 text-xs"><SelectValue /></SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="all">{tr("All")}</SelectItem>
-                            <SelectItem value="yes">{tr("Converted")}</SelectItem>
-                            <SelectItem value="no">{tr("Not converted")}</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      )}
-                      {hasFollowups && (
-                      <div className="space-y-1">
-                        <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400">{tr("Reminder")}</Label>
-                        <Select value={reminderFilter} onValueChange={(v) => setReminderFilter(v as any)}>
-                          <SelectTrigger className="h-9 text-xs"><SelectValue /></SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="all">{tr("All")}</SelectItem>
-                            <SelectItem value="today">{tr("Due today")}</SelectItem>
-                            <SelectItem value="overdue">{tr("Overdue")}</SelectItem>
-                            <SelectItem value="upcoming">{tr("Upcoming")}</SelectItem>
-                            <SelectItem value="none">{tr("No reminder")}</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      )}
-                    </div>
-                    {hasWhatsAppLeads && (
-                    <label className="flex items-center gap-2 rounded-xl border border-slate-100 p-2.5 cursor-pointer">
-                      <Checkbox checked={whatsappOnly} onCheckedChange={(v) => setWhatsappOnly(!!v)} />
-                      <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                        <MessageCircle className="h-3.5 w-3.5 text-green-600" /> {tr("WhatsApp leads only")}
-                      </span>
-                    </label>
-                    )}
-                    <label className="flex items-center gap-2 rounded-xl border border-slate-100 p-2.5 cursor-pointer">
-                      <Checkbox checked={duplicateOnly} onCheckedChange={(v) => setDuplicateOnly(!!v)} />
-                      <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                        <AlertTriangle className="h-3.5 w-3.5 text-amber-600" /> {tr("Duplicate leads only")}
-                      </span>
-                    </label>
-                    {advancedFilterCount > 0 && (
-                      <Button variant="ghost" size="sm" onClick={clearAdvancedFilters} className="w-full h-8 text-xs font-bold text-slate-500">
-                        {tr("Clear filters")}
-                      </Button>
-                    )}
-                  </PopoverContent>
-                </Popover>
 
-                <RuleFilter moduleKey="leads" fields={leadFilterFields} value={ruleFilter} onChange={setRuleFilter} />
+                <RuleFilter
+                  moduleKey="leads"
+                  fields={leadFilterFields}
+                  value={ruleFilter}
+                  onChange={setRuleFilter}
+                  dateFilter={{ value: dateFilter, onChange: setDateFilter, field: "Created date" }}
+                  extraCount={advancedFilterCount}
+                  extra={
+                    <>
+                      <div className="space-y-1">
+                        <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400">{tr("Lead source")}</Label>
+                        <Select value={sourceFilter} onValueChange={setSourceFilter}>
+                          <SelectTrigger className="h-9 text-xs"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="all">{tr("All sources")}</SelectItem>
+                            {(sources as any[]).map((s) => <SelectItem key={s._id} value={s._id}>{s.name}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400">{tr("Campaign")}</Label>
+                        <Input
+                          list="lead-campaign-options"
+                          value={campaignFilter}
+                          onChange={(e) => setCampaignFilter(e.target.value)}
+                          placeholder={tr("Any campaign")}
+                          className="h-9 text-xs"
+                        />
+                        <datalist id="lead-campaign-options">
+                          {campaignOptions.map((c) => (
+                            <option key={c} value={c} />
+                          ))}
+                        </datalist>
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400">{tr("Assigned staff")}</Label>
+                        <Select value={assignedFilter} onValueChange={setAssignedFilter}>
+                          <SelectTrigger className="h-9 text-xs"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="all">{tr("Anyone")}</SelectItem>
+                            <SelectItem value="unassigned">{tr("Unassigned")}</SelectItem>
+                            {(activeStaff as any[]).map((s) => (
+                              <SelectItem key={s._id} value={s._id}>{`${s.firstname || ""} ${s.lastname || ""}`.trim() || s.email}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        {hasConversion && (
+                        <div className="space-y-1">
+                          <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400">{tr("Conversion")}</Label>
+                          <Select value={convertedFilter} onValueChange={(v) => setConvertedFilter(v as any)}>
+                            <SelectTrigger className="h-9 text-xs"><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="all">{tr("All")}</SelectItem>
+                              <SelectItem value="yes">{tr("Converted")}</SelectItem>
+                              <SelectItem value="no">{tr("Not converted")}</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        )}
+                        {hasFollowups && (
+                        <div className="space-y-1">
+                          <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400">{tr("Reminder")}</Label>
+                          <Select value={reminderFilter} onValueChange={(v) => setReminderFilter(v as any)}>
+                            <SelectTrigger className="h-9 text-xs"><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="all">{tr("All")}</SelectItem>
+                              <SelectItem value="today">{tr("Due today")}</SelectItem>
+                              <SelectItem value="overdue">{tr("Overdue")}</SelectItem>
+                              <SelectItem value="upcoming">{tr("Upcoming")}</SelectItem>
+                              <SelectItem value="none">{tr("No reminder")}</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        )}
+                      </div>
+                      {hasWhatsAppLeads && (
+                      <label className="flex items-center gap-2 rounded-xl border border-slate-100 p-2.5 cursor-pointer">
+                        <Checkbox checked={whatsappOnly} onCheckedChange={(v) => setWhatsappOnly(!!v)} />
+                        <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                          <MessageCircle className="h-3.5 w-3.5 text-green-600" /> {tr("WhatsApp leads only")}
+                        </span>
+                      </label>
+                      )}
+                      <label className="flex items-center gap-2 rounded-xl border border-slate-100 p-2.5 cursor-pointer">
+                        <Checkbox checked={duplicateOnly} onCheckedChange={(v) => setDuplicateOnly(!!v)} />
+                        <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                          <AlertTriangle className="h-3.5 w-3.5 text-amber-600" /> {tr("Duplicate leads only")}
+                        </span>
+                      </label>
+                      {advancedFilterCount > 0 && (
+                        <Button variant="ghost" size="sm" onClick={clearAdvancedFilters} className="w-full h-8 text-xs font-bold text-slate-500">
+                          {tr("Clear filters")}
+                        </Button>
+                      )}
+                    </>
+                  }
+                />
                 <div className="relative w-full lg:w-80">
                   <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 stroke-[3]" />
                   <Input

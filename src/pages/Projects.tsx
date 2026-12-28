@@ -61,7 +61,6 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmp
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 import { tr } from "@/lib/i18nText";
-import { DateFilter } from "@/components/ui/date-filter";
 import { ALL_DATES, dateFilterParams, inDateFilter, type DateFilterValue } from "@/lib/dateRange";
 import { RuleFilter, useRuleFilter, ruleFilterParams, type FilterField } from "@/components/ui/rule-filter";
 import { customerService } from "@/api/services/customer.service";
@@ -501,8 +500,7 @@ const Projects = () => {
               </div>
 
               <div className="flex w-full items-center gap-2 sm:w-auto">
-                <DateFilter value={dateFilter} onChange={(v) => { setDateFilter(v); setCurrentPage(1); }} field="Start date" className="h-8" />
-                <RuleFilter moduleKey="projects" fields={projectFilterFields} value={ruleFilter} onChange={setRuleFilter} />
+                <RuleFilter moduleKey="projects" fields={projectFilterFields} value={ruleFilter} onChange={setRuleFilter} dateFilter={{ value: dateFilter, onChange: (v) => { setDateFilter(v); setCurrentPage(1); }, field: "Start date" }} />
                 <div className="relative flex-1 sm:flex-none">
                   <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-muted-foreground" />
                   <Input

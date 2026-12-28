@@ -26,7 +26,6 @@ import {
   STICKY_ACTION_CELL, STICKY_ACTION_HEAD,
 } from "@/components/ui/table";
 import { tr } from "@/lib/i18nText";
-import { DateFilter } from "@/components/ui/date-filter";
 import { ALL_DATES, inDateFilter, type DateFilterValue } from "@/lib/dateRange";
 import { RuleFilter, useRuleFilter, ruleFilterParams, type FilterField } from "@/components/ui/rule-filter";
 
@@ -625,8 +624,13 @@ export function CredentialsPanel({ clientId, projectId, embedded = false }: Prop
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
           />
         </div>
-        {projectId && <DateFilter value={dateFilter} onChange={(v) => { setDateFilter(v); setPage(1); }} field="Last updated" />}
-        <RuleFilter moduleKey={filterKey} fields={filterFields} value={ruleFilter} onChange={(v) => { setRuleFilter(v); setPage(1); }} />
+        <RuleFilter
+          moduleKey={filterKey}
+          fields={filterFields}
+          value={ruleFilter}
+          onChange={(v) => { setRuleFilter(v); setPage(1); }}
+          dateFilter={projectId ? { value: dateFilter, onChange: (v) => { setDateFilter(v); setPage(1); }, field: "Last updated" } : undefined}
+        />
         <Select value={pageSize} onValueChange={(v) => { setPageSize(v); setPage(1); }}>
           <SelectTrigger className="w-[80px] h-9" aria-label={tr("Rows per page")}><SelectValue /></SelectTrigger>
           <SelectContent>

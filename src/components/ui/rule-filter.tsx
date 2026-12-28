@@ -12,7 +12,7 @@
 //   const [filter, setFilter] = useRuleFilter("tasks");
 //   <RuleFilter moduleKey="tasks" fields={TASK_FILTER_FIELDS} value={filter} onChange={setFilter} />
 //   api.list({ ...params, ...ruleFilterParams(filter) })
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, ChevronDown, Filter, Share2, Star, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
@@ -28,6 +28,8 @@ import { SearchableSelect } from "@/components/ui/searchable-select";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { savedFilterService } from "@/api/services/savedFilter.service";
 import { cn } from "@/lib/utils";
+import { DatePeriodPanel, dateFilterLabel } from "@/components/ui/date-filter";
+import type { DateFilterValue } from "@/lib/dateRange";
 import { tr } from "@/lib/i18nText";
 
 export type FilterFieldType = "text" | "number" | "date" | "select" | "preset";
@@ -226,11 +228,18 @@ interface RuleFilterProps {
   value: FilterState | null;
   onChange: (s: FilterState | null) => void;
   className?: string;
+  /** The list's date filter, shown as a second tab in the same menu (one button for both). */
+  dateFilter?: { value: DateFilterValue; onChange: (v: DateFilterValue) => void; field: string };
+  /** More quick filters of the list (e.g. Leads source / status), shown under the saved filters. */
+  extra?: ReactNode;
+  /** How many of the `extra` filters are set (added to the badge). */
+  extraCount?: number;
 }
 
-export function RuleFilter({ moduleKey, fields, value, onChange, className }: RuleFilterProps) {
+export function RuleFilter({ moduleKey, fields, value, onChange, className, dateFilter, extra, extraCount = 0 }: RuleFilterProps) {
   const queryClient = useQueryClient();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [tab, setTab] = useState<"filter" | "date">("filter");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [draft, setDraft] = useState<FilterState>({ match: "all", rules: [] });
   const [name, setName] = useState("");
@@ -262,6 +271,8 @@ export function RuleFilter({ moduleKey, fields, value, onChange, className }: Ru
   const byKey = useMemo(() => Object.fromEntries(fields.map((f) => [f.key, f])), [fields]);
   const fieldOptions = fields.map((f) => ({ value: f.key, label: tr(f.label) }));
   const count = value?.rules.length || 0;
+  const dateActive = !!dateFilter && dateFilter.value.period !== "all";
+  const badge = count + extraCount + (dateActive ? 1 : 0);
 
   const openNew = () => {
     setDraft({ match: "all", rules: [] });
@@ -380,20 +391,46 @@ export function RuleFilter({ moduleKey, fields, value, onChange, className }: Ru
         <PopoverTrigger asChild>
           <Button
             type="button"
-            variant={count ? "default" : "outline"}
+            variant={badge ? "default" : "outline"}
             size="icon"
             className={cn("relative h-9 w-9 shrink-0", className)}
             aria-label={tr("Filter")}
-            title={count ? `${tr("Filter")}: ${value?.name || `${count} ${tr("rule(s)")}`}` : tr("Filter")}
+            title={[
+              count ? `${tr("Filter")}: ${value?.name || `${count} ${tr("rule(s)")}`}` : "",
+              dateActive ? `${tr(dateFilter!.field)}: ${dateFilterLabel(dateFilter!.value)}` : "",
+            ].filter(Boolean).join(" · ") || tr("Filter")}
             data-testid={`rule-filter-${moduleKey}`}
           >
             <Filter className="h-4 w-4" />
-            {count > 0 && (
-              <span className="absolute -right-1 -top-1 rounded-full bg-amber-500 px-1 text-[10px] font-bold leading-4 text-white">{count}</span>
+            {badge > 0 && (
+              <span className="absolute -right-1 -top-1 rounded-full bg-amber-500 px-1 text-[10px] font-bold leading-4 text-white">{badge}</span>
             )}
           </Button>
         </PopoverTrigger>
-        <PopoverContent align="start" className="w-80 p-0">
+        <PopoverContent align="start" collisionPadding={8} className="w-80 max-w-[calc(100vw-1rem)] p-0">
+          {dateFilter && (
+            <div className="grid grid-cols-2 gap-1 border-b p-1" role="tablist">
+              {(["filter", "date"] as const).map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === k}
+                  onClick={() => setTab(k)}
+                  className={cn("flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-semibold", tab === k ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted")}
+                >
+                  {k === "filter" ? tr("Filter") : tr("Date")}
+                  {(k === "filter" ? count + extraCount : dateActive ? 1 : 0) > 0 && <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />}
+                </button>
+              ))}
+            </div>
+          )}
+          {dateFilter && tab === "date" ? (
+            <div className="p-1.5">
+              <DatePeriodPanel value={dateFilter.value} onChange={dateFilter.onChange} field={dateFilter.field} onDone={() => setMenuOpen(false)} />
+            </div>
+          ) : (
+          <>
           <div className="flex items-center divide-x divide-border border-b px-1 py-2 text-sm">
             <button type="button" className="px-3 text-primary hover:underline" onClick={openNew}>{tr("New Filter")}</button>
             <button type="button" className="px-3 text-primary hover:underline disabled:text-muted-foreground disabled:no-underline" disabled={!count} onClick={clear}>{tr("Clear Filter")}</button>
@@ -429,6 +466,9 @@ export function RuleFilter({ moduleKey, fields, value, onChange, className }: Ru
               ))
             )}
           </div>
+          {extra && <div className="max-h-[45vh] space-y-3 overflow-y-auto border-t p-3">{extra}</div>}
+          </>
+          )}
         </PopoverContent>
       </Popover>
 
