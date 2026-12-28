@@ -34,8 +34,9 @@ import SocialComments from "@/pages/social/SocialComments";
 import { problemsFor, composeText } from "@/components/social/SocialComposer";
 
 const accounts = [
-  { _id: "fb", platform: "facebook", accountName: "Fuerte FB", connectionStatus: "connected", canPublish: true },
-  { _id: "ig", platform: "instagram", accountName: "Fuerte IG", connectionStatus: "connected", canPublish: false },
+  { _id: "fb", platform: "facebook", accountName: "Fuerte FB", connectionStatus: "connected", canPublish: true, externalId: "P1" },
+  { _id: "ig", platform: "instagram", accountName: "Fuerte IG", connectionStatus: "connected", canPublish: false, linkedFacebookPageId: "P1" },
+  { _id: "fb2", platform: "facebook", accountName: "Solo Page", connectionStatus: "connected", canPublish: true, externalId: "P2" },
 ];
 const meta = (over: any = {}) => ({
   requireApproval: false,
@@ -79,6 +80,11 @@ describe("Publishing page", () => {
     renderPage(<SocialPublishing />);
     fireEvent.click(await screen.findByRole("button", { name: /New post/ }));
     const dlg = await screen.findByTestId("social-composer");
+    // A Page and its linked Instagram share one row; a Page without Instagram has only Facebook.
+    const rows = within(dlg).getAllByTestId("post-to-group");
+    expect(rows).toHaveLength(2);
+    expect(within(rows[0]).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Facebook: Fuerte FB", "Instagram: Fuerte IG"]);
+    expect(within(rows[1]).getAllByRole("button")).toHaveLength(1);
     fireEvent.click(within(dlg).getByRole("button", { name: /Fuerte FB/ }));
     fireEvent.change(within(dlg).getByLabelText("Caption / description"), { target: { value: "Diwali offer" } });
     fireEvent.click(within(dlg).getByTitle("Hashtags")); // hashtags field opens from the # button

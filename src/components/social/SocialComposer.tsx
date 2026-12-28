@@ -38,6 +38,24 @@ export type PublishAccount = {
   profileImage?: string;
   connectionStatus: string;
   canPublish: boolean;
+  /** Page / channel id on the platform. */
+  externalId?: string;
+  /** Instagram only: the Facebook Page it is linked to. */
+  linkedFacebookPageId?: string | null;
+};
+
+/** One row per business: a Facebook Page with its linked Instagram, or a single account. */
+type AccountGroup = { key: string; main: PublishAccount; members: PublishAccount[] };
+export const groupAccounts = (accounts: PublishAccount[]): AccountGroup[] => {
+  const used = new Set<string>();
+  const groups: AccountGroup[] = [];
+  for (const page of accounts.filter((a) => a.platform === "facebook")) {
+    const igs = accounts.filter((a) => a.platform === "instagram" && a.linkedFacebookPageId && a.linkedFacebookPageId === page.externalId);
+    [page, ...igs].forEach((a) => used.add(a._id));
+    groups.push({ key: page._id, main: page, members: [page, ...igs] });
+  }
+  for (const a of accounts) if (!used.has(a._id)) groups.push({ key: a._id, main: a, members: [a] });
+  return groups;
 };
 export type PublishMeta = {
   requireApproval: boolean;
@@ -378,33 +396,49 @@ export function SocialComposer({
               {accounts.length === 0 ? (
                 <p className="text-sm text-muted-foreground">{tr("No connected accounts. An admin can connect them in Connected Accounts.")}</p>
               ) : (
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {accounts.map((a) => {
-                    const on = accountIds.includes(a._id);
-                    const warn = !a.canPublish || a.connectionStatus !== "connected";
+                <div className="space-y-2">
+                  {groupAccounts(accounts).map((g) => {
+                    const anyOn = g.members.some((a) => accountIds.includes(a._id));
                     return (
-                      <button
-                        key={a._id}
-                        type="button"
-                        onClick={() => toggle(a._id)}
-                        aria-pressed={on}
-                        className={cn(
-                          "flex items-center gap-2.5 rounded-lg border px-2.5 py-2 text-left text-sm transition-colors",
-                          on ? "border-primary bg-primary/5" : "hover:bg-muted"
-                        )}
+                      <div
+                        key={g.key}
+                        className={cn("flex flex-wrap items-center gap-3 rounded-lg border px-3 py-2.5", anyOn ? "border-primary bg-primary/5" : "")}
+                        data-testid="post-to-group"
                       >
-                        <span className="relative">
-                          <Avatar account={a} platform={a.platform} size={32} />
-                          <span className="absolute -bottom-1 -right-1 rounded-full bg-background p-0.5">
-                            <PlatformLogo platform={a.platform} size={12} decorative />
-                          </span>
-                        </span>
-                        <span className="min-w-0 flex-1 truncate font-medium">{a.accountName}</span>
-                        {warn && <AlertTriangle className="h-4 w-4 shrink-0 text-amber-500" />}
-                        <span className={cn("flex h-5 w-5 shrink-0 items-center justify-center rounded border", on ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground/40")}>
-                          {on && <Check className="h-3.5 w-3.5" />}
-                        </span>
-                      </button>
+                        <Avatar account={g.main} platform={g.main.platform} size={36} />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-medium">{g.main.accountName}</p>
+                          {g.members.length > 1 && (
+                            <p className="truncate text-xs text-muted-foreground">
+                              {tr("Facebook Page + linked Instagram")} {g.members.find((m) => m.platform === "instagram")?.accountHandle || ""}
+                            </p>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {g.members.map((a) => {
+                            const on = accountIds.includes(a._id);
+                            const warn = !a.canPublish || a.connectionStatus !== "connected";
+                            return (
+                              <button
+                                key={a._id}
+                                type="button"
+                                onClick={() => toggle(a._id)}
+                                aria-pressed={on}
+                                aria-label={`${platformLabel(a.platform)}: ${a.accountName}`}
+                                title={warn ? tr("Reconnect this account to allow posting") : a.accountName}
+                                className={cn(
+                                  "flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                                  on ? "border-primary bg-primary text-primary-foreground" : "hover:bg-muted"
+                                )}
+                              >
+                                {on ? <Check className="h-3.5 w-3.5" /> : <PlatformLogo platform={a.platform} size={14} decorative />}
+                                {platformLabel(a.platform)}
+                                {warn && <AlertTriangle className={cn("h-3.5 w-3.5", on ? "text-amber-200" : "text-amber-500")} />}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
                     );
                   })}
                 </div>
