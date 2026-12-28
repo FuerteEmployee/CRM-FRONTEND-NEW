@@ -59,6 +59,23 @@ import { canAccessBankDetails } from "@/lib/bankDetailsAccess";
 import { hrmsbranchService } from "@/hrms/services/hrmsbranchService";
 import { tr } from "@/lib/i18nText";
 
+// Checks the line items before save: at least one, each with a description,
+// qty / rate not negative, tax 0-100%. Returns a message, or "" when fine.
+// (Same rules as the API.)
+const salesItemsError = (list: any[], taxList: any[] = []): string => {
+  if (!Array.isArray(list) || list.length === 0) return "Enter at least one item.";
+  for (let i = 0; i < list.length; i++) {
+    const it = list[i] || {};
+    const n = i + 1;
+    if (!String(it.description || "").trim()) return `Item ${n}: description is required.`;
+    if (it.qty !== undefined && it.qty !== "" && (!Number.isFinite(Number(it.qty)) || Number(it.qty) < 0)) return `Item ${n}: quantity cannot be negative.`;
+    if (it.rate !== undefined && it.rate !== "" && (!Number.isFinite(Number(it.rate)) || Number(it.rate) < 0)) return `Item ${n}: rate cannot be negative.`;
+    const rate = taxList.find((t: any) => t._id === it.tax)?.taxrate ?? (typeof it.tax === "number" ? it.tax : 0);
+    if (Number(rate) < 0 || Number(rate) > 100) return `Item ${n}: tax must be between 0 and 100%.`;
+  }
+  return "";
+};
+
 export default function EstimateCreate() {
   const { clientId, id } = useParams();
   const isEdit = !!id;
@@ -433,13 +450,50 @@ export default function EstimateCreate() {
       toast({ title: tr("Required Fields"), description: tr("Customer is mandatory."), variant: "destructive" });
       return;
     }
+    if (!String(formData.number || "").trim() && (isEdit || !autoNumber)) {
+      toast({ title: tr("Required Fields"), description: tr("Estimate Number is mandatory."), variant: "destructive" });
+      return;
+    }
+    if (!formData.date) {
+      toast({ title: tr("Required Fields"), description: tr("Estimate Date is mandatory."), variant: "destructive" });
+      return;
+    }
+    const currency = formData.currency || (currencies as any[]).find((c: any) => c.isdefault)?.name || "";
+    if (!currency && (currencies as any[]).length > 0) {
+      toast({ title: tr("Required Fields"), description: tr("Currency is mandatory."), variant: "destructive" });
+      return;
+    }
     if (formData.date && formData.expirydate && new Date(formData.expirydate) < new Date(formData.date)) {
       toast({ title: tr("Invalid Dates"), description: tr("Expiry Date cannot be earlier than Estimate Date."), variant: "destructive" });
+      return;
+    }
+    const itemProblem = salesItemsError(items, taxes as any[]);
+    if (itemProblem) {
+      toast({ title: tr("Validation Error"), description: tr(itemProblem), variant: "destructive" });
+      return;
+    }
+    if ((formData as any).discount_type !== "no_discount") {
+      if (Number(discountValue) < 0) {
+        toast({ title: tr("Validation Error"), description: tr("Discount cannot be negative."), variant: "destructive" });
+        return;
+      }
+      if (discountType === "percent" && Number(discountValue) > 100) {
+        toast({ title: tr("Validation Error"), description: tr("Discount must be between 0 and 100%."), variant: "destructive" });
+        return;
+      }
+      if (discountType === "fixed" && Number(discountValue) > calculations.subTotal) {
+        toast({ title: tr("Validation Error"), description: tr("Discount cannot be more than the subtotal."), variant: "destructive" });
+        return;
+      }
+    }
+    if (calculations.total < 0) {
+      toast({ title: tr("Validation Error"), description: tr("Estimate total cannot be negative."), variant: "destructive" });
       return;
     }
 
     const payload: any = {
       ...formData,
+      ...(currency ? { currency } : {}),
       auto_number: !isEdit && autoNumber,
       items: items.map(item => ({
         description: item.description,

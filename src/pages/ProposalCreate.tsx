@@ -67,6 +67,23 @@ import { isTrinetraPilotUser } from "@/lib/trinetraPilot";
 import { hrmsbranchService } from "@/hrms/services/hrmsbranchService";
 import { tr } from "@/lib/i18nText";
 
+// Checks the line items before save: at least one, each with a description,
+// qty / rate not negative, tax 0-100%. Returns a message, or "" when fine.
+// (Same rules as the API.)
+const salesItemsError = (list: any[], taxList: any[] = []): string => {
+  if (!Array.isArray(list) || list.length === 0) return "Enter at least one item.";
+  for (let i = 0; i < list.length; i++) {
+    const it = list[i] || {};
+    const n = i + 1;
+    if (!String(it.description || "").trim()) return `Item ${n}: description is required.`;
+    if (it.qty !== undefined && it.qty !== "" && (!Number.isFinite(Number(it.qty)) || Number(it.qty) < 0)) return `Item ${n}: quantity cannot be negative.`;
+    if (it.rate !== undefined && it.rate !== "" && (!Number.isFinite(Number(it.rate)) || Number(it.rate) < 0)) return `Item ${n}: rate cannot be negative.`;
+    const rate = taxList.find((t: any) => t._id === it.tax)?.taxrate ?? (typeof it.tax === "number" ? it.tax : 0);
+    if (Number(rate) < 0 || Number(rate) > 100) return `Item ${n}: tax must be between 0 and 100%.`;
+  }
+  return "";
+};
+
 export default function ProposalCreate() {
   const { clientId, id } = useParams();
   const [searchParams] = useSearchParams();
@@ -413,17 +430,67 @@ export default function ProposalCreate() {
       toast({ title: tr("Required Field"), description: tr("Branch is mandatory."), variant: "destructive" });
       return;
     }
-    if (!formData.subject || !formData.rel_id) {
+    if (!String(formData.subject || "").trim() || !formData.rel_id) {
       toast({ title: tr("Required Fields"), description: tr("Subject and Related entity are mandatory."), variant: "destructive" });
+      return;
+    }
+    if (String(formData.subject).trim().length > 200) {
+      toast({ title: tr("Validation Error"), description: tr("Subject is too long (max 200 characters)."), variant: "destructive" });
+      return;
+    }
+    if (!formData.date) {
+      toast({ title: tr("Required Fields"), description: tr("Date is mandatory."), variant: "destructive" });
+      return;
+    }
+    const currency = formData.currency || (currencies as any[]).find((c: any) => c.isdefault)?.name || "";
+    if (!currency && (currencies as any[]).length > 0) {
+      toast({ title: tr("Required Fields"), description: tr("Currency is mandatory."), variant: "destructive" });
       return;
     }
     if (formData.date && formData.open_till && new Date(formData.open_till) < new Date(formData.date)) {
       toast({ title: tr("Invalid Dates"), description: tr("Open Till (Due Date) cannot be earlier than Proposal Date."), variant: "destructive" });
       return;
     }
+    if (!String(formData.proposal_to || "").trim()) {
+      toast({ title: tr("Required Fields"), description: tr("To is mandatory."), variant: "destructive" });
+      return;
+    }
+    const email = String(formData.email || "").trim();
+    if (!email) {
+      toast({ title: tr("Required Fields"), description: tr("Email is mandatory."), variant: "destructive" });
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      toast({ title: tr("Validation Error"), description: tr("Please enter a valid email address."), variant: "destructive" });
+      return;
+    }
+    const itemProblem = salesItemsError(items, taxes as any[]);
+    if (itemProblem) {
+      toast({ title: tr("Validation Error"), description: tr(itemProblem), variant: "destructive" });
+      return;
+    }
+    if ((formData as any).discount_type !== "no_discount") {
+      if (Number(discountValue) < 0) {
+        toast({ title: tr("Validation Error"), description: tr("Discount cannot be negative."), variant: "destructive" });
+        return;
+      }
+      if (discountType === "percent" && Number(discountValue) > 100) {
+        toast({ title: tr("Validation Error"), description: tr("Discount must be between 0 and 100%."), variant: "destructive" });
+        return;
+      }
+      if (discountType === "fixed" && Number(discountValue) > calculations.subTotal) {
+        toast({ title: tr("Validation Error"), description: tr("Discount cannot be more than the subtotal."), variant: "destructive" });
+        return;
+      }
+    }
+    if (calculations.total < 0) {
+      toast({ title: tr("Validation Error"), description: tr("Proposal total cannot be negative."), variant: "destructive" });
+      return;
+    }
 
     const payload = {
       ...formData,
+      ...(currency ? { currency } : {}),
       items: items.map(item => ({
         description: item.description,
         long_description: item.long_description,

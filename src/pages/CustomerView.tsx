@@ -572,6 +572,14 @@ export default function CustomerView() {
       toast({ title: tr("Error"), description: tr("Subject is required."), variant: "destructive" });
       return;
     }
+    if (contractFormData.datestart && contractFormData.dateend && contractFormData.dateend < contractFormData.datestart) {
+      toast({ title: tr("Error"), description: tr("End date cannot be before the start date"), variant: "destructive" });
+      return;
+    }
+    if (String(contractFormData.contract_value ?? "").trim() !== "" && !(Number(contractFormData.contract_value) >= 0)) {
+      toast({ title: tr("Error"), description: tr("Contract value must be a number, 0 or more"), variant: "destructive" });
+      return;
+    }
     const dataToSubmit = {
       ...contractFormData,
       contract_value: Number(contractFormData.contract_value) || 0
@@ -633,8 +641,20 @@ export default function CustomerView() {
   };
 
   const handleCreateTask = () => {
-    if (!taskFormData.name || !taskFormData.startdate) {
+    if (!taskFormData.name?.trim() || !taskFormData.startdate) {
       toast({ title: tr("Error"), description: tr("Subject and Start Date are required fields."), variant: "destructive" });
+      return;
+    }
+    if (!taskFormData.related_to || (taskFormData.related_to === "customer" && !taskFormData.rel_id)) {
+      toast({ title: tr("Error"), description: tr("Please choose what this task is related to."), variant: "destructive" });
+      return;
+    }
+    if (taskFormData.duedate && taskFormData.duedate < taskFormData.startdate) {
+      toast({ title: tr("Error"), description: tr("Due date cannot be before the start date"), variant: "destructive" });
+      return;
+    }
+    if (String(taskFormData.hourly_rate ?? "").trim() !== "" && !(Number(taskFormData.hourly_rate) >= 0)) {
+      toast({ title: tr("Error"), description: tr("Hourly rate must be a number, 0 or more"), variant: "destructive" });
       return;
     }
     const payload = {
@@ -3607,7 +3627,7 @@ export default function CustomerView() {
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div className="space-y-2">
                                   <Label>{tr("Contract Value")}</Label>
-                                  <Input type="number" placeholder="0.00" value={contractFormData.contract_value} onChange={(e) => setContractFormData({ ...contractFormData, contract_value: e.target.value })} />
+                                  <Input type="number" min={0} placeholder="0.00" value={contractFormData.contract_value} onChange={(e) => setContractFormData({ ...contractFormData, contract_value: e.target.value })} />
                                 </div>
                                 <div className="space-y-2">
                                   <Label>{tr("Contract Type")}</Label>
@@ -3630,7 +3650,7 @@ export default function CustomerView() {
                                 </div>
                                 <div className="space-y-2">
                                   <Label>{tr("End Date")}</Label>
-                                  <Input type="date" value={contractFormData.dateend} onChange={(e) => setContractFormData({ ...contractFormData, dateend: e.target.value })} />
+                                  <Input type="date" min={contractFormData.datestart || undefined} value={contractFormData.dateend} onChange={(e) => setContractFormData({ ...contractFormData, dateend: e.target.value })} />
                                 </div>
                               </div>
                               <div className="space-y-2">
@@ -3942,10 +3962,10 @@ export default function CustomerView() {
                                   </div>
                                   <div className="space-y-1">
                                     <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{tr("Hourly Rate")}</Label>
-                                    <Input id="hourly_rate" value={taskFormData.hourly_rate} onChange={handleTaskInputChange} type="number" className="h-12 bg-white rounded-xl border-slate-200 font-medium" />
+                                    <Input id="hourly_rate" value={taskFormData.hourly_rate} onChange={handleTaskInputChange} type="number" min={0} className="h-12 bg-white rounded-xl border-slate-200 font-medium" />
                                   </div>
                                   <div className="space-y-1">
-                                    <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{tr("Related To")}</Label>
+                                    <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex gap-1"><span className="text-red-500">*</span> {tr("Related To")}</Label>
                                     <Select value={taskFormData.related_to} onValueChange={(v) => handleTaskSelectChange('related_to', v)}>
                                       <SelectTrigger className="h-12 bg-white rounded-xl border-slate-200 font-medium"><SelectValue placeholder={tr("Nothing Selected")} /></SelectTrigger>
                                       <SelectContent>
@@ -3967,7 +3987,7 @@ export default function CustomerView() {
                                   </div>
                                   <div className="space-y-1">
                                     <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{tr("Due Date")}</Label>
-                                    <Input id="duedate" value={taskFormData.duedate} onChange={handleTaskInputChange} type="date" className="h-12 bg-white rounded-xl border-slate-200 font-medium" />
+                                    <Input id="duedate" value={taskFormData.duedate} onChange={handleTaskInputChange} type="date" min={taskFormData.startdate || undefined} className="h-12 bg-white rounded-xl border-slate-200 font-medium" />
                                   </div>
                                   <div className="space-y-1">
                                     <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{tr("Priority")}</Label>

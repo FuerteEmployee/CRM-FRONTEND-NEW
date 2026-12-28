@@ -181,6 +181,14 @@ const TaskCreate = () => {
       toast({ title: tr("Error"), description: tr("Please fill all required fields."), variant: "destructive" });
       return;
     }
+    if (formData.duedate && formData.startdate && formData.duedate < formData.startdate) {
+      toast({ title: tr("Error"), description: tr("Due date cannot be before the start date"), variant: "destructive" });
+      return;
+    }
+    if (String(formData.hourly_rate ?? "").trim() !== "" && !(Number(formData.hourly_rate) >= 0)) {
+      toast({ title: tr("Error"), description: tr("Hourly rate must be a number, 0 or more"), variant: "destructive" });
+      return;
+    }
     if (formData.category === "Inquiry" && formData.status === 5 && !formData.inquiry_outcome) {
       toast({ title: tr("Error"), description: tr("Please select Won or Lost for the closed inquiry.") });
       return;
@@ -310,6 +318,7 @@ const TaskCreate = () => {
                     <Input
                       type="number"
                       name="hourly_rate"
+                      min={0}
                       value={formData.hourly_rate}
                       onChange={handleInputChange}
                       className="rounded-xl h-12 pl-8 text-sm font-black border-slate-200 shadow-none"
@@ -334,6 +343,7 @@ const TaskCreate = () => {
                   <Input
                     type="date"
                     name="duedate"
+                    min={formData.startdate || undefined}
                     value={formData.duedate}
                     onChange={handleInputChange}
                     className="rounded-xl h-12 text-sm font-bold border-slate-200 shadow-none"
@@ -407,7 +417,7 @@ const TaskCreate = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Related To")}</Label>
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">{tr("* Related To")}</Label>
                   <SearchableSelect
                     options={customers.map((c: any) => ({ value: c._id, label: c.company }))}
                     value={formData.rel_id}

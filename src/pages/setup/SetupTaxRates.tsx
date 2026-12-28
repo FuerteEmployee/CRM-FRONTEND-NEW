@@ -130,7 +130,8 @@ export default function SetupTaxRates() {
   };
 
   const handleSave = () => {
-    if (!formData.name) {
+    const name = String(formData.name || "").trim();
+    if (!name) {
       toast({
         title: tr("Error"),
         description: tr("Tax Name is required"),
@@ -138,11 +139,21 @@ export default function SetupTaxRates() {
       });
       return;
     }
+    const rate = Number(formData.taxrate);
+    if (!Number.isFinite(rate) || rate < 0 || rate > 100) {
+      toast({
+        title: tr("Error"),
+        description: tr("Tax rate must be between 0 and 100"),
+        variant: "destructive",
+      });
+      return;
+    }
 
+    const data = { name, taxrate: rate };
     if (currentTax) {
-      updateMutation.mutate({ id: currentTax._id, data: formData });
+      updateMutation.mutate({ id: currentTax._id, data });
     } else {
-      createMutation.mutate(formData);
+      createMutation.mutate(data);
     }
   };
 
@@ -154,6 +165,16 @@ export default function SetupTaxRates() {
     }
     const names = bulkNames.split(/[\n,]+/).map(n => n.trim()).filter(n => n);
     if (names.length === 0) return;
+    const badLine = names.find((n) => {
+      const part = n.split("|")[1];
+      if (part === undefined) return false;
+      const r = parseFloat(part);
+      return !Number.isFinite(r) || r < 0 || r > 100;
+    });
+    if (badLine) {
+      toast({ title: tr("Error"), variant: "destructive", description: `${tr("Tax rate must be between 0 and 100")}: ${badLine}` });
+      return;
+    }
     bulkCreateMutation.mutate(names);
   };
   return (
@@ -227,6 +248,9 @@ export default function SetupTaxRates() {
                 </Label>
                 <Input
                   type="number"
+                  min="0"
+                  max="100"
+                  step="0.01"
                   value={formData.taxrate}
                   onChange={(e) =>
                     setFormData({

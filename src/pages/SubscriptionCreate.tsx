@@ -131,11 +131,21 @@ const SubscriptionCreate = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.client || !formData.plan || !formData.name) {
+    const amountText = String(formData.amount ?? "").trim();
+    const quantityText = String(formData.quantity ?? "").trim();
+    if (!formData.client || !formData.plan || !String(formData.name || "").trim() || !formData.currency || amountText === "") {
       toast({ title: tr("Error"), description: tr("Please fill all required fields."), variant: "destructive" });
       return;
     }
-    mutation.mutate(formData);
+    if (!Number.isFinite(Number(amountText)) || Number(amountText) < 0) {
+      toast({ title: tr("Error"), description: tr("Amount must be 0 or more."), variant: "destructive" });
+      return;
+    }
+    if (quantityText !== "" && (!Number.isInteger(Number(quantityText)) || Number(quantityText) < 1)) {
+      toast({ title: tr("Error"), description: tr("Quantity must be a whole number of 1 or more."), variant: "destructive" });
+      return;
+    }
+    mutation.mutate({ ...formData, name: String(formData.name).trim(), amount: Number(amountText), quantity: quantityText === "" ? 1 : Number(quantityText) });
   };
 
   return (
@@ -219,7 +229,7 @@ const SubscriptionCreate = () => {
                 </div>
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">
-                    {tr("Amount (")}{formData.currency})
+                    * {tr("Amount (")}{formData.currency})
                   </Label>
                   <Input
                     type="number"

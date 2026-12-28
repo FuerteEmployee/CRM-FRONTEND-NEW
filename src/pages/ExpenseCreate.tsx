@@ -140,12 +140,23 @@ const ExpenseCreate = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.category || !formData.date || !formData.amount) {
+    if (!formData.category || !formData.date || String(formData.amount ?? "").trim() === "") {
       toast({ title: tr("Error"), description: tr("Please fill all required fields."), variant: "destructive" });
       return;
     }
+    const amount = Number(formData.amount);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      toast({ title: tr("Error"), description: tr("Amount must be greater than 0."), variant: "destructive" });
+      return;
+    }
+    const day = new Date(`${formData.date}T00:00:00`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(formData.date)) || isNaN(day.getTime()) || `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}` !== formData.date) {
+      toast({ title: tr("Error"), description: tr("Please enter a valid date."), variant: "destructive" });
+      return;
+    }
 
-    const payload = { ...formData };
+    const payload = { ...formData, amount };
+    delete payload.receipt;
     if (!payload.client) delete payload.client;
     if (!payload.project) delete payload.project;
     if (!payload.tax || payload.tax === "none") delete payload.tax;
@@ -317,7 +328,7 @@ const ExpenseCreate = () => {
                 <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">{tr("* Amount")}</Label>
                 <div className="relative">
                   <span className="absolute left-4 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">₹</span>
-                  <Input type="number" name="amount" placeholder="0.00" value={formData.amount} onChange={handleInputChange} className="rounded-xl h-10 pl-8 font-bold text-xs" />
+                  <Input type="number" name="amount" min="0.01" step="0.01" placeholder="0.00" value={formData.amount} onChange={handleInputChange} className="rounded-xl h-10 pl-8 font-bold text-xs" />
                 </div>
               </div>
 

@@ -92,11 +92,26 @@ const ContractCreate = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.client || !formData.subject || !formData.datestart) {
+    const subject = String(formData.subject || "").trim();
+    if (!formData.client || !subject || !formData.datestart) {
       toast({ title: tr("Error"), description: tr("Please fill all required fields."), variant: "destructive" });
       return;
     }
-    mutation.mutate(formData);
+    if (subject.length > 200) {
+      toast({ title: tr("Error"), description: tr("Subject must be 200 characters or less."), variant: "destructive" });
+      return;
+    }
+    const valueText = String(formData.contract_value ?? "").trim();
+    if (valueText !== "" && (!Number.isFinite(Number(valueText)) || Number(valueText) < 0)) {
+      toast({ title: tr("Error"), description: tr("Contract value must be 0 or more."), variant: "destructive" });
+      return;
+    }
+    // Both are "YYYY-MM-DD", so a text compare is a date compare.
+    if (formData.dateend && String(formData.dateend) < String(formData.datestart)) {
+      toast({ title: tr("Error"), description: tr("End date cannot be before the start date."), variant: "destructive" });
+      return;
+    }
+    mutation.mutate({ ...formData, subject });
   };
 
   return (
@@ -204,8 +219,9 @@ const ContractCreate = () => {
                   <Input 
                     name="subject" 
                     placeholder={tr("e.g. Annual Maintenance Contract")} 
-                    value={formData.subject} 
-                    onChange={handleInputChange} 
+                    value={formData.subject}
+                    maxLength={200}
+                    onChange={handleInputChange}
                     className="rounded-xl h-11 text-xs font-medium"
                   />
                 </div>
@@ -217,8 +233,10 @@ const ContractCreate = () => {
                     <span className="absolute left-4 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">{symbol}</span>
                     <Input 
                       type="number" 
-                      name="contract_value" 
-                      placeholder="0.00" 
+                      name="contract_value"
+                      min="0"
+                      step="0.01"
+                      placeholder="0.00"
                       value={formData.contract_value} 
                       onChange={handleInputChange} 
                       className="rounded-xl h-11 pl-8 font-black text-xs" 
@@ -259,8 +277,9 @@ const ContractCreate = () => {
                   <Label className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 ml-1">{tr("End Date")}</Label>
                   <Input 
                     type="date" 
-                    name="dateend" 
-                    value={formData.dateend} 
+                    name="dateend"
+                    min={formData.datestart || undefined}
+                    value={formData.dateend}
                     onChange={handleInputChange} 
                     className="rounded-xl h-11 text-xs" 
                   />

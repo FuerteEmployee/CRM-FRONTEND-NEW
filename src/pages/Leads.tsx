@@ -77,6 +77,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmp
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 import { tr } from "@/lib/i18nText";
+import { emailError } from "@/lib/validation";
 import { ALL_DATES, dateFilterParams, inDateFilter, type DateFilterValue } from "@/lib/dateRange";
 import { RuleFilter, useRuleFilter, ruleFilterParams, type FilterField } from "@/components/ui/rule-filter";
 
@@ -826,7 +827,7 @@ const Leads = () => {
       });
       return;
     }
-    if (!leadForm.name || !leadForm.status || !leadForm.source) {
+    if (!String(leadForm.name || "").trim() || !leadForm.status || !leadForm.source) {
       toast({
         title: tr("Validation Error"),
         description: tr("Please fill in all required fields (Name, Status, and Source)"),
@@ -834,7 +835,22 @@ const Leads = () => {
       });
       return;
     }
-    
+    // Same rules as the server (lead_controller validateLeadInput).
+    {
+      const phone = String(leadForm.phonenumber || "").trim();
+      const phoneDigits = phone.replace(/\D/g, "").length;
+      const value = String(leadForm.lead_value ?? "").trim();
+      const fieldError =
+        String(leadForm.name).trim().length > 200 ? "Lead name must be 200 characters or less"
+        : emailError(leadForm.email, false)
+        || (phone && (!/^\+?[\d\s]+$/.test(phone) || phoneDigits < 10 || phoneDigits > 15) ? "Phone must be a valid phone number (10–15 digits)" : "")
+        || (value && (!Number.isFinite(Number(value)) || Number(value) < 0) ? "Lead value must be a number, 0 or more" : "");
+      if (fieldError) {
+        toast({ title: tr("Validation Error"), description: tr(fieldError), variant: "destructive" });
+        return;
+      }
+    }
+
     // Sanitize payload to avoid CastError for empty ObjectIds
     const payload: any = { ...leadForm };
     if (!payload.assigned) delete payload.assigned;
@@ -1614,7 +1630,7 @@ const Leads = () => {
 
                       <div className="space-y-2">
                         <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">{tr("Name *")}</Label>
-                        <Input readOnly={modalMode === "view"} value={leadForm.name} onChange={(e) => setLeadForm(prev => ({ ...prev, name: e.target.value }))} className="h-11 rounded-xl bg-slate-50/50 border-slate-300 px-4 text-slate-950 font-bold transition-all focus:bg-white" />
+                        <Input readOnly={modalMode === "view"} maxLength={200} value={leadForm.name} onChange={(e) => setLeadForm(prev => ({ ...prev, name: e.target.value }))} className="h-11 rounded-xl bg-slate-50/50 border-slate-300 px-4 text-slate-950 font-bold transition-all focus:bg-white" />
                       </div>
 
                       <div className="space-y-2">
@@ -1642,7 +1658,7 @@ const Leads = () => {
                     <div className="space-y-6">
                       <div className="space-y-2">
                         <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">{tr("Lead value")} {symbol}</Label>
-                        <Input readOnly={modalMode === "view"} type="number" value={leadForm.lead_value} onChange={(e) => setLeadForm(prev => ({ ...prev, lead_value: e.target.value }))} className="h-11 rounded-xl bg-slate-50/50 border-slate-300 px-4 text-slate-950 font-bold transition-all focus:bg-white" />
+                        <Input readOnly={modalMode === "view"} type="number" min={0} value={leadForm.lead_value} onChange={(e) => setLeadForm(prev => ({ ...prev, lead_value: e.target.value }))} className="h-11 rounded-xl bg-slate-50/50 border-slate-300 px-4 text-slate-950 font-bold transition-all focus:bg-white" />
                       </div>
 
                       <div className="space-y-2">

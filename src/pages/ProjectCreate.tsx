@@ -290,6 +290,22 @@ const ProjectCreate = () => {
       toast({ title: tr("Error"), description: tr("Mandatory fields are missing after data cleanup."), variant: "destructive" });
       return;
     }
+    // Same rules as the server (project_controller validateProjectInput).
+    const numberBad = (v: any) => String(v ?? "").trim() !== "" && (!Number.isFinite(Number(v)) || Number(v) < 0);
+    const projectError =
+      !String(formData.name || "").trim() ? "Project name is required"
+      : String(formData.name).trim().length > 300 ? "Project name must be 300 characters or less"
+      : formData.deadline && formData.start_date && formData.deadline < formData.start_date ? "Deadline cannot be before the start date"
+      : numberBad(formData.project_cost) ? "Total rate must be a number, 0 or more"
+      : numberBad(formData.estimated_hours) ? "Estimated hours must be a number, 0 or more"
+      : numberBad(formData.project_rate_per_hour) ? "Rate per hour must be a number, 0 or more"
+      : !(payload.progress >= 0 && payload.progress <= 100) ? "Progress must be between 0 and 100"
+      : "";
+    if (projectError) {
+      toast({ title: tr("Error"), description: tr(projectError), variant: "destructive" });
+      return;
+    }
+    payload.name = String(formData.name).trim();
 
     mutation.mutate(payload);
   };
@@ -389,6 +405,7 @@ const ProjectCreate = () => {
                       <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">{tr("* Project Name")}</Label>
                       <Input 
                         name="name" 
+                        maxLength={300}
                         value={formData.name} 
                         onChange={handleInputChange} 
                         className="rounded-xl h-12 text-sm font-bold border-slate-200" 
@@ -490,6 +507,7 @@ const ProjectCreate = () => {
                         <Input 
                           type="number" 
                           name="project_cost" 
+                          min={0}
                           value={formData.project_cost} 
                           onChange={handleInputChange} 
                           className="rounded-xl h-12 pl-8 text-sm font-black border-slate-200" 
@@ -502,6 +520,7 @@ const ProjectCreate = () => {
                       <Input 
                         type="number" 
                         name="estimated_hours" 
+                        min={0}
                         value={formData.estimated_hours} 
                         onChange={handleInputChange} 
                         className="rounded-xl h-12 text-sm font-black border-slate-200" 
@@ -560,6 +579,7 @@ const ProjectCreate = () => {
                         <Input 
                           type="date" 
                           name="deadline" 
+                          min={formData.start_date || undefined}
                           value={formData.deadline} 
                           onChange={handleInputChange} 
                           className="rounded-xl h-12 text-sm font-bold border-slate-200"

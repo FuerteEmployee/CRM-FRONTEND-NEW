@@ -627,8 +627,14 @@ export default function Meetings() {
       return;
     }
     
-    if (!formData.meeting_link) {
+    const meetingLink = (formData.meeting_link || "").trim();
+    if (!meetingLink) {
       toast({ title: tr("Validation Error"), description: tr("Please provide a Google Meet link"), variant: "destructive" });
+      return;
+    }
+    // The link is opened in a popup window, so it must be a real web address.
+    if (!/^https?:\/\/[^\s/$.?#][^\s]*$/i.test(meetingLink)) {
+      toast({ title: tr("Validation Error"), description: tr("Google Meet link must start with http:// or https://"), variant: "destructive" });
       return;
     }
 
@@ -639,6 +645,7 @@ export default function Meetings() {
     const payload = {
       ...formData,
       topic: formData.topic.trim(),
+      meeting_link: meetingLink,
       reminder_time: parseInt(formData.reminder_time, 10) || 15,
     };
 
