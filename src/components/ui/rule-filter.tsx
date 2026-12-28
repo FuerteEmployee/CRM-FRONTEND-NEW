@@ -39,6 +39,10 @@ export interface FilterField {
   type: FilterFieldType;
   /** For "select": the choices (value as the API expects it). */
   options?: { value: string; label: string }[];
+  /** Browser-side lists only (applyRuleFilter): read the value from a row (default row[key]). */
+  get?: (row: any) => any;
+  /** Browser-side lists only: a preset's test. */
+  test?: (row: any) => boolean;
 }
 export interface FilterRule {
   field: string;

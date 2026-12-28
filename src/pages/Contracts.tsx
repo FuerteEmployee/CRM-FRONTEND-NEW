@@ -25,7 +25,7 @@ import { Plus, Search, Zap } from "lucide-react";
 import { formatDate } from "@/lib/dateFormat";
 import { TableActions } from "@/components/TableActions";
 import { useToast } from "@/hooks/use-toast";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useOpenCreateModal } from "@/hooks/useOpenCreateModal";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -39,6 +39,8 @@ import { useCurrency } from "@/context/CurrencyContext";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, ruleFilterParams, type FilterField } from "@/components/ui/rule-filter";
+import { staffService } from "@/api/services/staff.service";
 
 const statusColors: Record<string, string> = {
   Active:
@@ -99,6 +101,9 @@ const Contracts = () => {
   }, [search]);
   const [itemsPerPage, setItemsPerPage] = useState(() => String(defaultPageSize(10)));
   const [currentPage, setCurrentPage] = useState(1);
+  // "Filter" button rules: run on the server (paged and "All" mode alike).
+  const [ruleFilter, setRuleFilterRaw] = useRuleFilter("contracts");
+  const setRuleFilter = (v: any) => { setRuleFilterRaw(v); setCurrentPage(1); };
   // Table header arrows (?sort=&dir=): the backend sorts paged lists, "All" mode sorts here.
   const tableSort = useTableSort((k) => CONTRACT_SORT_KEYS.has(k));
   const sortContractRows = (rows: any[]) =>
@@ -120,10 +125,10 @@ const Contracts = () => {
   // legacy full fetch, filtered client-side exactly as this page always has
   // — same split used on Invoices/Leads/Projects.
   const { data: contractsResult, isLoading: loading } = useQuery({
-    queryKey: ["contracts", itemsPerPage, currentPage, debouncedSearch, tableSort.key, tableSort.dir],
+    queryKey: ["contracts", itemsPerPage, currentPage, debouncedSearch, ruleFilter, tableSort.key, tableSort.dir],
     queryFn: async () => {
       if (itemsPerPage === "All") {
-        const response = await contractService.getContracts();
+        const response = await contractService.getContracts(ruleFilterParams(ruleFilter).filters ? ruleFilterParams(ruleFilter) : undefined);
         const rows: any[] = Array.isArray(response) ? response : response?.data || [];
         const q = debouncedSearch.toLowerCase();
         const rowsFiltered = sortContractRows(rows.filter((c: any) =>
@@ -138,6 +143,7 @@ const Contracts = () => {
         page: currentPage,
         limit: itemsPerPage,
         search: debouncedSearch || undefined,
+        ...ruleFilterParams(ruleFilter),
         sort: tableSort.key || undefined,
         dir: tableSort.key ? tableSort.dir : undefined,
       });
@@ -151,10 +157,34 @@ const Contracts = () => {
     customerService.getAll().then((data: any) => setClients(data || [])).catch(() => {});
   }, []);
 
+  // Fields of the "Filter" button (Backend contract_controller CONTRACT_FILTER_FIELDS).
+  const { data: filterStaff = [] } = useQuery<any[]>({ queryKey: ["staff"], queryFn: staffService.getAll, staleTime: 5 * 60 * 1000 });
+  const contractFilterFields: FilterField[] = useMemo(() => {
+    const staffOpts = (Array.isArray(filterStaff) ? filterStaff : []).map((s: any) => ({ value: String(s._id), label: `${s.firstname || ""} ${s.lastname || ""}`.trim() || s.email }));
+    return [
+      { key: "subject", label: "Subject", type: "text" },
+      { key: "client", label: "Customer", type: "select", options: (Array.isArray(clients) ? clients : []).map((c: any) => ({ value: String(c._id), label: c.company })) },
+      { key: "contract_type", label: "Contract Type", type: "text" },
+      { key: "contract_value", label: "Contract Value", type: "number" },
+      { key: "datestart", label: "Start Date", type: "date" },
+      { key: "dateend", label: "End Date", type: "date" },
+      { key: "is_signed", label: "Signed", type: "select", options: [{ value: "true", label: "Yes" }, { value: "false", label: "No" }] },
+      { key: "signed_at", label: "Signed Date", type: "date" },
+      { key: "signer_email", label: "Signer Email", type: "text" },
+      { key: "description", label: "Description", type: "text" },
+      { key: "createdAt", label: "Created Date", type: "date" },
+      { key: "created_by", label: "Created By", type: "select", options: staffOpts },
+      { key: "expired", label: "Expired", type: "preset" },
+      { key: "ending_this_month", label: "Ending this month", type: "preset" },
+      { key: "not_signed", label: "Not signed", type: "preset" },
+      { key: "created_by_me", label: "Created by me", type: "preset" },
+    ];
+  }, [clients, filterStaff]);
+
   // Export is a one-off action, not the on-screen table — it fetches the
   // full filtered set on demand rather than paginating.
   const loadAllFilteredContracts = async () => {
-    const response = await contractService.getContracts();
+    const response = await contractService.getContracts(ruleFilterParams(ruleFilter).filters ? ruleFilterParams(ruleFilter) : undefined);
     const rows: any[] = Array.isArray(response) ? response : response?.data || [];
     const q = debouncedSearch.toLowerCase();
     return sortContractRows(rows.filter((c: any) =>
@@ -451,14 +481,17 @@ const Contracts = () => {
               mappingNote="'Company' must match an existing customer's company name. Dates as YYYY-MM-DD; Signed: Yes / No."
             />
           </div>
-          <div className="relative w-full md:w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-            <Input
-              placeholder={tr("Search contracts...")}
-              className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
-              value={search}
-              onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
-            />
+          <div className="flex w-full items-center gap-2 md:w-auto">
+            <RuleFilter moduleKey="contracts" fields={contractFilterFields} value={ruleFilter} onChange={setRuleFilter} />
+            <div className="relative min-w-0 flex-1 md:w-64 md:flex-none">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+              <Input
+                placeholder={tr("Search contracts...")}
+                className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
+                value={search}
+                onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
+              />
+            </div>
           </div>
         </div>
         <TableContainer>

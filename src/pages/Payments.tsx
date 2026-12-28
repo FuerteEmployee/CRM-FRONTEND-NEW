@@ -72,6 +72,9 @@ import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 import { Linkify } from "@/components/chat/LinkifiedText";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, ruleFilterParams, type FilterField } from "@/components/ui/rule-filter";
+import { ALL_DATES, dateFilterParams, inDateFilter, type DateFilterValue } from "@/lib/dateRange";
+import { staffService } from "@/api/services/staff.service";
 
 // Payments table columns the header arrow can sort by (key → header label).
 const PAYMENT_SORT_COLUMNS: [string, string][] = [
@@ -129,6 +132,41 @@ const Payments = () => {
   useEffect(() => {
     setCurrentPage(1);
   }, [tableSort.key, tableSort.dir]);
+  // "Filter" button: saved rules + the date filter, both run on the server (paged and "All" mode).
+  const [dateFilter, setDateFilterRaw] = useState<DateFilterValue>(ALL_DATES); // by payment date
+  const setDateFilter = (v: DateFilterValue) => { setDateFilterRaw(v); setCurrentPage(1); };
+  const [ruleFilter, setRuleFilterRaw] = useRuleFilter("payments");
+  const setRuleFilter = (v: any) => { setRuleFilterRaw(v); setCurrentPage(1); };
+  const { data: filterStaff = [] } = useQuery<any[]>({ queryKey: ["staff"], queryFn: staffService.getAll, staleTime: 5 * 60 * 1000 });
+  const { data: filterCustomers = [] } = useQuery<any[]>({
+    queryKey: ["customers-filter-options"],
+    queryFn: async () => { const r: any = await customerService.getAll(); return Array.isArray(r) ? r : r?.data || []; },
+    staleTime: 5 * 60 * 1000,
+  });
+  const paymentFilterFields: FilterField[] = useMemo(() => {
+    const staffOpts = (Array.isArray(filterStaff) ? filterStaff : []).map((s: any) => ({ value: String(s._id), label: `${s.firstname || ""} ${s.lastname || ""}`.trim() || s.email }));
+    const customerOpts = (Array.isArray(filterCustomers) ? filterCustomers : []).map((c: any) => ({ value: String(c._id), label: c.company || c.firstname || "Unnamed" }));
+    return [
+      { key: "client", label: "Customer", type: "select", options: customerOpts },
+      { key: "amount", label: "Amount", type: "number" },
+      { key: "date", label: "Payment Date", type: "date" },
+      { key: "billDate", label: "Bill Date", type: "date" },
+      { key: "createdAt", label: "Created Date", type: "date" },
+      { key: "paymentmode", label: "Payment Mode", type: "text" },
+      { key: "paymentmethod", label: "Payment Method", type: "text" },
+      { key: "transactionid", label: "Transaction ID", type: "text" },
+      { key: "companyName", label: "Company Name", type: "text" },
+      { key: "voucherNumber", label: "Voucher Number", type: "text" },
+      { key: "journal", label: "Journal", type: "text" },
+      { key: "branch", label: "Branch", type: "text" },
+      { key: "note", label: "Note", type: "text" },
+      { key: "created_by", label: "Created By", type: "select", options: staffOpts },
+      { key: "paid_today", label: "Paid today", type: "preset" },
+      { key: "created_by_me", label: "Created by me", type: "preset" },
+      { key: "no_invoice", label: "Not linked to an invoice", type: "preset" },
+      { key: "from_credit_note", label: "Applied from a credit note", type: "preset" },
+    ];
+  }, [filterStaff, filterCustomers]);
   const [viewItem, setViewItem] = useState<any>(null);
   const [viewTab, setViewTab] = useState<"receipt" | "payment">("receipt");
   const [paymentForm, setPaymentForm] = useState({ amount: "", date: "", paymentmode: "", paymentmethod: "", transactionid: "", note: "", companyName: "", voucherNumber: "", billDate: "", journal: "" });
@@ -294,7 +332,7 @@ const Payments = () => {
   // the legacy full fetch, filtered client-side exactly as this page always has.
   interface PaymentsPage { rows: any[]; total: number; pages: number; totalAmount: number }
   const { data: paymentsResult, isLoading } = useQuery<PaymentsPage>({
-    queryKey: ["payments", itemsPerPage, currentPage, debouncedSearch, tableSort.key, tableSort.dir],
+    queryKey: ["payments", itemsPerPage, currentPage, debouncedSearch, dateFilter, ruleFilter, tableSort.key, tableSort.dir],
     queryFn: async () => {
       const matchesSearch = (p: any, q: string) =>
         !q ||
@@ -308,13 +346,13 @@ const Payments = () => {
         (p.journal || "").toLowerCase().includes(q);
 
       if (itemsPerPage === "All") {
-        const response = await salesService.getPayments();
+        const response = await salesService.getPayments(ruleFilterParams(ruleFilter).filters ? ruleFilterParams(ruleFilter) : undefined);
         const rows: any[] = Array.isArray(response) ? response : response?.data || [];
         // "Total Received" always reflects the whole tenant, before the
         // search filter — matches the paginated path's server-side sum.
         const totalAmount = rows.reduce((sum: number, p: any) => sum + (p.amount || 0), 0);
         const q = debouncedSearch.toLowerCase();
-        const rowsFiltered = sortPaymentRows(rows.filter((p: any) => matchesSearch(p, q)));
+        const rowsFiltered = sortPaymentRows(rows.filter((p: any) => matchesSearch(p, q) && inDateFilter(p.date, dateFilter)));
         return { rows: rowsFiltered, total: rowsFiltered.length, pages: 1, totalAmount };
       }
 
@@ -322,6 +360,8 @@ const Payments = () => {
         page: currentPage,
         limit: itemsPerPage,
         search: debouncedSearch || undefined,
+        ...dateFilterParams(dateFilter),
+        ...ruleFilterParams(ruleFilter),
         sort: tableSort.key || undefined,
         dir: tableSort.key ? tableSort.dir : undefined,
       });
@@ -433,10 +473,10 @@ const Payments = () => {
   // Export needs the full filtered set, not just the current page — fetched
   // on demand only when the user actually exports.
   const loadAllFilteredPayments = async () => {
-    const response = await salesService.getPayments();
+    const response = await salesService.getPayments(ruleFilterParams(ruleFilter).filters ? ruleFilterParams(ruleFilter) : undefined);
     const rows: any[] = Array.isArray(response) ? response : response?.data || [];
     const q = debouncedSearch.toLowerCase();
-    return sortPaymentRows(rows.filter((p: any) =>
+    return sortPaymentRows(rows.filter((p: any) => inDateFilter(p.date, dateFilter) && (
       !q ||
       (p._id || "").toLowerCase().includes(q) ||
       (p.invoice?.number || "").toLowerCase().includes(q) ||
@@ -446,7 +486,7 @@ const Payments = () => {
       (p.companyName || "").toLowerCase().includes(q) ||
       (p.voucherNumber || "").toLowerCase().includes(q) ||
       (p.journal || "").toLowerCase().includes(q)
-    ));
+    )));
   };
 
   return (
@@ -585,14 +625,17 @@ const Payments = () => {
               </Button>
             )}
           </div>
-          <div className="relative w-full md:w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-            <Input
-              placeholder={tr("Search payments...")}
-              className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
-              value={search}
-              onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
-            />
+          <div className="flex items-center gap-2 w-full md:w-auto">
+            <div className="relative w-full md:w-64">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+              <Input
+                placeholder={tr("Search payments...")}
+                className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
+                value={search}
+                onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
+              />
+            </div>
+            <RuleFilter moduleKey="payments" fields={paymentFilterFields} value={ruleFilter} onChange={setRuleFilter} dateFilter={{ value: dateFilter, onChange: setDateFilter, field: "Payment date" }} />
           </div>
         </div>
 

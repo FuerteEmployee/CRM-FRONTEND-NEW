@@ -45,6 +45,7 @@ import { isProcurementTypesEnabled } from "@/lib/procurement";
 import { procurementService } from "@/api/services/procurement.service";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, ruleFilterParams, type FilterField } from "@/components/ui/rule-filter";
 
 // Items table columns the header arrow can sort by (custom field columns "cf_<id>" too).
 // Description is long free text, so it has no arrow.
@@ -88,6 +89,9 @@ const Items = () => {
   const [editItem, setEditItem] = useState<any>(null);
   const [itemsPerPage, setItemsPerPage] = useState(() => String(defaultPageSize(10)));
   const [currentPage, setCurrentPage] = useState(1);
+  // "Filter" button rules: run on the server (paged and "All" mode alike).
+  const [ruleFilter, setRuleFilterRaw] = useRuleFilter("items");
+  const setRuleFilter = (v: any) => { setRuleFilterRaw(v); setCurrentPage(1); };
   // Table header arrows (?sort=&dir=): the backend sorts paged lists, "All" mode sorts here.
   const tableSort = useTableSort((k) => ITEM_SORT_KEYS.has(k) || /^cf_[0-9a-f]{24}$/i.test(k));
   useEffect(() => {
@@ -164,10 +168,10 @@ const Items = () => {
   // elsewhere), filtered client-side exactly as this page always has.
   interface ItemsPage { rows: any[]; total: number; pages: number }
   const { data: itemsResult, isLoading } = useQuery<ItemsPage>({
-    queryKey: ["items", itemsPerPage, currentPage, debouncedSearch, branchFilter, tableSort.key, tableSort.dir],
+    queryKey: ["items", itemsPerPage, currentPage, debouncedSearch, branchFilter, ruleFilter, tableSort.key, tableSort.dir],
     queryFn: async () => {
       if (itemsPerPage === "All") {
-        const response = await itemService.getAll();
+        const response = await itemService.getAll(ruleFilterParams(ruleFilter).filters ? ruleFilterParams(ruleFilter) : undefined);
         const rows: any[] = Array.isArray(response) ? response : response?.data || [];
         const q = debouncedSearch.toLowerCase();
         const rowsFiltered = sortItemRows(rows.filter((i: any) => {
@@ -190,6 +194,7 @@ const Items = () => {
         limit: parseInt(itemsPerPage, 10),
         search: debouncedSearch || undefined,
         branch: branchFilter !== "all" ? branchFilter : undefined,
+        ...ruleFilterParams(ruleFilter),
         sort: tableSort.key || undefined,
         dir: tableSort.key ? tableSort.dir : undefined,
       });
@@ -208,6 +213,31 @@ const Items = () => {
       return Array.isArray(response) ? response : response?.data || [];
     },
   });
+
+  // Fields of the "Filter" button (Backend item_controller ITEM_FILTER_FIELDS).
+  const itemFilterFields: FilterField[] = useMemo(() => {
+    const taxOpts = (Array.isArray(taxes) ? taxes : []).map((t: any) => ({ value: String(t._id), label: `${t.name}${t.taxrate !== undefined ? ` (${t.taxrate}%)` : ""}` }));
+    const yesNo = [{ value: "true", label: "Yes" }, { value: "false", label: "No" }];
+    return [
+      { key: "name", label: "Description", type: "text" },
+      { key: "long_description", label: "Long Description", type: "text" },
+      { key: "rate", label: "Rate", type: "number" },
+      { key: "quantity", label: "Quantity", type: "number" },
+      { key: "tax", label: "Tax 1", type: "select", options: taxOpts },
+      { key: "tax2", label: "Tax 2", type: "select", options: taxOpts },
+      { key: "tax_inclusive", label: "Tax Inclusive", type: "select", options: yesNo },
+      { key: "cess_rate", label: "Cess %", type: "number" },
+      { key: "unit", label: "Unit", type: "text" },
+      { key: "group", label: "Group", type: "text" },
+      { key: "hsn_sac_code", label: "HSN/SAC Code", type: "text" },
+      ...(canUseBranch ? [{ key: "branch", label: "Branch", type: "text" } as FilterField] : []),
+      { key: "createdAt", label: "Created Date", type: "date" },
+      { key: "updatedAt", label: "Last Updated", type: "date" },
+      { key: "no_tax", label: "No tax", type: "preset" },
+      { key: "no_hsn", label: "No HSN/SAC code", type: "preset" },
+      { key: "added_today", label: "Added today", type: "preset" },
+    ];
+  }, [taxes, canUseBranch]);
 
   // Fetch Custom Fields for "items"
   const { data: customFieldsRaw = [] } = useQuery<any[]>({
@@ -394,7 +424,7 @@ const Items = () => {
   // Export needs the full filtered set, not just the current page — fetched
   // on demand only when the user actually exports.
   const loadAllFilteredItems = async () => {
-    const response = await itemService.getAll();
+    const response = await itemService.getAll(ruleFilterParams(ruleFilter).filters ? ruleFilterParams(ruleFilter) : undefined);
     const rows: any[] = Array.isArray(response) ? response : response?.data || [];
     const q = debouncedSearch.toLowerCase();
     return sortItemRows(rows.filter((i: any) => {
@@ -1045,19 +1075,6 @@ const Items = () => {
               mappingNote="Your Excel columns (Item Name, Group, Description, Quantity, Rate, Amount, Unit, Tax, HSN/SAC, Branch) will be automatically detected and mapped to items."
             />
             )}
-            {canUseBranch && (
-              <Select value={branchFilter} onValueChange={(v) => { setBranchFilter(v); setCurrentPage(1); }}>
-                <SelectTrigger className="h-9 sm:h-11 w-[180px] bg-background border border-border/60 shadow-sm rounded-xl text-xs font-bold">
-                  <SelectValue placeholder={tr("All Branches")} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">{tr("All Branches")}</SelectItem>
-                  {branches.map((b: any) => (
-                    <SelectItem key={b._id || b.id} value={b.name}>{b.name}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
             {(search.trim() || branchFilter !== "all") && (
               <Button
                 variant="ghost"
@@ -1069,14 +1086,37 @@ const Items = () => {
               </Button>
             )}
           </div>
-          <div className="relative w-full md:w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-            <Input
-              placeholder={tr("Search items or branch...")}
-              className="pl-9 h-9 sm:h-11 bg-background border border-border/60 shadow-sm rounded-xl text-xs"
-              value={search}
-              onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
+          <div className="flex w-full items-center gap-2 md:w-auto">
+            <RuleFilter
+              moduleKey="items"
+              fields={itemFilterFields}
+              value={ruleFilter}
+              onChange={setRuleFilter}
+              extraCount={canUseBranch && branchFilter !== "all" ? 1 : 0}
+              extra={canUseBranch ? (
+                <div className="space-y-1">
+                  <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400">{tr("Branch")}</Label>
+                  <Select value={branchFilter} onValueChange={(v) => { setBranchFilter(v); setCurrentPage(1); }}>
+                    <SelectTrigger className="h-9 text-xs"><SelectValue placeholder={tr("All Branches")} /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">{tr("All Branches")}</SelectItem>
+                      {branches.map((b: any) => (
+                        <SelectItem key={b._id || b.id} value={b.name}>{b.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              ) : undefined}
             />
+            <div className="relative min-w-0 flex-1 md:w-64 md:flex-none">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+              <Input
+                placeholder={tr("Search items or branch...")}
+                className="pl-9 h-9 sm:h-11 bg-background border border-border/60 shadow-sm rounded-xl text-xs"
+                value={search}
+                onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
+              />
+            </div>
           </div>
         </div>
 

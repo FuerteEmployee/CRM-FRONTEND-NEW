@@ -35,6 +35,10 @@ import { getCompanyInfo, companyInfoHtml } from "@/lib/companyInfo";
 import { canAccessBankDetails } from "@/lib/bankDetailsAccess";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, ruleFilterParams, type FilterField } from "@/components/ui/rule-filter";
+import { staffService } from "@/api/services/staff.service";
+import { customerService } from "@/api/services/customer.service";
+import { projectService } from "@/api/services/project.service";
 
 const ESTIMATE_IMPORT_COLUMNS: ImportColumn[] = [
   { key: "Company Name", sample: "Acme Traders", required: true, core: true },
@@ -712,6 +716,57 @@ const Estimates = () => {
   const [branchFilter, setBranchFilter] = useState("all");
   const [estimateItemsPerPage, setEstimateItemsPerPage] = useState("10");
   const [currentPage, setCurrentPage] = useState(1);
+  // "Filter" button rules: run on the server (paged and "All" mode alike).
+  const [ruleFilter, setRuleFilterRaw] = useRuleFilter("estimates");
+  const setRuleFilter = (v: any) => { setRuleFilterRaw(v); setCurrentPage(1); };
+  const allRuleParams = () => (ruleFilterParams(ruleFilter).filters ? ruleFilterParams(ruleFilter) : undefined);
+  const { data: filterStaff = [] } = useQuery<any[]>({ queryKey: ["staff"], queryFn: staffService.getAll, staleTime: 5 * 60 * 1000 });
+  const { data: filterCustomers = [] } = useQuery<any[]>({
+    queryKey: ["customers-filter-options"],
+    queryFn: async () => { const r: any = await customerService.getAll(); return Array.isArray(r) ? r : r?.data || []; },
+    staleTime: 5 * 60 * 1000,
+  });
+  const { data: filterProjects = [] } = useQuery<any[]>({
+    queryKey: ["projects-filter-options"],
+    queryFn: async () => { const r: any = await projectService.getAll(); return Array.isArray(r) ? r : r?.data || []; },
+    staleTime: 5 * 60 * 1000,
+  });
+  const estimateFilterFields: FilterField[] = useMemo(() => {
+    const staffOpts = (Array.isArray(filterStaff) ? filterStaff : []).map((s: any) => ({ value: String(s._id), label: `${s.firstname || ""} ${s.lastname || ""}`.trim() || s.email }));
+    const customerOpts = (Array.isArray(filterCustomers) ? filterCustomers : []).map((c: any) => ({ value: String(c._id), label: c.company }));
+    const projectOpts = (Array.isArray(filterProjects) ? filterProjects : []).map((p: any) => ({ value: String(p._id), label: p.name }));
+    return [
+      { key: "number", label: "Estimate #", type: "text" },
+      { key: "client", label: "Customer", type: "select", options: customerOpts },
+      { key: "project", label: "Project", type: "select", options: projectOpts },
+      { key: "status", label: "Status", type: "select", options: [
+        { value: "draft", label: "Draft" }, { value: "sent", label: "Sent" }, { value: "declined", label: "Declined" },
+        { value: "accepted", label: "Accepted" }, { value: "expired", label: "Expired" },
+      ] },
+      { key: "date", label: "Estimate Date", type: "date" },
+      { key: "expirydate", label: "Expiry Date", type: "date" },
+      { key: "createdAt", label: "Created Date", type: "date" },
+      { key: "total", label: "Total", type: "number" },
+      { key: "subtotal", label: "Subtotal", type: "number" },
+      { key: "total_tax", label: "Total Tax", type: "number" },
+      { key: "currency", label: "Currency", type: "text" },
+      { key: "sale_agent", label: "Sale Agent", type: "select", options: staffOpts },
+      { key: "salesPerson", label: "Sales Person", type: "text" },
+      { key: "connectPerson", label: "Contact Person", type: "text" },
+      { key: "phone", label: "Phone", type: "text" },
+      { key: "mailId", label: "Email", type: "text" },
+      { key: "reference", label: "Reference #", type: "text" },
+      { key: "branch", label: "Branch", type: "text" },
+      { key: "gstin", label: "GSTIN", type: "text" },
+      { key: "tags", label: "Tags", type: "text" },
+      { key: "item", label: "Item", type: "text" },
+      { key: "created_by", label: "Created By", type: "select", options: staffOpts },
+      { key: "expired", label: "Expired", type: "preset" },
+      { key: "not_invoiced", label: "Not converted to invoice", type: "preset" },
+      { key: "created_by_me", label: "Created by me", type: "preset" },
+      { key: "my_sale_agent", label: "I am the sale agent", type: "preset" },
+    ];
+  }, [filterStaff, filterCustomers, filterProjects]);
   const [selectedEstimate, setSelectedEstimate] = useState<any>(null);
   const [previewEstimate, setPreviewEstimate] = useState<any>(null);
   // The list row only carries the customer's company; load the full estimate
@@ -824,10 +879,10 @@ const Estimates = () => {
   interface EstimatesPage { rows: any[]; total: number; pages: number }
   const { data: estimatesResult, isLoading: isLoadingEstimates } = useQuery<EstimatesPage>({
     // "All" mode sorts in the browser (below), so a sort change doesn't refetch it.
-    queryKey: ["estimates", estimateItemsPerPage, currentPage, debouncedEstimateSearch, branchFilter, estimateItemsPerPage === "All" ? null : tableSort.key, estimateItemsPerPage === "All" ? null : tableSort.dir],
+    queryKey: ["estimates", estimateItemsPerPage, currentPage, debouncedEstimateSearch, branchFilter, ruleFilter, estimateItemsPerPage === "All" ? null : tableSort.key, estimateItemsPerPage === "All" ? null : tableSort.dir],
     queryFn: async () => {
       if (estimateItemsPerPage === "All") {
-        const response = await estimateService.getEstimates();
+        const response = await estimateService.getEstimates(allRuleParams());
         const rows: any[] = (Array.isArray(response) ? response : response?.data || []).filter((item: any) => !item.form);
         const q = debouncedEstimateSearch.toLowerCase();
         const rowsFiltered = rows.filter((e: any) => {
@@ -843,6 +898,7 @@ const Estimates = () => {
         limit: estimateItemsPerPage,
         search: debouncedEstimateSearch || undefined,
         branch: branchFilter !== "all" ? branchFilter : undefined,
+        ...ruleFilterParams(ruleFilter),
         sort: tableSort.key || undefined,
         dir: tableSort.key ? tableSort.dir : undefined,
       });
@@ -947,7 +1003,7 @@ const Estimates = () => {
   // Export needs the full filtered set, not just the current page — fetched
   // on demand only when the user actually exports.
   const loadAllFilteredEstimates = async () => {
-    const response = await estimateService.getEstimates();
+    const response = await estimateService.getEstimates(allRuleParams());
     const rows: any[] = (Array.isArray(response) ? response : response?.data || []).filter((item: any) => !item.form);
     const q = debouncedEstimateSearch.toLowerCase();
     return sortEstimateRows(rows.filter((e: any) => {
@@ -1161,14 +1217,17 @@ const Estimates = () => {
               </Select>
             )}
           </div>
-          <div className="relative w-full md:w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-            <Input
-              placeholder={tr("Search estimates or branch...")}
-              className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
-              value={estimateSearch}
-              onChange={(e) => { setEstimateSearch(e.target.value); setCurrentPage(1); }}
-            />
+          <div className="flex w-full items-center gap-2 md:w-auto">
+            <RuleFilter moduleKey="estimates" fields={estimateFilterFields} value={ruleFilter} onChange={setRuleFilter} />
+            <div className="relative min-w-0 flex-1 md:w-64 md:flex-none">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+              <Input
+                placeholder={tr("Search estimates or branch...")}
+                className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
+                value={estimateSearch}
+                onChange={(e) => { setEstimateSearch(e.target.value); setCurrentPage(1); }}
+              />
+            </div>
           </div>
         </div>
 

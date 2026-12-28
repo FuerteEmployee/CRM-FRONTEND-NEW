@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -49,6 +49,8 @@ import { useCurrency } from "@/context/CurrencyContext";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
 
 const EXPENSE_SORT_KEYS = new Set(["category", "amount", "name", "receipt", "date", "project", "invoice", "reference", "paymentmode"]);
 
@@ -77,6 +79,9 @@ const Expenses = () => {
   }, [search]);
   const [itemsPerPage, setItemsPerPage] = useState(() => String(defaultPageSize(10)));
   const [currentPage, setCurrentPage] = useState(1);
+  // "Filter" button rules: the whole list is loaded, so they run here in the browser.
+  const [ruleFilter, setRuleFilterRaw] = useRuleFilter("expenses");
+  const setRuleFilter = (v: any) => { setRuleFilterRaw(v); setCurrentPage(1); };
   const [selectedExpenses, setSelectedExpenses] = useState<string[]>([]);
   const [bulkActionOpen, setBulkActionOpen] = useState(false);
   const [bulkState, setBulkState] = useState({ massDelete: false });
@@ -96,9 +101,43 @@ const Expenses = () => {
     queryFn: () => salesService.getExpenses({ search: debouncedSearch || undefined }),
   });
 
+  // Fields of the "Filter" button. Customer / project choices come from the loaded rows.
+  const expenseFilterFields: FilterField[] = useMemo(() => {
+    const refOpts = (key: "client" | "project", labelOf: (x: any) => string) => {
+      const seen = new Map<string, string>();
+      (Array.isArray(expenses) ? expenses : []).forEach((e: any) => {
+        const r = e?.[key];
+        if (r && typeof r === "object" && r._id && !seen.has(String(r._id))) seen.set(String(r._id), labelOf(r) || String(r._id));
+      });
+      return Array.from(seen, ([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label));
+    };
+    const yesNo = [{ value: "true", label: "Yes" }, { value: "false", label: "No" }];
+    return [
+      { key: "expense_name", label: "Name", type: "text" },
+      { key: "category", label: "Category", type: "text" },
+      { key: "amount", label: "Amount", type: "number" },
+      { key: "date", label: "Expense Date", type: "date" },
+      { key: "client", label: "Customer", type: "select", options: refOpts("client", (c) => c.company) },
+      { key: "project", label: "Project", type: "select", options: refOpts("project", (p) => p.name) },
+      { key: "paymentmode", label: "Payment Mode", type: "text" },
+      { key: "reference_no", label: "Reference #", type: "text" },
+      { key: "note", label: "Note", type: "text" },
+      { key: "billable", label: "Billable", type: "select", options: yesNo, get: (e: any) => (e.billable ? "true" : "false") },
+      { key: "invoiced", label: "Invoiced", type: "select", options: yesNo, get: (e: any) => (e.invoiceid ? "true" : "false") },
+      { key: "createdAt", label: "Created Date", type: "date" },
+      { key: "billable_not_invoiced", label: "Billable, not invoiced", type: "preset", test: (e: any) => !!e.billable && !e.invoiceid },
+      { key: "this_month", label: "This month", type: "preset", test: (e: any) => {
+        const d = e.date ? new Date(e.date) : null;
+        const now = new Date();
+        return !!d && !isNaN(d.getTime()) && d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+      } },
+      { key: "no_project", label: "No project", type: "preset", test: (e: any) => !e.project },
+    ];
+  }, [expenses]);
+
   // Kept as a redundant client-side layer (same pattern as every other
   // module) even though the backend now also filters by `search`.
-  const filtered = expenses.filter((e: any) => {
+  const filtered = applyRuleFilter(expenses, ruleFilter, expenseFilterFields).filter((e: any) => {
     const searchStr = search.toLowerCase();
     return (
       (e.expense_name || "").toLowerCase().includes(searchStr) ||
@@ -283,14 +322,17 @@ const Expenses = () => {
                 </Dialog>
               </div>
 
-              <div className="relative w-full md:w-96 group">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
-                <Input
-                  placeholder={tr("Search expenses...")}
-                  className="pl-12 h-12 rounded-2xl border-none bg-muted/50 font-bold text-xs focus-visible:ring-primary/20 transition-all"
-                  value={search}
-                  onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
-                />
+              <div className="flex w-full items-center gap-2 md:w-auto">
+                <RuleFilter moduleKey="expenses" fields={expenseFilterFields} value={ruleFilter} onChange={setRuleFilter} />
+                <div className="relative min-w-0 flex-1 md:w-96 md:flex-none group">
+                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                  <Input
+                    placeholder={tr("Search expenses...")}
+                    className="pl-12 h-12 rounded-2xl border-none bg-muted/50 font-bold text-xs focus-visible:ring-primary/20 transition-all"
+                    value={search}
+                    onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
+                  />
+                </div>
               </div>
             </div>
 

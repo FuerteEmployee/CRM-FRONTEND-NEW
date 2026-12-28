@@ -77,6 +77,9 @@ import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 import { Linkify } from "@/components/chat/LinkifiedText";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, ruleFilterParams, type FilterField } from "@/components/ui/rule-filter";
+import { ALL_DATES, dateFilterParams, inDateFilter, type DateFilterValue } from "@/lib/dateRange";
+import { customerService } from "@/api/services/customer.service";
 
 const statusMap: Record<number, { label: string; color: string }> = {
   1: { label: "Open", color: "bg-yellow-50 text-yellow-700 border-yellow-200" },
@@ -141,6 +144,44 @@ const CreditNotes = () => {
   useEffect(() => {
     setCurrentPage(1);
   }, [tableSort.key, tableSort.dir]);
+  // "Filter" button: saved rules + the date filter, both run on the server (paged and "All" mode).
+  const [dateFilter, setDateFilterRaw] = useState<DateFilterValue>(ALL_DATES); // by credit note date
+  const setDateFilter = (v: DateFilterValue) => { setDateFilterRaw(v); setCurrentPage(1); };
+  const [ruleFilter, setRuleFilterRaw] = useRuleFilter("credit-notes");
+  const setRuleFilter = (v: any) => { setRuleFilterRaw(v); setCurrentPage(1); };
+  const { data: filterStaff = [] } = useQuery<any[]>({ queryKey: ["staff"], queryFn: staffService.getAll, staleTime: 5 * 60 * 1000 });
+  const { data: filterCustomers = [] } = useQuery<any[]>({
+    queryKey: ["customers-filter-options"],
+    queryFn: async () => { const r: any = await customerService.getAll(); return Array.isArray(r) ? r : r?.data || []; },
+    staleTime: 5 * 60 * 1000,
+  });
+  const creditNoteFilterFields: FilterField[] = useMemo(() => {
+    const staffOpts = (Array.isArray(filterStaff) ? filterStaff : []).map((s: any) => ({ value: String(s._id), label: `${s.firstname || ""} ${s.lastname || ""}`.trim() || s.email }));
+    const customerOpts = (Array.isArray(filterCustomers) ? filterCustomers : []).map((c: any) => ({ value: String(c._id), label: c.company || c.firstname || "Unnamed" }));
+    return [
+      { key: "number", label: "Credit Note #", type: "text" },
+      { key: "client", label: "Customer", type: "select", options: customerOpts },
+      { key: "status", label: "Status", type: "select", options: [{ value: "1", label: "Open" }, { value: "2", label: "Closed" }, { value: "3", label: "Void" }] },
+      { key: "date", label: "Credit Note Date", type: "date" },
+      { key: "createdAt", label: "Created Date", type: "date" },
+      { key: "total", label: "Total", type: "number" },
+      { key: "subtotal", label: "Subtotal", type: "number" },
+      { key: "reference", label: "Reference #", type: "text" },
+      { key: "project", label: "Project", type: "text" },
+      { key: "currency", label: "Currency", type: "text" },
+      { key: "branch", label: "Branch", type: "text" },
+      { key: "gstin", label: "GSTIN", type: "text" },
+      { key: "admin_note", label: "Admin Note", type: "text" },
+      { key: "client_note", label: "Client Note", type: "text" },
+      { key: "item", label: "Item", type: "text" },
+      { key: "invoice_number", label: "Applied to Invoice #", type: "text" },
+      { key: "created_by", label: "Created By", type: "select", options: staffOpts },
+      { key: "open_with_credit", label: "Open with credit left", type: "preset" },
+      { key: "fully_used", label: "Fully used", type: "preset" },
+      { key: "created_by_me", label: "Created by me", type: "preset" },
+      { key: "dated_today", label: "Dated today", type: "preset" },
+    ];
+  }, [filterStaff, filterCustomers]);
   const sortCreditNoteRows = (rows: any[]) =>
     tableSort.key ? sortRows(rows, (cn) => creditNoteSortValue(cn, tableSort.key as string), tableSort.dir) : rows;
 
@@ -149,7 +190,7 @@ const CreditNotes = () => {
   interface CreditNotesPage { rows: any[]; total: number; pages: number; creditsAvailable: number }
   const { data: creditNotesResult, isLoading, isError, error } = useQuery<CreditNotesPage>({
     // "All" mode sorts in the browser (below), so a sort change doesn't refetch it.
-    queryKey: ["creditNotes", itemsPerPage, currentPage, debouncedSearch, itemsPerPage === "All" ? null : tableSort.key, itemsPerPage === "All" ? null : tableSort.dir],
+    queryKey: ["creditNotes", itemsPerPage, currentPage, debouncedSearch, dateFilter, ruleFilter, itemsPerPage === "All" ? null : tableSort.key, itemsPerPage === "All" ? null : tableSort.dir],
     queryFn: async () => {
       const matchesSearch = (cn: any, q: string) =>
         !q ||
@@ -160,13 +201,13 @@ const CreditNotes = () => {
         (statusMap[cn.status]?.label || "").toLowerCase().includes(q);
 
       if (itemsPerPage === "All") {
-        const response = await creditNoteService.getAll();
+        const response = await creditNoteService.getAll(ruleFilterParams(ruleFilter).filters ? ruleFilterParams(ruleFilter) : undefined);
         const rows: any[] = Array.isArray(response) ? response : response?.data || [];
         const creditsAvailable = rows
           .filter((cn: any) => cn.status === 1)
           .reduce((acc: number, cn: any) => acc + (cn.remaining_amount ?? cn.total ?? 0), 0);
         const q = debouncedSearch.toLowerCase();
-        const rowsFiltered = rows.filter((cn: any) => matchesSearch(cn, q));
+        const rowsFiltered = rows.filter((cn: any) => matchesSearch(cn, q) && inDateFilter(cn.date, dateFilter));
         return { rows: rowsFiltered, total: rowsFiltered.length, pages: 1, creditsAvailable };
       }
 
@@ -174,6 +215,8 @@ const CreditNotes = () => {
         page: currentPage,
         limit: itemsPerPage,
         search: debouncedSearch || undefined,
+        ...dateFilterParams(dateFilter),
+        ...ruleFilterParams(ruleFilter),
         sort: tableSort.key || undefined,
         dir: tableSort.key ? tableSort.dir : undefined,
       });
@@ -262,17 +305,17 @@ const CreditNotes = () => {
   // Export needs the full filtered set, not just the current page — fetched
   // on demand only when the user actually exports.
   const loadAllFilteredCreditNotes = async () => {
-    const response = await creditNoteService.getAll();
+    const response = await creditNoteService.getAll(ruleFilterParams(ruleFilter).filters ? ruleFilterParams(ruleFilter) : undefined);
     const rows: any[] = Array.isArray(response) ? response : response?.data || [];
     const q = debouncedSearch.toLowerCase();
-    return sortCreditNoteRows(rows.filter((cn: any) =>
+    return sortCreditNoteRows(rows.filter((cn: any) => inDateFilter(cn.date, dateFilter) && (
       !q ||
       (cn.number || "").toLowerCase().includes(q) ||
       (cn.client?.company || "").toLowerCase().includes(q) ||
       (cn._id || "").toLowerCase().includes(q) ||
       (cn.reference || "").toLowerCase().includes(q) ||
       (statusMap[cn.status]?.label || "").toLowerCase().includes(q)
-    ));
+    )));
   };
 
   return (
@@ -366,14 +409,17 @@ const CreditNotes = () => {
               mappingNote="'Customer' must match an existing customer's company name. Status: Open / Closed / Void. A Credit Note # that already exists is skipped."
             />
           </div>
-          <div className="relative w-full md:w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-            <Input
-              placeholder={tr("Search credit notes...")}
-              className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
-              value={search}
-              onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
-            />
+          <div className="flex items-center gap-2 w-full md:w-auto">
+            <div className="relative w-full md:w-64">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+              <Input
+                placeholder={tr("Search credit notes...")}
+                className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
+                value={search}
+                onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
+              />
+            </div>
+            <RuleFilter moduleKey="credit-notes" fields={creditNoteFilterFields} value={ruleFilter} onChange={setRuleFilter} dateFilter={{ value: dateFilter, onChange: setDateFilter, field: "Credit note date" }} />
           </div>
         </div>
 

@@ -32,6 +32,10 @@ import { useCurrency } from "@/context/CurrencyContext";
 import { financeService } from "@/api/services/finance.service";
 import { hrmsbranchService } from "@/api/services/hrmsbranch.service";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, ruleFilterParams, type FilterField } from "@/components/ui/rule-filter";
+import { staffService } from "@/api/services/staff.service";
+import { customerService } from "@/api/services/customer.service";
+import { projectService } from "@/api/services/project.service";
 
 const PROPOSAL_IMPORT_COLUMNS: ImportColumn[] = [
   { key: "Subject", sample: "Q3 Marketing Proposal", required: true, core: true },
@@ -547,6 +551,53 @@ const Proposals = () => {
   }, [proposalSearch]);
   const [proposalItemsPerPage, setProposalItemsPerPage] = useState("10");
   const [currentPage, setCurrentPage] = useState(1);
+  // "Filter" button rules: run on the server (paged and "All" mode alike).
+  const [ruleFilter, setRuleFilterRaw] = useRuleFilter("proposals");
+  const setRuleFilter = (v: any) => { setRuleFilterRaw(v); setCurrentPage(1); };
+  const allRuleParams = () => (ruleFilterParams(ruleFilter).filters ? ruleFilterParams(ruleFilter) : undefined);
+  const { data: filterStaff = [] } = useQuery<any[]>({ queryKey: ["staff"], queryFn: staffService.getAll, staleTime: 5 * 60 * 1000 });
+  const { data: filterCustomers = [] } = useQuery<any[]>({
+    queryKey: ["customers-filter-options"],
+    queryFn: async () => { const r: any = await customerService.getAll(); return Array.isArray(r) ? r : r?.data || []; },
+    staleTime: 5 * 60 * 1000,
+  });
+  const { data: filterProjects = [] } = useQuery<any[]>({
+    queryKey: ["projects-filter-options"],
+    queryFn: async () => { const r: any = await projectService.getAll(); return Array.isArray(r) ? r : r?.data || []; },
+    staleTime: 5 * 60 * 1000,
+  });
+  const proposalFilterFields: FilterField[] = useMemo(() => {
+    const staffOpts = (Array.isArray(filterStaff) ? filterStaff : []).map((s: any) => ({ value: String(s._id), label: `${s.firstname || ""} ${s.lastname || ""}`.trim() || s.email }));
+    const customerOpts = (Array.isArray(filterCustomers) ? filterCustomers : []).map((c: any) => ({ value: String(c._id), label: c.company }));
+    const projectOpts = (Array.isArray(filterProjects) ? filterProjects : []).map((p: any) => ({ value: String(p._id), label: p.name }));
+    return [
+      { key: "number", label: "Proposal #", type: "text" },
+      { key: "subject", label: "Subject", type: "text" },
+      { key: "proposal_to", label: "To", type: "text" },
+      { key: "rel_type", label: "Related To", type: "select", options: [{ value: "customer", label: "Customer" }, { value: "lead", label: "Lead" }] },
+      { key: "rel_id", label: "Customer", type: "select", options: customerOpts },
+      { key: "project", label: "Project", type: "select", options: projectOpts },
+      { key: "status", label: "Status", type: "select", options: Object.entries(STATUS_MAP).map(([value, s]) => ({ value, label: s.label })) },
+      { key: "date", label: "Date", type: "date" },
+      { key: "open_till", label: "Open Till", type: "date" },
+      { key: "createdAt", label: "Created Date", type: "date" },
+      { key: "total", label: "Total", type: "number" },
+      { key: "subtotal", label: "Subtotal", type: "number" },
+      { key: "total_tax", label: "Total Tax", type: "number" },
+      { key: "currency", label: "Currency", type: "text" },
+      { key: "assigned", label: "Assigned", type: "select", options: staffOpts },
+      { key: "email", label: "Email", type: "text" },
+      { key: "phone", label: "Phone", type: "text" },
+      { key: "city", label: "City", type: "text" },
+      { key: "branch", label: "Branch", type: "text" },
+      { key: "tags", label: "Tags", type: "text" },
+      { key: "item", label: "Item", type: "text" },
+      { key: "created_by", label: "Created By", type: "select", options: staffOpts },
+      { key: "expired", label: "Expired (open till passed)", type: "preset" },
+      { key: "created_by_me", label: "Created by me", type: "preset" },
+      { key: "assigned_to_me", label: "Assigned to me", type: "preset" },
+    ];
+  }, [filterStaff, filterCustomers, filterProjects]);
   const [selectedProposal, setSelectedProposal] = useState<any>(null);
   const [previewProposal, setPreviewProposal] = useState<any>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -623,10 +674,10 @@ const Proposals = () => {
   interface ProposalsPage { rows: any[]; total: number; pages: number }
   const { data: proposalsResult, isLoading: isLoadingProposals } = useQuery<ProposalsPage>({
     // "All" mode sorts in the browser (below), so a sort change doesn't refetch it.
-    queryKey: ["proposals", proposalItemsPerPage, currentPage, debouncedProposalSearch, branchFilter, proposalItemsPerPage === "All" ? null : tableSort.key, proposalItemsPerPage === "All" ? null : tableSort.dir],
+    queryKey: ["proposals", proposalItemsPerPage, currentPage, debouncedProposalSearch, branchFilter, ruleFilter, proposalItemsPerPage === "All" ? null : tableSort.key, proposalItemsPerPage === "All" ? null : tableSort.dir],
     queryFn: async () => {
       if (proposalItemsPerPage === "All") {
-        const response = await salesService.getProposals();
+        const response = await salesService.getProposals(allRuleParams());
         const rows: any[] = Array.isArray(response) ? response : response?.data || [];
         const q = debouncedProposalSearch.toLowerCase();
         const rowsFiltered = rows.filter((p: any) => {
@@ -642,6 +693,7 @@ const Proposals = () => {
         limit: proposalItemsPerPage,
         search: debouncedProposalSearch || undefined,
         branch: branchFilter !== "all" ? branchFilter : undefined,
+        ...ruleFilterParams(ruleFilter),
         sort: tableSort.key || undefined,
         dir: tableSort.key ? tableSort.dir : undefined,
       });
@@ -721,7 +773,7 @@ const Proposals = () => {
   // Export needs the full filtered set, not just the current page — fetched
   // on demand only when the user actually exports.
   const loadAllFilteredProposals = async () => {
-    const response = await salesService.getProposals();
+    const response = await salesService.getProposals(allRuleParams());
     const rows: any[] = Array.isArray(response) ? response : response?.data || [];
     const q = debouncedProposalSearch.toLowerCase();
     return sortProposalRows(rows.filter((p: any) => {
@@ -869,14 +921,17 @@ const Proposals = () => {
               </Select>
             )}
           </div>
-          <div className="relative w-full md:w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-            <Input
-              placeholder={tr("Search proposals or branch...")}
-              className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
-              value={proposalSearch}
-              onChange={(e) => { setProposalSearch(e.target.value); setCurrentPage(1); }}
-            />
+          <div className="flex w-full items-center gap-2 md:w-auto">
+            <RuleFilter moduleKey="proposals" fields={proposalFilterFields} value={ruleFilter} onChange={setRuleFilter} />
+            <div className="relative min-w-0 flex-1 md:w-64 md:flex-none">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+              <Input
+                placeholder={tr("Search proposals or branch...")}
+                className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
+                value={proposalSearch}
+                onChange={(e) => { setProposalSearch(e.target.value); setCurrentPage(1); }}
+              />
+            </div>
           </div>
         </div>
 
