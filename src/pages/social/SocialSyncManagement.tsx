@@ -43,17 +43,26 @@ export default function SocialSyncManagement() {
   const [syncType, setSyncType] = useState("full");
   const [statusFilter, setStatusFilter] = useState(params.get("status") || "all");
   const [page, setPage] = useState(1);
+  // After a long sync was handed to the background, refresh the list for a few minutes.
+  const [watchUntil, setWatchUntil] = useState(0);
 
   const statusQuery = useQuery({
     queryKey: ["social-sync-status", platform, statusFilter, page],
     queryFn: () => socialService.getSyncStatus({ platform, status: statusFilter, page, limit: 20 }),
+    refetchInterval: () => (Date.now() < watchUntil ? 15000 : false),
   });
 
   const syncMutation = useMutation({
     mutationFn: (payload: { accountId?: string; platform?: string; syncType?: string }) =>
       socialService.triggerManualSync(payload),
-    onSuccess: () => {
-      toast({ title: tr("Synchronization completed") });
+    onSuccess: (data: any) => {
+      if (data?.started) {
+        // Still running on the server (e.g. first sync reading the whole history).
+        toast({ title: tr("Sync started"), description: tr("It keeps running in the background; this list updates by itself.") });
+        setWatchUntil(Date.now() + 10 * 60 * 1000);
+      } else {
+        toast({ title: tr("Synchronization completed") });
+      }
       queryClient.invalidateQueries({ queryKey: ["social-sync-status"] });
       queryClient.invalidateQueries({ queryKey: ["social-overview"] });
     },
