@@ -30,11 +30,12 @@ const LANGUAGES = [
 const countVariables = (text: string) =>
   Math.max(0, ...(text.match(/\{\{(\d+)\}\}/g) || []).map((m) => Number(m.replace(/\D/g, ""))));
 
-// Meta allows 10 buttons, of which 2 links and 1 phone.
+// Meta allows 10 buttons, of which 1 offer code, 2 links and 1 phone.
 const BUTTON_TYPES = [
-  { type: "QUICK_REPLY", label: "Quick reply", max: 10 },
-  { type: "URL", label: "Open a link", max: 2 },
-  { type: "PHONE_NUMBER", label: "Call a number", max: 1 },
+  { type: "COPY_CODE", label: "Copy Code", max: 1 },
+  { type: "URL", label: "URL Button", max: 2 },
+  { type: "PHONE_NUMBER", label: "Phone Number", max: 1 },
+  { type: "QUICK_REPLY", label: "Quick Reply", max: 10 },
 ];
 
 /** A big box to choose one option. */
@@ -93,6 +94,7 @@ export const TemplateEditor = ({ initial, businessName, onClose }: { initial: Te
 
   const setButton = (i: number, patch: Partial<TemplateButton>) => set({ buttons: form.buttons.map((b, j) => (j === i ? { ...b, ...patch } : b)) });
   const buttons = withButtons ? form.buttons : [];
+  const left = (t: { type: string; max: number }) => Math.max(0, Math.min(t.max - form.buttons.filter((b) => b.type === t.type).length, 10 - form.buttons.length));
 
   const send = useMutation({
     mutationFn: () => {
@@ -121,7 +123,8 @@ export const TemplateEditor = ({ initial, businessName, onClose }: { initial: Te
     : !form.body.trim() ? tr("Enter the message")
     : examples.some((e) => !e.trim()) ? tr("Enter an example for each variable")
     : withButtons && !buttons.length ? tr("Add a button, or choose None")
-    : buttons.some((b) => !b.text.trim() || (b.type === "URL" && !b.url?.trim()) || (b.type === "PHONE_NUMBER" && !b.phone_number?.trim())) ? tr("Fill in every button")
+    : form.category !== "MARKETING" && buttons.some((b) => b.type === "COPY_CODE") ? tr("Copy Code works only with the Marketing category")
+    : buttons.some((b) => (b.type === "COPY_CODE" ? !b.example?.trim() : !b.text.trim()) || (b.type === "URL" && !b.url?.trim()) || (b.type === "PHONE_NUMBER" && !b.phone_number?.trim())) ? tr("Fill in every button")
     : "";
 
   return (
@@ -192,12 +195,22 @@ export const TemplateEditor = ({ initial, businessName, onClose }: { initial: Te
                 {form.buttons.map((b, i) => (
                   <div key={i} className="flex flex-wrap items-center gap-2 rounded-md border p-2">
                     <div className="flex w-full items-center justify-between"><span className="text-xs font-medium text-muted-foreground">{tr(BUTTON_TYPES.find((t) => t.type === b.type)?.label || b.type)}</span><Button type="button" size="icon" variant="ghost" className="h-8 w-8" aria-label={`${tr("Remove button")} ${i + 1}`} onClick={() => set({ buttons: form.buttons.filter((_, j) => j !== i) })}><Trash2 className="h-4 w-4 text-destructive" /></Button></div>
-                    <Input className="min-w-[130px] flex-1" aria-label={`${tr("Button text")} ${i + 1}`} maxLength={25} value={b.text} onChange={(e) => setButton(i, { text: e.target.value })} placeholder={tr("Button text")} />
+                    {b.type === "COPY_CODE" ? (
+                      <div className="w-full"><Input aria-label={tr("Offer code")} maxLength={15} value={b.example || ""} onChange={(e) => setButton(i, { example: e.target.value.replace(/[^a-z0-9]/gi, "").toUpperCase() })} placeholder="DIWALI20" />
+                        <p className="mt-1 text-xs text-muted-foreground">{tr("Letters and numbers, up to 15. Everyone gets this same code. WhatsApp writes the button text itself: Copy offer code.")}</p></div>
+                    ) : <Input className="min-w-[130px] flex-1" aria-label={`${tr("Button text")} ${i + 1}`} maxLength={25} value={b.text} onChange={(e) => setButton(i, { text: e.target.value })} placeholder={tr("Button text")} />}
                     {b.type === "URL" && <Input className="min-w-[180px] flex-1" aria-label={tr("Link")} value={b.url || ""} onChange={(e) => setButton(i, { url: e.target.value })} placeholder="https://..." />}
                     {b.type === "PHONE_NUMBER" && <Input className="min-w-[180px] flex-1" aria-label={tr("Phone number")} value={b.phone_number || ""} onChange={(e) => setButton(i, { phone_number: e.target.value })} placeholder="919876543210" />}
                   </div>
                 ))}
-                <div className="flex flex-wrap gap-2">{BUTTON_TYPES.map((t) => <Button key={t.type} type="button" size="sm" variant="outline" disabled={form.buttons.length >= 10 || form.buttons.filter((b) => b.type === t.type).length >= t.max} onClick={() => set({ buttons: [...form.buttons, { type: t.type, text: "" }] })}><Plus className="mr-1 h-3.5 w-3.5" />{tr(t.label)}</Button>)}</div>
+                <div className="flex flex-wrap gap-3 rounded-lg border border-primary p-4 ring-1 ring-primary/30">{BUTTON_TYPES.map((t) => {
+                  const marketingOnly = t.type === "COPY_CODE" && form.category !== "MARKETING";
+                  return (
+                    <Button key={t.type} type="button" size="sm" aria-label={tr(t.label)} title={marketingOnly ? tr("Copy Code works only with the Marketing category") : `${tr("You can add")}: ${left(t)}`} disabled={marketingOnly || !left(t)} onClick={() => set({ buttons: [...form.buttons, { type: t.type, text: "" }] })}>
+                      <Plus className="mr-1.5 h-4 w-4" />{tr(t.label)}<span className="ml-2 grid h-5 min-w-5 place-items-center rounded-full bg-primary-foreground px-1 text-[11px] font-semibold text-primary">{left(t)}</span>
+                    </Button>
+                  );
+                })}</div>
               </div>
             )}
           </Part>

@@ -87,7 +87,7 @@ export function TemplatesPanel({ onUse, businessName }: { onUse?: (templateId: s
   const copy = (t: Template) => setDraft({
     ...EMPTY_DRAFT, name: `${t.name}_copy`, category: t.category === "UTILITY" ? "UTILITY" : "MARKETING", language: t.language, body: t.body, footer: t.footer || "",
     headerType: t.headerFormat === "TEXT" ? "TEXT" : t.headerFormat === "IMAGE" ? "IMAGE" : "NONE", header: t.headerText || "",
-    buttons: (t.buttons || []).filter((b) => ["QUICK_REPLY", "URL", "PHONE_NUMBER"].includes(b.type)),
+    buttons: (t.buttons || []).filter((b) => ["QUICK_REPLY", "URL", "PHONE_NUMBER", "COPY_CODE"].includes(b.type)),
   });
 
   if (draft) return <TemplateEditor initial={draft} businessName={businessName} onClose={() => setDraft(null)} />;

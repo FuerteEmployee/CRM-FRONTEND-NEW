@@ -1,8 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { ChevronLeft, ExternalLink, FileText, Image as ImageIcon, Mic, Phone, Reply, Smile, Video } from "lucide-react";
+import { ChevronLeft, Copy, ExternalLink, FileText, Image as ImageIcon, Mic, Phone, Reply, Smile, Video } from "lucide-react";
 import { tr } from "@/lib/i18nText";
 
-export interface TemplateButton { type: string; text: string; url?: string; phone_number?: string }
+export interface TemplateButton { type: string; text: string; url?: string; phone_number?: string; example?: string }
 export interface PreviewMessage { headerFormat?: string | null; headerText?: string; image?: string; body: string; footer?: string; buttons?: TemplateButton[] }
 
 /** WhatsApp shows *bold* and _italic_. */
@@ -10,7 +10,7 @@ const styled = (text: string): ReactNode[] =>
   text.split(/(\*[^*\n]+\*|(?<!\w)_[^_\n]+_(?!\w))/).map((part, i) =>
     /^\*[^*]+\*$/.test(part) ? <b key={i}>{part.slice(1, -1)}</b> : /^_[^_]+_$/.test(part) ? <i key={i}>{part.slice(1, -1)}</i> : part);
 
-const ICONS: Record<string, typeof Reply> = { URL: ExternalLink, PHONE_NUMBER: Phone };
+const ICONS: Record<string, typeof Reply> = { URL: ExternalLink, PHONE_NUMBER: Phone, COPY_CODE: Copy };
 
 const MediaHeader = ({ format, image }: { format?: string | null; image?: string }) => {
   const [broken, setBroken] = useState(false);
@@ -41,7 +41,7 @@ export const PhonePreview = ({ message, title }: { message?: PreviewMessage | nu
             </div>
             {(message.buttons || []).map((b, i) => {
               const Icon = ICONS[b.type] || Reply;
-              return <div key={i} className="flex items-center justify-center gap-1.5 border-t py-2 font-medium text-sky-600"><Icon className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{b.text || tr("Button")}</span></div>;
+              return <div key={i} className="flex items-center justify-center gap-1.5 border-t py-2 font-medium text-sky-600"><Icon className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{b.text || tr(b.type === "COPY_CODE" ? "Copy offer code" : "Button")}</span></div>;
             })}
           </div>
         )}

@@ -76,7 +76,7 @@ describe("WhatsApp templates", () => {
     fireEvent.click(screen.getByRole("button", { name: "Add variable" }));
     await waitFor(() => expect(phone().getByText(/Ramesh/)).toBeInTheDocument());
     fireEvent.click(screen.getByRole("radio", { name: "Button click" }));
-    fireEvent.click(screen.getByRole("button", { name: "Open a link" }));
+    fireEvent.click(screen.getByRole("button", { name: "URL Button" }));
     expect(send).toBeDisabled();
     fireEvent.change(screen.getByLabelText("Button text 1"), { target: { value: "Shop" } });
     fireEvent.change(screen.getByLabelText("Link"), { target: { value: "https://x.test" } });
@@ -87,6 +87,29 @@ describe("WhatsApp templates", () => {
     expect(sent).toMatchObject({ name: "new_offer", bodyExamples: ["Ramesh"], buttons: [{ type: "URL", text: "Shop", url: "https://x.test" }] });
     expect(sent.body).toContain("{{1}}");
     expect(await screen.findByText("cart reminder")).toBeInTheDocument();
+  });
+
+  it("Copy Code: one only, Marketing only, needs its code; the chips count down", async () => {
+    show(<TemplatesPanel />);
+    fireEvent.click(await screen.findByRole("button", { name: "Create Template" }));
+    fireEvent.change(screen.getByLabelText(/Template name/), { target: { value: "offer" } });
+    fireEvent.change(screen.getByLabelText(/^\*?\s*Message/), { target: { value: "Sale" } });
+    fireEvent.click(screen.getByRole("radio", { name: "Button click" }));
+    const chip = (name: string) => screen.getByRole("button", { name });
+    expect(["Copy Code", "URL Button", "Phone Number", "Quick Reply"].map((n) => chip(n).textContent)).toEqual(["Copy Code1", "URL Button2", "Phone Number1", "Quick Reply10"]);
+    fireEvent.click(chip("Copy Code"));
+    expect(chip("Copy Code")).toBeDisabled();
+    expect(chip("Quick Reply").textContent).toBe("Quick Reply9");
+    expect(phone().getByText("Copy offer code")).toBeInTheDocument();
+    const send = screen.getByRole("button", { name: "Submit to Meta" });
+    expect(send).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Offer code"), { target: { value: "diwali 20" } });
+    expect(send).toBeEnabled();
+    fireEvent.click(screen.getByRole("radio", { name: /Utility/ }));
+    expect(send).toBeDisabled();
+    fireEvent.click(screen.getByRole("radio", { name: /Marketing/ }));
+    fireEvent.click(send);
+    await waitFor(() => expect(api.createTemplate.mock.calls[0][0].buttons).toEqual([{ type: "COPY_CODE", text: "", example: "DIWALI20" }]));
   });
 
   it("copies, and deletes only after confirming", async () => {
