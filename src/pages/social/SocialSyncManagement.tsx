@@ -13,8 +13,11 @@ import { useToast } from "@/hooks/use-toast";
 import { usePermissions } from "@/hooks/usePermissions";
 import {
   ConnectionStatusBadge,
+  PLATFORM_META,
   PlatformBadge,
+  PlatformLogo,
   PlatformSelect,
+  SOCIAL_PLATFORMS,
   SocialAccountAvatar,
   SocialEmptyActions,
   SocialEmptyState,
@@ -69,7 +72,11 @@ export default function SocialSyncManagement() {
     onError: (err: any) => toast({ title: tr("Sync failed"), description: err.message, variant: "destructive" }),
   });
 
-  const accounts = statusQuery.data?.accounts || [];
+  const allAccounts = statusQuery.data?.accounts || [];
+  // Platform tabs: the account list, logs and "Run Manual Sync" follow the chosen platform.
+  const accounts = platform === "all" ? allAccounts : allAccounts.filter((a: any) => a.platform === platform);
+  const countOf = (p: string) => (p === "all" ? allAccounts.length : allAccounts.filter((a: any) => a.platform === p).length);
+  const platformName = platform === "all" ? "" : PLATFORM_META[platform as keyof typeof PLATFORM_META]?.label || platform;
   const logs = statusQuery.data?.logs || [];
   const pagination = statusQuery.data?.pagination || { page: 1, totalPages: 1, total: 0 };
   const syncingAccountId = syncMutation.isPending ? syncMutation.variables?.accountId : undefined;
@@ -104,7 +111,7 @@ export default function SocialSyncManagement() {
                 ) : (
                   <RefreshCw className="h-4 w-4 mr-1" />
                 )}
-                {tr("Run Manual Sync")}
+                {platformName ? `${tr("Sync")} ${platformName}` : tr("Run Manual Sync")}
               </Button>
             </>
             )
@@ -118,6 +125,26 @@ export default function SocialSyncManagement() {
             retrying={statusQuery.isFetching}
           />
         )}
+
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label={tr("Platform")}>
+          {(["all", ...SOCIAL_PLATFORMS] as string[]).map((p) => {
+            const on = platform === p;
+            return (
+              <button
+                key={p}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                onClick={() => { setPlatform(p); setPage(1); }}
+                className={`flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${on ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted"}`}
+              >
+                {p !== "all" && <PlatformLogo platform={p as any} size={16} decorative />}
+                {p === "all" ? tr("All platforms") : PLATFORM_META[p as keyof typeof PLATFORM_META]?.label}
+                <span className={`rounded-full px-1.5 text-xs ${on ? "bg-white/20" : "bg-muted text-muted-foreground"}`}>{countOf(p)}</span>
+              </button>
+            );
+          })}
+        </div>
 
         <Card className="shadow-sm">
           <CardHeader>
@@ -138,6 +165,8 @@ export default function SocialSyncManagement() {
                   </div>
                 ))}
               </div>
+            ) : accounts.length === 0 && allAccounts.length > 0 ? (
+              <SocialEmptyState compact title={`${tr("No connected")} ${platformName} ${tr("accounts.")}`} description="Connect one in Connected Accounts to sync it here." />
             ) : accounts.length === 0 ? (
               <SocialEmptyState
                 compact

@@ -227,6 +227,12 @@ describe("Social Media Monitoring UI", () => {
     expect(await screen.findByText("Rate limit hit")).toBeInTheDocument();
     fireEvent.click(screen.getByText("Run Manual Sync"));
     await waitFor(() => expect(mocks.triggerManualSync).toHaveBeenCalled());
+
+    // Platform tab: only that platform's accounts, and the button syncs that platform.
+    fireEvent.click(screen.getByRole("tab", { name: /Instagram/ }));
+    expect(await screen.findByText(/No connected Instagram accounts/)).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Sync Instagram"));
+    await waitFor(() => expect(mocks.triggerManualSync).toHaveBeenLastCalledWith(expect.objectContaining({ platform: "instagram" })));
   });
 });
 
