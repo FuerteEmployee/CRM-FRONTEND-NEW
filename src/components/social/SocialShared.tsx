@@ -12,6 +12,7 @@ import { formatDateTime as formatTenantDateTime } from "@/lib/dateFormat";
 import { PLATFORM_BRAND, PlatformLogo } from "./PlatformLogo";
 import { tr } from "@/lib/i18nText";
 import { DateFilter } from "@/components/ui/date-filter";
+import { RuleFilter, type FilterField, type FilterState } from "@/components/ui/rule-filter";
 import { ALL_DATES, dateFilterDays, type DateFilterValue } from "@/lib/dateRange";
 
 export { PlatformLogo, SocialAccountAvatar, platformColor, platformLabel } from "./PlatformLogo";
@@ -396,6 +397,7 @@ export function SocialFiltersBar({
   onSearchChange,
   searchPlaceholder = "Search...",
   extra,
+  ruleFilter,
 }: {
   platform: string;
   onPlatformChange: (v: string) => void;
@@ -407,6 +409,8 @@ export function SocialFiltersBar({
   onSearchChange?: (v: string) => void;
   searchPlaceholder?: string;
   extra?: React.ReactNode;
+  /** "Filter" button rules; when given, the date filter is its Date tab (one button). */
+  ruleFilter?: { moduleKey: string; fields: FilterField[]; value: FilterState | null; onChange: (v: FilterState | null) => void };
 }) {
   // One date filter (Today … 12 months, Custom, Clear) instead of two date boxes;
   // pages still get plain YYYY-MM-DD from / to.
@@ -435,7 +439,15 @@ export function SocialFiltersBar({
               />
             </div>
           )}
-          {(onFromChange || onToChange) && <DateFilter value={dates} onChange={onDates} field="Date" className="h-10" />}
+          {ruleFilter ? (
+            <RuleFilter
+              {...ruleFilter}
+              className="h-10 w-10"
+              dateFilter={onFromChange || onToChange ? { value: dates, onChange: onDates, field: "Date" } : undefined}
+            />
+          ) : (
+            (onFromChange || onToChange) && <DateFilter value={dates} onChange={onDates} field="Date" className="h-10" />
+          )}
           {extra}
         </div>
       </CardContent>

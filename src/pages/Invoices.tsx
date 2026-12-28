@@ -81,7 +81,9 @@ import { getLetterheadCompany, getLetterheadTitle, isLetterheadFormat } from "@/
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 import { tr } from "@/lib/i18nText";
-import { DateFilter } from "@/components/ui/date-filter";
+import { RuleFilter, useRuleFilter, ruleFilterParams, type FilterField } from "@/components/ui/rule-filter";
+import { staffService } from "@/api/services/staff.service";
+import { customerService } from "@/api/services/customer.service";
 import { ALL_DATES, dateFilterParams, inDateFilter, type DateFilterValue } from "@/lib/dateRange";
 
 const INVOICE_IMPORT_COLUMNS: ImportColumn[] = [
@@ -1261,6 +1263,46 @@ const Invoices = () => {
   const [statusFilter, setStatusFilter] = useState(urlStatus);
   const [branchFilter, setBranchFilter] = useState("all");
   const [dateFilter, setDateFilter] = useState<DateFilterValue>(ALL_DATES); // by invoice date
+  // "Filter" button rules: run on the server (paged and "All" mode alike).
+  const [ruleFilter, setRuleFilterRaw] = useRuleFilter("invoices");
+  const setRuleFilter = (v: any) => { setRuleFilterRaw(v); setCurrentPage(1); };
+  const { data: filterStaff = [] } = useQuery<any[]>({ queryKey: ["staff"], queryFn: staffService.getAll, staleTime: 5 * 60 * 1000 });
+  const { data: filterCustomers = [] } = useQuery<any[]>({
+    queryKey: ["customers-filter-options"],
+    queryFn: async () => { const r: any = await customerService.getAll(); return Array.isArray(r) ? r : r?.data || []; },
+    staleTime: 5 * 60 * 1000,
+  });
+  const invoiceFilterFields: FilterField[] = useMemo(() => {
+    const staffOpts = (Array.isArray(filterStaff) ? filterStaff : []).map((s: any) => ({ value: String(s._id), label: `${s.firstname || ""} ${s.lastname || ""}`.trim() || s.email }));
+    return [
+      { key: "number", label: "Invoice #", type: "text" },
+      { key: "client", label: "Customer", type: "select", options: filterCustomers.map((c: any) => ({ value: String(c._id), label: c.company })) },
+      { key: "status", label: "Status", type: "select", options: [
+        { value: "unpaid", label: "Unpaid" }, { value: "paid", label: "Paid" }, { value: "partially_paid", label: "Partially Paid" },
+        { value: "overdue", label: "Overdue" }, { value: "cancelled", label: "Cancelled" }, { value: "draft", label: "Draft" },
+        { value: "sent", label: "Sent" }, { value: "recorded", label: "Recorded" },
+      ] },
+      { key: "document_type", label: "Document Type", type: "select", options: [{ value: "invoice", label: "Invoice" }, { value: "proforma", label: "Proforma" }] },
+      { key: "date", label: "Invoice Date", type: "date" },
+      { key: "duedate", label: "Due Date", type: "date" },
+      { key: "createdAt", label: "Created Date", type: "date" },
+      { key: "total", label: "Total", type: "number" },
+      { key: "subtotal", label: "Subtotal", type: "number" },
+      { key: "total_tax", label: "Total Tax", type: "number" },
+      { key: "currency", label: "Currency", type: "text" },
+      { key: "salesPerson", label: "Sales Person", type: "text" },
+      { key: "branch", label: "Branch", type: "text" },
+      { key: "voucherType", label: "Voucher Type", type: "text" },
+      { key: "gstin", label: "GSTIN", type: "text" },
+      { key: "partyAddress", label: "Bill To", type: "text" },
+      { key: "tags", label: "Tags", type: "text" },
+      { key: "item", label: "Item", type: "text" },
+      { key: "created_by", label: "Created By", type: "select", options: staffOpts },
+      { key: "due_passed", label: "Due date passed", type: "preset" },
+      { key: "created_by_me", label: "Created by me", type: "preset" },
+      { key: "no_due_date", label: "No due date", type: "preset" },
+    ];
+  }, [filterStaff, filterCustomers]);
   const [itemsPerPage, setItemsPerPage] = useState(() => String(defaultPageSize(10)));
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedInvoice, setSelectedInvoice] = useState<any>(null);
@@ -1504,10 +1546,10 @@ const Invoices = () => {
   // filtered client-side exactly as this page always has.
   const { data: invoicesResult, isLoading } = useQuery<InvoicesPage>({
     // "All" mode sorts in the browser (below), so a sort change doesn't refetch it.
-    queryKey: ["invoices", itemsPerPage, currentPage, debouncedSearch, statusFilter, branchFilter, dateFilter, itemsPerPage === "All" ? null : tableSort.key, itemsPerPage === "All" ? null : tableSort.dir],
+    queryKey: ["invoices", itemsPerPage, currentPage, debouncedSearch, statusFilter, branchFilter, dateFilter, ruleFilter, itemsPerPage === "All" ? null : tableSort.key, itemsPerPage === "All" ? null : tableSort.dir],
     queryFn: async () => {
       if (itemsPerPage === "All") {
-        const response = await salesService.getInvoices();
+        const response = await salesService.getInvoices(ruleFilterParams(ruleFilter).filters ? ruleFilterParams(ruleFilter) : undefined);
         const rows: any[] = Array.isArray(response) ? response : response?.data || [];
 
         // Status-card counts/totals always reflect the whole tenant list,
@@ -1541,6 +1583,7 @@ const Invoices = () => {
         status: statusFilter !== "all" ? statusFilter : undefined,
         branch: branchFilter !== "all" ? branchFilter : undefined,
         ...dateFilterParams(dateFilter),
+        ...ruleFilterParams(ruleFilter),
         sort: tableSort.key || undefined,
         dir: tableSort.key ? tableSort.dir : undefined,
       });
@@ -1658,7 +1701,7 @@ const Invoices = () => {
   // Export needs the full filtered set, not just the current page — fetched
   // on demand only when the user actually exports.
   const loadAllFilteredInvoices = async () => {
-    const response = await salesService.getInvoices();
+    const response = await salesService.getInvoices(ruleFilterParams(ruleFilter).filters ? ruleFilterParams(ruleFilter) : undefined);
     const rows: any[] = Array.isArray(response) ? response : response?.data || [];
     const q = debouncedSearch.toLowerCase();
     return sortInvoiceRows(rows.filter((i: any) => {
@@ -1849,7 +1892,7 @@ const Invoices = () => {
             )}
           </div>
           <div className="flex w-full items-center gap-2 md:w-auto">
-            <DateFilter value={dateFilter} onChange={(v) => { setDateFilter(v); setCurrentPage(1); }} field="Invoice date" />
+            <RuleFilter moduleKey="invoices" fields={invoiceFilterFields} value={ruleFilter} onChange={setRuleFilter} dateFilter={{ value: dateFilter, onChange: (v) => { setDateFilter(v); setCurrentPage(1); }, field: "Invoice date" }} />
             <div className="relative min-w-0 flex-1 md:w-64 md:flex-none">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
               <Input

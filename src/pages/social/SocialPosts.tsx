@@ -23,6 +23,29 @@ import {
   formatDateTime,
 } from "@/components/social/SocialShared";
 import { tr } from "@/lib/i18nText";
+import { useRuleFilter, ruleFilterParams, type FilterField } from "@/components/ui/rule-filter";
+
+// "Filter" button fields (server whitelist: POST_FILTER_FIELDS in postController).
+const POST_FILTER_FIELDS: FilterField[] = [
+  { key: "caption", label: "Caption", type: "text" },
+  { key: "accountName", label: "Page / Account", type: "text" },
+  { key: "platform", label: "Platform", type: "select", options: [
+    { value: "facebook", label: "Facebook" }, { value: "instagram", label: "Instagram" },
+    { value: "linkedin", label: "LinkedIn" }, { value: "youtube", label: "YouTube" },
+  ] },
+  { key: "mediaType", label: "Media Type", type: "text" },
+  { key: "authorName", label: "Author", type: "text" },
+  { key: "externalPostId", label: "Post ID", type: "text" },
+  { key: "publishedAt", label: "Post Date", type: "date" },
+  { key: "likes", label: "Likes", type: "number" },
+  { key: "comments", label: "Comments", type: "number" },
+  { key: "shares", label: "Shares", type: "number" },
+  { key: "views", label: "Views", type: "number" },
+  { key: "reach", label: "Reach", type: "number" },
+  { key: "impressions", label: "Impressions", type: "number" },
+  { key: "posted_today", label: "Posted today", type: "preset" },
+  { key: "no_caption", label: "No caption", type: "preset" },
+];
 
 export default function SocialPosts() {
   // Analytics drill-down links pass ?platform=&from=&to= as starting filters.
@@ -35,6 +58,7 @@ export default function SocialPosts() {
   const [sort, setSort] = useState<"latest" | "oldest">("latest");
   const [page, setPage] = useState(1);
   const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
+  const [ruleFilter, setRuleFilter] = useRuleFilter("social-posts");
 
   const accountsQuery = useQuery({
     queryKey: ["social-accounts"],
@@ -42,8 +66,8 @@ export default function SocialPosts() {
   });
 
   const postsQuery = useQuery({
-    queryKey: ["social-posts", platform, accountId, from, to, search, sort, page],
-    queryFn: () => socialService.getPosts({ platform, accountId, from, to, search, sort, page, limit: 12 }),
+    queryKey: ["social-posts", platform, accountId, from, to, search, sort, page, ruleFilter],
+    queryFn: () => socialService.getPosts({ platform, accountId, from, to, search, sort, page, limit: 12, ...ruleFilterParams(ruleFilter) }),
   });
 
   const detailQuery = useQuery({
@@ -55,7 +79,7 @@ export default function SocialPosts() {
   const posts = postsQuery.data?.posts || [];
   const pagination = postsQuery.data?.pagination || { page: 1, totalPages: 1, total: 0 };
   const accounts = accountsQuery.data?.accounts || [];
-  const hasFilters = platform !== "all" || accountId !== "all" || !!from || !!to || !!search;
+  const hasFilters = platform !== "all" || accountId !== "all" || !!from || !!to || !!search || !!ruleFilter?.rules.length;
 
   return (
     <DashboardLayout>
@@ -88,6 +112,7 @@ export default function SocialPosts() {
             setPage(1);
           }}
           searchPlaceholder="Search caption or post ID..."
+          ruleFilter={{ moduleKey: "social-posts", fields: POST_FILTER_FIELDS, value: ruleFilter, onChange: (v) => { setRuleFilter(v); setPage(1); } }}
           extra={
             <>
               <Select
