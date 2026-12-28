@@ -6,6 +6,7 @@ export const whatsappInboxService = {
   ignoreInboxMessage: (id) => apiClient.patch(`/whatsapp/inbox/${id}/ignore`),
 
   getConversations: () => apiClient.get('/whatsapp/inbox/conversations'),
+  getUnreadCount: () => apiClient.get('/whatsapp/inbox/unread'),
   getConversationMessages: (mobile) => apiClient.get(`/whatsapp/inbox/conversations/${mobile}`),
   getWindowStatus: (mobile) => apiClient.get(`/whatsapp/inbox/window/${mobile}`),
   getContactInfo: (mobile) => apiClient.get(`/whatsapp/inbox/contact/${mobile}`),

@@ -5,6 +5,13 @@ export const whatsappCampaignService = {
   getAllTemplates: (refresh) =>
     apiClient.get('/whatsapp/campaigns/templates', { params: { all: 'true', ...(refresh ? { refresh: 'true' } : {}) } }),
   createTemplate: (data) => apiClient.post('/whatsapp/campaigns/templates', data),
+  deleteTemplate: (metaId) => apiClient.delete(`/whatsapp/campaigns/templates/${metaId}`),
+  // Automatic messages about orders of connected stores.
+  getAutoMessages: (refresh) => apiClient.get('/whatsapp/auto-messages', { params: refresh ? { refresh: 'true' } : {} }),
+  saveAutoMessage: (storeId, trigger, data) => apiClient.put(`/whatsapp/auto-messages/${storeId}/${trigger}`, data),
+  testAutoMessage: (storeId, trigger, data) => apiClient.post(`/whatsapp/auto-messages/${storeId}/${trigger}/test`, data),
+  // What to paste into Shiprocket Checkout so left carts reach the CRM.
+  getCartConnection: (storeId) => apiClient.get(`/whatsapp/auto-messages/${storeId}/cart-connection`),
   getAnalytics: () => apiClient.get('/whatsapp/campaigns/analytics'),
   getLogs: (params) => apiClient.get('/whatsapp/campaigns/logs', { params }),
   getCampaigns: () => apiClient.get('/whatsapp/campaigns'),

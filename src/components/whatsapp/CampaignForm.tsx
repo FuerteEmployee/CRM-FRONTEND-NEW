@@ -7,6 +7,7 @@ import { whatsappCampaignService } from "@/api/services/whatsappCampaign.service
 import { leadService } from "@/api/services/lead.service";
 import { useToast } from "@/hooks/use-toast";
 import { AudiencePicker } from "./AudiencePicker";
+import { PhonePreview, type TemplateButton } from "./PhonePreview";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,6 +36,11 @@ interface Template {
   label: string;
   body: string;
   requiresImage: boolean;
+  headerFormat?: string | null;
+  headerText?: string;
+  sampleImage?: string;
+  footer?: string;
+  buttons?: TemplateButton[];
   variables: { index: number; source: string }[];
 }
 
@@ -63,7 +69,9 @@ interface Campaign {
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  campaign?: Campaign | null;
+  // Without _id it is a new campaign with these values filled in.
+  campaign?: Partial<Campaign> | null;
+  businessName?: string;
 }
 
 const AUDIENCE_OPTIONS: { value: AudienceSource; label: string; hint: string }[] = [
@@ -115,7 +123,7 @@ const downloadSampleSheet = () => {
   XLSX.writeFile(wb, "whatsapp_recipients_sample.xlsx");
 };
 
-export function CampaignForm({ open, onOpenChange, campaign }: Props) {
+export function CampaignForm({ open, onOpenChange, campaign, businessName }: Props) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const isEdit = !!campaign?._id;
@@ -134,6 +142,14 @@ export function CampaignForm({ open, onOpenChange, campaign }: Props) {
   const [sheetInfo, setSheetInfo] = useState("");
   const [recurring, setRecurring] = useState(false);
   const [imageFile, setImageFile] = useState<File | null>(null);
+
+  const [imageUrl, setImageUrl] = useState("");
+  useEffect(() => {
+    if (!imageFile) return setImageUrl("");
+    const url = URL.createObjectURL(imageFile);
+    setImageUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [imageFile]);
 
   useEffect(() => {
     if (open) {
@@ -255,12 +271,13 @@ export function CampaignForm({ open, onOpenChange, campaign }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{isEdit ? "Edit Campaign" : "New WhatsApp Campaign"}</DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-3">
+        <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_250px]">
+        <div className="space-y-3 min-w-0">
           <div>
             <Label>{tr("Campaign Name")}</Label>
             <Input value={name} onChange={(e) => setName(e.target.value)} />
@@ -281,9 +298,6 @@ export function CampaignForm({ open, onOpenChange, campaign }: Props) {
                 ))}
               </SelectContent>
             </Select>
-            {selectedTemplate && (
-              <p className="text-xs text-muted-foreground mt-1 whitespace-pre-wrap">{selectedTemplate.body}</p>
-            )}
           </div>
 
           {selectedTemplate?.requiresImage && (
@@ -477,6 +491,18 @@ export function CampaignForm({ open, onOpenChange, campaign }: Props) {
             </div>
             <Switch checked={recurring} onCheckedChange={setRecurring} />
           </div>
+        </div>
+        <PhonePreview
+          title={businessName}
+          message={selectedTemplate && {
+            headerFormat: selectedTemplate.headerFormat,
+            headerText: selectedTemplate.headerText,
+            image: imageUrl || (campaign as any)?.image_media_url || selectedTemplate.sampleImage,
+            body: selectedTemplate.body.replace(/\{\{(\d+)\}\}/g, (m, n) => (n === "1" ? "Ramesh" : templateParams[n] || m)),
+            footer: selectedTemplate.footer,
+            buttons: selectedTemplate.buttons,
+          }}
+        />
         </div>
 
         <DialogFooter>

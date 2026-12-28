@@ -1,387 +1,146 @@
-import { useEffect, useMemo, useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Plus, Loader2, RefreshCw, Image as ImageIcon, Upload, X } from "lucide-react";
-
+import { useEffect, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Copy, Loader2, Plus, RefreshCw, Search, Send, Trash2 } from "lucide-react";
 import { whatsappCampaignService } from "@/api/services/whatsappCampaign.service";
 import { useToast } from "@/hooks/use-toast";
-
-import { Card, CardContent } from "@/components/ui/card";
+import { usePermissions } from "@/hooks/usePermissions";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow } from "@/components/ui/table";
+import { PhonePreview, type TemplateButton } from "./PhonePreview";
+import { EMPTY_DRAFT, TemplateEditor, type TemplateDraft } from "./TemplateEditor";
 import { tr } from "@/lib/i18nText";
 
 interface Template {
-  id: string;
-  name: string;
-  label: string;
-  language: string;
-  category: string;
-  status: string;
-  body: string;
-  headerFormat?: string | null;
-  rejectedReason?: string;
+  id: string; metaId: string; name: string; label: string; language: string; category: string; status: string; body: string;
+  headerFormat?: string | null; headerText?: string; footer?: string; sampleImage?: string; buttons?: TemplateButton[]; rejectedReason?: string; createdAt?: string | null;
 }
 
-type HeaderType = "NONE" | "TEXT" | "IMAGE";
-
-const STATUS_STYLES: Record<string, string> = {
-  APPROVED: "bg-emerald-50 text-emerald-600 border-emerald-200",
-  PENDING: "bg-amber-50 text-amber-600 border-amber-200",
-  REJECTED: "bg-red-50 text-red-600 border-red-200",
+const PAGE_SIZE = 10;
+const STATUS: Record<string, [string, string]> = {
+  APPROVED: ["Active", "bg-emerald-50 text-emerald-700 border-emerald-200"],
+  PENDING: ["Pending", "bg-amber-50 text-amber-700 border-amber-200"],
+  REJECTED: ["Rejected", "bg-red-50 text-red-700 border-red-200"],
+  PAUSED: ["Paused", "bg-slate-50 text-slate-600 border-slate-200"],
+  DISABLED: ["Disabled", "bg-slate-50 text-slate-600 border-slate-200"],
 };
+const word = (s = "") => tr(s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g, " "));
+const statusName = (s: string) => (STATUS[s] ? tr(STATUS[s][0]) : word(s));
+const typeName = (t: Template) => (!t.headerFormat ? tr("Text") : t.headerFormat === "TEXT" ? tr("Headline text") : word(t.headerFormat));
+const selectClass = "h-9 rounded-md border border-input bg-background px-2 text-sm";
+const madeOn = (v?: string | null) => (v ? new Date(v).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }) : "-");
+const keyOf = (t: Template) => t.metaId || `${t.name}-${t.language}`;
 
-const LANGUAGES = [
-  { value: "en_US", label: "English (US)" },
-  { value: "en", label: "English" },
-  { value: "en_GB", label: "English (UK)" },
-  { value: "hi", label: "Hindi" },
-  { value: "gu", label: "Gujarati" },
-  { value: "mr", label: "Marathi" },
-];
-
-const emptyForm = {
-  name: "",
-  category: "MARKETING",
-  language: "en_US",
-  headerType: "NONE" as HeaderType,
-  header: "",
-  body: "",
-  footer: "",
-};
-
-// Highest {{n}} in the body — "{{1}} … {{1}}" is one variable.
-const countVariables = (text: string) =>
-  Math.max(0, ...(text.match(/\{\{(\d+)\}\}/g) || []).map((m) => Number(m.replace(/\D/g, ""))));
-
-export function TemplatesPanel() {
+/** Every template of the connected number, with a phone preview of the chosen one. onUse starts a campaign with it. */
+export function TemplatesPanel({ onUse, businessName }: { onUse?: (templateId: string) => void; businessName?: string }) {
   const { toast } = useToast();
+  const { can } = usePermissions();
   const queryClient = useQueryClient();
-  const [open, setOpen] = useState(false);
-  const [form, setForm] = useState(emptyForm);
-  const [examples, setExamples] = useState<string[]>([]);
-  const [image, setImage] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState("");
-
-  const { data, isLoading, refetch, isRefetching } = useQuery({
-    queryKey: ["whatsapp-templates-all"],
-    queryFn: () => whatsappCampaignService.getAllTemplates(),
-  });
-  const templates: Template[] = data?.data || [];
-
-  // "Refresh" always asks Meta again, skipping the 5-minute server cache.
+  const [draft, setDraft] = useState<TemplateDraft | null>(null);
+  const [selected, setSelected] = useState("");
+  const [removing, setRemoving] = useState<Template | null>(null);
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("");
+  const [type, setType] = useState("");
+  const [category, setCategory] = useState("");
+  const [page, setPage] = useState(1);
   const [refreshing, setRefreshing] = useState(false);
-  const refreshFromMeta = async () => {
+  useEffect(() => { setPage(1); }, [search, status, type, category]);
+
+  const { data, isLoading, error, refetch } = useQuery<any>({ queryKey: ["whatsapp-templates-all"], queryFn: () => whatsappCampaignService.getAllTemplates() });
+  const all: Template[] = data?.data || [];
+  const options = (get: (t: Template) => string) => [...new Set(all.map(get).filter(Boolean))].sort();
+  const q = search.trim().toLowerCase();
+  const shown = all.filter((t) => (!status || t.status === status) && (!type || typeName(t) === type) && (!category || t.category === category) && (!q || `${t.name} ${t.label} ${t.body}`.toLowerCase().includes(q)));
+  const rows = shown.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const current = shown.find((t) => keyOf(t) === selected) || rows[0];
+
+  // Always asks Meta again, skipping the 5-minute server cache.
+  const refresh = async () => {
     setRefreshing(true);
     try {
       await whatsappCampaignService.getAllTemplates(true);
       await refetch();
       queryClient.invalidateQueries({ queryKey: ["whatsapp-templates"] });
+    } catch (err) {
+      toast({ title: tr("Could not refresh"), description: (err as Error).message, variant: "destructive" });
     } finally {
       setRefreshing(false);
     }
   };
 
-  const varCount = useMemo(() => countVariables(form.body), [form.body]);
-
-  useEffect(() => {
-    setExamples((prev) => Array.from({ length: varCount }, (_, i) => prev[i] || (i === 0 ? "Ramesh" : "")));
-  }, [varCount]);
-
-  useEffect(() => {
-    if (!image) {
-      setImagePreview("");
-      return;
-    }
-    const url = URL.createObjectURL(image);
-    setImagePreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [image]);
-
-  const reset = () => {
-    setForm(emptyForm);
-    setExamples([]);
-    setImage(null);
-  };
-
-  const pickImage = (file?: File | null) => {
-    if (!file) return;
-    if (!/^image\/(jpeg|png)$/.test(file.type)) {
-      toast({ title: tr("Use a JPG or PNG image"), variant: "destructive" });
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      toast({ title: tr("Image is larger than 5 MB"), variant: "destructive" });
-      return;
-    }
-    setImage(file);
-  };
-
-  const createMutation = useMutation({
-    mutationFn: () => {
-      const payload = {
-        name: form.name,
-        category: form.category,
-        language: form.language,
-        body: form.body,
-        footer: form.footer,
-        header: form.headerType === "TEXT" ? form.header : "",
-        headerType: form.headerType === "IMAGE" ? "IMAGE" : "TEXT",
-        bodyExamples: examples,
-      };
-      if (form.headerType === "IMAGE" && image) {
-        const fd = new FormData();
-        Object.entries(payload).forEach(([k, v]) => fd.append(k, typeof v === "object" ? JSON.stringify(v) : String(v)));
-        fd.append("image", image);
-        return whatsappCampaignService.createTemplate(fd);
-      }
-      return whatsappCampaignService.createTemplate(payload);
-    },
+  const remove = useMutation({
+    mutationFn: (t: Template) => whatsappCampaignService.deleteTemplate(t.metaId),
     onSuccess: () => {
-      toast({ title: tr("Submitted to Meta for review"), description: tr("It will show up here as Pending until Meta approves it.") });
-      setOpen(false);
-      reset();
+      toast({ title: tr("Template deleted") });
+      setRemoving(null);
       queryClient.invalidateQueries({ queryKey: ["whatsapp-templates-all"] });
       queryClient.invalidateQueries({ queryKey: ["whatsapp-templates"] });
     },
-    onError: (err: any) => toast({ title: tr("Submission failed"), description: err.message, variant: "destructive" }),
+    onError: (err: Error) => toast({ title: tr("Delete failed"), description: err.message, variant: "destructive" }),
   });
 
-  const missingExample = examples.some((e) => !e.trim());
-  const canSubmit =
-    !!form.name &&
-    !!form.body.trim() &&
-    !missingExample &&
-    (form.headerType !== "IMAGE" || !!image) &&
-    (form.headerType !== "TEXT" || !!form.header.trim());
+  // The copy needs its own name; a header image has to be chosen again.
+  const copy = (t: Template) => setDraft({
+    ...EMPTY_DRAFT, name: `${t.name}_copy`, category: t.category === "UTILITY" ? "UTILITY" : "MARKETING", language: t.language, body: t.body, footer: t.footer || "",
+    headerType: t.headerFormat === "TEXT" ? "TEXT" : t.headerFormat === "IMAGE" ? "IMAGE" : "NONE", header: t.headerText || "",
+    buttons: (t.buttons || []).filter((b) => ["QUICK_REPLY", "URL", "PHONE_NUMBER"].includes(b.type)),
+  });
 
-  // Preview with the example values in place of {{n}}.
-  const previewBody = form.body.replace(/\{\{(\d+)\}\}/g, (m, n) => examples[Number(n) - 1] || m);
+  if (draft) return <TemplateEditor initial={draft} businessName={businessName} onClose={() => setDraft(null)} />;
+
+  const pick = (label: string, value: string, set: (v: string) => void, list: string[], name: (v: string) => string) => (
+    <select aria-label={label} className={selectClass} value={value} onChange={(e) => set(e.target.value)}><option value="">{label}</option>{list.map((v) => <option key={v} value={v}>{name(v)}</option>)}</select>
+  );
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">
-          {tr("Templates still need Meta's approval before they can be used — this only saves the trip to WhatsApp Manager.")}
-        </p>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={refreshFromMeta} disabled={refreshing || isRefetching}>
-            <RefreshCw className={`h-4 w-4 mr-1 ${refreshing || isRefetching ? "animate-spin" : ""}`} /> {tr("Refresh")}
-          </Button>
-          <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) reset(); }}>
-            <DialogTrigger asChild>
-              <Button size="sm"><Plus className="h-4 w-4 mr-1" /> {tr("Create Template")}</Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-              <DialogHeader>
-                <DialogTitle>{tr("Create WhatsApp Template")}</DialogTitle>
-              </DialogHeader>
-              <div className="grid gap-4 md:grid-cols-[1fr_240px]">
-                <div className="space-y-3">
-                  <div>
-                    <Label>{tr("Name")}</Label>
-                    <Input
-                      value={form.name}
-                      onChange={(e) => setForm({ ...form, name: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "_") })}
-                      placeholder={tr("e.g. diwali_offer_2026")}
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <Label>{tr("Category")}</Label>
-                      <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="MARKETING">{tr("Marketing (offers, news)")}</SelectItem>
-                          <SelectItem value="UTILITY">{tr("Utility (order / payment updates)")}</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div>
-                      <Label>{tr("Language")}</Label>
-                      <Select value={form.language} onValueChange={(v) => setForm({ ...form, language: v })}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          {LANGUAGES.map((l) => (
-                            <SelectItem key={l.value} value={l.value}>{l.label}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-
-                  <div>
-                    <Label>{tr("Header (optional)")}</Label>
-                    <div className="flex gap-2 mt-1">
-                      {(["NONE", "TEXT", "IMAGE"] as HeaderType[]).map((h) => (
-                        <Button
-                          key={h}
-                          type="button"
-                          size="sm"
-                          variant={form.headerType === h ? "default" : "outline"}
-                          onClick={() => setForm({ ...form, headerType: h })}
-                        >
-                          {h === "NONE" ? "None" : h === "TEXT" ? "Text" : "Image"}
-                        </Button>
-                      ))}
-                    </div>
-                    {form.headerType === "TEXT" && (
-                      <Input
-                        className="mt-2"
-                        value={form.header}
-                        maxLength={60}
-                        onChange={(e) => setForm({ ...form, header: e.target.value })}
-                        placeholder={tr("e.g. Special offer for you")}
-                      />
-                    )}
-                    {form.headerType === "IMAGE" && (
-                      <div className="mt-2 rounded-md border border-primary/30 bg-primary/5 p-3 space-y-2">
-                        <div className="flex items-center gap-2 text-sm font-medium">
-                          <ImageIcon className="h-4 w-4" /> {tr("Sample image")} <Badge variant="outline">{tr("Required by Meta")}</Badge>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <label className="flex flex-1 items-center gap-2 border rounded-md bg-background px-3 py-2 cursor-pointer text-sm text-muted-foreground min-w-0">
-                            <Upload className="h-4 w-4 shrink-0" />
-                            <span className="truncate">{image ? `${image.name} — click to change` : "Choose JPG or PNG"}</span>
-                            <input
-                              type="file"
-                              accept="image/jpeg,image/png"
-                              className="hidden"
-                              onChange={(e) => { pickImage(e.target.files?.[0]); e.target.value = ""; }}
-                            />
-                          </label>
-                          {image && (
-                            <Button type="button" variant="outline" size="sm" onClick={() => setImage(null)}>
-                              <X className="h-4 w-4 mr-1" /> {tr("Remove")}
-                            </Button>
-                          )}
-                        </div>
-                        <p className="text-xs text-muted-foreground">
-                          {tr("Only for Meta's review — every campaign can send its own image. JPG or PNG, max 5 MB, recommended 1080×1080 (square) or 1080×566 (landscape).")}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-
-                  <div>
-                    <Label>{tr("Body")}</Label>
-                    <Textarea
-                      value={form.body}
-                      onChange={(e) => setForm({ ...form, body: e.target.value })}
-                      placeholder="Hi {{1}}, our {{2}} is live! Reply YES and our team will call you."
-                      rows={4}
-                    />
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {"{{1}}"} {tr("is filled with each person's name. Add")} {"{{2}}"}, {"{{3}}"}{tr("… for values you type in the campaign.")}
-                    </p>
-                  </div>
-
-                  {varCount > 0 && (
-                    <div className="space-y-2 rounded-md border p-3">
-                      <Label className="text-xs">{tr("Example values (Meta needs one for each variable)")}</Label>
-                      {examples.map((ex, i) => (
-                        <div key={i} className="flex items-center gap-2">
-                          <span className="w-12 text-xs text-muted-foreground">{`{{${i + 1}}}`}</span>
-                          <Input
-                            value={ex}
-                            onChange={(e) => setExamples(examples.map((x, j) => (j === i ? e.target.value : x)))}
-                            placeholder={i === 0 ? "e.g. Ramesh" : "e.g. Diwali Sale"}
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  <div>
-                    <Label>{tr("Footer (optional)")}</Label>
-                    <Input value={form.footer} maxLength={60} onChange={(e) => setForm({ ...form, footer: e.target.value })} />
-                  </div>
-                </div>
-
-                <div>
-                  <Label className="text-xs">{tr("Preview")}</Label>
-                  <div className="mt-1 rounded-lg bg-[#efeae2] p-3">
-                    <div className="rounded-lg bg-white shadow-sm overflow-hidden text-sm">
-                      {form.headerType === "IMAGE" &&
-                        (imagePreview ? (
-                          <img src={imagePreview} alt="Header" className="w-full max-h-40 object-cover" />
-                        ) : (
-                          <div className="h-28 bg-muted flex items-center justify-center text-muted-foreground">
-                            <ImageIcon className="h-6 w-6" />
-                          </div>
-                        ))}
-                      <div className="p-2.5 space-y-1">
-                        {form.headerType === "TEXT" && form.header && <div className="font-semibold">{form.header}</div>}
-                        <div className="whitespace-pre-wrap">{previewBody || "Your message text"}</div>
-                        {form.footer && <div className="text-xs text-muted-foreground">{form.footer}</div>}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <DialogFooter>
-                <Button onClick={() => createMutation.mutate()} disabled={createMutation.isPending || !canSubmit}>
-                  {createMutation.isPending && <Loader2 className="h-4 w-4 mr-1 animate-spin" />}
-                  {tr("Submit to Meta")}
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button variant="outline" size="icon" className="h-9 w-9" aria-label={tr("Refresh")} title={tr("Refresh")} onClick={refresh} disabled={refreshing}><RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} /></Button>
+        <div className="relative"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input className="h-9 w-[220px] pl-9" placeholder={tr("Search template")} value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+        {pick(tr("All status"), status, setStatus, options((t) => t.status), statusName)}
+        {pick(tr("All types"), type, setType, options(typeName), (v) => v)}
+        {pick(tr("All categories"), category, setCategory, options((t) => t.category), word)}
+        {can("WhatsApp", "Create") && <Button className="ml-auto h-9" onClick={() => setDraft(EMPTY_DRAFT)}><Plus className="mr-1 h-4 w-4" />{tr("Create Template")}</Button>}
       </div>
 
-      {isLoading ? (
-        <p className="text-sm text-muted-foreground">{tr("Loading…")}</p>
-      ) : templates.length === 0 ? (
-        <Card>
-          <CardContent className="py-8 text-center text-sm text-muted-foreground">
-            {tr("No templates yet — create one above, or add one directly in Meta WhatsApp Manager.")}
-          </CardContent>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <Card className="overflow-hidden">
+          <Table>
+            <TableHeader><TableRow><TableHead>{tr("Template name")}</TableHead><TableHead>{tr("Status")}</TableHead><TableHead>{tr("Type")}</TableHead><TableHead>{tr("Category")}</TableHead><TableHead>{tr("Language")}</TableHead><TableHead>{tr("Created At")}</TableHead><TableHead className="text-right">{tr("Actions")}</TableHead></TableRow></TableHeader>
+            <TableBody>
+              {isLoading ? <TableEmpty colSpan={7}><Loader2 className="mx-auto h-5 w-5 animate-spin" /></TableEmpty>
+                : error ? <TableEmpty colSpan={7}><span className="text-destructive">{(error as Error).message}</span></TableEmpty>
+                : !rows.length ? <TableEmpty colSpan={7}>{all.length ? tr("No templates match these filters.") : data?.message ? tr("Connect a WhatsApp number first (Connect tab).") : tr("No templates yet. Press Create Template to make the first one.")}</TableEmpty>
+                : rows.map((t) => (
+                  <TableRow key={keyOf(t)} data-state={current && keyOf(current) === keyOf(t) ? "selected" : undefined} className="cursor-pointer" onClick={() => setSelected(keyOf(t))}>
+                    <TableCell><button type="button" className="text-left font-semibold text-primary hover:underline">{t.label}</button>{t.status === "REJECTED" && t.rejectedReason && <span className="block text-xs text-red-600">{tr("Meta:")} {word(t.rejectedReason)}</span>}</TableCell>
+                    <TableCell><Badge variant="outline" className={STATUS[t.status]?.[1] || ""}>{statusName(t.status)}</Badge></TableCell>
+                    <TableCell>{typeName(t)}</TableCell><TableCell>{word(t.category)}</TableCell><TableCell>{t.language}</TableCell><TableCell className="whitespace-nowrap text-muted-foreground">{madeOn(t.createdAt)}</TableCell>
+                    <TableCell className="whitespace-nowrap text-right" onClick={(e) => e.stopPropagation()}>
+                      {onUse && can("WhatsApp", "Create") && <Button size="icon" variant="ghost" className="h-8 w-8" disabled={t.status !== "APPROVED"} aria-label={`${tr("Send in a campaign")}: ${t.label}`} title={tr("Send in a campaign")} onClick={() => onUse(t.id)}><Send className="h-4 w-4 text-primary" /></Button>}
+                      {can("WhatsApp", "Create") && <Button size="icon" variant="ghost" className="h-8 w-8" aria-label={`${tr("Make a copy")}: ${t.label}`} title={tr("Make a copy")} onClick={() => copy(t)}><Copy className="h-4 w-4 text-primary" /></Button>}
+                      {can("WhatsApp", "Delete") && t.metaId && <Button size="icon" variant="ghost" className="h-8 w-8" aria-label={`${tr("Delete")}: ${t.label}`} title={tr("Delete")} onClick={() => setRemoving(t)}><Trash2 className="h-4 w-4 text-destructive" /></Button>}
+                    </TableCell>
+                  </TableRow>
+                ))}
+            </TableBody>
+          </Table>
+          <TablePagination page={page} pageSize={PAGE_SIZE} total={shown.length} onPageChange={setPage} />
         </Card>
-      ) : (
-        <div className="space-y-2">
-          {templates.map((t) => (
-            <Card key={`${t.id}-${t.language}`}>
-              <CardContent className="py-4 flex items-center justify-between gap-4">
-                <div className="min-w-0">
-                  <div className="font-medium flex items-center gap-2">
-                    {t.label}
-                    {t.headerFormat === "IMAGE" && (
-                      <Badge variant="outline" className="gap-1"><ImageIcon className="h-3 w-3" /> {tr("Image")}</Badge>
-                    )}
-                  </div>
-                  <div className="text-xs text-muted-foreground truncate">
-                    {t.category} · {t.language} · {t.body}
-                  </div>
-                  {t.status === "REJECTED" && t.rejectedReason && (
-                    <div className="text-xs text-red-600 mt-0.5">{tr("Meta:")} {t.rejectedReason.replace(/_/g, " ").toLowerCase()}</div>
-                  )}
-                </div>
-                <Badge variant="outline" className={STATUS_STYLES[t.status] || ""}>
-                  {t.status}
-                </Badge>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      )}
+        <PhonePreview title={businessName} message={current ? { headerFormat: current.headerFormat, headerText: current.headerText, image: current.sampleImage, body: current.body, footer: current.footer, buttons: current.buttons } : null} />
+      </div>
+
+      <Dialog open={!!removing} onOpenChange={(v) => !v && setRemoving(null)}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>{tr("Delete this template?")} {removing?.label} ({removing?.language})</DialogTitle>
+            <DialogDescription>{tr("It is deleted from your WhatsApp account at Meta too and can't be brought back. If it was approved, the same name can't be used again for 30 days.")}</DialogDescription></DialogHeader>
+          <DialogFooter><Button variant="outline" onClick={() => setRemoving(null)}>{tr("Cancel")}</Button><Button variant="destructive" disabled={remove.isPending} onClick={() => removing && remove.mutate(removing)}>{remove.isPending && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}{tr("Delete")}</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

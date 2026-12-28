@@ -18,4 +18,11 @@ export const integrationService = {
 export const salesOrderService = {
   list: (params) => apiClient.get("/sales-orders", { params }),
   getById: (id) => apiClient.get(`/sales-orders/${id}`),
+  details: (id) => apiClient.get(`/sales-orders/${id}/details`),
+};
+
+export const salesCustomerService = {
+  list: (params) => apiClient.get("/sales-customers", { params }),
+  getById: (id) => apiClient.get(`/sales-customers/${id}`),
+  addToCustomers: (id) => apiClient.post(`/sales-customers/${id}/add-to-customers`, {}),
 };

@@ -9,7 +9,7 @@ export interface Integration {
   _id: string; provider: string; status: "pending" | "active" | "error" | "disconnected";
   display_name: string; external_account_id: string; auth_mode: string; config: Record<string, any>;
   credentials_masked: Record<string, string>; credentials_unreadable: boolean;
-  last_sync_at: string | null; last_error: string; connected_at: string | null; syncing: boolean;
+  last_sync_at: string | null; last_error: string; customers_synced_at?: string | null; customers_error?: string; connected_at: string | null; syncing: boolean;
   last_sync?: { kind: string; started_at: string | null; finished_at: string | null; checked: number; saved: number; failed: number; error: string };
 }
 

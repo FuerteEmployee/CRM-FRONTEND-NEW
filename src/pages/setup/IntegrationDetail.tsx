@@ -12,7 +12,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { ArrowLeft, Loader2, RefreshCw, Unplug } from "lucide-react";
 import { toast } from "sonner";
 import { integrationService } from "@/api/services/integration.service";
-import { ORDERS_URL } from "@/lib/salesOrders";
+import { CUSTOMERS_URL, ORDERS_URL } from "@/lib/salesOrders";
 import { tr } from "@/lib/i18nText";
 import { STATUS_CLASS, STATUS_LABEL, type Integration, type Provider } from "./integrationTypes";
 
@@ -101,6 +101,12 @@ export function IntegrationDetail({ integration: i, provider, onBack, onReconnec
             <Row label={tr("Connected on")}>{when(i.connected_at)}</Row>
             <Row label={tr("Orders checked up to")}>{when(i.last_sync_at)}</Row>
             {connected && (
+              <Row label={tr("Customers checked up to")}>
+                {i.config?.scopes?.includes("read_customers") ? when(i.customers_synced_at) : tr("Add the read_customers permission to the app, then Reconnect")}
+                {i.customers_error && <span className="block text-destructive">{i.customers_error}</span>}
+              </Row>
+            )}
+            {connected && (
               <Row label={tr("Live order updates")}>
                 {health.isLoading ? tr("Checking…") : health.data?.webhooks_ok ? <span className="text-emerald-700">{tr("Working")}</span> : (
                   <span className="text-destructive">{health.data?.error || (health.error as Error | null)?.message || `${tr("Missing")}: ${(health.data?.missing_webhooks || []).join(", ")}`}</span>
@@ -127,6 +133,7 @@ export function IntegrationDetail({ integration: i, provider, onBack, onReconnec
             <Button size="sm" variant="outline" disabled={!!busy || !provider} onClick={onReconnect}>{tr("Reconnect")}</Button>
             {connected && <Button size="sm" variant="outline" className="text-destructive" disabled={!!busy} onClick={() => setConfirmOff(true)}>{spin("off") || <Unplug className="h-4 w-4 mr-2" />}{tr("Disconnect")}</Button>}
             <Button size="sm" variant="link" asChild><Link to={ORDERS_URL}>{tr("View orders")}</Link></Button>
+            <Button size="sm" variant="link" asChild><Link to={CUSTOMERS_URL}>{tr("View customers")}</Link></Button>
           </div>
 
           {connected && (
@@ -134,7 +141,7 @@ export function IntegrationDetail({ integration: i, provider, onBack, onReconnec
               <div>
                 <p className="font-semibold text-sm">{tr("Import older orders")}</p>
                 <p className="text-xs text-muted-foreground">
-                  {tr("Brings in orders placed between two dates. Orders already here are not duplicated.")}{" "}
+                  {tr("New orders come in by themselves. Use this once, for orders from before the store was connected.")}{" "}
                   {i.config?.can_read_old_orders === false && tr("Shopify only gives this app the last 60 days.")}
                 </p>
               </div>

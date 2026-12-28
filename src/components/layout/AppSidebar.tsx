@@ -67,9 +67,10 @@ import {
 } from "@/components/ui/collapsible";
 import React, { useState, useEffect } from "react";
 import { usePermissions } from "@/hooks/usePermissions";
+import { useWhatsAppUnread } from "@/hooks/useWhatsAppUnread";
 import { canAccessBankDetails } from "@/lib/bankDetailsAccess";
 import { hasPurchaseOrders, PO_MODULE, PO_URL } from "@/lib/purchaseOrders";
-import { hasIntegrations, ORDERS_MODULE, ORDERS_URL } from "@/lib/salesOrders";
+import { CUSTOMERS_URL, hasIntegrations, ORDERS_MODULE, ORDERS_URL } from "@/lib/salesOrders";
 import { isProcurementTypesEnabled } from "@/lib/procurement";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -324,6 +325,7 @@ export function AppSidebar() {
   };
   const { getSetting, settings, refreshSettings } = useSettings();
   const { chatUnreadCount } = useNotificationContext();
+  const whatsappUnread = useWhatsAppUnread(isStaff && isModuleEnabled("whatsapp") && canView("WhatsApp"));
 
   const rawCompanyName = getSetting("companyName", "");
   const companyName = (rawCompanyName && rawCompanyName !== "Fuerte CRM" && rawCompanyName !== "Fuerte Developers" && rawCompanyName !== "CRMPro" && rawCompanyName !== "CRM Pro Inc.") ? rawCompanyName : "CRM";
@@ -551,8 +553,8 @@ export function AppSidebar() {
     }
   }
 
-  // Online Orders (integration add-on): like Purchase Orders above, not a DB
-  // row, so other companies' menus don't change. Last item of the main menu.
+  // Online Orders and Online Customers (integration add-on): like Purchase Orders above, not a DB
+  // row, so other companies' menus don't change. Last items of the main menu.
   if (hasIntegrations(user) && !dynamicNav.mainNav.some((i: any) => i.url === ORDERS_URL)) {
     const last = dynamicNav.mainNav[dynamicNav.mainNav.length - 1];
     dynamicNav.mainNav.push({
@@ -563,6 +565,15 @@ export function AppSidebar() {
       permission: ORDERS_MODULE,
       locked: true,
       order: (Number(last?.order) || 0) + 0.5,
+    });
+    dynamicNav.mainNav.push({
+      _id: "addon-online-customers",
+      title: "Online Customers",
+      url: CUSTOMERS_URL,
+      icon: "Users",
+      permission: ORDERS_MODULE,
+      locked: true,
+      order: (Number(last?.order) || 0) + 0.6,
     });
   }
 
@@ -940,7 +951,8 @@ export function AppSidebar() {
         // dnd-kit's sortable identity can't be undefined.
         const showHandle = !!dragCtx && canReorderSidebar && !collapsed && !!item._id && !item.locked;
         // Unread chat badge follows the Chat PAGE, so it stays when a company renames the item ("Team Chat").
-        const chatUnread = /\/chat\/?$/.test(item.url || "") && chatUnreadCount > 0 ? chatUnreadCount : 0;
+        // WhatsApp shows its unread customer messages the same way.
+        const chatUnread = /\/chat\/?$/.test(item.url || "") ? Math.max(chatUnreadCount, 0) : /\/whatsapp\/?$/.test(item.url || "") ? whatsappUnread : 0;
         // Icon-only sidebar: a small count on the icon instead of the text badge.
         const collapsedChatBadge = collapsed && chatUnread > 0 && (
           <span
