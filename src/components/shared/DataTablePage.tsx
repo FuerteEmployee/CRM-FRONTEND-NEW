@@ -3,6 +3,9 @@ import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { DataTable, DataTableColumn } from "./DataTable";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
+import { autoFilterFields } from "@/lib/autoFilterFields";
 
 interface DataTablePageProps<T> {
   title: string;
@@ -25,6 +28,11 @@ interface DataTablePageProps<T> {
   enableBulkActions?: boolean;
   onBulkDelete?: (items: T[]) => void;
   bulkActions?: { label: string; value: string; action: (items: T[]) => void }[];
+  /** "Filter" button: saved-filter list key (default: from the title) and its fields (default: from the columns). */
+  filterKey?: string;
+  filterFields?: FilterField[];
+  /** Hide the Filter button (e.g. tiny fixed lists). */
+  disableFilter?: boolean;
 }
 
 export function DataTablePage<T extends Record<string, any>>({
@@ -48,7 +56,15 @@ export function DataTablePage<T extends Record<string, any>>({
   enableBulkActions,
   onBulkDelete,
   bulkActions,
+  filterKey,
+  filterFields,
+  disableFilter,
 }: DataTablePageProps<T>) {
+  const moduleKey = filterKey || `setup-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+  const [ruleFilter, setRuleFilter] = useRuleFilter(moduleKey);
+  const fields = React.useMemo(() => filterFields || autoFilterFields(columns as any, data || []), [filterFields, columns, data]);
+  const rows = React.useMemo(() => applyRuleFilter(data || [], ruleFilter, fields), [data, ruleFilter, fields]);
+  const showFilter = !disableFilter && fields.length > 0;
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -78,7 +94,7 @@ export function DataTablePage<T extends Record<string, any>>({
 
         <DataTable
           columns={columns}
-          data={data}
+          data={rows}
           isLoading={isLoading}
           onEdit={onEdit}
           onDelete={onDelete}
@@ -87,7 +103,14 @@ export function DataTablePage<T extends Record<string, any>>({
           idField={idField}
           showIdColumn={showIdColumn}
           renderCustomActions={renderCustomActions}
-          toolbarActions={toolbarActions}
+          toolbarActions={
+            showFilter ? (
+              <>
+                <RuleFilter moduleKey={moduleKey} fields={fields} value={ruleFilter} onChange={setRuleFilter} />
+                {toolbarActions}
+              </>
+            ) : toolbarActions
+          }
           enableBulkActions={enableBulkActions}
           onBulkDelete={onBulkDelete}
           bulkActions={bulkActions}

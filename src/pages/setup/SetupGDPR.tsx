@@ -56,6 +56,20 @@ import {
   DropdownMenuCheckboxItem,
 } from "@/components/ui/dropdown-menu";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
+
+const isToday = (v: any) => !!v && new Date(v).toDateString() === new Date().toDateString();
+
+// "Filter" button fields of the Purposes of consent list (all loaded, runs here).
+const PURPOSE_FIELDS: FilterField[] = [
+  { key: "name", label: "Name", type: "text" },
+  { key: "description", label: "Description", type: "text" },
+  { key: "createdAt", label: "Created", type: "date" },
+  { key: "updatedAt", label: "Last Update", type: "date" },
+  { key: "p_created_today", label: "Created today", type: "preset", test: (p: any) => isToday(p.createdAt) },
+  { key: "p_no_description", label: "No description", type: "preset", test: (p: any) => !String(p.description || "").trim() },
+];
 
 const gdprTabs = [
   { id: "general", label: "General" },
@@ -259,12 +273,13 @@ export default function SetupGDPR() {
     }
   };
 
+  const [purposeRuleFilter, setPurposeRuleFilter] = useRuleFilter("setup-gdpr-purposes");
   const filteredPurposes = useMemo(() => {
-    return purposes.filter((p: any) =>
+    return applyRuleFilter(purposes.filter((p: any) =>
       (p.name || "").toLowerCase().includes(purposeSearch.toLowerCase()) ||
       (p.description || "").toLowerCase().includes(purposeSearch.toLowerCase())
-    );
-  }, [purposes, purposeSearch]);
+    ), purposeRuleFilter, PURPOSE_FIELDS);
+  }, [purposes, purposeSearch, purposeRuleFilter]);
 
   // One page of the purposes (10 / 25 / 50 / 100 per page, or all), with page buttons below.
   const purposeSize = purposePageSize === "all" ? Math.max(filteredPurposes.length, 1) : parseInt(purposePageSize, 10) || 10;
@@ -999,6 +1014,7 @@ export default function SetupGDPR() {
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                      <div className="flex items-center gap-2 w-full sm:w-auto">
                       <div className="flex items-center gap-2 border rounded-md px-3 bg-background focus-within:ring-1 focus-within:ring-primary w-full sm:w-[300px]">
                         <Search className="h-4 w-4 text-muted-foreground shrink-0" />
                         <Input
@@ -1008,6 +1024,8 @@ export default function SetupGDPR() {
                           value={purposeSearch}
                           onChange={(e) => { setPurposeSearch(e.target.value); setPurposePage(1); }}
                         />
+                      </div>
+                      <RuleFilter moduleKey="setup-gdpr-purposes" fields={PURPOSE_FIELDS} value={purposeRuleFilter} onChange={(v) => { setPurposeRuleFilter(v); setPurposePage(1); }} />
                       </div>
                       <div className="flex items-center space-x-2 text-sm text-muted-foreground">
                         <span className="whitespace-nowrap">{tr("Show")}</span>

@@ -19,6 +19,18 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { quotationTypeService } from "@/api/services/quotationType.service";
 import { toast } from "sonner";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
+
+const FIELDS: FilterField[] = [
+  { key: "name", label: "Name", type: "text" },
+  { key: "format", label: "Format", type: "select", options: [{ value: "both", label: "Simple + Pro" }, { value: "simple", label: "Simple only" }, { value: "pro", label: "Pro only" }], get: (r: any) => r.format || "both" },
+  { key: "order", label: "Order", type: "number" },
+  { key: "active", label: "Active", type: "select", options: [{ value: "yes", label: "Active" }, { value: "no", label: "Inactive" }], get: (r: any) => (r.active === false ? "no" : "yes") },
+  { key: "createdAt", label: "Created", type: "date" },
+  { key: "p_active", label: "Active", type: "preset", test: (r: any) => r.active !== false },
+  { key: "p_inactive", label: "Inactive", type: "preset", test: (r: any) => r.active === false },
+];
 
 const DEFAULT_THEME = {
   primaryColor: "#3592ea",
@@ -127,9 +139,10 @@ const SetupQuotationTypes = () => {
     }
   };
 
-  const filteredData = types.filter((item: any) =>
+  const [ruleFilter, setRuleFilter] = useRuleFilter("setup-quotation-types");
+  const filteredData = applyRuleFilter(types.filter((item: any) =>
     item.name?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  ), ruleFilter, FIELDS);
 
   return (
     <DashboardLayout>
@@ -152,6 +165,7 @@ const SetupQuotationTypes = () => {
 
         <Card className="border shadow-sm rounded-lg overflow-hidden">
           <CardHeader className="bg-accent/5 border-b border-border/40 p-4">
+            <div className="flex items-center gap-3">
             <div className="flex-1 max-w-sm relative group">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
               <Input
@@ -160,6 +174,8 @@ const SetupQuotationTypes = () => {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
+            </div>
+            <RuleFilter moduleKey="setup-quotation-types" fields={FIELDS} value={ruleFilter} onChange={setRuleFilter} />
             </div>
           </CardHeader>
           <CardContent className="p-0">

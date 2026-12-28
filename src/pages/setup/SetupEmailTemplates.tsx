@@ -20,6 +20,8 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { Loader2, Search, Mail, Plus } from "lucide-react";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
 
 // Fixed section order matching the reference layout — any template whose
 // module isn't in this list still shows, just appended alphabetically after.
@@ -28,6 +30,16 @@ const MODULE_ORDER = [
   "Credit Note", "Tasks", "Customers", "Proposals", "Projects",
   "Staff Members", "Leads", "Estimate Request", "Notifications",
   "General Data Protection Regulation (GDPR)",
+];
+
+const FIELDS: FilterField[] = [
+  { key: "name", label: "Template Name", type: "text" },
+  { key: "subject", label: "Subject", type: "text" },
+  { key: "message", label: "Message Body", type: "text" },
+  { key: "module", label: "Section", type: "select", options: MODULE_ORDER.map((m) => ({ value: m, label: m })), get: (t: any) => t.module || "Other" },
+  { key: "active", label: "Status", type: "select", options: [{ value: "active", label: "Enabled" }, { value: "disabled", label: "Disabled" }], get: (t: any) => (t.active === false ? "disabled" : "active") },
+  { key: "p_enabled", label: "Enabled", type: "preset", test: (t: any) => t.active !== false },
+  { key: "p_disabled", label: "Disabled", type: "preset", test: (t: any) => t.active === false },
 ];
 
 export default function SetupEmailTemplates() {
@@ -117,11 +129,12 @@ export default function SetupEmailTemplates() {
     }
   };
 
+  const [ruleFilter, setRuleFilter] = useRuleFilter("setup-email-templates");
   const filtered = useMemo(() => {
-    if (!search.trim()) return templates;
-    const q = search.toLowerCase();
-    return templates.filter((t: any) => (t.name || "").toLowerCase().includes(q) || (t.subject || "").toLowerCase().includes(q));
-  }, [templates, search]);
+    const q = search.trim().toLowerCase();
+    const searched = !q ? templates : templates.filter((t: any) => (t.name || "").toLowerCase().includes(q) || (t.subject || "").toLowerCase().includes(q));
+    return applyRuleFilter(searched, ruleFilter, FIELDS);
+  }, [templates, search, ruleFilter]);
 
   const sections = useMemo(() => {
     const groups = new Map<string, any[]>();
@@ -164,6 +177,7 @@ export default function SetupEmailTemplates() {
                 onChange={(e) => setSearch(e.target.value)}
               />
             </div>
+            <RuleFilter moduleKey="setup-email-templates" fields={FIELDS} value={ruleFilter} onChange={setRuleFilter} />
             {can("Email Templates", "Create") && (
               <Button onClick={() => openModal()} className="rounded-xl font-black gap-2 shadow-lg shadow-primary/20 px-6 h-9 uppercase text-xs tracking-widest">
                 <Plus className="h-4 w-4" /> {tr("Add Template")}

@@ -45,6 +45,8 @@ import { hasQuotationApproval, QUOTATION_APPROVE_PERMISSION } from "@/lib/quotat
 import { hasPurchaseOrders, PURCHASE_ORDERS_PERMISSION } from "@/lib/purchaseOrders";
 import { hasIntegrations, ONLINE_ORDERS_PERMISSION } from "@/lib/salesOrders";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
 
 interface Role {
   _id: string;
@@ -53,6 +55,21 @@ interface Role {
   permissions: Record<string, string[]>;
   default_modules?: { module: string; permission?: string }[];
 }
+
+// Fields of the "Filter" button (every role is loaded, so it runs here).
+const FIELDS: FilterField[] = [
+  { key: "name", label: "Role Name", type: "text" },
+  { key: "staffCount", label: "Staff Count", type: "number", get: (r: any) => r.staffCount ?? 0 },
+  {
+    key: "modules",
+    label: "Modules With Access",
+    type: "number",
+    get: (r: any) => Object.values(r.permissions || {}).filter((v: any) => Array.isArray(v) && v.length > 0).length,
+  },
+  { key: "createdAt", label: "Created", type: "date" },
+  { key: "p_no_staff", label: "No staff assigned", type: "preset", test: (r: any) => !r.staffCount },
+  { key: "p_has_staff", label: "Has staff", type: "preset", test: (r: any) => (r.staffCount || 0) > 0 },
+];
 
 // A new role starts with the switches that are ON by default.
 // "Dashboard Notifications": the notifications card on the Dashboard.
@@ -679,9 +696,10 @@ export default function SetupRolesNew() {
     }
   };
 
+  const [ruleFilter, setRuleFilter] = useRuleFilter("setup-roles");
   const filteredRoles = useMemo(
-    () => roles.filter((r) => (r.name || "").toLowerCase().includes(search.toLowerCase())),
-    [roles, search],
+    () => applyRuleFilter(roles.filter((r) => (r.name || "").toLowerCase().includes(search.toLowerCase())), ruleFilter, FIELDS),
+    [roles, search, ruleFilter],
   );
 
   const canEditRole = currentRole ? can("Staff Roles", "Edit") : can("Staff Roles", "Create");
@@ -712,14 +730,17 @@ export default function SetupRolesNew() {
       </div>
 
       {/* ── Search ── */}
-      <div className="relative max-w-sm">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input
-          placeholder={tr("Search roles...")}
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="pl-9 h-11 rounded-xl border-gray-200 bg-white font-medium shadow-sm"
-        />
+      <div className="flex items-center gap-3">
+        <div className="relative max-w-sm flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder={tr("Search roles...")}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-9 h-11 rounded-xl border-gray-200 bg-white font-medium shadow-sm"
+          />
+        </div>
+        <RuleFilter moduleKey="setup-roles" fields={FIELDS} value={ruleFilter} onChange={setRuleFilter} />
       </div>
 
       {/* ── Role Cards Grid ── */}

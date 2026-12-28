@@ -11,6 +11,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { assistantService } from "@/api/services/assistant.service";
 import { useSettings } from "@/context/SettingsContext";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
 
 // Event → label, colour and what it tells an admin. Order = summary card order.
 const EVENTS: Record<string, { label: string; badge: string; hint: string }> = {
@@ -40,6 +42,24 @@ const RANGES: Record<string, { label: string; days: number | null }> = {
   "30d": { label: "Last 30 days", days: 30 },
   "90d": { label: "Last 90 days", days: 90 },
 };
+
+const isToday = (v: any) => !!v && new Date(v).toDateString() === new Date().toDateString();
+
+// "Filter" button fields — run in the browser on the rows of the loaded page.
+const FIELDS: FilterField[] = [
+  { key: "createdAt", label: "Time", type: "date" },
+  { key: "user_name", label: "User", type: "text" },
+  { key: "event", label: "Event", type: "select", options: Object.entries(EVENTS).map(([value, m]) => ({ value, label: m.label })) },
+  { key: "source", label: "Source", type: "text" },
+  { key: "heard", label: "Heard / Asked", type: "text" },
+  { key: "result", label: "Result", type: "text" },
+  { key: "detail", label: "Problem", type: "text" },
+  { key: "page", label: "Page", type: "text" },
+  { key: "browser", label: "Browser", type: "text" },
+  { key: "p_errors", label: "Errors only", type: "preset", test: (l: any) => l.event === "ai_error" || l.event === "speech_error" },
+  { key: "p_problem", label: "Has a problem", type: "preset", test: (l: any) => !!l.detail },
+  { key: "p_today", label: "Today", type: "preset", test: (l: any) => isToday(l.createdAt) },
+];
 
 const rangeStart = (key: string): string | undefined => {
   const r = RANGES[key];
@@ -73,7 +93,10 @@ const SetupFuerteAILogs = () => {
       }),
   });
 
-  const logs: any[] = data?.logs || [];
+  const [ruleFilter, setRuleFilter] = useRuleFilter("setup-fuerte-ai-logs");
+  const loadedLogs: any[] = data?.logs || [];
+  const logs: any[] = applyRuleFilter(loadedLogs, ruleFilter, FIELDS);
+  const ruleActive = !!ruleFilter?.rules?.length;
   const counts: Record<string, number> = data?.counts || {};
   const users: { _id: string; name: string }[] = data?.users || [];
   const totalEvents = Object.values(counts).reduce((a, b) => a + b, 0);
@@ -170,6 +193,7 @@ const SetupFuerteAILogs = () => {
                   />
                 </div>
               </form>
+              <RuleFilter moduleKey="setup-fuerte-ai-logs" fields={FIELDS} value={ruleFilter} onChange={setRuleFilter} />
               <span className="text-xs text-muted-foreground">{totalEvents} {tr("events in range")}</span>
             </div>
 
@@ -251,7 +275,10 @@ const SetupFuerteAILogs = () => {
 
             {/* Pagination */}
             <div className="flex items-center justify-between text-sm text-muted-foreground">
-              <span>{data?.total ?? 0} rows</span>
+              <span>
+                {ruleActive ? `${logs.length} of ${loadedLogs.length} on this page match · ` : ""}
+                {data?.total ?? 0} rows
+              </span>
               <div className="flex items-center gap-2">
                 <Button variant="outline" size="sm" onClick={() => setPage((p) => p - 1)} disabled={page <= 1}>
                   <ChevronLeft className="h-4 w-4" />

@@ -21,6 +21,17 @@ import { formatDate } from "@/lib/dateFormat";
 import { usePermissions } from "@/hooks/usePermissions";
 import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
+
+const FIELDS: FilterField[] = [
+  { key: "name", label: "Form Name", type: "text" },
+  { key: "totalSubmissions", label: "Total Submissions", type: "number", get: (f: any) => f.totalSubmissions ?? 0 },
+  { key: "createdAt", label: "Created", type: "date" },
+  { key: "p_no_submissions", label: "No submissions", type: "preset", test: (f: any) => !f.totalSubmissions },
+  { key: "p_has_submissions", label: "Has submissions", type: "preset", test: (f: any) => (f.totalSubmissions || 0) > 0 },
+  { key: "p_created_today", label: "Created today", type: "preset", test: (f: any) => !!f.createdAt && new Date(f.createdAt).toDateString() === new Date().toDateString() },
+];
 
 export default function SetupEstimateRequestForms() {
   const navigate = useNavigate();
@@ -45,9 +56,10 @@ export default function SetupEstimateRequestForms() {
     onError: (err: any) => toast({ title: tr("Error"), description: err.message || "Failed to delete form.", variant: "destructive" }),
   });
 
+  const [ruleFilter, setRuleFilter] = useRuleFilter("setup-estimate-request-forms");
   const filtered = useMemo(() => {
-    return forms.filter((f: any) => (f.name || "").toLowerCase().includes(search.toLowerCase()));
-  }, [forms, search]);
+    return applyRuleFilter(forms.filter((f: any) => (f.name || "").toLowerCase().includes(search.toLowerCase())), ruleFilter, FIELDS);
+  }, [forms, search, ruleFilter]);
 
   const formPageSize = itemsPerPage === "All" ? (filtered.length || 1) : parseInt(itemsPerPage);
   const totalFormPages = Math.max(1, Math.ceil(filtered.length / formPageSize));
@@ -103,14 +115,17 @@ export default function SetupEstimateRequestForms() {
               ]}
             />
           </div>
-          <div className="relative w-full md:w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-            <Input
-              placeholder={tr("Search...")}
-              className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
-              value={search}
-              onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
-            />
+          <div className="flex items-center gap-3 w-full md:w-auto">
+            <RuleFilter moduleKey="setup-estimate-request-forms" fields={FIELDS} value={ruleFilter} onChange={(v) => { setRuleFilter(v); setCurrentPage(1); }} />
+            <div className="relative w-full md:w-64">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+              <Input
+                placeholder={tr("Search...")}
+                className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
+                value={search}
+                onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
+              />
+            </div>
           </div>
         </div>
 

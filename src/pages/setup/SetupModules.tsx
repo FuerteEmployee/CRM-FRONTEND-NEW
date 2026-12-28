@@ -21,6 +21,19 @@ import { useToast } from "@/hooks/use-toast";
 import { usePermissions } from "@/hooks/usePermissions";
 import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
+
+const FIELDS: FilterField[] = [
+  { key: "name", label: "Module", type: "text" },
+  { key: "description", label: "Description", type: "text" },
+  { key: "version", label: "Version", type: "text" },
+  { key: "active", label: "Status", type: "select", options: [{ value: "active", label: "Active" }, { value: "disabled", label: "Disabled" }], get: (m: any) => (m.active ? "active" : "disabled") },
+  { key: "core", label: "Type", type: "select", options: [{ value: "core", label: "Core" }, { value: "installed", label: "Installed" }], get: (m: any) => (m.core ? "core" : "installed") },
+  { key: "p_active", label: "Active", type: "preset", test: (m: any) => !!m.active },
+  { key: "p_disabled", label: "Disabled", type: "preset", test: (m: any) => !m.active },
+  { key: "p_installed", label: "Installed (not core)", type: "preset", test: (m: any) => !m.core },
+];
 
 export default function SetupModules() {
   const { toast } = useToast();
@@ -77,12 +90,13 @@ export default function SetupModules() {
     installMutation.mutate(selectedFile);
   };
 
+  const [ruleFilter, setRuleFilter] = useRuleFilter("setup-modules");
   const filtered = useMemo(() => {
-    return modules.filter((m: any) =>
+    return applyRuleFilter(modules.filter((m: any) =>
       (m.name || "").toLowerCase().includes(search.toLowerCase()) ||
       (m.description || "").toLowerCase().includes(search.toLowerCase())
-    );
-  }, [modules, search]);
+    ), ruleFilter, FIELDS);
+  }, [modules, search, ruleFilter]);
 
   const modulePageSize = itemsPerPage === "All" ? (filtered.length || 1) : parseInt(itemsPerPage);
   const totalModulePages = Math.max(1, Math.ceil(filtered.length / modulePageSize));
@@ -161,14 +175,17 @@ export default function SetupModules() {
               ]}
             />
           </div>
-          <div className="relative w-full md:w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-            <Input
-              placeholder={tr("Search...")}
-              className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
-              value={search}
-              onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
-            />
+          <div className="flex items-center gap-3 w-full md:w-auto">
+            <RuleFilter moduleKey="setup-modules" fields={FIELDS} value={ruleFilter} onChange={(v) => { setRuleFilter(v); setCurrentPage(1); }} />
+            <div className="relative w-full md:w-64">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+              <Input
+                placeholder={tr("Search...")}
+                className="pl-9 h-9 bg-background border-none shadow-sm rounded-lg text-xs"
+                value={search}
+                onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
+              />
+            </div>
           </div>
         </div>
 
