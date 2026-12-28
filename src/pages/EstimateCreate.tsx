@@ -30,8 +30,7 @@ import {
   AlertCircle,
   Settings,
   Check,
-  ChevronDown,
-  Tag as TagIcon
+  ChevronDown
 } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { customerService } from "@/api/services/customer.service";
@@ -678,14 +677,9 @@ export default function EstimateCreate() {
           <Card className="border-none shadow-2xl shadow-primary/5 rounded-[2.5rem] bg-background/60 backdrop-blur-xl overflow-hidden">
             <CardContent className="p-8 space-y-6">
               <div className="space-y-2.5">
-                <div className="flex items-center gap-2">
-                  <TagIcon className="h-3.5 w-3.5 text-primary" />
-                  <Label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{tr("Tags")}</Label>
-                </div>
                 <TagInput
                   value={formData.tags || []}
                   onChange={(tags) => setFormData(p => ({ ...p, tags }))}
-                  className="min-h-12 rounded-2xl border-border/50 shadow-sm"
                 />
               </div>
 

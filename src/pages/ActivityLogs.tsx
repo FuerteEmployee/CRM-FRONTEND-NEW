@@ -44,6 +44,7 @@ import { format } from "date-fns";
 import { toast } from "sonner";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 import { tr } from "@/lib/i18nText";
+import { usePermissions } from "@/hooks/usePermissions";
 
 const LOG_SORT_KEYS = new Set(["description", "date", "staff"]);
 
@@ -143,6 +144,9 @@ const ActivityLogs = () => {
     setCurrentPage(1);
     toast.success(tr("Date filter cleared"));
   };
+
+  // Only admins may delete logs (the server checks the same).
+  const { isAdmin } = usePermissions();
 
   const handleBulkAction = async () => {
     if (selectedItems.length === 0) {
@@ -253,7 +257,7 @@ const ActivityLogs = () => {
                   ]}
                 />
 
-                <Dialog open={bulkActionOpen} onOpenChange={(open) => {
+                {isAdmin && <Dialog open={bulkActionOpen} onOpenChange={(open) => {
                   if (open && selectedItems.length === 0) {
                     toast.error(tr("Please select at least one log first."));
                     return;
@@ -290,7 +294,7 @@ const ActivityLogs = () => {
                       </Button>
                     </div>
                   </DialogContent>
-                </Dialog>
+                </Dialog>}
               </div>
 
               {/* Dynamic search log */}

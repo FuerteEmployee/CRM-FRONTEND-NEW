@@ -431,11 +431,9 @@ export default function TicketView() {
               </div>
 
               <div className="space-y-2">
-                <Label className="text-xs font-bold">{tr("Tags")}</Label>
                 <TagInput
                   value={infoForm.tags}
                   onChange={(tags) => setInfoForm(p => ({ ...p, tags }))}
-                  className="border-border/60"
                 />
               </div>
 

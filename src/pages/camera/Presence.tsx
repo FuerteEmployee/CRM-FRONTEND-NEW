@@ -2,7 +2,7 @@
 // recognised faces + alert settings (Camera Settings). Server: utils/presence.js.
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2, Trash2, UserCheck } from "lucide-react";
+import { Camera as CameraIcon, Loader2, Trash2, UserCheck } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { cameraService } from "@/api/services/camera.service";
 import { useToast } from "@/hooks/use-toast";
 import { tr } from "@/lib/i18nText";
+import { FaceCaptureDialog } from "./FaceCapture";
 
 type Person = {
   staff_id: string;
@@ -30,7 +31,7 @@ type Person = {
   seen_elsewhere_at?: string | null;
   elsewhere_camera_name?: string;
 };
-type Face = { _id: string; staff_name: string; email: string; photos: number; updated_at: string };
+type Face = { _id: string; staff_name: string; email: string; photos: number; updated_at: string; needs_reenrol?: boolean };
 type Settings = { enabled: boolean; notify_in: boolean; away_min: number; out_min: number; seat_min: number; start_hour: number; end_hour: number; always_live?: boolean };
 
 const time = (d: string | null) => (d ? new Date(d).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "—");
@@ -113,6 +114,7 @@ export function FacesAndAlerts() {
   const faces = useQuery({ queryKey: ["camera-faces"], queryFn: (): Promise<any> => cameraService.getFaces() });
   const settings = useQuery({ queryKey: ["camera-alert-settings"], queryFn: (): Promise<any> => cameraService.getAlertSettings() });
   const [form, setForm] = useState<Settings | null>(null);
+  const [capturing, setCapturing] = useState(false);
   useEffect(() => {
     if (settings.data) setForm(settings.data as Settings);
   }, [settings.data]);
@@ -200,7 +202,13 @@ export function FacesAndAlerts() {
         )}
 
         <div className="space-y-2">
-          <p className="text-sm font-medium">{tr("Recognised faces")} ({list.length})</p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-medium">{tr("Recognised faces")} ({list.length})</p>
+            <Button size="sm" variant="outline" onClick={() => setCapturing(true)} data-testid="add-face-camera">
+              <CameraIcon className="mr-1 h-4 w-4" /> {tr("Add face from camera")}
+            </Button>
+          </div>
+          <FaceCaptureDialog open={capturing} onClose={() => setCapturing(false)} />
           {list.length === 0 ? (
             <p className="text-sm text-muted-foreground">{tr("No faces yet.")}</p>
           ) : (
@@ -209,6 +217,11 @@ export function FacesAndAlerts() {
                 <li key={f._id} className="flex items-center justify-between gap-2 px-3 py-2 text-sm" data-testid="face-item">
                   <span>
                     <b>{f.staff_name || "—"}</b> <span className="text-xs text-muted-foreground">{f.email} · {f.photos} {tr("photo(s)")}</span>
+                    {f.needs_reenrol && (
+                      <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-800" data-testid="face-reenrol">
+                        {tr("Saved another way: remove and enrol again from the office camera")}
+                      </span>
+                    )}
                   </span>
                   <Button size="icon" variant="ghost" title={tr("Remove face")} aria-label={tr("Remove face")} onClick={() => remove.mutate(f._id)}>
                     <Trash2 className="h-4 w-4 text-red-600" />

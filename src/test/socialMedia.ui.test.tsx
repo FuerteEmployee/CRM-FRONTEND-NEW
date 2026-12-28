@@ -112,6 +112,10 @@ describe("Social Media Monitoring UI", () => {
     expect(await screen.findByText("CRM Page")).toBeInTheDocument();
     expect(screen.getAllByText("N/A").length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText("250")).toBeInTheDocument();
+    // Every stat card is a button that opens its detail page.
+    for (const name of ["Connected Accounts", "Posts Collected", "Comments Collected", "Total Views", "Failed Syncs"]) {
+      expect(screen.getByRole("button", { name: `${name}: view details` })).toBeInTheDocument();
+    }
   });
 
   it("SocialAccounts displays missing env notice, masks tokens, and allows disconnect", async () => {

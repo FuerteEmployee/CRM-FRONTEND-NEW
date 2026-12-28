@@ -538,12 +538,10 @@ export default function TicketCreate() {
                     </div>
 
                     <div className="space-y-2">
-                        <Label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Tags")}</Label>
                         <TagInput
                             id="tags"
                             value={splitTags(formData.tags)}
                             onChange={(tags) => setFormData((prev: any) => ({ ...prev, tags: joinTags(tags) }))}
-                            className="min-h-10 rounded-xl border-slate-200 bg-slate-50/50 shadow-sm"
                         />
                     </div>
                 </div>

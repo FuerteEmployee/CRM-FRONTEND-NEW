@@ -46,6 +46,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { RichTextContent } from "@/components/shared/RichTextContent";
 import { tr } from "@/lib/i18nText";
+import { usePermissions } from "@/hooks/usePermissions";
 
 const ANNOUNCEMENT_SORT_KEYS = new Set(["name", "date"]);
 
@@ -61,6 +62,12 @@ const announcementSortValue = (a: any, key: string): unknown => {
 const Announcements = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  // Buttons follow Setup > Roles / Staff > Announcements (the server checks the same).
+  const { isAdmin, can, isStaff } = usePermissions();
+  const canCreate = isAdmin || can("Announcements", "Create");
+  const canEdit = isAdmin || can("Announcements", "Edit");
+  const canDelete = isAdmin || can("Announcements", "Delete");
+  const base = isStaff ? "/staff" : "/admin";
   const [pageSize, setPageSize] = useState(() => String(defaultPageSize(25)));
   const [page, setPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
@@ -152,13 +159,15 @@ const Announcements = () => {
             <h1 className="text-2xl font-bold tracking-tight">{tr("Announcements")}</h1>
             <p className="text-muted-foreground text-sm font-medium">{tr("Create and manage system-wide announcements")}</p>
           </div>
+          {canCreate && (
           <Button 
             className="rounded-xl font-black gap-2 shadow-lg shadow-primary/20 px-6 h-11 uppercase text-xs tracking-widest"
-            onClick={() => navigate("/admin/announcements/new")}
+            onClick={() => navigate(`${base}/announcements/new`)}
           >
             <Plus className="h-4 w-4" />
             {tr("New Announcement")}
           </Button>
+          )}
         </div>
 
         {/* Table Controls Card */}
@@ -187,6 +196,7 @@ const Announcements = () => {
                   ]}
                 />
 
+                {canDelete && (
                 <Dialog open={bulkActionOpen} onOpenChange={(open) => {
                   if (open && selectedItems.length === 0) {
                     toast.error(tr("Please select at least one announcement first."));
@@ -225,6 +235,7 @@ const Announcements = () => {
                     </div>
                   </DialogContent>
                 </Dialog>
+                )}
               </div>
 
               <div className="flex-1 max-w-sm relative group">
@@ -303,15 +314,18 @@ const Announcements = () => {
                             >
                               <Eye className="h-4 w-4" />
                             </Button>
+                            {canEdit && (
                             <Button 
                               variant="ghost" 
                               size="icon" 
-                              onClick={() => navigate(`/admin/announcements/edit/${announcement._id}`)}
+                              onClick={() => navigate(`${base}/announcements/edit/${announcement._id}`)}
                               className="h-8 w-8 rounded-lg hover:bg-amber-50 hover:text-amber-600 transition-colors"
                               title="Edit"
                             >
                               <Edit2 className="h-4 w-4" />
                             </Button>
+                            )}
+                            {canDelete && (
                             <Button 
                               variant="ghost" 
                               size="icon" 
@@ -321,6 +335,7 @@ const Announcements = () => {
                             >
                               <Trash2 className="h-4 w-4" />
                             </Button>
+                            )}
                           </div>
                         </TableCell>
                       </TableRow>

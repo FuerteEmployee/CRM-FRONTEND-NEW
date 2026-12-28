@@ -6,6 +6,8 @@ import { Label } from "@/hrms/components/ui/label";
 import { Eye, EyeOff, Mail, Lock, AlertCircle, ArrowRight, Loader2 } from "lucide-react";
 import { cn } from "@/hrms/lib/utils";
 import { tr } from "@/lib/i18nText";
+import { emailError } from "@/lib/validation";
+import { FieldError } from "@/components/ui/field-error";
 
 const PARTICLES = [
   { size: 5, left: 8,  delay: 0.0, dur: 3.8 },
@@ -32,6 +34,7 @@ const COMPANY = "Screen Time Digital";
 const LoginPage = () => {
   const { login } = useAuth();
   const [email, setEmail]           = useState("");
+  const [emailErr, setEmailErr]     = useState("");
   const [password, setPassword]     = useState("");
   const [error, setError]           = useState("");
   const [loading, setLoading]       = useState(false);
@@ -40,6 +43,12 @@ const LoginPage = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const err = emailError(email);
+    setEmailErr(err);
+    if (err) {
+      document.getElementById("email")?.focus();
+      return;
+    }
     setError("");
     setDevicePending(false);
     setLoading(true);
@@ -241,7 +250,7 @@ const LoginPage = () => {
               </div>
 
               {/* Form */}
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} noValidate className="space-y-4">
 
                 <div className="space-y-1.5">
                   <Label htmlFor="email" className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest">
@@ -251,12 +260,14 @@ const LoginPage = () => {
                     <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
                     <Input
                       id="email" type="email" placeholder="you@company.com" value={email}
-                      onChange={(e) => { setEmail(e.target.value); setError(""); }}
-                      className={cn("h-11 pl-10 rounded-xl border-slate-200 bg-white text-sm font-medium placeholder:text-slate-400", isEmailError && "border-red-300 bg-red-50")}
-                      required
+                      onChange={(e) => { setEmail(e.target.value); setError(""); if (emailErr) setEmailErr(""); }}
+                      aria-invalid={!!emailErr || isEmailError}
+                      aria-describedby={emailErr ? "email-error" : undefined}
+                      className={cn("h-11 pl-10 rounded-xl border-slate-200 bg-white text-sm font-medium placeholder:text-slate-400", (isEmailError || emailErr) && "border-red-300 bg-red-50")}
                       disableVoice
                     />
                   </div>
+                  <FieldError id="email-error" message={emailErr} />
                 </div>
 
                 <div className="space-y-1.5">

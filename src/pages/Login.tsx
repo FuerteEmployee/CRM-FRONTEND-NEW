@@ -33,6 +33,9 @@ import { AlreadyLoggedInBanner } from "@/components/auth/AlreadyLoggedInBanner";
 import { TwoFactorCodeForm } from "@/components/auth/TwoFactorCodeForm";
 import { getDeviceInfo, getLoginLocation } from "@/hrms/utils/deviceId";
 import { tr } from "@/lib/i18nText";
+import { cn } from "@/lib/utils";
+import { emailError } from "@/lib/validation";
+import { FieldError } from "@/components/ui/field-error";
 
 const features = [
   { icon: BarChart3, label: "Real-time Analytics" },
@@ -49,6 +52,7 @@ const Login = () => {
   const [role, setRole] = useState("admin");
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState("");
+  const [emailErr, setEmailErr] = useState("");
   const [password, setPassword] = useState("");
   const [logoLightError, setLogoLightError] = useState(false);
   const [logoDarkError, setLogoDarkError] = useState(false);
@@ -84,6 +88,12 @@ const Login = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const err = emailError(email);
+    setEmailErr(err);
+    if (err) {
+      document.getElementById("email")?.focus();
+      return;
+    }
     setLoading(true);
     try {
       const deviceInfo = await getDeviceInfo();
@@ -236,7 +246,7 @@ const Login = () => {
               <AlreadyLoggedInBanner />
 
               {/* Form */}
-              <form onSubmit={handleSubmit} className="space-y-5">
+              <form onSubmit={handleSubmit} noValidate className="space-y-5">
                 {/* Email */}
                 <div className="space-y-1.5">
                   <Label htmlFor="email" className="text-sm font-medium">
@@ -247,9 +257,12 @@ const Login = () => {
                     type="email"
                     placeholder={tr("Enter Your Email")}
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="h-10 bg-muted/40 border-border/60 focus-visible:bg-background transition-colors"
+                    onChange={(e) => { setEmail(e.target.value); if (emailErr) setEmailErr(""); }}
+                    aria-invalid={!!emailErr}
+                    aria-describedby={emailErr ? "email-error" : undefined}
+                    className={cn("h-10 bg-muted/40 border-border/60 focus-visible:bg-background transition-colors", emailErr && "border-destructive focus-visible:ring-destructive")}
                   />
+                  <FieldError id="email-error" message={emailErr} />
                 </div>
 
                 {/* Password */}

@@ -67,6 +67,7 @@ const FEATURES_CONFIG = [
   { name: "Credentials", caps: ["View (Own)", "Create", "Edit", "Delete", "View Password"] },
   { name: "Bookmarks", caps: ["View(Global)"] },
   { name: "Media", caps: ["View(Global)"] },
+  { name: "Browser Analytics", caps: ["View (Own)"] },
   { name: "Calendar", caps: ["View(Global)"] },
   { name: "FAQ", caps: ["View(Global)"] },
   {
@@ -176,9 +177,13 @@ const FEATURES_CONFIG = [
   },
   { name: "Goals", caps: ["View(Global)", "Create", "Edit", "Delete"] },
   { name: "WhatsApp", caps: ["View(Global)", "Create", "Edit", "Delete"] },
-  { name: "Social Media", caps: ["View(Global)", "Edit"] },
+  // Edit = run syncs. Create / Publish / Approve / Reply: posting from the CRM.
+  { name: "Social Media", caps: ["View(Global)", "Edit", "Create", "Publish", "Approve", "Reply"] },
   { name: "AI Camera Tracking", caps: ["View(Global)", "Create", "Edit", "Delete"] },
   { name: "Marketing Spend", caps: ["View(Global)", "Create", "Edit", "Delete"] },
+  { name: "Announcements", caps: ["View(Global)", "Create", "Edit", "Delete"] },
+  { name: "Activity Log", caps: ["View(Global)"] },
+  { name: "Ticket Pipe Log", caps: ["View(Global)"] },
   { name: "HRMS Staff Directory", caps: ["View(Global)", "Create", "Edit", "Delete"] },
   { name: "HRMS Attendance", caps: ["View(Global)", "Create", "Edit", "Delete"] },
   { name: "HRMS Leave Management", caps: ["View(Global)", "Create", "Edit", "Delete"] },
@@ -206,6 +211,9 @@ const FEATURE_GROUP_META: Record<string, { group: string; emoji: string }> = {
   "Calendar": { group: "Workspace", emoji: "🏠" },
   "FAQ": { group: "Workspace", emoji: "🏠" },
   "Media": { group: "Workspace", emoji: "🏠" },
+  "Browser Analytics": { group: "Workspace", emoji: "🌐" },
+  "Activity Log": { group: "Workspace", emoji: "🕘" },
+  "Ticket Pipe Log": { group: "Support", emoji: "🎧" },
   "Bulk PDF Export": { group: "Workspace", emoji: "🏠" },
 
   "Leads": { group: "Sales & CRM", emoji: "🛍️" },
@@ -238,6 +246,7 @@ const FEATURE_GROUP_META: Record<string, { group: string; emoji: string }> = {
   "AI Camera Tracking": { group: "Workspace", emoji: "📹" },
   "Marketing Spend": { group: "Marketing", emoji: "🔥" },
   "Goals": { group: "Marketing", emoji: "📣" },
+  "Announcements": { group: "Workspace", emoji: "📢" },
 
   "Knowledge Base": { group: "Knowledge Base", emoji: "📚" },
   "Email Templates": { group: "Knowledge Base", emoji: "📚" },

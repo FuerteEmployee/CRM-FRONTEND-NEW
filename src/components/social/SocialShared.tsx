@@ -11,6 +11,8 @@ import { cn } from "@/lib/utils";
 import { formatDateTime as formatTenantDateTime } from "@/lib/dateFormat";
 import { PLATFORM_BRAND, PlatformLogo } from "./PlatformLogo";
 import { tr } from "@/lib/i18nText";
+import { DateFilter } from "@/components/ui/date-filter";
+import { ALL_DATES, dateFilterDays, type DateFilterValue } from "@/lib/dateRange";
 
 export { PlatformLogo, SocialAccountAvatar, platformColor, platformLabel } from "./PlatformLogo";
 
@@ -406,38 +408,34 @@ export function SocialFiltersBar({
   searchPlaceholder?: string;
   extra?: React.ReactNode;
 }) {
+  // One date filter (Today … 12 months, Custom, Clear) instead of two date boxes;
+  // pages still get plain YYYY-MM-DD from / to.
+  const [dates, setDates] = React.useState<DateFilterValue>(() =>
+    from || to ? { period: "custom", from: from || to, to: to || from } : ALL_DATES
+  );
+  const onDates = (v: DateFilterValue) => {
+    setDates(v);
+    const d = dateFilterDays(v);
+    onFromChange?.(d?.from || "");
+    onToChange?.(d?.to || "");
+  };
   return (
     <Card className="shadow-sm">
       <CardContent className="p-3">
         <div className="flex flex-wrap items-center gap-2 [&>*]:max-w-full">
           <PlatformSelect value={platform} onChange={onPlatformChange} />
 
-          {onFromChange && (
-            <Input
-              type="date"
-              aria-label={tr("From date")}
-              value={from || ""}
-              onChange={(e) => onFromChange(e.target.value)}
-              className="w-full sm:w-[155px]"
-            />
-          )}
-          {onToChange && (
-            <Input
-              type="date"
-              aria-label={tr("To date")}
-              value={to || ""}
-              onChange={(e) => onToChange(e.target.value)}
-              className="w-full sm:w-[155px]"
-            />
-          )}
           {onSearchChange && (
-            <Input
-              placeholder={searchPlaceholder}
-              value={search || ""}
-              onChange={(e) => onSearchChange(e.target.value)}
-              className="w-full sm:w-[240px]"
-            />
+            // The Input wraps itself in a full-width box (for the mic); size the box here.
+            <div className="w-full sm:w-[260px]">
+              <Input
+                placeholder={searchPlaceholder}
+                value={search || ""}
+                onChange={(e) => onSearchChange(e.target.value)}
+              />
+            </div>
           )}
+          {(onFromChange || onToChange) && <DateFilter value={dates} onChange={onDates} field="Date" className="h-10" />}
           {extra}
         </div>
       </CardContent>

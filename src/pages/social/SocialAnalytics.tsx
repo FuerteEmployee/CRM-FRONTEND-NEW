@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -74,10 +74,12 @@ const tooltipStyle = {
 };
 
 export default function SocialAnalytics() {
-  const [platform, setPlatform] = useState("all");
+  // Overview cards link here with ?platform=&from=&to= as starting filters.
+  const [params] = useSearchParams();
+  const [platform, setPlatform] = useState(params.get("platform") || "all");
   const [period, setPeriod] = useState<"daily" | "weekly" | "monthly">("daily");
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
+  const [from, setFrom] = useState((params.get("from") || "").slice(0, 10));
+  const [to, setTo] = useState((params.get("to") || "").slice(0, 10));
 
   const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ["social-analytics", platform, period, from, to],

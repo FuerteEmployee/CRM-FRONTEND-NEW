@@ -9,6 +9,7 @@ import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 // ---------- mocks ----------
+vi.mock("@/components/dashboard/DashboardCalendar", () => ({ DashboardCalendar: () => null })); // has its own test (phase2)
 vi.mock("@/hooks/useMinimumLoading", () => ({ useMinimumLoading: () => false }));
 vi.mock("@/components/layout/DashboardLayout", () => ({
   DashboardLayout: ({ children }: any) => <div data-testid="layout">{children}</div>,
@@ -141,10 +142,10 @@ describe("[Unit] stat cards and money cards (business rules from 01-dashboard.md
     await waitFor(() => expect(within(card("Invoices Awaiting Payment")).getByText(/\d+ \/ 10/)).toBeInTheDocument());
     expect(within(card("Invoices Awaiting Payment")).getByText(/\d+ \/ 10/).textContent).toBe("6 / 10");
   });
-  it("Converted Leads counts `converted: true` (and status Customer) = 3 / 5", async () => {
+  it("Converted Leads counts only `converted: true` (same as the Leads filter) = 2 / 5", async () => {
     renderDash();
     await waitFor(() => expect(within(card("Converted Leads")).getByText(/\d+ \/ 5/)).toBeInTheDocument());
-    expect(within(card("Converted Leads")).getByText(/\d+ \/ 5/).textContent).toBe("3 / 5");
+    expect(within(card("Converted Leads")).getByText(/\d+ \/ 5/).textContent).toBe("2 / 5");
   });
   it("Past Due money card = overdue total ₹2000.00", async () => {
     renderDash();
@@ -152,9 +153,9 @@ describe("[Unit] stat cards and money cards (business rules from 01-dashboard.md
   });
   it("Paid money card = paid + recorded = ₹6700.00", async () => {
     renderDash();
-    await screen.findByText("Paid Invoices");
-    await waitFor(() => expect(within(moneyCard("Paid Invoices")).getByText(/₹\d/)).toBeInTheDocument());
-    expect(within(moneyCard("Paid Invoices")).getByText(/₹\d/).textContent).toBe("₹6700.00");
+    await screen.findByText("Fully Paid Invoices (Total)");
+    await waitFor(() => expect(within(moneyCard("Fully Paid Invoices (Total)")).getByText(/₹\d/)).toBeInTheDocument());
+    expect(within(moneyCard("Fully Paid Invoices (Total)")).getByText(/₹\d/).textContent).toBe("₹6700.00");
   });
   it("Invoice overview percentages add up to 100%", async () => {
     renderDash();
@@ -257,7 +258,7 @@ describe("[UI] permission & plan gating (01-dashboard.md §5.1–5.2)", () => {
     await screen.findByText("Tasks Not Finished");
     expect(screen.queryByText("Invoices Awaiting Payment")).toBeNull();
     expect(screen.queryByText("Converted Leads")).toBeNull();
-    expect(screen.queryByText("Outstanding Invoices")).toBeNull();
+    expect(screen.queryByText("Unpaid Invoices (Full Total)")).toBeNull();
     expect(svc.getInvoices).not.toHaveBeenCalled();
     expect(svc.getLeads).not.toHaveBeenCalled();
   });
@@ -284,7 +285,7 @@ describe("[UI] permission & plan gating (01-dashboard.md §5.1–5.2)", () => {
     renderDash();
     await screen.findByText("Tasks Not Finished");
     expect(screen.queryByText("Invoices Awaiting Payment")).toBeNull();
-    expect(screen.queryByText("Paid Invoices")).toBeNull();
+    expect(screen.queryByText("Fully Paid Invoices (Total)")).toBeNull();
     expect(svc.getInvoices).not.toHaveBeenCalled();
   });
   it("plan `tasks` off: no task card, no My Tasks tab, tasks not requested", async () => {

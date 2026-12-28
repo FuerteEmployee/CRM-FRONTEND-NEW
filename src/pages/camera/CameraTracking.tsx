@@ -30,6 +30,8 @@ type Camera = {
   stream: string; rtsp_path: string; username: string; has_password: boolean; location: string; zone: string;
   enabled: boolean; status: "unknown" | "online" | "offline"; last_error: string; last_checked_at?: string;
   last_online_at?: string; has_snapshot: boolean; rtsp_preview: string; test_requested_at?: string;
+  // "autoreg": the DVR dials the CRM's DVR gateway (Dahua Auto Register), no office PC needed.
+  connection?: "rtsp" | "autoreg"; device_id?: string;
   // AI person detection (Phase 3): boxes are [x, y, w, h, score], 0..1 of the picture
   people_now?: number | null; people_boxes?: number[][]; people_at?: string;
 };
@@ -55,6 +57,12 @@ const BRANDS = [
   { value: "generic", label: "Other (ONVIF / generic)" },
   { value: "custom", label: "Custom RTSP path" },
 ];
+
+// The office agent matters unless every enabled camera uses Auto Register.
+const needsAgent = (cams: Camera[]) => {
+  const on = cams.filter((c) => c.enabled);
+  return !on.length || on.some((c) => c.connection !== "autoreg");
+};
 
 function StatusBadge({ cam }: { cam: Pick<Camera, "status" | "enabled"> }) {
   if (!cam.enabled) return <Badge variant="outline" className="text-slate-500">{tr("Disabled")}</Badge>;
@@ -176,7 +184,7 @@ function Overview() {
 
   return (
     <div className="space-y-4">
-      {data && <AgentBanner online={data.agent_online} lastSeen={data.agent_last_seen_at} agents={data.agents} />}
+      {data && needsAgent(cams) && <AgentBanner online={data.agent_online} lastSeen={data.agent_last_seen_at} agents={data.agents} />}
       <div className={`grid grid-cols-2 gap-3 ${stats.length > 4 ? "md:grid-cols-5" : "md:grid-cols-4"}`}>
         {stats.map((s) => (
           <Card key={s.label}>
@@ -269,7 +277,7 @@ function Overview() {
   );
 }
 
-const EMPTY = { name: "", brand: "hikvision", camera_type: "ip_camera", ip: "", port: 554, channel: 1, stream: "sub", rtsp_path: "", username: "", password: "", location: "", zone: "", enabled: true };
+const EMPTY = { connection: "rtsp", device_id: "", name: "", brand: "hikvision", camera_type: "ip_camera", ip: "", port: 554, channel: 1, stream: "sub", rtsp_path: "", username: "", password: "", location: "", zone: "", enabled: true };
 
 function CameraDialog({ cam, onClose }: { cam: Camera | "new" | null; onClose: () => void }) {
   const qc = useQueryClient();
@@ -289,12 +297,24 @@ function CameraDialog({ cam, onClose }: { cam: Camera | "new" | null; onClose: (
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["cameras"] });
       qc.invalidateQueries({ queryKey: ["cameras-overview"] });
-      toast({ title: tr("Camera saved"), description: tr("The office agent will check it within a few seconds.") });
+      toast({
+        title: tr("Camera saved"),
+        description: form.connection === "autoreg" ? tr("The DVR connects within a minute after its Register setting is on.") : tr("The office agent will check it within a few seconds."),
+      });
       onClose();
     },
     onError: (e) => toast({ title: tr("Could not save"), description: errMsg(e), variant: "destructive" }),
   });
   const custom = form.brand === "custom" || form.brand === "generic";
+  const autoreg = form.connection === "autoreg";
+  // Same query as the page: tells where the DVR must dial.
+  const { data: list } = useQuery({ queryKey: ["cameras"], queryFn: (): Promise<any> => cameraService.getCameras(), enabled: !!cam });
+  const gateway: { enabled: boolean; host: string; port: number } | undefined = list?.gateway;
+  const newDeviceId = () => {
+    const bytes = new Uint8Array(5);
+    crypto.getRandomValues(bytes);
+    set("device_id", "dvr-" + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join(""));
+  };
 
   return (
     <Dialog open={!!cam} onOpenChange={(o) => !o && onClose()}>
@@ -310,6 +330,50 @@ function CameraDialog({ cam, onClose }: { cam: Camera | "new" | null; onClose: (
             save.mutate();
           }}
         >
+          <div className="col-span-2 space-y-1">
+            <Label>{tr("Connection")}</Label>
+            <Select value={form.connection} onValueChange={(v) => set("connection", v)}>
+              <SelectTrigger aria-label={tr("Connection")}><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="rtsp">{tr("Office agent (camera IP on the office network)")}</SelectItem>
+                <SelectItem value="autoreg">{tr("Auto Register (the DVR connects to the CRM, no office PC)")}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          {autoreg && (
+            <>
+              <div className="col-span-2 space-y-1">
+                <Label>{tr("Device ID")} *</Label>
+                <div className="flex gap-2">
+                  <Input
+                    value={form.device_id}
+                    onChange={(e) => set("device_id", e.target.value.trim())}
+                    placeholder="dvr-office-1"
+                    pattern="[A-Za-z0-9._\-]{8,63}"
+                    title={tr("8-63 letters, numbers, - _ or .")}
+                    aria-label={tr("Device ID")}
+                    required
+                  />
+                  <Button type="button" variant="outline" onClick={newDeviceId}>{tr("Generate")}</Button>
+                </div>
+                <p className="text-xs text-muted-foreground">{tr("Use the same Device ID for every channel of one DVR. Hard to guess is safer.")}</p>
+              </div>
+              <div className="col-span-2 rounded-md border bg-muted/40 p-3 text-xs" data-testid="autoreg-help">
+                {gateway?.enabled ? (
+                  <>
+                    <div className="mb-1 font-medium">{tr("In the DVR: Main Menu → Network → Register")}</div>
+                    <div>
+                      {tr("Enable")}: ✓ · {tr("Server Address")}: <span className="font-mono">{gateway.host}</span> · {tr("Port")}:{" "}
+                      <span className="font-mono">{gateway.port}</span> · {tr("Device ID")}: <span className="font-mono">{form.device_id || "—"}</span>
+                    </div>
+                    <div className="mt-1 text-muted-foreground">{tr("Works with Dahua and CP Plus DVRs. Enter the DVR's own username and password below.")}</div>
+                  </>
+                ) : (
+                  <div className="text-amber-700">{tr("Auto Register is not set up on this server yet (CAMERA_GATEWAY_HOST). Ask your administrator.")}</div>
+                )}
+              </div>
+            </>
+          )}
           <div className="col-span-2 space-y-1">
             <Label>{tr("Camera Name")} *</Label>
             <Input value={form.name} onChange={(e) => set("name", e.target.value)} placeholder={tr("e.g. Entry Gate")} required />
@@ -333,8 +397,8 @@ function CameraDialog({ cam, onClose }: { cam: Camera | "new" | null; onClose: (
             </Select>
           </div>
           <div className="space-y-1">
-            <Label>{tr("Camera / NVR IP")} *</Label>
-            <Input value={form.ip} onChange={(e) => set("ip", e.target.value)} placeholder="192.168.1.64" required />
+            <Label>{tr("Camera / NVR IP")}{autoreg ? " (" + tr("optional") + ")" : " *"}</Label>
+            <Input value={form.ip} onChange={(e) => set("ip", e.target.value)} placeholder="192.168.1.64" required={!autoreg} />
           </div>
           <div className="space-y-1">
             <Label>{tr("RTSP Port")}</Label>
@@ -364,11 +428,11 @@ function CameraDialog({ cam, onClose }: { cam: Camera | "new" | null; onClose: (
             </>
           )}
           <div className="space-y-1">
-            <Label>{tr("Username")}</Label>
+            <Label>{autoreg ? tr("DVR username") : tr("Username")}</Label>
             <Input value={form.username} onChange={(e) => set("username", e.target.value)} autoComplete="off" />
           </div>
           <div className="space-y-1">
-            <Label>{tr("Password")}</Label>
+            <Label>{autoreg ? tr("DVR password") : tr("Password")}</Label>
             <Input
               type="password"
               value={form.password}
@@ -592,7 +656,7 @@ function CameraSettings() {
   const test = useMutation({
     mutationFn: (id: string) => cameraService.testCamera(id),
     onSuccess: (r: any, id) => {
-      if (!r.agent_online) {
+      if (!r.agent_online && !r.via_gateway) {
         toast({ title: tr("Office agent is not running"), description: tr("The test runs as soon as the agent starts."), variant: "destructive" });
         return;
       }
@@ -614,7 +678,7 @@ function CameraSettings() {
 
   return (
     <div className="space-y-4">
-      {data && <AgentBanner online={data.agent_online} lastSeen={data.agent_last_seen_at} agents={data.agents} />}
+      {data && needsAgent(cams) && <AgentBanner online={data.agent_online} lastSeen={data.agent_last_seen_at} agents={data.agents} />}
       {isAdmin && <AgentSetupCard />}
       {isAdmin && <AgentPanel />}
       {isAdmin && <FacesAndAlerts />}
@@ -647,7 +711,13 @@ function CameraSettings() {
                   <tr key={c._id} className="border-b last:border-0 align-top">
                     <td className="py-2 font-medium">{c.name}<div className="text-xs font-normal text-muted-foreground">{BRANDS.find((b) => b.value === c.brand)?.label}</div></td>
                     <td className="py-2">{c.location || "—"}<div className="text-xs text-muted-foreground">{c.zone}</div></td>
-                    <td className="py-2 font-mono text-xs break-all">{c.rtsp_preview}</td>
+                    <td className="py-2 font-mono text-xs break-all">
+                      {c.connection === "autoreg" ? (
+                        <span data-testid="autoreg-row">{tr("Auto Register")} · {c.device_id} · {tr("Channel")} {c.channel}</span>
+                      ) : (
+                        c.rtsp_preview
+                      )}
+                    </td>
                     <td className="py-2">
                       <StatusBadge cam={c} />
                       {c.enabled && c.status === "offline" && c.last_error && <div className="mt-1 max-w-[220px] text-xs text-red-600">{c.last_error}</div>}

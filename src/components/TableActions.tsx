@@ -17,9 +17,12 @@ interface TableActionsProps {
   onView?: () => void;
   onEdit?: () => void;
   onDelete?: () => void;
+  /** When set, the trash button calls this instead of showing the built-in
+   *  one-step confirm (the page shows its own dialog, e.g. TwoStepDeleteDialog). */
+  onDeleteRequest?: () => void;
 }
 
-export function TableActions({ onView, onEdit, onDelete }: TableActionsProps) {
+export function TableActions({ onView, onEdit, onDelete, onDeleteRequest }: TableActionsProps) {
   return (
     <div className="flex items-center gap-1">
       {onView && (
@@ -32,7 +35,12 @@ export function TableActions({ onView, onEdit, onDelete }: TableActionsProps) {
           <Pencil className="h-4 w-4 text-muted-foreground hover:text-primary" />
         </Button>
       )}
-      {onDelete && (
+      {onDeleteRequest && (
+        <Button variant="ghost" size="icon" onClick={onDeleteRequest} title="Delete" className="h-8 w-8 rounded-lg hover:bg-destructive/10 transition-colors">
+          <Trash2 className="h-4 w-4 text-destructive" />
+        </Button>
+      )}
+      {onDelete && !onDeleteRequest && (
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button variant="ghost" size="icon" title="Delete" className="h-8 w-8 rounded-lg hover:bg-destructive/10 transition-colors">

@@ -6,9 +6,14 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowLeft, Mail } from "lucide-react";
 import { tr } from "@/lib/i18nText";
+import { cn } from "@/lib/utils";
+import { emailError } from "@/lib/validation";
+import { FieldError } from "@/components/ui/field-error";
 
 const ForgotPassword = () => {
   const [submitted, setSubmitted] = useState(false);
+  const [email, setEmail] = useState("");
+  const [emailErr, setEmailErr] = useState("");
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
@@ -45,13 +50,30 @@ const ForgotPassword = () => {
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
+                  const err = emailError(email);
+                  setEmailErr(err);
+                  if (err) {
+                    document.getElementById("email")?.focus();
+                    return;
+                  }
                   setSubmitted(true);
                 }}
+                noValidate
                 className="space-y-4"
               >
                 <div className="space-y-2">
                   <Label htmlFor="email">{tr("Email address")}</Label>
-                  <Input id="email" type="email" placeholder="john@company.com" />
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="john@company.com"
+                    value={email}
+                    onChange={(e) => { setEmail(e.target.value); if (emailErr) setEmailErr(""); }}
+                    aria-invalid={!!emailErr}
+                    aria-describedby={emailErr ? "email-error" : undefined}
+                    className={cn(emailErr && "border-destructive focus-visible:ring-destructive")}
+                  />
+                  <FieldError id="email-error" message={emailErr} />
                 </div>
                 <Button type="submit" className="w-full">
                   {tr("Send Reset Link")}

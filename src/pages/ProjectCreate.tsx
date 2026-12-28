@@ -570,11 +570,9 @@ const ProjectCreate = () => {
 
                   {/* Tags */}
                   <div className="space-y-4">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">{tr("Tags")}</Label>
                     <TagInput
                       value={formData.tags}
                       onChange={(tags) => handleSelectChange("tags", tags)}
-                      className="rounded-xl min-h-12 border-slate-200 bg-white"
                     />
                   </div>
 

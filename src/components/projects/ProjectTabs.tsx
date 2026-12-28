@@ -32,6 +32,8 @@ import { formatHours } from "@/lib/duration";
 import { uploadFileUrl } from "@/lib/uploadUrl";
 import { Linkify } from "@/components/chat/LinkifiedText";
 import { tr } from "@/lib/i18nText";
+import { DateFilter } from "@/components/ui/date-filter";
+import { ALL_DATES, inDateFilter, type DateFilterValue } from "@/lib/dateRange";
 
 // ── Shared ────────────────────────────────────────────────────────────────
 
@@ -109,11 +111,14 @@ const idOpts = (pairs: [string, string][]): FilterOpt[] => {
 export function useTabFilters() {
   const [search, setSearch] = useState("");
   const [values, setValues] = useState<Record<string, string>>({});
+  const [date, setDate] = useState<DateFilterValue>(ALL_DATES);
   const get = (k: string) => values[k] || "all";
   const set = (k: string, v: string) => setValues((p) => ({ ...p, [k]: v }));
-  const reset = () => { setSearch(""); setValues({}); };
-  const active = !!search.trim() || Object.values(values).some((v) => v && v !== "all");
-  return { search, setSearch, get, set, reset, active };
+  const reset = () => { setSearch(""); setValues({}); setDate(ALL_DATES); };
+  /** Is this date inside the chosen date filter? */
+  const inDate = (d: any) => inDateFilter(d, date);
+  const active = !!search.trim() || date.period !== "all" || Object.values(values).some((v) => v && v !== "all");
+  return { search, setSearch, get, set, date, setDate, inDate, reset, active };
 }
 type TabFilters = ReturnType<typeof useTabFilters>;
 
@@ -124,6 +129,7 @@ function TabToolbar({
   f,
   placeholder,
   filters = [],
+  dateField,
   shown,
   total,
   children,
@@ -131,6 +137,8 @@ function TabToolbar({
   f: TabFilters;
   placeholder: string;
   filters?: FilterDef[];
+  /** Shows the date filter; the name of the date it filters by. */
+  dateField?: string;
   shown: number;
   total: number;
   children?: ReactNode;
@@ -160,6 +168,7 @@ function TabToolbar({
           </SelectContent>
         </Select>
       ))}
+      {dateField && <DateFilter value={f.date} onChange={f.setDate} field={dateField} className="rounded-xl" />}
       {f.active && (
         <Button variant="ghost" size="sm" className="h-9 gap-1 text-xs" onClick={f.reset}>
           <X className="h-3.5 w-3.5" /> {tr("Clear")}
@@ -264,10 +273,11 @@ export function ProjectTasksTab({
         if (due === "week" && !(d !== null && d >= today && d < today + 7 * DAY_MS)) return false;
         if (due === "none" && d !== null) return false;
       }
+      if (!f.inDate(t.startdate)) return false;
       return matchText(f.search, t.name, assigneeNames(t).join(" "), (t.tags || []).join?.(" "));
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tasks, statusFilter, f.search, f.get("priority"), f.get("assignee"), f.get("due"), staffNames]);
+  }, [tasks, statusFilter, f.search, f.get("priority"), f.get("assignee"), f.get("due"), f.date, staffNames]);
 
   if (isLoading) return <Loading />;
 
@@ -276,6 +286,7 @@ export function ProjectTasksTab({
       <TabToolbar
         f={f}
         placeholder={tr("Search tasks, assignees, tags...")}
+        dateField="Start date"
         shown={shown.length}
         total={tasks.length}
         filters={[
@@ -401,6 +412,7 @@ export function ProjectTimesheetsTab({ entries, tasks, staff }: { entries: any[]
     if (f.get("task") !== "all" && String(e.task) !== f.get("task")) return false;
     if (f.get("billable") === "yes" && !e.billable) return false;
     if (f.get("billable") === "no" && e.billable) return false;
+    if (!f.inDate(e.date)) return false;
     return matchText(f.search, memberName(e), taskName(e), e.note, e.description);
   });
   // Totals follow the search/filters, so they answer "how much for this member/task".
@@ -413,6 +425,7 @@ export function ProjectTimesheetsTab({ entries, tasks, staff }: { entries: any[]
       <TabToolbar
         f={f}
         placeholder={tr("Search member or task...")}
+        dateField="Date"
         shown={filtered.length}
         total={entries.length}
         filters={[
@@ -500,6 +513,7 @@ export function ProjectMilestonesTab({ projectId, readOnly }: { projectId: strin
     if (due === "upcoming" && !(d !== null && d >= today)) return false;
     if (due === "month" && !(d !== null && d >= today && d < today + 30 * DAY_MS)) return false;
     if (due === "none" && d !== null) return false;
+    if (!f.inDate(m.due_date)) return false;
     return matchText(f.search, m.name, m.description);
   });
 
@@ -511,6 +525,7 @@ export function ProjectMilestonesTab({ projectId, readOnly }: { projectId: strin
       <TabToolbar
         f={f}
         placeholder={tr("Search milestones...")}
+        dateField="Due date"
         shown={shownMilestones.length}
         total={milestones.length}
         filters={[
@@ -687,6 +702,7 @@ export function ProjectFilesTab({ projectId, readOnly }: { projectId: string; re
   const shownFiles = files.filter((file: any) => {
     if (f.get("kind") !== "all" && fileKind(file) !== f.get("kind")) return false;
     if (f.get("by") !== "all" && personName(file.addedfrom) !== f.get("by")) return false;
+    if (!f.inDate(file.dateadded || file.createdAt)) return false;
     return matchText(f.search, file.file_name, file.filetype, personName(file.addedfrom));
   });
 
@@ -698,6 +714,7 @@ export function ProjectFilesTab({ projectId, readOnly }: { projectId: string; re
       <TabToolbar
         f={f}
         placeholder={tr("Search file name...")}
+        dateField="Date added"
         shown={shownFiles.length}
         total={files.length}
         filters={[
@@ -834,6 +851,7 @@ export function ProjectDiscussionsTab({ projectId, currentUserId, isAdmin }: { p
     const comments = d.comments || [];
     if (f.get("replies") === "none" && comments.length > 0) return false;
     if (f.get("replies") === "some" && comments.length === 0) return false;
+    if (!f.inDate(d.last_activity || d.createdAt)) return false;
     // Search also looks inside the comments.
     return matchText(f.search, d.subject, d.description, ...comments.map((c: any) => c.text));
   });
@@ -897,6 +915,7 @@ export function ProjectDiscussionsTab({ projectId, currentUserId, isAdmin }: { p
       <TabToolbar
         f={f}
         placeholder={tr("Search subject or comments...")}
+        dateField="Last activity"
         shown={shownDiscussions.length}
         total={discussions.length}
         filters={[
@@ -1082,6 +1101,7 @@ export function ProjectTicketsTab({ projectId }: { projectId: string }) {
     if (f.get("priority") !== "all" && (t.priority?.name || "") !== f.get("priority")) return false;
     if (f.get("department") !== "all" && (t.department?.name || "") !== f.get("department")) return false;
     if (f.get("assigned") !== "all" && personName(t.assigned) !== f.get("assigned")) return false;
+    if (!f.inDate(t.date || t.createdAt)) return false;
     return matchText(f.search, t.subject, t.ticketid, t.message, personName(t.assigned));
   });
   if (isLoading) return <Loading />;
@@ -1091,6 +1111,7 @@ export function ProjectTicketsTab({ projectId }: { projectId: string }) {
     <TabToolbar
       f={f}
       placeholder={tr("Search ticket subject...")}
+        dateField="Created date"
       shown={shownTickets.length}
       total={tickets.length}
       filters={[
@@ -1148,6 +1169,7 @@ export function ProjectContractsTab({ projectId }: { projectId: string }) {
     if (f.get("state") === "active" && end !== null && end < today) return false;
     if (f.get("state") === "expired" && !(end !== null && end < today)) return false;
     if (f.get("state") === "soon" && !(end !== null && end >= today && end < today + 30 * DAY_MS)) return false;
+    if (!f.inDate(c.datestart)) return false;
     return matchText(f.search, c.subject, c.client?.company, c.description);
   });
   if (isLoading) return <Loading />;
@@ -1157,6 +1179,7 @@ export function ProjectContractsTab({ projectId }: { projectId: string }) {
     <TabToolbar
       f={f}
       placeholder={tr("Search contract or customer...")}
+        dateField="Start date"
       shown={shownContracts.length}
       total={contracts.length}
       filters={[
@@ -1258,6 +1281,7 @@ export function ProjectSalesTab({ projectId, expenses }: { projectId: string; ex
     list.filter((x: any) => {
       if (f.get("status") !== "all" && statusOf[section](x) !== f.get("status")) return false;
       if (section === "expenses" && f.get("category") !== "all" && expenseCategory(x) !== f.get("category")) return false;
+      if (!f.inDate(x.date)) return false;
       return matchText(f.search, ...textOf[section](x));
     });
   const invoices = filterList(invoicesQ.data || []);
@@ -1278,6 +1302,7 @@ export function ProjectSalesTab({ projectId, expenses }: { projectId: string; ex
       <TabToolbar
         f={f}
         placeholder={section === "expenses" ? "Search expense or category..." : section === "proposals" ? "Search number, subject or recipient..." : "Search number or customer..."}
+        dateField="Date"
         shown={shownCount}
         total={rawList.length}
         filters={[
@@ -1396,6 +1421,7 @@ export function ProjectNotesTab({ projectId, readOnly }: { projectId: string; re
   const f = useTabFilters();
   const shownNotes = notes.filter((n: any) => {
     if (f.get("by") !== "all" && personName(n.addedfrom) !== f.get("by")) return false;
+    if (!f.inDate(n.dateadded || n.createdAt)) return false;
     return matchText(f.search, n.description, personName(n.addedfrom));
   });
 
@@ -1407,6 +1433,7 @@ export function ProjectNotesTab({ projectId, readOnly }: { projectId: string; re
       <TabToolbar
         f={f}
         placeholder={tr("Search notes...")}
+        dateField="Date added"
         shown={shownNotes.length}
         total={notes.length}
         filters={[{ key: "by", label: "Authors", options: uniqueOpts(notes, (n) => personName(n.addedfrom)) }]}
@@ -1459,11 +1486,7 @@ export function ProjectActivityTab({ projectId }: { projectId: string }) {
   const who = (l: any) => personName(l.staffid) || "System";
   const shownLogs = logs.filter((l: any) => {
     if (f.get("by") !== "all" && who(l) !== f.get("by")) return false;
-    const t = new Date(l.date || l.createdAt).getTime();
-    const today = todayStart();
-    if (f.get("when") === "today" && !(t >= today)) return false;
-    if (f.get("when") === "week" && !(t >= today - 6 * DAY_MS)) return false;
-    if (f.get("when") === "month" && !(t >= today - 29 * DAY_MS)) return false;
+    if (!f.inDate(l.date || l.createdAt)) return false;
     return matchText(f.search, l.description, who(l));
   });
   if (isLoading) return <Loading />;
@@ -1472,19 +1495,11 @@ export function ProjectActivityTab({ projectId }: { projectId: string }) {
     <TabToolbar
       f={f}
       placeholder={tr("Search activity...")}
+        dateField="Date"
       shown={shownLogs.length}
       total={logs.length}
       filters={[
         { key: "by", label: "People", options: uniqueOpts(logs, who) },
-        {
-          key: "when",
-          label: "Dates",
-          options: [
-            { value: "today", label: "Today" },
-            { value: "week", label: "Last 7 days" },
-            { value: "month", label: "Last 30 days" },
-          ],
-        },
       ]}
     />
   );

@@ -5,6 +5,7 @@ import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { MemberAvatars } from "@/components/shared/MemberAvatars";
 import { WhatsAppQuickChat } from "@/components/shared/WhatsAppQuickChat";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -3857,13 +3858,7 @@ export default function CustomerView() {
                                   <TableCell className="text-muted-foreground">{p.start_date ? formatDate(p.start_date) : "-"}</TableCell>
                                   <TableCell className="text-muted-foreground">{p.deadline ? formatDate(p.deadline) : "-"}</TableCell>
                                   <TableCell>
-                                    <div className="flex -space-x-2">
-                                      {p.team?.map((m: any, i: number) => (
-                                        <div key={i} className="h-7 w-7 rounded-full border-2 border-background bg-muted flex items-center justify-center text-[10px] font-black uppercase overflow-hidden" title={m.firstname + " " + m.lastname}>
-                                          {m.firstname?.[0]}{m.lastname?.[0]}
-                                        </div>
-                                      ))}
-                                    </div>
+                                    <MemberAvatars members={p.team} className="justify-start" />
                                   </TableCell>
                                   <TableCell>
                                     <Badge className={cn(
@@ -4007,8 +4002,7 @@ export default function CustomerView() {
                                     <SearchableSelect options={staffOptions} value={taskFormData.followers} onValueChange={(v) => handleTaskSelectChange('followers', v)} multiple placeholder={tr("Select Followers")} className="h-12 rounded-xl border-slate-200 shadow-none" />
                                   </div>
                                   <div className="col-span-2 space-y-1">
-                                    <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{tr("Tags")}</Label>
-                                    <TagInput id="tags" value={splitTags(taskFormData.tags)} onChange={(tags) => setTaskFormData((prev: any) => ({ ...prev, tags: joinTags(tags) }))} className="min-h-12 bg-white rounded-xl border-slate-200" />
+                                    <TagInput id="tags" value={splitTags(taskFormData.tags)} onChange={(tags) => setTaskFormData((prev: any) => ({ ...prev, tags: joinTags(tags) }))} />
                                   </div>
                                 </div>
                                 <div className="space-y-2">
