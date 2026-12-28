@@ -29,6 +29,9 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
+import { ALL_DATES, inDateFilter, type DateFilterValue } from "@/lib/dateRange";
 
 interface EstimateRequestRecord {
   _id: string;
@@ -291,6 +294,53 @@ export default function EstimateRequest() {
 
   const displayColumns = isRudraverse ? rudraverseColumns : standardColumns;
 
+  // "Filter" button: every request is loaded, so the rules (and the date
+  // period, by submitted date) run here in the browser on the table rows.
+  const [ruleFilter, setRuleFilter] = useRuleFilter("estimate-requests");
+  const [dateFilter, setDateFilter] = useState<DateFilterValue>(ALL_DATES);
+  const submittedAt = (r: any) => r.createdAt || r.date;
+  const requestFilterFields: FilterField[] = useMemo(() => {
+    const refOpts = (key: "form" | "status" | "assigned", labelOf: (x: any) => string) => {
+      const seen = new Map<string, string>();
+      (requests as any[]).forEach((r: any) => {
+        const v = r?.[key];
+        if (v && typeof v === "object" && v._id && !seen.has(String(v._id))) seen.set(String(v._id), labelOf(v) || String(v._id));
+      });
+      return Array.from(seen, ([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label));
+    };
+    const staffName = (x: any) => `${x.firstname || ""} ${x.lastname || ""}`.trim();
+    const yesNo = [{ value: "true", label: "Yes" }, { value: "false", label: "No" }];
+    const formText = (r: any) => {
+      const fd = r.form_data;
+      if (!fd) return "";
+      const vals = Array.isArray(fd) ? fd.map((e: any) => e?.value) : Object.values(fd);
+      return vals.map((v: any) => (v && typeof v === "object" ? JSON.stringify(v) : String(v ?? ""))).join(" ");
+    };
+    return [
+      { key: "email", label: "Email", type: "text" },
+      { key: "name", label: "Name", type: "text", get: (r: any) => `${r.firstname || ""} ${r.lastname || ""}`.trim() },
+      { key: "company", label: "Company", type: "text", get: (r: any) => (r.company === "—" ? "" : r.company) },
+      { key: "phone", label: "Phone", type: "text", get: (r: any) => (r.phone === "—" ? "" : r.phone) },
+      { key: "form", label: "Form", type: "select", options: refOpts("form", (f) => f.name) },
+      { key: "status", label: "Status", type: "select", options: refOpts("status", (st) => st.name) },
+      { key: "assigned", label: "Assigned", type: "select", options: refOpts("assigned", staffName) },
+      { key: "branch", label: "Branch", type: "text", get: (r: any) => getBranchValue(r) || "" },
+      { key: "connectPerson", label: "Connect Person", type: "text", get: (r: any) => (r.connectPerson === "—" ? "" : r.connectPerson) },
+      { key: "salesPerson", label: "Sales Person", type: "text", get: (r: any) => (r.salesPerson === "—" ? "" : r.salesPerson) },
+      { key: "form_data", label: "Form answers", type: "text", get: formText },
+      { key: "is_converted", label: "Converted", type: "select", options: yesNo, get: (r: any) => (r.is_converted ? "true" : "false") },
+      { key: "createdAt", label: "Submitted Date", type: "date", get: submittedAt },
+      { key: "unassigned", label: "Unassigned", type: "preset", test: (r: any) => !r.assigned },
+      { key: "mine", label: "Assigned to me", type: "preset", test: (r: any) => !!user?._id && String(r.assigned?._id ?? r.assigned ?? "") === String(user._id) },
+      { key: "no_status", label: "No status", type: "preset", test: (r: any) => !r.status },
+      { key: "today", label: "Submitted today", type: "preset", test: (r: any) => inDateFilter(submittedAt(r), { period: "today" }) },
+    ];
+  }, [requests, user?._id]);
+  const filteredRows = useMemo(
+    () => applyRuleFilter(tableRows as any[], ruleFilter, requestFilterFields).filter((r: any) => dateFilter.period === "all" || inDateFilter(submittedAt(r), dateFilter)),
+    [tableRows, ruleFilter, requestFilterFields, dateFilter]
+  );
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -309,7 +359,16 @@ export default function EstimateRequest() {
 
         <DataTable
           columns={displayColumns}
-          data={tableRows}
+          data={filteredRows}
+          toolbarActions={
+            <RuleFilter
+              moduleKey="estimate-requests"
+              fields={requestFilterFields}
+              value={ruleFilter}
+              onChange={setRuleFilter}
+              dateFilter={{ value: dateFilter, onChange: setDateFilter, field: "Submitted date" }}
+            />
+          }
           isLoading={isLoadingRequests}
           onRefresh={refetchRequests}
           showIdColumn={true}

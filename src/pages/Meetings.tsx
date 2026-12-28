@@ -50,6 +50,9 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmp
 import { useSettings } from "@/context/SettingsContext";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
+import { ALL_DATES, inDateFilter, companyYmd, type DateFilterValue } from "@/lib/dateRange";
 
 const memberLabel = (m: any) =>
   typeof m === "string" ? m : [m?.firstname, m?.lastname].filter(Boolean).join(" ") || m?.email || m?._id;
@@ -427,9 +430,49 @@ export default function Meetings() {
     }));
   };
 
+  // "Filter" button: every meeting is loaded, so the rules (and the date
+  // period, by meeting date) run here in the browser before the search.
+  const [ruleFilter, setRuleFilter] = useRuleFilter("meetings");
+  const [dateFilter, setDateFilter] = useState<DateFilterValue>(ALL_DATES);
+  const meetingFilterFields: FilterField[] = useMemo(() => {
+    const memberOpts = new Map<string, string>();
+    (staffList as any[]).forEach((s: any) => { if (s?._id) memberOpts.set(String(s._id), memberLabel(s) || String(s._id)); });
+    (meetings as any[]).forEach((m: any) => (Array.isArray(m.members) ? m.members : []).forEach((x: any) => {
+      if (x && typeof x === "object" && x._id && !memberOpts.has(String(x._id))) memberOpts.set(String(x._id), memberLabel(x) || String(x._id));
+    }));
+    const distinct = (key: string, extra: string[] = []) =>
+      Array.from(new Set([...extra, ...(meetings as any[]).map((m: any) => m?.[key]).filter(Boolean)].map(String)))
+        .sort((a, b) => a.localeCompare(b))
+        .map((v) => ({ value: v, label: v }));
+    const yesNo = [{ value: "true", label: "Yes" }, { value: "false", label: "No" }];
+    const today = () => companyYmd(new Date());
+    const isMine = (m: any) => !!user?._id && (Array.isArray(m.members) ? m.members : []).some((x: any) => String(x?._id ?? x) === String(user._id));
+    const fields: FilterField[] = [
+      { key: "topic", label: "Topic", type: "text" },
+      { key: "agenda", label: "Agenda", type: "text" },
+      { key: "date", label: "Meeting Date", type: "date" },
+      { key: "time", label: "Time", type: "text" },
+      { key: "members", label: "Members", type: "select", options: Array.from(memberOpts, ([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label)) },
+      { key: "status", label: "Status", type: "select", options: distinct("status", ["Scheduled", "Completed", "Cancelled"]) },
+      { key: "meeting_type", label: "Meeting Type", type: "select", options: distinct("meeting_type", ["Internal"]), get: (m: any) => m.meeting_type || "Internal" },
+      ...(canUseBranch ? [{ key: "branch", label: "Branch", type: "text" } as FilterField] : []),
+      { key: "summary", label: "Summary", type: "text" },
+      { key: "has_link", label: "Has meeting link", type: "select", options: yesNo, get: (m: any) => (m.meeting_link ? "true" : "false") },
+      { key: "has_recording", label: "Has recording", type: "select", options: yesNo, get: (m: any) => (Array.isArray(m.recordings) && m.recordings.length ? "true" : "false") },
+      { key: "createdAt", label: "Created Date", type: "date" },
+      { key: "today", label: "Today", type: "preset", test: (m: any) => !!m.date && companyYmd(m.date) === today() },
+      { key: "upcoming", label: "Upcoming", type: "preset", test: (m: any) => !!m.date && companyYmd(m.date) >= today() && (m.status || "Scheduled") === "Scheduled" },
+      { key: "mine", label: "My meetings", type: "preset", test: isMine },
+      { key: "overdue", label: "Past, still scheduled", type: "preset", test: (m: any) => !!m.date && companyYmd(m.date) < today() && (m.status || "Scheduled") === "Scheduled" },
+      { key: "no_summary", label: "No summary yet", type: "preset", test: (m: any) => !m.summary },
+    ];
+    return fields;
+  }, [meetings, staffList, user?._id, canUseBranch]);
+
   const filteredMeetings = useMemo(() => {
     const q = search.toLowerCase();
-    return meetings.filter((m: any) =>
+    const ruled = applyRuleFilter(meetings as any[], ruleFilter, meetingFilterFields).filter((m: any) => dateFilter.period === "all" || inDateFilter(m.date, dateFilter));
+    return ruled.filter((m: any) =>
       !q ||
       m.topic?.toLowerCase().includes(q) ||
       m.agenda?.toLowerCase().includes(q) ||
@@ -438,7 +481,7 @@ export default function Meetings() {
       m.status?.toLowerCase().includes(q) ||
       (Array.isArray(m.members) && m.members.some((member: any) => memberLabel(member)?.toLowerCase().includes(q)))
     );
-  }, [meetings, search]);
+  }, [meetings, search, ruleFilter, meetingFilterFields, dateFilter]);
 
   // Table header arrows (?sort=&dir=): every meeting is loaded, so the list is sorted here.
   const tableSort = useTableSort((k) => MEETING_SORT_KEYS.has(k));
@@ -1268,7 +1311,15 @@ export default function Meetings() {
 
         <Card className="overflow-hidden">
           <CardContent className="p-0">
-            <div className="p-4 border-b bg-slate-50/50 flex items-center justify-between">
+            <div className="p-4 border-b bg-slate-50/50 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 w-full max-w-md">
+              <RuleFilter
+                moduleKey="meetings"
+                fields={meetingFilterFields}
+                value={ruleFilter}
+                onChange={setRuleFilter}
+                dateFilter={{ value: dateFilter, onChange: setDateFilter, field: "Meeting date" }}
+              />
               <div className="relative w-full max-w-sm">
                 <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                 <Input
@@ -1277,6 +1328,7 @@ export default function Meetings() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
+              </div>
               </div>
             </div>
             <div className="overflow-x-auto">

@@ -17,6 +17,9 @@ import { useToast } from "@/hooks/use-toast";
 import { usePermissionContext } from "@/context/PermissionContext";
 import { useNotificationContext } from "@/context/NotificationContext";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
+import { ALL_DATES, dateFilterDays, type DateFilterValue } from "@/lib/dateRange";
 import { bookmarkService } from "@/api/services/bookmark.service";
 import { BookmarkCard } from "@/components/bookmarks/BookmarkCard";
 import { BookmarkFormDialog, ShareDialog, SharingValue, selectCls } from "@/components/bookmarks/BookmarkDialogs";
@@ -59,6 +62,8 @@ export default function Bookmarks() {
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState({ category_id: "", created_by: "", department: "", visibility: "", from: "", to: "", sort: "newest" });
   const [page, setPage] = useState(1);
+  const [dateValue, setDateValue] = useState<DateFilterValue>(ALL_DATES); // created date → from / to
+  const [ruleFilter, setRuleFilter] = useRuleFilter("bookmarks");
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<BookmarkItem | null>(null);
   const [sharing, setSharing] = useState<BookmarkItem | null>(null);
@@ -179,9 +184,37 @@ export default function Bookmarks() {
     { key: "recent" as Tab, label: tr("Recently Added"), icon: Clock, cls: "text-sky-600 bg-sky-50" },
   ], []);
 
-  const anyFilter = search || Object.entries(filters).some(([k, v]) => k !== "sort" && v);
-  const clearFilters = () => { setSearchInput(""); setSearch(""); setFilters({ category_id: "", created_by: "", department: "", visibility: "", from: "", to: "", sort: "newest" }); setPage(1); };
+  const anyFilter = search || Object.entries(filters).some(([k, v]) => k !== "sort" && v) || !!ruleFilter?.rules.length;
+  const clearFilters = () => { setSearchInput(""); setSearch(""); setFilters({ category_id: "", created_by: "", department: "", visibility: "", from: "", to: "", sort: "newest" }); setDateValue(ALL_DATES); setRuleFilter(null); setPage(1); };
   const setFilter = (k: keyof typeof filters, v: string) => { setFilters((f) => ({ ...f, [k]: v })); setPage(1); };
+  // Date period from the Filter menu → the server's from / to params.
+  const setDate = (v: DateFilterValue) => {
+    setDateValue(v);
+    const r = dateFilterDays(v);
+    setFilters((f) => ({ ...f, from: r?.from || "", to: r?.to || "" }));
+    setPage(1);
+  };
+  const extraCount = [filters.category_id, filters.created_by, filters.department, filters.visibility].filter(Boolean).length;
+
+  // "Filter" button rules: the server still pages + filters by the menu's
+  // dropdowns; rules run in the browser on the returned page.
+  const bookmarkFilterFields: FilterField[] = useMemo(() => [
+    { key: "title", label: tr("Title"), type: "text" },
+    { key: "domain", label: tr("Website / domain"), type: "text", get: (b: BookmarkItem) => b.domain || b.url },
+    { key: "url", label: tr("URL"), type: "text" },
+    { key: "category_id", label: tr("Category"), type: "select", options: categories.map((c) => ({ value: c._id, label: c.name })) },
+    { key: "tags", label: tr("Tags"), type: "text" },
+    { key: "visibility", label: tr("Visibility"), type: "select", options: [{ value: "private", label: tr("Private") }, { value: "team", label: tr("Team") }, { value: "company", label: tr("Company") }] },
+    { key: "created_by", label: tr("Saved by"), type: "select", options: (options?.staff || []).map((s) => ({ value: s._id, label: s.name })) },
+    { key: "source", label: tr("Saved from"), type: "select", options: [{ value: "crm_manual", label: tr("CRM") }, { value: "chrome_extension", label: tr("Chrome extension") }, { value: "chrome_sync", label: tr("Chrome sync") }] },
+    { key: "notes", label: tr("Notes"), type: "text", get: (b: BookmarkItem) => [b.notes, b.description].filter(Boolean).join(" ") },
+    { key: "createdAt", label: tr("Created date"), type: "date" },
+    { key: "favorite", label: tr("My favorites"), type: "preset", test: (b: BookmarkItem) => !!b.is_favorite },
+    { key: "shared", label: tr("Shared with people"), type: "preset", test: (b: BookmarkItem) => (b.shared_with || []).length > 0 },
+    { key: "no_category", label: tr("No category"), type: "preset", test: (b: BookmarkItem) => !b.category_id },
+    { key: "no_tags", label: tr("No tags"), type: "preset", test: (b: BookmarkItem) => !(b.tags || []).length },
+  ], [categories, options]);
+  const shown = applyRuleFilter(items, ruleFilter, bookmarkFilterFields);
 
   const sideTabs: { key: Tab; label: string; icon: typeof Star; count?: number }[] = [
     ...VIEW_TABS.map((t) => ({ ...t, label: viewLabel(t.key), count: stats?.[t.key] })),
@@ -256,32 +289,57 @@ export default function Bookmarks() {
             ) : (
               <>
                 <div className="bg-white border rounded-xl p-3 space-y-2">
-                  <div className="relative">
-                    <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                    <Input className="pl-9" placeholder={tr("Search title, website, notes or tags")} value={searchInput} onChange={(e) => setSearchInput(e.target.value)} />
-                  </div>
-                  <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-2">
-                    <select aria-label={tr("Category")} className={selectCls} value={filters.category_id} onChange={(e) => setFilter("category_id", e.target.value)}>
-                      <option value="">{tr("All categories")}</option>
-                      {categories.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
-                    </select>
-                    <select aria-label={tr("Saved by")} className={selectCls} value={filters.created_by} onChange={(e) => setFilter("created_by", e.target.value)}>
-                      <option value="">{tr("Anyone")}</option>
-                      {(options?.staff || []).map((s) => <option key={s._id} value={s._id}>{s.name}</option>)}
-                    </select>
-                    <select aria-label={tr("Department")} className={selectCls} value={filters.department} onChange={(e) => setFilter("department", e.target.value)}>
-                      <option value="">{tr("All departments")}</option>
-                      {(options?.departments || []).map((d) => <option key={d} value={d}>{d}</option>)}
-                    </select>
-                    <select aria-label={tr("Visibility")} className={selectCls} value={filters.visibility} onChange={(e) => setFilter("visibility", e.target.value)}>
-                      <option value="">{tr("Any visibility")}</option>
-                      <option value="private">{tr("Private")}</option>
-                      <option value="team">{tr("Team")}</option>
-                      <option value="company">{tr("Company")}</option>
-                    </select>
-                    <Input type="date" aria-label={tr("From")} value={filters.from} onChange={(e) => setFilter("from", e.target.value)} />
-                    <Input type="date" aria-label={tr("To")} value={filters.to} onChange={(e) => setFilter("to", e.target.value)} />
-                    <select aria-label={tr("Sort")} className={selectCls} value={filters.sort} onChange={(e) => setFilter("sort", e.target.value)}>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="relative flex-1 min-w-[200px]">
+                      <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                      <Input className="pl-9" placeholder={tr("Search title, website, notes or tags")} value={searchInput} onChange={(e) => setSearchInput(e.target.value)} />
+                    </div>
+                    {/* One Filter button: saved rules + date + the old separate dropdowns inside its menu. */}
+                    <RuleFilter
+                      moduleKey="bookmarks"
+                      fields={bookmarkFilterFields}
+                      value={ruleFilter}
+                      onChange={setRuleFilter}
+                      dateFilter={{ value: dateValue, onChange: setDate, field: "Created date" }}
+                      extraCount={extraCount}
+                      extra={
+                        <>
+                          <div className="space-y-1">
+                            <label htmlFor="bm-f-category" className="text-[10px] font-black uppercase tracking-wider text-slate-400">{tr("Category")}</label>
+                            <select id="bm-f-category" aria-label={tr("Category")} className={selectCls} value={filters.category_id} onChange={(e) => setFilter("category_id", e.target.value)}>
+                              <option value="">{tr("All categories")}</option>
+                              {categories.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
+                            </select>
+                          </div>
+                          <div className="space-y-1">
+                            <label htmlFor="bm-f-owner" className="text-[10px] font-black uppercase tracking-wider text-slate-400">{tr("Saved by")}</label>
+                            <select id="bm-f-owner" aria-label={tr("Saved by")} className={selectCls} value={filters.created_by} onChange={(e) => setFilter("created_by", e.target.value)}>
+                              <option value="">{tr("Anyone")}</option>
+                              {(options?.staff || []).map((s) => <option key={s._id} value={s._id}>{s.name}</option>)}
+                            </select>
+                          </div>
+                          <div className="grid grid-cols-2 gap-2">
+                            <div className="space-y-1">
+                              <label htmlFor="bm-f-dept" className="text-[10px] font-black uppercase tracking-wider text-slate-400">{tr("Department")}</label>
+                              <select id="bm-f-dept" aria-label={tr("Department")} className={selectCls} value={filters.department} onChange={(e) => setFilter("department", e.target.value)}>
+                                <option value="">{tr("All departments")}</option>
+                                {(options?.departments || []).map((d) => <option key={d} value={d}>{d}</option>)}
+                              </select>
+                            </div>
+                            <div className="space-y-1">
+                              <label htmlFor="bm-f-vis" className="text-[10px] font-black uppercase tracking-wider text-slate-400">{tr("Visibility")}</label>
+                              <select id="bm-f-vis" aria-label={tr("Visibility")} className={selectCls} value={filters.visibility} onChange={(e) => setFilter("visibility", e.target.value)}>
+                                <option value="">{tr("Any visibility")}</option>
+                                <option value="private">{tr("Private")}</option>
+                                <option value="team">{tr("Team")}</option>
+                                <option value="company">{tr("Company")}</option>
+                              </select>
+                            </div>
+                          </div>
+                        </>
+                      }
+                    />
+                    <select aria-label={tr("Sort")} className={selectCls.replace("w-full", "w-auto")} value={filters.sort} onChange={(e) => setFilter("sort", e.target.value)}>
                       <option value="newest">{tr("Newest first")}</option>
                       <option value="oldest">{tr("Oldest first")}</option>
                       <option value="title">{tr("Title A–Z")}</option>
@@ -305,7 +363,7 @@ export default function Bookmarks() {
                     <p className="text-sm text-red-600">{tr("Could not load bookmarks.")}</p>
                     <Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}>{tr("Try again")}</Button>
                   </div>
-                ) : items.length === 0 ? (
+                ) : shown.length === 0 ? (
                   <div className="text-center py-14 border border-dashed rounded-xl bg-white">
                     <BookmarkIcon className="h-8 w-8 mx-auto text-slate-300" />
                     <p className="mt-2 text-sm text-slate-500">{anyFilter ? tr("No bookmarks match these filters.") : tab === "trash" ? tr("Trash is empty.") : tr("No bookmarks here yet.")}</p>
@@ -315,7 +373,7 @@ export default function Bookmarks() {
                   </div>
                 ) : (
                   <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                    {items.map((b) => (
+                    {shown.map((b) => (
                       <BookmarkCard key={b._id} b={b} trash={tab === "trash"}
                         onOpen={openUrl} onCopy={copyUrl} onFavorite={(x) => favMut.mutate(x)}
                         onEdit={(x) => { setEditing(x); setFormOpen(true); }} onShare={setSharing}

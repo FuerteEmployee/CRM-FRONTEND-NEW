@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { useOpenCreateModal } from "@/hooks/useOpenCreateModal";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import {
@@ -52,6 +52,8 @@ import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 import "react-quill/dist/quill.snow.css";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
 
 
 const ARTICLE_SORT_KEYS = new Set(["article", "group", "published"]);
@@ -105,7 +107,34 @@ const KnowledgeBase = () => {
       ),
   });
 
-  const filtered = articles.filter((a: any) => {
+  // Fields of the "Filter" button (the whole article list is loaded, so it runs here).
+  const articleFilterFields: FilterField[] = useMemo(() => {
+    const groupOpts = (Array.isArray(groups) ? groups : [])
+      .filter((g: any) => g && g._id)
+      .map((g: any) => ({ value: String(g._id), label: g.name || String(g._id) }))
+      .sort((a: any, b: any) => a.label.localeCompare(b.label));
+    const yesNo = [{ value: "true", label: "Yes" }, { value: "false", label: "No" }];
+    const daysAgo = (v: any, days: number) => {
+      const d = v ? new Date(v) : null;
+      return !!d && !isNaN(d.getTime()) && Date.now() - d.getTime() <= days * 86400000;
+    };
+    return [
+      { key: "subject", label: "Article Name", type: "text", get: (a: any) => a.title || a.subject },
+      { key: "description", label: "Content", type: "text" },
+      { key: "group", label: "Group", type: "select", options: groupOpts },
+      { key: "staff_article", label: "Internal article", type: "select", options: yesNo, get: (a: any) => (a.staff_article ? "true" : "false") },
+      { key: "published", label: "Date Published", type: "date", get: (a: any) => a.datecreated || a.createdAt },
+      { key: "updatedAt", label: "Last Updated", type: "date" },
+      { key: "internal_only", label: "Internal articles", type: "preset", test: (a: any) => !!a.staff_article },
+      { key: "public_only", label: "Public articles", type: "preset", test: (a: any) => !a.staff_article },
+      { key: "new_30d", label: "Published in last 30 days", type: "preset", test: (a: any) => daysAgo(a.datecreated || a.createdAt, 30) },
+      { key: "updated_30d", label: "Updated in last 30 days", type: "preset", test: (a: any) => daysAgo(a.updatedAt, 30) },
+    ];
+  }, [groups]);
+  const [ruleFilter, setRuleFilterRaw] = useRuleFilter("knowledge-base");
+  const setRuleFilter = (v: any) => { setRuleFilterRaw(v); setCurrentPage(1); };
+
+  const filtered = applyRuleFilter(Array.isArray(articles) ? articles : [], ruleFilter, articleFilterFields).filter((a: any) => {
     const term = search.toLowerCase();
     const groupName = a.group_name || groups.find((g: any) => g._id === a.group)?.name || "General";
     return (
@@ -923,17 +952,20 @@ const KnowledgeBase = () => {
                 </DropdownMenu>
               </div>
 
-              <div className="relative group w-full sm:w-auto">
-                <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-muted-foreground" />
-                <Input
-                  placeholder={tr("Search...")}
-                  className="pl-8 h-8 w-full sm:w-[200px] text-xs"
-                  value={search}
-                  onChange={(e) => {
-                    setSearch(e.target.value);
-                    setCurrentPage(1);
-                  }}
-                />
+              <div className="flex items-center gap-2 w-full sm:w-auto">
+                <RuleFilter moduleKey="knowledge-base" fields={articleFilterFields} value={ruleFilter} onChange={setRuleFilter} />
+                <div className="relative group w-full sm:w-auto">
+                  <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-muted-foreground" />
+                  <Input
+                    placeholder={tr("Search...")}
+                    className="pl-8 h-8 w-full sm:w-[200px] text-xs"
+                    value={search}
+                    onChange={(e) => {
+                      setSearch(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                  />
+                </div>
               </div>
             </div>
 

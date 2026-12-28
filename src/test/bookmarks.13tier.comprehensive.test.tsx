@@ -112,6 +112,8 @@ describe("Universal Bookmarks page", () => {
     await screen.findByText("GST Portal");
     fireEvent.change(screen.getByPlaceholderText(/Search title/), { target: { value: "gst" } });
     await waitFor(() => expect(svc.list).toHaveBeenCalledWith(expect.objectContaining({ q: "gst" })));
+    // Visibility now lives inside the Filter menu.
+    fireEvent.click(screen.getByRole("button", { name: "Filter" }));
     fireEvent.change(screen.getByLabelText("Visibility"), { target: { value: "team" } });
     await waitFor(() => expect(svc.list).toHaveBeenCalledWith(expect.objectContaining({ visibility: "team" })));
   });

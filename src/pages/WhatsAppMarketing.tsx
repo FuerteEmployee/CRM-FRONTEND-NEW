@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus, Play, Square, Edit2, Trash2, MessageCircle } from "lucide-react";
 
@@ -23,6 +23,9 @@ import { TemplateConditionsPanel } from "@/components/whatsapp/TemplateCondition
 import { WhatsAppChat } from "@/components/whatsapp/WhatsAppChat";
 import { WhatsAppLogs } from "@/components/whatsapp/WhatsAppLogs";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
+import { ALL_DATES, inDateFilter, type DateFilterValue } from "@/lib/dateRange";
 
 const AUDIENCE_LABELS: Record<string, string> = {
   leads: "Leads (filter)",
@@ -72,7 +75,26 @@ function CampaignsTab({ onOpenLogs, startWith, onStarted, businessName }: { onOp
     queryFn: () => whatsappCampaignService.getCampaigns(),
     refetchInterval: (query) => refreshEvery(query.state.data),
   });
-  const campaigns = campaignsData?.data || [];
+  const allCampaigns = campaignsData?.data || [];
+
+  // "Filter" button: rules run in the browser on the loaded campaigns.
+  const [ruleFilter, setRuleFilter] = useRuleFilter("whatsapp-marketing");
+  const [dateFilter, setDateFilter] = useState<DateFilterValue>(ALL_DATES); // by created date
+  const campaignFilterFields: FilterField[] = useMemo(() => [
+    { key: "name", label: tr("Campaign"), type: "text" },
+    { key: "status", label: tr("Status"), type: "select", options: Object.keys(STATUS_STYLES).map((s) => ({ value: s, label: s })) },
+    { key: "template_id", label: tr("Template"), type: "text", get: (c: any) => String(c.template_id || "").replace(/_/g, " ") },
+    { key: "audience_source", label: tr("Send to"), type: "select", get: (c: any) => c.audience_source || "leads", options: Object.entries(AUDIENCE_LABELS).map(([value, label]) => ({ value, label })) },
+    { key: "target_audience", label: tr("Audience note"), type: "text" },
+    { key: "sent_count", label: tr("Sent"), type: "number", get: (c: any) => c.sent_count || 0 },
+    { key: "scheduled_at", label: tr("Scheduled date"), type: "date" },
+    { key: "createdAt", label: tr("Created date"), type: "date" },
+    { key: "recurring", label: tr("Monthly (recurring)"), type: "preset", test: (c: any) => !!c.recurring },
+    { key: "running", label: tr("Sending now"), type: "preset", test: (c: any) => c.status === "InProgress" },
+    { key: "not_sent", label: tr("Not sent yet"), type: "preset", test: (c: any) => !c.sent_count },
+    { key: "problem", label: tr("Failed or cancelled"), type: "preset", test: (c: any) => c.status === "Failed" || c.status === "Cancelled" },
+  ], []);
+  const campaigns = applyRuleFilter(allCampaigns, ruleFilter, campaignFilterFields).filter((c: any) => inDateFilter(c.createdAt, dateFilter));
 
   const triggerMutation = useMutation({
     mutationFn: (id: string) => whatsappCampaignService.triggerCampaign(id),
@@ -142,7 +164,14 @@ function CampaignsTab({ onOpenLogs, startWith, onStarted, businessName }: { onOp
         </div>
       )}
 
-      <div className="flex justify-end">
+      <div className="flex items-center justify-end gap-2">
+        <RuleFilter
+          moduleKey="whatsapp-marketing"
+          fields={campaignFilterFields}
+          value={ruleFilter}
+          onChange={setRuleFilter}
+          dateFilter={{ value: dateFilter, onChange: setDateFilter, field: "Created date" }}
+        />
         <Button size="sm" onClick={() => { setEditing(null); setFormOpen(true); }}>
           <Plus className="h-4 w-4 mr-1" /> {tr("New Campaign")}
         </Button>
@@ -152,7 +181,7 @@ function CampaignsTab({ onOpenLogs, startWith, onStarted, businessName }: { onOp
         <Table>
           <TableHeader><TableRow><TableHead>{tr("Campaign")}</TableHead><TableHead>{tr("Status")}</TableHead><TableHead>{tr("Template")}</TableHead><TableHead>{tr("Send to")}</TableHead><TableHead className="text-right">{tr("Sent")}</TableHead><TableHead className="text-right">{tr("Actions")}</TableHead></TableRow></TableHeader>
           <TableBody>
-            {!campaigns.length ? <TableEmpty colSpan={6}>{tr("No campaigns yet")}</TableEmpty> : campaigns.map((c: any) => (
+            {!campaigns.length ? <TableEmpty colSpan={6}>{allCampaigns.length ? tr("No campaigns match the filter") : tr("No campaigns yet")}</TableEmpty> : campaigns.map((c: any) => (
               <TableRow key={c._id}>
                 <TableCell className="font-semibold">{c.name} {c.recurring && <Badge variant="outline">{tr("Monthly")}</Badge>}</TableCell>
                 <TableCell><Badge variant="outline" className={STATUS_STYLES[c.status]}>{c.status}</Badge></TableCell>

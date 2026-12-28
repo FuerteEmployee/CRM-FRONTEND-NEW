@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { externalDataSourceService } from "@/api/services/externalDataSource.service";
@@ -7,6 +7,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { FormInput, AlertTriangle } from "lucide-react";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
+import { ALL_DATES, inDateFilter, type DateFilterValue } from "@/lib/dateRange";
 
 // Turns a raw API field name into a readable column header automatically —
 // the API only ever returns submitted values, never the form's own label
@@ -26,8 +29,16 @@ function humanizeFieldName(key: string): string {
     .join(" ");
 }
 
+// When a submission was made (form APIs name this field differently).
+const submittedAt = (r: Record<string, any>) => r.createdAt || r.submittedAt || r.date || r.timestamp || null;
+// Does any field whose name matches `re` hold a value?
+const hasValueIn = (r: Record<string, any>, re: RegExp) =>
+  Object.keys(r).some((k) => re.test(k) && r[k] !== undefined && r[k] !== null && String(r[k]).trim() !== "");
+
 export default function WebsiteForms() {
   const [selectedFormId, setSelectedFormId] = useState<string>("");
+  const [ruleFilter, setRuleFilter] = useRuleFilter("website-forms");
+  const [dateFilter, setDateFilter] = useState<DateFilterValue>(ALL_DATES); // by submitted date
 
   const { data: forms = [], isLoading: isFormsLoading } = useQuery({
     queryKey: ["external-data-sources"],
@@ -72,6 +83,20 @@ export default function WebsiteForms() {
       }
     });
   });
+
+  // "Filter" button: one text rule per submitted field (fields differ per
+  // form; a rule for a field this form doesn't have is ignored) + presets.
+  const fieldNamesKey = allFieldNames.join("|");
+  const formFilterFields: FilterField[] = useMemo(() => [
+    ...allFieldNames.map((key): FilterField => ({ key, label: humanizeFieldName(key), type: "text" })),
+    { key: "_submitted", label: tr("Submitted date"), type: "date", get: submittedAt },
+    { key: "has_email", label: tr("Has an email"), type: "preset", test: (r: any) => hasValueIn(r, /e-?mail/i) },
+    { key: "has_phone", label: tr("Has a phone number"), type: "preset", test: (r: any) => hasValueIn(r, /phone|mobile|contact|whatsapp/i) },
+    { key: "has_link", label: tr("Has a file / link"), type: "preset", test: (r: any) => Object.values(r).some(isUrl) },
+    { key: "today", label: tr("Submitted today"), type: "preset", test: (r: any) => inDateFilter(submittedAt(r), { period: "today" }) },
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  ], [fieldNamesKey]);
+  const filteredRows = applyRuleFilter(rows, ruleFilter, formFilterFields).filter((r) => inDateFilter(submittedAt(r), dateFilter));
 
   const dataColumns = allFieldNames.map((key) => ({
     key,
@@ -159,11 +184,20 @@ export default function WebsiteForms() {
             <DataTable
               key={selectedFormId}
               columns={dataColumns}
-              data={rows}
+              data={filteredRows}
               isLoading={isDataLoading}
               showIdColumn
               searchPlaceholder="Search submissions..."
               exportFilename={selectedForm?.name?.replace(/\s+/g, "_") || "website_form"}
+              toolbarActions={
+                <RuleFilter
+                  moduleKey="website-forms"
+                  fields={formFilterFields}
+                  value={ruleFilter}
+                  onChange={setRuleFilter}
+                  dateFilter={{ value: dateFilter, onChange: setDateFilter, field: "Submitted date" }}
+                />
+              }
             />
           )}
         </CardContent>

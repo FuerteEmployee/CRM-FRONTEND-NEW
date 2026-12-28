@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Cctv, CheckCircle2, Copy, Download, KeyRound, Loader2, Pencil, Plus, RefreshCw, Trash2, WifiOff, Wifi, HelpCircle, ImageOff, Video, Users, Sparkles, Eye } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
@@ -15,6 +15,8 @@ import { cameraService } from "@/api/services/camera.service";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useToast } from "@/hooks/use-toast";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
 import { LivePlayer } from "./LivePlayer";
 import { LiveTile } from "./LiveTile";
 import { PeopleBoxes } from "./PeopleBoxes";
@@ -627,6 +629,28 @@ function CameraSettings() {
   const { data, isLoading } = useQuery({ queryKey: ["cameras"], queryFn: (): Promise<any> => cameraService.getCameras(), refetchInterval: testing ? 3000 : 15000 });
   const cams: Camera[] = data?.data || [];
 
+  // "Filter" button: rules run in the browser on the loaded cameras.
+  const [ruleFilter, setRuleFilter] = useRuleFilter("cameras");
+  const cameraFilterFields: FilterField[] = useMemo(() => [
+    { key: "name", label: tr("Camera"), type: "text" },
+    { key: "location", label: tr("Location"), type: "text" },
+    { key: "zone", label: tr("Zone"), type: "text" },
+    { key: "status", label: tr("Status"), type: "select", options: [{ value: "online", label: tr("Online") }, { value: "offline", label: tr("Offline") }, { value: "unknown", label: tr("Not checked yet") }] },
+    { key: "brand", label: tr("Brand"), type: "select", options: BRANDS.map((b) => ({ value: b.value, label: b.label })) },
+    { key: "camera_type", label: tr("Camera type"), type: "select", options: [{ value: "ip_camera", label: tr("IP Camera") }, { value: "nvr_channel", label: tr("NVR Channel") }, { value: "dvr_channel", label: tr("DVR Channel") }] },
+    { key: "connection", label: tr("Connection"), type: "select", get: (c: Camera) => c.connection || "rtsp", options: [{ value: "rtsp", label: tr("Office agent") }, { value: "autoreg", label: tr("Auto Register") }] },
+    { key: "stream", label: tr("Stream"), type: "select", options: [{ value: "sub", label: tr("Sub stream") }, { value: "main", label: tr("Main stream") }] },
+    { key: "address", label: tr("Address"), type: "text", get: (c: Camera) => (c.connection === "autoreg" ? c.device_id : `${c.ip} ${c.rtsp_preview}`) },
+    { key: "people_now", label: tr("People now"), type: "number", get: (c: Camera) => (freshPeople(c) ? c.people_now : null) },
+    { key: "last_checked_at", label: tr("Last checked"), type: "date" },
+    { key: "last_online_at", label: tr("Last online"), type: "date" },
+    { key: "p_online", label: tr("Online now"), type: "preset", test: (c: Camera) => c.enabled && c.status === "online" },
+    { key: "p_offline", label: tr("Offline / with an error"), type: "preset", test: (c: Camera) => c.enabled && (c.status === "offline" || !!c.last_error) },
+    { key: "p_disabled", label: tr("Turned off"), type: "preset", test: (c: Camera) => !c.enabled },
+    { key: "p_people", label: tr("People seen now"), type: "preset", test: (c: Camera) => freshPeople(c) && (c.people_now || 0) > 0 },
+  ], []);
+  const shownCams = applyRuleFilter(cams, ruleFilter, cameraFilterFields);
+
   // Stop the quick refresh once the agent answered the test (or after 40 s).
   useEffect(() => {
     if (!testing) return;
@@ -685,15 +709,20 @@ function CameraSettings() {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0">
           <CardTitle className="text-base">{tr("Cameras")}</CardTitle>
-          {canCreate && (
-            <Button size="sm" onClick={() => setEditing("new")}><Plus className="mr-1 h-4 w-4" />{tr("Add Camera")}</Button>
-          )}
+          <div className="flex items-center gap-2">
+            <RuleFilter moduleKey="cameras" fields={cameraFilterFields} value={ruleFilter} onChange={setRuleFilter} />
+            {canCreate && (
+              <Button size="sm" onClick={() => setEditing("new")}><Plus className="mr-1 h-4 w-4" />{tr("Add Camera")}</Button>
+            )}
+          </div>
         </CardHeader>
         <CardContent className="overflow-x-auto">
           {isLoading ? (
             <Skeleton className="h-24 w-full" />
           ) : cams.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted-foreground">{tr("No cameras yet.")}</p>
+          ) : shownCams.length === 0 ? (
+            <p className="py-8 text-center text-sm text-muted-foreground">{tr("No cameras match the filter.")}</p>
           ) : (
             <table className="w-full min-w-[760px] text-sm">
               <thead>
@@ -707,7 +736,7 @@ function CameraSettings() {
                 </tr>
               </thead>
               <tbody>
-                {cams.map((c) => (
+                {shownCams.map((c) => (
                   <tr key={c._id} className="border-b last:border-0 align-top">
                     <td className="py-2 font-medium">{c.name}<div className="text-xs font-normal text-muted-foreground">{BRANDS.find((b) => b.value === c.brand)?.label}</div></td>
                     <td className="py-2">{c.location || "—"}<div className="text-xs text-muted-foreground">{c.zone}</div></td>

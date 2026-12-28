@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -40,6 +40,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
 
 const SUBSCRIPTION_SORT_KEYS = new Set(["name", "project", "status", "next_billing", "date_subscribed", "last_sent"]);
 const SUBSCRIPTION_STATUS_LABELS: Record<string, string> = {
@@ -81,7 +83,44 @@ const Subscriptions = () => {
     queryFn: salesService.getSubscriptions,
   });
 
-  const filtered = subscriptions.filter((s: any) =>
+  // "Filter" button rules: the whole list is loaded, so they run here in the browser.
+  const [ruleFilter, setRuleFilterRaw] = useRuleFilter("subscriptions");
+  const setRuleFilter = (v: any) => { setRuleFilterRaw(v); setCurrentPage(1); };
+  const subscriptionFilterFields: FilterField[] = useMemo(() => {
+    const refOpts = (key: "client" | "project", labelOf: (x: any) => string) => {
+      const seen = new Map<string, string>();
+      (Array.isArray(subscriptions) ? subscriptions : []).forEach((s: any) => {
+        const r = s?.[key];
+        if (r && typeof r === "object" && r._id && !seen.has(String(r._id))) seen.set(String(r._id), labelOf(r) || String(r._id));
+      });
+      return Array.from(seen, ([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label));
+    };
+    const ymdOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    return [
+      { key: "name", label: "Subscription Name", type: "text" },
+      { key: "client", label: "Customer", type: "select", options: refOpts("client", (c) => c.company) },
+      { key: "project", label: "Project", type: "select", options: refOpts("project", (p) => p.name) },
+      { key: "status", label: "Status", type: "select", options: Object.entries(SUBSCRIPTION_STATUS_LABELS).map(([value, label]) => ({ value, label })), get: (s: any) => s.status || "active" },
+      { key: "plan", label: "Plan", type: "text" },
+      { key: "amount", label: "Amount", type: "number" },
+      { key: "currency", label: "Currency", type: "text" },
+      { key: "interval", label: "Billing Interval", type: "select", options: [{ value: "week", label: "Week" }, { value: "month", label: "Month" }, { value: "year", label: "Year" }] },
+      { key: "next_billing_cycle", label: "Next Billing Cycle", type: "date" },
+      { key: "date_subscribed", label: "Date Subscribed", type: "date" },
+      { key: "last_sent", label: "Last Sent", type: "date" },
+      { key: "createdAt", label: "Created Date", type: "date", get: (s: any) => s.createdAt || s.datecreated },
+      { key: "is_active", label: "Active", type: "preset", test: (s: any) => (s.status || "active") === "active" },
+      { key: "needs_attention", label: "Past due / unpaid", type: "preset", test: (s: any) => s.status === "past_due" || s.status === "unpaid" },
+      { key: "bills_this_month", label: "Bills this month", type: "preset", test: (s: any) => {
+        const d = s.next_billing_cycle ? new Date(s.next_billing_cycle) : null;
+        const now = new Date();
+        return !!d && !isNaN(d.getTime()) && d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+      } },
+      { key: "subscribed_today", label: "Subscribed today", type: "preset", test: (s: any) => !!s.date_subscribed && ymdOf(new Date(s.date_subscribed)) === ymdOf(new Date()) },
+    ];
+  }, [subscriptions]);
+
+  const filtered = applyRuleFilter(subscriptions, ruleFilter, subscriptionFilterFields).filter((s: any) =>
     (s.name || "").toLowerCase().includes(search.toLowerCase()) ||
     (s.client?.company || "").toLowerCase().includes(search.toLowerCase()) ||
     (s.status || "").toLowerCase().includes(search.toLowerCase())
@@ -280,6 +319,8 @@ const Subscriptions = () => {
                 </DropdownMenu>
               </div>
 
+              <div className="flex items-center gap-2 w-full md:w-auto">
+              <RuleFilter moduleKey="subscriptions" fields={subscriptionFilterFields} value={ruleFilter} onChange={setRuleFilter} />
               <div className="relative w-full md:w-72 group">
                 <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-primary transition-colors" />
                 <Input
@@ -288,6 +329,7 @@ const Subscriptions = () => {
                   value={search}
                   onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
                 />
+              </div>
               </div>
             </div>
 

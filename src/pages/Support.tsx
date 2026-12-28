@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
@@ -45,6 +45,8 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmp
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
 
 // Page size meaning "All" (every row).
 const ALL_ROWS = Number.MAX_SAFE_INTEGER;
@@ -73,8 +75,11 @@ const Support = () => {
   const [itemsPerPage, setItemsPerPage] = useState(() => defaultPageSize(25));
   const [currentPage, setCurrentPage] = useState(1);
   const { toast } = useToast();
-  const { can } = usePermissions();
+  const { can, user } = usePermissions();
   const navigate = useNavigate();
+  // "Filter" button rules: every ticket is loaded, so they run here in the browser.
+  const [ruleFilter, setRuleFilterRaw] = useRuleFilter("tickets");
+  const setRuleFilter = (v: any) => { setRuleFilterRaw(v); setCurrentPage(1); };
   const queryClient = useQueryClient();
   const tableSort = useTableSort((k) => TICKET_SORT_KEYS.has(k));
   useEffect(() => {
@@ -155,7 +160,42 @@ const Support = () => {
     }
   };
 
-  const filtered = tickets.filter((t: any) => {
+  // Fields of the "Filter" button. Choices come from the loaded tickets.
+  const ticketFilterFields: FilterField[] = useMemo(() => {
+    const rows = Array.isArray(tickets) ? tickets : [];
+    const refOpts = (key: string, labelOf: (x: any) => string) => {
+      const seen = new Map<string, string>();
+      rows.forEach((t: any) => {
+        const r = t?.[key];
+        if (r && typeof r === "object" && r._id && !seen.has(String(r._id))) seen.set(String(r._id), labelOf(r) || String(r._id));
+      });
+      return Array.from(seen, ([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label));
+    };
+    const statusLabel = (s: string) => (s === "progress" ? "In Progress" : s.charAt(0).toUpperCase() + s.slice(1));
+    const statusOpts = Array.from(new Set(rows.map((t: any) => String(nameOf(t.status) || "open")))).sort().map((s) => ({ value: s, label: statusLabel(s) }));
+    const isClosed = (t: any) => /clos/i.test(String(nameOf(t.status) || ""));
+    const myId = user?._id ? String(user._id) : "";
+    return [
+      { key: "subject", label: "Subject", type: "text" },
+      { key: "message", label: "Message", type: "text" },
+      { key: "contact", label: "Contact", type: "text", get: (t: any) => t.contact_name || t.name || "" },
+      { key: "client", label: "Customer", type: "select", options: refOpts("client", (c) => c.company) },
+      { key: "department", label: "Department", type: "select", options: refOpts("department", (d) => d.name) },
+      { key: "status", label: "Status", type: "select", options: statusOpts, get: (t: any) => String(nameOf(t.status) || "open") },
+      { key: "priority", label: "Priority", type: "select", options: refOpts("priority", (p) => p.name) },
+      { key: "service", label: "Service", type: "text" },
+      { key: "assigned", label: "Assigned To", type: "select", options: refOpts("assigned", (s) => [s.firstname, s.lastname].filter(Boolean).join(" ")) },
+      { key: "tags", label: "Tags", type: "text" },
+      { key: "last_reply", label: "Last Reply", type: "date", get: (t: any) => t.lastreply || t.last_reply },
+      { key: "createdAt", label: "Created Date", type: "date" },
+      { key: "assigned_to_me", label: "Assigned to me", type: "preset", test: (t: any) => !!myId && String(t.assigned?._id ?? t.assigned ?? "") === myId },
+      { key: "open_tickets", label: "Open tickets (not closed)", type: "preset", test: (t: any) => !isClosed(t) },
+      { key: "unanswered", label: "No reply yet", type: "preset", test: (t: any) => !(t.lastreply || t.last_reply) },
+      { key: "unassigned", label: "Not assigned", type: "preset", test: (t: any) => !t.assigned },
+    ];
+  }, [tickets, user?._id]);
+
+  const filtered = applyRuleFilter(tickets, ruleFilter, ticketFilterFields).filter((t: any) => {
     const q = search.toLowerCase();
     const departmentName = (typeof t.department === "object" ? t.department?.name : t.department) || "";
     const statusName = (typeof t.status === "object" ? t.status?.name : t.status) || "";
@@ -386,14 +426,17 @@ const Support = () => {
                 </Dialog>
               </div>
 
-              <div className="relative w-full md:w-64">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                <Input 
-                  placeholder={tr("Search...")} 
-                  className="pl-9 h-9 bg-white border-slate-200 rounded-lg text-xs"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
+              <div className="flex items-center gap-2 w-full md:w-auto">
+                <RuleFilter moduleKey="tickets" fields={ticketFilterFields} value={ruleFilter} onChange={setRuleFilter} />
+                <div className="relative w-full md:w-64">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                  <Input
+                    placeholder={tr("Search...")}
+                    className="pl-9 h-9 bg-white border-slate-200 rounded-lg text-xs"
+                    value={search}
+                    onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
+                  />
+                </div>
               </div>
             </div>
 

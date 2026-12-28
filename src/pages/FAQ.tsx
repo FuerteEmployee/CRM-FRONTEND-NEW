@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { faqService } from "@/api/services/faq.service";
@@ -20,6 +20,8 @@ import {
 } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
 
 export default function FAQ() {
   const { toast } = useToast();
@@ -117,8 +119,38 @@ export default function FAQ() {
     }
   };
 
+  // Fields of the "Filter" button (every FAQ is loaded, so it runs here).
+  const [ruleFilter, setRuleFilter] = useRuleFilter("faq");
+  const faqFilterFields: FilterField[] = useMemo(() => {
+    const rows = Array.isArray(faqs) ? faqs : [];
+    const categoryOpts = Array.from(new Set(rows.map((f: any) => String(f.category || "General"))))
+      .sort((a, b) => a.localeCompare(b))
+      .map((c) => ({ value: c, label: c }));
+    const staff = new Map<string, string>();
+    rows.forEach((f: any) => {
+      const s = f?.created_by;
+      if (s && typeof s === "object" && s._id) staff.set(String(s._id), [s.firstname, s.lastname].filter(Boolean).join(" ") || String(s._id));
+    });
+    const staffOpts = Array.from(staff, ([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label));
+    return [
+      { key: "question", label: "Question", type: "text" },
+      { key: "answer", label: "Answer", type: "text" },
+      { key: "category", label: "Category", type: "select", options: categoryOpts, get: (f: any) => f.category || "General" },
+      { key: "status", label: "Status", type: "select", options: [{ value: "Active", label: "Active" }, { value: "Inactive", label: "Inactive (Draft)" }], get: (f: any) => f.status || "Active" },
+      { key: "created_by", label: "Created By", type: "select", options: staffOpts },
+      { key: "createdAt", label: "Created Date", type: "date" },
+      { key: "updatedAt", label: "Last Updated", type: "date" },
+      { key: "active_only", label: "Active FAQs", type: "preset", test: (f: any) => (f.status || "Active") === "Active" },
+      { key: "drafts", label: "Drafts (inactive)", type: "preset", test: (f: any) => f.status === "Inactive" },
+      { key: "new_30d", label: "Added in last 30 days", type: "preset", test: (f: any) => {
+        const d = f.createdAt ? new Date(f.createdAt) : null;
+        return !!d && !isNaN(d.getTime()) && Date.now() - d.getTime() <= 30 * 86400000;
+      } },
+    ];
+  }, [faqs]);
+
   // Filter faqs by search query
-  const filteredFaqs = Array.isArray(faqs) ? faqs.filter((faq: any) => {
+  const filteredFaqs = Array.isArray(faqs) ? applyRuleFilter(faqs, ruleFilter, faqFilterFields).filter((faq: any) => {
     const searchLower = searchQuery.toLowerCase();
     const statusLower = (faq.status || "").toLowerCase();
     // "Draft" is the label actually shown on screen for status === 'Inactive',
@@ -151,6 +183,7 @@ export default function FAQ() {
             <p className="text-muted-foreground text-sm mt-1">{tr("Manage FAQs and dynamic knowledge base content.")}</p>
           </div>
           <div className="flex items-center gap-3 w-full md:w-auto">
+            <RuleFilter moduleKey="faq" fields={faqFilterFields} value={ruleFilter} onChange={setRuleFilter} />
             <div className="relative w-full md:w-64">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
