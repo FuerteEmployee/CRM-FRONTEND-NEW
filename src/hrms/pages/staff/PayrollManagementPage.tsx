@@ -40,6 +40,24 @@ import {
 import SalarySlipViewer from "@/hrms/components/payroll/SalarySlipViewer";
 import SalaryTemplateBuilder from "@/hrms/components/payroll/SalaryTemplateBuilder";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
+
+const payState = (r: any) => (r?._missing ? "" : r?.paymentStatus === "Paid" || r?.status === "paid" ? "paid" : "due");
+const PAYROLL_FIELDS: FilterField[] = [
+  { key: "employee", label: "Employee", type: "text", get: (r: any) => r?.employeeId?.name || "" },
+  { key: "employeeCode", label: "Employee Code", type: "text", get: (r: any) => r?.employeeId?.employeeCode || "" },
+  { key: "payableDays", label: "Payable Days", type: "number" },
+  { key: "presentDays", label: "Present Days", type: "number" },
+  { key: "netSalary", label: "Net Salary", type: "number" },
+  { key: "grossSalary", label: "Gross Salary", type: "number" },
+  { key: "status", label: "Status", type: "text", get: (r: any) => (r?._missing === "no_salary" ? "No salary set" : r?._missing ? "Not generated" : r?.status || "") },
+  { key: "payment", label: "Payment", type: "select", options: [{ value: "paid", label: "Paid" }, { value: "due", label: "Due" }], get: payState },
+  { key: "paidAt", label: "Paid On", type: "date" },
+  { key: "p_due", label: "Payment due", type: "preset", test: (r: any) => payState(r) === "due" },
+  { key: "p_paid", label: "Paid", type: "preset", test: (r: any) => payState(r) === "paid" },
+  { key: "p_missing", label: "No payslip (no salary / not generated)", type: "preset", test: (r: any) => !!r?._missing },
+];
 
 const PayrollManagementPage = () => {
   const navigate = useNavigate();
@@ -83,16 +101,17 @@ const PayrollManagementPage = () => {
 
   // Search the month's list by employee name / code / status.
   const [searchQuery, setSearchQuery] = useState("");
+  const [rf, setRf] = useRuleFilter("hrms-payroll");
   const visiblePayroll = useMemo(() => {
     const rows = [...payroll, ...missingRows];
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return rows;
-    return rows.filter((row: any) =>
+    if (!q) return applyRuleFilter(rows, rf, PAYROLL_FIELDS);
+    return applyRuleFilter(rows.filter((row: any) =>
       [row?.employeeId?.name, row?.employeeId?.employeeCode, row?.status, row?.paymentStatus,
         row?._missing === "no_salary" ? "no salary set" : row?._missing ? "not generated" : ""]
         .some((v) => String(v || "").toLowerCase().includes(q))
-    );
-  }, [payroll, missingRows, searchQuery]);
+    ), rf, PAYROLL_FIELDS);
+  }, [payroll, missingRows, searchQuery, rf]);
   const noSalaryCount = missingRows.filter((r) => r._missing === "no_salary").length;
   const notGeneratedCount = missingRows.length - noSalaryCount;
   const hrmsBase = (typeof window !== "undefined" && window.location.pathname.includes("/staff/hrms")) ? "/staff/hrms" : "/admin/hrms";
@@ -329,12 +348,14 @@ const PayrollManagementPage = () => {
                   {notGeneratedCount > 0 && (
                     <Badge className="bg-amber-50 text-amber-700 border-0 text-[10px] font-semibold">{notGeneratedCount} {tr("not generated")}</Badge>
                   )}
-                  {searchQuery && (
+                  {(searchQuery || rf) && (
                     <Badge className="bg-slate-100 text-slate-600 border-0 text-[10px] font-semibold">
                       showing {visiblePayroll.length}
                     </Badge>
                   )}
                 </CardTitle>
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                <RuleFilter moduleKey="hrms-payroll" fields={PAYROLL_FIELDS} value={rf} onChange={setRf} />
                 <div className="relative w-full sm:w-72">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
                   <Input
@@ -353,6 +374,7 @@ const PayrollManagementPage = () => {
                       <X className="h-3.5 w-3.5" />
                     </button>
                   )}
+                </div>
                 </div>
               </div>
             </CardHeader>

@@ -104,6 +104,21 @@ import { realtimeService } from "@/hrms/services/RealtimeService";
 import { toast } from "@/hrms/components/ui/use-toast";
 import { formatHours } from "@/lib/duration";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
+
+// Rule filter for the Daily Attendance Record (applied to the loaded page only).
+const attUser = (att: any) => (att?.userId && typeof att.userId === "object" ? att.userId : att?.employee && typeof att.employee === "object" ? att.employee : null);
+const ATTENDANCE_FIELDS: FilterField[] = [
+  { key: "employee", label: "Employee", type: "text", get: (a: any) => attUser(a)?.name || a.employeeName || a.userName || "" },
+  { key: "role", label: "Role", type: "text", get: (a: any) => { const u = attUser(a); return u?.role?.label || u?.role?.role || (typeof u?.role === "string" ? u.role : ""); } },
+  { key: "date", label: "Date", type: "date" },
+  { key: "store", label: "Store", type: "text", get: (a: any) => (a.storeId || attUser(a)?.storeId)?.name || "" },
+  { key: "status", label: "Status", type: "select", options: [{ value: "present", label: "Present" }, { value: "late", label: "Late" }, { value: "absent", label: "Absent" }, { value: "half day", label: "Half Day" }], get: (a: any) => String(a.status || "").toLowerCase() },
+  { key: "p_late", label: "Late", type: "preset", test: (a: any) => String(a.status || "").toLowerCase() === "late" },
+  { key: "p_on_duty", label: "On duty (no punch-out)", type: "preset", test: (a: any) => !(a.punchOut?.time || a.punchOut) },
+  { key: "p_auto_out", label: "Auto punch-out / geo violation", type: "preset", test: (a: any) => !!(a.autoPunchOut || a.geoFenceViolation) },
+];
 
 // ─── Tiny helpers ────────────────────────────────────────────────────────────
 
@@ -328,6 +343,7 @@ const EmployeePage = () => {
   const [attCurrentPage, setAttCurrentPage] = useState(1);
   const [attPageSize, setAttPageSize] = useState(25);
   const [attTotalCount, setAttTotalCount] = useState(0);
+  const [attRf, setAttRf] = useRuleFilter("hrms-attendance");
 
   // ─── API helpers ─────────────────────────────────────────────────────────
 
@@ -772,6 +788,7 @@ const EmployeePage = () => {
                         className="pl-8 w-48 h-8 text-xs bg-white border-slate-200 rounded-lg"
                       />
                     </div>
+                    <RuleFilter moduleKey="hrms-attendance" fields={ATTENDANCE_FIELDS} value={attRf} onChange={(v) => { setAttRf(v); setAttCurrentPage(1); }} />
                     <div className="flex items-center gap-1 border border-slate-200 rounded-lg bg-white p-0.5">
                       <Button variant="ghost" size="icon" className="h-7 w-7 rounded-md" onClick={() => { const d = new Date(selectedMonth); d.setDate(d.getDate() - 1); setSelectedMonth(d); }}>
                         <ChevronLeft className="h-3.5 w-3.5" />
@@ -804,13 +821,13 @@ const EmployeePage = () => {
                 </div>
               </CardHeader>
               <DataTable
-                data={attendance.filter((att) => {
+                data={applyRuleFilter(attendance.filter((att) => {
                   if (!att) return false;
                   const uid = att.userId?.id || att.userId?._id || att.userId || att.employeeId;
                   const uObj = att.userId && typeof att.userId === "object" ? att.userId : att.employee && typeof att.employee === "object" ? att.employee : null;
                   const name = (uObj?.name || att.employeeName || att.userName || getEmployeeName(uid)).toLowerCase();
                   return name.includes(searchQuery.toLowerCase());
-                })}
+                }), attRf, ATTENDANCE_FIELDS)}
                 isLoading={isLoading}
                 totalItems={attTotalCount}
                 currentPage={attCurrentPage}

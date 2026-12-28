@@ -24,6 +24,78 @@ import {
 import { StaffWorkReportDialog } from "@/components/reports/StaffWorkReportDialog";
 import { WorkDetailDialog, type WorkDetailKind } from "@/components/reports/WorkDetailDialog";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField, type FilterState } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
+
+// ── "New Filter" fields (browser-side rule filter on the loaded rows) ───────
+
+const n0 = (v: any) => Number(v) || 0;
+const ruleOn = (s: FilterState | null | undefined) => !!s && s.rules.length > 0;
+
+const PROJECT_WORK_FILTER_FIELDS: FilterField[] = [
+  { key: "name", label: "Project", type: "text" },
+  { key: "client", label: "Customer", type: "text" },
+  { key: "statusLabel", label: "Status", type: "select", options: ["Not Started", "In Progress", "On Hold", "Finished", "Cancelled"].map((v) => ({ value: v, label: v })) },
+  { key: "deadline", label: "Deadline", type: "date" },
+  { key: "progress", label: "Progress %", type: "number" },
+  { key: "totalTasks", label: "Total Tasks", type: "number" },
+  { key: "completedTasks", label: "Tasks Done", type: "number" },
+  { key: "openTasks", label: "Open Tasks", type: "number" },
+  { key: "overdueTasks", label: "Overdue Tasks", type: "number" },
+  { key: "completedInPeriod", label: "Done in Period", type: "number" },
+  { key: "hours", label: "Hours Logged", type: "number" },
+  { key: "estimatedHours", label: "Estimated Hours", type: "number" },
+  { key: "staff", label: "Staff", type: "text", get: (p) => (p.staff || []).map((m: any) => m.name).join(", ") },
+  { key: "p_overdue", label: "Has overdue tasks", type: "preset", test: (p) => n0(p.overdueTasks) > 0 },
+  { key: "p_no_time", label: "No time logged", type: "preset", test: (p) => n0(p.hours) <= 0 },
+  { key: "p_completed", label: "Completed (100% / Finished)", type: "preset", test: (p) => n0(p.progress) >= 100 || Number(p.status) === 4 },
+  { key: "p_deadline_passed", label: "Deadline passed", type: "preset", test: (p) => !!p.overdueProject },
+];
+
+const STAFF_WORK_FILTER_FIELDS: FilterField[] = [
+  { key: "name", label: "Staff", type: "text" },
+  { key: "email", label: "Email", type: "text" },
+  { key: "workHours", label: "Work Time (hours)", type: "number", get: (r) => n0(r.workDay?.workedSeconds) / 3600 },
+  { key: "hours", label: "Task Time (hours)", type: "number" },
+  { key: "targetHours", label: "Target (hours)", type: "number" },
+  { key: "completedCount", label: "Tasks Completed", type: "number" },
+  { key: "pendingCount", label: "Due / Overdue Now", type: "number" },
+  { key: "actions", label: "CRM Actions", type: "number" },
+  { key: "firstLogin", label: "First Login", type: "date" },
+  { key: "lastLogout", label: "Last Logout", type: "date" },
+  { key: "projects", label: "Projects", type: "text", get: (r) => (r.projects || []).join(", ") },
+  { key: "p_pending", label: "Has due / overdue tasks", type: "preset", test: (r) => n0(r.pendingCount) > 0 },
+  { key: "p_no_time", label: "No time logged", type: "preset", test: (r) => n0(r.hours) <= 0 },
+  { key: "p_no_work", label: "No work recorded", type: "preset", test: (r) => !!r.noWork },
+  { key: "p_below_target", label: "Below target hours", type: "preset", test: (r) => n0(r.hours) < n0(r.targetHours) },
+];
+
+const CUSTOMER_WORK_FILTER_FIELDS: FilterField[] = [
+  { key: "name", label: "Customer", type: "text" },
+  { key: "projects", label: "Projects", type: "number" },
+  { key: "activeProjects", label: "Active Projects", type: "number" },
+  { key: "progress", label: "Progress %", type: "number" },
+  { key: "totalTasks", label: "Total Tasks", type: "number" },
+  { key: "completed", label: "Tasks Done", type: "number" },
+  { key: "open", label: "Pending Tasks", type: "number" },
+  { key: "overdue", label: "Overdue", type: "number" },
+  { key: "dueToday", label: "Due Today", type: "number" },
+  { key: "completedInPeriod", label: "Done in Period", type: "number" },
+  { key: "hours", label: "Hours Logged", type: "number" },
+  { key: "lastWork", label: "Last Work", type: "date" },
+  { key: "staff", label: "Staff", type: "text", get: (c) => (c.staff || []).map((m: any) => m.name).join(", ") },
+  { key: "p_overdue", label: "Has overdue tasks", type: "preset", test: (c) => n0(c.overdue) > 0 },
+  { key: "p_no_time", label: "No time logged", type: "preset", test: (c) => n0(c.hours) <= 0 },
+  { key: "p_done", label: "All work done", type: "preset", test: (c) => n0(c.open) === 0 && n0(c.totalTasks) > 0 },
+];
+
+/** The "New Filter" button laid out like the other filters in the header bar. */
+const RuleFilterSlot = (props: { moduleKey: string; fields: FilterField[]; value: FilterState | null; onChange: (s: FilterState | null) => void }) => (
+  <div className="flex flex-col gap-1.5">
+    <FilterLabel>{tr("Filter")}</FilterLabel>
+    <RuleFilter {...props} />
+  </div>
+);
 
 // ── Small shared pieces ─────────────────────────────────────────────────────
 
@@ -152,6 +224,7 @@ export const ReportProjectWork = () => {
   const [search, setSearch] = useState("");
   const [view, setView] = useState<"projects" | "staff" | "timeline">("projects");
   const [open, setOpen] = useState<Record<string, boolean>>({});
+  const [ruleFilter, setRuleFilter] = useRuleFilter("report-project-work");
   const companyName = useCompanyName();
   const base = useBase();
 
@@ -163,9 +236,21 @@ export const ReportProjectWork = () => {
     retry: (n: number, e: any) => !isForbidden(e) && n < 1,
   });
   const data: any = q.data || {};
-  const s = data.summary || {};
   const term = search.trim().toLowerCase();
-  const allProjects: any[] = toList(data.projects);
+  // "New Filter" rules run on the loaded projects first; Search and the staff / timeline views use the result.
+  const allProjects: any[] = applyRuleFilter(toList(data.projects), ruleFilter, PROJECT_WORK_FILTER_FIELDS);
+  const filtering = ruleOn(ruleFilter);
+  // With rules on, the KPI / export totals come from the filtered projects instead of the server summary.
+  const s = filtering
+    ? allProjects.reduce((t: any, p: any) => ({
+        inProgress: t.inProgress + (Number(p.status) === 2 ? 1 : 0),
+        totalTasks: t.totalTasks + n0(p.totalTasks),
+        completedTasks: t.completedTasks + n0(p.completedTasks),
+        completedInPeriod: t.completedInPeriod + n0(p.completedInPeriod),
+        overdueTasks: t.overdueTasks + n0(p.overdueTasks),
+        hours: t.hours + n0(p.hours),
+      }), { inProgress: 0, totalTasks: 0, completedTasks: 0, completedInPeriod: 0, overdueTasks: 0, hours: 0 })
+    : data.summary || {};
   // Search: project, customer or staff name.
   const projects: any[] = allProjects.filter((p: any) => !term || [p.name, p.client, ...p.staff.map((m: any) => m.name)].join(" ").toLowerCase().includes(term));
 
@@ -201,7 +286,7 @@ export const ReportProjectWork = () => {
   const onExport = (kind: ExportKind) => {
     runExport(kind, {
       title: "Project Work Report",
-      subtitle: [`Period: ${periodLabel(period, from, to)}`, status !== "all" ? `Status: ${PROJECT_STATUSES.find((x) => x.value === status)?.label}` : "", term ? `Search: ${search.trim()}` : ""].filter(Boolean).join(" · "),
+      subtitle: [`Period: ${periodLabel(period, from, to)}`, status !== "all" ? `Status: ${PROJECT_STATUSES.find((x) => x.value === status)?.label}` : "", filtering ? "Filter applied" : "", term ? `Search: ${search.trim()}` : ""].filter(Boolean).join(" · "),
       companyName,
       kpis: [
         { label: "Projects", value: String(projects.length) },
@@ -257,6 +342,7 @@ export const ReportProjectWork = () => {
                 <SelectContent>{PROJECT_STATUSES.map((x) => <SelectItem key={x.value} value={x.value} className="text-xs">{x.label}</SelectItem>)}</SelectContent>
               </Select>
             </div>
+            <RuleFilterSlot moduleKey="report-project-work" fields={PROJECT_WORK_FILTER_FIELDS} value={ruleFilter} onChange={setRuleFilter} />
         </WorkPageHeader>
 
         <LoadError error={q.error} what="the Project Work report" />
@@ -439,6 +525,7 @@ export const ReportStaffWork = () => {
   const [show, setShow] = useState<"all" | "pending" | "idle">("all");
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState<Record<string, boolean>>(params.get("staff") ? { [params.get("staff") as string]: true } : {});
+  const [ruleFilter, setRuleFilter] = useRuleFilter("report-staff-work");
   const companyName = useCompanyName();
 
   const waiting = needsDate(period, from, to);
@@ -451,7 +538,8 @@ export const ReportStaffWork = () => {
   const data: any = q.data || {};
   // workDay = the work-day timer (Start / Stop Work); older servers may not send it
   const allStaffRows: any[] = toList(data.staff).map((r: any) => ({ workProgress: 0, ...r, workDay: r.workDay || { workedSeconds: 0, breakSeconds: 0, firstStart: null, lastEnd: null, running: false, autoStopped: 0, sessions: [] } }));
-  const rows = allStaffRows
+  const filtering = ruleOn(ruleFilter);
+  const rows = applyRuleFilter(allStaffRows, ruleFilter, STAFF_WORK_FILTER_FIELDS)
     .filter((r) => staffId === "all" || r.staffId === staffId)
     .filter((r) => show === "all" || (show === "pending" ? r.pendingCount > 0 : r.noWork))
     .filter((r) => !search.trim() || [r.name, r.email, ...r.projects, ...r.entries.map((e: any) => e.task), ...r.completed.map((c: any) => c.task), ...r.pending.map((x: any) => x.task)].join(" ").toLowerCase().includes(search.trim().toLowerCase()))
@@ -465,7 +553,7 @@ export const ReportStaffWork = () => {
     const who = staffId === "all" ? "" : `Staff: ${allStaffRows.find((r) => r.staffId === staffId)?.name || ""}`;
     runExport(kind, {
       title: "Staff Work Report",
-      subtitle: [`Period: ${periodLabel(period, from, to)}`, who, show === "pending" ? "Only staff with pending tasks" : show === "idle" ? "Only staff with no work recorded" : ""].filter(Boolean).join(" · "),
+      subtitle: [`Period: ${periodLabel(period, from, to)}`, who, show === "pending" ? "Only staff with pending tasks" : show === "idle" ? "Only staff with no work recorded" : "", filtering ? "Filter applied" : ""].filter(Boolean).join(" · "),
       companyName,
       kpis: [
         { label: "Staff", value: String(rows.length) },
@@ -538,6 +626,7 @@ export const ReportStaffWork = () => {
                 </SelectContent>
               </Select>
             </div>
+            <RuleFilterSlot moduleKey="report-staff-work" fields={STAFF_WORK_FILTER_FIELDS} value={ruleFilter} onChange={setRuleFilter} />
         </WorkPageHeader>
 
         <LoadError error={q.error} what="the Staff Work report" />
@@ -685,6 +774,7 @@ export const ReportCustomerWork = () => {
   const [show, setShow] = useState<"all" | "pending" | "overdue" | "done">("all");
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState<Record<string, boolean>>({});
+  const [ruleFilter, setRuleFilter] = useRuleFilter("report-customer-work");
   const companyName = useCompanyName();
   const base = useBase();
 
@@ -696,9 +786,24 @@ export const ReportCustomerWork = () => {
     retry: (n: number, e: any) => !isForbidden(e) && n < 1,
   });
   const data: any = q.data || {};
-  const s = data.summary || {};
   const term = search.trim().toLowerCase();
-  const rows: any[] = toList(data.customers)
+  const filtering = ruleOn(ruleFilter);
+  // "New Filter" rules first (on the loaded customers), then Show + Search.
+  const ruled: any[] = applyRuleFilter(toList(data.customers), ruleFilter, CUSTOMER_WORK_FILTER_FIELDS);
+  // With rules on, the KPI / export totals come from the filtered customers instead of the server summary.
+  const s = filtering
+    ? ruled.reduce((t: any, c: any) => ({
+        customers: t.customers + 1,
+        withWork: t.withWork + (n0(c.totalTasks) > 0 || n0(c.projects) > 0 ? 1 : 0),
+        withPending: t.withPending + (n0(c.open) > 0 ? 1 : 0),
+        completed: t.completed + n0(c.completed),
+        totalTasks: t.totalTasks + n0(c.totalTasks),
+        open: t.open + n0(c.open),
+        overdue: t.overdue + n0(c.overdue),
+        hours: t.hours + n0(c.hours),
+      }), { customers: 0, withWork: 0, withPending: 0, completed: 0, totalTasks: 0, open: 0, overdue: 0, hours: 0 })
+    : data.summary || {};
+  const rows: any[] = ruled
     .filter((c: any) => show === "all" || (show === "pending" ? c.open > 0 : show === "overdue" ? c.overdue > 0 : c.open === 0))
     .filter((c: any) => !term || [c.name, ...c.projectList.map((p: any) => p.name), ...c.staff.map((m: any) => m.name)].join(" ").toLowerCase().includes(term));
   const overall = s.totalTasks ? Math.round(((s.completed || 0) / s.totalTasks) * 100) : 0;
@@ -706,7 +811,7 @@ export const ReportCustomerWork = () => {
   const onExport = (kind: ExportKind) => {
     runExport(kind, {
       title: "Customer Work Report",
-      subtitle: [`Period: ${periodLabel(period, from, to)}`, show !== "all" ? `Show: ${show}` : "", term ? `Search: ${search.trim()}` : ""].filter(Boolean).join(" · "),
+      subtitle: [`Period: ${periodLabel(period, from, to)}`, show !== "all" ? `Show: ${show}` : "", filtering ? "Filter applied" : "", term ? `Search: ${search.trim()}` : ""].filter(Boolean).join(" · "),
       companyName,
       kpis: [
         { label: "Customers", value: String(s.customers || 0) },
@@ -762,6 +867,7 @@ export const ReportCustomerWork = () => {
                 </SelectContent>
               </Select>
             </div>
+            <RuleFilterSlot moduleKey="report-customer-work" fields={CUSTOMER_WORK_FILTER_FIELDS} value={ruleFilter} onChange={setRuleFilter} />
         </WorkPageHeader>
 
         <LoadError error={q.error} what="the Customer Work report" />

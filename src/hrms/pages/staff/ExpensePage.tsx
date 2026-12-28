@@ -69,6 +69,22 @@ import { useAuth } from "@/hrms/contexts/AuthContext";
 import type { Expense, Store } from "@/hrms/types";
 import { format } from "date-fns";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
+
+const EXPENSE_FIELDS: FilterField[] = [
+  { key: "description", label: "Description", type: "text" },
+  { key: "employee", label: "Employee", type: "text", get: (ex: any) => ex.createdBy?.name || "" },
+  { key: "category", label: "Category", type: "text" },
+  { key: "store", label: "Store", type: "text", get: (ex: any) => ex.storeId?.name || "" },
+  { key: "amount", label: "Amount", type: "number" },
+  { key: "date", label: "Date", type: "date" },
+  { key: "paymentMethod", label: "Payment Method", type: "select", options: ["Cash", "Card", "UPI", "Net Banking", "Cheque"].map((s) => ({ value: s, label: s })) },
+  { key: "status", label: "Status", type: "select", options: ["Pending", "Approved", "Paid", "Rejected"].map((s) => ({ value: s, label: s })), get: (ex: any) => ex.status || "Pending" },
+  { key: "p_pending", label: "Pending", type: "preset", test: (ex: any) => (ex.status || "Pending") === "Pending" },
+  { key: "p_no_receipt", label: "No receipt", type: "preset", test: (ex: any) => !ex.receiptUrl },
+  { key: "p_this_month", label: "This month", type: "preset", test: (ex: any) => { const d = ex.date ? new Date(ex.date) : null; const n = new Date(); return !!d && d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth(); } },
+];
 
 // Fallback categories if database is empty
 const DEFAULT_CATEGORIES = [
@@ -91,6 +107,7 @@ export default function ExpensePage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [rf, setRf] = useRuleFilter("hrms-expenses");
   const [dynamicCategories, setDynamicCategories] = useState<ExpenseCategory[]>([]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
@@ -101,7 +118,7 @@ export default function ExpensePage() {
   const isAdmin = hasPermission("manage_expenses");
 
   const filteredExpenses = useMemo(() => {
-    return (expenses || []).filter(ex => {
+    return applyRuleFilter((expenses || []).filter(ex => {
       if (!ex) return false;
       // Permission check: regular employees only see their own vouchers.
       // Compare by email (not just _id): a CRM-bridged login's user._id is the
@@ -123,8 +140,8 @@ export default function ExpensePage() {
       const matchesCategory = categoryFilter === "all" || ex.category === categoryFilter;
 
       return matchesSearch && matchesStatus && matchesCategory;
-    });
-  }, [expenses, searchQuery, statusFilter, categoryFilter, user, isAdmin]);
+    }), rf, EXPENSE_FIELDS);
+  }, [expenses, searchQuery, statusFilter, categoryFilter, user, isAdmin, rf]);
 
   const categoriesToDisplay = useMemo(() => {
     const cats = dynamicCategories || [];
@@ -565,6 +582,9 @@ export default function ExpensePage() {
         >
           <RefreshCw className="h-4 w-4 mr-2" /> {tr("Reset")}
         </Button>
+        <div className="h-12 flex items-center">
+          <RuleFilter moduleKey="hrms-expenses" fields={EXPENSE_FIELDS} value={rf} onChange={setRf} />
+        </div>
       </div>
 
       <div className="glass-deep rounded-3xl border-0 overflow-hidden shadow-sm">

@@ -45,6 +45,20 @@ import { toast } from "sonner";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 import { tr } from "@/lib/i18nText";
 import { usePermissions } from "@/hooks/usePermissions";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
+
+const logStaffName = (log: any) => log.staffid ? `${log.staffid.firstname || ""} ${log.staffid.lastname || ""}`.trim() : "System";
+
+/** "Filter" button fields (checked in the browser on the loaded logs). */
+const LOG_FILTER_FIELDS: FilterField[] = [
+  { key: "description", label: "Description", type: "text" },
+  { key: "date", label: "Date", type: "date" },
+  { key: "staff", label: "Staff", type: "text", get: logStaffName },
+  { key: "p_system", label: "System actions", type: "preset", test: (l) => !l.staffid },
+  { key: "p_staff", label: "Staff actions", type: "preset", test: (l) => !!l.staffid },
+  { key: "p_today", label: "Today", type: "preset", test: (l) => !!l.date && new Date(l.date).toDateString() === new Date().toDateString() },
+];
 
 const LOG_SORT_KEYS = new Set(["description", "date", "staff"]);
 
@@ -66,6 +80,7 @@ const ActivityLogs = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterDate, setFilterDate] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const [ruleFilter, setRuleFilter] = useRuleFilter("activity-logs");
   const queryClient = useQueryClient();
   // Table header arrows (?sort=&dir=): the loaded log list is sorted here.
   const tableSort = useTableSort((k) => LOG_SORT_KEYS.has(k));
@@ -96,7 +111,7 @@ const ActivityLogs = () => {
   });
 
   // Filter logs by search and date
-  const filteredData = logs.filter((log: any) => {
+  const filteredData = applyRuleFilter(logs as any[], ruleFilter, LOG_FILTER_FIELDS).filter((log: any) => {
     // Search description or staff name
     const staffName = log.staffid ? `${log.staffid.firstname || ""} ${log.staffid.lastname || ""}` : "System";
     const matchesSearch = 
@@ -246,6 +261,8 @@ const ActivityLogs = () => {
                     ))}
                   </SelectContent>
                 </Select>
+
+                <RuleFilter moduleKey="activity-logs" fields={LOG_FILTER_FIELDS} value={ruleFilter} onChange={(v) => { setRuleFilter(v); setCurrentPage(1); }} />
 
                 <ExportButton
                   data={sortedData}

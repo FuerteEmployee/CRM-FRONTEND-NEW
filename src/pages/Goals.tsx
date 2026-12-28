@@ -27,13 +27,29 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { usePermissions } from "@/hooks/usePermissions";
-import { formatDate, goalTypeLabel } from "@/lib/goalTypes";
+import { formatDate, goalTypeLabel, GOAL_TYPES } from "@/lib/goalTypes";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 import { Linkify } from "@/components/chat/LinkifiedText";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
 
 const clampProgress = (p: any) => Math.min(100, Math.max(0, Number(p) || 0));
 const staffName = (g: any) => `${g.staff_member?.firstname || ""} ${g.staff_member?.lastname || ""}`.trim();
+
+/** "Filter" button fields (checked in the browser on the loaded goals). */
+const GOAL_FILTER_FIELDS: FilterField[] = [
+  { key: "subject", label: "Subject", type: "text" },
+  { key: "staff", label: "Staff Member", type: "text", get: staffName },
+  { key: "achievement", label: "Achievement", type: "number" },
+  { key: "start_date", label: "Start Date", type: "date" },
+  { key: "end_date", label: "End Date", type: "date" },
+  { key: "goal_type", label: "Goal Type", type: "select", options: GOAL_TYPES.map((t) => ({ value: t.value, label: t.label })) },
+  { key: "progress", label: "Progress (%)", type: "number", get: (g) => clampProgress(g.progress) },
+  { key: "p_achieved", label: "Achieved (100%)", type: "preset", test: (g) => clampProgress(g.progress) >= 100 },
+  { key: "p_active", label: "In progress (not ended)", type: "preset", test: (g) => !g.end_date || new Date(g.end_date).getTime() >= new Date().setHours(0, 0, 0, 0) },
+  { key: "p_missed", label: "Ended, not achieved", type: "preset", test: (g) => !!g.end_date && new Date(g.end_date).getTime() < new Date().setHours(0, 0, 0, 0) && clampProgress(g.progress) < 100 },
+];
 
 const GOAL_SORT_KEYS = new Set(["subject", "staff", "achievement", "start_date", "end_date", "goal_type", "progress"]);
 
@@ -67,6 +83,7 @@ const Goals = () => {
   const [pageSize, setPageSize] = useState("25");
   const [page, setPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
+  const [ruleFilter, setRuleFilter] = useRuleFilter("goals");
   // Table header arrows (?sort=&dir=): every goal is loaded, so the list is sorted here.
   const tableSort = useTableSort((k) => GOAL_SORT_KEYS.has(k));
   useEffect(() => {
@@ -125,7 +142,7 @@ const Goals = () => {
   };
 
   const term = searchTerm.trim().toLowerCase();
-  const filteredData = goals.filter((item: any) =>
+  const filteredData = applyRuleFilter(goals as any[], ruleFilter, GOAL_FILTER_FIELDS).filter((item: any) =>
     !term ||
     item.subject?.toLowerCase().includes(term) ||
     item.goal_type?.toLowerCase().includes(term) ||
@@ -172,6 +189,8 @@ const Goals = () => {
                   ))}
                 </SelectContent>
               </Select>
+
+              <RuleFilter moduleKey="goals" fields={GOAL_FILTER_FIELDS} value={ruleFilter} onChange={(v) => { setRuleFilter(v); setPage(1); }} />
 
               <ExportButton
                 data={sortedData}

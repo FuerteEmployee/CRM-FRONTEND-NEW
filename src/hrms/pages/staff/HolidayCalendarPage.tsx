@@ -37,6 +37,8 @@ import { holidayService, type Holiday, type HolidayInput } from "@/hrms/services
 import { hrmsbranchService, type HRMSBranch } from "@/hrms/services/hrmsbranchService";
 import { usePermission } from "@/hrms/hooks/usePermission";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
 
 const TYPE_OPTIONS: Holiday["type"][] = ["Festival", "National", "Regional", "Company"];
 
@@ -64,6 +66,23 @@ const rangeDays = (h: { date: string; endDate?: string }) => {
   return Math.round(ms / 86400000) + 1;
 };
 
+const HOLIDAY_FILTER_FIELDS: FilterField[] = [
+  { key: "name", label: "Holiday", type: "text" },
+  { key: "date", label: "Date", type: "date" },
+  { key: "endDate", label: "End Date", type: "date" },
+  { key: "days", label: "Days", type: "number", get: (h) => rangeDays(h) },
+  { key: "type", label: "Type", type: "select", options: TYPE_OPTIONS.map((t) => ({ value: t, label: t })) },
+  { key: "appliesTo", label: "Applies To", type: "text", get: (h) => {
+    const names = (h.branchIds || []).map((b: any) => (typeof b === "string" ? null : b.name)).filter(Boolean);
+    return names.length === 0 ? "All branches" : names.join(", ");
+  } },
+  { key: "description", label: "Description", type: "text" },
+  { key: "preset_upcoming", label: "Upcoming", type: "preset", test: (h) => (h.endDate || h.date) >= new Date().toLocaleDateString("en-CA") },
+  { key: "preset_past", label: "Past", type: "preset", test: (h) => (h.endDate || h.date) < new Date().toLocaleDateString("en-CA") },
+  { key: "preset_multi_day", label: "Multi-day", type: "preset", test: (h) => rangeDays(h) > 1 },
+  { key: "preset_all_branches", label: "All branches", type: "preset", test: (h) => !(h.branchIds || []).length },
+];
+
 const HolidayCalendarPage = () => {
   const confirm = useConfirm();
   // View is open to everyone (employees need it on their attendance page);
@@ -72,6 +91,8 @@ const HolidayCalendarPage = () => {
 
   const [year, setYear] = useState(new Date().getFullYear());
   const [holidays, setHolidays] = useState<Holiday[]>([]);
+  const [rf, setRf] = useRuleFilter("hrms-holidays");
+  const visibleHolidays = applyRuleFilter(holidays, rf, HOLIDAY_FILTER_FIELDS);
   const [branches, setBranches] = useState<HRMSBranch[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -251,15 +272,16 @@ const HolidayCalendarPage = () => {
       </div>
 
       <Card className="border border-slate-200 bg-white shadow-sm overflow-hidden [&>.space-y-4>div]:rounded-none [&>.space-y-4>div]:border-0 [&>.space-y-4>div]:shadow-none">
-        <CardHeader className="py-4 border-b border-slate-100">
+        <CardHeader className="py-4 border-b border-slate-100 flex flex-row items-center justify-between gap-2 space-y-0">
           <CardTitle className="text-base font-semibold text-slate-700 flex items-center gap-2">
             <CalendarDays className="h-4 w-4 text-primary" />
             {tr("Holidays in")} {year}
-            <span className="text-xs font-medium text-slate-400">({holidays.length})</span>
+            <span className="text-xs font-medium text-slate-400">({visibleHolidays.length})</span>
           </CardTitle>
+          <RuleFilter moduleKey="hrms-holidays" fields={HOLIDAY_FILTER_FIELDS} value={rf} onChange={setRf} />
         </CardHeader>
         <DataTable
-          data={holidays}
+          data={visibleHolidays}
           isLoading={isLoading}
           emptyMessage={`No holidays declared for ${year} yet`}
           columns={[

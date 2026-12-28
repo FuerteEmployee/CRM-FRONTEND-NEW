@@ -20,6 +20,22 @@ import {
   incentiveRuleService, IncentiveRule, SlabEntry,
 } from "@/hrms/services/incentiveRuleService";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
+
+const INCENTIVE_FIELDS: FilterField[] = [
+  { key: "name", label: "Rule Name", type: "text" },
+  { key: "description", label: "Description", type: "text" },
+  { key: "active", label: "Status", type: "select", options: [{ value: "active", label: "Active" }, { value: "inactive", label: "Inactive" }], get: (r: any) => (r.active ? "active" : "inactive") },
+  { key: "rewardType", label: "Reward Type", type: "select", options: [{ value: "slab", label: "Slab" }, { value: "percentage", label: "Percentage" }, { value: "fixed", label: "Fixed" }] },
+  { key: "rewardValue", label: "Reward Value", type: "number" },
+  { key: "minRevenue", label: "Min Revenue", type: "number", get: (r: any) => r.conditions?.minRevenue },
+  { key: "slabCount", label: "Number of slabs", type: "number", get: (r: any) => (Array.isArray(r.slabs) ? r.slabs.length : 0) },
+  { key: "createdAt", label: "Created", type: "date" },
+  { key: "p_active", label: "Active", type: "preset", test: (r: any) => !!r.active },
+  { key: "p_inactive", label: "Inactive", type: "preset", test: (r: any) => !r.active },
+  { key: "p_slab", label: "Slab-based rules", type: "preset", test: (r: any) => r.rewardType === "slab" },
+];
 
 const DEFAULT_SLABS: SlabEntry[] = [
   { minPct: 0,   maxPct: 80,   type: "percentage", value: 0   },
@@ -61,6 +77,7 @@ const EMPTY_RULE: IncentiveRuleForm = {
 export default function IncentiveSlabsPage() {
   const confirm = useConfirm();
   const [rules, setRules]       = useState<IncentiveRule[]>([]);
+  const [rf, setRf] = useRuleFilter("hrms-incentive-slabs");
   const [loading, setLoading]   = useState(true);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editing, setEditing]   = useState<IncentiveRule | null>(null);
@@ -207,8 +224,9 @@ export default function IncentiveSlabsPage() {
     }
   };
 
-  const activeCount   = rules.filter(r => r.active).length;
-  const inactiveCount = rules.filter(r => !r.active).length;
+  const visibleRules  = applyRuleFilter(rules, rf, INCENTIVE_FIELDS);
+  const activeCount   = visibleRules.filter(r => r.active).length;
+  const inactiveCount = visibleRules.filter(r => !r.active).length;
 
   const columns = [
     {
@@ -300,7 +318,7 @@ export default function IncentiveSlabsPage() {
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4">
         {[
-          { label: "Total Rules", value: rules.length, icon: Layers, color: "gradient-primary" },
+          { label: "Total Rules", value: visibleRules.length, icon: Layers, color: "gradient-primary" },
           { label: "Active",      value: activeCount,  icon: CheckCircle2, color: "gradient-success" },
           { label: "Inactive",    value: inactiveCount, icon: XCircle,    color: "gradient-warning" },
         ].map((s, i) => (
@@ -320,8 +338,11 @@ export default function IncentiveSlabsPage() {
 
       {/* Rules list */}
       <div className="animate-fade-in">
+        <div className="flex justify-end mb-2">
+          <RuleFilter moduleKey="hrms-incentive-slabs" fields={INCENTIVE_FIELDS} value={rf} onChange={setRf} />
+        </div>
         <DataTable
-          data={rules}
+          data={visibleRules}
           columns={columns}
           isLoading={loading}
           emptyMessage="No incentive rules found"

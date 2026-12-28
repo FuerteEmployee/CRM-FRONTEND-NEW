@@ -7,6 +7,23 @@ import { apiClient } from "@/hrms/services/apiClient";
 import { hrmsbranchService } from "@/hrms/services/hrmsbranchService";
 import { cn } from "@/hrms/lib/utils";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
+
+const pfPay = (r: any) => (!r.payrollGenerated ? "not_generated" : r.paymentStatus === "Paid" || r.paymentStatus === "paid" ? "paid" : "due");
+const PF_FIELDS: FilterField[] = [
+  { key: "name", label: "Employee", type: "text" },
+  { key: "employeeCode", label: "Employee Code", type: "text" },
+  { key: "branch", label: "Branch", type: "text" },
+  { key: "pfMode", label: "PF Setting", type: "select", options: [{ value: "fixed_monthly", label: "Fixed monthly" }, { value: "per_day", label: "Per day" }, { value: "none", label: "No PF" }], get: (r: any) => (r.pfApplicable ? r.pfMode : "none") },
+  { key: "payableDays", label: "Payable Days", type: "number" },
+  { key: "grossSalary", label: "Gross", type: "number" },
+  { key: "pfDeducted", label: "PF Deducted", type: "number" },
+  { key: "payroll", label: "Payroll", type: "select", options: [{ value: "paid", label: "Paid" }, { value: "due", label: "Due" }, { value: "not_generated", label: "Not generated" }], get: pfPay },
+  { key: "p_not_generated", label: "Payroll not generated", type: "preset", test: (r: any) => !r.payrollGenerated },
+  { key: "p_due", label: "Payment due", type: "preset", test: (r: any) => pfPay(r) === "due" },
+  { key: "p_inactive", label: "Inactive", type: "preset", test: (r: any) => !r.isActive },
+];
 
 /* PF Records — admin view: every PF employee for a month with their PF setting
  * (Yes/No, Fixed monthly / Per day) and the PF payroll actually deducted.
@@ -78,6 +95,7 @@ function AdminPfView() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
+  const [rf, setRf] = useRuleFilter("hrms-pf-records");
 
   useEffect(() => {
     hrmsbranchService.getAll({ limit: 1000 }).then((r) => setBranches(r.data || []));
@@ -101,10 +119,10 @@ function AdminPfView() {
 
   // Client-side search over the loaded month — name, employee code or branch.
   const q = search.trim().toLowerCase();
-  const visibleRows = q
+  const visibleRows = applyRuleFilter(q
     ? rows.filter((r) => [r.name, r.employeeCode, r.branch].some((v) => String(v || "").toLowerCase().includes(q)))
-    : rows;
-  const visiblePfTotal = q ? visibleRows.reduce((s, r) => s + (r.payrollGenerated ? Number(r.pfDeducted) || 0 : 0), 0) : summary?.totalPfDeducted;
+    : rows, rf, PF_FIELDS);
+  const visiblePfTotal = q || rf ? visibleRows.reduce((s, r) => s + (r.payrollGenerated ? Number(r.pfDeducted) || 0 : 0), 0) : summary?.totalPfDeducted;
 
   const exportCsv = () => {
     const header = ["Employee", "Code", "Branch", "PF Applicable", "PF Mode", "PF Configured (per month)", "Payable Days", "Gross", "PF Deducted", "Payroll Status"];
@@ -144,6 +162,7 @@ function AdminPfView() {
               </button>
             )}
           </div>
+          <RuleFilter moduleKey="hrms-pf-records" fields={PF_FIELDS} value={rf} onChange={setRf} />
           <select value={branchId} onChange={(e) => setBranchId(e.target.value)} className="h-9 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold shadow-sm">
             <option value="">{tr("All Branches")}</option>
             {branches.map((b) => <option key={b._id || b.id} value={b._id || b.id}>{b.name}</option>)}
@@ -221,7 +240,7 @@ function AdminPfView() {
             </tbody>
             <tfoot className="bg-slate-50 border-t border-slate-200">
               <tr>
-                <td colSpan={5} className="px-4 py-2.5 text-right font-semibold text-slate-600">{tr("Total PF deducted")}{q && ` (${visibleRows.length} shown)`}</td>
+                <td colSpan={5} className="px-4 py-2.5 text-right font-semibold text-slate-600">{tr("Total PF deducted")}{(q || rf) && ` (${visibleRows.length} shown)`}</td>
                 <td className="px-4 py-2.5 text-right font-bold text-emerald-700">{inr(visiblePfTotal)}</td>
                 <td />
               </tr>

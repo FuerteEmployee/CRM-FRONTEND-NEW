@@ -42,6 +42,21 @@ import { format } from "date-fns";
 import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, STICKY_ACTION_HEAD, STICKY_ACTION_CELL } from "@/components/ui/table";
 import { useTableSort, sortRows } from "@/lib/tableSort";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
+
+const IMAGE_EXTS = [".jpg", ".jpeg", ".png", ".gif", ".svg", ".webp"];
+const DOC_EXTS = [".pdf", ".doc", ".docx", ".txt"];
+
+/** "Filter" button fields (checked in the browser on the open folder). */
+const MEDIA_FILTER_FIELDS: FilterField[] = [
+  { key: "name", label: "Name", type: "text" },
+  { key: "type", label: "Type", type: "text", get: (i) => (i.isFolder ? "Folder" : (i.extension || "").replace(".", "") || "File") },
+  { key: "size_kb", label: "Size (KB)", type: "number", get: (i) => (i.isFolder ? null : (Number(i.size) || 0) / 1024) },
+  { key: "p_folders", label: "Folders", type: "preset", test: (i) => !!i.isFolder },
+  { key: "p_images", label: "Images", type: "preset", test: (i) => !i.isFolder && IMAGE_EXTS.includes(String(i.extension || "").toLowerCase()) },
+  { key: "p_docs", label: "Documents", type: "preset", test: (i) => !i.isFolder && DOC_EXTS.includes(String(i.extension || "").toLowerCase()) },
+];
 
 const MEDIA_SORT_KEYS = new Set(["name", "size", "type"]);
 
@@ -59,6 +74,7 @@ const Media = () => {
   const [currentPath, setCurrentPath] = useState("");
   const [search, setSearch] = useState("");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [ruleFilter, setRuleFilter] = useRuleFilter("media");
   const queryClient = useQueryClient();
   // Table header arrows (?sort=&dir=) for the list view; the folder is loaded whole.
   const tableSort = useTableSort((k) => MEDIA_SORT_KEYS.has(k));
@@ -101,7 +117,7 @@ const Media = () => {
     if (file) uploadMutation.mutate(file);
   };
 
-  const filteredItems = items.filter((item: any) =>
+  const filteredItems = applyRuleFilter(items as any[], ruleFilter, MEDIA_FILTER_FIELDS).filter((item: any) =>
     item.name.toLowerCase().includes(search.toLowerCase())
   );
 
@@ -207,6 +223,7 @@ const Media = () => {
                 </button>
               )}
             </div>
+            <RuleFilter moduleKey="media" fields={MEDIA_FILTER_FIELDS} value={ruleFilter} onChange={setRuleFilter} className="h-7 text-gray-900" />
           </div>
         </div>
 

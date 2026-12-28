@@ -20,8 +20,28 @@ import {
     MapPin,
 } from "lucide-react";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
 
 const PAGE_LIMIT = 10;
+
+const isMobileUA = (ua?: string) => /android|iphone|ipad|mobile/i.test(ua || "");
+
+// Browser-side: filters only the log rows loaded for the current page.
+const SESSION_FILTER_FIELDS: FilterField[] = [
+    { key: "employee", label: "Employee", type: "text", get: (r) => r.userId?.name || "" },
+    { key: "email", label: "Email", type: "text", get: (r) => r.userId?.email || "" },
+    { key: "action", label: "Action", type: "select", options: [{ value: "login", label: "Login" }, { value: "logout", label: "Logout" }] },
+    { key: "date", label: "Date", type: "date" },
+    { key: "time", label: "Time", type: "text" },
+    { key: "deviceName", label: "Device Name", type: "text" },
+    { key: "deviceId", label: "Device ID", type: "text" },
+    { key: "ipAddress", label: "IP Address", type: "text" },
+    { key: "address", label: "Location", type: "text" },
+    { key: "preset_mobile", label: "Mobile device", type: "preset", test: (r) => isMobileUA(r.userAgent) },
+    { key: "preset_desktop", label: "Desktop / web", type: "preset", test: (r) => !isMobileUA(r.userAgent) },
+    { key: "preset_no_location", label: "No location", type: "preset", test: (r) => !r.address },
+];
 
 interface SessionLog {
     _id: string;
@@ -53,6 +73,8 @@ export default function SessionLogsPage() {
     const [page, setPage]  = useState(1);
     const [pageLimit, setPageLimit] = useState(PAGE_LIMIT);
     const [total, setTotal] = useState(0);
+    const [rf, setRf] = useRuleFilter("hrms-session-logs");
+    const visibleLogs = applyRuleFilter(logs, rf, SESSION_FILTER_FIELDS);
 
     // Debounce search — reset page and wait 400 ms before fetching
     const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -169,6 +191,7 @@ export default function SessionLogsPage() {
                     />
                 </div>
                 <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
+                    <RuleFilter moduleKey="hrms-session-logs" fields={SESSION_FILTER_FIELDS} value={rf} onChange={setRf} />
                     <input
                         type="date"
                         className="h-10 px-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm text-slate-600 focus:outline-none cursor-pointer w-full sm:w-[160px]"
@@ -205,7 +228,7 @@ export default function SessionLogsPage() {
                 </div>
 
                 <DataTable
-                    data={logs}
+                    data={visibleLogs}
                     isLoading={isLoading}
                     pageSize={pageLimit}
                     totalItems={total}

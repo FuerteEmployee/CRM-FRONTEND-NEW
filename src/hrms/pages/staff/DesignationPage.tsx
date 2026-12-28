@@ -56,6 +56,18 @@ import {
   FormMessage,
 } from "@/hrms/components/ui/form";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
+
+const DESIGNATION_FILTER_FIELDS: FilterField[] = [
+  { key: "name", label: "Designation Name", type: "text" },
+  { key: "code", label: "Code", type: "text" },
+  { key: "description", label: "Description", type: "text" },
+  { key: "status", label: "Status", type: "select", options: [{ value: "active", label: "Active" }, { value: "inactive", label: "Inactive" }], get: (d) => (d.isActive ? "active" : "inactive") },
+  { key: "createdAt", label: "Created", type: "date" },
+  { key: "preset_active", label: "Active", type: "preset", test: (d) => !!d.isActive },
+  { key: "preset_inactive", label: "Inactive", type: "preset", test: (d) => !d.isActive },
+];
 
 const designationSchema = z.object({
   name: z.string().min(2, "Designation name must be at least 2 characters"),
@@ -71,6 +83,7 @@ export default function DesignationPage() {
   const confirm = useConfirm();
   const [designations, setDesignations] = useState<any[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
+  const [rf, setRf] = useRuleFilter("hrms-designations");
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [editingDesg, setEditingDesg] = useState<any | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -121,11 +134,11 @@ export default function DesignationPage() {
   };
 
   const filteredDesignations = useMemo(() => {
-    return designations.filter((d) =>
+    return applyRuleFilter(designations.filter((d) =>
       d.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       d.code.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-  }, [designations, searchQuery]);
+    ), rf, DESIGNATION_FILTER_FIELDS);
+  }, [designations, searchQuery, rf]);
 
   const handleDelete = async (id: string) => {
     const ok = await confirm({ title: "Delete Designation", description: "This designation will be permanently deleted. This action cannot be undone.", variant: "danger" });
@@ -292,6 +305,8 @@ export default function DesignationPage() {
               </p>
             </div>
           </div>
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+          <RuleFilter moduleKey="hrms-designations" fields={DESIGNATION_FILTER_FIELDS} value={rf} onChange={setRf} />
           <div className="relative w-full sm:w-64">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/60" />
             <Input
@@ -300,6 +315,7 @@ export default function DesignationPage() {
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9 h-11 rounded-xl border-gray-200 bg-white"
             />
+          </div>
           </div>
         </div>
 

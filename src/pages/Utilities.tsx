@@ -34,7 +34,7 @@ import { tr } from "@/lib/i18nText";
 
 const Utilities = () => {
   const { data: announcements = [], isLoading: isLoadingAnnouncements } =
-    useQuery({
+    useQuery<any[]>({
       queryKey: ["announcements"],
       queryFn: utilityService.getAnnouncements,
     });

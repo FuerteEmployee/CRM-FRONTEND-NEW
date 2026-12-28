@@ -54,6 +54,24 @@ import { userApi } from "@/hrms/services/api";
 import { User } from "@/hrms/types";
 import { apiClient } from "@/hrms/services/apiClient";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
+
+const achievedPct = (t: any) => (t.revenueTarget > 0 ? ((t.revenueAchieved || 0) / t.revenueTarget) * 100 : 0);
+const TARGET_FIELDS: FilterField[] = [
+  { key: "name", label: "Salesperson", type: "text" },
+  { key: "employeeIdCode", label: "Salesperson Code", type: "text" },
+  { key: "revenueTarget", label: "Revenue Target", type: "number" },
+  { key: "revenueAchieved", label: "Revenue Achieved", type: "number" },
+  { key: "achievedPct", label: "Achievement %", type: "number", get: achievedPct },
+  { key: "marginTarget", label: "Margin Target %", type: "number" },
+  { key: "actualMargin", label: "Actual Margin %", type: "number" },
+  { key: "incentive", label: "Incentive Slab", type: "text" },
+  { key: "incentiveAmount", label: "Earned Incentive", type: "number" },
+  { key: "p_achieved", label: "Goal achieved", type: "preset", test: (t: any) => achievedPct(t) >= 100 },
+  { key: "p_behind", label: "Below 50% of target", type: "preset", test: (t: any) => achievedPct(t) < 50 },
+  { key: "p_margin_short", label: "Margin below target", type: "preset", test: (t: any) => (t.actualMargin || 0) < (t.marginTarget || 0) },
+];
 
 const TargetsManagementPage = () => {
   const navigate = useNavigate();
@@ -63,6 +81,7 @@ const TargetsManagementPage = () => {
 
   // State
   const [targets, setTargets] = useState<TargetProfile[]>([]);
+  const [rf, setRf] = useRuleFilter("hrms-targets");
   const [usersList, setUsersList] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -328,7 +347,8 @@ const TargetsManagementPage = () => {
     }
   };
 
-  const totalPayout = targets.reduce((sum, t) => sum + (t.incentiveAmount || 0), 0);
+  const visibleTargets = applyRuleFilter(targets, rf, TARGET_FIELDS);
+  const totalPayout = visibleTargets.reduce((sum, t) => sum + (t.incentiveAmount || 0), 0);
 
   const months = [
     { value: 1, label: "January" },
@@ -364,6 +384,8 @@ const TargetsManagementPage = () => {
                   {tr("Staff Targets")}
                 </CardTitle>
               </div>
+              <div className="flex items-center gap-2">
+              <RuleFilter moduleKey="hrms-targets" fields={TARGET_FIELDS} value={rf} onChange={setRf} />
               <Button
                 onClick={handleNewTarget}
                 size="sm"
@@ -371,6 +393,7 @@ const TargetsManagementPage = () => {
               >
                 <Plus className="h-3.5 w-3.5 mr-1" /> {tr("Set New Target")}
               </Button>
+              </div>
             </div>
           </CardHeader>
           {loading ? (
@@ -416,7 +439,7 @@ const TargetsManagementPage = () => {
               </div>
           ) : (
               <DataTable
-                data={targets}
+                data={visibleTargets}
                 columns={[
                   {
                     header: "Salesperson",
@@ -582,7 +605,7 @@ const TargetsManagementPage = () => {
                   <SelectContent className="rounded-xl border-slate-200">
                     {usersList.map((u) => (
                       <SelectItem key={u.id} value={u.id} className="font-semibold text-xs text-slate-700">
-                        {u.name} ({(u.role && typeof u.role === "object" ? u.role.label : u.role) || "Staff"})
+                        {u.name} ({(typeof u.role === "object" ? u.role?.label : u.role) || "Staff"})
                       </SelectItem>
                     ))}
                   </SelectContent>

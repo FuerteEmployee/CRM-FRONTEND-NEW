@@ -28,6 +28,23 @@ import { toast } from "@/hrms/components/ui/use-toast";
 import { useConfirm } from "@/hrms/contexts/ConfirmContext";
 import { cn } from "@/hrms/lib/utils";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
+
+const SETTLEMENT_FIELDS: FilterField[] = [
+  { key: "employee", label: "Employee", type: "text", get: (s: any) => (s.employeeId && typeof s.employeeId === "object" ? s.employeeId.name || "" : "") },
+  { key: "company", label: "Company", type: "text", get: (s: any) => (s.managingCompanyId && typeof s.managingCompanyId === "object" ? s.managingCompanyId.name || "" : "") },
+  { key: "decidedSalary", label: "Decided Salary", type: "number" },
+  { key: "computedActualSalary", label: "Est. Actual", type: "number" },
+  { key: "brandSlipAmount", label: "Brand Slip", type: "number" },
+  { key: "settlementAmount", label: "Settlement Amount", type: "number" },
+  { key: "direction", label: "Direction", type: "select", options: [{ value: "employee_to_ge", label: "Employee → Company" }, { value: "ge_to_employee", label: "Company → Employee" }, { value: "none", label: "None" }] },
+  { key: "status", label: "Status", type: "select", options: [{ value: "pending_slip", label: "Pending Slip" }, { value: "pending_settlement", label: "Pending Settlement" }, { value: "settled", label: "Settled" }] },
+  { key: "settledAt", label: "Settled On", type: "date" },
+  { key: "p_unsettled", label: "Not settled", type: "preset", test: (s: any) => s.status !== "settled" },
+  { key: "p_no_slip", label: "Brand slip missing", type: "preset", test: (s: any) => !s.brandSlipAmount },
+  { key: "p_no_target", label: "No target set", type: "preset", test: (s: any) => !!s.flags?.noTargetSet },
+];
 
 // managingCompanyId / employeeId come back populated (objects) from list/history reads
 const companyName = (val: string | { _id: string; name: string } | undefined) =>
@@ -36,6 +53,8 @@ const companyName = (val: string | { _id: string; name: string } | undefined) =>
 const SalarySettlementLedgerPage = () => {
   const confirm = useConfirm();
   const [settlements, setSettlements] = useState<SalarySettlementRecord[]>([]);
+  const [rf, setRf] = useRuleFilter("hrms-salary-settlements");
+  const visibleSettlements = useMemo(() => applyRuleFilter(settlements, rf, SETTLEMENT_FIELDS), [settlements, rf]);
   const [companies, setCompanies] = useState<ManagingCompany[]>([]);
   const [employees, setEmployees] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -108,7 +127,7 @@ const SalarySettlementLedgerPage = () => {
     let totalEmployeeToGE = 0;
     let totalGEToEmployee = 0;
 
-    settlements.forEach((s) => {
+    visibleSettlements.forEach((s) => {
       const amount = s.settlementAmount || 0;
       if (s.direction === "employee_to_ge") {
         totalEmployeeToGE += amount;
@@ -122,7 +141,7 @@ const SalarySettlementLedgerPage = () => {
       totalGEToEmployee,
       net: totalEmployeeToGE - totalGEToEmployee,
     };
-  }, [settlements]);
+  }, [visibleSettlements]);
 
   // Closing "Add to Settlement" without calculating clears the picked employee
   const closeAddDialog = () => {
@@ -228,13 +247,13 @@ const SalarySettlementLedgerPage = () => {
   };
 
   const handleExportExcel = () => {
-    if (!settlements.length) {
+    if (!visibleSettlements.length) {
       toast({ title: tr("Error"), description: tr("No data to export"), variant: "destructive" });
       return;
     }
 
     try {
-      const sheetData = settlements.map((s, idx) => ({
+      const sheetData = visibleSettlements.map((s, idx) => ({
         "S.No": idx + 1,
         Employee: employeeName(s),
         Company: companyName(s.managingCompanyId),
@@ -412,7 +431,10 @@ const SalarySettlementLedgerPage = () => {
       {/* Table */}
       <TableContainer>
         <CardHeader className="py-4 border-b">
-          <CardTitle className="text-base">{tr("Settlements (")}{settlements.length})</CardTitle>
+          <div className="flex items-center justify-between gap-2">
+            <CardTitle className="text-base">{tr("Settlements (")}{visibleSettlements.length})</CardTitle>
+            <RuleFilter moduleKey="hrms-salary-settlements" fields={SETTLEMENT_FIELDS} value={rf} onChange={setRf} />
+          </div>
         </CardHeader>
         <div>
           {isLoading ? (
@@ -437,12 +459,12 @@ const SalarySettlementLedgerPage = () => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {settlements.length === 0 && (
+                {visibleSettlements.length === 0 && (
                   <TableEmpty colSpan={9}>
                     {tr("No settlements found. Click \"Add to Settlement\" to calculate one for an employee.")}
                   </TableEmpty>
                 )}
-                {settlements.map((s) => {
+                {visibleSettlements.map((s) => {
                   const isSettled = s.status === "settled";
                   const recordId = s._id || s.id || "";
                   return (

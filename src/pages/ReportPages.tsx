@@ -36,10 +36,162 @@ import { formatHours } from "@/lib/duration";
 import { exportReport, type ExportKind, type ReportExportInput } from "@/lib/reportExport";
 import { REPORT_RULES, reportAllowed, viewLevel } from "@/lib/reportAccess";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField, type FilterState } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
 
 // ════════════════════════════════════════════════════════════════════════════
 // Shared helpers
 // ════════════════════════════════════════════════════════════════════════════
+
+// "Filter" button (browser-side, on the rows already loaded) — preset helpers.
+const lc = (v: any) => String(v ?? "").toLowerCase();
+const startOfToday = () => new Date(new Date().setHours(0, 0, 0, 0));
+const isPastDate = (v: any) => !!v && !isNaN(new Date(v).getTime()) && new Date(v) < startOfToday();
+const inThisMonth = (v: any) => {
+  if (!v) return false;
+  const d = new Date(v), n = new Date();
+  return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth();
+};
+const thisMonthPreset = (key: string): FilterField => ({ key: "p_this_month", label: "This month", type: "preset", test: (r) => inThisMonth(r[key]) });
+const ruleActive = (s: FilterState | null) => !!s && s.rules.length > 0;
+
+// One field list per Sales sub-report (keys = the row fields the server sends).
+const SALES_FILTER_FIELDS: Record<string, FilterField[]> = {
+  invoices: [
+    { key: "number", label: "Invoice #", type: "text" },
+    { key: "clientName", label: "Customer", type: "text" },
+    { key: "date", label: "Date", type: "date" },
+    { key: "duedate", label: "Due Date", type: "date" },
+    { key: "total_tax", label: "Tax", type: "number" },
+    { key: "total", label: "Amount", type: "number" },
+    { key: "status", label: "Status", type: "text" },
+    { key: "p_unpaid", label: "Not paid", type: "preset", test: (r) => lc(r.status) !== "paid" },
+    { key: "p_overdue", label: "Overdue (due date passed, not paid)", type: "preset", test: (r) => lc(r.status) !== "paid" && isPastDate(r.duedate) },
+    thisMonthPreset("date"),
+  ],
+  items: [
+    { key: "name", label: "Item", type: "text" },
+    { key: "qtySold", label: "Quantity Sold", type: "number" },
+    { key: "avgPrice", label: "Average Price", type: "number" },
+    { key: "totalRevenue", label: "Total Revenue", type: "number" },
+    { key: "p_10plus", label: "Sold 10 or more", type: "preset", test: (r) => num(r.qtySold) >= 10 },
+    { key: "p_one", label: "Sold only once", type: "preset", test: (r) => num(r.qtySold) <= 1 },
+  ],
+  payments: [
+    { key: "date", label: "Date", type: "date" },
+    { key: "invoiceNumber", label: "Invoice #", type: "text" },
+    { key: "clientName", label: "Customer", type: "text" },
+    { key: "paymentMode", label: "Payment Mode", type: "text" },
+    { key: "transactionId", label: "Transaction ID", type: "text" },
+    { key: "amount", label: "Amount", type: "number" },
+    { key: "p_no_txn", label: "No transaction ID", type: "preset", test: (r) => !r.transactionId },
+    thisMonthPreset("date"),
+  ],
+  credit_notes: [
+    { key: "number", label: "Credit Note #", type: "text" },
+    { key: "clientName", label: "Customer", type: "text" },
+    { key: "date", label: "Date", type: "date" },
+    { key: "total", label: "Amount", type: "number" },
+    { key: "status", label: "Status", type: "text" },
+    { key: "p_open", label: "Open", type: "preset", test: (r) => lc(r.status).includes("open") },
+    thisMonthPreset("date"),
+  ],
+  proposals: [
+    { key: "number", label: "Proposal #", type: "text" },
+    { key: "subject", label: "Subject", type: "text" },
+    { key: "clientName", label: "To", type: "text" },
+    { key: "date", label: "Date", type: "date" },
+    { key: "openTill", label: "Open Till", type: "date" },
+    { key: "total", label: "Amount", type: "number" },
+    { key: "status", label: "Status", type: "text" },
+    { key: "p_accepted", label: "Accepted", type: "preset", test: (r) => lc(r.status).includes("accept") },
+    { key: "p_expired", label: "Open till passed", type: "preset", test: (r) => isPastDate(r.openTill) },
+    thisMonthPreset("date"),
+  ],
+  estimates: [
+    { key: "number", label: "Estimate #", type: "text" },
+    { key: "clientName", label: "Customer", type: "text" },
+    { key: "reference", label: "Reference", type: "text" },
+    { key: "date", label: "Date", type: "date" },
+    { key: "expiryDate", label: "Expiry Date", type: "date" },
+    { key: "total", label: "Amount", type: "number" },
+    { key: "status", label: "Status", type: "text" },
+    { key: "p_accepted", label: "Accepted", type: "preset", test: (r) => lc(r.status).includes("accept") },
+    { key: "p_expired", label: "Expired (expiry date passed)", type: "preset", test: (r) => isPastDate(r.expiryDate) },
+    thisMonthPreset("date"),
+  ],
+  customers: [
+    { key: "clientName", label: "Customer", type: "text" },
+    { key: "invoices", label: "Invoices", type: "number" },
+    { key: "totalInvoiced", label: "Total Invoiced", type: "number" },
+    { key: "totalPaid", label: "Total Received", type: "number" },
+    { key: "balance", label: "Outstanding", type: "number" },
+    { key: "p_outstanding", label: "Has outstanding", type: "preset", test: (r) => num(r.balance) > 0 },
+    { key: "p_cleared", label: "Fully paid", type: "preset", test: (r) => num(r.totalInvoiced) > 0 && num(r.balance) <= 0 },
+  ],
+};
+
+const EXPENSE_FILTER_FIELDS: FilterField[] = [
+  { key: "date", label: "Date", type: "date" },
+  { key: "name", label: "Name", type: "text" },
+  { key: "category", label: "Category", type: "text" },
+  { key: "customer", label: "Customer", type: "text" },
+  { key: "project", label: "Project", type: "text" },
+  { key: "paymentmode", label: "Payment Mode", type: "text" },
+  { key: "reference_no", label: "Ref No.", type: "text" },
+  { key: "amount", label: "Amount", type: "number" },
+  { key: "p_billable", label: "Billable", type: "preset", test: (e) => !!e.billable },
+  { key: "p_not_billable", label: "Not billable", type: "preset", test: (e) => !e.billable },
+  { key: "p_not_invoiced", label: "Billable, not invoiced", type: "preset", test: (e) => !!e.billable && !e.invoiced },
+];
+
+const EVI_FILTER_FIELDS: FilterField[] = [
+  { key: "month", label: "Month / Day", type: "text" },
+  { key: "invoiced", label: "Invoiced", type: "number" },
+  { key: "income", label: "Income (Received)", type: "number" },
+  { key: "expenses", label: "Expenses", type: "number" },
+  { key: "profit", label: "Profit / Loss", type: "number" },
+  { key: "p_loss", label: "Loss", type: "preset", test: (m) => num(m.profit) < 0 },
+  { key: "p_profit", label: "Profit", type: "preset", test: (m) => num(m.profit) > 0 },
+  { key: "p_activity", label: "Has income or expenses", type: "preset", test: (m) => num(m.income) !== 0 || num(m.expenses) !== 0 },
+];
+
+const TIMESHEET_FILTER_FIELDS: FilterField[] = [
+  { key: "date", label: "Date", type: "date" },
+  { key: "staff", label: "Staff", type: "text" },
+  { key: "task", label: "Task", type: "text" },
+  { key: "project", label: "Project", type: "text" },
+  { key: "hours", label: "Time (hours)", type: "number" },
+  { key: "p_billable", label: "Billable", type: "preset", test: (e) => !!e.billable },
+  { key: "p_not_billable", label: "Not billable", type: "preset", test: (e) => !e.billable },
+  { key: "p_timer", label: "From timer (has start time)", type: "preset", test: (e) => !!e.start },
+];
+
+const KB_REPORT_FILTER_FIELDS: FilterField[] = [
+  { key: "title", label: "Title", type: "text" },
+  { key: "group", label: "Group", type: "text" },
+  { key: "created", label: "Created", type: "date" },
+  { key: "updated", label: "Last Updated", type: "date" },
+  { key: "p_published", label: "Published", type: "preset", test: (a) => !!a.published },
+  { key: "p_draft", label: "Draft / Inactive", type: "preset", test: (a) => !a.published },
+  { key: "p_staff_only", label: "Staff only", type: "preset", test: (a) => !!a.staffOnly },
+];
+
+const PURCHASE_FILTER_FIELDS: FilterField[] = [
+  { key: "bill_no", label: "Bill No", type: "text" },
+  { key: "supplier_name", label: "Supplier", type: "text" },
+  { key: "bill_date", label: "Bill Date", type: "date" },
+  { key: "due_date", label: "Due Date", type: "date" },
+  { key: "quantity", label: "Qty", type: "number" },
+  { key: "rate", label: "Rate", type: "number" },
+  { key: "amount", label: "Amount", type: "number" },
+  { key: "gst_rate", label: "GST %", type: "number" },
+  { key: "total", label: "Total", type: "number" },
+  { key: "payment_status", label: "Status", type: "text" },
+  { key: "p_unpaid", label: "Not paid", type: "preset", test: (p) => lc(p.payment_status) !== "paid" },
+  { key: "p_overdue", label: "Overdue (due date passed, not paid)", type: "preset", test: (p) => lc(p.payment_status) !== "paid" && isPastDate(p.due_date) },
+  thisMonthPreset("bill_date"),
+];
 
 const COLORS = ["#1e3a5f", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#06b6d4", "#ec4899", "#84cc16", "#64748b", "#f97316"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -385,6 +537,16 @@ export const ReportSales = () => {
   const [view, setView] = useState<"tables" | "charts">("tables");
   const [sub, setSub] = useState<SalesSub>("invoices");
   const [search, setSearch] = useState("");
+  // One saved "Filter" per sub-report (each has its own columns).
+  const salesFilters: Record<SalesSub, ReturnType<typeof useRuleFilter>> = {
+    invoices: useRuleFilter("report-sales-invoices"),
+    items: useRuleFilter("report-sales-items"),
+    payments: useRuleFilter("report-sales-payments"),
+    credit_notes: useRuleFilter("report-sales-credit-notes"),
+    proposals: useRuleFilter("report-sales-proposals"),
+    estimates: useRuleFilter("report-sales-estimates"),
+    customers: useRuleFilter("report-sales-customers"),
+  };
   const companyName = useCompanyName();
 
   const { data: currenciesList = [] } = useQuery({ queryKey: ["currencies"], queryFn: () => financeService.getCurrencies() });
@@ -423,7 +585,7 @@ export const ReportSales = () => {
   // Table definition per sub-report: used for the screen AND the export.
   const tableFor = (id: SalesSub) => {
     // Search (number, customer, status …) narrows the table and its totals.
-    const r = rows[id].filter((x) => matchesSearch(x, search));
+    const r = applyRuleFilter(rows[id], salesFilters[id][0], SALES_FILTER_FIELDS[id]).filter((x) => matchesSearch(x, search));
     switch (id) {
       case "invoices": return { headers: ["Invoice #", "Customer", "Date", "Due Date", "Tax", "Amount", "Status"], rows: r.map((x) => [x.number, x.clientName, fmtDate(x.date), fmtDate(x.duedate), money(x.total_tax), money(x.total), titleCase(x.status)]), footer: ["Total", `${r.length} invoices`, "", "", money(sum(r, "total_tax")), money(sum(r, "total")), ""], status: 6 };
       case "items": return { headers: ["Item", "Quantity Sold", "Average Price", "Total Revenue"], rows: r.map((x) => [x.name, x.qtySold, money(x.avgPrice), money(x.totalRevenue)]), footer: ["Total", sum(r, "qtySold"), "", money(sum(r, "totalRevenue"))] };
@@ -513,7 +675,10 @@ export const ReportSales = () => {
               ))}
             </Card>
             <Card className="rounded-2xl overflow-hidden">
-              <CardHeader className="border-b py-3 px-5"><CardTitle className="text-sm font-bold">{SALES_SUBREPORTS.find((x) => x.id === activeSub)?.label}</CardTitle></CardHeader>
+              <CardHeader className="border-b py-3 px-5 flex flex-row items-center justify-between gap-2 space-y-0">
+                <CardTitle className="text-sm font-bold">{SALES_SUBREPORTS.find((x) => x.id === activeSub)?.label}</CardTitle>
+                <RuleFilter key={activeSub} moduleKey={`report-sales-${activeSub.replace("_", "-")}`} fields={SALES_FILTER_FIELDS[activeSub]} value={salesFilters[activeSub][0]} onChange={salesFilters[activeSub][1]} />
+              </CardHeader>
               <div className="overflow-x-auto">
                 <Table>
                   <TableHeader><TableRow>{t.headers.map((h) => <TableHead key={h}>{h}</TableHead>)}</TableRow></TableHeader>
@@ -591,8 +756,9 @@ export const ReportExpenses = () => {
   const yearTotal = num(data.overallTotalYear);
   const expenses: any[] = data.expenses || [];
   const [search, setSearch] = useState("");
-  // Search narrows the Expense Details table (category / month totals stay for the whole year).
-  const shownExpenses = expenses.filter((e) => matchesSearch(e, search));
+  const [expenseFilter, setExpenseFilter] = useRuleFilter("report-expenses");
+  // Search / Filter narrow the Expense Details table (category / month totals stay for the whole year).
+  const shownExpenses = applyRuleFilter(expenses, expenseFilter, EXPENSE_FILTER_FIELDS).filter((e) => matchesSearch(e, search));
   const years: number[] = data.years || [new Date().getFullYear()];
   const charts = data.charts || { billableByCategory: [], nonBillableByCategory: [] };
   const billableTotal = expenses.filter((e) => e.billable).reduce((a, e) => a + num(e.amount), 0);
@@ -606,7 +772,7 @@ export const ReportExpenses = () => {
   const details = {
     headers: ["Date", "Name", "Category", "Customer", "Project", "Payment Mode", "Ref No.", "Billable", "Amount"],
     rows: shownExpenses.map((e) => [fmtDate(e.date), e.name || "-", e.category, e.customer || "-", e.project || "-", e.paymentmode || "-", e.reference_no || "-", e.billable ? (e.invoiced ? "Yes (invoiced)" : "Yes") : "No", money(e.amount)]),
-    footer: ["Total", `${shownExpenses.length} expenses`, "", "", "", "", "", "", money(search.trim() ? shownExpenses.reduce((a, e) => a + num(e.amount), 0) : yearTotal)],
+    footer: ["Total", `${shownExpenses.length} expenses`, "", "", "", "", "", "", money(search.trim() || ruleActive(expenseFilter) ? shownExpenses.reduce((a, e) => a + num(e.amount), 0) : yearTotal)],
   };
 
   const onExport = (kind: ExportKind) =>
@@ -701,7 +867,10 @@ export const ReportExpenses = () => {
 
             {showDetails && (
               <Card className="rounded-2xl overflow-hidden">
-                <CardHeader className="border-b py-3 px-5"><CardTitle className="text-sm font-bold">{tr("Expense Details (")}{shownExpenses.length}{search.trim() ? ` of ${expenses.length}` : ""})</CardTitle></CardHeader>
+                <CardHeader className="border-b py-3 px-5 flex flex-row items-center justify-between gap-2 space-y-0">
+                  <CardTitle className="text-sm font-bold">{tr("Expense Details (")}{shownExpenses.length}{search.trim() || ruleActive(expenseFilter) ? ` of ${expenses.length}` : ""})</CardTitle>
+                  <RuleFilter moduleKey="report-expenses" fields={EXPENSE_FILTER_FIELDS} value={expenseFilter} onChange={setExpenseFilter} />
+                </CardHeader>
                 <div className="overflow-x-auto">
                   <Table>
                     <TableHeader><TableRow>{details.headers.map((h) => <TableHead key={h}>{h}</TableHead>)}</TableRow></TableHeader>
@@ -744,6 +913,10 @@ export const ReportExpensesVsIncome = () => {
   const rowLabel = (m: any) => (yearMode ? `${m.month} ${year}` : m.month);
   const periodText = yearMode ? `Year: ${year}` : `Period: ${periodLabel(period, from, to)}`;
   const months: any[] = data.months || [];
+  const [eviFilter, setEviFilter] = useRuleFilter("report-expenses-vs-income");
+  // "Filter" narrows the table rows (the chart keeps every month); its Total row then adds the shown rows.
+  const shownMonths = applyRuleFilter(months, eviFilter, EVI_FILTER_FIELDS);
+  const filteredTotal = (k: string) => shownMonths.reduce((a, m) => a + num(m[k]), 0);
   const totals = data.totals || {};
   const years: number[] = data.years || [new Date().getFullYear()];
   const hasData = months.some((m) => m.income || m.expenses);
@@ -753,8 +926,10 @@ export const ReportExpensesVsIncome = () => {
 
   const table = {
     headers: pick(["Month", "Invoiced", "Income (Received)", "Expenses", "Profit / Loss"]),
-    rows: months.map((m) => pick([rowLabel(m), money(m.invoiced), money(m.income), money(m.expenses), money(m.profit)])),
-    footer: pick(["Total", money(totals.invoiced), money(totals.income), money(totals.expenses), money(totals.profit)]),
+    rows: shownMonths.map((m) => pick([rowLabel(m), money(m.invoiced), money(m.income), money(m.expenses), money(m.profit)])),
+    footer: ruleActive(eviFilter)
+      ? pick(["Total", money(filteredTotal("invoiced")), money(filteredTotal("income")), money(filteredTotal("expenses")), money(filteredTotal("profit"))])
+      : pick(["Total", money(totals.invoiced), money(totals.income), money(totals.expenses), money(totals.profit)]),
   };
 
   const onExport = (kind: ExportKind) =>
@@ -816,11 +991,14 @@ export const ReportExpensesVsIncome = () => {
                 <Line type="monotone" dataKey="profit" name="Profit / Loss" stroke="#1e3a5f" strokeWidth={2} dot={{ r: 3 }} />
               </ComposedChart>
             </ChartCard>
+            <div className="flex justify-end">
+              <RuleFilter moduleKey="report-expenses-vs-income" fields={EVI_FILTER_FIELDS} value={eviFilter} onChange={setEviFilter} />
+            </div>
             <Card className="rounded-2xl overflow-hidden">
               <Table>
                 <TableHeader><TableRow>{table.headers.map((h, i) => <TableHead key={h} className={i ? "text-right" : ""}>{h}</TableHead>)}</TableRow></TableHeader>
                 <TableBody>
-                  {months.map((m, i) => (
+                  {shownMonths.map((m, i) => (
                     <TableRow key={i}>
                       <TableCell className="font-medium">{rowLabel(m)}</TableCell>
                       {showInv && <TableCell className="text-right text-muted-foreground">{money(m.invoiced)}</TableCell>}
@@ -854,6 +1032,7 @@ export const ReportLeads = () => {
   const [staffId, setStaffId] = useState("all");
   const [sourceId, setSourceId] = useState("all");
   const [search, setSearch] = useState("");
+  const [leadFilter, setLeadFilter] = useRuleFilter("report-leads");
   const companyName = useCompanyName();
   const { permissions, isAdmin: isAdminUser, user: me } = usePermissions();
   const leadsLevel = viewLevel(permissions, isAdminUser || !!me?.is_superadmin || me?.admin === true, "Leads");
@@ -873,8 +1052,24 @@ export const ReportLeads = () => {
   const staffName = (id: string) => personName(staff.find((s: any) => String(s._id) === id)) || "Unknown";
   const leadDate = (l: any) => l.dateadded || l.createdAt;
 
+  // "Filter" button: narrows the leads every box, chart and table here counts.
+  const leadFilterFields: FilterField[] = [
+    { key: "name", label: "Name", type: "text" },
+    { key: "company", label: "Company", type: "text" },
+    { key: "email", label: "Email", type: "text" },
+    { key: "phonenumber", label: "Phone", type: "text" },
+    { key: "city", label: "City", type: "text" },
+    { key: "status", label: "Status", type: "select", options: statuses.map((s: any) => ({ value: String(s.name), label: String(s.name) })), get: statusName },
+    { key: "source", label: "Source", type: "select", options: sources.map((s: any) => ({ value: String(s.name), label: String(s.name) })), get: sourceName },
+    { key: "assigned", label: "Assigned", type: "text", get: (l) => (idOf(l.assigned) ? staffName(idOf(l.assigned)) : "") },
+    { key: "dateadded", label: "Date Added", type: "date", get: leadDate },
+    { key: "p_converted", label: "Converted", type: "preset", test: isConverted },
+    { key: "p_lost", label: "Lost", type: "preset", test: (l) => !!l.lost },
+    { key: "p_junk", label: "Junk", type: "preset", test: (l) => !!l.junk },
+  ];
+
   const range = periodRange(period, from, to);
-  const filtered = leads.filter((l) =>
+  const filtered = applyRuleFilter(leads, leadFilter, leadFilterFields).filter((l) =>
     inRange(leadDate(l), range) &&
     (staffId === "all" || idOf(l.assigned) === staffId || idOf(l.addedfrom) === staffId) &&
     (sourceId === "all" || idOf(l.source) === sourceId) &&
@@ -898,7 +1093,7 @@ export const ReportLeads = () => {
     });
     return [...map.values()].map((r) => ({ ...r, rate: rate(r.converted, r.created) }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filtered.length, period, from, to, staffId, sourceId, search, leadsQ.dataUpdatedAt]);
+  }, [filtered.length, period, from, to, staffId, sourceId, search, leadFilter, leadsQ.dataUpdatedAt]);
 
   const group = (keyFn: (l: any) => string) => {
     const m = new Map<string, { name: string; created: number; converted: number; lost: number }>();
@@ -981,6 +1176,7 @@ export const ReportLeads = () => {
             <FilterLabel>{tr("Search")}</FilterLabel>
             <SearchBox value={search} onChange={setSearch} placeholder={tr("Name, company, email, phone")} />
           </div>
+          <RuleFilter moduleKey="report-leads" fields={leadFilterFields} value={leadFilter} onChange={setLeadFilter} />
           <ExportMenu onExport={onExport} disabled={leadsQ.isLoading} />
         </ReportHeader>
 
@@ -1092,6 +1288,7 @@ export const ReportTimesheets = () => {
   const [projectKey, setProjectKey] = useState("all");
   const [search, setSearch] = useState("");
   const [billable, setBillable] = useState("all");
+  const [timeFilter, setTimeFilter] = useRuleFilter("report-timesheets");
   const { user } = usePermissions();
   const companyName = useCompanyName();
 
@@ -1133,7 +1330,7 @@ export const ReportTimesheets = () => {
 
   const range = periodRange(period, from, to);
   const base = mode === "mine" ? entries.filter((e) => e.mine) : entries;
-  const filtered = base
+  const filtered = applyRuleFilter(base, timeFilter, TIMESHEET_FILTER_FIELDS)
     .filter((e) => inRange(e.date, range))
     .filter((e) => mode === "mine" || staffKey === "all" || e.staffKey === staffKey)
     .filter((e) => projectKey === "all" || e.projectKey === projectKey)
@@ -1255,6 +1452,7 @@ export const ReportTimesheets = () => {
               {mode === "overview" ? "My Timesheets" : "All Staff Overview"}
             </Button>
           )}
+          <RuleFilter moduleKey="report-timesheets" fields={TIMESHEET_FILTER_FIELDS} value={timeFilter} onChange={setTimeFilter} />
           <ExportMenu onExport={onExport} disabled={entriesQ.isLoading} />
         </ReportHeader>
 
@@ -1341,6 +1539,7 @@ export const ReportKBArticles = () => {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [search, setSearch] = useState("");
+  const [kbFilter, setKbFilter] = useRuleFilter("report-kb-articles");
   const companyName = useCompanyName();
 
   const { data: groupsRaw } = useQuery({ queryKey: ["kb-groups"], queryFn: supportService.getKBGroups });
@@ -1358,7 +1557,7 @@ export const ReportKBArticles = () => {
     updated: a.updatedAt,
   }));
   const range = periodRange(period, from, to);
-  const filtered = articles.filter((a) =>
+  const filtered = applyRuleFilter(articles, kbFilter, KB_REPORT_FILTER_FIELDS).filter((a) =>
     (groupId === "all" || a.groupId === groupId) &&
     (status === "all" || (status === "published" ? a.published : !a.published)) &&
     inRange(a.created, range) &&
@@ -1432,6 +1631,7 @@ export const ReportKBArticles = () => {
             <FilterLabel>{tr("Search")}</FilterLabel>
             <div className="relative"><Search className="h-3.5 w-3.5 absolute left-2.5 top-2.5 text-muted-foreground" /><Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tr("Article title")} className="h-9 w-[170px] pl-8 text-xs rounded-lg" /></div>
           </div>
+          <RuleFilter moduleKey="report-kb-articles" fields={KB_REPORT_FILTER_FIELDS} value={kbFilter} onChange={setKbFilter} />
           <ExportMenu onExport={onExport} disabled={articlesQ.isLoading} />
         </ReportHeader>
 
@@ -1507,6 +1707,7 @@ export const ReportPurchase = () => {
   const [to, setTo] = useState("");
   const [search, setSearch] = useState("");
   const [payStatus, setPayStatus] = useState("all");
+  const [purchaseFilter, setPurchaseFilter] = useRuleFilter("report-purchase");
   const money = useMoney();
   const companyName = useCompanyName();
   const customIncomplete = needsDate(period, from, to);
@@ -1518,7 +1719,7 @@ export const ReportPurchase = () => {
   });
   const all: any[] = data.purchasesReport || [];
   const statuses = [...new Set(all.map((p) => p.payment_status || "Unknown"))];
-  const list = all.filter((p) =>
+  const list = applyRuleFilter(all, purchaseFilter, PURCHASE_FILTER_FIELDS).filter((p) =>
     (payStatus === "all" || (p.payment_status || "Unknown") === payStatus) &&
     (!search.trim() || `${p.bill_no || ""} ${p.supplier_name || ""}`.toLowerCase().includes(search.trim().toLowerCase()))
   );
@@ -1569,6 +1770,7 @@ export const ReportPurchase = () => {
             <FilterLabel>{tr("Search")}</FilterLabel>
             <div className="relative"><Search className="h-3.5 w-3.5 absolute left-2.5 top-2.5 text-muted-foreground" /><Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tr("Bill no or supplier")} className="h-9 w-[170px] pl-8 text-xs rounded-lg" /></div>
           </div>
+          <RuleFilter moduleKey="report-purchase" fields={PURCHASE_FILTER_FIELDS} value={purchaseFilter} onChange={setPurchaseFilter} />
           <ExportMenu onExport={onExport} disabled={isLoading} />
         </ReportHeader>
 

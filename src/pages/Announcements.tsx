@@ -47,6 +47,18 @@ import { toast } from "sonner";
 import { RichTextContent } from "@/components/shared/RichTextContent";
 import { tr } from "@/lib/i18nText";
 import { usePermissions } from "@/hooks/usePermissions";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
+
+/** "Filter" button fields (checked in the browser on the loaded announcements). */
+const ANNOUNCEMENT_FILTER_FIELDS: FilterField[] = [
+  { key: "name", label: "Name", type: "text" },
+  { key: "message", label: "Message", type: "text", get: (a) => String(a.message || "").replace(/<[^>]*>/g, " ") },
+  { key: "dateadded", label: "Date", type: "date" },
+  { key: "p_staff", label: "Shown to staff", type: "preset", test: (a) => a.showtostaff !== false },
+  { key: "p_clients", label: "Shown to clients", type: "preset", test: (a) => !!a.showtousers },
+  { key: "p_last30", label: "Last 30 days", type: "preset", test: (a) => !!a.dateadded && Date.now() - new Date(a.dateadded).getTime() <= 30 * 86400000 },
+];
 
 const ANNOUNCEMENT_SORT_KEYS = new Set(["name", "date"]);
 
@@ -71,6 +83,7 @@ const Announcements = () => {
   const [pageSize, setPageSize] = useState(() => String(defaultPageSize(25)));
   const [page, setPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
+  const [ruleFilter, setRuleFilter] = useRuleFilter("announcements");
   // Table header arrows (?sort=&dir=): every announcement is loaded, so the list is sorted here.
   const tableSort = useTableSort((k) => ANNOUNCEMENT_SORT_KEYS.has(k));
   useEffect(() => {
@@ -136,7 +149,7 @@ const Announcements = () => {
     }
   };
 
-  const filteredData = announcements.filter((item: any) => 
+  const filteredData = applyRuleFilter(announcements as any[], ruleFilter, ANNOUNCEMENT_FILTER_FIELDS).filter((item: any) =>
     item.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     item.message?.toLowerCase().includes(searchTerm.toLowerCase())
   );
@@ -185,7 +198,9 @@ const Announcements = () => {
                     ))}
                   </SelectContent>
                 </Select>
-                
+
+                <RuleFilter moduleKey="announcements" fields={ANNOUNCEMENT_FILTER_FIELDS} value={ruleFilter} onChange={(v) => { setRuleFilter(v); setPage(1); }} />
+
                 <ExportButton
                   data={sortedData}
                   filename="announcements"

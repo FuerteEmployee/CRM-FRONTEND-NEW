@@ -86,6 +86,25 @@ import { RoleDefinition, User, Store as StoreType } from "@/hrms/types";
 import { cn } from "@/hrms/lib/utils";
 import { ScrollArea } from "@/hrms/components/ui/scroll-area";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
+
+const refName = (v: any) => (v && typeof v === "object" ? v.name || v.label || "" : "");
+const STAFF_FIELDS: FilterField[] = [
+  { key: "name", label: "Employee Name", type: "text" },
+  { key: "employeeCode", label: "Employee Code", type: "text" },
+  { key: "email", label: "Email Address", type: "text" },
+  { key: "mobile", label: "Phone Number", type: "text" },
+  { key: "role", label: "Security Role", type: "text", get: (u: any) => (u.role && typeof u.role === "object" ? u.role.label || u.role.role || "" : String(u.role || "").replace("_", " ")) },
+  { key: "branch", label: "Branch", type: "text", get: (u: any) => refName(u.hrmsBranchId) },
+  { key: "department", label: "Department", type: "text", get: (u: any) => refName(u.department) },
+  { key: "designation", label: "Designation", type: "text", get: (u: any) => refName(u.designation) },
+  { key: "status", label: "Status", type: "select", options: [{ value: "active", label: "Active" }, { value: "inactive", label: "Inactive" }] },
+  { key: "joiningDate", label: "Date of Joining", type: "date" },
+  { key: "p_no_mobile", label: "No phone number", type: "preset", test: (u: any) => !u.mobile },
+  { key: "p_inactive", label: "Inactive", type: "preset", test: (u: any) => u.status !== "active" },
+  { key: "p_joined_month", label: "Joined this month", type: "preset", test: (u: any) => { const d = u.joiningDate ? new Date(u.joiningDate) : null; const n = new Date(); return !!d && d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth(); } },
+];
 
 // Other column names commonly used in company payroll / employee-master sheets,
 // so the import's column mapping is filled in automatically (matched ignoring
@@ -158,6 +177,7 @@ export default function UsersPage() {
   const [roleFilter, setRoleFilter] = useState<string>("all");
   const [branchFilter, setBranchFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("active");
+  const [rf, setRf] = useRuleFilter("hrms-staff");
 
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [sortConfig, setSortConfig] = useState<{ key: string; direction: "asc" | "desc" } | null>(null);
@@ -249,8 +269,8 @@ export default function UsersPage() {
       });
     }
 
-    return result;
-  }, [users, sortConfig, supervisorBranchIds]);
+    return applyRuleFilter(result, rf, STAFF_FIELDS);
+  }, [users, sortConfig, supervisorBranchIds, rf]);
 
   const requestSort = (key: string) => {
     let direction: "asc" | "desc" = "asc";
@@ -306,7 +326,7 @@ export default function UsersPage() {
       // fall back to the currently loaded page if the full-list fetch fails
     }
 
-    const exportFiltered = sourceUsers.filter((u) => {
+    const exportFiltered = applyRuleFilter(sourceUsers, rf, STAFF_FIELDS).filter((u) => {
       const roleStr = typeof u.role === "string" ? u.role : u.role?.role || "";
       const matchesSearch =
         u.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -684,6 +704,7 @@ export default function UsersPage() {
                 className="pl-9 h-9 rounded-md border-slate-200 bg-white shadow-sm font-medium text-sm"
               />
             </div>
+            <RuleFilter moduleKey="hrms-staff" fields={STAFF_FIELDS} value={rf} onChange={(v) => { setRf(v); setCurrentPage(1); }} />
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

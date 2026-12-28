@@ -9,6 +9,21 @@ import { FaceEnrollPanel } from "@/hrms/components/face/FaceEnrollPanel";
 import { faceService, FaceEnrollment, FaceStatus } from "@/hrms/services/faceService";
 import { cn } from "@/hrms/lib/utils";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
+
+const FACE_FILTER_FIELDS: FilterField[] = [
+  { key: "name", label: "Employee", type: "text" },
+  { key: "employeeCode", label: "Employee Code", type: "text" },
+  { key: "mobile", label: "Mobile", type: "text" },
+  { key: "branch", label: "Branch", type: "text" },
+  { key: "face", label: "Face", type: "select", options: [{ value: "enrolled", label: "Enrolled" }, { value: "pending", label: "Not enrolled" }], get: (r) => (r.enrolled ? "enrolled" : "pending") },
+  { key: "photoCount", label: "Photos", type: "number" },
+  { key: "enrolledAt", label: "Enrolled On", type: "date" },
+  { key: "preset_not_enrolled", label: "Not enrolled", type: "preset", test: (r) => !r.enrolled },
+  { key: "preset_no_branch", label: "No branch", type: "preset", test: (r) => !r.branch },
+  { key: "preset_one_photo", label: "Only one photo", type: "preset", test: (r) => !!r.enrolled && Number(r.photoCount) <= 1 },
+];
 
 /* Face Attendance — enrol staff faces and launch the office kiosk. Enrolled
  * staff are punched in/out by the kiosk camera, and their own "My Attendance"
@@ -35,6 +50,7 @@ export default function FaceAttendancePage() {
   const [rows, setRows] = useState<FaceEnrollment[]>([]);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"all" | "enrolled" | "pending">("all");
+  const [rf, setRf] = useRuleFilter("hrms-face-attendance");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [enrolling, setEnrolling] = useState<FaceEnrollment | null>(null);
@@ -59,11 +75,11 @@ export default function FaceAttendancePage() {
 
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return rows.filter((r) =>
+    return applyRuleFilter(rows.filter((r) =>
       (filter === "all" || (filter === "enrolled" ? r.enrolled : !r.enrolled)) &&
       (!q || [r.name, r.employeeCode, r.mobile, r.branch].some((v) => v?.toLowerCase().includes(q))),
-    );
-  }, [rows, search, filter]);
+    ), rf, FACE_FILTER_FIELDS);
+  }, [rows, search, filter, rf]);
 
   const enrolledCount = rows.filter((r) => r.enrolled).length;
 
@@ -107,6 +123,7 @@ export default function FaceAttendancePage() {
 
       <div className="bg-white border border-slate-200 rounded-xl shadow-sm">
         <div className="flex flex-col sm:flex-row gap-2 p-3 border-b border-slate-100">
+          <RuleFilter moduleKey="hrms-face-attendance" fields={FACE_FILTER_FIELDS} value={rf} onChange={setRf} />
           <div className="relative flex-1">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
             <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tr("Search name, code, mobile or branch")} className="pl-8 h-9" />

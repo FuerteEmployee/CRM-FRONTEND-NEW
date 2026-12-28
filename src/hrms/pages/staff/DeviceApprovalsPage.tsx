@@ -28,6 +28,31 @@ import {
     AlertDialogTitle,
 } from "@/hrms/components/ui/alert-dialog";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
+
+const isTodayDate = (v?: string) => !!v && new Date(v).toDateString() === new Date().toDateString();
+
+const DEVICE_FILTER_FIELDS: FilterField[] = [
+    { key: "employee", label: "Employee", type: "text", get: (r) => r.userId?.name || "" },
+    { key: "email", label: "Email", type: "text", get: (r) => r.userId?.email || "" },
+    { key: "mobile", label: "Mobile", type: "text", get: (r) => r.userId?.mobile || "" },
+    { key: "device", label: "Requesting Device", type: "text", get: (r) => r.deviceInfo?.deviceName || r.deviceInfo?.platform || r.deviceInfo?.userAgent || "" },
+    { key: "requestedDeviceId", label: "Requested Device ID", type: "text" },
+    { key: "registeredDevice", label: "Registered Device", type: "text", get: (r) => r.userId?.registeredDeviceName || r.userId?.registeredDeviceId || "" },
+    { key: "createdAt", label: "Requested", type: "date" },
+    {
+        key: "status", label: "Status", type: "select", options: [
+            { value: "pending", label: "Pending" },
+            { value: "approved", label: "Approved" },
+            { value: "rejected", label: "Rejected" },
+            { value: "revoked", label: "Removed" },
+        ],
+    },
+    { key: "preset_pending", label: "Pending approval", type: "preset", test: (r) => r.status === "pending" },
+    { key: "preset_today", label: "Requested today", type: "preset", test: (r) => isTodayDate(r.createdAt) },
+    { key: "preset_no_registered", label: "No registered device", type: "preset", test: (r) => !r.userId?.registeredDeviceId },
+];
 
 interface DeviceRequest {
     _id: string;
@@ -51,6 +76,7 @@ export default function DeviceApprovalsPage() {
     const [filter, setFilter] = useState<"pending" | "approved" | "rejected" | "revoked" | "all">("pending");
     const [actionLoading, setActionLoading] = useState<string | null>(null);
     const [revokeTarget, setRevokeTarget] = useState<DeviceRequest | null>(null);
+    const [rf, setRf] = useRuleFilter("hrms-device-approvals");
 
     const loadRequests = useCallback(async () => {
         setIsLoading(true);
@@ -115,7 +141,7 @@ export default function DeviceApprovalsPage() {
         }
     };
 
-    const filtered = filter === "all" ? requests : requests.filter((r) => r.status === filter);
+    const filtered = applyRuleFilter(filter === "all" ? requests : requests.filter((r) => r.status === filter), rf, DEVICE_FILTER_FIELDS);
 
     const counts = {
         pending: requests.filter((r) => r.status === "pending").length,
@@ -211,6 +237,7 @@ export default function DeviceApprovalsPage() {
                         )}
                     </Button>
                 ))}
+                <RuleFilter moduleKey="hrms-device-approvals" fields={DEVICE_FILTER_FIELDS} value={rf} onChange={setRf} />
             </div>
 
             {/* Table */}

@@ -44,6 +44,29 @@ import {
 } from "@/hrms/components/ui/form";
 import { cn } from "@/hrms/lib/utils";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
+
+const SHIFT_FILTER_FIELDS: FilterField[] = [
+    { key: "name", label: "Shift Name", type: "text" },
+    { key: "startTime", label: "Start Time (HH:mm)", type: "text" },
+    { key: "endTime", label: "End Time (HH:mm)", type: "text" },
+    {
+        key: "workingDays", label: "Working Days", type: "select",
+        options: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => ({ value: d, label: d })),
+        get: (s) => (s.workingDays?.length ? s.workingDays : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]),
+    },
+    { key: "lateGraceMinutes", label: "Late Grace (min)", type: "number" },
+    { key: "allowedLateCountPerMonth", label: "Lates / month before Half Day", type: "number", get: (s) => s.allowedLateCountPerMonth ?? 3 },
+    { key: "overtimeGraceMinutes", label: "Overtime Grace (min)", type: "number", get: (s) => s.overtimeGraceMinutes ?? 0 },
+    { key: "overtimeRatePerHour", label: "Overtime Rate / hr", type: "number", get: (s) => s.overtimeRatePerHour ?? 0 },
+    { key: "employeeCount", label: "Staff", type: "number", get: (s) => s.employeeCount ?? 0 },
+    { key: "status", label: "Status", type: "select", options: [{ value: "active", label: "Active" }, { value: "inactive", label: "Inactive" }], get: (s) => (s.isActive ? "active" : "inactive") },
+    { key: "preset_inactive", label: "Inactive", type: "preset", test: (s) => !s.isActive },
+    { key: "preset_no_staff", label: "No staff assigned", type: "preset", test: (s) => !s.employeeCount },
+    { key: "preset_paid_ot", label: "Paid overtime", type: "preset", test: (s) => (s.overtimeRatePerHour ?? 0) > 0 },
+    { key: "preset_lunch", label: "Lunch enabled", type: "preset", test: (s) => !!s.lunch?.enabled },
+];
 
 const WEEK_DAYS = [
     { key: "Mon", label: "Mo", holiday: false },
@@ -92,6 +115,7 @@ export default function ShiftManagementPage() {
     const confirm = useConfirm();
     const [shifts, setShifts] = useState<Shift[]>([]);
     const [searchQuery, setSearchQuery] = useState("");
+    const [rf, setRf] = useRuleFilter("hrms-shifts");
     const [isAddOpen, setIsAddOpen] = useState(false);
     const [editingShift, setEditingShift] = useState<Shift | null>(null);
     const [assigningShift, setAssigningShift] = useState<Shift | null>(null);
@@ -165,10 +189,10 @@ export default function ShiftManagementPage() {
     };
 
     const filteredShifts = useMemo(() => {
-        return shifts.filter((s) =>
+        return applyRuleFilter(shifts.filter((s) =>
             s.name.toLowerCase().includes(searchQuery.toLowerCase())
-        );
-    }, [shifts, searchQuery]);
+        ), rf, SHIFT_FILTER_FIELDS);
+    }, [shifts, searchQuery, rf]);
 
     const handleDelete = async (id: string) => {
         const ok = await confirm({
@@ -650,6 +674,8 @@ export default function ShiftManagementPage() {
                             </p>
                         </div>
                     </div>
+                    <div className="flex items-center gap-2 w-full sm:w-auto">
+                    <RuleFilter moduleKey="hrms-shifts" fields={SHIFT_FILTER_FIELDS} value={rf} onChange={setRf} />
                     <div className="relative w-full sm:w-64">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/60" />
                         <Input
@@ -658,6 +684,7 @@ export default function ShiftManagementPage() {
                             onChange={(e) => setSearchQuery(e.target.value)}
                             className="pl-9 h-11 rounded-xl border-gray-200 bg-white"
                         />
+                    </div>
                     </div>
                 </div>
 

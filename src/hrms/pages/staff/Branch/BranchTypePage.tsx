@@ -19,6 +19,17 @@ import { useConfirm } from "@/hrms/contexts/ConfirmContext";
 import { toast } from "sonner";
 import { Card, CardContent } from "@/hrms/components/ui/card";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
+
+const BRANCH_TYPE_FILTER_FIELDS: FilterField[] = [
+  { key: "name", label: "Type Name", type: "text" },
+  { key: "description", label: "Description", type: "text" },
+  { key: "status", label: "Status", type: "select", options: [{ value: "active", label: "Active" }, { value: "inactive", label: "Inactive" }], get: (t) => (t.isActive ? "active" : "inactive") },
+  { key: "preset_active", label: "Active", type: "preset", test: (t) => !!t.isActive },
+  { key: "preset_inactive", label: "Inactive", type: "preset", test: (t) => !t.isActive },
+  { key: "preset_no_description", label: "No description", type: "preset", test: (t) => !String(t.description || "").trim() },
+];
 
 export default function BranchTypePage() {
   const confirm = useConfirm();
@@ -26,6 +37,7 @@ export default function BranchTypePage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [search, setSearch] = useState("");
+  const [rf, setRf] = useRuleFilter("hrms-branch-types");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editing, setEditing] = useState<BranchType | null>(null);
 
@@ -105,10 +117,10 @@ export default function BranchTypePage() {
   };
 
   const filtered = useMemo(() =>
-    types
-      .filter(t => t.name.toLowerCase().includes(search.toLowerCase()))
+    applyRuleFilter(types
+      .filter(t => t.name.toLowerCase().includes(search.toLowerCase())), rf, BRANCH_TYPE_FILTER_FIELDS)
       .map((t, i) => ({ ...t, sNo: i + 1 })),
-    [types, search]
+    [types, search, rf]
   );
 
   const stats = useMemo(() => ({
@@ -189,6 +201,7 @@ export default function BranchTypePage() {
       {/* Search */}
       <div className="glass-deep rounded-2xl p-5 border border-border/40 bg-white/50 backdrop-blur-sm">
         <div className="flex items-center gap-3">
+          <RuleFilter moduleKey="hrms-branch-types" fields={BRANCH_TYPE_FILTER_FIELDS} value={rf} onChange={setRf} />
           <div className="relative flex-1 max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
             <Input

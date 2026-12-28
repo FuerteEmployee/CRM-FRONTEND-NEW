@@ -54,6 +54,26 @@ import { format } from "date-fns";
 import { toast } from "sonner";
 import { Linkify } from "@/components/chat/LinkifiedText";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
+
+/** "Filter" button fields (checked in the browser on the loaded logs). */
+const PIPE_FILTER_FIELDS: FilterField[] = [
+  { key: "from_name", label: "From Name", type: "text" },
+  { key: "date", label: "Date", type: "date" },
+  { key: "to", label: "To", type: "text" },
+  { key: "from_email", label: "From Email", type: "text" },
+  { key: "subject", label: "Subject", type: "text" },
+  { key: "message", label: "Message", type: "text" },
+  {
+    key: "status", label: "Status", type: "select",
+    options: [{ value: "success", label: "Success" }, { value: "spam", label: "Spam" }, { value: "blocked", label: "Blocked" }],
+    get: (l) => String(l.status || "").toLowerCase(),
+  },
+  { key: "p_success", label: "Imported (success)", type: "preset", test: (l) => String(l.status || "").toLowerCase() === "success" },
+  { key: "p_problem", label: "Spam or blocked", type: "preset", test: (l) => ["spam", "blocked"].includes(String(l.status || "").toLowerCase()) },
+  { key: "p_last7", label: "Last 7 days", type: "preset", test: (l) => !!l.date && Date.now() - new Date(l.date).getTime() <= 7 * 86400000 },
+];
 
 const TicketPipeLog = () => {
   const [pageSize, setPageSize] = useState("10");
@@ -61,6 +81,7 @@ const TicketPipeLog = () => {
   const [filterDate, setFilterDate] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedLog, setSelectedLog] = useState<any>(null);
+  const [ruleFilter, setRuleFilter] = useRuleFilter("ticket-pipe-log");
 
   const formatLogDate = (dateStr: any) => {
     if (!dateStr) return "-";
@@ -80,7 +101,7 @@ const TicketPipeLog = () => {
   });
 
   // Filter logs by search term and date
-  const filteredData = logs.filter((log: any) => {
+  const filteredData = applyRuleFilter(logs as any[], ruleFilter, PIPE_FILTER_FIELDS).filter((log: any) => {
     const search = searchTerm.toLowerCase();
     const matchesSearch = 
       log.from_name?.toLowerCase().includes(search) ||
@@ -214,6 +235,8 @@ const TicketPipeLog = () => {
                     <SelectItem value="All" className="text-xs font-medium">{tr("All")}</SelectItem>
                   </SelectContent>
                 </Select>
+
+                <RuleFilter moduleKey="ticket-pipe-log" fields={PIPE_FILTER_FIELDS} value={ruleFilter} onChange={(v) => { setRuleFilter(v); setCurrentPage(1); }} />
 
                 <ExportButton
                   data={filteredData}

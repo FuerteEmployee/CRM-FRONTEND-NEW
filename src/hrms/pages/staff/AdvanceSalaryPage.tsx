@@ -50,6 +50,23 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/hrms/components/ui/tabs";
 import { LoanLimitsDialog } from "@/hrms/components/staff/LoanLimitsDialog";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
+
+const isThisMonth = (v: any) => { const d = v ? new Date(v) : null; const n = new Date(); return !!d && d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth(); };
+const ADVANCE_FIELDS: FilterField[] = [
+  { key: "employee", label: "Employee", type: "text", get: (r: any) => (r.employeeId && typeof r.employeeId === "object" ? r.employeeId.name || "" : "") },
+  { key: "type", label: "Type", type: "select", options: [{ value: "Advance Salary", label: "Advance Salary" }, { value: "Loan", label: "Loan" }] },
+  { key: "amount", label: "Amount", type: "number" },
+  { key: "remainingAmount", label: "Remaining", type: "number" },
+  { key: "monthlyInstallmentAmount", label: "Monthly installment", type: "number" },
+  { key: "reason", label: "Reason", type: "text" },
+  { key: "requestDate", label: "Request Date", type: "date" },
+  { key: "status", label: "Status", type: "select", options: ["Pending", "Approved", "Rejected", "Repaid"].map((s) => ({ value: s, label: s })) },
+  { key: "p_pending", label: "Pending", type: "preset", test: (r: any) => r.status === "Pending" },
+  { key: "p_outstanding", label: "Outstanding balance", type: "preset", test: (r: any) => r.status === "Approved" && Number(r.remainingAmount ?? r.amount ?? 0) > 0 },
+  { key: "p_this_month", label: "Requested this month", type: "preset", test: (r: any) => isThisMonth(r.requestDate) },
+];
 
 /* ─── Types ─── */
 type RequestType = "Advance Salary" | "Loan";
@@ -198,6 +215,7 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
   const [activeTab, setActiveTab] = useState<"all" | RequestType>(only || "all");
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [rf, setRf] = useRuleFilter("hrms-advance-salary");
 
   /* Dialog */
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -301,7 +319,7 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
    * authUser._id on the frontend used to silently drop every record for a
    * Staff-portal login, because authUser._id there is the Staff document's
    * id, not the linked HRMS User id that employeeId actually stores. */
-  const visibleRecords = records.filter((r) => {
+  const visibleRecords = applyRuleFilter(records, rf, ADVANCE_FIELDS).filter((r) => {
     const matchTab = activeTab === "all" || r.type === activeTab;
     const name = getEmployeeName(r.employeeId).toLowerCase();
     const matchSearch =
@@ -535,6 +553,7 @@ const AdvanceSalaryPage = ({ only }: { only?: RequestType } = {}) => {
                   />
                 </div>
               )}
+              <RuleFilter moduleKey="hrms-advance-salary" fields={ADVANCE_FIELDS} value={rf} onChange={setRf} />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button

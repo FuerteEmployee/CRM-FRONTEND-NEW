@@ -17,6 +17,17 @@ import { toast } from "@/hrms/components/ui/use-toast";
 import { useConfirm } from "@/hrms/contexts/ConfirmContext";
 import { cn } from "@/hrms/lib/utils";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
+
+const COMPANY_FILTER_FIELDS: FilterField[] = [
+  { key: "name", label: "Name", type: "text" },
+  { key: "status", label: "Status", type: "select", options: [{ value: "active", label: "Active" }, { value: "inactive", label: "Inactive" }], get: (c) => (c.active ? "active" : "inactive") },
+  { key: "createdAt", label: "Created", type: "date" },
+  { key: "updatedAt", label: "Updated", type: "date" },
+  { key: "preset_active", label: "Active", type: "preset", test: (c) => !!c.active },
+  { key: "preset_inactive", label: "Inactive", type: "preset", test: (c) => !c.active },
+];
 
 const ManagingCompaniesPage = () => {
   const confirm = useConfirm();
@@ -26,6 +37,8 @@ const ManagingCompaniesPage = () => {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formData, setFormData] = useState({ name: "", active: true });
   const [isSaving, setIsSaving] = useState(false);
+  const [rf, setRf] = useRuleFilter("hrms-managing-companies");
+  const visibleCompanies = applyRuleFilter(companies, rf, COMPANY_FILTER_FIELDS);
 
   useEffect(() => {
     loadCompanies();
@@ -114,8 +127,9 @@ const ManagingCompaniesPage = () => {
       </div>
 
       <TableContainer>
-        <CardHeader className="py-4 border-b">
+        <CardHeader className="py-4 border-b flex flex-row items-center justify-between gap-2 space-y-0">
           <CardTitle className="text-base">{tr("Companies List")}</CardTitle>
+          <RuleFilter moduleKey="hrms-managing-companies" fields={COMPANY_FILTER_FIELDS} value={rf} onChange={setRf} />
         </CardHeader>
         <div>
           {isLoading ? (
@@ -135,8 +149,8 @@ const ManagingCompaniesPage = () => {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {companies.length === 0 && <TableEmpty colSpan={3}>{tr("No companies yet")}</TableEmpty>}
-                  {companies.map((company) => (
+                  {visibleCompanies.length === 0 && <TableEmpty colSpan={3}>{companies.length === 0 ? tr("No companies yet") : tr("No companies match this filter")}</TableEmpty>}
+                  {visibleCompanies.map((company) => (
                     <TableRow key={company._id || company.id}>
                       <TableCell><span className="font-medium">{company.name}</span></TableCell>
                       <TableCell>

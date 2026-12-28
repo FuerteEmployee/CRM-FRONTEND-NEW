@@ -32,6 +32,8 @@ import { WorkOverview, WorkReportLinks } from "./WorkReports";
 import { PeriodFilter, periodRange, periodLabel } from "./ReportPages";
 import type { ExportKind } from "@/lib/reportExport";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
 
 // ── Status ids as the modules store them ────────────────────────────────────
 // Projects (Backend models/Project.js, Frontend pages/Projects.tsx)
@@ -71,8 +73,39 @@ const firstDate = (row: any, fields: string[]): Date | null => {
   return null;
 };
 
+/** "Filter" button fields for the Projects tab table (checked in the browser). */
+const PROJECT_REPORT_FILTER_FIELDS: FilterField[] = [
+  { key: "name", label: "Project", type: "text" },
+  { key: "customer", label: "Customer", type: "text" },
+  { key: "status", label: "Status", type: "select", options: PROJECT_STATUSES.map((s) => ({ value: s.label, label: s.label })) },
+  { key: "progress", label: "Progress (%)", type: "number" },
+  { key: "deadline_date", label: "Deadline", type: "date" },
+  { key: "value", label: "Value", type: "number" },
+  { key: "p_overdue", label: "Overdue", type: "preset", test: (p) => !!p.overdue },
+  { key: "p_done", label: "100% done", type: "preset", test: (p) => Number(p.progress) >= 100 },
+  { key: "p_no_deadline", label: "No deadline", type: "preset", test: (p) => !p.deadline_date },
+];
+
+/** "Filter" button fields for the Team Performance table (checked in the browser). */
+const TEAM_REPORT_FILTER_FIELDS: FilterField[] = [
+  { key: "name", label: "Staff", type: "text" },
+  { key: "assigned", label: "Tasks Assigned", type: "number" },
+  { key: "completed", label: "Completed", type: "number" },
+  { key: "open", label: "Open", type: "number" },
+  { key: "overdue", label: "Overdue", type: "number" },
+  { key: "rate", label: "Completion %", type: "number" },
+  { key: "workHours", label: "Work Time (hours)", type: "number" },
+  { key: "taskHours", label: "Task Time (hours)", type: "number" },
+  { key: "days", label: "Days Worked", type: "number" },
+  { key: "p_no_time", label: "No time logged", type: "preset", test: (r) => !!r.noTime },
+  { key: "p_overdue", label: "Has overdue tasks", type: "preset", test: (r) => r.overdue > 0 },
+  { key: "p_working", label: "Working now", type: "preset", test: (r) => !!r.running },
+];
+
 const Reports = () => {
   const { toast } = useToast();
+  const [projectFilter, setProjectFilter] = useRuleFilter("report-projects");
+  const [teamFilter, setTeamFilter] = useRuleFilter("report-team");
   const { symbol } = useCurrency();
   const { getSetting } = useSettings();
   const [period, setPeriod] = useState("all_time");
@@ -221,7 +254,7 @@ const Reports = () => {
 
   const projectsByStatus = PROJECT_STATUSES.map((s) => ({ name: s.label, value: projectCount(s.id), fill: s.fill })).filter((s) => s.value > 0);
   const today = new Date(); today.setHours(0, 0, 0, 0);
-  const projectRows = projects.map((p: any) => {
+  const projectRowsAll = projects.map((p: any) => {
     const t = tasksByProject.get(String(p._id)) || { total: 0, done: 0 };
     const statusId = Number(p.status || 1);
     const progress = p.progress_from_tasks !== false && t.total ? Math.round((t.done / t.total) * 100) : num(p.progress);
@@ -233,10 +266,12 @@ const Reports = () => {
       tasks: `${t.done} / ${t.total}`,
       progress,
       deadline: p.deadline ? formatDate(p.deadline) : "-",
+      deadline_date: p.deadline || "",
       overdue,
       value: num(p.project_cost),
     };
   });
+  const projectRows = applyRuleFilter(projectRowsAll, projectFilter, PROJECT_REPORT_FILTER_FIELDS);
   const overdueProjects = projectRows.filter((p) => p.overdue).length;
 
   // ─── Team performance ───
@@ -250,7 +285,7 @@ const Reports = () => {
     enabled: allowed(7),
     retry: (n: number, e: any) => !isForbidden(e) && n < 1,
   });
-  const teamRows = useMemo(() => {
+  const teamRowsAll = useMemo(() => {
     const now = new Date();
     const hoursBy = new Map<string, any>(toList((teamHoursQ.data as any)?.staff).map((h: any) => [String(h.staffId), h]));
     const people = new Map<string, string>();
@@ -287,6 +322,7 @@ const Reports = () => {
       .sort((a, b) => b.workSec - a.workSec || b.taskSec - a.taskSec || b.completed - a.completed || a.name.localeCompare(b.name));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [results, teamHoursQ.data, period, from, to]);
+  const teamRows = applyRuleFilter(teamRowsAll, teamFilter, TEAM_REPORT_FILTER_FIELDS);
   const timeText = (known: boolean, sec: number) => (known ? formatDuration(sec) : "—");
 
   // ─── Export ───
@@ -646,6 +682,14 @@ const Reports = () => {
                 )}
               </CardContent>
             </Card>
+            {projectRowsAll.length > 0 && (
+              <div className="flex justify-end">
+                <RuleFilter moduleKey="report-projects" fields={PROJECT_REPORT_FILTER_FIELDS} value={projectFilter} onChange={setProjectFilter} />
+              </div>
+            )}
+            {projectRowsAll.length > 0 && projectRows.length === 0 && (
+              <Card><CardContent className="py-6"><Empty text="No projects match this filter." /></CardContent></Card>
+            )}
             {projectRows.length > 0 && (
               <Card className="overflow-hidden">
                 <div className="overflow-x-auto">
@@ -685,8 +729,13 @@ const Reports = () => {
                 {teamHoursQ.isError && <p className="text-red-600">{tr("Could not load the time data — hours are shown as \"—\".")}</p>}
               </CardContent>
             </Card>
+            {teamRowsAll.length > 0 && (
+              <div className="flex justify-end">
+                <RuleFilter moduleKey="report-team" fields={TEAM_REPORT_FILTER_FIELDS} value={teamFilter} onChange={setTeamFilter} />
+              </div>
+            )}
             {teamRows.length === 0 ? (
-              <Card><CardContent className="py-6"><Empty text="No assigned tasks or logged time in this period." /></CardContent></Card>
+              <Card><CardContent className="py-6"><Empty text={teamRowsAll.length > 0 ? "No staff match this filter." : "No assigned tasks or logged time in this period."} /></CardContent></Card>
             ) : (() => {
               const zero = new Set(teamRows.filter((r) => r.noTime).map((r) => r.name));
               const height = Math.max(220, teamRows.length * 34 + 70);

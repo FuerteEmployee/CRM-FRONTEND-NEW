@@ -44,6 +44,27 @@ import { StateSelect, CitySelect } from "@/hrms/components/common/LocationSelect
 import { Label } from "@/hrms/components/ui/label";
 import { cn } from "@/hrms/lib/utils";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
+
+// Browser-side: filters only the branches loaded for the current page.
+const BRANCH_FILTER_FIELDS: FilterField[] = [
+  { key: "name", label: "Branch Name", type: "text" },
+  { key: "code", label: "Code", type: "text" },
+  { key: "branchType", label: "Branch Type", type: "text", get: (b) => getBranchTypeName(b.branchType) || "" },
+  { key: "supervisors", label: "Supervisors", type: "text", get: (b) => (b.supervisorIds || []).map((s: any) => (typeof s === "string" ? "" : s.name)).filter(Boolean).join(", ") },
+  { key: "city", label: "City", type: "text" },
+  { key: "state", label: "State", type: "text" },
+  { key: "phone", label: "Phone", type: "text" },
+  { key: "email", label: "Email", type: "text" },
+  { key: "status", label: "Status", type: "select", options: [{ value: "Active", label: "Active" }, { value: "Inactive", label: "Inactive" }] },
+  { key: "radius", label: "Geo-Fence Radius (m)", type: "number", get: (b) => (Number(b.radius) > 0 ? Number(b.radius) : null) },
+  { key: "createdAt", label: "Created", type: "date" },
+  { key: "preset_inactive", label: "Inactive", type: "preset", test: (b) => b.status !== "Active" },
+  { key: "preset_geofence_off", label: "Geo-fence disabled", type: "preset", test: (b) => !b.geoFenceEnabled },
+  { key: "preset_geofence_not_set", label: "Geo-fence radius not set", type: "preset", test: (b) => !!b.geoFenceEnabled && !(Number(b.radius) > 0) },
+  { key: "preset_no_supervisor", label: "No supervisor", type: "preset", test: (b) => !(b.supervisorIds || []).length },
+];
 
 export default function StaffBranchListPage() {
   const navigate = useNavigate();
@@ -67,6 +88,7 @@ export default function StaffBranchListPage() {
   });
   const [tempFilters, setTempFilters] = useState({ ...filterData });
   const [filterBranchTypes, setFilterBranchTypes] = useState<BranchType[]>([]);
+  const [rf, setRf] = useRuleFilter("hrms-branches");
 
   // Branch types state
   const [types, setTypes] = useState<BranchType[]>([]);
@@ -236,12 +258,12 @@ export default function StaffBranchListPage() {
   };
 
   const formattedBranches = useMemo(() =>
-    branches.map((b, idx) => ({
+    applyRuleFilter(branches, rf, BRANCH_FILTER_FIELDS).map((b, idx) => ({
       ...b,
       id: b.id || b._id!,
       sNo: (currentPage - 1) * pageSize + idx + 1,
     })),
-    [branches, currentPage, pageSize]
+    [branches, currentPage, pageSize, rf]
   );
 
   const filteredTypes = useMemo(() =>
@@ -518,6 +540,7 @@ export default function StaffBranchListPage() {
               >
                 <RefreshCw className={cn("h-4 w-4 text-slate-400", loading && "animate-spin")} />
               </Button>
+              <RuleFilter moduleKey="hrms-branches" fields={BRANCH_FILTER_FIELDS} value={rf} onChange={setRf} />
             </div>
           </div>
 

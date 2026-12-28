@@ -68,6 +68,37 @@ import { holidayService, type Holiday } from "@/hrms/services/holidayService";
 import { ImportAttendanceDialog } from "@/hrms/components/staff/ImportAttendanceDialog";
 import { formatHours } from "@/lib/duration";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
+
+// Records table only. Rows are attendance records, or (Absent chip) employees
+// with no record — the getters read both shapes. Browser-side: filters only
+// the rows loaded for the current page.
+const punchTime = (p: any): string => (typeof p === "string" ? p : p?.time || "");
+const ATTENDANCE_FILTER_FIELDS: FilterField[] = [
+  { key: "staff", label: "Staff", type: "text", get: (r) => r.userId?.name || r.name || "" },
+  { key: "email", label: "Email", type: "text", get: (r) => r.userId?.email || r.email || "" },
+  { key: "punchIn", label: "Punch In (HH:mm)", type: "text", get: (r) => punchTime(r.punchIn) },
+  { key: "punchOut", label: "Punch Out (HH:mm)", type: "text", get: (r) => punchTime(r.lastPunchOut) || punchTime(r.punchOut) },
+  { key: "totalHours", label: "Total Hrs", type: "number", get: (r) => (Number(r.totalHours) || null) },
+  { key: "lateMinutes", label: "Late (min)", type: "number", get: (r) => Number(r.lateMinutes) || 0 },
+  { key: "earlyOutMinutes", label: "Early Out (min)", type: "number", get: (r) => Number(r.earlyOutMinutes) || 0 },
+  { key: "lunchMinutes", label: "Lunch (min)", type: "number", get: (r) => Number(r.lunchMinutes) || 0 },
+  {
+    key: "status", label: "Status", type: "select", options: [
+      { value: "Full Day", label: "Full Day" },
+      { value: "Half Day", label: "Half Day" },
+      { value: "Absent", label: "Absent" },
+    ], get: (r) => (punchTime(r.punchIn) ? r.status || "" : "Absent"),
+  },
+  { key: "source", label: "Source", type: "text" },
+  { key: "preset_late", label: "Late", type: "preset", test: (r) => (Number(r.lateMinutes) || 0) > 0 },
+  { key: "preset_early_out", label: "Early out", type: "preset", test: (r) => (Number(r.earlyOutMinutes) || 0) > 0 },
+  { key: "preset_no_punch_out", label: "Not punched out", type: "preset", test: (r) => !!punchTime(r.punchIn) && !(punchTime(r.lastPunchOut) || punchTime(r.punchOut)) },
+  { key: "preset_auto_out", label: "Geo exit (auto punch-out)", type: "preset", test: (r) => !!r.autoPunchOut },
+  { key: "preset_lunch_over", label: "Lunch over limit", type: "preset", test: (r) => !!r.lunchOverLimit },
+  { key: "preset_selfie_failed", label: "Selfie check failed", type: "preset", test: (r) => r.selfieVerificationStatus === "failed" },
+];
 
 const fmtTime = (time?: string) => {
   if (!time) return null;
@@ -93,6 +124,7 @@ const AttendanceDashboardPage: React.FC = () => {
   const [attLoading, setAttLoading] = useState(false);
   const [selectedMonth, setSelectedMonth] = useState(new Date());
   const [searchQuery, setSearchQuery] = useState("");
+  const [rf, setRf] = useRuleFilter("hrms-attendance-records");
   const [selectedBranch, setSelectedBranch] = useState<string>("all");
   const [branches, setBranches] = useState<any[]>([]);
   const [viewingAttendance, setViewingAttendance] = useState<any>(null);
@@ -377,20 +409,20 @@ const AttendanceDashboardPage: React.FC = () => {
   // displayData: server already filtered; just apply local search for absent
   const displayData = useMemo(() => {
     if (statusFilter === "Absent") {
-      return searchQuery
+      return applyRuleFilter(searchQuery
         ? absentList.filter((e: any) =>
           (e.name || "").toLowerCase().includes(searchQuery.toLowerCase())
         )
-        : absentList;
+        : absentList, rf, ATTENDANCE_FILTER_FIELDS);
     }
-    return searchQuery
+    return applyRuleFilter(searchQuery
       ? attendance.filter((att: any) =>
         getEmployeeName(att.userId?._id || att.userId, att.userId?.name)
           .toLowerCase()
           .includes(searchQuery.toLowerCase())
       )
-      : attendance;
-  }, [attendance, absentList, statusFilter, searchQuery]);
+      : attendance, rf, ATTENDANCE_FILTER_FIELDS);
+  }, [attendance, absentList, statusFilter, searchQuery, rf]);
 
   // Approved leaves that actually cover the currently selected date — the
   // stat tile must move when the date changes, not show a running total.
@@ -500,6 +532,7 @@ const AttendanceDashboardPage: React.FC = () => {
             <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
               <CardTitle className="text-base font-semibold text-slate-700">{tr("Records")}</CardTitle>
               <div className="flex flex-wrap items-center gap-2">
+                <RuleFilter moduleKey="hrms-attendance-records" fields={ATTENDANCE_FILTER_FIELDS} value={rf} onChange={setRf} />
                 <Input
                   placeholder={tr("Search...")}
                   value={searchQuery}

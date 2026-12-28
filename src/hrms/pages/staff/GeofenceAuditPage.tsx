@@ -15,8 +15,37 @@ import {
     Radio,
 } from "lucide-react";
 import { tr } from "@/lib/i18nText";
+import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
+import { applyRuleFilter } from "@/lib/ruleFilterLocal";
 
 const PAGE_LIMIT = 25;
+
+const todayYmd = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+// Browser-side: filters only the log rows loaded for the current page.
+const GEOFENCE_FILTER_FIELDS: FilterField[] = [
+    { key: "employee", label: "Employee", type: "text", get: (r) => r.userId?.name || "" },
+    { key: "email", label: "Email", type: "text", get: (r) => r.userId?.email || "" },
+    { key: "branch", label: "Branch", type: "text", get: (r) => r.branchId?.name || "" },
+    { key: "date", label: "Date", type: "date" },
+    { key: "distanceM", label: "Distance (m)", type: "number" },
+    { key: "radiusM", label: "Radius limit (m)", type: "number" },
+    { key: "fixesInWindow", label: "Fixes", type: "number" },
+    { key: "windowMin", label: "Window (min)", type: "number" },
+    {
+        key: "trigger", label: "Trigger", type: "select", options: [
+            { value: "background", label: "Background" },
+            { value: "client", label: "Manual Check" },
+            { value: "replay", label: "Offline Replay" },
+        ], get: (r) => r.trigger || "background",
+    },
+    { key: "preset_today", label: "Today", type: "preset", test: (r) => String(r.date || "").slice(0, 10) === todayYmd() },
+    { key: "preset_far", label: "More than 2x the radius away", type: "preset", test: (r) => r.distanceM != null && r.radiusM != null && Number(r.distanceM) > 2 * Number(r.radiusM) },
+    { key: "preset_replay", label: "Offline replay", type: "preset", test: (r) => r.trigger === "replay" },
+];
 
 interface GeofenceAuditLog {
     _id: string;
@@ -37,6 +66,8 @@ export default function GeofenceAuditPage() {
     const [page, setPage] = useState(1);
     const [pageLimit, setPageLimit] = useState(PAGE_LIMIT);
     const [total, setTotal] = useState(0);
+    const [rf, setRf] = useRuleFilter("hrms-geofence-audit");
+    const visibleLogs = applyRuleFilter(logs, rf, GEOFENCE_FILTER_FIELDS);
 
     const loadLogs = useCallback(async (pg: number, limit: number = PAGE_LIMIT) => {
         setIsLoading(true);
@@ -108,10 +139,13 @@ export default function GeofenceAuditPage() {
                             {total > 0 ? `${total} total entries` : "No entries found"}
                         </p>
                     </div>
+                    <div className="ml-auto">
+                        <RuleFilter moduleKey="hrms-geofence-audit" fields={GEOFENCE_FILTER_FIELDS} value={rf} onChange={setRf} />
+                    </div>
                 </div>
 
                 <DataTable
-                    data={logs}
+                    data={visibleLogs}
                     isLoading={isLoading}
                     pageSize={pageLimit}
                     totalItems={total}
