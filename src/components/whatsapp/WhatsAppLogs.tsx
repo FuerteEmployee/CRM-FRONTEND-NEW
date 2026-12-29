@@ -16,6 +16,17 @@ import {
 } from "@/components/ui/select";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableContainer, TableEmpty, TablePagination } from "@/components/ui/table";
 import { tr } from "@/lib/i18nText";
+import { AUTO_MESSAGES } from "@/lib/salesOrders";
+
+const ORDINALS = ["First message", "Second message", "Third message", "Fourth message", "Fifth message"];
+/** Day by day: "Day 2 · First message". Before several were possible, each was the first. */
+const whichMessage = (log: any) => {
+  if (log.auto_trigger !== "cart_reminder") return "";
+  const n = log.reminder_no || 1;
+  return `${tr("Day {{n}}", { n: log.reminder_day || 1 })} · ${ORDINALS[n - 1] ? tr(ORDINALS[n - 1]) : tr("Message {{n}}", { n })}`;
+};
+const whatWasSent = (log: any) => (log.auto_trigger === "cart_reminder" ? tr("Cart reminder") : log.auto_trigger ? tr(AUTO_MESSAGES[log.auto_trigger] || log.auto_trigger) : tr("Campaign"));
+const sentAt = (v: string) => new Date(v).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
 
 const STATUS_STYLES: Record<string, string> = {
   Sent: "bg-slate-50 text-slate-600 border-slate-200",
@@ -91,7 +102,8 @@ export function WhatsAppLogs({ initialStatus = "all" }: { initialStatus?: string
         <TableHeader>
           <TableRow>
             <TableHead>{tr("Mobile")}</TableHead>
-            <TableHead>{tr("Template")}</TableHead>
+            <TableHead>{tr("What was sent")}</TableHead>
+            <TableHead>{tr("Which message")}</TableHead>
             <TableHead>{tr("Status")}</TableHead>
             <TableHead>{tr("Error")}</TableHead>
             <TableHead>{tr("Sent At")}</TableHead>
@@ -99,17 +111,18 @@ export function WhatsAppLogs({ initialStatus = "all" }: { initialStatus?: string
         </TableHeader>
         <TableBody>
           {isLoading ? (
-            <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground">{tr("Loading…")}</TableCell></TableRow>
+            <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground">{tr("Loading…")}</TableCell></TableRow>
           ) : logs.length === 0 ? (
-            <TableEmpty colSpan={5}>{tr("No messages yet")}</TableEmpty>
+            <TableEmpty colSpan={6}>{tr("No messages yet")}</TableEmpty>
           ) : (
             logs.map((log: any) => (
               <TableRow key={log._id}>
                 <TableCell>{log.mobile}</TableCell>
-                <TableCell className="text-muted-foreground">{log.template_id}</TableCell>
-                <TableCell><Badge variant="outline" className={STATUS_STYLES[log.status]}>{log.status}</Badge></TableCell>
+                <TableCell><span className="block font-medium">{whatWasSent(log)}</span><span className="block text-xs text-muted-foreground">{log.template_id}</span></TableCell>
+                <TableCell>{whichMessage(log) ? <Badge variant="outline" className="whitespace-nowrap border-violet-200 bg-violet-50 text-violet-700">{whichMessage(log)}</Badge> : "—"}</TableCell>
+                <TableCell><Badge variant="outline" className={STATUS_STYLES[log.status]}>{tr(log.status === "OptedOut" ? "Opted Out" : log.status)}</Badge></TableCell>
                 <TableCell className="text-red-600">{log.error || "—"}</TableCell>
-                <TableCell className="text-muted-foreground">{new Date(log.sent_at || log.createdAt).toLocaleString()}</TableCell>
+                <TableCell className="text-muted-foreground">{sentAt(log.sent_at || log.createdAt)}</TableCell>
               </TableRow>
             ))
           )}

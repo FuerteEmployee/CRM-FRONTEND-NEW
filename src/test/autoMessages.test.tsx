@@ -45,7 +45,7 @@ describe("Auto messages", () => {
   it("cart reminder: shows what to paste into Shiprocket, and saves the delay", async () => {
     api.getCartConnection.mockResolvedValue({ url: "https://crm.test/api/webhooks/fastrr/s1", header: "X-CRM-Key", key: "abc", received: 2, latest: [{ _id: "1", received_at: "2026-12-26T10:00:00Z", status: "processed", error: "Not sent: this person has ordered" }] });
     show();
-    fireEvent.click(await screen.findByRole("button", { name: "Set up: Checkout reminder (abandoned cart)" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Set up: Cart Reminder Messages" }));
     expect(await screen.findByLabelText("API Endpoint")).toHaveValue("https://crm.test/api/webhooks/fastrr/s1");
     expect(screen.getByLabelText("Header value")).toHaveValue("abc");
     expect(screen.getByText(/this person has ordered/)).toBeInTheDocument();
@@ -53,7 +53,7 @@ describe("Auto messages", () => {
     fireEvent.change(screen.getByLabelText("Variable 2"), { target: { value: "cart_link" } });
     fireEvent.change(screen.getByLabelText("Send it after"), { target: { value: "60" } });
     fireEvent.click(screen.getByRole("button", { name: "Save and switch on" }));
-    await waitFor(() => expect(api.saveAutoMessage).toHaveBeenCalledWith("s1", "cart_reminder", { template: "order_ok", language: "en", fields: ["first_name", "cart_link"], delay_minutes: 60, on: true }));
+    await waitFor(() => expect(api.saveAutoMessage).toHaveBeenCalledWith("s1", "cart_reminder", { template: "order_ok", language: "en", fields: ["first_name", "cart_link"], delay_minutes: 60, lookback_days: 1, messages_per_day: 1, interval_hours: 24, send_times: null, first_now: false, on: true }));
   });
 
   it("offers a ready text for Meta with examples already filled", async () => {
@@ -93,6 +93,82 @@ describe("Auto messages", () => {
     expect(screen.getByLabelText(/^\*?\s*Template/)).toHaveValue("crm_order_placed_list_3|en");
     fireEvent.click(screen.getByRole("button", { name: "Save and switch on" }));
     await waitFor(() => expect(api.saveAutoMessage).toHaveBeenCalledWith("s1", "order_placed", { template: "crm_order_placed_list_3", language: "en", fields: ["first_name", "order_number", "item_1", "item_2", "item_3", "total"], on: true }));
+  });
+
+  it("cart reminder: picks the template with a picture, which other messages can't use", async () => {
+    api.getCartConnection.mockResolvedValue({ url: "u", header: "h", key: "k", received: 1, latest: [] });
+    const photo = T("crm_cart_reminder_photo_list_3", { series: true, variables: 4, headerFormat: "IMAGE", body: "{{1}} {{2}} {{3}} {{4}} ok", buttons: [{ type: "URL", text: "Complete Order", url: "https://x.test/{{1}}" }], problem: "needs_media", cart_problem: "" });
+    api.getAutoMessages.mockResolvedValue(data({ templates: [T("crm_cart_reminder_list_3", { series: true, variables: 5 }), photo] }));
+    show();
+    fireEvent.click(await screen.findByRole("button", { name: "Set up: Order placed" }));
+    expect(screen.getByRole("option", { name: /photo/ })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Back to auto messages" }));
+    fireEvent.click(screen.getByRole("button", { name: "Set up: Cart Reminder Messages" }));
+    expect(screen.getByLabelText(/^\*?\s*Template/)).toHaveValue("crm_cart_reminder_photo_list_3|en");
+    expect(phone().getByText("Complete Order")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Save and switch on" }));
+    await waitFor(() => expect(api.saveAutoMessage).toHaveBeenCalledWith("s1", "cart_reminder", { template: "crm_cart_reminder_photo_list_3", language: "en", fields: ["first_name", "item_1", "item_2", "item_3"], delay_minutes: 30, lookback_days: 1, messages_per_day: 1, interval_hours: 24, send_times: null, first_now: false, on: true }));
+  });
+
+  it("cart reminder: days, messages a day and wait time, with a live summary, errors and a warning", async () => {
+    api.getCartConnection.mockResolvedValue({ url: "u", header: "h", key: "k", received: 1, latest: [] });
+    const rule = { on: true, template: "order_ok", language: "en", fields: ["first_name", "cart_link"], delay_minutes: 15, lookback_days: 5, messages_per_day: 3, interval_hours: 4 };
+    api.getAutoMessages.mockResolvedValue(data({ stores: [{ ...data().stores[0], rules: { cart_reminder: rule } }] }));
+    show();
+    fireEvent.click(await screen.findByRole("button", { name: "Change: Cart Reminder Messages" }));
+    expect(screen.getByText("Customers will get up to 3 messages a day, 4 hours apart, for 5 days.")).toBeInTheDocument();
+    const set = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    const save = screen.getByRole("button", { name: "Save" });
+    for (const label of ["Send reminders for how many days?", "How many messages in one day?", "Wait time between two messages"]) {
+      const good = (screen.getByLabelText(label) as HTMLInputElement).value;
+      set(label, "");
+      expect(screen.getByText("Please enter a number.")).toBeInTheDocument();
+      expect(save).toBeDisabled();
+      for (const bad of ["0", "-1", "1.5"]) { set(label, bad); expect(screen.getByText("Please enter a whole number of 1 or more.")).toBeInTheDocument(); }
+      set(label, good);
+      expect(save).toBeEnabled();
+    }
+    expect(screen.queryByText(/do not fit in one day/)).toBeNull();
+    expect(screen.getByText(/will go at night/)).toBeInTheDocument();
+    set("Wait time between two messages", "9");
+    expect(screen.getByText("These settings do not fit in one day. Fewer messages may be sent. Try fewer messages or a shorter wait time.")).toBeInTheDocument();
+    expect(screen.getByText("Customers will get up to 3 messages a day, 9 hours apart, for 5 days.")).toBeInTheDocument();
+    fireEvent.click(save);
+    await waitFor(() => expect(api.saveAutoMessage).toHaveBeenCalledWith("s1", "cart_reminder", { ...rule, interval_hours: 9, send_times: null, first_now: false }));
+  });
+
+  it("cart reminder: one time field per message of the day", async () => {
+    api.getCartConnection.mockResolvedValue({ url: "u", header: "h", key: "k", received: 1, latest: [] });
+    const rule = { on: true, template: "order_ok", language: "en", fields: ["first_name", "cart_link"], delay_minutes: 15, lookback_days: 2, messages_per_day: 3, interval_hours: 4 };
+    api.getAutoMessages.mockResolvedValue(data({ stores: [{ ...data().stores[0], rules: { cart_reminder: rule } }] }));
+    show();
+    fireEvent.click(await screen.findByRole("button", { name: "Change: Cart Reminder Messages" }));
+    fireEvent.click(screen.getByLabelText("At the times I choose"));
+    const now = screen.getByLabelText("Send the first message soon after the customer leaves");
+    expect(now).toBeChecked();
+    expect(screen.getByText(/Only between 9 AM and 9 PM/)).toBeInTheDocument();
+    fireEvent.click(now);
+    expect(screen.queryByLabelText("Wait time between two messages")).toBeNull();
+    expect(screen.getByText("Customers will get messages at 10:00 AM, 2:00 PM, 7:00 PM, for 2 days.")).toBeInTheDocument();
+    // The examples follow the settings. Without "first message soon", 3 PM waits for 7 PM.
+    const row = (left: string) => screen.getByRole("cell", { name: left }).closest("tr")!.textContent;
+    expect(row("3:00 PM")).toBe("3:00 PM7:00 PMNext day 10:00 AM, 2:00 PM, 7:00 PM, Day 3 10:00 AM and 1 more");
+    fireEvent.click(now);
+    expect(row("3:00 PM")).toBe("3:00 PM3:30 PM7:00 PM, Next day 10:00 AM, 2:00 PM, 7:00 PM and 2 more");
+    fireEvent.click(now);
+    expect(screen.queryByText(/will go at night/)).toBeNull();
+    const save = screen.getByRole("button", { name: "Save" });
+    const set = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    set("How many messages in one day?", "4");
+    expect(screen.getByText("Please choose a time.")).toBeInTheDocument();
+    expect(save).toBeDisabled();
+    set("Message 4 time", "10:00");
+    expect(screen.getByText("Choose a different time for each message.")).toBeInTheDocument();
+    set("Message 4 time", "21:30");
+    set("Message 1 time", "09:15");
+    expect(screen.getByText("Customers will get messages at 9:15 AM, 2:00 PM, 7:00 PM, 9:30 PM, for 2 days.")).toBeInTheDocument();
+    fireEvent.click(save);
+    await waitFor(() => expect(api.saveAutoMessage).toHaveBeenCalledWith("s1", "cart_reminder", { ...rule, messages_per_day: 4, send_times: ["09:15", "14:00", "19:00", "21:30"], first_now: false }));
   });
 
   it("without the Edit right nothing can be changed", async () => {

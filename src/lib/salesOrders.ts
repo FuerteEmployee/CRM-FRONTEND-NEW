@@ -16,7 +16,7 @@ export const ONLINE_ORDERS_PERMISSION = { name: ORDERS_MODULE, caps: ["View(Glob
 
 /** Automatic WhatsApp messages about an order (CRM-BACKEND/src/services/orderMessages.js). */
 export const AUTO_MESSAGES: Record<string, string> = {
-  cart_reminder: "Checkout reminder (abandoned cart)", order_placed: "Order placed", shipped: "Order shipped", out_for_delivery: "Out for delivery", delivered: "Order delivered", cancelled: "Order cancelled",
+  cart_reminder: "Cart Reminder Messages", order_placed: "Order placed", shipped: "Order shipped", out_for_delivery: "Out for delivery", delivered: "Order delivered", cancelled: "Order cancelled",
 };
 
 /** WhatsApp > Auto Messages: only while the super admin's Shopify switch is on for this company. */
