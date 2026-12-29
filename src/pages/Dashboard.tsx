@@ -724,14 +724,19 @@ const Dashboard = () => {
 
   // Reminders list
   const dynamicReminders = React.useMemo(() => {
-    return remindersRes.map((r: any) => ({
+    // "My Reminders": the API returns every reminder of the company, so keep
+    // the ones set for (or, with no staff set, made by) the signed-in person.
+    const me = String(user?._id || "");
+    const idOf = (v: any) => String(typeof v === "object" && v ? v._id || v.id || "" : v || "");
+    const mine = me ? remindersRes.filter((r: any) => (r.staff ? idOf(r.staff) === me : idOf(r.creator) === me)) : remindersRes;
+    return mine.map((r: any) => ({
       id: r._id || r.id,
       title: r.description || r.title,
       date: formatDate(r.date),
       isNotified: r.isnotified || false,
       description: r.description,
     }));
-  }, [remindersRes]);
+  }, [remindersRes, user?._id]);
 
   const dynamicQuotationsToShow = React.useMemo(() => {
     return quotationsList
