@@ -34,6 +34,7 @@ import {
   PartyPopper,
 } from "lucide-react";
 import { format, isAfter, isSameDay } from "date-fns";
+import { isDayOpen, runningHours } from "@/hrms/utils/attendanceDay";
 import {
   Select,
   SelectContent,
@@ -530,8 +531,8 @@ const AttendanceDashboardPage: React.FC = () => {
         <CardHeader className="bg-slate-50 py-4 border-b border-slate-100">
           <div className="flex flex-col gap-3">
             <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
-              <CardTitle className="text-base font-semibold text-slate-700">{tr("Records")}</CardTitle>
-              <div className="flex flex-wrap items-center gap-2">
+              <CardTitle className="text-base font-semibold text-slate-700 shrink-0">{tr("Records")}</CardTitle>
+              <div className="flex flex-1 min-w-0 flex-wrap items-center sm:justify-end gap-2">
                 <RuleFilter moduleKey="hrms-attendance-records" fields={ATTENDANCE_FILTER_FIELDS} value={rf} onChange={setRf} />
                 <Input
                   placeholder={tr("Search...")}
@@ -696,7 +697,9 @@ const AttendanceDashboardPage: React.FC = () => {
                 accessorKey: (att: any) => (
                   <div>
                     <p className="text-sm font-semibold text-slate-700">{getEmployeeName(att.userId?._id || att.userId, att.userId?.name)}</p>
-                    <p className="text-[10px] text-slate-400 capitalize">{att.status}</p>
+                    <p className="text-[10px] text-slate-400 capitalize">
+                      {[isDayOpen(att) ? "" : att.status, att.source === "beontime" ? "BeOnTime" : ""].filter(Boolean).join(" · ")}
+                    </p>
                   </div>
                 ),
               },
@@ -764,6 +767,9 @@ const AttendanceDashboardPage: React.FC = () => {
                   const punchInSelfie = resolveImageUrl(att.punchIn?.selfieUrl || att.selfieInUrl);
                   const punchOutSelfie = resolveImageUrl(att.punchOut?.selfieUrl || att.selfieOutUrl);
                   const punchInFailed = att.selfieVerificationStatus === "failed";
+                  if (!punchInSelfie && !punchOutSelfie && !punchInFailed) {
+                    return <span className="text-[10px] font-semibold text-slate-300">{att.source === "beontime" ? tr("BeOnTime app") : tr("No selfie")}</span>;
+                  }
                   return (
                     <div className="flex items-center gap-1.5">
                       <div className="relative group/selfie shrink-0">
@@ -819,6 +825,16 @@ const AttendanceDashboardPage: React.FC = () => {
               {
                 header: "Total Hrs",
                 accessorKey: (att: any) => {
+                  if (isDayOpen(att)) {
+                    const run = runningHours(att, selectedDateStr);
+                    if (run == null) return <span className="text-slate-300 text-xs font-bold">—</span>;
+                    return (
+                      <div className="flex flex-col gap-0.5">
+                        <span className="text-sm font-bold text-blue-600">{Math.floor(run)}h {Math.round((run - Math.floor(run)) * 60)}m</span>
+                        <span className="text-[9px] font-bold uppercase tracking-wider text-blue-400">{tr("Running")}</span>
+                      </div>
+                    );
+                  }
                   let hours = att.totalHours;
                   if (!hours && att.punchIn?.time && att.punchOut?.time) {
                     try {
