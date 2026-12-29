@@ -25,7 +25,7 @@ const whichMessage = (log: any) => {
   const n = log.reminder_no || 1;
   return `${tr("Day {{n}}", { n: log.reminder_day || 1 })} · ${ORDINALS[n - 1] ? tr(ORDINALS[n - 1]) : tr("Message {{n}}", { n })}`;
 };
-const whatWasSent = (log: any) => (log.auto_trigger === "cart_reminder" ? tr("Cart reminder") : log.auto_trigger ? tr(AUTO_MESSAGES[log.auto_trigger] || log.auto_trigger) : tr("Campaign"));
+const whatWasSent = (log: any) => (log.is_test ? tr("Test message") : log.auto_trigger === "cart_reminder" ? tr("Cart reminder") : log.auto_trigger ? tr(AUTO_MESSAGES[log.auto_trigger] || log.auto_trigger) : tr("Campaign"));
 const sentAt = (v: string) => new Date(v).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
 
 const STATUS_STYLES: Record<string, string> = {

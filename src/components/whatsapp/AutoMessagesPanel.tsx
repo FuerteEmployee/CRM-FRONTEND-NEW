@@ -212,7 +212,7 @@ const Setup = ({ trigger, store, data, businessName, onClose, onCreate }: { trig
   });
   const test = useMutation({
     mutationFn: () => whatsappCampaignService.testAutoMessage(store._id, trigger, { ...payload, mobile }),
-    onSuccess: () => toast({ title: tr("Test message sent") }),
+    onSuccess: () => toast({ title: tr("Test message sent"), description: tr("If it does not arrive in 1 minute, open Sent Messages to see the reason.") }),
     onError: failed,
   });
 
