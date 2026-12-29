@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Fuerte CRM</title>
+<style>body{font-family:Segoe UI,Arial,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#f5f7fb;color:#1f2937}
+.box{text-align:center}button{margin-top:16px;padding:10px 22px;border:0;border-radius:8px;background:#2563eb;color:#fff;font-size:15px;cursor:pointer}</style></head>
+<body><div class="box"><h2>No internet connection</h2><p>Fuerte CRM needs the internet. Check your connection and try again.</p>
+<button onclick="location.href=new URLSearchParams(location.search).get('u')||'about:blank'">Try again</button></div>
+<script>setInterval(()=>{if(navigator.onLine){const u=new URLSearchParams(location.search).get('u');if(u)location.href=u}},5000)</script>
+</body></html>
