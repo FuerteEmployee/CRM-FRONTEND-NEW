@@ -534,12 +534,15 @@ const AttendanceDashboardPage: React.FC = () => {
               <CardTitle className="text-base font-semibold text-slate-700 shrink-0">{tr("Records")}</CardTitle>
               <div className="flex flex-1 min-w-0 flex-wrap items-center sm:justify-end gap-2">
                 <RuleFilter moduleKey="hrms-attendance-records" fields={ATTENDANCE_FILTER_FIELDS} value={rf} onChange={setRf} />
-                <Input
-                  placeholder={tr("Search...")}
-                  value={searchQuery}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
-                  className="w-48 h-8 text-xs"
-                />
+                {/* Input's voice wrapper is w-full: a fixed-width box keeps it on the toolbar line, mic inside the field */}
+                <div className="w-48 shrink-0">
+                  <Input
+                    placeholder={tr("Search...")}
+                    value={searchQuery}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
+                    className="w-full h-8 text-xs"
+                  />
+                </div>
                 {branches.length > 0 && (
                   <Select value={selectedBranch} onValueChange={setSelectedBranch}>
                     <SelectTrigger className="h-8 text-xs w-36 bg-white">
