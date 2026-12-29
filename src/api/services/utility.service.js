@@ -66,6 +66,9 @@ export const utilityService = {
   getStaffReport: (staffId, period, fromDate, toDate) =>
     apiClient.get(`/reports/staff-report/${staffId}?period=${period || 'this_month'}&fromDate=${fromDate || ''}&toDate=${toDate || ''}`),
 
+  // Reports > Staff Performance: query string built by the page (period, filters, weights).
+  getStaffPerformance: (params) => apiClient.get(`/reports/staff-performance?${params || ''}`),
+
   // Work Overview box → the list behind the number.
   // kind: pending | overdue | dueToday | done | projects | customers | staff | work
   getWorkDetail: (kind, period, fromDate, toDate) =>

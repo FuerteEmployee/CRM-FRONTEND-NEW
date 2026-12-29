@@ -113,6 +113,7 @@ import Credentials from "./pages/Credentials";
 import BrowserAnalytics from "./pages/BrowserAnalytics";
 import { ReportSales, ReportExpenses, ReportExpensesVsIncome, ReportLeads, ReportTimesheets, ReportKBArticles, ReportPurchase, ReportGate } from "./pages/ReportPages";
 import { ReportProjectWork, ReportStaffWork, ReportCustomerWork } from "./pages/WorkReports";
+const StaffPerformance = lazy(() => import("./pages/StaffPerformance"));
 import { PendingTasksLogoutDialog } from "./components/layout/PendingTasksLogoutDialog";
 import { WorkStartPrompt, WorkLogoutDialog } from "./components/layout/WorkTimerWidget";
 import { WorkTimerProvider } from "./context/WorkTimerContext";
@@ -401,6 +402,7 @@ const renderCommonRoutes = (Wrapper: React.FC<{ children: React.ReactNode }>) =>
     <Route path="reports/project-work" element={<Wrapper><ReportGate slug="project-work" title="Project Work report"><ReportProjectWork /></ReportGate></Wrapper>} />
     <Route path="reports/staff-work" element={<Wrapper><ReportGate slug="staff-work" title="Staff Work report"><ReportStaffWork /></ReportGate></Wrapper>} />
     <Route path="reports/customer-work" element={<Wrapper><ReportGate slug="customer-work" title="Customer Work report"><ReportCustomerWork /></ReportGate></Wrapper>} />
+    <Route path="reports/staff-performance" element={<Wrapper><ReportGate slug="staff-performance" title="Staff Performance"><StaffPerformance /></ReportGate></Wrapper>} />
     <Route path="setup/staff" element={<Wrapper><SetupStaff /></Wrapper>} />
     <Route path="setup/staff/new" element={<Wrapper><SetupStaffForm /></Wrapper>} />
     <Route path="setup/staff/:id" element={<Wrapper><SetupStaffForm /></Wrapper>} />
