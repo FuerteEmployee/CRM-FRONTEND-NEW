@@ -1,7 +1,7 @@
 {
   "name": "fuerte-crm-desktop",
   "productName": "Fuerte CRM",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Fuerte CRM for Windows",
   "author": "Fuerte Developers",
   "main": "main.js",
@@ -26,7 +26,7 @@
     "productName": "Fuerte CRM",
     "artifactName": "Fuerte-CRM-Setup-${version}.${ext}",
     "directories": { "output": "release", "buildResources": "build" },
-    "files": ["main.js", "preload.js", "offline.html", "package.json", "build/icon.png"],
+    "files": ["main.js", "preload.js", "offline.html", "package.json", "build/icon.png", "build/tray.png"],
     "win": { "target": "nsis", "icon": "build/icon.png" },
     "nsis": {
       "oneClick": false,

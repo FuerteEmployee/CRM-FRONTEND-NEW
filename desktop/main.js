@@ -9,6 +9,7 @@ const CRM_URL = (process.env.CRM_URL || pkg.crm.url).replace(/\/+$/, "");
 const CRM_ORIGIN = new URL(CRM_URL).origin;
 const APP_NAME = pkg.productName || "Fuerte CRM";
 const ICON = path.join(__dirname, "build", "icon.png");
+const TRAY_ICON = path.join(__dirname, "build", "tray.png"); // symbol only: the text is unreadable at 16 px
 const START_HIDDEN = process.argv.includes("--hidden");
 
 // Sign-in / connect popups (Meta, Google) must stay inside the app so window.opener works.
@@ -118,7 +119,7 @@ function showWindow() {
 }
 
 function createTray() {
-  tray = new Tray(nativeImage.createFromPath(ICON).resize({ width: 16, height: 16 }));
+  tray = new Tray(nativeImage.createFromPath(TRAY_ICON).resize({ width: 16, height: 16 }));
   tray.setToolTip(APP_NAME);
   tray.on("click", showWindow);
   refreshTrayMenu();
