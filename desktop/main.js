@@ -5,7 +5,10 @@ const { app, BrowserWindow, Tray, Menu, shell, session, nativeImage, Notificatio
 const path = require("path");
 const pkg = require("./package.json");
 
-const CRM_URL = (process.env.CRM_URL || pkg.crm.url).replace(/\/+$/, "");
+// electron-builder drops the "build" section from the packaged package.json, so keep these here.
+const APP_ID = "com.fuerte.crm";
+const DEFAULT_URL = "https://crm.beontimeofficial.com";
+const CRM_URL = (process.env.CRM_URL || (pkg.crm && pkg.crm.url) || DEFAULT_URL).replace(/\/+$/, "");
 const CRM_ORIGIN = new URL(CRM_URL).origin;
 const APP_NAME = pkg.productName || "Fuerte CRM";
 const ICON = path.join(__dirname, "build", "icon.png");
@@ -21,7 +24,7 @@ let quitting = false;
 let trayHintShown = false;
 
 // Windows needs this for notifications to show the app name and icon.
-app.setAppUserModelId(pkg.build.appId);
+app.setAppUserModelId(APP_ID);
 
 // One copy only: a second launch just shows the open window.
 if (!app.requestSingleInstanceLock()) {
