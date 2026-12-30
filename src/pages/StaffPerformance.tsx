@@ -21,6 +21,7 @@ import { applyRuleFilter } from "@/lib/ruleFilterLocal";
 import { StaffPerformanceDetail } from "@/components/reports/StaffPerformanceDetail";
 import type { ExportKind } from "@/lib/reportExport";
 import { tr } from "@/lib/i18nText";
+import { formatDate } from "@/lib/dateFormat";
 import {
   ExportMenu, runExport, FilterLabel, PeriodFilter, ReportHeader, Kpi, LoadError, Loading, useCompanyName, periodLabel, needsDate,
 } from "@/pages/ReportPages";
@@ -86,6 +87,8 @@ const FILTER_FIELDS: FilterField[] = [
   { key: "low_data", label: "Not enough data", type: "preset", test: (r: any) => !!r.lowData },
   { key: "top", label: "Grade A or B", type: "preset", test: (r: any) => r.grade === "A" || r.grade === "B" },
   { key: "needs_plan", label: "Needs improvement plan (D)", type: "preset", test: (r: any) => r.grade === "D" },
+  { key: "not_reviewed", label: "No review saved yet", type: "preset", test: (r: any) => !r.lastReview },
+  { key: "last_final", label: "Last review final %", type: "number", get: (r: any) => r.lastReview?.finalIncrement ?? null },
 ];
 
 export default function StaffPerformance() {
@@ -137,12 +140,13 @@ export default function StaffPerformance() {
       sections: [{
         title: "Staff",
         headers: ["Staff", "Role", "Department", "Present / Expected days", "Late days", "Hours / Target", "Tasks done / assigned", "On time", "Overdue",
-          "Attendance", "Hours", "Tasks", "Quality", "Sales", "Score", "Grade", "Suggested increment %"],
+          "Attendance", "Hours", "Tasks", "Quality", "Sales", "Score", "Grade", "Suggested increment %", "Last review final %", "Last review date"],
         rows: rows.map((r) => [
           r.name, r.role, r.department, `${r.presentDays} / ${r.expectedDays}`, r.lateDays, `${r.workedHours} / ${r.targetHours}`,
           `${r.tasksCompleted} / ${r.tasksAssigned}`, r.tasksOnTime, r.tasksOverdue,
           fmt(r.parts?.attendance), fmt(r.parts?.hours), fmt(r.parts?.tasks), fmt(r.parts?.quality), fmt(r.parts?.sales),
           fmt(r.score), r.grade || "—", r.increment == null ? "—" : `${r.increment}%`,
+          r.lastReview ? `${r.lastReview.finalIncrement}%` : "—", r.lastReview ? formatDate(r.lastReview.createdAt) : "—",
         ]),
       }],
       fileName: "staff_performance",
@@ -199,10 +203,11 @@ export default function StaffPerformance() {
                       <TableHead className="text-center">{tr("Score")}</TableHead>
                       <TableHead className="text-center">{tr("Grade")}</TableHead>
                       <TableHead className="text-center">{tr("Suggested increment")}</TableHead>
+                      <TableHead className="text-center">{tr("Last review")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {!rows.length && <TableEmpty colSpan={9}>{tr("No staff for these filters.")}</TableEmpty>}
+                    {!rows.length && <TableEmpty colSpan={10}>{tr("No staff for these filters.")}</TableEmpty>}
                     {rows.map((r) => (
                       <TableRow key={r.staffId}>
                         <TableCell>
@@ -226,6 +231,14 @@ export default function StaffPerformance() {
                           {r.grade ? <Badge variant="outline" className={`rounded-full font-black ${GRADE_TONE[r.grade]}`}>{r.grade}</Badge> : "—"}
                         </TableCell>
                         <TableCell className="text-center font-bold">{r.increment == null ? "—" : `${r.increment}%`}</TableCell>
+                        <TableCell className="text-center">
+                          {r.lastReview ? (
+                            <button type="button" className="hover:underline" onClick={() => setOpenStaff(r.staffId)}>
+                              <div className="font-black text-primary">{r.lastReview.finalIncrement}%</div>
+                              <div className="text-[10px] text-muted-foreground">{formatDate(r.lastReview.createdAt)}</div>
+                            </button>
+                          ) : <span className="text-muted-foreground">—</span>}
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>

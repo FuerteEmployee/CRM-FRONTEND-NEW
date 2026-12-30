@@ -11,7 +11,8 @@ import { Badge } from "@/components/ui/badge";
 import { utilityService } from "@/api/services/utility.service";
 import { formatDate } from "@/lib/dateFormat";
 import { tr } from "@/lib/i18nText";
-import { LoadError, Loading } from "@/pages/ReportPages";
+import { LoadError, Loading, useCompanyName } from "@/pages/ReportPages";
+import { StaffPerformanceReviews } from "@/components/reports/StaffPerformanceReviews";
 
 const PARTS: { key: string; label: string }[] = [
   { key: "attendance", label: "Attendance" },
@@ -32,6 +33,7 @@ const monthLabel = (ym: string) => new Date(`${ym}-01T00:00:00`).toLocaleDateStr
 
 export function StaffPerformanceDetail({ staffId, params, onClose }: { staffId: string | null; params: string; onClose: () => void }) {
   const base = useLocation().pathname.startsWith("/staff") ? "/staff" : "/admin";
+  const companyName = useCompanyName();
   const q = useQuery({
     queryKey: ["staffPerformanceDetail", staffId, params],
     queryFn: () => utilityService.getStaffPerformanceDetail(staffId, params),
@@ -100,6 +102,9 @@ export function StaffPerformanceDetail({ staffId, params, onClose }: { staffId: 
                 </div>
               </div>
             </div>
+
+            {/* Final increment, note, history, PDF */}
+            <StaffPerformanceReviews key={staffId || ""} staffId={staffId as string} params={params} data={data} companyName={companyName} />
 
             {/* Good points / to improve */}
             <div className="grid md:grid-cols-2 gap-4">

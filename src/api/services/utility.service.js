@@ -70,6 +70,10 @@ export const utilityService = {
   getStaffPerformance: (params) => apiClient.get(`/reports/staff-performance?${params || ''}`),
   // One staff member: period score, month by month, good points / to improve, overdue tasks.
   getStaffPerformanceDetail: (staffId, params) => apiClient.get(`/reports/staff-performance/${staffId}?${params || ''}`),
+  // Saved increment reviews (history); save takes the same period/weights query as the page.
+  getStaffPerformanceReviews: (staffId) => apiClient.get(`/reports/staff-performance/${staffId}/reviews`),
+  saveStaffPerformanceReview: (staffId, params, data) => apiClient.post(`/reports/staff-performance/${staffId}/reviews?${params || ''}`, data),
+  deleteStaffPerformanceReview: (reviewId) => apiClient.delete(`/reports/staff-performance/reviews/${reviewId}`),
 
   // Work Overview box → the list behind the number.
   // kind: pending | overdue | dueToday | done | projects | customers | staff | work
