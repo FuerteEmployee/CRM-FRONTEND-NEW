@@ -413,7 +413,7 @@ describe("13-Tier Master QA Suite: AppSidebar & Sub-Sidebar Navigation Audit", (
     expect(links.length).toBeGreaterThanOrEqual(3);
     const hrefs = links.map(l => l.getAttribute("href"));
     expect(hrefs).toContain("/admin/dashboard");
-    expect(hrefs).toContain("/admin/payments");
+    expect(hrefs).toContain("/admin/payments/dashboard");
   });
 
   /* ─────────────────────────────────────────────────────────────

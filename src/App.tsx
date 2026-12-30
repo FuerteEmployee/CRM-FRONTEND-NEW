@@ -64,6 +64,24 @@ import TicketCreate from "./pages/TicketCreate";
 import TicketView from "./pages/TicketView";
 import Calendar from "./pages/Calendar";
 import Leads from "./pages/Leads";
+import LeadsDashboard from "./pages/dashboards/LeadsDashboard";
+import InvoicesDashboard from "./pages/dashboards/InvoicesDashboard";
+import PaymentsDashboard from "./pages/dashboards/PaymentsDashboard";
+import ProjectsDashboard from "./pages/dashboards/ProjectsDashboard";
+import TasksDashboard from "./pages/dashboards/TasksDashboard";
+import CustomersDashboard from "./pages/dashboards/CustomersDashboard";
+import ProposalsDashboard from "./pages/dashboards/ProposalsDashboard";
+import EstimatesDashboard from "./pages/dashboards/EstimatesDashboard";
+import QuotationsDashboard from "./pages/dashboards/QuotationsDashboard";
+import EstimateRequestDashboard from "./pages/dashboards/EstimateRequestDashboard";
+import CreditNotesDashboard from "./pages/dashboards/CreditNotesDashboard";
+import ExpensesDashboard from "./pages/dashboards/ExpensesDashboard";
+import PurchasesDashboard from "./pages/dashboards/PurchasesDashboard";
+import PurchaseOrdersDashboard from "./pages/dashboards/PurchaseOrdersDashboard";
+import VendorsDashboard from "./pages/dashboards/VendorsDashboard";
+import ItemsDashboard from "./pages/dashboards/ItemsDashboard";
+import SubscriptionsDashboard from "./pages/dashboards/SubscriptionsDashboard";
+import ContractsDashboard from "./pages/dashboards/ContractsDashboard";
 import LeadView from "./pages/LeadView";
 import CallingAgent from "./pages/CallingAgent";
 import WebsiteForms from "./pages/WebsiteForms";
@@ -300,20 +318,25 @@ const renderCommonRoutes = (Wrapper: React.FC<{ children: React.ReactNode }>) =>
   <>
     <Route path="dashboard" element={<Wrapper><Dashboard /></Wrapper>} />
     <Route path="projects" element={<Wrapper><Projects /></Wrapper>} />
+    <Route path="projects/dashboard" element={<Wrapper><ProjectsDashboard /></Wrapper>} />
     <Route path="projects/create" element={<Wrapper><ProjectCreate /></Wrapper>} />
     <Route path="projects/edit/:id" element={<Wrapper><ProjectCreate /></Wrapper>} />
     <Route path="projects/view/:id" element={<Wrapper><ProjectView /></Wrapper>} />
     <Route path="tasks" element={<Wrapper><Tasks /></Wrapper>} />
+    <Route path="tasks/dashboard" element={<Wrapper><TasksDashboard /></Wrapper>} />
     <Route path="tasks/overview" element={<Wrapper><TaskOverview /></Wrapper>} />
     <Route path="tasks/create" element={<Wrapper><TaskCreate /></Wrapper>} />
     <Route path="tasks/edit/:id" element={<Wrapper><TaskCreate /></Wrapper>} />
     <Route path="customers" element={<Wrapper><Customers /></Wrapper>} />
+    <Route path="customers/dashboard" element={<Wrapper><CustomersDashboard /></Wrapper>} />
     <Route path="customers/:id" element={<Wrapper><CustomerView /></Wrapper>} />
     <Route path="contacts" element={<Wrapper><Contacts /></Wrapper>} />
     <Route path="invoices" element={<Wrapper><Invoices /></Wrapper>} />
+    <Route path="invoices/dashboard" element={<Wrapper><InvoicesDashboard /></Wrapper>} />
     <Route path="invoices/create/:clientId?" element={<Wrapper><InvoiceCreate /></Wrapper>} />
     <Route path="invoices/edit/:id" element={<Wrapper><InvoiceCreate /></Wrapper>} />
     <Route path="quotations" element={<Wrapper><QuotationModule /></Wrapper>} />
+    <Route path="quotations/dashboard" element={<Wrapper><QuotationsDashboard /></Wrapper>} />
     <Route path="purchases" element={<Wrapper><Purchases /></Wrapper>} />
     <Route path="purchase-orders" element={<Wrapper><PurchaseOrders /></Wrapper>} />
     <Route path="online-orders" element={<Wrapper><OnlineOrders /></Wrapper>} />
@@ -328,6 +351,7 @@ const renderCommonRoutes = (Wrapper: React.FC<{ children: React.ReactNode }>) =>
     <Route path="ticket-pipe-log" element={<Wrapper><TicketPipeLog /></Wrapper>} />
     <Route path="calendar" element={<Wrapper><Calendar /></Wrapper>} />
     <Route path="leads" element={<Wrapper><Leads /></Wrapper>} />
+    <Route path="leads/dashboard" element={<Wrapper><LeadsDashboard /></Wrapper>} />
     <Route path="leads/:id" element={<Wrapper><LeadView /></Wrapper>} />
     <Route path="calling-agent" element={<Wrapper><CallingAgent /></Wrapper>} />
     <Route path="website-forms" element={<Wrapper><WebsiteForms /></Wrapper>} />
@@ -357,6 +381,7 @@ const renderCommonRoutes = (Wrapper: React.FC<{ children: React.ReactNode }>) =>
     <Route path="support/edit/:id" element={<Wrapper><TicketCreate /></Wrapper>} />
     <Route path="support/view/:id" element={<Wrapper><TicketView /></Wrapper>} />
     <Route path="estimate-request" element={<Wrapper><EstimateRequest /></Wrapper>} />
+    <Route path="estimate-request/dashboard" element={<Wrapper><EstimateRequestDashboard /></Wrapper>} />
     <Route path="knowledge-base" element={<Wrapper><KnowledgeBase /></Wrapper>} />
     <Route path="chat" element={<Wrapper><Chat /></Wrapper>} />
     {/* Bell > "View All Notifications": every saved notification (1 year), Load more */}
@@ -367,13 +392,24 @@ const renderCommonRoutes = (Wrapper: React.FC<{ children: React.ReactNode }>) =>
     <Route path="faq" element={<Wrapper><FAQ /></Wrapper>} />
     <Route path="setup" element={<Wrapper><SetupSettings /></Wrapper>} />
     <Route path="proposals" element={<Wrapper><Proposals /></Wrapper>} />
+    <Route path="proposals/dashboard" element={<Wrapper><ProposalsDashboard /></Wrapper>} />
     <Route path="proposals/create/:clientId?" element={<Wrapper><ProposalCreate /></Wrapper>} />
     <Route path="proposals/edit/:id" element={<Wrapper><ProposalCreate /></Wrapper>} />
     <Route path="estimates" element={<Wrapper><Estimates /></Wrapper>} />
+    <Route path="estimates/dashboard" element={<Wrapper><EstimatesDashboard /></Wrapper>} />
     <Route path="estimates/create/:clientId?" element={<Wrapper><EstimateCreate /></Wrapper>} />
     <Route path="estimates/edit/:id" element={<Wrapper><EstimateCreate /></Wrapper>} />
     <Route path="payments" element={<Wrapper><Payments /></Wrapper>} />
+    <Route path="payments/dashboard" element={<Wrapper><PaymentsDashboard /></Wrapper>} />
     <Route path="credit-notes" element={<Wrapper><CreditNotes /></Wrapper>} />
+    <Route path="credit-notes/dashboard" element={<Wrapper><CreditNotesDashboard /></Wrapper>} />
+    <Route path="expenses/dashboard" element={<Wrapper><ExpensesDashboard /></Wrapper>} />
+    <Route path="purchases/dashboard" element={<Wrapper><PurchasesDashboard /></Wrapper>} />
+    <Route path="purchase-orders/dashboard" element={<Wrapper><PurchaseOrdersDashboard /></Wrapper>} />
+    <Route path="vendors/dashboard" element={<Wrapper><VendorsDashboard /></Wrapper>} />
+    <Route path="items/dashboard" element={<Wrapper><ItemsDashboard /></Wrapper>} />
+    <Route path="subscriptions/dashboard" element={<Wrapper><SubscriptionsDashboard /></Wrapper>} />
+    <Route path="contracts/dashboard" element={<Wrapper><ContractsDashboard /></Wrapper>} />
     <Route path="credit-notes/create/:clientId?" element={<Wrapper><CreditNoteCreate /></Wrapper>} />
     <Route path="credit-notes/edit/:id" element={<Wrapper><CreditNoteCreate /></Wrapper>} />
     <Route path="items" element={<Wrapper><Items /></Wrapper>} />

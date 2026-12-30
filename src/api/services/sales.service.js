@@ -11,7 +11,11 @@ export const salesService = {
   getInvoiceBranches: () => apiClient.get("/invoices/branches"),
   // Dashboard "Payments" cards: { outstanding, pastDue, paid } each { amount, count }.
   getInvoicePaymentSummary: () => apiClient.get("/invoices/payment-summary"),
+  // Invoices / Payments dashboards: ?date_period, ?date_from, ?date_to, ?tz
+  getInvoicesDashboard: (params) => apiClient.get("/invoices/dashboard", { params }),
+  getPaymentsDashboard: (params) => apiClient.get("/payments/dashboard", { params }),
   getProposals: (params) => apiClient.get("/proposals", { params }),
+  getProposalsDashboard: (params) => apiClient.get("/proposals/dashboard", { params }),
   getProposalById: (id) => apiClient.get(`/proposals/${id}`),
   // Next proposal number + Setup > Settings > Proposals defaults for a new proposal.
   getNextProposalNumber: () => apiClient.get("/proposals/next-number"),

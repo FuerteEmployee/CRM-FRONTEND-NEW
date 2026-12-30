@@ -2,6 +2,8 @@ import { apiClient } from "../client";
 
 export const taskService = {
   getAll: (params = {}) => apiClient.get("/tasks", { params }),
+  // Tasks dashboard: ?date_period, ?date_from, ?date_to, ?tz
+  getDashboard: (params) => apiClient.get("/tasks/dashboard", { params }),
 
   getById: (id) => apiClient.get(`/tasks/${id}`),
 

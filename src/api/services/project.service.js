@@ -3,6 +3,8 @@ import { apiClient } from '../client';
 
 export const projectService = {
   getAll: (params) => apiClient.get('/projects', { params }),
+  // Projects dashboard: ?date_period, ?date_from, ?date_to, ?tz
+  getDashboard: (params) => apiClient.get('/projects/dashboard', { params }),
   
   getById: (id) => apiClient.get(`/projects/${id}`),
   

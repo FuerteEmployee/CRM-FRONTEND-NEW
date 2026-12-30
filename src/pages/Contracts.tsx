@@ -177,6 +177,7 @@ const Contracts = () => {
       { key: "expired", label: "Expired", type: "preset" },
       { key: "ending_this_month", label: "Ending this month", type: "preset" },
       { key: "not_signed", label: "Not signed", type: "preset" },
+      { key: "active_now", label: "Active now", type: "preset" },
       { key: "created_by_me", label: "Created by me", type: "preset" },
     ];
   }, [clients, filterStaff]);

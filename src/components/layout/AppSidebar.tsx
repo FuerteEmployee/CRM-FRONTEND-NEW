@@ -70,6 +70,7 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { useWhatsAppUnread } from "@/hooks/useWhatsAppUnread";
 import { canAccessBankDetails } from "@/lib/bankDetailsAccess";
 import { hasPurchaseOrders, PO_MODULE, PO_URL } from "@/lib/purchaseOrders";
+import { dashboardUrlFor } from "@/lib/moduleDashboard";
 import { CUSTOMERS_URL, hasIntegrations, ORDERS_MODULE, ORDERS_URL } from "@/lib/salesOrders";
 import { isProcurementTypesEnabled } from "@/lib/procurement";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -991,11 +992,13 @@ export function AppSidebar() {
             ) : (
               <NavLink
                 ref={isActive ? activeItemRef : undefined}
-                to={getUrl(item.url)}
+                // A module with a dashboard opens it first; the item stays
+                // selected on both the dashboard and the list (isActive uses item.url).
+                to={getUrl(dashboardUrlFor(item.url))}
                 end
                 onClick={handleClick}
                 title={tr(item.title)}
-                className="hover:bg-sidebar-accent transition-all duration-200 rounded-md group relative"
+                className={cn("hover:bg-sidebar-accent transition-all duration-200 rounded-md group relative", isActive && dashboardUrlFor(item.url) !== item.url && "sidebar-active-item font-semibold")}
                 activeClassName={isActive ? "sidebar-active-item font-semibold" : ""}
               >
                 {isActive && (

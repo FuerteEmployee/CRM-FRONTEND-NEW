@@ -146,6 +146,15 @@ export function useRuleFilter(moduleKey: string) {
   return [state, set] as const;
 }
 
+/**
+ * Sets the filter a list opens with (this tab session), e.g. before a
+ * dashboard card opens that list, exactly as if the person had picked it.
+ */
+export const storeRuleFilter = (moduleKey: string, s: FilterState | null) => {
+  writeSession(activeKey(moduleKey), s && s.rules.length ? s : null);
+  writeSession(touchedKey(moduleKey), true);
+};
+
 export const ruleFilterParams = (state: FilterState | null | undefined): { filters?: string; tz?: number } =>
   state && state.rules.length
     ? { filters: JSON.stringify({ match: state.match, rules: state.rules }), tz: -new Date().getTimezoneOffset() }

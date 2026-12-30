@@ -187,7 +187,8 @@ const CreditNotes = () => {
 
   // Paginated server-side once a finite page size is chosen; "All" keeps
   // the legacy full fetch, filtered client-side exactly as this page always has.
-  interface CreditNotesPage { rows: any[]; total: number; pages: number; creditsAvailable: number }
+  interface CreditByCurrency { currency: string; amount: number }
+  interface CreditNotesPage { rows: any[]; total: number; pages: number; creditsAvailable: number; creditsByCurrency?: CreditByCurrency[] }
   const { data: creditNotesResult, isLoading, isError, error } = useQuery<CreditNotesPage>({
     // "All" mode sorts in the browser (below), so a sort change doesn't refetch it.
     queryKey: ["creditNotes", itemsPerPage, currentPage, debouncedSearch, dateFilter, ruleFilter, itemsPerPage === "All" ? null : tableSort.key, itemsPerPage === "All" ? null : tableSort.dir],
@@ -203,12 +204,18 @@ const CreditNotes = () => {
       if (itemsPerPage === "All") {
         const response = await creditNoteService.getAll(ruleFilterParams(ruleFilter).filters ? ruleFilterParams(ruleFilter) : undefined);
         const rows: any[] = Array.isArray(response) ? response : response?.data || [];
-        const creditsAvailable = rows
-          .filter((cn: any) => cn.status === 1)
-          .reduce((acc: number, cn: any) => acc + (cn.remaining_amount ?? cn.total ?? 0), 0);
+        // Credit left = total minus what was applied to invoices, kept per currency.
+        const byCur = new Map<string, number>();
+        rows.filter((cn: any) => cn.status === 1).forEach((cn: any) => {
+          const applied = (cn.invoices_credited || []).reduce((a: number, x: { amount?: number }) => a + (Number(x?.amount) || 0), 0);
+          const left = Math.max((Number(cn.total) || 0) - applied, 0);
+          if (left > 0.005) byCur.set(cn.currency || "", (byCur.get(cn.currency || "") || 0) + left);
+        });
+        const creditsByCurrency = [...byCur].map(([currency, amount]) => ({ currency, amount })).sort((a, b) => b.amount - a.amount);
+        const creditsAvailable = creditsByCurrency.reduce((a, r) => a + r.amount, 0);
         const q = debouncedSearch.toLowerCase();
         const rowsFiltered = rows.filter((cn: any) => matchesSearch(cn, q) && inDateFilter(cn.date, dateFilter));
-        return { rows: rowsFiltered, total: rowsFiltered.length, pages: 1, creditsAvailable };
+        return { rows: rowsFiltered, total: rowsFiltered.length, pages: 1, creditsAvailable, creditsByCurrency };
       }
 
       const res: any = await creditNoteService.getAll({
@@ -226,6 +233,7 @@ const CreditNotes = () => {
         total: res?.total ?? 0,
         pages: res?.pages ?? 1,
         creditsAvailable: res?.creditsAvailable ?? 0,
+        creditsByCurrency: res?.creditsAvailableByCurrency ?? [],
       };
     },
     placeholderData: keepPreviousData,
@@ -301,6 +309,11 @@ const CreditNotes = () => {
   // Always the whole tenant's total, independent of the active search —
   // computed server-side since only the current page is kept in memory.
   const totalCreditsAvailable = creditNotesResult?.creditsAvailable ?? 0;
+  // Several currencies are shown side by side, never added together.
+  const creditsByCurrency = creditNotesResult?.creditsByCurrency ?? [];
+  const creditsText = creditsByCurrency.length > 1
+    ? creditsByCurrency.map((r) => `${r.currency || ""} ${r.amount.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`.trim()).join(" · ")
+    : formatAmount(totalCreditsAvailable);
 
   // Export needs the full filtered set, not just the current page — fetched
   // on demand only when the user actually exports.
@@ -334,7 +347,7 @@ const CreditNotes = () => {
               </p>
             </div>
           </div>
-          {can("Invoices", "Create") && (
+          {can("Credit Notes", "Create") && (
             <Button
               className="rounded-xl font-black gap-2 shadow-lg shadow-primary/20 px-6 h-11 uppercase text-xs tracking-widest"
               onClick={() => navigate("/admin/credit-notes/create")}
@@ -353,7 +366,7 @@ const CreditNotes = () => {
             </div>
             <div>
               <p className="text-xl font-black text-foreground">
-                {formatAmount(totalCreditsAvailable)} {tr("credits available.")}
+                {creditsText} {tr("credits available.")}
               </p>
               <p className="text-[10px] font-bold text-primary uppercase tracking-widest mt-1">
                 {tr("Available balance to apply to invoices")}
@@ -482,8 +495,8 @@ const CreditNotes = () => {
                         <TableCell className={STICKY_ACTION_CELL}>
                           <TableActions
                             onView={() => setViewItem(note)}
-                            onEdit={can("Invoices", "Edit") ? () => navigate(`/admin/credit-notes/edit/${note._id}`) : undefined}
-                            onDelete={can("Invoices", "Delete") ? () => deleteMutation.mutate(note._id) : undefined}
+                            onEdit={can("Credit Notes", "Edit") ? () => navigate(`/admin/credit-notes/edit/${note._id}`) : undefined}
+                            onDelete={can("Credit Notes", "Delete") ? () => deleteMutation.mutate(note._id) : undefined}
                           />
                         </TableCell>
                       </TableRow>

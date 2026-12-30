@@ -2,6 +2,7 @@ import { apiClient } from "../client";
 
 export const creditNoteService = {
   getAll: (params) => apiClient.get("/credit-notes", { params }),
+  getDashboard: (params) => apiClient.get("/credit-notes/dashboard", { params }),
   getById: (id) => apiClient.get(`/credit-notes/${id}`),
   // Next credit note number + Setup > Settings > Credit Notes defaults for a new credit note.
   getNextNumber: (date) => apiClient.get(`/credit-notes/next-number${date ? `?date=${encodeURIComponent(date)}` : ""}`),

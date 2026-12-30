@@ -23,6 +23,9 @@ export const leadService = {
 
   getOverview: () => apiClient.get('/leads/overview'),
 
+  // Leads dashboard (/admin/leads/dashboard): ?date_period, ?date_from, ?date_to, ?tz
+  getDashboard: (params) => apiClient.get('/leads/dashboard', { params }),
+
   // bucket: "today" | "overdue" | "upcoming"
   getFollowUps: (bucket, limit = 50) => apiClient.get('/leads/follow-ups', { params: { bucket, limit } }),
 

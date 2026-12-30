@@ -70,6 +70,8 @@ export const estimateService = {
   },
 
   getRequestById: (id) => apiClient.get(`/estimate-requests/${id}`),
+  getRequestsDashboard: (params) => apiClient.get("/estimate-requests/dashboard", { params }),
+  getDashboard: (params) => apiClient.get("/estimates/dashboard", { params }),
 
   updateRequestStatus: (id, status) =>
     apiClient.patch(`/estimate-requests/${id}/status`, { status }),

@@ -1,6 +1,11 @@
 import { apiClient } from "../client";
 
 class QuotationService {
+  // Quotations dashboard numbers (same permission + scope as the list).
+  async getDashboard(params) {
+    return apiClient.get("/quotations/dashboard", { params });
+  }
+
   async getStats(quotationTypeId) {
     return apiClient.get(quotationTypeId ? `/quotations/stats?quotation_type=${quotationTypeId}` : "/quotations/stats");
   }

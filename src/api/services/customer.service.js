@@ -3,6 +3,7 @@ import { apiClient } from "../client";
 export const customerService = {
   // Clients
   getAll: (params) => apiClient.get("/clients", params ? { params } : undefined),
+  getDashboard: (params) => apiClient.get("/clients/dashboard", { params }),
 
   getById: (id) => apiClient.get(`/clients/${id}`),
 
