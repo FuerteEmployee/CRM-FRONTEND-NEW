@@ -18,6 +18,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { utilityService } from "@/api/services/utility.service";
 import { RuleFilter, useRuleFilter, type FilterField } from "@/components/ui/rule-filter";
 import { applyRuleFilter } from "@/lib/ruleFilterLocal";
+import { StaffPerformanceDetail } from "@/components/reports/StaffPerformanceDetail";
 import type { ExportKind } from "@/lib/reportExport";
 import { tr } from "@/lib/i18nText";
 import {
@@ -97,6 +98,7 @@ export default function StaffPerformance() {
   const [branch, setBranch] = useState("all");
   const [settings, setSettings] = useState<Settings>(loadSettings);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [openStaff, setOpenStaff] = useState<string | null>(null);
   const [ruleFilter, setRuleFilter] = useRuleFilter("report-staff-performance");
   const waiting = needsDate(period, from, to);
 
@@ -204,7 +206,7 @@ export default function StaffPerformance() {
                     {rows.map((r) => (
                       <TableRow key={r.staffId}>
                         <TableCell>
-                          <div className="font-semibold text-sm">{r.name}</div>
+                          <button type="button" className="font-semibold text-sm text-primary hover:underline text-left" onClick={() => setOpenStaff(r.staffId)} title={tr("Month by month, good points and points to improve")}>{r.name}</button>
                           <div className="text-[11px] text-muted-foreground">{[r.role, r.department, r.branch].filter(Boolean).join(" · ") || "—"}</div>
                         </TableCell>
                         <PartCell score={r.parts?.attendance} detail={`${r.presentDays}/${r.expectedDays} ${tr("days")}${r.lateDays ? ` · ${r.lateDays} ${tr("late")}` : ""}${r.leaveDays ? ` · ${r.leaveDays} ${tr("leave")}` : ""}`} />
@@ -232,11 +234,13 @@ export default function StaffPerformance() {
             </Card>
             <p className="text-[11px] text-muted-foreground flex items-start gap-1.5">
               <Award className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-              {tr("A part with no data (—) is left out of the score instead of counting as zero. Working days skip Sundays, holidays and approved leave.")}
+              {tr("Click a name for month-by-month details. A part with no data (—) is left out of the score instead of counting as zero. Working days skip Sundays, holidays and approved leave.")}
             </p>
           </>
         )}
       </div>
+
+      <StaffPerformanceDetail staffId={openStaff} params={params} onClose={() => setOpenStaff(null)} />
 
       <SettingsDialog
         open={settingsOpen}

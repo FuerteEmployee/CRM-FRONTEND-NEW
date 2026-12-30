@@ -68,6 +68,8 @@ export const utilityService = {
 
   // Reports > Staff Performance: query string built by the page (period, filters, weights).
   getStaffPerformance: (params) => apiClient.get(`/reports/staff-performance?${params || ''}`),
+  // One staff member: period score, month by month, good points / to improve, overdue tasks.
+  getStaffPerformanceDetail: (staffId, params) => apiClient.get(`/reports/staff-performance/${staffId}?${params || ''}`),
 
   // Work Overview box → the list behind the number.
   // kind: pending | overdue | dueToday | done | projects | customers | staff | work
