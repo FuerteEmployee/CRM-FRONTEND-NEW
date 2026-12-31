@@ -486,11 +486,12 @@ describe("Calls", () => {
     expect(screen.queryByTestId("jitsi")).toBeNull();
   });
 
-  it("an offline colleague: call buttons are off and say why", async () => {
+  it("an offline colleague: call buttons say why and a click does not ring", async () => {
     await renderChat();
     await openContact("Ravi Shah");
     const voice = screen.getByRole("button", { name: "Voice call" });
-    expect(voice).toBeDisabled();
+    expect(voice).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(voice);
     expect(voice.getAttribute("title")).toMatch(/offline/i);
     expect(h.startCall).not.toHaveBeenCalled();
   });

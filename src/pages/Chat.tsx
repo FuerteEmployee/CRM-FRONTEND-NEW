@@ -1067,6 +1067,11 @@ const Chat = () => {
   // person on any CRM page; the call window floats over the CRM.
   const handleStartCall = (type: "video" | "voice") => {
     if (!selectedContact) return;
+    // The buttons stay clickable so a click always says why a call can't start.
+    if (callDisabledReason) {
+      toast({ title: callDisabledReason, description: call.inCall ? undefined : tr("A call can only ring someone who has the CRM open.") });
+      return;
+    }
     call.startCall({
       to: selectedContact._id,
       isGroup: !!selectedContact.isGroup,
@@ -1481,24 +1486,24 @@ const Chat = () => {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8"
+                      className={`h-9 w-9 rounded-full transition-colors ${canCall ? "text-success hover:bg-success/15 hover:text-success" : "text-muted-foreground/60"}`}
                       onClick={() => handleStartCall("voice")}
-                      disabled={!canCall}
+                      aria-disabled={!canCall}
                       title={callDisabledReason || "Voice call"}
                       aria-label={tr("Voice call")}
                     >
-                      <Phone className="h-4 w-4" />
+                      <Phone className="h-[18px] w-[18px]" />
                     </Button>
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8"
+                      className={`h-9 w-9 rounded-full transition-colors ${canCall ? "text-primary hover:bg-primary/15 hover:text-primary" : "text-muted-foreground/60"}`}
                       onClick={() => handleStartCall("video")}
-                      disabled={!canCall}
+                      aria-disabled={!canCall}
                       title={callDisabledReason || "Video call"}
                       aria-label={tr("Video call")}
                     >
-                      <Video className="h-4 w-4" />
+                      <Video className="h-5 w-5" />
                     </Button>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>

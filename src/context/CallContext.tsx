@@ -141,6 +141,9 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
   const pendingIce = useRef(new Map<string, RTCIceCandidateInit[]>());
   const offererFor = useRef(new Set<string>());
   const localStream = useRef<MediaStream | null>(null);
+  // Their media, kept outside the UI state: a track can arrive before the
+  // person is added to the call window (e.g. while their name still loads).
+  const remoteStreams = useRef(new Map<string, MediaStream>());
   const iceCache = useRef<{ servers: RTCIceServer[]; until: number } | null>(null);
   const names = useRef(new Map<string, string>());
   const contactsLoaded = useRef(false);
@@ -205,6 +208,7 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const closePeer = (userId: string) => {
+    remoteStreams.current.delete(userId);
     pcs.current.get(userId)?.close();
     pcs.current.delete(userId);
     pendingIce.current.delete(userId);
@@ -216,6 +220,7 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
     flashTitle(null);
     pcs.current.forEach((pc) => pc.close());
     pcs.current.clear();
+    remoteStreams.current.clear();
     pendingIce.current.clear();
     offererFor.current.clear();
     localStream.current?.getTracks().forEach((t) => t.stop());
@@ -234,9 +239,17 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
     pc.onicecandidate = (e) => {
       if (e.candidate) signal(userId, { type: "ice", candidate: e.candidate.toJSON() });
     };
+    const publish = () => {
+      const stream = new MediaStream(remote.getTracks());
+      remoteStreams.current.set(userId, stream);
+      updatePeer(userId, { stream });
+    };
     pc.ontrack = (e) => {
       if (!remote.getTracks().includes(e.track)) remote.addTrack(e.track);
-      updatePeer(userId, { stream: new MediaStream(remote.getTracks()) });
+      // Their camera / mic starting later only "unmutes" the track: hand the
+      // players a fresh stream so they start playing it.
+      e.track.onunmute = publish;
+      publish();
     };
     pc.onconnectionstatechange = async () => {
       updatePeer(userId, { connection: pc.connectionState });
@@ -280,7 +293,20 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
     setState((s) =>
       s.peers.some((p) => p.userId === userId)
         ? s
-        : { ...s, peers: [...s.peers, { userId, name, stream: null, video: s.type === "video", audio: true, connection: "new" }] }
+        : {
+            ...s,
+            peers: [
+              ...s.peers,
+              {
+                userId,
+                name,
+                stream: remoteStreams.current.get(userId) || null,
+                video: s.type === "video",
+                audio: true,
+                connection: pcs.current.get(userId)?.connectionState || "new",
+              },
+            ],
+          }
     );
 
   const handleSignal = async ({ from, data }: { from: string; data: any }) => {
