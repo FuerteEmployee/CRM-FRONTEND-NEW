@@ -178,13 +178,13 @@ const StaffLogin = () => {
           </div>
         </div>
 
-        {/* Footer quote */}
+        {/* Footer line */}
         <div className="relative z-10 border-t border-white/20 pt-6">
-          <p className="text-sm italic text-white/60">
-            {tr("\"CRMPro transformed the way our team collaborates and closes deals.\"")}
+          <p className="text-sm text-white/70">
+            {tr("Leads, sales, projects, tasks, HRMS and support — all in one CRM.")}
           </p>
           <p className="mt-2 text-xs text-white/40 font-medium">
-            {tr("— Sarah K., VP of Sales at TechCorp")}
+            {tr("Follow every customer from the first enquiry to the final payment.")}
           </p>
         </div>
       </div>

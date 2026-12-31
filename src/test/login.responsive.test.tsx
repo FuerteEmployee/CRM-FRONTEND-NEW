@@ -80,7 +80,7 @@ describe("Admin Login UI & Responsive Verification", () => {
     expect(screen.getByText(/Real-time Analytics/i)).toBeInTheDocument();
     expect(screen.getByText(/Team Collaboration/i)).toBeInTheDocument();
     expect(screen.getByText(/Smart Task Management/i)).toBeInTheDocument();
-    expect(screen.getByText(/CRMPro transformed the way our team collaborates/i)).toBeInTheDocument();
+    expect(screen.getByText(/all in one CRM/i)).toBeInTheDocument();
   });
 
   test("Mobile Viewport elements: Mobile logo container and responsive form panel", () => {
