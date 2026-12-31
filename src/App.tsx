@@ -290,6 +290,11 @@ const isWhiteLabelHost = () =>
     window.location.hostname
   );
 
+// Of those, the hosts where new companies may still sign up on /welcome
+// (the Login page's "Sign up" link). The root "/" still opens the login page.
+const SIGNUP_HOSTS = ["crm.beontimeofficial.com"];
+const allowsSignup = () => SIGNUP_HOSTS.includes(window.location.hostname);
+
 // Smart root: checks who is logged in and sends them to the right place
 //  - Admin logged in  → /admin/dashboard
 //  - Client logged in → /dashboard (client dashboard)
@@ -572,7 +577,7 @@ const MainApp = () => {
             Not shown on white-labeled instances (no self-signup). */}
         <Route
           path="/welcome"
-          element={isWhiteLabelHost() ? <Navigate to="/admin/login" replace /> : <LandingPage />}
+          element={isWhiteLabelHost() && !allowsSignup() ? <Navigate to="/admin/login" replace /> : <LandingPage />}
         />
         <Route
           path="/modules"
