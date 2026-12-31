@@ -4,6 +4,13 @@ export const staffService = {
   
   // Staff
   getAll: () => apiClient.get("/staff"),
+  // My Profile photo (the logged-in staff member's own).
+  setMyAvatar: (file) => {
+    const fd = new FormData();
+    fd.append("avatar", file);
+    return apiClient.put("/auth/avatar", fd, { headers: { "Content-Type": "multipart/form-data" } });
+  },
+  removeMyAvatar: () => apiClient.delete("/auth/avatar"),
   // Lightweight list for Assignees/Followers-style pickers — not gated by the
   // "Staff" module permission, so any staff member can populate these dropdowns.
   getAssignable: () => apiClient.get("/staff/assignable"),

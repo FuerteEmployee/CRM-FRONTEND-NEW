@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -12,7 +12,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { projectService } from "@/api/services/project.service";
 import { staffService } from "@/api/services/staff.service";
 import { formatDate } from "@/lib/dateFormat";
-import { Mail, Phone, Briefcase, Calendar, Shield, Save, Loader2, Volume2 } from "lucide-react";
+import { Mail, Phone, Briefcase, Calendar, Shield, Save, Loader2, Volume2, Camera, Trash2 } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -98,6 +98,33 @@ const Profile = () => {
     }
   });
 
+  // Profile photo: pick → upload right away; the navbar picks it up from /me.
+  const photoInput = useRef<HTMLInputElement>(null);
+  const photoMutation = useMutation({
+    mutationFn: (file: File | null) => (file ? staffService.setMyAvatar(file) : staffService.removeMyAvatar()),
+    onSuccess: (_res, file) => {
+      toast.success(file ? tr("Profile photo updated") : tr("Profile photo removed"));
+      refreshPermissions();
+    },
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || tr("Could not save the photo"));
+    },
+  });
+  const onPhotoPicked = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!/^image\/(png|jpe?g|webp|gif)$/i.test(file.type)) {
+      toast.error(tr("Photo must be a PNG, JPG, WEBP or GIF image"));
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error(tr("Photo must be 5 MB or smaller"));
+      return;
+    }
+    photoMutation.mutate(file);
+  };
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
@@ -160,12 +187,42 @@ const Profile = () => {
           <div className="md:col-span-1 space-y-6">
             <Card>
               <CardContent className="pt-6 flex flex-col items-center text-center">
-                <Avatar className="h-24 w-24 mb-4 ring-4 ring-primary/10">
-                  {user?.avatar && <AvatarImage src={getFileUrl(user.avatar)} alt={`${user.firstname} ${user.lastname}`} className="object-cover" />}
-                  <AvatarFallback className="bg-primary text-primary-foreground text-3xl font-bold">
-                    {initials}
-                  </AvatarFallback>
-                </Avatar>
+                <div className="relative mb-4">
+                  <Avatar className="h-24 w-24 ring-4 ring-primary/10">
+                    {user?.avatar && <AvatarImage src={getFileUrl(user.avatar)} alt={`${user.firstname} ${user.lastname}`} className="object-cover" />}
+                    <AvatarFallback className="bg-primary text-primary-foreground text-3xl font-bold">
+                      {initials}
+                    </AvatarFallback>
+                  </Avatar>
+                  <button
+                    type="button"
+                    onClick={() => photoInput.current?.click()}
+                    disabled={photoMutation.isPending}
+                    title={user?.avatar ? tr("Change photo") : tr("Add photo")}
+                    aria-label={user?.avatar ? tr("Change photo") : tr("Add photo")}
+                    className="absolute bottom-0 right-0 h-8 w-8 rounded-full bg-primary text-primary-foreground border-2 border-background flex items-center justify-center shadow hover:opacity-90 disabled:opacity-60"
+                  >
+                    {photoMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
+                  </button>
+                  <input
+                    ref={photoInput}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    className="hidden"
+                    onChange={onPhotoPicked}
+                  />
+                </div>
+                {user?.avatar && (
+                  <button
+                    type="button"
+                    onClick={() => photoMutation.mutate(null)}
+                    disabled={photoMutation.isPending}
+                    className="-mt-2 mb-2 text-xs text-muted-foreground hover:text-destructive inline-flex items-center gap-1"
+                  >
+                    <Trash2 className="h-3 w-3" />
+                    {tr("Remove photo")}
+                  </button>
+                )}
                 <h2 className="text-xl font-bold">{user?.firstname} {user?.lastname}</h2>
                 <Badge variant="secondary" className="mt-2 font-semibold">
                   <Shield className="w-3 h-3 mr-1" />
