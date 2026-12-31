@@ -103,7 +103,7 @@ describe("[UI] item visibility per user type", () => {
     for (const t of ["Chat", "Customers", "Tasks", "Leads", "Sales", "Setup"]) expect(has(t), t).toBe(true);
     expect(has("Reports")).toBe(false);
     expect(has("Subscription Details")).toBe(false);
-    expect(screen.getByText("Tasks").closest("a")?.getAttribute("href")).toBe("/staff/tasks/dashboard");
+    expect(screen.getByText("Tasks").closest("a")?.getAttribute("href")).toBe("/staff/tasks");
   });
   it("view-only staff (Tasks View only): Dashboard + Tasks; no Chat/Customers/Leads/Sales/Setup", async () => {
     renderSidebar({ user: staffUser(), perms: { Tasks: V } });

@@ -86,6 +86,7 @@ import StaffViewPage from "./pages/staff/StaffViewPage";
 import DepartmentPage from "./pages/staff/DepartmentPage";
 import DesignationPage from "./pages/staff/DesignationPage";
 import AttendanceDashboardPage from "./pages/staff/AttendanceDashboardPage";
+import HrmsDashboard from "@/pages/dashboards/HrmsDashboard";
 import LiveTrackingPage from "./pages/staff/LiveTrackingPage";
 import GeofenceAuditPage from "./pages/staff/GeofenceAuditPage";
 import LeaveManagementPage from "./pages/staff/LeaveManagementPage";
@@ -397,6 +398,14 @@ export function AppRoutes() {
         <Route path="collections" element={<CollectionsPage />} />
 
         {/* Staff */}
+        <Route
+          path="dashboard"
+          element={
+            <PermissionGuard requiredPermission="view_attendance" mode="message">
+              <HrmsDashboard />
+            </PermissionGuard>
+          }
+        />
         <Route
           path="employees"
           element={

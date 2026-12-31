@@ -992,9 +992,9 @@ export function AppSidebar() {
             ) : (
               <NavLink
                 ref={isActive ? activeItemRef : undefined}
-                // A module with a dashboard opens it first; the item stays
-                // selected on both the dashboard and the list (isActive uses item.url).
-                to={getUrl(dashboardUrlFor(item.url))}
+                // The list opens; its small "Dashboard" button opens the dashboard.
+                // The item stays selected on both (isActive uses item.url).
+                to={getUrl(item.url)}
                 end
                 onClick={handleClick}
                 title={tr(item.title)}

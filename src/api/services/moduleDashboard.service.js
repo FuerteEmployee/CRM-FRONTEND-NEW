@@ -12,4 +12,8 @@ export const moduleDashboardService = {
   items: dash("/items"),
   subscriptions: dash("/subscriptions"),
   contracts: dash("/contracts"),
+  support: dash("/tickets"),
+  meetings: dash("/meetings"),
+  goals: dash("/goals"),
+  hrms: dash("/hrms/attendance"),
 };

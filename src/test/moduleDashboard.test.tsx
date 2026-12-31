@@ -5,6 +5,7 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { ModuleDashboard } from "@/components/module-dashboard/ModuleDashboard";
+import { ListDashboardButton } from "@/components/module-dashboard/ListDashboardButton";
 import {
   dashboardParams, dashboardUrlFor, periodFromSearch, periodToSearch, portalUrl, type ModuleDashboardData,
 } from "@/lib/moduleDashboard";
@@ -56,7 +57,7 @@ describe("helpers", () => {
     expect(dashboardUrlFor("/admin/leads")).toBe("/admin/leads/dashboard");
     expect(dashboardUrlFor("/admin/leads?converted=yes")).toBe("/admin/leads?converted=yes");
     expect(dashboardUrlFor("/admin/invoices")).toBe("/admin/invoices/dashboard");
-    expect(dashboardUrlFor("/admin/support")).toBe("/admin/support");
+    expect(dashboardUrlFor("/admin/knowledge-base")).toBe("/admin/knowledge-base");
     expect(dashboardUrlFor("/admin/contracts")).toBe("/admin/contracts/dashboard");
     expect(portalUrl("/admin/leads", "/staff/leads/dashboard")).toBe("/staff/leads");
   });
@@ -109,5 +110,32 @@ describe("ModuleDashboard", () => {
     renderDash(vi.fn().mockRejectedValue(new Error("x")));
     expect(await screen.findByText("Couldn't load the dashboard")).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText("Try again")).toBeInTheDocument());
+  });
+});
+
+describe("List page Dashboard button", () => {
+  const at = (path: string) =>
+    render(
+      <MemoryRouter initialEntries={[path]}>
+        <ListDashboardButton />
+        <Where />
+      </MemoryRouter>,
+    );
+  it("shows on a list with a dashboard and opens it (staff portal kept)", () => {
+    at("/staff/leads");
+    fireEvent.click(screen.getByText("Dashboard"));
+    expect(screen.getByTestId("where").textContent).toBe("/staff/leads/dashboard");
+  });
+  it("HRMS Attendance list opens the HRMS dashboard", () => {
+    at("/admin/hrms/employees");
+    fireEvent.click(screen.getByText("Dashboard"));
+    expect(screen.getByTestId("where").textContent).toBe("/admin/hrms/dashboard");
+  });
+  it("hidden on the dashboard, on modules without one, and on non-list tabs", () => {
+    for (const p of ["/admin/leads/dashboard", "/admin/knowledge-base", "/admin/quotations?tab=approvals", "/admin/leads/123"]) {
+      const { unmount } = at(p);
+      expect(screen.queryByText("Dashboard")).toBeNull();
+      unmount();
+    }
   });
 });

@@ -82,6 +82,9 @@ import VendorsDashboard from "./pages/dashboards/VendorsDashboard";
 import ItemsDashboard from "./pages/dashboards/ItemsDashboard";
 import SubscriptionsDashboard from "./pages/dashboards/SubscriptionsDashboard";
 import ContractsDashboard from "./pages/dashboards/ContractsDashboard";
+import SupportDashboard from "./pages/dashboards/SupportDashboard";
+import MeetingsDashboard from "./pages/dashboards/MeetingsDashboard";
+import GoalsDashboard from "./pages/dashboards/GoalsDashboard";
 import LeadView from "./pages/LeadView";
 import CallingAgent from "./pages/CallingAgent";
 import WebsiteForms from "./pages/WebsiteForms";
@@ -410,6 +413,9 @@ const renderCommonRoutes = (Wrapper: React.FC<{ children: React.ReactNode }>) =>
     <Route path="items/dashboard" element={<Wrapper><ItemsDashboard /></Wrapper>} />
     <Route path="subscriptions/dashboard" element={<Wrapper><SubscriptionsDashboard /></Wrapper>} />
     <Route path="contracts/dashboard" element={<Wrapper><ContractsDashboard /></Wrapper>} />
+    <Route path="support/dashboard" element={<Wrapper><SupportDashboard /></Wrapper>} />
+    <Route path="meetings/dashboard" element={<Wrapper><MeetingsDashboard /></Wrapper>} />
+    <Route path="goals/dashboard" element={<Wrapper><GoalsDashboard /></Wrapper>} />
     <Route path="credit-notes/create/:clientId?" element={<Wrapper><CreditNoteCreate /></Wrapper>} />
     <Route path="credit-notes/edit/:id" element={<Wrapper><CreditNoteCreate /></Wrapper>} />
     <Route path="items" element={<Wrapper><Items /></Wrapper>} />
