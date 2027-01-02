@@ -41,7 +41,7 @@ function isPopupHost(url) {
   try { const h = new URL(url).hostname; return POPUP_HOSTS.some((re) => re.test(h)); } catch { return false; }
 }
 
-function start() {
+async function start() {
   // Allow mic, camera, notifications, clipboard and screen share only for the CRM site.
   session.defaultSession.setPermissionRequestHandler((wc, permission, callback, details) => {
     const allowed = ["notifications", "media", "clipboard-read", "clipboard-sanitized-write", "fullscreen", "display-capture", "geolocation"];
@@ -62,6 +62,9 @@ function start() {
       deny();
     }
   });
+
+  // A new version is offered before the CRM opens.
+  if (await updateBeforeLaunch().catch(() => false)) return; // the installer takes over
 
   createWindow();
   createTray();
@@ -223,37 +226,173 @@ function setupAutoStart() {
 }
 
 // Automatic updates from <crm>/desktop/ (latest.yml + setup exe uploaded there).
+//  - App start: a small "Checking for updates…" window first; a new version is
+//    offered (Update now / Later) before the CRM opens.
+//  - While running: checks every 15 minutes and when the window comes back to the
+//    front; a downloaded version asks "Restart now / Later" (Later asks again in 3 h).
+//  - Nothing installs without a yes, except on quit (autoInstallOnAppQuit).
+const CHECK_EVERY_MS = 15 * 60 * 1000;
+const REMIND_AFTER_MS = 3 * 60 * 60 * 1000;
 let autoUpdater = null;
-function setupUpdates() {
-  if (!app.isPackaged) return;
+let installing = false;
+let asking = false;
+let readyVersion = null;
+let lastCheck = 0;
+let later = { version: null, until: 0 };
+
+function loadUpdater() {
+  if (!app.isPackaged) return null;
+  if (autoUpdater) return autoUpdater;
   try {
     autoUpdater = require("electron-updater").autoUpdater;
-  } catch { return; }
-  autoUpdater.autoDownload = true;
+  } catch { return null; }
   autoUpdater.autoInstallOnAppQuit = true;
-  autoUpdater.on("update-downloaded", async (info) => {
+  autoUpdater.on("error", () => { /* offline or no update file yet: try again later */ });
+  return autoUpdater;
+}
+
+// Only a HIGHER version counts (an older file on the server is never "new").
+const newVersionOf = (r) => {
+  const v = r && r.updateInfo && r.updateInfo.version;
+  if (!v) return null;
+  if (typeof r.isUpdateAvailable === "boolean") return r.isUpdateAvailable ? v : null;
+  try {
+    return require("semver").gt(v, app.getVersion()) ? v : null;
+  } catch {
+    return null;
+  }
+};
+const withTimeout = (promise, ms) =>
+  Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))]);
+
+function installNow() {
+  if (installing || !autoUpdater) return;
+  installing = true;
+  quitting = true;
+  // Silent install, then the app starts again by itself.
+  setImmediate(() => autoUpdater.quitAndInstall(true, true));
+}
+
+// Small window shown before the CRM opens (checking / downloading).
+function showSplash(text) {
+  const splash = new BrowserWindow({
+    width: 380, height: 150, frame: false, resizable: false, minimizable: false, maximizable: false,
+    alwaysOnTop: true, skipTaskbar: false, title: APP_NAME, icon: ICON, backgroundColor: "#ffffff", show: false,
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
+  });
+  const html = `<!doctype html><html><head><meta charset="utf-8"><style>
+    body{margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+      font:14px Segoe UI,Arial,sans-serif;color:#18181b;background:#fff;border:1px solid #e4e4e7;box-sizing:border-box}
+    b{font-size:16px}.bar{width:240px;height:6px;border-radius:3px;background:#e4e4e7;overflow:hidden}
+    .bar i{display:block;height:100%;width:30%;background:#2563eb;border-radius:3px;animation:m 1.2s infinite ease-in-out}
+    @keyframes m{0%{margin-left:-30%}100%{margin-left:100%}}
+  </style></head><body><b>${APP_NAME}</b><div id="t"></div><div class="bar"><i></i></div></body></html>`;
+  splash.loadURL("data:text/html;charset=utf-8," + encodeURIComponent(html));
+  splash.once("ready-to-show", () => splash.show());
+  setSplashText(splash, text);
+  return splash;
+}
+function setSplashText(splash, text) {
+  if (!splash || splash.isDestroyed()) return;
+  const run = () => splash.webContents.executeJavaScript(`document.getElementById("t").textContent = ${JSON.stringify(text)}`).catch(() => {});
+  if (splash.webContents.isLoading()) splash.webContents.once("did-finish-load", run);
+  else run();
+}
+
+/** App start: look for a new version before the CRM opens. true = the installer is taking over. */
+async function updateBeforeLaunch() {
+  // Started with Windows (hidden): don't stop the login; the background check asks later.
+  if (START_HIDDEN) return false;
+  const updater = loadUpdater();
+  if (!updater) return false;
+  const splash = showSplash("Checking for updates…");
+  try {
+    updater.autoDownload = false;
+    lastCheck = Date.now();
+    const next = newVersionOf(await withTimeout(updater.checkForUpdates(), 8000));
+    if (!next) return false;
+    splash.hide();
+    const { response } = await dialog.showMessageBox({
+      type: "info",
+      buttons: ["Update now", "Later"],
+      defaultId: 0,
+      cancelId: 1,
+      title: APP_NAME,
+      message: `A new version (${next}) is available.`,
+      detail: `You have version ${app.getVersion()}. Updating takes about a minute and the app opens again by itself.`,
+    });
+    if (response !== 0) {
+      later = { version: next, until: Date.now() + REMIND_AFTER_MS };
+      return false;
+    }
+    splash.show();
+    setSplashText(splash, "Downloading update… 0%");
+    const onProgress = (p) => setSplashText(splash, `Downloading update… ${Math.round((p && p.percent) || 0)}%`);
+    updater.on("download-progress", onProgress);
+    try {
+      await updater.downloadUpdate();
+    } finally {
+      updater.removeListener("download-progress", onProgress);
+    }
+    setSplashText(splash, "Installing the update…");
+    installNow();
+    return true;
+  } catch {
+    return false; // offline / slow: open the app as usual
+  } finally {
+    if (!installing && !splash.isDestroyed()) splash.close();
+  }
+}
+
+// A downloaded version: ask to restart (again later if the answer was Later).
+async function askRestart(version) {
+  readyVersion = version || readyVersion;
+  if (!readyVersion || asking || installing) return;
+  if (later.version === readyVersion && Date.now() < later.until) return;
+  asking = true;
+  try {
     const { response } = await dialog.showMessageBox({
       type: "info",
       buttons: ["Restart now", "Later"],
       defaultId: 0,
+      cancelId: 1,
       title: APP_NAME,
-      message: `Version ${info.version} is ready.`,
-      detail: "Restart to update. If you choose Later, it updates the next time the app closes.",
+      message: `Version ${readyVersion} is ready.`,
+      detail: "Restart now to update (about a minute). If you choose Later, we remind you again in 3 hours, and it also updates when the app closes.",
     });
-    if (response === 0) { quitting = true; autoUpdater.quitAndInstall(); }
-  });
-  autoUpdater.on("error", () => { /* offline or no update file yet: try again later */ });
+    if (response === 0) installNow();
+    else later = { version: readyVersion, until: Date.now() + REMIND_AFTER_MS };
+  } finally {
+    asking = false;
+  }
+}
+
+function setupUpdates() {
+  const updater = loadUpdater();
+  if (!updater) return;
+  updater.autoDownload = true; // downloads in the background; installing always asks first
+  updater.on("update-downloaded", (info) => askRestart(info && info.version));
   checkUpdates(false);
-  setInterval(() => checkUpdates(false), 4 * 60 * 60 * 1000); // every 4 hours
+  setInterval(() => {
+    checkUpdates(false);
+    askRestart(); // a "Later" that has run out
+  }, CHECK_EVERY_MS);
+  if (win) win.on("focus", () => { if (Date.now() - lastCheck > CHECK_EVERY_MS) checkUpdates(false); });
 }
 async function checkUpdates(manual) {
-  if (!autoUpdater) {
+  const updater = autoUpdater;
+  if (!updater) {
     if (manual) dialog.showMessageBox({ type: "info", title: APP_NAME, message: "Updates work only in the installed app." });
     return;
   }
+  lastCheck = Date.now();
   try {
-    const r = await autoUpdater.checkForUpdates();
-    if (manual && (!r || !r.updateInfo || r.updateInfo.version === app.getVersion())) {
+    if (manual && readyVersion) {
+      later = { version: null, until: 0 };
+      return askRestart();
+    }
+    const r = await updater.checkForUpdates();
+    if (manual && !newVersionOf(r)) {
       dialog.showMessageBox({ type: "info", title: APP_NAME, message: `You have the latest version (${app.getVersion()}).` });
     }
   } catch {

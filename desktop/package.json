@@ -1,7 +1,7 @@
 {
   "name": "fuerte-crm-desktop",
   "productName": "Fuerte CRM",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Fuerte CRM for Windows",
   "author": "Fuerte Developers",
   "main": "main.js",
