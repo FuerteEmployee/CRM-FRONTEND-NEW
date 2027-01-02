@@ -46,6 +46,10 @@ export const holdMicForCall = (held: boolean) => {
 };
 export const isMicHeldForCall = () => callHold;
 
+/** True inside the Fuerte CRM desktop app (.exe): it has no browser speech service (desktop/preload.js sets crmDesktop). */
+export const isDesktopApp = () => typeof window !== "undefined" && !!(window as any).crmDesktop?.isDesktop;
+export const DESKTOP_VOICE_TEXT = "Voice typing and voice commands don't work in the desktop app. Open the CRM in Google Chrome or Microsoft Edge to use your voice.";
+
 const ERROR_MESSAGES: Record<string, string> = {
   "not-allowed": "Microphone access denied. Click the lock icon in the address bar → Microphone → Allow, then try again.",
   "service-not-allowed": "This browser doesn't allow voice typing here. Use Google Chrome or Microsoft Edge.",
@@ -164,7 +168,7 @@ export function useDictation(
       console.log("[dictation] error", event.error);
       if (event.error === "no-speech" || event.error === "aborted") return;
       wantedRef.current = false;
-      toast.error(ERROR_MESSAGES[event.error] || `Voice typing failed (${event.error}).`);
+      toast.error((isDesktopApp() && event.error === "network" ? DESKTOP_VOICE_TEXT : ERROR_MESSAGES[event.error]) || `Voice typing failed (${event.error}).`);
     };
     let startedAt = Date.now();
     let quickRestarts = 0;

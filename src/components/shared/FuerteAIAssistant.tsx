@@ -6,7 +6,7 @@ import { Sparkles, Mic, MicOff, X, Volume2, VolumeX, Trash2 } from "lucide-react
 import { usePermissionContext } from "@/context/PermissionContext";
 import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognition";
 import { startListening, stopListening } from "@/lib/speechControl";
-import { onDictationBusyChange, useDictation } from "@/lib/dictation";
+import { DESKTOP_VOICE_TEXT, isDesktopApp, onDictationBusyChange, useDictation } from "@/lib/dictation";
 import { resolveCommand, applyBasePath } from "@/lib/voiceCommands";
 import { assistantService } from "@/api/services/assistant.service";
 import { logVoiceEvent, voiceLogMeta } from "@/lib/voiceLog";
@@ -512,9 +512,19 @@ useEffect(() => {
     speechErrorRef.current = code;
     setSpeechError(code);
     logVoiceEvent("speech_error", { detail: code });
+    const desktop = isDesktopApp() && code === "network";
+    // Desktop app: say it once per session, not on every page.
+    if (desktop) {
+      try {
+        if (sessionStorage.getItem("fuerte_desktop_voice_told")) return;
+        sessionStorage.setItem("fuerte_desktop_voice_told", "1");
+      } catch {
+        /* storage blocked */
+      }
+    }
     toast({
       title: `${aiAgentName} — voice not working`,
-      description: SPEECH_ERROR_MESSAGES[code] || `Speech recognition error: ${code}`,
+      description: desktop ? tr(DESKTOP_VOICE_TEXT) : SPEECH_ERROR_MESSAGES[code] || `Speech recognition error: ${code}`,
       variant: "destructive",
     });
   };
@@ -580,7 +590,8 @@ useEffect(() => {
 // assistant is always waiting for the wake word. Users can opt out with the
 // auto-listen toggle in the panel (persisted per browser).
 useEffect(() => {
-  if (!browserSupportsSpeechRecognition || !autoListen) return;
+  // The desktop app has no speech service: listening there only fails with "network" on every page.
+  if (!browserSupportsSpeechRecognition || !autoListen || isDesktopApp()) return;
   if (!isSecureCtx) {
     logVoiceEvent("speech_error", { detail: "insecure-context (page not on https)" });
     toast({
