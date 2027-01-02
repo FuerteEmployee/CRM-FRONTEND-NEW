@@ -226,8 +226,53 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
     offererFor.current.delete(userId);
   };
 
+  // ---- "Incoming call" system notification (CRM in another tab / window) -----------
+  const pageNotice = useRef<Notification | null>(null);
+  const showCallNotice = async (inc: IncomingInfo, who: string) => {
+    try {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      const away = document.visibilityState !== "visible" || !document.hasFocus();
+      if (!away) return; // the call popup on the page is enough
+      const title = `Incoming ${inc.type === "video" ? "video" : "voice"} call`;
+      const body = inc.isGroup ? `${who} · ${inc.groupName}` : `${who} is calling you`;
+      const tag = `call-${inc.callId}`;
+      // Through the service worker: stays until answered and has Accept / Decline buttons.
+      const reg = await navigator.serviceWorker?.getRegistration?.().catch(() => undefined);
+      if (reg?.showNotification) {
+        await reg.showNotification(title, {
+          body, tag, icon: "/favicon.ico", badge: "/favicon.ico", requireInteraction: true, renotify: true,
+          data: { crmCall: true, callId: inc.callId },
+          actions: [{ action: "accept", title: "Accept" }, { action: "decline", title: "Decline" }],
+        } as NotificationOptions);
+        return;
+      }
+      const n = new Notification(title, { body, tag, icon: "/favicon.ico", requireInteraction: true });
+      n.onclick = () => {
+        window.focus();
+        n.close();
+      };
+      pageNotice.current = n;
+    } catch {
+      /* notifications not available */
+    }
+  };
+  const closeCallNotice = (callId?: string | null) => {
+    try {
+      pageNotice.current?.close();
+      pageNotice.current = null;
+      if (!callId) return;
+      navigator.serviceWorker?.getRegistration?.()
+        .then((reg) => reg?.getNotifications({ tag: `call-${callId}` }))
+        .then((list) => list?.forEach((n) => n.close()))
+        .catch(() => {});
+    } catch {
+      /* not supported */
+    }
+  };
+
   const cleanup = useCallback(() => {
     attempt.current += 1; // a call still starting stops here
+    closeCallNotice(stateRef.current.incoming?.callId);
     stopTone();
     flashTitle(null);
     pcs.current.forEach((pc) => pc.close());
@@ -456,6 +501,7 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
   const accept = async () => {
     const inc = stateRef.current.incoming;
     if (!inc || !socket) return;
+    closeCallNotice(inc.callId);
     stopTone();
     flashTitle(null);
     try {
@@ -592,6 +638,24 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
     setTimeout(() => sendMediaState(), 0);
   };
 
+  // Accept / Decline pressed on the system notification (public/pwa-sw.js posts it here).
+  const callActions = useRef({ accept, reject });
+  callActions.current = { accept, reject };
+  useEffect(() => {
+    const sw = navigator.serviceWorker;
+    if (!sw) return;
+    const onMessage = (e: MessageEvent) => {
+      const d = e.data || {};
+      if (d.type !== "crm:call-action") return;
+      const inc = stateRef.current.incoming;
+      if (!inc || inc.callId !== d.callId || stateRef.current.phase !== "incoming") return;
+      if (d.action === "accept") callActions.current.accept();
+      else if (d.action === "decline") callActions.current.reject();
+    };
+    sw.addEventListener("message", onMessage);
+    return () => sw.removeEventListener("message", onMessage);
+  }, []);
+
   // ---- socket events -------------------------------------------------------------
   useEffect(() => {
     if (!socket) return;
@@ -602,17 +666,7 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
       startRingtone();
       const who = `${inc.from.firstname} ${inc.from.lastname}`.trim();
       flashTitle(`📞 ${who} is calling…`);
-      try {
-        if (document.hidden && "Notification" in window && Notification.permission === "granted") {
-          const n = new Notification(`Incoming ${inc.type === "video" ? "video" : "voice"} call`, {
-            body: inc.isGroup ? `${who} · ${inc.groupName}` : who,
-            tag: `call-${inc.callId}`,
-          });
-          n.onclick = () => window.focus();
-        }
-      } catch {
-        /* notifications not available */
-      }
+      showCallNotice(inc, who);
     };
 
     const onAcceptedElsewhere = ({ callId, socketId }: { callId: string; socketId: string }) => {
