@@ -92,9 +92,25 @@ const sendReply = (d, text) =>
     if (!res.ok) throw new Error("reply failed: " + res.status);
   });
 
+// Incoming call: bring the CRM tab forward and tell it Accept / Decline (or just open it).
+const callAction = (d, action) =>
+  crmWindows().then((wins) => {
+    const win = wins.find((c) => c.focused) || wins.find((c) => c.visibilityState === "visible") || wins[0];
+    const msg = { type: "crm:call-action", action: action || "open", callId: d.callId };
+    if (!win) return self.clients.openWindow("/");
+    // Decline needs no window in front.
+    if (action === "decline") return win.postMessage(msg);
+    return win.focus().then((c) => (c || win).postMessage(msg)).catch(() => win.postMessage(msg));
+  });
+
 self.addEventListener("notificationclick", (event) => {
   const n = event.notification;
   const d = n.data || {};
+  if (d.crmCall) {
+    n.close();
+    event.waitUntil(callAction(d, event.action));
+    return;
+  }
   if (!d.crmChat) return;
   n.close();
 
