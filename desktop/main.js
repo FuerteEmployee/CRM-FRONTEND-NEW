@@ -1,7 +1,7 @@
 // Fuerte CRM desktop app (Electron).
 // Opens the live CRM in its own window, plus: system tray, Windows notifications,
 // start with Windows, and automatic updates. All data stays on the CRM server.
-const { app, BrowserWindow, Tray, Menu, shell, session, nativeImage, Notification, dialog } = require("electron");
+const { app, BrowserWindow, Tray, Menu, shell, session, nativeImage, Notification, dialog, desktopCapturer } = require("electron");
 const path = require("path");
 const pkg = require("./package.json");
 
@@ -48,6 +48,20 @@ function start() {
     callback(isCrm(details.requestingUrl || wc.getURL()) && allowed.includes(permission));
   });
   session.defaultSession.setPermissionCheckHandler((wc, permission, origin) => isCrm(origin || (wc && wc.getURL()) || ""));
+
+  // Share screen in a chat call: Electron has no screen picker of its own, so show ours.
+  session.defaultSession.setDisplayMediaRequestHandler(async (request, callback) => {
+    const deny = () => { try { callback({}); } catch { /* already answered */ } };
+    if (!isCrm(request.securityOrigin || (request.frame && request.frame.url) || "")) return deny();
+    try {
+      const sources = await desktopCapturer.getSources({ types: ["screen", "window"], thumbnailSize: { width: 320, height: 180 } });
+      const chosen = await pickScreenSource(sources.filter((s) => s.name && !/^Share your screen$/.test(s.name)));
+      if (chosen) callback({ video: chosen });
+      else deny();
+    } catch {
+      deny();
+    }
+  });
 
   createWindow();
   createTray();
@@ -111,6 +125,58 @@ function createWindow() {
       trayHintShown = true;
       new Notification({ title: APP_NAME, body: "Still running in the tray. Right-click the tray icon to quit.", icon: ICON }).show();
     }
+  });
+}
+
+// Small "Share your screen" window: every screen and open window with a preview.
+// Clicking one navigates to https://pick.invalid/<n>, which we catch (no page code needed).
+function pickScreenSource(sources) {
+  return new Promise((resolve) => {
+    if (!sources.length) return resolve(null);
+    const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const screens = sources.filter((s) => s.id.startsWith("screen:"));
+    const windows = sources.filter((s) => !s.id.startsWith("screen:"));
+    const card = (s) => {
+      const i = sources.indexOf(s);
+      const label = s.id.startsWith("screen:") ? (screens.length > 1 ? `Screen ${screens.indexOf(s) + 1}` : "Entire screen") : s.name;
+      return `<a class="card" href="https://pick.invalid/${i}" title="${esc(label)}"><img src="${s.thumbnail.toDataURL()}" alt=""><span>${esc(label)}</span></a>`;
+    };
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>Share your screen</title><style>
+      body{margin:0;font:14px Segoe UI,Arial,sans-serif;background:#18181b;color:#fafafa}
+      header{padding:16px 20px 4px;font-size:17px;font-weight:600}
+      h2{font-size:12px;font-weight:600;color:#a1a1aa;text-transform:uppercase;letter-spacing:.05em;margin:14px 20px 8px}
+      .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;padding:0 20px}
+      .card{display:block;text-decoration:none;color:inherit;background:#27272a;border:2px solid transparent;border-radius:10px;padding:8px}
+      .card:hover,.card:focus{border-color:#3b82f6;outline:none}
+      img{width:100%;aspect-ratio:16/9;object-fit:contain;background:#000;border-radius:6px;display:block}
+      span{display:block;margin-top:6px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      footer{position:sticky;bottom:0;background:#18181b;padding:14px 20px;text-align:right;border-top:1px solid #27272a;margin-top:16px}
+      .cancel{color:#fafafa;text-decoration:none;background:#3f3f46;padding:8px 18px;border-radius:8px}
+    </style></head><body><header>Choose what to share</header>
+      <h2>Screens</h2><div class="grid">${screens.map(card).join("")}</div>
+      ${windows.length ? `<h2>Windows</h2><div class="grid">${windows.map(card).join("")}</div>` : ""}
+      <footer><a class="cancel" href="https://pick.invalid/cancel">Cancel</a></footer></body></html>`;
+
+    let done = false;
+    const finish = (value) => {
+      if (done) return;
+      done = true;
+      resolve(value);
+      if (!picker.isDestroyed()) picker.close();
+    };
+    const picker = new BrowserWindow({
+      width: 760, height: 560, parent: win || undefined, modal: !!win, title: "Share your screen", icon: ICON,
+      autoHideMenuBar: true, minimizable: false, maximizable: false, backgroundColor: "#18181b",
+      webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, javascript: false },
+    });
+    picker.webContents.on("will-navigate", (e, url) => {
+      e.preventDefault();
+      const m = /^https:\/\/pick\.invalid\/(\d+)$/.exec(url);
+      finish(m ? sources[Number(m[1])] || null : null);
+    });
+    picker.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+    picker.on("closed", () => finish(null));
+    picker.loadURL("data:text/html;charset=utf-8," + encodeURIComponent(html));
   });
 }
 
