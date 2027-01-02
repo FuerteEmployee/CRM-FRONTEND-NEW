@@ -34,6 +34,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { SearchableSelect } from "@/components/ui/searchable-select";
+import { CountryStateCityFields } from "@/components/shared/CountryStateCityFields";
 import {
   Plus,
   Search,
@@ -314,11 +315,6 @@ const Customers = () => {
     { key: "no_group", label: "No group", type: "preset" },
     { key: "added_today", label: "Added today", type: "preset" },
   ], [groups, staff, branches]);
-
-  const branchCities = useMemo(
-    () => Array.from(new Set(branches.map((b) => b.city).filter(Boolean))).sort() as string[],
-    [branches]
-  );
 
   const deleteMutation = useMutation({
     mutationFn: customerService.delete,
@@ -1156,25 +1152,22 @@ const Customers = () => {
                             </SelectContent>
                           </Select>
                         </div>
-                        <div className="space-y-2">
-                          <Label>{tr("City")}</Label>
-                          <SearchableSelect
-                            options={branchCities.map(c => ({ label: c, value: c }))}
-                            placeholder={tr("Select city")}
-                            value={newCustomer.city || ""}
-                            onValueChange={(val) => setNewCustomer({ ...newCustomer, city: val })}
-                          />
-                        </div>
+                        <CountryStateCityFields
+                          fields={["country"]}
+                          country={newCustomer.country}
+                          state={newCustomer.state}
+                          city={newCustomer.city}
+                          onChange={(patch) => setNewCustomer((p: any) => ({ ...p, ...patch }))}
+                        />
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                          <Label>{tr("State")}</Label>
-                          <Input
-                            placeholder={tr("State")}
-                            value={newCustomer.state || ""}
-                            onChange={(e) => setNewCustomer({ ...newCustomer, state: e.target.value })}
-                          />
-                        </div>
+                        <CountryStateCityFields
+                          fields={["state", "city"]}
+                          country={newCustomer.country}
+                          state={newCustomer.state}
+                          city={newCustomer.city}
+                          onChange={(patch) => setNewCustomer((p: any) => ({ ...p, ...patch }))}
+                        />
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-2">
@@ -1183,15 +1176,6 @@ const Customers = () => {
                             placeholder={tr("Zip code")} 
                             value={newCustomer.zip || ""}
                             onChange={(e) => setNewCustomer({ ...newCustomer, zip: e.target.value })}
-                          />
-                        </div>
-                        <div className="space-y-2">
-                          <Label>{tr("Country")}</Label>
-                          <SearchableSelect
-                            options={COUNTRIES.map(c => ({ label: c, value: c }))}
-                            placeholder={tr("Select country")}
-                            value={newCustomer.country || ""}
-                            onValueChange={(val) => setNewCustomer({ ...newCustomer, country: val })}
                           />
                         </div>
                       </div>
@@ -1211,37 +1195,23 @@ const Customers = () => {
                               onChange={(e) => setNewCustomer({ ...newCustomer, billing_street: e.target.value })}
                             />
                           </div>
-                          <div className="space-y-2">
-                            <Label>{tr("City")}</Label>
-                            <Input 
-                              placeholder={tr("City")} 
-                              value={newCustomer.billing_city || ""}
-                              onChange={(e) => setNewCustomer({ ...newCustomer, billing_city: e.target.value })}
-                            />
-                          </div>
-                          <div className="space-y-2">
-                            <Label>{tr("State")}</Label>
-                            <Input 
-                              placeholder={tr("State")} 
-                              value={newCustomer.billing_state || ""}
-                              onChange={(e) => setNewCustomer({ ...newCustomer, billing_state: e.target.value })}
-                            />
-                          </div>
+                          <CountryStateCityFields
+                            country={newCustomer.billing_country}
+                            state={newCustomer.billing_state}
+                            city={newCustomer.billing_city}
+                            onChange={(patch) => setNewCustomer((p: any) => ({
+                              ...p,
+                              ...("country" in patch ? { billing_country: patch.country } : {}),
+                              ...("state" in patch ? { billing_state: patch.state } : {}),
+                              ...("city" in patch ? { billing_city: patch.city } : {}),
+                            }))}
+                          />
                           <div className="space-y-2">
                             <Label>{tr("Zip Code")}</Label>
                             <Input 
                               placeholder={tr("Zip code")} 
                               value={newCustomer.billing_zip || ""}
                               onChange={(e) => setNewCustomer({ ...newCustomer, billing_zip: e.target.value })}
-                            />
-                          </div>
-                          <div className="space-y-2">
-                            <Label>{tr("Country")}</Label>
-                            <SearchableSelect
-                              options={COUNTRIES.map(c => ({ label: c, value: c }))}
-                              placeholder={tr("Select country")}
-                              value={newCustomer.billing_country || ""}
-                              onValueChange={(val) => setNewCustomer({ ...newCustomer, billing_country: val })}
                             />
                           </div>
                         </div>
@@ -1258,37 +1228,23 @@ const Customers = () => {
                               onChange={(e) => setNewCustomer({ ...newCustomer, shipping_street: e.target.value })}
                             />
                           </div>
-                          <div className="space-y-2">
-                            <Label>{tr("City")}</Label>
-                            <Input 
-                              placeholder={tr("City")} 
-                              value={newCustomer.shipping_city || ""}
-                              onChange={(e) => setNewCustomer({ ...newCustomer, shipping_city: e.target.value })}
-                            />
-                          </div>
-                          <div className="space-y-2">
-                            <Label>{tr("State")}</Label>
-                            <Input 
-                              placeholder={tr("State")} 
-                              value={newCustomer.shipping_state || ""}
-                              onChange={(e) => setNewCustomer({ ...newCustomer, shipping_state: e.target.value })}
-                            />
-                          </div>
+                          <CountryStateCityFields
+                            country={newCustomer.shipping_country}
+                            state={newCustomer.shipping_state}
+                            city={newCustomer.shipping_city}
+                            onChange={(patch) => setNewCustomer((p: any) => ({
+                              ...p,
+                              ...("country" in patch ? { shipping_country: patch.country } : {}),
+                              ...("state" in patch ? { shipping_state: patch.state } : {}),
+                              ...("city" in patch ? { shipping_city: patch.city } : {}),
+                            }))}
+                          />
                           <div className="space-y-2">
                             <Label>{tr("Zip Code")}</Label>
                             <Input 
                               placeholder={tr("Zip code")} 
                               value={newCustomer.shipping_zip || ""}
                               onChange={(e) => setNewCustomer({ ...newCustomer, shipping_zip: e.target.value })}
-                            />
-                          </div>
-                          <div className="space-y-2">
-                            <Label>{tr("Country")}</Label>
-                            <SearchableSelect
-                              options={COUNTRIES.map(c => ({ label: c, value: c }))}
-                              placeholder={tr("Select country")}
-                              value={newCustomer.shipping_country || ""}
-                              onValueChange={(val) => setNewCustomer({ ...newCustomer, shipping_country: val })}
                             />
                           </div>
                         </div>

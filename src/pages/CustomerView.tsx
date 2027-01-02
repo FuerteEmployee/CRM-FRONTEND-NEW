@@ -93,6 +93,7 @@ import {
   DropdownMenuPortal
 } from "@/components/ui/dropdown-menu";
 import { SearchableSelect } from "@/components/ui/searchable-select";
+import { CountryStateCityFields } from "@/components/shared/CountryStateCityFields";
 import { TagInput, splitTags, joinTags } from "@/components/shared/TagInput";
 import { formatDate, formatDateTime } from "@/lib/dateFormat";
 import { useToast } from "@/hooks/use-toast";
@@ -181,22 +182,6 @@ const sidebarItems = [
   { id: "map", label: "Map", icon: MapPin },
 ];
 
-const COUNTRIES = [
-  "Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", "Argentina", "Armenia", "Australia", "Austria", "Azerbaijan",
-  "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bhutan", "Bolivia", "Bosnia and Herzegovina", "Botswana", "Brazil", "Brunei", "Bulgaria", "Burkina Faso", "Burundi",
-  "Cabo Verde", "Cambodia", "Cameroon", "Canada", "Central African Republic", "Chad", "Chile", "China", "Colombia", "Comoros", "Congo", "Costa Rica", "Croatia", "Cuba", "Cyprus", "Czechia",
-  "Denmark", "Djibouti", "Dominica", "Dominican Republic", "Ecuador", "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia", "Eswatini", "Ethiopia",
-  "Fiji", "Finland", "France", "Gabon", "Gambia", "Georgia", "Germany", "Ghana", "Greece", "Grenada", "Guatemala", "Guinea", "Guinea-Bissau", "Guyana",
-  "Haiti", "Honduras", "Hungary", "Iceland", "India", "Indonesia", "Iran", "Iraq", "Ireland", "Israel", "Italy", "Jamaica", "Japan", "Jordan",
-  "Kazakhstan", "Kenya", "Kiribati", "Korea, North", "Korea, South", "Kosovo", "Kuwait", "Kyrgyzstan",
-  "Laos", "Latvia", "Lebanon", "Lesotho", "Liberia", "Libya", "Liechtenstein", "Lithuania", "Luxembourg",
-  "Madagascar", "Malawi", "Malaysia", "Maldives", "Mali", "Malta", "Marshall Islands", "Mauritania", "Mauritius", "Mexico", "Micronesia", "Moldova", "Monaco", "Mongolia", "Montenegro", "Morocco", "Mozambique", "Myanmar",
-  "Namibia", "Nauru", "Nepal", "Netherlands", "New Zealand", "Nicaragua", "Niger", "Nigeria", "North Macedonia", "Norway",
-  "Oman", "Pakistan", "Palau", "Palestine", "Panama", "Papua New Guinea", "Paraguay", "Peru", "Philippines", "Poland", "Portugal",
-  "Qatar", "Romania", "Russia", "Rwanda", "Saint Kitts and Nevis", "Saint Lucia", "Saint Vincent and the Grenadines", "Samoa", "San Marino", "Sao Tome and Principe", "Saudi Arabia", "Senegal", "Serbia", "Seychelles", "Sierra Leone", "Singapore", "Slovakia", "Slovenia", "Solomon Islands", "Somalia", "South Africa", "South Sudan", "Spain", "Sri Lanka", "Sudan", "Suriname", "Sweden", "Switzerland", "Syria",
-  "Taiwan", "Tajikistan", "Tanzania", "Thailand", "Timor-Leste", "Togo", "Tonga", "Trinidad and Tobago", "Tunisia", "Turkey", "Turkmenistan", "Tuvalu",
-  "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "Uruguay", "Uzbekistan", "Vanuatu", "Vatican City", "Venezuela", "Vietnam", "Yemen", "Zambia", "Zimbabwe"
-];
 
 const LANGUAGES = LANGUAGES_ISO;
 
@@ -1806,7 +1791,7 @@ export default function CustomerView() {
                                       placeholder={tr("Select groups")}
                                       options={groups.map((g: any) => ({ value: g._id, label: g.name }))}
                                       value={formData.groups || []}
-                                      onChange={(val) => handleSelectChange("groups", val)}
+                                      onValueChange={(val) => handleSelectChange("groups", val)}
                                       multiple
                                     />
                                   </div>
@@ -1834,7 +1819,7 @@ export default function CustomerView() {
                                       placeholder={tr("Language")}
                                       options={LANGUAGES}
                                       value={formData.default_language}
-                                      onChange={(val) => handleSelectChange("default_language", val)}
+                                      onValueChange={(val) => handleSelectChange("default_language", val)}
                                     />
                                   </div>
                                 </div>
@@ -1869,18 +1854,30 @@ export default function CustomerView() {
                                   </div>
                                 </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                  <CountryStateCityFields
+                                    fields={["country", "state"]}
+                                    country={formData.country}
+                                    state={formData.state}
+                                    city={formData.city}
+                                    onChange={(patch) => setFormData((prev: any) => ({
+                                      ...prev,
+                                      ...("country" in patch ? { country: patch.country } : {}),
+                                      ...("state" in patch ? { state: patch.state } : {}),
+                                      ...("city" in patch ? { city: patch.city } : {}),
+                                    }))}
+                                  />
+                                </div>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                  <CountryStateCityFields
+                                    fields={["city"]}
+                                    country={formData.country}
+                                    state={formData.state}
+                                    city={formData.city}
+                                    onChange={(patch) => setFormData((prev: any) => ({ ...prev, ...("city" in patch ? { city: patch.city } : {}) }))}
+                                  />
                                   <div className="space-y-1.5">
-                                    <Label className="text-xs text-muted-foreground uppercase">{tr("City")}</Label>
-                                    <Input name="city" value={formData.city || ""} onChange={handleFormChange} placeholder={tr("City")} className="h-9" />
-                                  </div>
-                                  <div className="space-y-1.5">
-                                    <Label className="text-xs text-muted-foreground uppercase">{tr("Country")}</Label>
-                                    <SearchableSelect
-                                      placeholder={tr("Country")}
-                                      options={COUNTRIES.map(c => ({ value: c, label: c }))}
-                                      value={formData.country}
-                                      onChange={(val) => handleSelectChange("country", val)}
-                                    />
+                                    <Label className="text-xs text-muted-foreground uppercase">{tr("Zip Code")}</Label>
+                                    <Input name="zip" value={formData.zip || ""} onChange={handleFormChange} placeholder={tr("Zip Code")} className="h-9" />
                                   </div>
                                 </div>
                               </div>
@@ -1904,28 +1901,30 @@ export default function CustomerView() {
                                   <Textarea name="billing_street" value={formData.billing_street || ""} onChange={handleFormChange} placeholder={tr("Street")} className="h-20" />
                                 </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                  <div className="space-y-1.5">
-                                    <Label className="text-xs text-muted-foreground uppercase">{tr("City")}</Label>
-                                    <Input name="billing_city" value={formData.billing_city || ""} onChange={handleFormChange} placeholder={tr("City")} className="h-9" />
-                                  </div>
-                                  <div className="space-y-1.5">
-                                    <Label className="text-xs text-muted-foreground uppercase">{tr("State")}</Label>
-                                    <Input name="billing_state" value={formData.billing_state || ""} onChange={handleFormChange} placeholder={tr("State")} className="h-9" />
-                                  </div>
+                                  <CountryStateCityFields
+                                    fields={["country", "state"]}
+                                    country={formData.billing_country}
+                                    state={formData.billing_state}
+                                    city={formData.billing_city}
+                                    onChange={(patch) => setFormData((prev: any) => ({
+                                      ...prev,
+                                      ...("country" in patch ? { billing_country: patch.country } : {}),
+                                      ...("state" in patch ? { billing_state: patch.state } : {}),
+                                      ...("city" in patch ? { billing_city: patch.city } : {}),
+                                    }))}
+                                  />
                                 </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                  <CountryStateCityFields
+                                    fields={["city"]}
+                                    country={formData.billing_country}
+                                    state={formData.billing_state}
+                                    city={formData.billing_city}
+                                    onChange={(patch) => setFormData((prev: any) => ({ ...prev, ...("city" in patch ? { billing_city: patch.city } : {}) }))}
+                                  />
                                   <div className="space-y-1.5">
                                     <Label className="text-xs text-muted-foreground uppercase">{tr("Zip Code")}</Label>
                                     <Input name="billing_zip" value={formData.billing_zip || ""} onChange={handleFormChange} placeholder={tr("Zip Code")} className="h-9" />
-                                  </div>
-                                  <div className="space-y-1.5">
-                                    <Label className="text-xs text-muted-foreground uppercase">{tr("Country")}</Label>
-                                    <SearchableSelect
-                                      placeholder={tr("Country")}
-                                      options={COUNTRIES.map(c => ({ value: c, label: c }))}
-                                      value={formData.billing_country}
-                                      onChange={(val) => handleSelectChange("billing_country", val)}
-                                    />
                                   </div>
                                 </div>
                               </div>
@@ -1938,28 +1937,30 @@ export default function CustomerView() {
                                   <Textarea name="shipping_street" value={formData.shipping_street || ""} onChange={handleFormChange} placeholder={tr("Street")} className="h-20" />
                                 </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                  <div className="space-y-1.5">
-                                    <Label className="text-xs text-muted-foreground uppercase">{tr("City")}</Label>
-                                    <Input name="shipping_city" value={formData.shipping_city || ""} onChange={handleFormChange} placeholder={tr("City")} className="h-9" />
-                                  </div>
-                                  <div className="space-y-1.5">
-                                    <Label className="text-xs text-muted-foreground uppercase">{tr("State")}</Label>
-                                    <Input name="shipping_state" value={formData.shipping_state || ""} onChange={handleFormChange} placeholder={tr("State")} className="h-9" />
-                                  </div>
+                                  <CountryStateCityFields
+                                    fields={["country", "state"]}
+                                    country={formData.shipping_country}
+                                    state={formData.shipping_state}
+                                    city={formData.shipping_city}
+                                    onChange={(patch) => setFormData((prev: any) => ({
+                                      ...prev,
+                                      ...("country" in patch ? { shipping_country: patch.country } : {}),
+                                      ...("state" in patch ? { shipping_state: patch.state } : {}),
+                                      ...("city" in patch ? { shipping_city: patch.city } : {}),
+                                    }))}
+                                  />
                                 </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                  <CountryStateCityFields
+                                    fields={["city"]}
+                                    country={formData.shipping_country}
+                                    state={formData.shipping_state}
+                                    city={formData.shipping_city}
+                                    onChange={(patch) => setFormData((prev: any) => ({ ...prev, ...("city" in patch ? { shipping_city: patch.city } : {}) }))}
+                                  />
                                   <div className="space-y-1.5">
                                     <Label className="text-xs text-muted-foreground uppercase">{tr("Zip Code")}</Label>
                                     <Input name="shipping_zip" value={formData.shipping_zip || ""} onChange={handleFormChange} placeholder={tr("Zip Code")} className="h-9" />
-                                  </div>
-                                  <div className="space-y-1.5">
-                                    <Label className="text-xs text-muted-foreground uppercase">{tr("Country")}</Label>
-                                    <SearchableSelect
-                                      placeholder={tr("Country")}
-                                      options={COUNTRIES.map(c => ({ value: c, label: c }))}
-                                      value={formData.shipping_country}
-                                      onChange={(val) => handleSelectChange("shipping_country", val)}
-                                    />
                                   </div>
                                 </div>
                               </div>

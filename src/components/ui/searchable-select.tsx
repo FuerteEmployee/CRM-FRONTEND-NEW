@@ -25,6 +25,8 @@ interface SearchableSelectProps {
   disabled?: boolean
   multiple?: boolean
   className?: string
+  /** Single select only: offer "Use “typed text”" when the search matches nothing. */
+  allowCustom?: boolean
 }
 
 export function SearchableSelect({
@@ -35,8 +37,14 @@ export function SearchableSelect({
   disabled,
   multiple = false,
   className,
+  allowCustom = false,
 }: SearchableSelectProps) {
   const [open, setOpen] = React.useState(false)
+  const [search, setSearch] = React.useState("")
+  React.useEffect(() => { if (!open) setSearch("") }, [open])
+  const typed = search.trim()
+  const showCustom = allowCustom && !multiple && typed !== "" &&
+    !options.some((o) => o.label.toLowerCase() === typed.toLowerCase())
   const [internalValue, setInternalValue] = React.useState<any>(multiple ? [] : "")
 
   const value = externalValue !== undefined ? externalValue : internalValue
@@ -74,10 +82,10 @@ export function SearchableSelect({
         : placeholder
     }
     return value
-      ? options.find((option) => option.value === value)?.label || placeholder
+      ? options.find((option) => option.value === value)?.label || (allowCustom ? String(value) : placeholder)
       : placeholder
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value, options, multiple, placeholder])
+  }, [value, options, multiple, placeholder, allowCustom])
 
   return (
     // modal: the list gets its own scroll lock, so the mouse wheel / touch
@@ -111,7 +119,7 @@ export function SearchableSelect({
         onTouchMove={(e) => e.stopPropagation()}
       >
         <Command>
-          <CommandInput placeholder={`Search...`} />
+          <CommandInput placeholder={`Search...`} value={search} onValueChange={setSearch} />
           {multiple && options.length > 1 && (
             <div className="flex items-center justify-between border-b px-3 py-1.5 text-[11px] font-bold">
               <span className="text-muted-foreground">{selected.length} of {options.length} selected</span>
@@ -123,8 +131,18 @@ export function SearchableSelect({
           )}
           {/* Height never exceeds the room left on screen, so the last rows stay reachable. */}
           <CommandList className="max-h-[min(300px,calc(var(--radix-popover-content-available-height,300px)-90px))] overscroll-contain">
-            <CommandEmpty>{tr("No results found.")}</CommandEmpty>
+            {!showCustom && <CommandEmpty>{tr("No results found.")}</CommandEmpty>}
             <CommandGroup>
+              {showCustom && (
+                <CommandItem
+                  value={`__custom__ ${typed}`}
+                  keywords={[typed]}
+                  onSelect={() => handleValueChange(typed)}
+                >
+                  <Check className="mr-2 h-4 w-4 shrink-0 opacity-0" />
+                  {tr("Use")} “{typed}”
+                </CommandItem>
+              )}
               {options.map((option) => (
                 <CommandItem
                   key={option.value}
