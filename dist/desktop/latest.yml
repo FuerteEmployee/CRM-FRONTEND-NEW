@@ -1,8 +1,8 @@
-version: 1.0.2
+version: 1.0.3
 files:
-  - url: Fuerte-CRM-Setup-1.0.2.exe
-    sha512: IvDfF/tpB3WA8aXZ8IFcJdEjsQCMaamfsSDjlHvv80+0WH7wmTaVogpipkRwhnycBQ/9wtJ86/lbLGHgfCTgqg==
-    size: 82305049
-path: Fuerte-CRM-Setup-1.0.2.exe
-sha512: IvDfF/tpB3WA8aXZ8IFcJdEjsQCMaamfsSDjlHvv80+0WH7wmTaVogpipkRwhnycBQ/9wtJ86/lbLGHgfCTgqg==
-releaseDate: '2026-12-29T10:36:31.041Z'
+  - url: Fuerte-CRM-Setup-1.0.3.exe
+    sha512: aMwIyhN067oYMtOdoeOUeqI21XMDDcA68FYHME44vx9pFk9N0/mh+jLYqtUdqWosO5sUBEbszkZrNFhumFVhsA==
+    size: 82306210
+path: Fuerte-CRM-Setup-1.0.3.exe
+sha512: aMwIyhN067oYMtOdoeOUeqI21XMDDcA68FYHME44vx9pFk9N0/mh+jLYqtUdqWosO5sUBEbszkZrNFhumFVhsA==
+releaseDate: '2027-01-02T10:52:15.604Z'
