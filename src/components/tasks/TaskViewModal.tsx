@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import {
   Dialog,
   DialogContent,
@@ -59,6 +59,7 @@ import { useReminderSettings } from "@/lib/reminderSettings";
 import { ReminderQuickTimes, ReminderReadyText } from "@/components/reminders/ReminderQuickFill";
 import { formatDuration, formatHours } from "@/lib/duration";
 import { uploadFileUrl } from "@/lib/uploadUrl";
+import { newestStaffFirst } from "@/lib/staffOrder";
 import { tr } from "@/lib/i18nText";
 
 interface TaskViewModalProps {
@@ -91,6 +92,8 @@ const priorityLabels: Record<number, string> = {
 };
 
 export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOptions, onEdit, onCopy }: TaskViewModalProps) => {
+  // Assign / follower pickers: newest staff first.
+  const pickerStaff = useMemo(() => newestStaffFirst(staffOptions, (s: any) => s.value), [staffOptions]);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { symbol } = useCurrency();
@@ -722,7 +725,7 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
                 deleteFileMutation.mutate(fileId);
               }}
               isUploading={uploadFileMutation.isPending}
-              staffOptions={staffOptions}
+              staffOptions={pickerStaff}
               getFileUrl={getFileUrl}
             />
 
@@ -1006,7 +1009,7 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
               </div>
               {isEditingAssignees && (
                 <SearchableSelect
-                  options={staffOptions}
+                  options={pickerStaff}
                   value={task.assignees || []}
                   onValueChange={handleToggleAssignee}
                   multiple
@@ -1048,7 +1051,7 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
               </div>
               {isEditingFollowers && (
                 <SearchableSelect
-                  options={staffOptions}
+                  options={pickerStaff}
                   value={task.followers || []}
                   onValueChange={handleToggleFollower}
                   multiple
@@ -1129,7 +1132,7 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">{tr("Set reminder to")}</label>
                   <SearchableSelect
-                    options={staffOptions}
+                    options={pickerStaff}
                     value={reminderStaffId}
                     onValueChange={(v: string) => setReminderStaffId(v)}
                     placeholder={tr("Select staff member")}
@@ -1195,7 +1198,7 @@ export const TaskViewModal = ({ isOpen, onClose, task, staffOptions, allStaffOpt
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">{tr("Assign to")}</label>
                   <SearchableSelect
-                    options={staffOptions}
+                    options={pickerStaff}
                     value={checklistAssignedTo}
                     onValueChange={(v: string) => setChecklistAssignedTo(v)}
                     placeholder={tr("Select staff member (optional)")}

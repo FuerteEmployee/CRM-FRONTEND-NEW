@@ -79,6 +79,7 @@ import { useTableSort, sortRows } from "@/lib/tableSort";
 import { tr } from "@/lib/i18nText";
 import { emailError } from "@/lib/validation";
 import { ALL_DATES, dateFilterParams, inDateFilter, type DateFilterValue } from "@/lib/dateRange";
+import { CountryStateCityFields } from "@/components/shared/CountryStateCityFields";
 import { RuleFilter, useRuleFilter, ruleFilterParams, type FilterField } from "@/components/ui/rule-filter";
 
 // Import popup columns = sample-file headers; processLeadRows reads these keys.
@@ -930,7 +931,6 @@ const Leads = () => {
     }
   };
 
-  const countries = ["United States", "United Kingdom", "Canada", "Australia", "India", "Germany", "France", "Japan", "China", "Brazil"];
   const languages = LANGUAGE_NAMES;
 
   // Every connected Meta form (same source as the Meta Ads dialog) — shown
@@ -1672,28 +1672,29 @@ const Leads = () => {
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                          <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">{tr("City")}</Label>
-                          <Input readOnly={modalMode === "view"} value={leadForm.city} onChange={(e) => setLeadForm(prev => ({ ...prev, city: e.target.value }))} className="h-11 rounded-xl bg-slate-50/50 border-slate-300 px-4 text-slate-950 font-bold transition-all focus:bg-white" />
-                        </div>
-                        <div className="space-y-2">
-                          <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">{tr("State")}</Label>
-                          <Input readOnly={modalMode === "view"} value={leadForm.state} onChange={(e) => setLeadForm(prev => ({ ...prev, state: e.target.value }))} className="h-11 rounded-xl bg-slate-50/50 border-slate-300 px-4 text-slate-950 font-bold transition-all focus:bg-white" />
-                        </div>
+                        <CountryStateCityFields
+                          fields={["country", "state"]}
+                          disabled={modalMode === "view"}
+                          labelClassName="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1"
+                          triggerClassName="h-11 rounded-xl bg-slate-50/50 border-slate-300 px-4 text-slate-950 font-bold transition-all focus:bg-white"
+                          country={leadForm.country}
+                          state={leadForm.state}
+                          city={leadForm.city}
+                          onChange={(patch) => setLeadForm((prev: any) => ({ ...prev, ...patch }))}
+                        />
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                          <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">{tr("Country")}</Label>
-                          <Select disabled={modalMode === "view"} value={leadForm.country} onValueChange={(v) => setLeadForm(prev => ({ ...prev, country: v }))}>
-                            <SelectTrigger className="h-11 rounded-xl bg-slate-50/50 border-slate-300 px-4 text-slate-950 font-bold transition-all focus:bg-white">
-                              <SelectValue placeholder={tr("Select Country")} />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {countries.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-                            </SelectContent>
-                          </Select>
-                        </div>
+                        <CountryStateCityFields
+                          fields={["city"]}
+                          disabled={modalMode === "view"}
+                          labelClassName="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1"
+                          triggerClassName="h-11 rounded-xl bg-slate-50/50 border-slate-300 px-4 text-slate-950 font-bold transition-all focus:bg-white"
+                          country={leadForm.country}
+                          state={leadForm.state}
+                          city={leadForm.city}
+                          onChange={(patch) => setLeadForm((prev: any) => ({ ...prev, ...patch }))}
+                        />
                         <div className="space-y-2">
                           <Label className="text-[10px] font-black uppercase tracking-widest text-slate-700 ml-1">{tr("Zip Code")}</Label>
                           <Input readOnly={modalMode === "view"} value={leadForm.zip} onChange={(e) => setLeadForm(prev => ({ ...prev, zip: e.target.value }))} className="h-11 rounded-xl bg-slate-50/50 border-slate-300 px-4 text-slate-950 font-bold transition-all focus:bg-white" />

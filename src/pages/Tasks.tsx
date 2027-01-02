@@ -71,6 +71,7 @@ import { TasksKanban, type KanbanTask } from "@/pages/TasksKanban";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty, TablePagination } from "@/components/ui/table";
 import { defaultPageSize } from "@/lib/tablePageSize";
 import { useTableSort, sortRows } from "@/lib/tableSort";
+import { newestStaffFirst } from "@/lib/staffOrder";
 import { tr } from "@/lib/i18nText";
 
 export const taskStatusConfig = [
@@ -411,7 +412,7 @@ const Tasks = () => {
   // Pickers offer only active staff; the full list (incl. inactive) is kept for
   // showing names of people already on a task, its comments and checklist.
   const staffOptions = useMemo(() =>
-    staffMembers.filter((member: any) => member.active !== false).map(toStaffOption)
+    newestStaffFirst(staffMembers.filter((member: any) => member.active !== false)).map(toStaffOption)
     , [staffMembers]);
   const allStaffOptions = useMemo(() => staffMembers.map(toStaffOption), [staffMembers]);
 

@@ -37,6 +37,7 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { useCurrency } from "@/context/CurrencyContext";
+import { newestStaffFirst } from "@/lib/staffOrder";
 import { tr } from "@/lib/i18nText";
 
 const TaskCreate = () => {
@@ -198,7 +199,7 @@ const TaskCreate = () => {
   };
 
   // Only active staff can be picked as assignees / followers.
-  const staffOptions = staff.filter((s: any) => s.active !== false).map((s: any) => ({ value: s._id, label: `${s.firstname} ${s.lastname}` }));
+  const staffOptions = newestStaffFirst(staff.filter((s: any) => s.active !== false)).map((s: any) => ({ value: s._id, label: `${s.firstname} ${s.lastname}` }));
 
   return (
     <DashboardLayout>

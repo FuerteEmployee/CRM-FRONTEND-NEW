@@ -70,6 +70,9 @@ interface Props extends LocationValue {
   /** Which fields to render and in what order (parent grid controls layout). */
   fields?: ("country" | "state" | "city")[];
   disabled?: boolean;
+  /** Extra classes so the fields match the form they sit in. */
+  labelClassName?: string;
+  triggerClassName?: string;
 }
 
 export function CountryStateCityFields({
@@ -79,6 +82,8 @@ export function CountryStateCityFields({
   onChange,
   fields = ["country", "state", "city"],
   disabled,
+  labelClassName,
+  triggerClassName,
 }: Props) {
   const countries = useCountries();
   const loading = countries === null;
@@ -112,10 +117,11 @@ export function CountryStateCityFields({
   const blocks = {
     country: (
       <div className="space-y-2" key="country">
-        <Label>{tr("Country")}</Label>
+        <Label className={labelClassName}>{tr("Country")}</Label>
         <SearchableSelect
           allowCustom
           disabled={disabled}
+          className={triggerClassName}
           options={countryOptions}
           placeholder={loading ? tr("Loading…") : tr("Select country")}
           value={country || ""}
@@ -125,10 +131,11 @@ export function CountryStateCityFields({
     ),
     state: (
       <div className="space-y-2" key="state">
-        <Label>{tr("State")}</Label>
+        <Label className={labelClassName}>{tr("State")}</Label>
         <SearchableSelect
           allowCustom
           disabled={disabled}
+          className={triggerClassName}
           options={stateOptions}
           placeholder={country ? tr("Select state") : tr("Select a country first")}
           value={state || ""}
@@ -138,10 +145,11 @@ export function CountryStateCityFields({
     ),
     city: (
       <div className="space-y-2" key="city">
-        <Label>{tr("City")}</Label>
+        <Label className={labelClassName}>{tr("City")}</Label>
         <SearchableSelect
           allowCustom
           disabled={disabled}
+          className={triggerClassName}
           options={cityOptions}
           placeholder={state || (countryRow && states.length === 0) ? tr("Select city") : tr("Select a state first")}
           value={city || ""}
