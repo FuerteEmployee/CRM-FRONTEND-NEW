@@ -25,8 +25,9 @@ export interface CallPeer {
   userId: string;
   name: string;
   stream: MediaStream | null;
-  video: boolean; // their camera is on
+  video: boolean; // their camera is on (or they share their screen)
   audio: boolean; // their mic is on
+  screen: boolean; // they are sharing their screen
   connection: RTCPeerConnectionState | "new";
 }
 
@@ -49,9 +50,12 @@ export interface CallUiState {
   incoming: IncomingInfo | null;
   muted: boolean;
   cameraOn: boolean;
+  sharing: boolean; // we are sharing our screen
+  screenStream: MediaStream | null; // our shared screen, for the small preview
   localStream: MediaStream | null;
   minimized: boolean;
   reconnecting: boolean;
+  note: string; // what the call is waiting for, e.g. the microphone permission
 }
 
 interface StartCallInput {
@@ -70,6 +74,8 @@ interface CallContextValue {
   hangUp: () => void;
   toggleMute: () => void;
   toggleCamera: () => Promise<void>;
+  toggleScreenShare: () => Promise<void>;
+  canShareScreen: boolean;
   setMinimized: (v: boolean) => void;
 }
 
@@ -84,9 +90,12 @@ const IDLE: CallUiState = {
   incoming: null,
   muted: false,
   cameraOn: false,
+  sharing: false,
+  screenStream: null,
   localStream: null,
   minimized: false,
   reconnecting: false,
+  note: "",
 };
 
 const CallContext = createContext<CallContextValue | null>(null);
@@ -122,6 +131,8 @@ const callEndedText = (status: string, durationSec: number) => {
 
 export const CallProvider = ({ children }: { children: React.ReactNode }) => {
   const { socket } = useNotificationContext();
+  const attempt = useRef(0);
+  const screenTrack = useRef<MediaStreamTrack | null>(null); // our shared screen while sharing // each startCall / cleanup moves it on, so an old start can tell it was cancelled
   const { user } = usePermissionContext();
   const [state, setState] = useState<CallUiState>(IDLE);
 
@@ -202,7 +213,7 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
 
   const sendMediaState = (to?: string) => {
     const s = stateRef.current;
-    const data = { type: "media", audio: !s.muted, video: s.cameraOn };
+    const data = { type: "media", audio: !s.muted, video: s.cameraOn || s.sharing, screen: s.sharing };
     if (to) signal(to, data);
     else pcs.current.forEach((_, id) => signal(id, data));
   };
@@ -216,6 +227,7 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const cleanup = useCallback(() => {
+    attempt.current += 1; // a call still starting stops here
     stopTone();
     flashTitle(null);
     pcs.current.forEach((pc) => pc.close());
@@ -225,6 +237,11 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
     offererFor.current.clear();
     localStream.current?.getTracks().forEach((t) => t.stop());
     localStream.current = null;
+    if (screenTrack.current) {
+      screenTrack.current.onended = null;
+      screenTrack.current.stop();
+      screenTrack.current = null;
+    }
     setState(IDLE);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -270,6 +287,14 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const localTrack = (kind: "audio" | "video") => localStream.current?.getTracks().find((t) => t.kind === kind) || null;
+  /** What goes out on a slot: the shared screen takes the video slot while it is on. */
+  const sendTrack = (kind: "audio" | "video") => (kind === "video" && screenTrack.current) || localTrack(kind);
+  const setVideoOnAllPeers = async (track: MediaStreamTrack | null) => {
+    for (const pc of pcs.current.values()) {
+      const t = pc.getTransceivers().find((x) => x.receiver.track?.kind === "video");
+      await t?.sender.replaceTrack(track).catch(() => {});
+    }
+  };
 
   /** We are the newcomer: offer to someone already in the call. */
   const offerTo = async (userId: string) => {
@@ -277,7 +302,7 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
     offererFor.current.add(userId);
     const stream = localStream.current!;
     pc.addTransceiver(localTrack("audio") || "audio", { direction: "sendrecv", streams: [stream] });
-    pc.addTransceiver(localTrack("video") || "video", { direction: "sendrecv", streams: [stream] });
+    pc.addTransceiver(sendTrack("video") || "video", { direction: "sendrecv", streams: [stream] });
     const offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
     signal(userId, { type: "offer", sdp: pc.localDescription });
@@ -303,6 +328,7 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
                 stream: remoteStreams.current.get(userId) || null,
                 video: s.type === "video",
                 audio: true,
+                screen: false,
                 connection: pcs.current.get(userId)?.connectionState || "new",
               },
             ],
@@ -323,7 +349,7 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
           const kind = t.receiver.track?.kind as "audio" | "video" | undefined;
           if (!kind) continue;
           t.direction = "sendrecv";
-          await t.sender.replaceTrack(localTrack(kind)).catch(() => {});
+          await t.sender.replaceTrack(sendTrack(kind)).catch(() => {});
           if (localStream.current) t.sender.setStreams?.(localStream.current);
         }
         const answer = await pc!.createAnswer();
@@ -341,7 +367,7 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
         if (pc && pc.remoteDescription) await pc.addIceCandidate(data.candidate).catch(() => {});
         else pendingIce.current.set(from, [...(pendingIce.current.get(from) || []), data.candidate]);
       } else if (data?.type === "media") {
-        updatePeer(from, { audio: !!data.audio, video: !!data.video });
+        updatePeer(from, { audio: !!data.audio, video: !!data.video, screen: !!data.screen });
       }
     } catch (err) {
       console.error("[call] signal error:", err);
@@ -358,6 +384,7 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const startCall = async ({ to, isGroup = false, type, title }: StartCallInput) => {
+    console.info("[call] start", { type, isGroup });
     if (!socket?.connected) {
       toast.error(tr("Not connected. Please refresh the page and try again."));
       return;
@@ -370,20 +397,54 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
       toast.error(tr("This browser cannot make calls. Please use Chrome, Edge, Firefox or Safari (on https)."));
       return;
     }
+    // Open the call window at once: the browser may now ask for the microphone,
+    // and without this the click looked like it did nothing.
+    const mine = ++attempt.current;
+    if (!isGroup) names.current.set(to, title);
+    setState({
+      ...IDLE,
+      phase: "outgoing",
+      type,
+      isGroup,
+      title,
+      cameraOn: type === "video",
+      note: type === "video" ? "Allow camera and microphone in the browser bar…" : "Allow the microphone in the browser bar…",
+    });
     askNotificationPermission();
+
+    let stream: MediaStream;
     try {
-      localStream.current = await getMedia(type);
+      stream = await getMedia(type);
     } catch (err) {
+      console.warn("[call] media error:", err);
+      if (attempt.current === mine) cleanup();
       toast.error(mediaErrorText(err, type));
       return;
     }
-    if (!isGroup) names.current.set(to, title);
-    setState({ ...IDLE, phase: "outgoing", type, isGroup, title, cameraOn: type === "video", localStream: localStream.current });
+    if (attempt.current !== mine) {
+      stream.getTracks().forEach((t) => t.stop()); // hung up while the browser was asking
+      return;
+    }
+    localStream.current = stream;
+    patch({ localStream: stream, note: "" });
     startRingback();
     iceServers().catch(() => {}); // warm up
 
+    // No answer from the server in 10 s: say so instead of ringing forever.
+    const noReply = setTimeout(() => {
+      if (attempt.current !== mine || stateRef.current.callId) return;
+      cleanup();
+      toast.error(tr("The server did not answer. Please refresh the page and try again."));
+    }, 10_000);
+
     socket.emit("call:invite", { to, isGroup, type }, (res: any) => {
+      clearTimeout(noReply);
+      if (attempt.current !== mine) {
+        if (res?.ok && res.callId) socket.emit("call:cancel", { callId: res.callId });
+        return;
+      }
       if (!res?.ok) {
+        console.warn("[call] invite refused:", res?.error);
         cleanup();
         toast.error(`${title} ${INVITE_ERRORS[res?.error] || "cannot be called right now."}`);
         return;
@@ -476,11 +537,58 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
         return;
       }
     }
-    for (const pc of pcs.current.values()) {
-      const t = pc.getTransceivers().find((x) => x.receiver.track?.kind === "video");
-      await t?.sender.replaceTrack(track).catch(() => {});
-    }
+    // While the screen is shared it keeps the video slot; the camera comes back when sharing stops.
+    if (!screenTrack.current) await setVideoOnAllPeers(track);
     patch({ cameraOn: !!track, localStream: new MediaStream(stream.getTracks()) });
+    setTimeout(() => sendMediaState(), 0);
+  };
+
+  const canShareScreen = typeof navigator !== "undefined" && !!navigator.mediaDevices?.getDisplayMedia;
+
+  const stopScreenShare = async () => {
+    const track = screenTrack.current;
+    if (!track) return;
+    screenTrack.current = null;
+    track.onended = null;
+    track.stop();
+    await setVideoOnAllPeers(localTrack("video"));
+    patch({ sharing: false, screenStream: null });
+    setTimeout(() => sendMediaState(), 0);
+  };
+
+  /** Share a screen, window or tab in place of the camera (the browser asks which one). */
+  const toggleScreenShare = async () => {
+    if (screenTrack.current) return stopScreenShare();
+    if (!canShareScreen) {
+      toast.error(tr("This browser cannot share the screen. Please use Chrome, Edge or Firefox on a computer."));
+      return;
+    }
+    let display: MediaStream;
+    try {
+      display = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 15, max: 30 } }, audio: false });
+    } catch (err: any) {
+      // Closing the browser's picker is not an error.
+      if (err?.name !== "NotAllowedError" && err?.name !== "AbortError") toast.error(tr("Could not share the screen."));
+      return;
+    }
+    const track = display.getVideoTracks()[0];
+    if (!track || stateRef.current.phase === "idle") {
+      display.getTracks().forEach((t) => t.stop());
+      return;
+    }
+    // Text and slides: keep them sharp rather than smooth.
+    try {
+      (track as any).contentHint = "detail";
+    } catch {
+      /* not supported */
+    }
+    screenTrack.current = track;
+    // The browser's own "Stop sharing" bar ends the track.
+    track.onended = () => {
+      stopScreenShare();
+    };
+    await setVideoOnAllPeers(track);
+    patch({ sharing: true, screenStream: new MediaStream([track]) });
     setTimeout(() => sendMediaState(), 0);
   };
 
@@ -609,6 +717,8 @@ export const CallProvider = ({ children }: { children: React.ReactNode }) => {
     hangUp,
     toggleMute,
     toggleCamera,
+    toggleScreenShare,
+    canShareScreen,
     setMinimized: (v) => patch({ minimized: v }),
   };
 
@@ -634,6 +744,8 @@ const NO_CALLS: CallContextValue = {
   hangUp: () => {},
   toggleMute: () => {},
   toggleCamera: async () => {},
+  toggleScreenShare: async () => {},
+  canShareScreen: false,
   setMinimized: () => {},
 };
 

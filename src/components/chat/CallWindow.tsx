@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Loader2, Maximize2, Mic, MicOff, Minimize2, PhoneOff, Video, VideoOff, Volume2, WifiOff } from "lucide-react";
+import { Loader2, Maximize2, Mic, MicOff, Minimize2, MonitorOff, MonitorUp, PhoneOff, Video, VideoOff, Volume2, WifiOff } from "lucide-react";
 import { useCall, type CallPeer } from "@/context/CallContext";
 import { cn } from "@/lib/utils";
 import { tr } from "@/lib/i18nText";
@@ -90,8 +90,8 @@ const PeerTile = ({ peer, single, large }: { peer: CallPeer; single: boolean; la
     <div className="relative w-full h-full min-h-0 rounded-2xl overflow-hidden bg-zinc-900/80 ring-1 ring-white/10">
       <StreamVideo
         stream={peer.stream}
-        // One person on a big screen: show the whole picture (no cropped heads).
-        className={cn("w-full h-full bg-black", single ? "object-contain" : "object-cover", !hasVideo && "opacity-0")}
+        // One person on a big screen, or a shared screen: show the whole picture (nothing cut off).
+        className={cn("w-full h-full bg-black", single || peer.screen ? "object-contain" : "object-cover", !hasVideo && "opacity-0")}
       />
       {!hasVideo && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-white">
@@ -103,6 +103,11 @@ const PeerTile = ({ peer, single, large }: { peer: CallPeer; single: boolean; la
         {peer.audio ? <Mic className="h-3 w-3 text-emerald-400" /> : <MicOff className="h-3 w-3 text-red-400" aria-label={tr("Muted")} />}
         <span className="truncate max-w-[160px]">{peer.name}</span>
       </div>
+      {peer.screen && hasVideo && (
+        <div className="absolute top-2 left-2 flex items-center gap-1.5 rounded-full bg-primary/90 px-2.5 py-1 text-[11px] font-medium text-white">
+          <MonitorUp className="h-3 w-3" /> {peer.name} is presenting
+        </div>
+      )}
       {connecting && (
         <div className="absolute top-2 right-2 flex items-center gap-1 rounded-full bg-black/60 backdrop-blur px-2.5 py-1 text-[11px] text-white">
           <Loader2 className="h-3 w-3 animate-spin" /> {peer.connection === "failed" ? "Reconnecting…" : "Connecting…"}
@@ -148,7 +153,7 @@ const Control = ({
 
 /** The call itself: a small floating window, or large. Shown on any CRM page. */
 export const CallWindow = () => {
-  const { state, hangUp, toggleMute, toggleCamera, setMinimized } = useCall();
+  const { state, hangUp, toggleMute, toggleCamera, toggleScreenShare, canShareScreen, setMinimized } = useCall();
   const elapsed = useElapsed(state.answeredAt);
   const [soundBlocked, setSoundBlocked] = useState(false);
   const active = state.phase === "outgoing" || state.phase === "connecting" || state.phase === "active";
@@ -157,8 +162,9 @@ export const CallWindow = () => {
   }, [active]);
   if (!active) return null;
 
-  const status =
-    state.phase === "outgoing"
+  const status = state.note
+    ? state.note
+    : state.phase === "outgoing"
       ? "Ringing…"
       : state.phase === "connecting"
         ? "Connecting…"
@@ -184,6 +190,11 @@ export const CallWindow = () => {
       <Control onClick={toggleCamera} label={state.cameraOn ? "Camera off" : "Camera on"} tone={state.cameraOn ? "dark" : "light"} showLabel={large}>
         {state.cameraOn ? <Video className={icon} /> : <VideoOff className={icon} />}
       </Control>
+      {canShareScreen && (
+        <Control onClick={toggleScreenShare} label={state.sharing ? "Stop sharing" : "Share screen"} tone={state.sharing ? "light" : "dark"} showLabel={large}>
+          {state.sharing ? <MonitorOff className={icon} /> : <MonitorUp className={icon} />}
+        </Control>
+      )}
       <Control onClick={() => setMinimized(large)} label={large ? "Small" : "Large"} showLabel={large}>
         {large ? <Minimize2 className={icon} /> : <Maximize2 className={icon} />}
       </Control>
@@ -203,7 +214,13 @@ export const CallWindow = () => {
     </div>
   );
 
-  const localPreview = state.cameraOn && state.localStream && (
+  // While sharing, the small preview shows what the others see (the screen, not mirrored).
+  const localPreview = state.sharing && state.screenStream ? (
+    <div className={cn("absolute rounded-xl overflow-hidden ring-2 ring-primary shadow-2xl bg-zinc-800", large ? "top-4 right-4 w-44 h-28 sm:w-64 sm:h-40" : "top-2 right-2 w-24 h-16")}>
+      <StreamVideo stream={state.screenStream} className="w-full h-full object-contain bg-black" />
+      <span className="absolute bottom-1 left-1 rounded-full bg-primary px-2 py-0.5 text-[10px] font-medium text-white">You are presenting</span>
+    </div>
+  ) : state.cameraOn && state.localStream && (
     <StreamVideo
       stream={state.localStream}
       className={cn(
