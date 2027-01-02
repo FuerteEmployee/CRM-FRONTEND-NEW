@@ -12,7 +12,7 @@ import { tr } from "@/lib/i18nText";
 /**
  * The tag field used everywhere tags are edited (Tasks, Leads, Projects,
  * Tickets, Invoices, Estimates, Proposals, bulk actions): a small "TAGS" label,
- * then a full-width white box with the chips and a blue dashed "+ Add tag".
+ * then the chips and a blue dashed "+ Add tag" button (no field box around them).
  * - Chips show the record's tags; × removes one.
  * - "+ Add tag" opens a small input in the box with suggestions under it: pick a
  *   company tag, or type a new name and press Enter — it is saved to the company
@@ -166,7 +166,8 @@ export function TagInput({ value, onChange, readOnly, disabled, placeholder = "N
           <div
             ref={boxRef}
             className={cn(
-              "flex w-full flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white px-2.5 py-2.5 min-h-[3.25rem] dark:border-border dark:bg-background",
+              // No box around it: just the chips and the dashed "+ Add tag" button.
+              "flex w-full flex-wrap items-center gap-2",
               disabled && "opacity-60",
             )}
           >
